@@ -61,10 +61,13 @@
       delete this comment marker and the closing one after the grid.
 
       Note for whoever restores it: the Modern Statistics card pointed at
-      books/msmb/html/, which was a 404. That book's book.toml has no
-      [output.html] section, so mdbook writes it to the build-dir root and it
-      is served from books/msmb/ instead. Fix the href, or add the section to
-      biolang-workflows/books/msmb/book/book.toml so every book agrees.
+      books/msmb/html/, which was a 404. mdbook only writes each backend to its
+      own subdirectory when a book declares more than one. biostatistics
+      declares [output.html] and [output.pdf], so it lands in html/ and pdf/;
+      msmb declares only [output.html], so it lands in the build-dir root and
+      is served from books/msmb/. Point the href there, or add an [output.pdf]
+      section to biolang-workflows/books/msmb/book/book.toml so every book
+      agrees.
 
     <section class="mb-10">
       <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-6">
