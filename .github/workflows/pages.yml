@@ -1,0 +1,154 @@
+name: Publish lang.bio
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # Source repositories cannot trigger another repository with their scoped
+    # GITHUB_TOKEN. Polling keeps publication automatic without a PAT secret.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      biolang_ref:
+        description: BioLang branch, tag, or commit
+        required: false
+        default: main
+      workflows_ref:
+        description: BioLang Workflows branch, tag, or commit
+        required: false
+        default: main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+
+      - name: Check out BioLang
+        uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang
+          ref: ${{ inputs.biolang_ref || 'main' }}
+          path: _core
+
+      - name: Check out BioLang Workflows
+        uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang-workflows
+          ref: ${{ inputs.workflows_ref || 'main' }}
+          path: _workflows
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Stage authored website
+        run: |
+          rm -rf _core/website
+          mkdir -p _core/website
+          rsync -a \
+            --exclude '.git' \
+            --exclude '.github' \
+            --exclude '_core' \
+            --exclude '_workflows' \
+            --exclude 'node_modules' \
+            ./ _core/website/
+
+      - name: Build website styles
+        working-directory: _core/website
+        run: |
+          npm ci
+          npm run build
+
+      # The workbench owns the committed browser module in BioLang. The
+      # website receives a deployment copy, so there is only one source copy.
+      - name: Stage browser runtime and catalog
+        run: |
+          mkdir -p _core/website/wasm
+          cp _core/desktop/public/wasm/bl_wasm.js _core/website/wasm/
+          cp _core/desktop/public/wasm/bl_wasm_bg.wasm _core/website/wasm/
+          node _core/website/tests/write_wasm_builtins.mjs
+
+      - name: Build example packs and documentation
+        working-directory: _core
+        run: |
+          node scripts/build-packs.mjs --out website/packs
+          node scripts/build-data-bundle.mjs --out website/packs
+          node scripts/generate-pack-docs.mjs --out website/docs/examples
+
+      - name: Build browser workbench
+        working-directory: _core/desktop
+        run: |
+          npm ci
+          npx tsc
+          npx vite build
+
+      - name: Stage browser workbench
+        run: |
+          rm -rf _core/website/workbench
+          cp -r _core/desktop/dist _core/website/workbench
+
+      - name: Install mdBook
+        env:
+          MDBOOK_VERSION: v0.5.4
+        run: |
+          curl -fsSL "https://github.com/rust-lang/mdBook/releases/download/${MDBOOK_VERSION}/mdbook-${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar xz
+          sudo mv mdbook /usr/local/bin/
+          cargo install mdbook-mermaid --no-default-features 2>/dev/null || true
+          mdbook --version
+
+      - name: Validate applied-source repository
+        working-directory: _workflows
+        run: python scripts/check_repository.py
+
+      - name: Build HBC starter kit
+        working-directory: _workflows
+        run: python scripts/build-starter-kit.py --biolang-source ../_core
+
+      - name: Build language reference
+        run: mdbook build _core/books/language
+
+      - name: Build practical books and courses
+        run: |
+          mdbook build _workflows/books/practical-bioinformatics/book
+          mdbook build _workflows/books/biostatistics/book
+          mdbook build _workflows/books/msmb/book
+          mdbook build _workflows/books/single-cell-rna-seq
+          mdbook build _workflows/courses/hbc-scrnaseq
+          mdbook build _workflows/courses/hbc-scrnaseq-validated
+
+      - name: Stage practical books and verify stable URLs
+        run: |
+          cp -r _workflows/website/books/. _core/website/books/
+          test -f _core/website/CNAME
+          test "$(cat _core/website/CNAME)" = "lang.bio"
+          test -f _core/website/books/language/html/index.html
+          test -f _core/website/books/biostatistics/html/index.html
+          test -f _core/website/books/hbc-scrnaseq-validated/index.html
+          test -f _core/website/workbench/index.html
+          test -f _core/website/wasm/bl_wasm_bg.wasm
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _core/website
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
