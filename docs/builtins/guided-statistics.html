@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guided Statistics — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="builtins/guided-statistics"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Builtins</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Guided Statistics</span>
+      </nav>
+
+      <article class="prose prose-invert max-w-none">
+        <h1 class="text-4xl font-bold text-white mb-2">Guided Statistics</h1>
+        <p class="text-lg text-slate-400 mb-6">Start with a question, see what the data can support, and keep the evidence visible. These 39 tools explain their clues instead of silently choosing an analysis for you.</p>
+
+        <div class="not-prose grid gap-4 md:grid-cols-3 mb-10">
+          <div class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-5">
+            <div class="text-xs font-semibold uppercase tracking-wide text-cyan-300">One variable</div>
+            <p class="mt-2 text-sm text-slate-300">Use <code>stat.explore</code> to see centre, spread, shape, missing values, and observations worth reviewing.</p>
+          </div>
+          <div class="rounded-xl border border-violet-500/30 bg-violet-500/10 p-5">
+            <div class="text-xs font-semibold uppercase tracking-wide text-violet-300">A whole table</div>
+            <p class="mt-2 text-sm text-slate-300">Use <code>stat.scan</code> to find data-quality, design, and association clues before fitting a model.</p>
+          </div>
+          <div class="rounded-xl border border-amber-500/30 bg-amber-500/10 p-5">
+            <div class="text-xs font-semibold uppercase tracking-wide text-amber-300">Choosing a method</div>
+            <p class="mt-2 text-sm text-slate-300">Use <code>stat.decision_map</code> to connect the scientific question and experimental unit to possible approaches.</p>
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-4">A safe first pass</h2>
+        <p>Import the <code>statistics</code> package as <code>stat</code>. The public functions below are readable wrappers around runtime builtins. They return ordinary records, so you can inspect the numbers and explanations rather than accepting a hidden decision.</p>
+        <pre><code class="language-text">import "statistics" as stat
+
+let values = [12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0]
+let result = stat.explore(values, {name: "protein concentration"})
+
+println(stat.explain(result))
+println(stat.distribution_ascii(values))
+result.review_flags</code></pre>
+        <p class="text-sm text-slate-500">The examples on this page are copyable package examples. The raw <code>stats_*</code> names shown in the tables are implementation-level builtins; application code should normally use <code>stat.*</code>.</p>
+
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-5 my-8">
+          <h3 class="text-amber-300 font-semibold mt-0">What the guidance does not do</h3>
+          <p class="text-sm text-slate-300 mb-0">It does not prove normality, independence, causation, randomization, or a missing-data mechanism. It never deletes observations, transforms values, or selects a model automatically. Treat every recommendation as a prompt to check against how the data were collected.</p>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-4">1. Understand one numeric variable</h2>
+        <p>Begin here when you have one measurement such as expression, concentration, age, or read depth.</p>
+        <div class="overflow-x-auto not-prose">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-700 text-left"><th class="py-3 px-3 text-slate-400">Public function</th><th class="py-3 px-3 text-slate-400">Runtime builtin</th><th class="py-3 px-3 text-slate-400">Use it to…</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.explore(values, options?)</code></td><td class="py-3 px-3"><code>stats_explore</code></td><td class="py-3 px-3">Summarize centre, spread, shape, missingness, and review flags.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.means(values, options?)</code></td><td class="py-3 px-3"><code>stats_means</code></td><td class="py-3 px-3">Compare arithmetic, geometric, harmonic, trimmed, RMS, median, and mode with compatible spread choices.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.shape(values, options?)</code></td><td class="py-3 px-3"><code>stats_shape</code></td><td class="py-3 px-3">Inspect skewness, kurtosis, peaks, and normal Q-Q alignment without declaring a diagnosis.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.distribution_clues(values, options?)</code></td><td class="py-3 px-3"><code>stats_distribution_clues</code></td><td class="py-3 px-3">Compare compatible normal, log-normal, Poisson, and negative-binomial clues using likelihood and AIC.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.uncertainty(values, options?)</code></td><td class="py-3 px-3"><code>stats_uncertainty</code></td><td class="py-3 px-3">Compute seeded bootstrap intervals for summaries, differences, or correlations.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.preview_transform(values, method, options?)</code></td><td class="py-3 px-3"><code>stats_transform_preview</code></td><td class="py-3 px-3">Compare before and after log, log1p, square-root, z-score, robust, or min-max transformation.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.preprocessing(values, options?)</code></td><td class="py-3 px-3"><code>stats_preprocess</code></td><td class="py-3 px-3">Find observable data-quality issues and see non-applied preprocessing alternatives.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.distribution_plot(values, options?)</code></td><td class="py-3 px-3"><code>stats_distribution_plot</code></td><td class="py-3 px-3">Draw observations, histogram, mean, median, IQR, SD bands, and outlier flags.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.distribution_ascii(values, options?)</code></td><td class="py-3 px-3"><code>stats_distribution_ascii</code></td><td class="py-3 px-3">Show the same distribution clues in a terminal-safe chart.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.normal_qq_plot(values, options?)</code></td><td class="py-3 px-3"><code>stats_normal_qq_plot</code></td><td class="py-3 px-3">Compare ordered values with normal-distribution quantiles in SVG or ASCII.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="text-xl font-bold text-white mt-8">Centre and spread belong together</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead><tr><th>When values behave like…</th><th>Useful centre</th><th>Useful spread</th></tr></thead>
+            <tbody>
+              <tr><td>Roughly symmetric, additive measurements</td><td>Arithmetic mean</td><td>SD</td></tr>
+              <tr><td>Skewed or heavy-tailed measurements</td><td>Median</td><td>IQR or MAD</td></tr>
+              <tr><td>Positive multiplicative changes</td><td>Geometric mean</td><td>Geometric SD or fold interval</td></tr>
+              <tr><td>Rates with a common numerator</td><td>Harmonic mean</td><td>Report the individual rates and design context</td></tr>
+              <tr><td>Category frequency</td><td>Mode</td><td>Counts or proportions</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Variance is the average squared distance from the mean; SD is its square root and is in the original unit. Neither is “left” or “right.” On a symmetric bell-shaped distribution, mean ± 1, 2, and 3 SD are useful visual landmarks. They are not universal outlier rules for skewed data.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-12 mb-4">2. Audit a whole table and its design</h2>
+        <div class="overflow-x-auto not-prose">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-700 text-left"><th class="py-3 px-3 text-slate-400">Public function</th><th class="py-3 px-3 text-slate-400">Runtime builtin</th><th class="py-3 px-3 text-slate-400">Use it to…</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.profile(data, options?)</code></td><td class="py-3 px-3"><code>stats_profile</code></td><td class="py-3 px-3">Inspect types, summaries, missingness, duplicates, ranges, and declared design roles.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.scan(data, options?)</code></td><td class="py-3 px-3"><code>stats_scan</code></td><td class="py-3 px-3">Run a bounded first pass with prioritized, evidence-linked next steps.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.overview_ascii(data, options?)</code></td><td class="py-3 px-3"><code>stats_overview_ascii</code></td><td class="py-3 px-3">Read a compact whole-table overview in the CLI.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.missingness(data, options?)</code></td><td class="py-3 px-3"><code>stats_missingness</code></td><td class="py-3 px-3">Inspect missing values by row, column, pair, and optional group.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.missingness_plot(data, options?)</code></td><td class="py-3 px-3"><code>stats_missingness_plot</code></td><td class="py-3 px-3">Visualize missingness in SVG or ASCII.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.design_check(data, options?)</code></td><td class="py-3 px-3"><code>stats_design_check</code></td><td class="py-3 px-3">Review repeated units, imbalance, duplicate subject/time rows, and batch/group confounding clues.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.associations(data, options?)</code></td><td class="py-3 px-3"><code>stats_associations</code></td><td class="py-3 px-3">Screen bounded numeric and categorical effect-size associations.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.report(data, options?)</code></td><td class="py-3 px-3"><code>stats_report</code></td><td class="py-3 px-3">Create a self-contained HTML or Markdown data-health report with provenance.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.guide(report, context?)</code></td><td class="py-3 px-3"><code>stats_guide</code></td><td class="py-3 px-3">Add the scientific question and experimental-unit context to a report.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.explain(report, detail?)</code></td><td class="py-3 px-3"><code>stats_explain</code></td><td class="py-3 px-3">Render quick, learning, or audit-level plain text.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.decision_map(options?)</code></td><td class="py-3 px-3"><code>stats_decision_map</code></td><td class="py-3 px-3">Browse question-led analysis alternatives without automatic selection.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-text">let audit = stat.scan(data, {
+  subject_column: "patient_id",
+  group_column: "treatment",
+  batch_column: "sequencing_batch"
+})
+
+println(stat.overview_ascii(data))
+println(stat.explain(audit))
+audit.recommendations</code></pre>
+        <p>Column roles are declared by you; BioLang does not infer experimental units or randomization from convenient column names. Missingness patterns are investigation clues, not proof that data are MCAR, MAR, or MNAR.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-12 mb-4">3. Compare groups, relationships, and categories</h2>
+        <div class="overflow-x-auto not-prose">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-700 text-left"><th class="py-3 px-3 text-slate-400">Public function</th><th class="py-3 px-3 text-slate-400">Runtime builtin</th><th class="py-3 px-3 text-slate-400">Use it to…</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.compare(values, groups, options?)</code></td><td class="py-3 px-3"><code>stats_compare</code></td><td class="py-3 px-3">Compare per-group evidence and see compatible analysis alternatives.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.relationship(x, y, options?)</code></td><td class="py-3 px-3"><code>stats_relationship</code></td><td class="py-3 px-3">Inspect complete pairs, Pearson/Spearman association, and a regression line.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.categorical(values, options?)</code></td><td class="py-3 px-3"><code>stats_categories</code></td><td class="py-3 px-3">Count levels, proportions, modes, missingness, and rare-level clues.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.group_plot(values, groups, options?)</code></td><td class="py-3 px-3"><code>stats_group_plot</code></td><td class="py-3 px-3">Draw group observations and robust summaries in SVG or ASCII.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.relationship_plot(x, y, options?)</code></td><td class="py-3 px-3"><code>stats_relationship_plot</code></td><td class="py-3 px-3">Draw a scatterplot and fitted line in SVG or ASCII.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.categorical_plot(values, options?)</code></td><td class="py-3 px-3"><code>stats_categorical_plot</code></td><td class="py-3 px-3">Draw frequency bars in SVG or ASCII.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Correlation describes association, not causation. A small p-value does not tell you whether an effect is important, whether groups were independent, or whether the study design was unbiased.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-12 mb-4">4. Omics and dependent data</h2>
+        <div class="overflow-x-auto not-prose">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-700 text-left"><th class="py-3 px-3 text-slate-400">Public function</th><th class="py-3 px-3 text-slate-400">Runtime builtin</th><th class="py-3 px-3 text-slate-400">Use it to…</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.normalization_guide(matrix, options?)</code></td><td class="py-3 px-3"><code>stats_normalization_guide</code></td><td class="py-3 px-3">Audit a dense or sparse matrix and see domain-aware normalization alternatives.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.omics_profile(matrix, options?)</code></td><td class="py-3 px-3"><code>stats_omics_profile</code></td><td class="py-3 px-3">Profile bulk RNA-seq, single-cell, proteomics, metabolomics, microbiome, or generic matrices without densifying sparse input.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.weighted_summary(values, weights, options?)</code></td><td class="py-3 px-3"><code>stats_weighted_summary</code></td><td class="py-3 px-3">Inspect weighted centre/spread, effective sample size, and weight concentration.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.time_series_diagnostics(values, options?)</code></td><td class="py-3 px-3"><code>stats_time_series_diagnostics</code></td><td class="py-3 px-3">Inspect trend, autocorrelation, Ljung-Box, and first differences in an ordered regular series.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.cluster_diagnostics(values, clusters, options?)</code></td><td class="py-3 px-3"><code>stats_cluster_diagnostics</code></td><td class="py-3 px-3">Estimate one-way ICC, cluster-size imbalance, and approximate information loss.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mt-12 mb-4">5. Check fitted models</h2>
+        <div class="overflow-x-auto not-prose">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-700 text-left"><th class="py-3 px-3 text-slate-400">Public function</th><th class="py-3 px-3 text-slate-400">Runtime builtin</th><th class="py-3 px-3 text-slate-400">Use it to…</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.linear_diagnostics(x, y, options?)</code></td><td class="py-3 px-3"><code>stats_linear_diagnostics</code></td><td class="py-3 px-3">Inspect residual form, spread, Q-Q, order, and influence for a simple linear model.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.linear_diagnostic_plot(x, y, options?)</code></td><td class="py-3 px-3"><code>stats_linear_diagnostic_plot</code></td><td class="py-3 px-3">Draw residual-versus-fitted or residual Q-Q diagnostics.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.multiple_linear_diagnostics(predictors, outcome, options?)</code></td><td class="py-3 px-3"><code>stats_multiple_linear_diagnostics</code></td><td class="py-3 px-3">Check encodings, interactions, VIF, influence, intervals, and held-out error.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.robust_linear_diagnostics(predictors, outcome, options?)</code></td><td class="py-3 px-3"><code>stats_robust_linear_diagnostics</code></td><td class="py-3 px-3">Compare Huber and ordinary least-squares coefficients as a sensitivity analysis.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.glm_diagnostics(predictors, outcome, options?)</code></td><td class="py-3 px-3"><code>stats_glm_diagnostics</code></td><td class="py-3 px-3">Diagnose binomial or Poisson fits, including convergence, dispersion, influence, and calibration or zero-count clues.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.random_intercept_model(predictors, outcome, clusters, options?)</code></td><td class="py-3 px-3"><code>stats_random_intercept_model</code></td><td class="py-3 px-3">Fit fixed effects plus one declared random intercept and report pooling and variance components.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.cox_diagnostics(time, event, predictors, options?)</code></td><td class="py-3 px-3"><code>stats_cox_diagnostics</code></td><td class="py-3 px-3">Fit a Cox model and inspect intervals, likelihood, baseline hazard, concordance, and residual clues.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-rose-500/10 border border-rose-500/30 rounded-lg p-5 my-8">
+          <h3 class="text-rose-300 font-semibold mt-0">Model checks that matter</h3>
+          <ul class="text-sm text-slate-300 mb-0">
+            <li>Check <code>converged</code> before interpreting a GLM. A non-converged logistic fit can still return misleading coefficients.</li>
+            <li><code>random_intercept_model</code> does not fit random slopes, nested effects, or crossed effects.</li>
+            <li>The Cox Schoenfeld screen is descriptive; it is not a formal replacement for <code>cox.zph</code>.</li>
+            <li>Diagnostics can reveal tension with a model, but cannot repair a weak study design.</li>
+          </ul>
+        </div>
+
+        <h2 class="text-2xl font-bold text-white mt-12 mb-4">Raw builtins versus the public API</h2>
+        <p>The runtime performs deterministic full-data calculations under the <code>stats_*</code> names. The package wrappers keep user code short and stable. For example, <code>stat.explore</code> calls <code>stats_explore</code>, and <code>stat.glm_diagnostics</code> calls <code>stats_glm_diagnostics</code>. Use the raw name only when developing or testing the runtime itself.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-12 mb-4">Where to go next</h2>
+        <ul>
+          <li>Use <a href="math-stats.html">Math &amp; Statistics</a> for direct summaries, hypothesis tests, probability functions, and mathematical operations.</li>
+          <li>Use the <a href="../../books/biostatistics/html/">Practical Biostatistics book</a> for visual, concept-first learning.</li>
+          <li>Keep the returned record with your analysis so the evidence, options, backend, and limitations remain auditable.</li>
+        </ul>
+      </article>
+
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="math-stats.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1"><span>&larr;</span> Math &amp; Statistics</a>
+        <a href="string.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">String Operations <span>&rarr;</span></a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

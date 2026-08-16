@@ -11,6 +11,7 @@
     "dev:css": "npx tailwindcss -i src/input.css -o assets/styles.css --watch",
     "build:wasm-catalog": "node tests/write_wasm_builtins.mjs",
     "test:docs:syntax": "node tests/check_cli_syntax.mjs --dir docs && node tests/check_interpolation.mjs docs",
+    "test:stats-docs": "node tests/check_stats_docs.mjs",
     "test:workbench": "node tests/somer-workbench.mjs",
     "test:workbench-import": "node tests/import-workbench.mjs",
     "prepublish-check": "node tests/prepublish-check.mjs",

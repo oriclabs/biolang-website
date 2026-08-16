@@ -126,9 +126,11 @@ pad_right("BRCA1", 10, " ")    # "BRCA1     "
 # Align output columns
 let genes = ["TP53", "BRCA1", "EGFR"]
 let pvals = [0.001, 0.05, 0.003]
-zip(genes, pvals) |> map(|pair| {
+let lines = zip(genes, pvals) |> map(|pair| {
   pad_right(pair[0], 8, " ") + str(pair[1])
-}) |> map(println)</code></pre>
+})
+println(join(lines, "\n"))</code></pre>
+          <p class="text-sm text-slate-500 mt-3"><code>println()</code> returns <code>nil</code>. Mapping it over three rows would therefore print the rows and also leave <code>[nil, nil, nil]</code> as the cell result. Joining first avoids that meaningless return list.</p>
         </section>
 
         <section class="mb-12" id="char_at">

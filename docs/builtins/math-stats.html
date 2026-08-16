@@ -23,7 +23,11 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Math &amp; Statistics</h1>
-        <p class="text-lg text-slate-400 mb-8">27 functions for descriptive statistics, hypothesis testing, mathematical operations, and ODE integration. Built for bioinformatics data analysis workflows.</p>
+        <p class="text-lg text-slate-400 mb-6">Core numeric summaries, hypothesis tests, models, probability functions, mathematical operations, and ODE integration for bioinformatics workflows.</p>
+        <a href="guided-statistics.html" class="not-prose block mb-8 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-5 hover:border-cyan-400/60 transition">
+          <h2 class="text-lg font-semibold text-cyan-300">Need help choosing and checking a method?</h2>
+          <p class="mt-1 text-sm text-slate-300">The Guided Statistics reference covers 39 explainable <code>stat.*</code> tools for exploration, visualization, preprocessing clues, study-design checks, and model diagnostics.</p>
+        </a>
 
         <!-- Descriptive Stats -->
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Descriptive Statistics</h2>
@@ -94,18 +98,26 @@ quantile(data, 0.95)   # 19.1</code></pre>
         <!-- Hypothesis Testing -->
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Hypothesis Testing</h2>
 
+        <section class="mb-12" id="ttest_one">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">ttest_one</span></h2>
+          <p class="text-slate-400 mt-2">Two-sided one-sample t-test of whether a numeric sample's mean differs from a specified reference mean. Returns the t statistic, p-value, and n − 1 degrees of freedom.</p>
+          <pre><code class="language-text">ttest_one(values, reference_mean) -> record{t_statistic, statistic, p_value, pvalue, df}</code></pre>
+          <pre><code class="language-biolang">let expression = [10.4, 10.8, 11.1, 10.7, 11.0]
+let result = ttest_one(expression, 10.0)
+println("t:", result.t_statistic, "p:", result.p_value, "df:", result.df)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Interpret this only when observations are independent and the mean-based sampling assumptions are reasonable. A p-value is not an effect size or the probability that the null hypothesis is true.</p>
+        </section>
+
         <section class="mb-12" id="ttest">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">ttest</span></h2>
-          <p class="text-slate-400 mt-2">Two-sample Student's t-test. Returns a map with t-statistic, p-value, and degrees of freedom.</p>
-          <pre><code class="language-text">ttest(a, b) -> map</code></pre>
+          <p class="text-slate-400 mt-2">Two-sided, independent two-sample Student's t-test using a pooled variance. Returns the t statistic, p-value, degrees of freedom, and difference in means.</p>
+          <pre><code class="language-text">ttest(a, b) -> record{t_statistic, statistic, p_value, pvalue, df, mean_diff}</code></pre>
           <pre><code class="language-biolang">let control = [5.1, 4.9, 5.3, 5.0, 4.8]
 let treated = [6.2, 5.8, 6.5, 6.1, 5.9]
 let result = ttest(control, treated)
-# {"t_stat": -5.27, "p_value": 0.0006, "df": 8, "significant": true}
-
-if result.p_value &lt; 0.05 {
-  println("Significant difference (p =", result.p_value, ")")
-}</code></pre>
+println("difference:", result.mean_diff)
+println("t:", result.t_statistic, "p:", result.p_value, "df:", result.df)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">This is the equal-variance version, not Welch's t-test. Report the effect and uncertainty alongside the p-value.</p>
         </section>
 
         <section class="mb-12" id="anova">
@@ -116,17 +128,49 @@ if result.p_value &lt; 0.05 {
 let g2 = [30, 32, 35, 29]
 let g3 = [18, 20, 22, 19]
 let result = anova([g1, g2, g3])
-# {"f_stat": 15.8, "p_value": 0.001, "df_between": 2, "df_within": 9}</code></pre>
+println("F:", result.f_statistic, "p:", result.p_value)
+println("df:", result.df_between, result.df_within)</code></pre>
         </section>
 
         <section class="mb-12" id="chi_square">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">chi_square</span></h2>
-          <p class="text-slate-400 mt-2">Chi-squared test for independence on a contingency table (2D list).</p>
-          <pre><code class="language-text">chi_square(observed, expected) -> map</code></pre>
+          <p class="text-slate-400 mt-2">Chi-squared goodness-of-fit test comparing observed and expected count vectors of equal length. Every expected value must be positive.</p>
+          <pre><code class="language-text">chi_square(observed, expected) -> record{chi2, statistic, p_value, pvalue, df}</code></pre>
           <pre><code class="language-biolang">let observed = [45, 55, 30, 70]
 let expected = [50, 50, 50, 50]
 let result = chi_square(observed, expected)
-# {"chi2": 4.76, "p_value": 0.029, "df": 1}</code></pre>
+println("chi-squared:", result.chi2, "p:", result.p_value, "df:", result.df)</code></pre>
+        </section>
+
+        <section class="mb-12" id="fisher_exact">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">fisher_exact</span></h2>
+          <p class="text-slate-400 mt-2">Two-sided Fisher exact test for a 2 × 2 table supplied as four non-negative cell counts.</p>
+          <pre><code class="language-text">fisher_exact(a, b, c, d) -> record{p_value, pvalue, odds_ratio}</code></pre>
+          <pre><code class="language-biolang">#             response   no response
+# treatment      12           3
+# control         4          11
+let result = fisher_exact(12, 3, 4, 11)
+println("odds ratio:", result.odds_ratio, "p:", result.p_value)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">The odds ratio describes association in this table; it does not establish causation or correct confounding.</p>
+        </section>
+
+        <section class="mb-12" id="power_t_test">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">power_t_test</span></h2>
+          <p class="text-slate-400 mt-2">Approximate required sample size per group for a two-sided, equal-size two-sample t-test. The effect size is standardized Cohen's d; defaults are alpha = 0.05 and power = 0.80.</p>
+          <pre><code class="language-text">power_t_test(effect_size, alpha?, power?) -> record{n, effect_size, alpha, power}</code></pre>
+          <pre><code class="language-biolang">let plan = power_t_test(0.5, 0.05, 0.80)
+println("Required per group:", plan.n)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">This uses a normal-quantile approximation. Inflate the result for expected dropout and revisit the assumptions when group sizes, variance, clustering, or the intended test differ.</p>
+        </section>
+
+        <section class="mb-12" id="glm">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">glm</span></h2>
+          <p class="text-slate-400 mt-2">Fit a generalized linear model from a BioLang formula and table. Supported families are <code>binomial</code> (also <code>logistic</code>), <code>gaussian</code>, and <code>poisson</code>.</p>
+          <pre><code class="language-text">glm(formula, table, family?) -> record</code></pre>
+          <p class="text-slate-400 mt-3">The returned record contains coefficients and family-specific fit information. Multi-predictor binomial and Poisson fits also report <code>converged</code> and <code>iterations</code>; check convergence before interpreting coefficients.</p>
+          <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4 mt-4">
+            <p class="text-sm text-cyan-200 mb-0">For residual, dispersion, influence, calibration, and zero-count clues, prefer <a href="guided-statistics.html" class="text-cyan-300 underline"><code>stat.glm_diagnostics</code></a>.</p>
+          </div>
         </section>
 
         <section class="mb-12" id="cor">
