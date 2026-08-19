@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BL Convert safely converts biological files and runs explicitly configured bioinformatics tools through local, WSL, or container backends.">
+  <title>BL Convert - BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/bl-convert"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <span class="text-slate-300">BL Convert</span>
+      </nav>
+
+      <article class="prose prose-invert max-w-none">
+        <h1>BL Convert</h1>
+        <p>
+          <code>bl-convert</code> is BioLang's optional, separate command-line companion for
+          safe file conversion and reproducible execution of common bioinformatics tools.
+          Built-in conversions run without Docker. External tools can use an existing native
+          or WSL installation, or an explicitly installed container image.
+        </p>
+        <div class="not-prose grid sm:grid-cols-3 gap-4 my-8">
+          <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
+            <div class="text-violet-400 font-semibold">Safe output</div>
+            <p class="mt-2 text-sm text-slate-400">Parse, validate, write temporarily, then move atomically.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
+            <div class="text-violet-400 font-semibold">No hidden installs</div>
+            <p class="mt-2 text-sm text-slate-400">Container images are pulled only by an explicit install command.</p>
+          </div>
+          <div class="rounded-lg border border-slate-800 bg-slate-900/50 p-4">
+            <div class="text-violet-400 font-semibold">Auditable runs</div>
+            <p class="mt-2 text-sm text-slate-400">Save the backend, version, arguments, limits, and timing as JSON.</p>
+          </div>
+        </div>
+
+        <h2>Install</h2>
+        <p>
+          <code>bl-convert</code> is included in every release archive beside <code>bl</code>.
+          To build it from a BioLang source checkout instead:
+        </p>
+        <pre><code class="language-bash">cargo install --path crates/bl-convert
+
+bl-convert --version
+bl-convert formats</code></pre>
+        <p>
+          The executable remains independent of <code>bl</code>. When both executables are
+          beside each other or on <code>PATH</code>, BioLang provides a delegating shortcut:
+        </p>
+        <pre><code class="language-bash">bl convert input.csv output.tsv
+bl convert formats
+bl convert tool list</code></pre>
+
+        <h2>Built-in conversions</h2>
+        <p>These conversions need no external program or container runtime:</p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr><th class="py-3 px-4">Input</th><th class="py-3 px-4">Output</th><th class="py-3 px-4">Behaviour</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr><td class="py-3 px-4">CSV / TSV</td><td class="py-3 px-4">CSV, TSV, JSON</td><td class="py-3 px-4">Correct quoting; preserves string identifiers such as <code>001</code>.</td></tr>
+              <tr><td class="py-3 px-4">JSON objects</td><td class="py-3 px-4">CSV, TSV, JSON</td><td class="py-3 px-4">Nested values become JSON text in tabular cells.</td></tr>
+              <tr><td class="py-3 px-4">BED</td><td class="py-3 px-4">BED</td><td class="py-3 px-4">Validates coordinates and normalizes records. <code>track</code>/<code>browser</code> headers pass through; a contig named <code>track...</code> is data.</td></tr>
+              <tr><td class="py-3 px-4">VCF</td><td class="py-3 px-4">BED6</td><td class="py-3 px-4">Converts 1-based VCF positions to 0-based BED starts.</td></tr>
+              <tr><td class="py-3 px-4">GFF3 / GTF</td><td class="py-3 px-4">BED6</td><td class="py-3 px-4">Converts inclusive coordinates to half-open BED intervals.</td></tr>
+              <tr><td class="py-3 px-4">FASTA</td><td class="py-3 px-4">FASTA</td><td class="py-3 px-4">Validates records and applies the requested line width.</td></tr>
+              <tr><td class="py-3 px-4">FASTQ</td><td class="py-3 px-4">FASTQ, FASTA</td><td class="py-3 px-4">Normalizes four-line records and keeps the <code>+</code> line description; reports quality loss for FASTA.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Add <code>.gz</code> for gzip input or output. <code>.bgz</code> input is readable,
+          but BGZF output is rejected until it can be written with a true indexed BGZF writer.
+          JSON input is materialized to discover all object keys; other supported record types
+          stream with bounded buffers.
+        </p>
+
+        <h2>Convert and inspect</h2>
+        <pre><code class="language-bash">bl-convert inspect variants.vcf.gz
+bl-convert convert samples.csv samples.tsv
+bl-convert convert variants.vcf.gz variants.bed.gz
+bl-convert convert genes.gff3 genes.bed --feature gene
+bl-convert convert reads.fastq reads.fasta --report conversion.json</code></pre>
+        <p>Override extension detection and preview a conversion when needed:</p>
+        <pre><code class="language-bash">bl-convert inspect unknown.data --from bed --json
+bl-convert convert incoming.data normalized.tsv --from csv --to tsv --dry-run</code></pre>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr><th class="py-3 px-4">Conversion option</th><th class="py-3 px-4">Purpose</th></tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr><td class="py-3 px-4 font-mono">--force</td><td class="py-3 px-4">Replace an existing output.</td></tr>
+              <tr><td class="py-3 px-4 font-mono">--dry-run</td><td class="py-3 px-4">Parse and convert without creating output.</td></tr>
+              <tr><td class="py-3 px-4 font-mono">--json</td><td class="py-3 px-4">Print a machine-readable result.</td></tr>
+              <tr><td class="py-3 px-4 font-mono">--report FILE</td><td class="py-3 px-4">Save records, warnings, and information loss as JSON.</td></tr>
+              <tr><td class="py-3 px-4 font-mono">--feature TYPE</td><td class="py-3 px-4">Keep one GFF/GTF feature, such as <code>gene</code> or <code>exon</code>.</td></tr>
+              <tr><td class="py-3 px-4 font-mono">--name-attribute NAME</td><td class="py-3 px-4">Choose the GFF/GTF attribute used for the BED name.</td></tr>
+              <tr><td class="py-3 px-4 font-mono">--line-width N</td><td class="py-3 px-4">Set FASTA wrapping; default 80.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Choose an external-tool backend</h2>
+        <pre><code class="language-bash">bl-convert doctor
+bl-convert doctor --json
+bl-convert tool catalog
+bl-convert tool list</code></pre>
+        <p>
+          Prefer an existing local installation when it is already managed by your system.
+          Use WSL when the tool is installed there. Use a container for a pinned, isolated
+          backend, or Apptainer/Singularity on a compatible HPC system.
+        </p>
+
+        <h3>Register a native or WSL tool</h3>
+        <pre><code class="language-bash"># Find an existing native executable on PATH
+bl-convert tool register samtools --local
+
+# Record one exact executable
+bl-convert tool register samtools --path C:\tools\samtools.exe
+
+# Verify an existing tool inside WSL
+bl-convert tool register samtools --wsl
+bl-convert tool register samtools --wsl --distribution Ubuntu</code></pre>
+        <p>
+          Registration verifies and records the executable; it does not install or copy it.
+          Only one of <code>--local</code>, <code>--path</code>, or <code>--wsl</code> may be used.
+        </p>
+
+        <h3>Explicitly install a container tool</h3>
+        <pre><code class="language-bash">bl-convert tool install samtools
+bl-convert tool install bcftools --runtime podman
+bl-convert tool status samtools</code></pre>
+        <p>
+          Docker, Podman, Apptainer, and Singularity are supported. Finding a Docker command
+          does not mean its daemon is running; <code>doctor</code> checks readiness. Images use
+          pinned BioContainers tags, never <code>latest</code>.
+        </p>
+
+        <h2>Pass any upstream parameter</h2>
+        <p>
+          Options before <code>--</code> configure BL Convert. Everything after <code>--</code>
+          is passed directly to the selected program as separate arguments, without a shell:
+        </p>
+        <pre><code class="language-bash">bl-convert tool run samtools --workdir C:\analysis --cpus 4 --memory 8g --report samtools-run.json -- view -@ 4 -b -o reads.bam reads.sam</code></pre>
+        <p>Multi-command images allow only their catalogued executables:</p>
+        <pre><code class="language-bash">bl-convert tool run htslib --executable tabix --workdir C:\analysis -- -p vcf variants.vcf.gz</code></pre>
+
+        <h3>A tested samtools tutorial sequence</h3>
+        <p>
+          BL Convert's opt-in integration suite executes this sequence against a tiny real
+          SAM file through the pinned samtools container. It asserts biological outputs, not
+          only successful exit codes:
+        </p>
+        <pre><code class="language-bash">bl-convert tool run samtools --workdir ./tutorial -- view -bo aln.bam tutorial.sam
+bl-convert tool run samtools --workdir ./tutorial -- sort -@ 2 -m 1M -o aln.sorted.bam aln.bam
+bl-convert tool run samtools --workdir ./tutorial -- index aln.sorted.bam
+bl-convert tool run samtools --workdir ./tutorial -- quickcheck -v aln.sorted.bam
+bl-convert tool run samtools --workdir ./tutorial -- view -c aln.sorted.bam
+bl-convert tool run samtools --workdir ./tutorial -- view aln.sorted.bam chr1:10-24
+bl-convert tool run samtools --workdir ./tutorial -- flagstat -O json aln.sorted.bam
+bl-convert tool run samtools --workdir ./tutorial -- stats aln.sorted.bam</code></pre>
+        <p>
+          The same test covers FASTA indexing, a reference-backed CRAM round trip, paths with
+          spaces, invalid options, malformed SAM input, provenance, and <code>bl convert</code>
+          delegation. Keep shell redirection outside the <code>--</code> boundary, and prefer
+          samtools' <code>-o FILE</code> for binary output on Windows.
+        </p>
+
+        <h2>Files, mounts, and isolation</h2>
+        <p>
+          For a container run, <code>--workdir</code> is mounted at <code>/data</code> and becomes
+          the process working directory. Refer to files there using relative paths. Mount
+          references separately with a container path:
+        </p>
+        <pre><code class="language-bash">bl-convert tool run samtools --workdir C:\analysis --mount C:\refs=/refs:ro -- view -T /refs/hg38.fa reads.cram</code></pre>
+        <p>
+          <code>--mount</code> accepts <code>HOST=/container/path[:ro|:rw]</code> and may be
+          repeated. It defaults to read-only. Docker and Podman networking is disabled unless
+          <code>--allow-network</code> is given. Use <code>--read-only</code> when the working
+          directory itself should not be writable.
+        </p>
+        <p>
+          Native and WSL programs are not sandboxes. Container-only mounts, CPU limits, memory
+          limits, and network controls are rejected for those backends rather than reported as
+          protections that cannot be enforced.
+        </p>
+
+        <h2>Provenance and removal</h2>
+        <p>
+          A run report records the backend, exact image or executable, detected version,
+          selected command, arguments, mounts, resource settings, network policy, exit code,
+          and elapsed time. Keep it with the output and analysis script.
+        </p>
+        <pre><code class="language-bash">bl-convert tool run samtools --workdir ./analysis --report samtools-view.json -- view -b reads.sam
+
+# Forget a registration but retain the external software/image
+bl-convert tool remove samtools
+
+# Also remove a managed container image
+bl-convert tool remove samtools --purge</code></pre>
+        <p>
+          Tool state is stored below <code>~/.biolang/convert/tools.json</code>, or below
+          <code>BL_CONVERT_HOME</code> when that variable is set. Removing a native or WSL
+          registration never uninstalls the external program.
+        </p>
+
+        <h2>Curated tools</h2>
+        <p>
+          The initial catalog includes samtools, bcftools, HTSlib (<code>bgzip</code> and
+          <code>tabix</code>), bedtools, seqkit, fastp, FastQC, MultiQC, cutadapt, minimap2,
+          Bowtie2, and STAR. Run <code>bl-convert tool catalog --json</code> for the exact
+          current images, tags, executables, and version checks.
+        </p>
+
+        <h2>Troubleshooting</h2>
+        <ul>
+          <li><strong>No runtime is ready:</strong> start Docker/Podman, install a suitable runtime, or register a local/WSL tool.</li>
+          <li><strong>Tool is not installed:</strong> the catalog knows it, but you must choose a backend with <code>tool register</code> or <code>tool install</code>.</li>
+          <li><strong>Output exists:</strong> review the path, then use <code>--force</code> for conversion or <code>--force-report</code> for a run report.</li>
+          <li><strong>Container cannot find a file:</strong> use a relative path under <code>--workdir</code>, or mount the host directory and use its container path.</li>
+          <li><strong>Tool option rejected:</strong> place all external-tool arguments after <code>--</code>.</li>
+        </ul>
+
+        <h2>Scope and licences</h2>
+        <p>
+          BL Convert and BioLang are MIT licensed. External programs and images retain their
+          own licences and run across a process/container boundary; their code is not linked
+          into BioLang. Check each tool's licence and citation requirements when distributing
+          images or publishing results.
+        </p>
+        <p>
+          The generic runner exposes a registered tool's full command line. Typed wrappers
+          such as <code>bl-convert sort</code>, and built-in BAM, Parquet, or indexed BGZF
+          conversion, are not currently implemented.
+        </p>
+      </article>
+
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="cli.html" class="text-violet-400 hover:text-violet-300">&larr; CLI</a>
+        <a href="repl.html" class="text-violet-400 hover:text-violet-300">REPL &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

@@ -23,14 +23,19 @@
       <article class="prose prose-invert max-w-none">
         <h1>Tools</h1>
         <p>
-          BioLang ships with a complete toolchain &mdash; CLI, interactive REPL, language server,
-          bytecode compiler, and a plugin system. Everything is bundled in a single binary.
+          BioLang ships with a complete core toolchain &mdash; CLI, interactive REPL, language
+          server, bytecode compiler, and a plugin system. Optional companion executables keep
+          specialized dependencies outside the core binary.
         </p>
 
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8 not-prose">
           <a href="cli.html" class="block bg-slate-900/50 border border-slate-800 rounded-lg p-5 hover:border-violet-500/30 transition-colors">
             <h3 class="text-white font-semibold mb-1">CLI</h3>
             <p class="text-sm text-slate-400">Run scripts, manage plugins, and interact with BioLang from the command line.</p>
+          </a>
+          <a href="bl-convert.html" class="block bg-slate-900/50 border border-slate-800 rounded-lg p-5 hover:border-violet-500/30 transition-colors">
+            <h3 class="text-white font-semibold mb-1">BL Convert</h3>
+            <p class="text-sm text-slate-400">Safely convert biological files and run explicitly configured local, WSL, or container tools.</p>
           </a>
           <a href="repl.html" class="block bg-slate-900/50 border border-slate-800 rounded-lg p-5 hover:border-violet-500/30 transition-colors">
             <h3 class="text-white font-semibold mb-1">REPL</h3>

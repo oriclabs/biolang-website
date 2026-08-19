@@ -31,6 +31,13 @@
     toggle.disabled = true;
     toggle.title = 'Prepare a raster canvas fallback while preserving the SVG';
     controls.appendChild(toggle);
+    var download = document.createElement('button');
+    download.type = 'button';
+    download.className = 'cell-figure-toggle cell-figure-download';
+    download.textContent = 'Download PNG';
+    download.disabled = true;
+    download.title = 'Download the prepared canvas fallback as a PNG image';
+    controls.appendChild(download);
     figure.insertBefore(controls, figure.firstChild);
 
     var canvas = document.createElement('canvas');
@@ -82,6 +89,7 @@
         context.setTransform(scale, 0, 0, scale, 0, 0);
         context.drawImage(image, 0, 0, size.width, size.height);
         toggle.disabled = false;
+        download.disabled = false;
         toggle.title = 'Switch between the original SVG and its canvas fallback';
         // Some HTML hosts retain the element but collapse inline SVG. Prefer
         // the prepared canvas automatically only in that failure case.
@@ -105,6 +113,17 @@
       if (toggle.dataset.mode === 'canvas') showSvg();
       else showCanvas();
     });
+    download.addEventListener('click', function () {
+      try {
+        var link = document.createElement('a');
+        link.download = figure.dataset.filename || 'biolang-plot.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      } catch (_) {
+        download.disabled = true;
+        download.title = 'PNG download is unavailable in this browser';
+      }
+    });
   }
 
   function enhance(root) {
@@ -114,6 +133,12 @@
   }
 
   window.__blEnhanceFigures = enhance;
+  // The local notebook server replaces cell output after the initial page
+  // load. Its completion event gives those plots the same fallback as static
+  // exports and plots produced by the browser/WASM runtime.
+  document.addEventListener('bl:figures-updated', function (event) {
+    enhance(event.detail && event.detail.root ? event.detail.root : document);
+  });
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { enhance(document); });
   } else {

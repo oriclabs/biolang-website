@@ -7,7 +7,7 @@ material.
 | Repository | Owns |
 |---|---|
 | [`oriclabs/biolang`](https://github.com/oriclabs/biolang) | Compiler, runtime, CLI, packages, desktop workbench, language reference, and browser WASM |
-| [`oriclabs/biolang-workflows`](https://github.com/oriclabs/biolang-workflows) | Examples, practical books, courses, workflows, benchmarks, and independent validation |
+| [`oriclabs/biolang-workflows`](https://github.com/oriclabs/biolang-workflows) | Examples, practical courses, notebooks, workflows, benchmarks, and independent validation |
 | `oriclabs/biolang-website` | Static pages, website components, browser tests, custom domain, and deployment |
 
 ## How publication works
@@ -17,10 +17,10 @@ as the static shell, then builds and stages:
 
 - the language reference, workbench, WASM runtime, and example packs from
   `biolang`;
-- practical books and courses from `biolang-workflows`;
+- practical courses and learning material from `biolang-workflows`;
 - the assembled site as one GitHub Pages artifact.
 
-Generated books, packs, WASM, and workbench bundles are ignored here. They are
+Generated learning sites, packs, WASM, and workbench bundles are ignored here. They are
 never hand-edited and do not create large generated diffs in any source
 repository.
 
@@ -36,11 +36,10 @@ npm run build
 npm run serve
 ```
 
-That serves the authored static pages. The generated books, playground runtime,
+That serves the authored static pages. The generated learning sites, playground runtime,
 packs, and workbench are present only in a fully assembled deployment unless
 you stage them from adjacent BioLang checkouts.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-

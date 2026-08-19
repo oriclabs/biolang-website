@@ -140,6 +140,21 @@ bl import - --from r --name analysis.R --output analysis.bl</code></pre>
         <pre><code class="language-bash">bl doctor
 bl metadata --format json</code></pre>
 
+        <h2>bl convert</h2>
+        <p>
+          Delegate safe biological and tabular file conversion to the optional, separate
+          <code>bl-convert</code> executable, which ships in the same release archive.
+          Both must sit beside each other or be available on <code>PATH</code>:
+        </p>
+        <pre><code class="language-bash">bl convert input.csv output.tsv
+bl convert variants.vcf.gz variants.bed.gz
+bl convert tool list</code></pre>
+        <p>
+          See the <a href="bl-convert.html" class="text-violet-400">BL Convert guide</a>
+          for installation, supported formats, local/WSL registration, BioContainers,
+          detailed tool arguments, mounts, limits, and provenance reports.
+        </p>
+
         <h2>Testing scripts</h2>
         <p>
           Write test functions with <code>assert</code>, call them from the script, and run

@@ -86,8 +86,10 @@ jobs:
         working-directory: _core
         run: |
           node scripts/build-packs.mjs --out website/packs
-          node scripts/build-data-bundle.mjs --out website/packs
           node scripts/generate-pack-docs.mjs --out website/docs/examples
+
+      - name: Build sample-data bundle
+        run: node scripts/build-data-bundle.mjs --out ../_core/website/packs
 
       - name: Build browser workbench
         working-directory: _core/desktop

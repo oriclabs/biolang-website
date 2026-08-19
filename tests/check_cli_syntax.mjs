@@ -19,7 +19,12 @@ const pick = (flag) => {
 };
 const ONLY = pick("--dir");
 const JSON_OUT = pick("--json");
-const BL = path.resolve(ROOT, pick("--bl") || "../target/debug/bl.exe");
+const executable = process.platform === "win32" ? "bl.exe" : "bl";
+const BL = path.resolve(
+  process.env.BIOLANG_CLI
+    || pick("--bl")
+    || path.join(ROOT, "..", "biolang", "target", "debug", executable),
+);
 const CONCURRENCY = Math.max(1, Number(pick("--concurrency") || 8));
 
 const ENTITIES = {
