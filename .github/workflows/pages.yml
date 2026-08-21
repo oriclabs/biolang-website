@@ -17,6 +17,10 @@ on:
         description: BioLang Workflows branch, tag, or commit
         required: false
         default: main
+      statistics_ref:
+        description: BioLang Statistics branch, tag, or commit
+        required: false
+        default: main
 
 permissions:
   contents: read
@@ -48,6 +52,13 @@ jobs:
           ref: ${{ inputs.workflows_ref || 'main' }}
           path: _workflows
 
+      - name: Check out BioLang Statistics
+        uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang-statistics
+          ref: ${{ inputs.statistics_ref || 'main' }}
+          path: _statistics
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -64,6 +75,7 @@ jobs:
             --exclude '.github' \
             --exclude '_core' \
             --exclude '_workflows' \
+            --exclude '_statistics' \
             --exclude 'node_modules' \
             ./ _core/website/
 
@@ -132,6 +144,18 @@ jobs:
           mdbook build _workflows/courses/hbc-scrnaseq
           mdbook build _workflows/courses/hbc-scrnaseq-validated
 
+      # Its build-dir is already ../site, so the only thing that has to know
+      # about the subdirectory is mdbook's generated 404 page -- every other
+      # page links relatively. site-url has to land inside [output.html];
+      # appending it would attach it to the last table in the file instead.
+      - name: Build the statistics book
+        run: |
+          sed -i '/^\[output\.html\]$/a site-url = "/books/statistics/"' \
+            _statistics/book/book.toml
+          mdbook build _statistics/book
+          mkdir -p _core/website/books/statistics
+          cp -r _statistics/site/. _core/website/books/statistics/
+
       - name: Stage practical books and verify stable URLs
         run: |
           cp -r _workflows/website/books/. _core/website/books/
@@ -140,6 +164,7 @@ jobs:
           test -f _core/website/books/language/html/index.html
           test -f _core/website/books/biostatistics/html/index.html
           test -f _core/website/books/hbc-scrnaseq-validated/index.html
+          test -f _core/website/books/statistics/index.html
           test -f _core/website/workbench/index.html
           test -f _core/website/wasm/bl_wasm_bg.wasm
 
