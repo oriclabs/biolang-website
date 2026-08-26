@@ -402,6 +402,8 @@ const wasmReady = (async () => {
 
 // ── Local file registry ──
 const localFiles = new Map();
+// Files the 50 MB reader cap cut short, mapped to their real size on disk.
+const truncatedFiles = new Map();
 let editorNotebook = false;
 window.__blFetch = {
   sync(url) {
@@ -869,13 +871,29 @@ function openFiles(fileList) {
   }
   files.filter(file => !importFormat(file.name)).forEach(file => {
     const reader = new FileReader();
+    // Reading the whole of a multi-gigabyte file into a JS string is not an
+    // option, so large files are cut. Saying so is not optional: a VCF that
+    // silently loses its tail still counts, filters and plots, and every
+    // number downstream is wrong with nothing on screen to suggest it.
+    const CAP = 50 * 1024 * 1024;
+    const cut = file.size > CAP;
     reader.onload = () => {
       localFiles.set(file.name, reader.result);
+      if (cut) {
+        truncatedFiles.set(file.name, file.size);
+        appendEditorOutput(
+          "Truncated " + file.name + ": read the first " + fmtBytes(CAP) + ", " +
+          fmtBytes(file.size - CAP) + " not read. " +
+          "Results from this file are incomplete.",
+          "error");
+      } else {
+        truncatedFiles.delete(file.name);
+      }
       renderFiles();
       $("files-count").textContent = localFiles.size;
       $("file-status").textContent = localFiles.size + " files";
     };
-    reader.readAsText(file.size > 50 * 1024 * 1024 ? file.slice(0, 50 * 1024 * 1024) : file);
+    reader.readAsText(cut ? file.slice(0, CAP) : file);
   });
 }
 
@@ -887,8 +905,11 @@ function renderFiles() {
     card.className = "file-card";
     const ext = (name.match(/\.([^.]+)$/) || [,"txt"])[1].toLowerCase();
     const lines = content.split("\n").length;
+    const cutFrom = truncatedFiles.get(name);
     card.innerHTML = '<div class="name">' + esc(name) + '</div>' +
-      '<div class="meta">' + fmtBytes(content.length) + ' · ' + lines.toLocaleString() + ' lines · .' + ext + '</div>';
+      '<div class="meta">' + fmtBytes(content.length) + ' · ' + lines.toLocaleString() + ' lines · .' + ext + '</div>' +
+      (cutFrom ? '<div class="meta" style="color:var(--rd)">incomplete — ' +
+        fmtBytes(cutFrom - content.length) + ' not read</div>' : '');
     card.addEventListener("click", () => {
       if (ext === "bl" || ext === "bln") {
         editorCode.value = content;

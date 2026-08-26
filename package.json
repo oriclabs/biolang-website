@@ -12,10 +12,12 @@
     "build:wasm-catalog": "node tests/write_wasm_builtins.mjs",
     "test:docs:syntax": "node tests/check_cli_syntax.mjs --dir docs && node tests/check_interpolation.mjs docs",
     "test:links": "node scripts/check-site-links.mjs",
+    "test:notebook": "node tests/notebook-format.mjs && node tests/notebook-wasm-smoke.mjs",
     "build:data": "node scripts/build-data-bundle.mjs",
     "test:stats-docs": "node tests/check_stats_docs.mjs",
     "test:workbench": "node tests/somer-workbench.mjs",
     "test:workbench-import": "node tests/import-workbench.mjs",
+    "test:file-truncation": "node tests/file-truncation.mjs",
     "prepublish-check": "node tests/prepublish-check.mjs",
     "prepublish-check:report": "playwright show-report tests/e2e/report"
   },
