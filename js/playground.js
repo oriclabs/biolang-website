@@ -120,6 +120,13 @@
     var names = {}, m;
     var re = /(?:^|\n)\s*(?:let|fn)\s+([A-Za-z_][A-Za-z0-9_]*)/g;
     while ((m = re.exec(code))) names[m[1]] = true;
+    // `value |> into name` creates page state just like `let name = value`.
+    // If the producing block is CLI-only, every later block that reads the
+    // name must be CLI-only too. Missing this case left a Run button on the
+    // protein tutorial's `sorted` consumer even though its producer depended
+    // on a UniProt-only block.
+    re = /\|>\s*into\s+([A-Za-z_][A-Za-z0-9_]*)/g;
+    while ((m = re.exec(code))) names[m[1]] = true;
     return names;
   }
 
@@ -337,10 +344,12 @@
     // Read operations are allowed — fetch bridge loads data from server
     // BAM/SAM are binary formats that can't be fetched as text
     if (/\b(read_sam|read_bam)\b/.test(text)) return true;
-    // Network APIs: CLI-only (require API keys or lack CORS support)
-    // Note: ncbi_search, ncbi_gene, ncbi_sequence, ncbi_summary, ncbi_fetch work in WASM
-    // because NCBI E-utilities support CORS and are accessed via the fetch hook.
-    if (/\b(ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/.test(text)) return true;
+    // Remote APIs are CLI-only on documentation pages. Even an endpoint that
+    // currently permits CORS can fail because the reader is offline, rate
+    // limited, or the browser forbids the synchronous request used by the
+    // WASM file bridge. A visible Run button promises a local, deterministic
+    // example, so network calls get an explicit CLI-only button instead.
+    if (/\b(ncbi_search|ncbi_gene|ncbi_sequence|ncbi_summary|ncbi_fetch|ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|uniprot_fasta|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/.test(text)) return true;
     // LLM chat
     if (/\b(chat|chat_code|llm|ask_llm)\s*\(/.test(text)) return true;
     // Notebooks and pipelines

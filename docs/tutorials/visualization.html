@@ -91,7 +91,7 @@ let time_data = table({
 let p2 = plot(time_data, {
   x:      "hour",
   y:      "expression",
-  mode:   "line",
+  type:   "line",
   title:  "Expression Over Time",
   xlabel: "Time (hours)",
   ylabel: "Relative Expression",
@@ -112,7 +112,12 @@ let p3 = plot(expr, {
   title:    "Gene A vs Gene B by Treatment",
   xlabel:   "Gene A (CPM)",
   ylabel:   "Gene B (CPM)",
-})</code></pre>
+})
+
+# Emit every SVG so the inline runner displays all three figures.
+println(p)
+println(p2)
+p3</code></pre>
 
         <!-- Step 2 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Histograms with <code>histogram()</code></h2>
@@ -148,7 +153,10 @@ let h2 = histogram(quality_scores, {
   xlabel: "Phred Quality Score",
   ylabel: "Count",
   color:  "#22d3ee",
-})</code></pre>
+})
+
+println(h)
+h2</code></pre>
 
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — Volcano Plots with <code>volcano()</code></h2>
@@ -174,8 +182,8 @@ let de = table({
 
 # Basic volcano plot
 let v = volcano(de, {
-  x:             "log2fc",
-  y:             "pvalue",
+  fc:            "log2fc",
+  p:             "pvalue",
   label:         "gene",
   fc_threshold:  1.0,
   p_threshold:   0.05,
@@ -191,14 +199,17 @@ let v = volcano(de, {
 
 # Highlight specific genes of interest
 let v2 = volcano(de, {
-  x:          "log2fc",
-  y:          "pvalue",
+  fc:         "log2fc",
+  p:          "pvalue",
   label:      "gene",
   highlight:  ["TP53", "MYC", "VEGFA"],
   fc_threshold: 1.5,
   p_threshold:  1e-4,
   title:      "Key Oncogenes Highlighted",
-})</code></pre>
+})
+
+println(v)
+v2</code></pre>
 
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — MA Plots with <code>ma_plot()</code></h2>
@@ -221,8 +232,8 @@ let de = table({
 
 # Basic MA plot
 let m = ma_plot(de, {
-  x:      "mean_expr",
-  y:      "log2fc",
+  a:      "mean_expr",
+  m:      "log2fc",
   title:  "MA Plot — Treated vs Control",
   xlabel: "Average Expression (log2 CPM)",
   ylabel: "log2 Fold Change",
@@ -230,8 +241,8 @@ let m = ma_plot(de, {
 
 # MA plot with significance coloring
 let m2 = ma_plot(de, {
-  x:           "mean_expr",
-  y:           "log2fc",
+  a:           "mean_expr",
+  m:           "log2fc",
   label:       "gene",
   pvalue:      "pvalue",
   p_threshold: 0.05,
@@ -240,7 +251,10 @@ let m2 = ma_plot(de, {
     sig: "#8b5cf6",
     ns:  "#475569",
   },
-})</code></pre>
+})
+
+println(m)
+m2</code></pre>
 
         <!-- Step 5 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Heatmaps with <code>heatmap()</code></h2>
@@ -262,25 +276,27 @@ let expr = table({
 })
 
 let sample_cols = ["ctrl_1", "ctrl_2", "ctrl_3", "treat_1", "treat_2", "treat_3"]
+let expr_values = select(expr, ...sample_cols)
 
 # Basic heatmap
-let h = heatmap(expr, {
-  row_labels:   "gene",
+let h = heatmap(expr_values, {
+  row_labels:   col(expr, "gene"),
   col_labels:   sample_cols,
-  color_scale:  "blue_white_red",
+  colors:       "blue_white_red",
   title:        "Gene Expression Heatmap",
 })
 
 # Heatmap with clustering and z-score normalization
-let h2 = heatmap(expr, {
-  row_labels:    "gene",
+let h2 = heatmap(expr_values, {
+  row_labels:    col(expr, "gene"),
   col_labels:    sample_cols,
-  cluster_rows:  true,
-  cluster_cols:  true,
-  color_scale:   "blue_white_red",
-  color_range:   [-3, 3],
+  cluster:       true,
+  colors:        "blue_white_red",
   title:         "Top DE Genes (z-scored)",
-})</code></pre>
+})
+
+println(h)
+h2</code></pre>
 
         <!-- Step 6 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — Genome Tracks with <code>genome_track()</code></h2>
@@ -335,7 +351,11 @@ let t3 = genome_track(genes, {
   label:  "name",
   strand: "strand",
   title:  "TP53 Gene Structure",
-})</code></pre>
+})
+
+println(t)
+println(t2)
+t3</code></pre>
 
         <!-- Step 7 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Saving Plots with <code>save_svg()</code></h2>
@@ -385,8 +405,8 @@ let de = read_csv("results/de_results.csv")
 
 # 1. Volcano plot of DE results
 let v = volcano(de, {
-  x:             "log2fc",
-  y:             "pvalue",
+  fc:            "log2fc",
+  p:             "pvalue",
   label:         "gene",
   fc_threshold:  1.0,
   p_threshold:   0.05,
@@ -397,8 +417,8 @@ save_svg(v, "figures/volcano.svg")
 
 # 2. MA plot of the same results
 let m = ma_plot(de, {
-  x:           "mean_expr",
-  y:           "log2fc",
+  a:           "mean_expr",
+  m:           "log2fc",
   pvalue:      "pvalue",
   p_threshold: 0.05,
   title:       "MA Plot",
@@ -420,16 +440,17 @@ let top_genes = de
   |> arrange("pvalue")
   |> head(20)
 
-let expr_matrix = read_csv("data/expression.csv")
+let expr_matrix = read_csv("data/expression_matrix.csv")
   |> filter(|r| r.gene in col(top_genes, "gene"))
 
 let samples = ["ctrl_1", "ctrl_2", "ctrl_3", "treat_1", "treat_2", "treat_3"]
+let heatmap_values = select(expr_matrix, ...samples)
 
-heatmap(expr_matrix, {
-  row_labels:   "gene",
+heatmap(heatmap_values, {
+  row_labels:   col(expr_matrix, "gene"),
   col_labels:   samples,
-  cluster_rows: true,
-  color_scale:  "blue_white_red",
+  cluster:      true,
+  colors:       "blue_white_red",
   title:        "Top 20 DE Genes",
 }) |> save_svg("figures/heatmap.svg")
 
@@ -447,7 +468,7 @@ genome_track(regions, {
 }) |> save_svg("figures/genome_track.svg")
 
 # 6. General scatter plot of expression correlation
-let scatter_data = read_csv("data/expression.csv")
+let scatter_data = read_csv("data/expression_matrix.csv")
 plot(scatter_data, {
   x:      "ctrl_mean",
   y:      "treat_mean",

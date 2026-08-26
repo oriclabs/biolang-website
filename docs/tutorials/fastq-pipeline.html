@@ -163,7 +163,7 @@ let result = filter_reads(
 )
 
 println(f"Passed filters: {result.passed} of {result.total} reads")
-let clean = read_fastq(result.output)</code></pre>
+let clean = read_fastq("data/reads.filtered.fastq")</code></pre>
 
         <!-- Step 5 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Trimming Low-Quality Ends</h2>
@@ -180,8 +180,8 @@ let trimmed_list = read_fastq(trim_result.output)
 println(f"After trimming: {trim_result.passed_reads} reads")
 
 # Compare stats before and after
-let raw_stats = read_stats(reads)
-let trim_stats = read_stats(trimmed_list)
+let raw_stats = read_stats("data/reads.fastq")
+let trim_stats = read_stats(trim_result.output)
 println(f"Mean length before: {round(raw_stats.length.mean, 1)}")
 println(f"Mean length after:  {round(trim_stats.length.mean, 1)}")
 
@@ -211,7 +211,7 @@ let first_kmers = kmers(trimmed_list[0].seq, k)
 println(f"K-mers in first read: {len(first_kmers)}")
 
 # Check for adapter contamination
-let detected = detect_adapters(reads)
+let detected = detect_adapters("data/reads.fastq")
 println("Detected adapters:")
 println(detected)</code></pre>
 
@@ -251,15 +251,15 @@ fn run_qc(input_path, output_path) {
   let clean = read_fastq(output_path)
 
   # Compute stats on both raw and clean
-  let raw_stats = read_stats(read_fastq(input_path))
-  let clean_stats = read_stats(clean)
+  let raw_stats = read_stats(input_path)
+  let clean_stats = read_stats(output_path)
 
   # Print comparison
   println("\n=== QC Report ===")
   println("                  Raw        Clean")
   println(f"Reads:        {raw_stats.total_reads}     {clean_stats.total_reads}")
   println(f"Mean length:  {round(raw_stats.length.mean, 1)}  {round(clean_stats.length.mean, 1)}")
-  println(f"Mean quality: {round(raw_stats.mean_quality, 2)}     {round(clean_stats.mean_quality, 2)}")
+  println(f"Mean quality: {round(raw_stats.quality.mean, 2)}     {round(clean_stats.quality.mean, 2)}")
   println(f"Mean GC:      {round(raw_stats.gc_content, 4)}   {round(clean_stats.gc_content, 4)}")
   println(f"Q30 %%:        {round(raw_stats.quality.q30_pct, 1)}      {round(clean_stats.quality.q30_pct, 1)}")
 
@@ -279,16 +279,16 @@ run_qc("examples/sample.fastq", "examples/sample_clean.fastq")</code></pre>
 let raw = read_fastq("examples/sample.fastq")
 let clean = read_fastq("examples/sample_clean.fastq")
 
-let raw_stats = read_stats(raw)
-let clean_stats = read_stats(clean)
+let raw_stats = read_stats("examples/sample.fastq")
+let clean_stats = read_stats("examples/sample_clean.fastq")
 
 # Build a comparison table
 let labels = ["count", "mean_length", "mean_quality", "gc_content", "q20_pct", "q30_pct"]
 let raw_vals = [raw_stats.total_reads, round(raw_stats.length.mean, 1),
-                round(raw_stats.mean_quality, 2), round(raw_stats.gc_content, 4),
+                round(raw_stats.quality.mean, 2), round(raw_stats.gc_content, 4),
                 round(raw_stats.quality.q20_pct, 1), round(raw_stats.quality.q30_pct, 1)]
 let clean_vals = [clean_stats.total_reads, round(clean_stats.length.mean, 1),
-                  round(clean_stats.mean_quality, 2), round(clean_stats.gc_content, 4),
+                  round(clean_stats.quality.mean, 2), round(clean_stats.gc_content, 4),
                   round(clean_stats.quality.q20_pct, 1), round(clean_stats.quality.q30_pct, 1)]
 
 let summary = to_table(map(

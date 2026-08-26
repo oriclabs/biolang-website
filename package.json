@@ -11,6 +11,8 @@
     "dev:css": "npx tailwindcss -i src/input.css -o assets/styles.css --watch",
     "build:wasm-catalog": "node tests/write_wasm_builtins.mjs",
     "test:docs:syntax": "node tests/check_cli_syntax.mjs --dir docs && node tests/check_interpolation.mjs docs",
+    "test:tutorials:cli": "node scripts/check-doc-blocks.mjs --dir docs/tutorials",
+    "test:tutorials:live": "node scripts/check-doc-blocks.mjs --dir docs/tutorials --live",
     "test:links": "node scripts/check-site-links.mjs",
     "test:notebook": "node tests/notebook-format.mjs && node tests/notebook-wasm-smoke.mjs",
     "test:notebook-browser": "node tests/notebook-browser.mjs",

@@ -125,7 +125,8 @@ let total_reads = sample_cols |> map(|s| sum(col(expressed, s)))
 for i in range(0, len(sample_cols)) {
   let s = sample_cols[i]
   let total = total_reads[i]
-  cpm_table = mutate(cpm_table, s, |row| row[s] / total * 1_000_000.0)
+  # Multiply by a Float before division so integer counts are not truncated.
+  cpm_table = mutate(cpm_table, s, |row| row[s] * 1_000_000.0 / total)
 }
 
 println("CPM matrix:")
@@ -133,7 +134,7 @@ println(head(cpm_table, 3))
 
 # TPM normalization (Transcripts Per Kilobase Million)
 # Requires gene lengths
-let gene_lengths = read_csv("data/expression.csv")  # gene, length
+let gene_lengths = read_csv("data/gene_lengths.csv")  # gene, length
 
 let with_lengths = inner_join(expressed, gene_lengths, "gene")
 let lengths = col(with_lengths, "length")
@@ -212,7 +213,7 @@ println(f"  Benjamini-Hochberg: {n_bh}")
 println(f"  Bonferroni:         {n_bonf}")
 
 # Q-value approach (same as BH FDR)
-let de_with_q = mutate(de_results, "qvalue", |row| row.fdr)
+let de_with_q = mutate(de_results, "qvalue", |row| row.padj)
 </code></pre>
 
         <!-- Step 6 -->
@@ -234,8 +235,11 @@ let vp2 = volcano(de_results, {
 
         <!-- Step 7 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — MA Plot</h2>
-        <pre><code class="language-biolang"># MA plot: log2FC vs mean expression
-let ma = ma_plot(de_results, {
+        <pre><code class="language-biolang"># MA plot: log2FC vs average expression across both groups
+let de_for_ma = mutate(de_results, "mean_expr", |r| (r.mean_a + r.mean_b) / 2.0)
+let ma = ma_plot(de_for_ma, {
+  a: "mean_expr",
+  m: "log2fc",
   title: "MA Plot — Treated vs Control",
 })
 
@@ -261,8 +265,11 @@ for s in sample_cols {
   z_scored = mutate(z_scored, s, |row| (row[s] - m) / sd)
 }
 
-# Generate heatmap
-let hm = heatmap(z_scored, {
+# Plot only numeric columns and carry gene names as labels.
+let heatmap_values = select(z_scored, ...sample_cols)
+let hm = heatmap(heatmap_values, {
+  row_labels: col(z_scored, "gene"),
+  col_labels: sample_cols,
   title: "Top 50 DE Genes (z-score)",
 })
 
@@ -310,7 +317,8 @@ fn run_de_analysis(counts_file, design_file, output_dir) {
   let counts = read_csv(counts_file)
   let design = read_csv(design_file)
   let samples = col(design, "sample")
-  let n_ctrl = nrow(filter(design, |r| r["group"] == "control"))
+  let groups = col(design, "group") |> map(|g| if g == "control" { 0 } else { 1 })
+  mkdir(output_dir)
 
   # Filter low-count genes
   let expressed = counts |> filter(|row|
@@ -331,7 +339,8 @@ fn run_de_analysis(counts_file, design_file, output_dir) {
   let vp = volcano(de)
   save_svg(vp, f"{output_dir}/volcano.svg")
 
-  let ma = ma_plot(de)
+  let de_for_ma = mutate(de, "mean_expr", |r| (r.mean_a + r.mean_b) / 2.0)
+  let ma = ma_plot(de_for_ma, {a: "mean_expr", m: "log2fc"})
   save_svg(ma, f"{output_dir}/ma_plot.svg")
 
   # Summary

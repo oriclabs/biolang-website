@@ -35,7 +35,7 @@
 
 import { execFile } from "node:child_process";
 import fs from "node:fs";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -58,10 +58,23 @@ const flag = (name, fallback) => {
 const subtree = flag("--dir", "docs");
 const asJson = argv.includes("--json");
 const listFragments = argv.includes("--list-fragments");
+const listSkips = argv.includes("--list-skips");
+const debugFailures = argv.includes("--debug-failures");
+const liveExternal = argv.includes("--live");
 const timeout = Number(flag("--timeout", 90_000));
+const expectationsPath = path.join(
+  websiteRoot,
+  "tests",
+  "tutorial-cli-expectations.json",
+);
+const expectations = fs.existsSync(expectationsPath)
+  ? JSON.parse(fs.readFileSync(expectationsPath, "utf8")).checks ?? []
+  : [];
 
 const BLOCK_RE =
   /<code[^>]*class="[^"]*\b(?:language-bio|language-biolang)\b[^"]*"[^>]*>([\s\S]*?)<\/code>/g;
+const EXTERNAL_CALL =
+  /\b(ncbi_\w+|ensembl_\w+|uniprot_\w+|kegg_\w+|pdb_entry|string_network|go_\w+|reactome_\w+|ucsc_\w+|datasets_\w+|cosmic_\w+|fetch|http_get|http_post|llm_\w+|chat|chat_code)\s*\(/;
 
 function decode(text) {
   return text
@@ -75,6 +88,7 @@ function decode(text) {
 }
 
 function htmlFiles(dir) {
+  if (fs.statSync(dir).isFile()) return dir.endsWith(".html") ? [dir] : [];
   const out = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
@@ -132,13 +146,14 @@ function classifyFailure(output) {
   // matching only the Unix phrasing reported seven missing data files as broken
   // examples on this platform and none on CI.
   if (
-    /no such file|not found|cannot open|failed to (read|open)|cannot find the (file|path) specified|os error 2/.test(
+    /no such file|file[^\n]*not found|cannot open|failed to (read|open)|cannot find the (file|path) specified|os error 2/.test(
       text,
     )
   ) {
     return "missing-data";
   }
   if (/api_key|auth error|unauthorized|401|403/.test(text)) return "credentials";
+  if (/module or plugin .* not found/.test(text)) return "missing-plugin";
   // Examples that shell out to samtools or bwa are documenting real pipelines;
   // the tool simply is not installed here.
   if (/is not recognized as an internal or external command|command not found|no such tool/.test(text)) {
@@ -161,15 +176,109 @@ async function runSource(directory, name, source) {
   const file = path.join(directory, `${name}.bl`);
   await writeFile(file, source, "utf8");
   try {
-    const { stdout } = await execFileAsync(cli, ["run", file], {
+    const { stdout } = await execFileAsync(cli, ["--plot", "none", "run", file], {
+      cwd: workspace,
       timeout,
       maxBuffer: 64 * 1024 * 1024,
     });
     return { ok: true, output: stdout };
   } catch (error) {
     const output = `${error.stdout ?? ""}\n${error.stderr ?? ""}`.trim();
-    return { ok: false, output, timedOut: Boolean(error.killed) };
+    return {
+      ok: false,
+      output,
+      timedOut: Boolean(error.killed),
+      exitCode: error.code,
+      signal: error.signal,
+    };
   }
+}
+
+function validateExpectedOutput(page, index, source, output) {
+  const matched = expectations.filter(
+    (check) =>
+      check.page === page &&
+      (check.block === undefined || check.block === index) &&
+      (!check.contains || source.includes(check.contains)),
+  );
+  const failures = [];
+  let verified = 0;
+  for (const check of matched) {
+    for (const pattern of check.stdout ?? []) {
+      if (!new RegExp(pattern, "m").test(output)) {
+        failures.push(`expected output /${pattern}/ was not produced`);
+      } else {
+        verified += 1;
+      }
+    }
+  }
+  return { failures, verified };
+}
+
+/** Validate literal output paths in writer calls, not merely their existence. */
+function validateArtifacts(source) {
+  if (
+    !/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|save_svg)\s*\(/.test(
+      source,
+    )
+  ) {
+    return { failures: [], verified: 0 };
+  }
+  const paths = new Set();
+  const extension = "(?:svg|csv|tsv|json|fa|fasta|fq|fastq|vcf|txt)";
+  const outputPatterns = [
+    new RegExp(`\\|>\\s*(?:write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|save_svg)\\s*\\(\\s*["']([^"'{}\\s]+\\.${extension})["']`, "gi"),
+    new RegExp(`\\b(?:write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|save_svg)\\s*\\(\\s*[A-Za-z_][A-Za-z0-9_.]*\\s*,\\s*["']([^"'{}\\s]+\\.${extension})["']`, "gi"),
+  ];
+  for (const pattern of outputPatterns) {
+    for (const match of source.matchAll(pattern)) paths.add(match[1]);
+  }
+  const failures = [];
+  let verified = 0;
+  for (const relative of paths) {
+    const full = path.resolve(workspace, relative);
+    if (!full.startsWith(path.resolve(workspace) + path.sep)) {
+      failures.push(`artifact path escapes fixture workspace: ${relative}`);
+      continue;
+    }
+    if (!fs.existsSync(full)) {
+      failures.push(`expected artifact was not created: ${relative}`);
+      continue;
+    }
+    const text = fs.readFileSync(full, "utf8");
+    const ext = path.extname(relative).toLowerCase();
+    let valid = true;
+    if (ext === ".svg") valid = /<svg\b[\s\S]*<\/svg>\s*$/.test(text.trim());
+    else if (ext === ".json") {
+      try { JSON.parse(text); } catch { valid = false; }
+    } else if (ext === ".csv") valid = text.trim().split(/\r?\n/)[0]?.includes(",");
+    else if (ext === ".tsv") valid = text.trim().split(/\r?\n/)[0]?.includes("\t");
+    else if (ext === ".fa" || ext === ".fasta") valid = text.trimStart().startsWith(">");
+    else if (ext === ".vcf") valid = text.includes("#CHROM");
+    else if (ext === ".fq" || ext === ".fastq") {
+      const lines = text.trim().split(/\r?\n/);
+      valid =
+        lines.length >= 4 &&
+        lines.length % 4 === 0 &&
+        lines.every((line, i) =>
+          i % 4 === 0 ? line.startsWith("@") :
+          i % 4 === 2 ? line.startsWith("+") :
+          i % 4 === 3 ? line.length === lines[i - 2].length : true,
+        );
+    }
+    if (!valid) failures.push(`artifact has invalid ${ext || "file"} structure: ${relative}`);
+    else verified += 1;
+  }
+  return { failures, verified };
+}
+
+function verifyBlock(page, index, source, output) {
+  const expected = validateExpectedOutput(page, index, source, output);
+  const artifacts = validateArtifacts(source);
+  return {
+    failures: [...expected.failures, ...artifacts.failures],
+    verified: expected.verified + artifacts.verified,
+  };
 }
 
 /**
@@ -180,15 +289,27 @@ async function runSource(directory, name, source) {
  * attribute the failure to a block — otherwise a page of thirty blocks would
  * cost thirty CLI launches to tell you nothing.
  */
-async function runPage(directory, pageName, blocks) {
+async function runPage(directory, pageName, page, blocks) {
   const results = blocks.map(() => null);
   const codeIdx = blocks.map((b, i) => (b.kind === "code" ? i : -1)).filter((i) => i >= 0);
   if (codeIdx.length === 0) return results;
 
   const joined = codeIdx.map((i) => blocks[i].code).join("\n");
-  const whole = await runSource(directory, pageName, joined);
+  // Offline verification must be deterministic and must not hammer public APIs.
+  // A separate --live tier opts into those calls and treats an outage as a test
+  // failure. Pages containing external calls are attributed block by block so
+  // their local prefixes can still be verified.
+  const hasExternal = codeIdx.some((i) => EXTERNAL_CALL.test(blocks[i].code));
+  const whole = !liveExternal && hasExternal
+    ? { ok: false, output: "external calls require block attribution" }
+    : await runSource(directory, pageName, joined);
   if (whole.ok) {
-    for (const i of codeIdx) results[i] = { status: "ok" };
+    for (const i of codeIdx) {
+      const check = verifyBlock(page, i, blocks[i].code, whole.output);
+      results[i] = check.failures.length
+        ? { status: "failed", detail: check.failures.join("; "), verified: check.verified }
+        : { status: "ok", verified: check.verified };
+    }
     return results;
   }
 
@@ -218,18 +339,40 @@ async function runPage(directory, pageName, blocks) {
 
   for (let n = 0; n < codeIdx.length; n++) {
     const index = codeIdx[n];
+    if (!liveExternal && EXTERNAL_CALL.test(blocks[index].code)) {
+      results[index] = { status: "network", detail: "live service; rerun with --live" };
+      for (const name of boundNames(blocks[index].code)) unavailable.add(name);
+      continue;
+    }
     const attempt = await runSource(
       directory,
       `${pageName}-${n}`,
       good.concat(blocks[index].code).join("\n"),
     );
     if (attempt.ok) {
-      results[index] = { status: "ok" };
-      good.push(blocks[index].code);
+      const check = verifyBlock(page, index, blocks[index].code, attempt.output);
+      if (check.failures.length) {
+        results[index] = {
+          status: "failed",
+          detail: check.failures.join("; "),
+          verified: check.verified,
+        };
+        for (const name of boundNames(blocks[index].code)) unavailable.add(name);
+      } else {
+        results[index] = { status: "ok", verified: check.verified };
+        good.push(blocks[index].code);
+      }
       continue;
     }
-    const detail = attempt.timedOut ? "timed out" : cleanError(attempt.output);
+    let detail = attempt.timedOut ? "timed out" : cleanError(attempt.output);
+    if (debugFailures) {
+      process.stderr.write(`\n--- ${page} block ${index} raw failure ---\n${attempt.output}\n--- end ---\n`);
+    }
+    if (!attempt.timedOut && !/error|panic/i.test(detail)) {
+      detail = `process exited ${attempt.exitCode ?? attempt.signal ?? "abnormally"}; last output: ${detail}`;
+    }
     let status = attempt.timedOut ? "network" : classifyFailure(attempt.output);
+    if (liveExternal && (status === "network" || status === "credentials")) status = "failed";
 
     const missing = /undefined variable '([^']+)'/.exec(detail);
     if (status === "failed" && missing && unavailable.has(missing[1])) {
@@ -268,6 +411,8 @@ if (!fs.existsSync(root)) {
 }
 
 const directory = await mkdtemp(path.join(tmpdir(), "bl-docs-"));
+const workspace = path.join(directory, "workspace");
+const fixtureBaseline = path.join(directory, "fixture-baseline");
 const rows = [];
 // A full docs run launches the CLI once per page, and once per block on any
 // page that fails, so it takes tens of minutes. Printing nothing until the end
@@ -279,7 +424,39 @@ const allFiles = htmlFiles(root).filter((f) =>
 const started = Date.now();
 let done = 0;
 try {
+  // Run file-based examples against a disposable, deterministic workspace.
+  // The published books already ship compact format fixtures; tutorial-only
+  // files overlay those, and aliases reproduce the paths shown in the prose.
+  // All writes therefore land in the temporary directory, never in the repo.
+  await mkdir(path.join(workspace, "data"), { recursive: true });
+  await cp(path.join(websiteRoot, "books", "data"), path.join(workspace, "data"), {
+    recursive: true,
+  });
+  const tutorialFixtures = path.join(websiteRoot, "tests", "fixtures", "tutorials");
+  if (fs.existsSync(tutorialFixtures)) {
+    await cp(tutorialFixtures, workspace, { recursive: true, force: true });
+  }
+  await mkdir(path.join(workspace, "examples", "sample-data"), { recursive: true });
+  await mkdir(path.join(workspace, "results"), { recursive: true });
+  await mkdir(path.join(workspace, "figures"), { recursive: true });
+  const aliases = [
+    ["data/sample.fastq", "data/reads.fastq"],
+    ["data/reads.fastq", "examples/sample-data/reads.fq"],
+    ["data/variants.vcf", "examples/sample-data/calls.vcf"],
+    ["data/sequences.fasta", "examples/sample-data/contigs.fa"],
+    ["data/sample.fastq", "examples/sample.fastq"],
+    ["data/reads.fastq", "examples/sample_clean.fastq"],
+  ];
+  for (const [from, to] of aliases) {
+    await cp(path.join(workspace, from), path.join(workspace, to), { force: true });
+  }
+  await cp(workspace, fixtureBaseline, { recursive: true });
+
   for (const file of allFiles) {
+    // A previous tutorial must never satisfy or corrupt a later tutorial's
+    // inputs. Restore a pristine workspace before every page.
+    await rm(workspace, { recursive: true, force: true });
+    await cp(fixtureBaseline, workspace, { recursive: true });
     const html = fs.readFileSync(file, "utf8");
     const relative = path.relative(websiteRoot, file).replace(/\\/g, "/");
     const blocks = [];
@@ -292,7 +469,7 @@ try {
     if (blocks.length === 0) continue;
 
     const safe = relative.replace(/[^A-Za-z0-9]+/g, "_");
-    const pageResults = await runPage(directory, safe, blocks);
+    const pageResults = await runPage(directory, safe, relative, blocks);
 
     for (let i = 0; i < blocks.length; i++) {
       const block = blocks[i];
@@ -323,6 +500,7 @@ try {
 
 const count = (status) => rows.filter((r) => r.status === status).length;
 const executed = count("ok");
+const verified = rows.reduce((sum, row) => sum + (row.verified ?? 0), 0);
 const failed = rows.filter((r) => r.status === "failed");
 const total = rows.length;
 const pages = new Set(rows.map((r) => r.page)).size;
@@ -343,8 +521,10 @@ if (asJson) {
   line("missing-data", count("missing-data"), "reads a file the repo does not ship");
   line("credentials", count("credentials"), "needs an API key");
   line("missing-tool", count("missing-tool"), "shells out to a tool not installed here");
+  line("missing-plugin", count("missing-plugin"), "requires the optional plugin built in the tutorial");
   line("fragment", count("fragment"), "prose or output sample, nothing to execute");
   console.log("  ------------------------------------------------------------------");
+  console.log(`\n  correctness checks passed: ${verified}`);
 
   if (failed.length) {
     // A run of this takes tens of minutes, so truncating the one output that
@@ -365,6 +545,12 @@ if (asJson) {
     console.log("\n  blocks counted as fragments:\n");
     for (const r of rows.filter((x) => x.status === "fragment")) {
       console.log(`    ${r.page}  block ${r.index}  — ${r.detail}`);
+    }
+  }
+  if (listSkips) {
+    console.log("\n  blocks not executed locally:\n");
+    for (const r of rows.filter((x) => !["ok", "failed", "fragment"].includes(x.status))) {
+      console.log(`    ${r.page}  block ${r.index}  [${r.status}] ${r.detail ?? ""}`);
     }
   }
   console.log("");

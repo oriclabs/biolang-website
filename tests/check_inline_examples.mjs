@@ -35,7 +35,7 @@ const SHARED_CLI = [
   /\b(open|save|write_file|write_lines|mkdir)\s*\(/,
   /\b(save_plot|save_svg|save_png)\s*\(/,
   /\b(read_sam|read_bam)\b/,
-  /\b(ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/,
+  /\b(ncbi_search|ncbi_gene|ncbi_sequence|ncbi_summary|ncbi_fetch|ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|uniprot_fasta|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/,
   /\b(chat|chat_code|llm|ask_llm)\s*\(/,
 ];
 const cliBook = (t) =>
@@ -203,6 +203,8 @@ function localNames(code) {
 function topLevelNames(code) {
   const names = new Set();
   for (const match of code.matchAll(/(?:^|\n)\s*(?:let|fn)\s+([A-Za-z_][A-Za-z0-9_]*)/g))
+    names.add(match[1]);
+  for (const match of code.matchAll(/\|>\s*into\s+([A-Za-z_][A-Za-z0-9_]*)/g))
     names.add(match[1]);
   return names;
 }

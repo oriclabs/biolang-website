@@ -163,6 +163,29 @@ for (const pg of PAGES) {
         /Failed to load WASM/.test(output);
 
       if (!errored) {
+        // The visualization tutorial used to pass this test while displaying
+        // nothing: every block assigned its SVG to `let p`, and assignment
+        // correctly returned Nil. A successful plotting example must also
+        // place at least one rendered SVG in the output panel.
+        const expectsFigure =
+          pg.rel.startsWith("docs/tutorials/") &&
+          /\b(plot|histogram|volcano|ma_plot|heatmap|clustered_heatmap|pca_plot|genome_track)\s*\(/.test(code);
+        if (expectsFigure) {
+          const figures = await page.evaluate((i) => {
+            const b = document.querySelectorAll(".bl-run-btn")[i];
+            const wrap = b && (b.closest("div") || b.parentElement);
+            return wrap ? wrap.querySelectorAll(".bl-svg-output svg").length : 0;
+          }, idx);
+          if (figures === 0) {
+            results.push("FAIL");
+            failures.push({
+              n: n + 1,
+              why: "plot ran without displaying an SVG",
+              head: code.split("\n").find((l) => l.trim()) ?.slice(0, 70) || "",
+            });
+            continue;
+          }
+        }
         results.push("ok");
         continue;
       }

@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "checks": [
+    {
+      "page": "docs/tutorials/enrichment.html",
+      "contains": "let de_genes = [",
+      "stdout": ["DE genes: 15"]
+    },
+    {
+      "page": "docs/tutorials/enrichment.html",
+      "contains": "read_gmt(\"hallmark.gmt\")",
+      "stdout": ["Loaded 5 gene sets", "Genes: [0-9]+"]
+    },
+    {
+      "page": "docs/tutorials/fastq-pipeline.html",
+      "contains": "read_fastq(\"examples/sample-data/reads.fq\")",
+      "stdout": ["Total reads:\\s+40", "Length:\\s+60"]
+    },
+    {
+      "page": "docs/tutorials/fastq-pipeline.html",
+      "contains": "let result = filter_reads(",
+      "stdout": ["Passed filters: [0-9]+ of 40 reads"]
+    },
+    {
+      "page": "docs/tutorials/rnaseq-de.html",
+      "contains": "let counts = read_csv(\"data/counts.csv\")",
+      "stdout": ["Genes: 10", "Samples: 6"]
+    },
+    {
+      "page": "docs/tutorials/rnaseq-de.html",
+      "contains": "# CPM normalization",
+      "stdout": ["S1_ctrl: mean=(?!0\\.0)[0-9]+\\.[0-9]+", "TPM matrix:"]
+    },
+    {
+      "page": "docs/tutorials/statistics.html",
+      "contains": "=== Descriptive Statistics ===",
+      "stdout": ["N:\\s+12", "Mean:\\s+12\\.967", "Median:\\s+12\\.95"]
+    },
+    {
+      "page": "docs/tutorials/streaming.html",
+      "contains": "let n = fastq(\"data/reads.fastq\")",
+      "stdout": ["Total reads: 40", "Total bases: 2400"]
+    },
+    {
+      "page": "docs/tutorials/streaming.html",
+      "contains": "stream_qc(\"data/big.fastq\"",
+      "stdout": ["Report saved to results/stream_qc.json", "Verified report for [0-9]+ raw reads"]
+    },
+    {
+      "page": "docs/tutorials/tables.html",
+      "contains": "let expr = read_csv(\"data/expression.csv\")",
+      "stdout": ["Rows: 10, Cols: 7"]
+    },
+    {
+      "page": "docs/tutorials/variant-analysis.html",
+      "contains": "let variants = read_vcf",
+      "stdout": ["Total variants: 6", "Filter: PASS"]
+    },
+    {
+      "page": "docs/tutorials/variant-analysis.html",
+      "contains": "let passed = variants",
+      "stdout": ["After PASS \\+ QUAL>=30: 5 variants", "After DP>=10: 5 variants"]
+    }
+  ]
+}

@@ -88,10 +88,10 @@ println(f"DE genes: {len(de_genes)}")</code></pre>
 let gene_sets = read_gmt("hallmark.gmt")
 println(f"Loaded {len(gene_sets)} gene sets")
 
-# Inspect one gene set
-let first = gene_sets |> first()
-println(f"Name: {first.name}")
-println(f"Genes: {len(first.genes)}")</code></pre>
+# read_gmt returns a map: set name -> list of genes
+let first_name = first(keys(gene_sets))
+println(f"Name: {first_name}")
+println(f"Genes: {len(gene_sets[first_name])}")</code></pre>
         <p>
           If you don't have a GMT file, you can also define gene sets inline:
         </p>
@@ -232,11 +232,11 @@ range(0, len(raw_pvalues)) |> each(|i| {
         <pre><code class="language-biolang"># Build a bipartite graph: pathways ↔ genes
 let g = graph()
 
-significant |> each(|pathway| {
-  pathway.genes |> split(",") |> each(|gene| {
-    let g = add_edge(g, pathway.term, gene, {fdr: pathway.fdr})
-  })
-})
+for pathway in significant {
+  for gene in split(pathway.genes, ",") {
+    g = add_edge(g, pathway.term, gene, {fdr: pathway.fdr})
+  }
+}
 
 println(f"Pathway-gene network: {node_count(g)} nodes, {edge_count(g)} edges")
 
@@ -293,9 +293,11 @@ gsea_res |> each(|r| println(f"  {r.term}: NES={r.nes}, FDR={r.fdr}"))
 # Pathway network
 println("\n=== Pathway-Gene Network ===")
 let g = graph()
-ora |> each(|pw| pw.genes |> each(|gene| {
-  let g = add_edge(g, pw.term, gene, {fdr: pw.fdr})
-}))
+for pw in ora {
+  for gene in split(pw.genes, ",") {
+    g = add_edge(g, pw.term, gene, {fdr: pw.fdr})
+  }
+}
 println(f"Network: {node_count(g)} nodes, {edge_count(g)} edges")</code></pre>
 
         <h2>What's next</h2>
