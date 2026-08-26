@@ -63,6 +63,19 @@ jobs:
         with:
           node-version: 20
 
+      # Runs here, from the website checkout, and deliberately not later
+      # against the staged copy. The checker finds its pages with
+      # `git ls-files`, and the staged tree is rsynced without .git into the
+      # BioLang checkout, which tracks no HTML under website/ -- so a run
+      # there reports success having checked nothing at all.
+      #
+      # Links into directories the publish job builds (packs, workbench,
+      # books) are skipped when absent, by design, so running before those
+      # builds costs only those links and buys a fast failure on the
+      # authored pages, which is where the typos are.
+      - name: Check internal links
+        run: node scripts/check-site-links.mjs
+
       - name: Check statistics documentation coverage
         run: node tests/check_stats_docs.mjs --biolang-source _core
 
