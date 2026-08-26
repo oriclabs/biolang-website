@@ -54,7 +54,7 @@ const cases = [
 ];
 
 try {
-  await page.goto("http://127.0.0.1:3000/studio.html");
+  await page.goto("http://127.0.0.1:3000/workbench.html");
   await page.locator("#wasm-status").filter({ hasText: "WASM ready" }).waitFor({ timeout: 30_000 });
   await page.locator('[data-tab="editor"]').click();
 

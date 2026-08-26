@@ -17,7 +17,7 @@ page.on("response", (response) => {
 });
 
 try {
-  await page.goto("http://127.0.0.1:3000/studio.html");
+  await page.goto("http://127.0.0.1:3000/workbench.html");
   await page.locator('[data-tab="editor"]').click();
   await page.locator("#editor-code").fill('println("SOMER_STUDIO_OK")');
   await page.locator("#execution-target").selectOption("somer");
