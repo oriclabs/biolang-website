@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>Tools — BioLang</title>
-  <meta name="description" content="BioLang browser tools: Playground, Viewer, and BioGist. All run client-side with WebAssembly — no server, no uploads.">
+  <meta name="description" content="BioLang browser tools: Notebook, Playground, BioPeek, and BioGist. Run locally with WebAssembly — no account or uploads.">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -50,6 +50,38 @@
           </a>
           <a href="docs/tools/playground.html" class="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-700 hover:border-emerald-500/50 text-slate-300 hover:text-emerald-400 text-sm font-medium rounded-lg transition-colors">
             Help &amp; Shortcuts
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- BioLang Notebook -->
+    <section class="mb-8 border border-violet-500/20 rounded-xl overflow-hidden bg-violet-500/[0.03]">
+      <div class="p-8">
+        <div class="flex items-center gap-4 mb-4">
+          <span class="flex items-center justify-center w-12 h-12 rounded-xl bg-violet-500/15 text-violet-400 text-xl font-mono shrink-0">{ }</span>
+          <div>
+            <h2 class="text-2xl font-bold text-violet-400">Notebook</h2>
+            <span class="text-sm text-slate-500">Open, edit, run, and save .bln files</span>
+          </div>
+        </div>
+        <p class="text-slate-400 mb-5">
+          A focused notebook workspace with editable Markdown and BioLang cells, shared interpreter state,
+          local data attachments, inline tables and plots, and prerequisite-aware execution. Open a local
+          file or a public URL; the notebook and its data remain in your browser.
+        </p>
+        <ul class="grid sm:grid-cols-2 gap-2 text-sm text-slate-400 mb-6">
+          <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">&#9679;</span> Run a later cell and required earlier cells run first</li>
+          <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">&#9679;</span> Edit, reorder, add, remove, and save cells</li>
+          <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">&#9679;</span> Attach browser-readable analysis files</li>
+          <li class="flex items-start gap-2"><span class="text-violet-400 mt-0.5">&#9679;</span> Native CLI fallback for packages, GPU, and large runs</li>
+        </ul>
+        <div class="flex flex-wrap gap-3">
+          <a href="notebook/" class="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium rounded-lg transition-colors">
+            Open Notebook &rarr;
+          </a>
+          <a href="docs/tools/notebook.html" class="inline-flex items-center gap-2 px-5 py-2.5 border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-violet-400 text-sm font-medium rounded-lg transition-colors">
+            Format &amp; Help
           </a>
         </div>
       </div>

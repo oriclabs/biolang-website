@@ -1,5 +1,5 @@
 // BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-viewer-v8";
+const CACHE_NAME = "biolang-viewer-v9";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 const IS_DEV = self.location.hostname === "localhost"
@@ -9,13 +9,18 @@ const IS_DEV = self.location.hostname === "localhost"
 const ASSETS = [
   "/viewer.html",
   "/browser.html",
-  "/studio.html",
+  "/notebook/",
+  "/manifest-notebook.json",
+  "/workbench.html",
   "/js/viewer.js",
   "/js/browser.js",
   "/js/main.js",
+  "/js/notebook-browser.js",
+  "/js/notebook-format.js",
   "/js/somer-client.js",
   "/assets/styles.css",
   "/assets/favicon.svg",
+  "/wasm-build-fingerprint.json",
   "/wasm/bl_wasm.js",
   "/wasm/bl_wasm_bg.wasm"
 ];

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Notebook — BioLang</title>
+  <meta name="description" content="Open, edit, run, and save BioLang .bln notebooks entirely in your browser. No account and no uploads.">
+  <link rel="canonical" href="https://lang.bio/notebook/">
+  <link rel="manifest" href="../manifest-notebook.json">
+  <link rel="icon" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/styles.css">
+  <style>
+    .nb-cell:focus-within { border-color: rgb(139 92 246 / .65); box-shadow: 0 0 0 1px rgb(139 92 246 / .15); }
+    .nb-editor { tab-size: 2; field-sizing: content; min-height: 7rem; resize: vertical; }
+    .nb-markdown-editor { field-sizing: content; min-height: 8rem; resize: vertical; }
+    .nb-prose { color: rgb(203 213 225); line-height: 1.75; }
+    .nb-prose h1,.nb-prose h2,.nb-prose h3,.nb-prose h4 { color: rgb(248 250 252); font-weight: 700; line-height: 1.25; margin: 1.2em 0 .55em; }
+    .nb-prose h1 { font-size: 1.9rem; } .nb-prose h2 { font-size: 1.45rem; } .nb-prose h3 { font-size: 1.18rem; }
+    .nb-prose p,.nb-prose ul,.nb-prose ol,.nb-prose blockquote,.nb-prose pre,.nb-prose table { margin: .75rem 0; }
+    .nb-prose ul { list-style: disc; padding-left: 1.4rem; } .nb-prose ol { list-style: decimal; padding-left: 1.4rem; }
+    .nb-prose blockquote { border-left: 3px solid rgb(139 92 246); padding-left: 1rem; color: rgb(148 163 184); }
+    .nb-prose code { border: 1px solid rgb(51 65 85); border-radius: .35rem; background: rgb(15 23 42); padding: .1rem .3rem; font: .88em ui-monospace,SFMono-Regular,Menlo,monospace; }
+    .nb-prose pre { overflow: auto; border-radius: .6rem; background: rgb(2 6 23); padding: .85rem 1rem; }
+    .nb-prose pre code { border: 0; padding: 0; background: transparent; }
+    .nb-prose a { color: rgb(167 139 250); text-decoration: underline; text-underline-offset: 3px; }
+    .nb-prose img { max-width: 100%; height: auto; border-radius: .6rem; margin: 1rem auto; }
+    .nb-prose table,.nb-result-table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+    .nb-prose th,.nb-prose td,.nb-result-table th,.nb-result-table td { border: 1px solid rgb(51 65 85); padding: .45rem .6rem; text-align: left; }
+    .nb-prose th,.nb-result-table th { color: rgb(226 232 240); background: rgb(30 41 59 / .65); }
+    .nb-plot svg { display: block; width: 100%; max-height: 36rem; }
+    .nb-running { animation: nb-pulse 1.2s ease-in-out infinite; }
+    @keyframes nb-pulse { 50% { opacity: .45; } }
+    html:not(.dark) .nb-prose { color: rgb(51 65 85); }
+    html:not(.dark) .nb-prose h1,html:not(.dark) .nb-prose h2,html:not(.dark) .nb-prose h3,html:not(.dark) .nb-prose h4 { color: rgb(15 23 42); }
+    html:not(.dark) .nb-prose code { background: rgb(241 245 249); border-color: rgb(203 213 225); }
+    html:not(.dark) .nb-prose pre { background: rgb(241 245 249); }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path=".." data-active="tools"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <header class="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-5 mb-7">
+      <div>
+        <div class="flex flex-wrap items-center gap-2 mb-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-violet-400">Browser notebook</span>
+          <span id="kernel-badge" class="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1 text-xs text-slate-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span> Kernel not loaded
+          </span>
+        </div>
+        <h1 id="notebook-title" class="text-3xl sm:text-4xl font-bold text-white">BioLang Notebook</h1>
+        <p class="mt-2 text-slate-400 max-w-3xl">Open a <code class="text-violet-300">.bln</code> file, edit it live, and run it with BioLang WebAssembly. Files stay in this browser.</p>
+      </div>
+      <div class="flex flex-wrap gap-2" aria-label="Notebook actions">
+        <button id="open-button" type="button" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors">Open .bln</button>
+        <button id="run-all-button" type="button" disabled class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors">Run all</button>
+        <button id="restart-button" type="button" disabled class="px-4 py-2 rounded-lg border border-slate-700 hover:border-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition-colors">Restart kernel</button>
+        <button id="save-button" type="button" disabled class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/60 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition-colors">Save .bln</button>
+      </div>
+    </header>
+
+    <section class="grid lg:grid-cols-[minmax(0,1fr)_18rem] gap-5 items-start">
+      <div class="min-w-0">
+        <div id="welcome-panel" class="rounded-2xl border border-slate-800 bg-slate-900/55 overflow-hidden">
+          <div id="drop-zone" role="button" tabindex="0" aria-label="Open a BioLang notebook" class="p-8 sm:p-12 text-center border-b border-slate-800 outline-none focus:ring-2 focus:ring-violet-500/60">
+            <div class="mx-auto mb-5 w-14 h-14 rounded-2xl border border-violet-500/30 bg-violet-500/10 flex items-center justify-center text-2xl text-violet-300" aria-hidden="true">{ }</div>
+            <h2 class="text-xl font-bold text-white mb-2">Drop a notebook here</h2>
+            <p class="text-sm text-slate-400 mb-5">or open a local <code>.bln</code> / <code>.bl.md</code> file. Nothing is uploaded.</p>
+            <div class="flex justify-center gap-3 flex-wrap">
+              <button id="welcome-open-button" type="button" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium">Choose notebook</button>
+              <button id="sample-button" type="button" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/60 text-sm">Try a small example</button>
+            </div>
+          </div>
+          <form id="url-form" class="p-5 sm:p-6" autocomplete="off">
+            <label for="url-input" class="block text-sm font-medium text-slate-300 mb-2">Or load a public notebook URL</label>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input id="url-input" name="url" type="url" inputmode="url" placeholder="https://raw.githubusercontent.com/.../lesson.bln" class="flex-1 min-w-0 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2.5 text-sm text-slate-200 placeholder:text-slate-600 focus:outline-none focus:border-violet-500">
+              <button type="submit" class="px-4 py-2.5 rounded-lg border border-violet-500/50 text-violet-300 hover:bg-violet-500/10 text-sm font-medium">Load URL</button>
+            </div>
+            <p class="mt-2 text-xs text-slate-500">The host must allow browser access (CORS). Add <code>?url=...</code> to create an open-in-notebook link.</p>
+          </form>
+        </div>
+
+        <div id="notebook-panel" class="hidden">
+          <div id="notice" role="status" aria-live="polite" class="hidden mb-4 rounded-xl border px-4 py-3 text-sm"></div>
+          <div id="cells" class="space-y-4" aria-label="Notebook cells"></div>
+          <div class="flex items-center justify-center gap-2 mt-5">
+            <button id="add-text-button" type="button" class="px-3 py-2 rounded-lg border border-dashed border-slate-700 hover:border-violet-500/60 text-sm text-slate-400 hover:text-violet-300">+ Text cell</button>
+            <button id="add-code-button" type="button" class="px-3 py-2 rounded-lg border border-dashed border-slate-700 hover:border-emerald-500/60 text-sm text-slate-400 hover:text-emerald-300">+ Code cell</button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="space-y-4 lg:sticky lg:top-20">
+        <section class="rounded-xl border border-slate-800 bg-slate-900/50 p-4">
+          <h2 class="text-sm font-semibold text-white mb-2">Notebook files</h2>
+          <p class="text-xs text-slate-500 mb-3">Attach CSV, TSV, FASTA, FASTQ, VCF, BED, or GFF files used by <code>read_*</code> calls.</p>
+          <button id="attach-button" type="button" class="w-full px-3 py-2 rounded-lg border border-slate-700 hover:border-cyan-500/60 text-sm text-slate-300">Attach data files</button>
+          <ul id="file-list" class="mt-3 space-y-1.5 text-xs text-slate-400" aria-live="polite"><li>No files attached</li></ul>
+        </section>
+
+        <section class="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-4">
+          <h2 class="text-sm font-semibold text-amber-200 mb-2">Browser or native?</h2>
+          <p class="text-xs leading-5 text-slate-400">Core BioLang, statistics, tables, and browser-safe plots run here. Installed packages, containers, plugins, GPU, subprocesses, and large analyses need the CLI:</p>
+          <code class="block mt-3 rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-slate-300">bl notebook file.bln</code>
+        </section>
+
+        <section class="rounded-xl border border-slate-800 bg-slate-900/50 p-4 text-xs text-slate-500">
+          <h2 class="text-sm font-semibold text-white mb-2">Shortcuts</h2>
+          <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-2">
+            <dt class="font-mono text-slate-300">Ctrl/⌘ + Enter</dt><dd>Run cell</dd>
+            <dt class="font-mono text-slate-300">Shift + Enter</dt><dd>Run and move on</dd>
+          </dl>
+          <p id="build-info" class="mt-4 pt-3 border-t border-slate-800">WASM build: loading on first run</p>
+          <a href="../docs/tools/notebook.html" class="inline-block mt-3 text-violet-400 hover:text-violet-300">Notebook guide →</a>
+        </section>
+      </aside>
+    </section>
+  </main>
+
+  <input id="notebook-file-input" type="file" accept=".bln,.bl.md,.md,text/markdown,text/plain" class="hidden">
+  <input id="data-file-input" type="file" multiple accept=".csv,.tsv,.txt,.fa,.fasta,.fna,.faa,.fq,.fastq,.vcf,.bed,.gff,.gff3,.gtf,.sam,.json,image/png,image/jpeg,image/gif,image/webp" class="hidden">
+
+  <template id="cell-template">
+    <article class="nb-cell rounded-xl border border-slate-800 bg-slate-900/45 overflow-hidden transition-colors">
+      <header class="flex items-center gap-2 min-h-10 px-3 py-2 border-b border-slate-800/80 bg-slate-900/70">
+        <span data-role="cell-number" class="text-xs font-mono text-slate-500"></span>
+        <span data-role="cell-type" class="text-[11px] uppercase tracking-wider text-slate-500"></span>
+        <span data-role="cell-state" class="text-xs text-slate-600 ml-1"></span>
+        <div class="ml-auto flex items-center gap-1">
+          <button data-action="edit" type="button" class="hidden px-2 py-1 rounded text-xs text-slate-400 hover:text-white hover:bg-slate-800">Edit</button>
+          <button data-action="run" type="button" class="hidden px-2.5 py-1 rounded bg-emerald-600/90 hover:bg-emerald-500 text-xs text-white">Run</button>
+          <button data-action="up" type="button" aria-label="Move cell up" title="Move up" class="px-2 py-1 rounded text-xs text-slate-500 hover:text-white hover:bg-slate-800">↑</button>
+          <button data-action="down" type="button" aria-label="Move cell down" title="Move down" class="px-2 py-1 rounded text-xs text-slate-500 hover:text-white hover:bg-slate-800">↓</button>
+          <button data-action="delete" type="button" aria-label="Delete cell" title="Delete" class="px-2 py-1 rounded text-xs text-slate-500 hover:text-red-300 hover:bg-red-500/10">×</button>
+        </div>
+      </header>
+      <div data-role="body"></div>
+      <div data-role="output" class="hidden border-t border-slate-800 bg-slate-950/55 p-4"></div>
+    </article>
+  </template>
+
+  <div data-component="footer" data-base-path=".."></div>
+  <script src="../js/main.js"></script>
+  <script type="module" src="../js/notebook-browser.js"></script>
+</body>
+</html>

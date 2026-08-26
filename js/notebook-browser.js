@@ -1,0 +1,786 @@
+import {
+  cellDirectives,
+  executableSource,
+  notebookName,
+  parseNotebook,
+  resolveNotebookUrl,
+  safeResourceUrl,
+  serializeNotebook,
+} from "./notebook-format.js";
+
+const MAX_NOTEBOOK_BYTES = 5 * 1024 * 1024;
+const MAX_ATTACHED_BYTES = 25 * 1024 * 1024;
+const MAX_ATTACHED_TOTAL = 100 * 1024 * 1024;
+const SAMPLE = `# See a distribution, then summarise it
+
+This small notebook runs entirely in your browser. Change a value and run the second cell again.
+
+\`\`\`biolang
+let measurements = [4, 5, 5, 6, 7, 8, 8, 8, 11]
+summary(measurements)
+\`\`\`
+
+The mean describes the equal-share centre. The median is the halfway observation after sorting.
+
+\`\`\`biolang
+let centre = {mean: mean(measurements), median: median(measurements)}
+println(centre)
+histogram(measurements, {bins: 8, title: "Measurements"})
+\`\`\`
+`;
+
+const elements = Object.fromEntries([
+  "kernel-badge", "notebook-title", "open-button", "run-all-button", "restart-button",
+  "save-button", "welcome-panel", "drop-zone", "welcome-open-button", "sample-button",
+  "url-form", "url-input", "notebook-panel", "notice", "cells", "add-text-button",
+  "add-code-button", "attach-button", "file-list", "build-info", "notebook-file-input",
+  "data-file-input", "cell-template",
+].map(id => [id.replaceAll("-", "_"), document.getElementById(id)]));
+
+const state = {
+  cells: [],
+  filename: "notebook.bln",
+  sourceUrl: null,
+  wasm: null,
+  wasmLoading: null,
+  running: false,
+  validThrough: -1,
+  dirty: false,
+  nextId: 1,
+  localFiles: new Map(),
+  objectUrls: new Map(),
+};
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function sourceBase() {
+  return state.sourceUrl || location.href;
+}
+
+function resolveMarkdownAsset(value) {
+  const name = decodeURIComponent(String(value).split(/[?#]/)[0]).split(/[\\/]/).at(-1);
+  if (state.objectUrls.has(name)) return state.objectUrls.get(name);
+  return safeResourceUrl(value, sourceBase());
+}
+
+function inlineMarkdown(raw) {
+  const tokens = [];
+  const keep = html => {
+    const key = `\u0000${tokens.length}\u0000`;
+    tokens.push(html);
+    return key;
+  };
+  let text = String(raw);
+  text = text.replace(/`([^`\n]+)`/g, (_, code) => keep(`<code>${escapeHtml(code)}</code>`));
+  text = text.replace(/!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (_, alt, url, title) => {
+    const safe = resolveMarkdownAsset(url);
+    if (!safe) return escapeHtml(alt);
+    const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+    return keep(`<img src="${escapeHtml(safe)}" alt="${escapeHtml(alt)}" loading="lazy"${titleAttr}>`);
+  });
+  text = text.replace(/\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)/g, (_, label, url, title) => {
+    const safe = safeResourceUrl(url, sourceBase());
+    if (!safe) return escapeHtml(label);
+    const external = /^https?:/i.test(safe) ? ' target="_blank" rel="noopener noreferrer"' : "";
+    const titleAttr = title ? ` title="${escapeHtml(title)}"` : "";
+    return keep(`<a href="${escapeHtml(safe)}"${external}${titleAttr}>${escapeHtml(label)}</a>`);
+  });
+  text = escapeHtml(text)
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/__([^_]+)__/g, "<strong>$1</strong>")
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, "$1<em>$2</em>");
+  return text.replace(/\u0000(\d+)\u0000/g, (_, index) => tokens[Number(index)]);
+}
+
+function renderMarkdown(source) {
+  const lines = String(source).replace(/\r\n?/g, "\n").split("\n");
+  const html = [];
+  let index = 0;
+  while (index < lines.length) {
+    const line = lines[index];
+    if (!line.trim()) { index += 1; continue; }
+
+    const fence = line.match(/^\s*(`{3,}|~{3,})(.*)$/);
+    if (fence) {
+      const marker = fence[1];
+      const code = [];
+      index += 1;
+      while (index < lines.length && !new RegExp(`^\\s*${marker[0]}{${marker.length},}\\s*$`).test(lines[index])) {
+        code.push(lines[index++]);
+      }
+      index += 1;
+      html.push(`<pre><code>${escapeHtml(code.join("\n"))}</code></pre>`);
+      continue;
+    }
+
+    const heading = line.match(/^(#{1,4})\s+(.+)$/);
+    if (heading) {
+      const level = heading[1].length;
+      html.push(`<h${level}>${inlineMarkdown(heading[2])}</h${level}>`);
+      index += 1;
+      continue;
+    }
+
+    if (line.includes("|") && index + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[index + 1])) {
+      const split = row => row.trim().replace(/^\||\|$/g, "").split("|").map(cell => cell.trim());
+      const headers = split(line);
+      index += 2;
+      const rows = [];
+      while (index < lines.length && lines[index].includes("|") && lines[index].trim()) rows.push(split(lines[index++]));
+      html.push(`<div class="overflow-x-auto"><table><thead><tr>${headers.map(cell => `<th>${inlineMarkdown(cell)}</th>`).join("")}</tr></thead><tbody>${rows.map(row => `<tr>${headers.map((_, column) => `<td>${inlineMarkdown(row[column] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`);
+      continue;
+    }
+
+    if (/^\s*[-*+]\s+/.test(line) || /^\s*\d+[.)]\s+/.test(line)) {
+      const ordered = /^\s*\d/.test(line);
+      const items = [];
+      const pattern = ordered ? /^\s*\d+[.)]\s+(.+)$/ : /^\s*[-*+]\s+(.+)$/;
+      while (index < lines.length) {
+        const match = lines[index].match(pattern);
+        if (!match) break;
+        items.push(`<li>${inlineMarkdown(match[1])}</li>`);
+        index += 1;
+      }
+      html.push(`<${ordered ? "ol" : "ul"}>${items.join("")}</${ordered ? "ol" : "ul"}>`);
+      continue;
+    }
+
+    if (/^\s*>/.test(line)) {
+      const quote = [];
+      while (index < lines.length && /^\s*>/.test(lines[index])) quote.push(lines[index++].replace(/^\s*>\s?/, ""));
+      html.push(`<blockquote>${inlineMarkdown(quote.join(" "))}</blockquote>`);
+      continue;
+    }
+
+    if (/^\s*([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+      html.push("<hr>"); index += 1; continue;
+    }
+
+    const paragraph = [line.trim()];
+    index += 1;
+    while (index < lines.length && lines[index].trim() && !/^(#{1,4})\s+/.test(lines[index]) && !/^\s*[-*+]\s+/.test(lines[index]) && !/^\s*>/.test(lines[index])) {
+      paragraph.push(lines[index++].trim());
+    }
+    html.push(`<p>${inlineMarkdown(paragraph.join(" "))}</p>`);
+  }
+  return html.join("");
+}
+
+function createCell(type, source = "") {
+  return { id: state.nextId++, type, source, editing: type === "code", status: "", result: null };
+}
+
+function setNotice(message, kind = "info") {
+  if (!message) {
+    elements.notice.classList.add("hidden");
+    return;
+  }
+  const themes = {
+    info: ["border-violet-500/30", "bg-violet-500/[0.06]", "text-violet-200"],
+    error: ["border-red-500/30", "bg-red-500/[0.06]", "text-red-200"],
+    success: ["border-emerald-500/30", "bg-emerald-500/[0.06]", "text-emerald-200"],
+  };
+  elements.notice.className = `mb-4 rounded-xl border px-4 py-3 text-sm ${themes[kind].join(" ")}`;
+  elements.notice.textContent = message;
+}
+
+function setKernelBadge(label, tone = "idle") {
+  const colors = { idle: "bg-slate-500", ready: "bg-emerald-400", busy: "bg-amber-400", error: "bg-red-400" };
+  elements.kernel_badge.innerHTML = "";
+  const dot = document.createElement("span");
+  dot.className = `w-1.5 h-1.5 rounded-full ${colors[tone]}`;
+  const text = document.createTextNode(label);
+  elements.kernel_badge.append(dot, text);
+}
+
+function setDirty(value = true) {
+  state.dirty = value;
+  document.title = `${value ? "• " : ""}${state.filename} — BioLang Notebook`;
+  elements.notebook_title.textContent = state.filename;
+}
+
+function invalidateFrom(index) {
+  state.validThrough = Math.min(state.validThrough, index - 1);
+  state.cells.forEach((cell, position) => {
+    if (position >= index && cell.type === "code") {
+      cell.status = cell.result ? "stale" : "";
+    }
+  });
+}
+
+function fitTextarea(textarea) {
+  textarea.style.height = "auto";
+  textarea.style.height = `${Math.max(textarea.scrollHeight, 112)}px`;
+}
+
+function makeButtonHandler(button, handler) {
+  if (button) button.addEventListener("click", handler);
+}
+
+function renderStructured(item, container) {
+  if (!item || typeof item !== "object") return;
+  if (item.kind === "plot" && item.format === "svg" && typeof item.data === "string") {
+    const plot = document.createElement("div");
+    plot.className = "nb-plot overflow-auto rounded-lg bg-white p-2";
+    const svg = sanitizedSvg(item.data);
+    if (svg) plot.append(svg);
+    else plot.textContent = "The plot could not be rendered safely.";
+    container.append(plot);
+    return;
+  }
+  if (item.kind === "table" || item.kind === "matrix") {
+    const columns = item.columns || item.columnNames || [];
+    const wrapper = document.createElement("div");
+    wrapper.className = "overflow-auto max-h-[32rem] rounded-lg border border-slate-800";
+    const table = document.createElement("table");
+    table.className = "nb-result-table";
+    const thead = table.createTHead();
+    const header = thead.insertRow();
+    columns.forEach(column => { const th = document.createElement("th"); th.textContent = String(column); header.append(th); });
+    const tbody = table.createTBody();
+    (item.rows || []).forEach(row => {
+      const tr = tbody.insertRow();
+      (Array.isArray(row) ? row : []).forEach(value => { const td = tr.insertCell(); td.textContent = value == null ? "" : String(value); });
+    });
+    wrapper.append(table);
+    container.append(wrapper);
+    if (item.truncated) {
+      const note = document.createElement("p");
+      note.className = "mt-2 text-xs text-slate-500";
+      note.textContent = `Showing ${item.rows?.length || 0} of ${item.totalRows} rows.`;
+      container.append(note);
+    }
+  }
+}
+
+function sanitizedSvg(markup) {
+  if (!/^\s*<svg[\s>]/i.test(markup) || markup.length > 5 * 1024 * 1024) return null;
+  const parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
+  if (parsed.querySelector("parsererror")) return null;
+  const root = parsed.documentElement;
+  const blocked = "script,style,foreignObject,iframe,object,embed,audio,video";
+  root.querySelectorAll(blocked).forEach(node => node.remove());
+  [root, ...root.querySelectorAll("*")].forEach(node => {
+    Array.from(node.attributes).forEach(attribute => {
+      const name = attribute.name.toLowerCase();
+      const value = attribute.value.trim();
+      if (name.startsWith("on") || /(?:javascript|vbscript):/i.test(value) || (name === "style" && /url\s*\(/i.test(value))) {
+        node.removeAttribute(attribute.name);
+      }
+      if ((name === "href" || name.endsWith(":href")) && value && !value.startsWith("#")) node.removeAttribute(attribute.name);
+    });
+  });
+  return document.importNode(root, true);
+}
+
+function renderOutput(cell, target) {
+  target.innerHTML = "";
+  const result = cell.result;
+  if (!result) { target.classList.add("hidden"); return; }
+  target.classList.remove("hidden");
+  target.classList.toggle("border-red-500/30", !result.ok);
+
+  if (!result.ok) {
+    const error = document.createElement("pre");
+    error.className = "whitespace-pre-wrap break-words text-sm text-red-300 font-mono";
+    error.textContent = result.error || "Execution failed";
+    target.append(error);
+    if (/module|plugin|container|subprocess|filesystem|not available|unsupported/i.test(result.error || "")) {
+      const hint = document.createElement("p");
+      hint.className = "mt-3 text-xs leading-5 text-amber-200";
+      hint.textContent = `This step may require native BioLang. Save the notebook and run: bl notebook ${state.filename}`;
+      target.append(hint);
+    }
+    return;
+  }
+
+  const directives = cellDirectives(cell.source);
+  if (directives.hideOutput) {
+    target.classList.add("hidden");
+    return;
+  }
+  const output = String(result.output || "").replace(/<svg[\s\S]*?<\/svg>/gi, "").trim();
+  if (output) {
+    const pre = document.createElement("pre");
+    pre.className = "whitespace-pre-wrap break-words text-sm text-slate-300 font-mono mb-3";
+    pre.textContent = output;
+    target.append(pre);
+  }
+  (Array.isArray(result.results) ? result.results : []).forEach(item => renderStructured(item, target));
+  if (!output && !(result.results || []).length && result.value && result.value !== "nil") {
+    const pre = document.createElement("pre");
+    pre.className = "whitespace-pre-wrap break-words text-sm text-slate-300 font-mono";
+    pre.textContent = String(result.value);
+    target.append(pre);
+  }
+  if (!target.childNodes.length) target.classList.add("hidden");
+}
+
+function renderCells() {
+  elements.cells.innerHTML = "";
+  state.cells.forEach((cell, index) => {
+    const fragment = elements.cell_template.content.cloneNode(true);
+    const article = fragment.querySelector("article");
+    article.dataset.cellId = cell.id;
+    fragment.querySelector('[data-role="cell-number"]').textContent = `[${index + 1}]`;
+    fragment.querySelector('[data-role="cell-type"]').textContent = cell.type;
+    const status = fragment.querySelector('[data-role="cell-state"]');
+    status.textContent = cell.status;
+    status.classList.toggle("nb-running", cell.status === "running");
+    const body = fragment.querySelector('[data-role="body"]');
+    const edit = fragment.querySelector('[data-action="edit"]');
+    const run = fragment.querySelector('[data-action="run"]');
+    const up = fragment.querySelector('[data-action="up"]');
+    const down = fragment.querySelector('[data-action="down"]');
+    up.disabled = index === 0;
+    down.disabled = index === state.cells.length - 1;
+    up.classList.toggle("opacity-30", up.disabled);
+    down.classList.toggle("opacity-30", down.disabled);
+
+    if (cell.type === "code") {
+      run.classList.remove("hidden");
+      const textarea = document.createElement("textarea");
+      textarea.className = "nb-editor block w-full bg-slate-950/70 p-4 font-mono text-[13px] leading-6 text-slate-200 focus:outline-none";
+      textarea.value = cell.source;
+      textarea.spellcheck = false;
+      textarea.setAttribute("aria-label", `Code cell ${index + 1}`);
+      textarea.addEventListener("input", () => {
+        cell.source = textarea.value;
+        invalidateFrom(index);
+        setDirty();
+        fitTextarea(textarea);
+        status.textContent = cell.result ? "stale" : "";
+      });
+      textarea.addEventListener("keydown", event => handleEditorShortcut(event, index));
+      body.append(textarea);
+      requestAnimationFrame(() => fitTextarea(textarea));
+    } else if (cell.editing) {
+      edit.classList.remove("hidden");
+      edit.textContent = "Preview";
+      const textarea = document.createElement("textarea");
+      textarea.className = "nb-markdown-editor block w-full bg-slate-950/50 p-4 text-sm leading-6 text-slate-200 focus:outline-none";
+      textarea.value = cell.source;
+      textarea.setAttribute("aria-label", `Text cell ${index + 1}`);
+      textarea.addEventListener("input", () => { cell.source = textarea.value; setDirty(); fitTextarea(textarea); });
+      textarea.addEventListener("keydown", event => handleEditorShortcut(event, index));
+      body.append(textarea);
+      requestAnimationFrame(() => fitTextarea(textarea));
+    } else {
+      edit.classList.remove("hidden");
+      const preview = document.createElement("div");
+      preview.className = "nb-prose px-5 py-4 min-h-12";
+      preview.innerHTML = renderMarkdown(cell.source);
+      preview.addEventListener("dblclick", () => { cell.editing = true; renderCells(); });
+      body.append(preview);
+    }
+    renderOutput(cell, fragment.querySelector('[data-role="output"]'));
+    elements.cells.append(fragment);
+  });
+}
+
+function handleEditorShortcut(event, index) {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    event.preventDefault();
+    if (state.cells[index].type === "code") runCell(index);
+  } else if (event.shiftKey && event.key === "Enter") {
+    event.preventDefault();
+    if (state.cells[index].type === "code") runCell(index).then(() => focusCell(index + 1));
+    else focusCell(index + 1);
+  } else if (event.key === "Tab" && event.target instanceof HTMLTextAreaElement) {
+    event.preventDefault();
+    const target = event.target;
+    target.setRangeText("  ", target.selectionStart, target.selectionEnd, "end");
+    target.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+}
+
+function focusCell(index) {
+  const cell = state.cells[index];
+  if (!cell) return;
+  const article = elements.cells.querySelector(`[data-cell-id="${cell.id}"]`);
+  article?.querySelector("textarea,button[data-action='run'],button[data-action='edit']")?.focus();
+}
+
+async function ensureWasm() {
+  if (state.wasm) return state.wasm;
+  if (state.wasmLoading) return state.wasmLoading;
+  setKernelBadge("Loading WebAssembly…", "busy");
+  state.wasmLoading = (async () => {
+    try {
+      const moduleUrl = new URL("../wasm/bl_wasm.js", import.meta.url);
+      const wasm = await import(moduleUrl.href);
+      await wasm.default();
+      wasm.init();
+      state.wasm = wasm;
+      setKernelBadge("WASM kernel ready", "ready");
+      elements.restart_button.disabled = false;
+      loadBuildInfo();
+      return wasm;
+    } catch (error) {
+      setKernelBadge("Kernel failed to load", "error");
+      throw new Error(`BioLang WebAssembly could not load: ${error.message}`);
+    } finally {
+      state.wasmLoading = null;
+    }
+  })();
+  return state.wasmLoading;
+}
+
+async function loadBuildInfo() {
+  try {
+    const response = await fetch(new URL("../wasm-build-fingerprint.json", import.meta.url));
+    if (!response.ok) return;
+    const build = await response.json();
+    const date = build.builtAt ? new Date(build.builtAt).toLocaleDateString() : "unknown date";
+    const hash = String(build.sources || build.sourceHash || build.hash || "").slice(0, 9);
+    elements.build_info.textContent = `WASM build: ${date}${hash ? ` · ${hash}` : ""}`;
+  } catch (_) { /* informational only */ }
+}
+
+async function restartKernel(announce = true) {
+  const wasm = await ensureWasm();
+  wasm.reset();
+  state.validThrough = -1;
+  state.cells.forEach(cell => { if (cell.type === "code") cell.status = cell.result ? "stale" : ""; });
+  if (announce) setNotice("Kernel restarted. Run a cell to rebuild its variables.", "info");
+  renderCells();
+}
+
+function invalidateKernelWithoutLoading() {
+  if (state.wasm) state.wasm.reset();
+  state.validThrough = -1;
+  state.cells.forEach(cell => { if (cell.type === "code") cell.status = cell.result ? "stale" : ""; });
+}
+
+async function executeRange(start, end) {
+  const wasm = await ensureWasm();
+  state.running = true;
+  updateActionState();
+  try {
+    for (let index = start; index <= end; index += 1) {
+      const cell = state.cells[index];
+      if (!cell || cell.type !== "code") { state.validThrough = index; continue; }
+      const directives = cellDirectives(cell.source);
+      if (directives.skip || !executableSource(cell.source)) {
+        cell.status = directives.skip ? "skipped" : "empty";
+        cell.result = null;
+        state.validThrough = index;
+        renderCells();
+        continue;
+      }
+      cell.status = "running";
+      cell.result = null;
+      renderCells();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      let result;
+      try {
+        result = JSON.parse(wasm.evaluate(executableSource(cell.source)));
+      } catch (error) {
+        result = { ok: false, error: error.message, output: "" };
+      }
+      cell.result = result;
+      cell.status = result.ok ? "done" : "error";
+      renderCells();
+      if (!result.ok) {
+        state.validThrough = index - 1;
+        setNotice(`Stopped at code cell ${index + 1}: ${result.error || "execution failed"}`, "error");
+        return false;
+      }
+      state.validThrough = index;
+    }
+    return true;
+  } finally {
+    state.running = false;
+    updateActionState();
+  }
+}
+
+async function runCell(index) {
+  if (state.running || state.cells[index]?.type !== "code") return;
+  setNotice("");
+  try {
+    if (index <= state.validThrough) await restartKernel(false);
+    const start = Math.max(0, state.validThrough + 1);
+    const ok = await executeRange(start, index);
+    if (ok) setNotice(`Cell ${index + 1} finished. Earlier code cells were run when needed.`, "success");
+  } catch (error) {
+    setNotice(error.message, "error");
+  }
+}
+
+async function runAll() {
+  if (state.running || !state.cells.length) return;
+  setNotice("");
+  try {
+    await restartKernel(false);
+    const ok = await executeRange(0, state.cells.length - 1);
+    if (ok) setNotice("Notebook finished successfully.", "success");
+  } catch (error) {
+    setNotice(error.message, "error");
+  }
+}
+
+function updateActionState() {
+  const open = state.cells.length > 0;
+  elements.run_all_button.disabled = !open || state.running;
+  elements.save_button.disabled = !open || state.running;
+  elements.restart_button.disabled = !state.wasm || state.running;
+}
+
+async function openNotebookText(source, name, url = null) {
+  if (new TextEncoder().encode(source).length > MAX_NOTEBOOK_BYTES) throw new Error("Notebook is larger than the 5 MB browser limit. Use the BioLang CLI for this file.");
+  if (state.wasm) state.wasm.reset();
+  state.cells = parseNotebook(source).map(cell => createCell(cell.type, cell.source));
+  state.filename = notebookName(name);
+  state.sourceUrl = url;
+  state.validThrough = -1;
+  state.localFiles.clear();
+  clearObjectUrls();
+  state.dirty = false;
+  elements.welcome_panel.classList.add("hidden");
+  elements.notebook_panel.classList.remove("hidden");
+  setDirty(false);
+  setNotice(`${state.cells.length} cells loaded. Run any code cell; prerequisites will run automatically.`, "info");
+  renderCells();
+  renderFileList();
+  updateActionState();
+}
+
+async function openLocalFile(file) {
+  if (!file || file.size > MAX_NOTEBOOK_BYTES) throw new Error("Choose a .bln notebook no larger than 5 MB.");
+  const source = await file.text();
+  await openNotebookText(source, file.name);
+  state.localFiles.set(file.name, source);
+  state.localFiles.set(file.name.split(/[\\/]/).at(-1), state.localFiles.get(file.name));
+  renderFileList();
+}
+
+async function loadUrl(value) {
+  const url = resolveNotebookUrl(value, location.href);
+  if (location.protocol === "https:" && url.protocol === "http:" && !/^(localhost|127\.0\.0\.1)$/.test(url.hostname)) {
+    throw new Error("An HTTPS page cannot load an insecure HTTP notebook. Use HTTPS or open the file locally.");
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const response = await fetch(url, { signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!response.ok) throw new Error(`Notebook request returned HTTP ${response.status}.`);
+    const length = Number(response.headers.get("content-length") || 0);
+    if (length > MAX_NOTEBOOK_BYTES) throw new Error("Remote notebook is larger than 5 MB.");
+    const source = await response.text();
+    await openNotebookText(source, notebookName(url.pathname), url.href);
+    const pageUrl = new URL(location.href);
+    pageUrl.searchParams.set("url", url.href);
+    history.replaceState(null, "", pageUrl);
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("Notebook loading timed out after 20 seconds.");
+    if (/Failed to fetch/i.test(error.message)) throw new Error("The notebook host blocked browser access (CORS), or the network is unavailable. Download the file and open it locally.");
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function clearObjectUrls() {
+  state.objectUrls.forEach(url => URL.revokeObjectURL(url));
+  state.objectUrls.clear();
+}
+
+async function attachFiles(files) {
+  const selected = Array.from(files || []);
+  const total = selected.reduce((sum, file) => sum + file.size, 0);
+  if (selected.some(file => file.size > MAX_ATTACHED_BYTES)) throw new Error("Each attached file must be 25 MB or smaller in the browser.");
+  if (total > MAX_ATTACHED_TOTAL) throw new Error("Attached files are limited to 100 MB per notebook session.");
+  for (const file of selected) {
+    const name = file.name.split(/[\\/]/).at(-1);
+    if (/^image\//.test(file.type) || /\.(png|jpe?g|gif|webp)$/i.test(name)) {
+      if (state.objectUrls.has(name)) URL.revokeObjectURL(state.objectUrls.get(name));
+      state.objectUrls.set(name, URL.createObjectURL(file));
+    } else {
+      const content = await file.text();
+      state.localFiles.set(file.name, content);
+      state.localFiles.set(name, content);
+    }
+  }
+  renderFileList();
+  renderCells();
+  setNotice(`${selected.length} file${selected.length === 1 ? "" : "s"} attached for this browser session.`, "success");
+}
+
+function renderFileList() {
+  const names = new Set([...state.localFiles.keys(), ...state.objectUrls.keys()]);
+  elements.file_list.innerHTML = "";
+  if (!names.size) {
+    const item = document.createElement("li"); item.textContent = "No files attached"; elements.file_list.append(item); return;
+  }
+  [...names].sort().forEach(name => {
+    const item = document.createElement("li");
+    item.className = "truncate rounded bg-slate-950/60 px-2 py-1.5";
+    item.textContent = name;
+    item.title = name;
+    elements.file_list.append(item);
+  });
+}
+
+async function saveNotebook() {
+  const source = serializeNotebook(state.cells);
+  const blob = new Blob([source], { type: "text/markdown;charset=utf-8" });
+  if (window.showSaveFilePicker && window.isSecureContext) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: state.filename,
+        types: [{ description: "BioLang notebook", accept: { "text/markdown": [".bln", ".bl.md"] } }],
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      state.filename = notebookName(handle.name);
+      setDirty(false);
+      setNotice(`Saved ${state.filename}.`, "success");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = state.filename;
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setDirty(false);
+  setNotice(`Downloaded ${state.filename}.`, "success");
+}
+
+function addCell(type) {
+  const cell = createCell(type, type === "markdown" ? "Write an explanation here." : "# Write BioLang code here");
+  if (type === "markdown") cell.editing = true;
+  state.cells.push(cell);
+  setDirty();
+  renderCells();
+  updateActionState();
+  focusCell(state.cells.length - 1);
+}
+
+function cellIndexFromEvent(event) {
+  const article = event.target.closest("[data-cell-id]");
+  return article ? state.cells.findIndex(cell => String(cell.id) === article.dataset.cellId) : -1;
+}
+
+elements.cells.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button || state.running) return;
+  const index = cellIndexFromEvent(event);
+  if (index < 0) return;
+  const action = button.dataset.action;
+  if (action === "run") runCell(index);
+  if (action === "edit") { state.cells[index].editing = !state.cells[index].editing; renderCells(); if (state.cells[index].editing) focusCell(index); }
+  if (action === "delete") {
+    const wasCode = state.cells[index].type === "code";
+    state.cells.splice(index, 1);
+    if (wasCode) invalidateKernelWithoutLoading();
+    setDirty(); renderCells(); updateActionState();
+  }
+  if (action === "up" || action === "down") {
+    const destination = action === "up" ? index - 1 : index + 1;
+    if (destination < 0 || destination >= state.cells.length) return;
+    [state.cells[index], state.cells[destination]] = [state.cells[destination], state.cells[index]];
+    invalidateKernelWithoutLoading();
+    setDirty(); renderCells(); focusCell(destination);
+  }
+});
+
+window.__blFetch = {
+  sync(requested) {
+    const raw = String(requested || "");
+    const basename = decodeURIComponent(raw.split(/[?#]/)[0]).split(/[\\/]/).at(-1);
+    if (state.localFiles.has(raw)) return state.localFiles.get(raw);
+    if (state.localFiles.has(basename)) return state.localFiles.get(basename);
+    let url;
+    try { url = new URL(raw, state.sourceUrl || location.href); }
+    catch (_) { return `ERROR:File '${raw}' is not attached to this notebook.`; }
+    if (!/^https?:$/.test(url.protocol)) return `ERROR:Unsupported browser file location '${url.protocol}'.`;
+    try {
+      const request = new XMLHttpRequest();
+      request.open("GET", url.href, false);
+      request.send(null);
+      return request.status >= 200 && request.status < 300 ? request.responseText : `ERROR:HTTP ${request.status} loading '${url.href}'`;
+    } catch (error) {
+      return `ERROR:${error.message}. Attach the file or use a CORS-enabled URL.`;
+    }
+  },
+};
+
+makeButtonHandler(elements.open_button, () => elements.notebook_file_input.click());
+makeButtonHandler(elements.welcome_open_button, () => elements.notebook_file_input.click());
+makeButtonHandler(elements.sample_button, () => openNotebookText(SAMPLE, "statistics-example.bln").catch(error => setNotice(error.message, "error")));
+makeButtonHandler(elements.run_all_button, runAll);
+makeButtonHandler(elements.restart_button, () => restartKernel(true).catch(error => setNotice(error.message, "error")));
+makeButtonHandler(elements.save_button, saveNotebook);
+makeButtonHandler(elements.attach_button, () => elements.data_file_input.click());
+makeButtonHandler(elements.add_text_button, () => addCell("markdown"));
+makeButtonHandler(elements.add_code_button, () => addCell("code"));
+
+elements.notebook_file_input.addEventListener("change", () => {
+  openLocalFile(elements.notebook_file_input.files?.[0]).catch(error => alert(error.message));
+  elements.notebook_file_input.value = "";
+});
+elements.data_file_input.addEventListener("change", () => {
+  attachFiles(elements.data_file_input.files).catch(error => setNotice(error.message, "error"));
+  elements.data_file_input.value = "";
+});
+elements.url_form.addEventListener("submit", event => {
+  event.preventDefault();
+  const button = elements.url_form.querySelector("button[type='submit']");
+  button.disabled = true;
+  button.textContent = "Loading…";
+  loadUrl(elements.url_input.value).catch(error => {
+    alert(error.message);
+  }).finally(() => { button.disabled = false; button.textContent = "Load URL"; });
+});
+
+for (const eventName of ["dragenter", "dragover"]) {
+  elements.drop_zone.addEventListener(eventName, event => { event.preventDefault(); elements.drop_zone.classList.add("bg-violet-500/[0.06]"); });
+}
+for (const eventName of ["dragleave", "drop"]) {
+  elements.drop_zone.addEventListener(eventName, event => { event.preventDefault(); elements.drop_zone.classList.remove("bg-violet-500/[0.06]"); });
+}
+elements.drop_zone.addEventListener("drop", event => {
+  const files = Array.from(event.dataTransfer?.files || []);
+  const notebook = files.find(file => /\.(bln|bl\.md|md)$/i.test(file.name));
+  if (!notebook) { alert("Drop a .bln, .bl.md, or Markdown notebook file."); return; }
+  openLocalFile(notebook).then(() => attachFiles(files.filter(file => file !== notebook))).catch(error => alert(error.message));
+});
+elements.drop_zone.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") { event.preventDefault(); elements.notebook_file_input.click(); }
+});
+
+window.addEventListener("beforeunload", event => {
+  if (!state.dirty) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
+window.addEventListener("unload", clearObjectUrls);
+
+const initialUrl = new URL(location.href).searchParams.get("url");
+if (initialUrl) {
+  elements.url_input.value = initialUrl;
+  loadUrl(initialUrl).catch(error => alert(error.message));
+}
+if ("launchQueue" in window) {
+  window.launchQueue.setConsumer(async launchParams => {
+    const handle = launchParams.files?.[0];
+    if (!handle) return;
+    try { await openLocalFile(await handle.getFile()); }
+    catch (error) { alert(error.message); }
+  });
+}
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+  navigator.serviceWorker.register("../sw.js", { scope: "/" }).catch(() => {});
+}
