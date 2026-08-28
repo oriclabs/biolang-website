@@ -71,6 +71,13 @@ try {
   await editors.nth(await editors.count() - 1)
     .fill(`nrow(read_csv("${path.basename(csvPath)}"))`);
 
+  // The statistics workshop notebooks import their teaching package. Browser
+  // data support is incomplete if the attached file works but package-backed
+  // cells still fail.
+  await page.locator("#add-code-button").click();
+  await editors.nth(await editors.count() - 1)
+    .fill('import "statistics" as stat\nstat.show(stat.explore([1, 2, 3]), {format: "raw"}).kind');
+
   // 5. Running everything boots the kernel on first use and runs the
   //    prerequisite cell before the one that depends on it.
   await page.locator("#run-all-button").click();
@@ -79,7 +86,7 @@ try {
   let done = false;
   while (Date.now() < deadline && !done) {
     rendered = await page.locator("#cells").innerText();
-    done = rendered.includes("42") && /\b3\b/.test(rendered.split("42").pop());
+    done = rendered.includes("42") && /\b3\b/.test(rendered.split("42").pop()) && rendered.includes("numeric");
     if (!done && /\berror\b/i.test(rendered)) fail(`a cell reported an error:\n${rendered}`);
     if (!done) await page.waitForTimeout(1000);
   }
@@ -87,9 +94,10 @@ try {
   if (!/\b3\b/.test(rendered.split("42").pop())) {
     fail(`read_csv did not see the attached file:\n${rendered}`);
   }
+  if (!rendered.includes("numeric")) fail(`the browser statistics package did not import:\n${rendered}`);
 
   if (errors.length) fail(`browser errors: ${errors.join("; ")}`);
-  console.log("notebook browser tests passed: url load, file open, save round-trip, attach, execute");
+  console.log("notebook browser tests passed: url load, file open, save round-trip, attach, package import, execute");
 } finally {
   await browser.close();
   await Promise.all([blnPath, csvPath, savedPath, remotePath].map((f) => fs.rm(f, { force: true })));

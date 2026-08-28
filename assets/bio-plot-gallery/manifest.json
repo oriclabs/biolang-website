@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "plots": [
+    {
+      "id": "manhattan",
+      "section": "manhattan",
+      "category": "Genomics",
+      "description": "Genome-wide association signals across chromosomes.",
+      "code": "let hits = table([\n  {chrom: \"chr1\", pos: 100, pvalue: 0.4},\n  {chrom: \"chr1\", pos: 300, pvalue: 1e-9},\n  {chrom: \"chr2\", pos: 90, pvalue: 0.03},\n  {chrom: \"chr2\", pos: 260, pvalue: 1e-6},\n  {chrom: \"chr3\", pos: 180, pvalue: 0.2}\n])\nmanhattan(hits, {theme: \"publication\", title: \"Association scan\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/manhattan.svg",
+      "png": "../../assets/bio-plot-gallery/manhattan@2x.png",
+      "aspectRatio": 3
+    },
+    {
+      "id": "qq_plot",
+      "section": "qq_plot",
+      "category": "Genomics",
+      "description": "Observed genetic p-values compared with their null expectation.",
+      "code": "qq_plot([0.7, 0.4, 0.2, 0.08, 0.01, 1e-4, 1e-8], {\n  theme: \"publication\", title: \"P-value calibration\"\n})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/qq_plot.svg",
+      "png": "../../assets/bio-plot-gallery/qq_plot@2x.png",
+      "aspectRatio": 1
+    },
+    {
+      "id": "ideogram",
+      "section": "ideogram",
+      "category": "Genomics",
+      "description": "Chromosome bands, stains, and highlighted regions.",
+      "code": "let bands = table([\n  {chrom: \"chr1\", start: 0, end: 80, band: \"p11\", stain: \"gneg\"},\n  {chrom: \"chr1\", start: 80, end: 120, band: \"cen\", stain: \"acen\"},\n  {chrom: \"chr1\", start: 120, end: 220, band: \"q11\", stain: \"gpos50\"},\n  {chrom: \"chr2\", start: 0, end: 90, band: \"p11\", stain: \"gneg\"},\n  {chrom: \"chr2\", start: 90, end: 180, band: \"q11\", stain: \"gpos75\"}\n])\nideogram(bands, {theme: \"publication\", title: \"Chromosome structure\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/ideogram.svg",
+      "png": "../../assets/bio-plot-gallery/ideogram@2x.png",
+      "aspectRatio": 5
+    },
+    {
+      "id": "circos",
+      "section": "circos",
+      "category": "Genomics",
+      "description": "Circular chromosomes with quantitative tracks and structural links.",
+      "code": "let segments = table([\n  {chrom: \"chr1\", end: 10000}, {chrom: \"chr2\", end: 8000},\n  {chrom: \"chr3\", end: 12000}, {chrom: \"chr5\", end: 9000}\n])\nlet links = table([\n  {source_chr: \"chr1\", source_start: 800, source_end: 1200,\n   target_chr: \"chr3\", target_start: 4800, target_end: 5300, count: 24},\n  {source_chr: \"chr2\", source_start: 3000, source_end: 3000,\n   target_chr: \"chr5\", target_start: 7000, target_end: 7000, count: 8}\n])\nlet depth = table([\n  {chrom: \"chr1\", pos: 1000, depth: 4}, {chrom: \"chr1\", pos: 6000, depth: 15},\n  {chrom: \"chr2\", pos: 3000, depth: 8}, {chrom: \"chr3\", pos: 7000, depth: 12}\n])\ncircos({segments: segments, links: links,\n  tracks: [{name: \"coverage\", type: \"line\", data: depth}]},\n  {theme: \"publication\", title: \"Structural variants\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/circos.svg",
+      "png": "../../assets/bio-plot-gallery/circos@2x.png",
+      "aspectRatio": 1
+    },
+    {
+      "id": "hic_map",
+      "section": "hic_map",
+      "category": "Genomics",
+      "description": "Chromatin contact intensity across genomic bins.",
+      "code": "let contacts = matrix([\n  [18, 12, 5, 2, 1], [12, 20, 10, 4, 2], [5, 10, 17, 11, 5],\n  [2, 4, 11, 19, 13], [1, 2, 5, 13, 21]\n])\nhic_map(contacts, {theme: \"publication\", title: \"Hi-C contact map\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/hic_map.svg",
+      "png": "../../assets/bio-plot-gallery/hic_map@2x.png",
+      "aspectRatio": 1
+    },
+    {
+      "id": "oncoprint",
+      "section": "oncoprint",
+      "category": "Cancer Genomics",
+      "description": "Alteration patterns across genes and patient samples.",
+      "code": "let mutations = table({\n  gene: [\"TP53\", \"TP53\", \"BRCA1\", \"EGFR\", \"KRAS\", \"KRAS\"],\n  sample: [\"S01\", \"S02\", \"S01\", \"S03\", \"S02\", \"S04\"],\n  type: [\"missense\", \"nonsense\", \"frameshift\", \"amplification\", \"missense\", \"deletion\"]\n})\noncoprint(mutations, {theme: \"publication\", title: \"Tumour alterations\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/oncoprint.svg",
+      "png": "../../assets/bio-plot-gallery/oncoprint@2x.png",
+      "aspectRatio": 2
+    },
+    {
+      "id": "rainfall",
+      "section": "rainfall",
+      "category": "Variant & Mutation",
+      "description": "Inter-mutation distances that reveal localized hypermutation.",
+      "code": "let variants = table([\n  {chrom: \"chr1\", pos: 10}, {chrom: \"chr1\", pos: 30},\n  {chrom: \"chr1\", pos: 500}, {chrom: \"chr2\", pos: 100},\n  {chrom: \"chr2\", pos: 105}, {chrom: \"chr2\", pos: 900}\n])\nrainfall(variants, {theme: \"publication\", title: \"Mutation spacing\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/rainfall.svg",
+      "png": "../../assets/bio-plot-gallery/rainfall@2x.png",
+      "aspectRatio": 2.5
+    },
+    {
+      "id": "cnv_plot",
+      "section": "cnv_plot",
+      "category": "Variant & Mutation",
+      "description": "Copy-number gains and losses across the genome.",
+      "code": "let segments = table([\n  {chrom: \"chr1\", start: 0, end: 80, log2ratio: -0.5},\n  {chrom: \"chr1\", start: 80, end: 180, log2ratio: 0.08},\n  {chrom: \"chr2\", start: 0, end: 100, log2ratio: 0.65},\n  {chrom: \"chr2\", start: 100, end: 210, log2ratio: -0.1}\n])\ncnv_plot(segments, {theme: \"publication\", title: \"Copy-number profile\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/cnv_plot.svg",
+      "png": "../../assets/bio-plot-gallery/cnv_plot@2x.png",
+      "aspectRatio": 2.8947
+    },
+    {
+      "id": "lollipop",
+      "section": "lollipop",
+      "category": "Variant & Mutation",
+      "description": "Mutation positions and frequencies along a protein.",
+      "code": "let mutations = table([\n  {position: 75, label: \"R75Q\", height: 12},\n  {position: 175, label: \"R175H\", height: 48},\n  {position: 248, label: \"R248Q\", height: 35},\n  {position: 273, label: \"R273H\", height: 42}\n])\nlollipop(mutations, {theme: \"publication\", title: \"TP53 mutations\", length: 393})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/lollipop.svg",
+      "png": "../../assets/bio-plot-gallery/lollipop@2x.png",
+      "aspectRatio": 2.5
+    },
+    {
+      "id": "violin",
+      "section": "violin",
+      "category": "Statistical",
+      "description": "Distribution shape and concentration for several groups.",
+      "code": "let groups = table([\n  {group: \"Control\", value: 4.8}, {group: \"Control\", value: 5.0},\n  {group: \"Control\", value: 5.2}, {group: \"Control\", value: 5.5},\n  {group: \"Treated\", value: 6.4}, {group: \"Treated\", value: 7.1},\n  {group: \"Treated\", value: 7.9}, {group: \"Treated\", value: 8.8}\n])\nviolin(groups, {theme: \"publication\", title: \"Expression by group\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/violin.svg",
+      "png": "../../assets/bio-plot-gallery/violin@2x.png",
+      "aspectRatio": 1.5
+    },
+    {
+      "id": "density",
+      "section": "density",
+      "category": "Statistical",
+      "description": "A smooth view of the distribution of continuous measurements.",
+      "code": "density([1.0, 1.1, 1.3, 1.5, 1.8, 2.0, 2.1, 2.4, 3.0, 3.2, 3.5, 4.4], {\n  theme: \"publication\", title: \"Quality distribution\"\n})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/density.svg",
+      "png": "../../assets/bio-plot-gallery/density@2x.png",
+      "aspectRatio": 2
+    },
+    {
+      "id": "kaplan_meier",
+      "section": "kaplan_meier",
+      "category": "Statistical",
+      "description": "Survival and time-to-event probability, censoring, and group differences.",
+      "code": "let survival = table([\n  {time: 1, event: 1, arm: \"Control\"}, {time: 2, event: 0, arm: \"Control\"},\n  {time: 3, event: 1, arm: \"Control\"}, {time: 1, event: 0, arm: \"Treatment\"},\n  {time: 4, event: 1, arm: \"Treatment\"}, {time: 5, event: 0, arm: \"Treatment\"}\n])\nkaplan_meier(survival, {group: \"arm\", theme: \"publication\", title: \"Time to recovery\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/kaplan_meier.svg",
+      "png": "../../assets/bio-plot-gallery/kaplan_meier@2x.png",
+      "aspectRatio": 1.4545
+    },
+    {
+      "id": "forest_plot",
+      "section": "forest_plot",
+      "category": "Statistical",
+      "description": "Study estimates, uncertainty intervals, and a neutral reference.",
+      "code": "let trials = table([\n  {study: \"Trial A\", ratio: 0.72, lower: 0.51, upper: 1.01, precision: 4.0},\n  {study: \"Trial B\", ratio: 1.18, lower: 0.94, upper: 1.49, precision: 9.0},\n  {study: \"Trial C\", ratio: 0.84, lower: 0.67, upper: 1.06, precision: 7.0}\n])\nforest_plot(trials, {label: \"study\", estimate: \"ratio\", weight: \"precision\",\n  scale: \"log\", theme: \"publication\", title: \"Treatment effect\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/forest_plot.svg",
+      "png": "../../assets/bio-plot-gallery/forest_plot@2x.png",
+      "aspectRatio": 3.0909
+    },
+    {
+      "id": "roc_curve",
+      "section": "roc_curve",
+      "category": "Statistical",
+      "description": "Classifier sensitivity and false-positive trade-offs.",
+      "code": "let classifier = table([\n  {score: 0.95, label: 1}, {score: 0.82, label: 1},\n  {score: 0.67, label: 0}, {score: 0.55, label: 1},\n  {score: 0.31, label: 0}, {score: 0.08, label: 0}\n])\nroc_curve(classifier, {theme: \"publication\", title: \"Classifier performance\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/roc_curve.svg",
+      "png": "../../assets/bio-plot-gallery/roc_curve@2x.png",
+      "aspectRatio": 1.0769
+    },
+    {
+      "id": "pca_plot",
+      "section": "pca_plot",
+      "category": "Statistical",
+      "description": "Sample separation along the leading principal components.",
+      "code": "let points = table([\n  {pc1: -2.1, pc2: 0.4, group: \"Control\"}, {pc1: -1.6, pc2: -0.2, group: \"Control\"},\n  {pc1: -1.9, pc2: 0.8, group: \"Control\"}, {pc1: 1.5, pc2: 1.2, group: \"Treated\"},\n  {pc1: 1.9, pc2: 0.7, group: \"Treated\"}, {pc1: 2.3, pc2: 1.4, group: \"Treated\"}\n])\npca_plot(points, {group_col: \"group\", theme: \"publication\", title: \"PCA of samples\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/pca_plot.svg",
+      "png": "../../assets/bio-plot-gallery/pca_plot@2x.png",
+      "aspectRatio": 1.5
+    },
+    {
+      "id": "sashimi",
+      "section": "sashimi",
+      "category": "RNA & Splicing",
+      "description": "Read coverage and splice-junction support across a locus.",
+      "code": "let coverage = table([\n  {pos: 100, depth: 2}, {pos: 180, depth: 12},\n  {pos: 260, depth: 5}, {pos: 400, depth: 9}, {pos: 480, depth: 3}\n])\nlet junctions = table([\n  {chrom: \"chr1\", start: 100, end: 300, count: 80, strand: \"+\"},\n  {chrom: \"chr1\", start: 180, end: 400, count: 25, strand: \"+\"},\n  {chrom: \"chr1\", start: 400, end: 480, count: 8, strand: \"+\"}\n])\nsashimi({coverage: coverage, junctions: junctions}, {\n  theme: \"publication\", title: \"Example splice junctions\"\n})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/sashimi.svg",
+      "png": "../../assets/bio-plot-gallery/sashimi@2x.png",
+      "aspectRatio": 2.3684
+    },
+    {
+      "id": "clustered_heatmap",
+      "section": "clustered_heatmap",
+      "category": "RNA & Splicing",
+      "description": "Expression patterns reordered by hierarchical similarity.",
+      "code": "let expression = matrix([\n  [5.0, 2.0, 8.0, 7.0], [6.0, 1.0, 9.0, 8.0],\n  [2.0, 7.0, 3.0, 2.0], [1.0, 8.0, 2.0, 3.0]\n])\nclustered_heatmap(expression, {theme: \"publication\", title: \"Gene expression\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/clustered_heatmap.svg",
+      "png": "../../assets/bio-plot-gallery/clustered_heatmap@2x.png",
+      "aspectRatio": 1.3333
+    },
+    {
+      "id": "sequence_logo",
+      "section": "sequence-viz",
+      "category": "Sequence & Structure",
+      "description": "Base conservation and information content across an aligned motif.",
+      "code": "sequence_logo([\n  \"ATGCATGC\", \"ATGGATGC\", \"ATGCATGA\", \"ATGCATGC\", \"ATGCATGC\"\n], {theme: \"publication\", title: \"Binding motif\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/sequence_logo.svg",
+      "png": "../../assets/bio-plot-gallery/sequence_logo@2x.png",
+      "aspectRatio": 1.6
+    },
+    {
+      "id": "phylo_tree",
+      "section": "sequence-viz",
+      "category": "Sequence & Structure",
+      "description": "Evolutionary relationships and branch lengths from Newick data.",
+      "code": "phylo_tree(\"((Human:0.1,Chimp:0.12):0.2,(Mouse:0.35,Rat:0.32):0.15);\", {\n  theme: \"publication\", title: \"Phylogeny\"\n})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/phylo_tree.svg",
+      "png": "../../assets/bio-plot-gallery/phylo_tree@2x.png",
+      "aspectRatio": 1.5
+    },
+    {
+      "id": "venn",
+      "section": "venn",
+      "category": "Set Comparison",
+      "description": "Shared and unique members across two to four sets.",
+      "code": "venn({\n  RNA: [\"TP53\", \"MYC\", \"EGFR\", \"VEGFA\"],\n  ATAC: [\"MYC\", \"EGFR\", \"SOX2\", \"GATA3\"],\n  ChIP: [\"EGFR\", \"SOX2\", \"RUNX1\"]\n}, {theme: \"publication\", title: \"Gene-set overlap\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/venn.svg",
+      "png": "../../assets/bio-plot-gallery/venn@2x.png",
+      "aspectRatio": 1.25
+    },
+    {
+      "id": "upset",
+      "section": "upset",
+      "category": "Set Comparison",
+      "description": "Intersection sizes when several sets become difficult to compare as circles.",
+      "code": "upset({\n  RNA: [\"TP53\", \"MYC\", \"EGFR\", \"VEGFA\"],\n  ATAC: [\"MYC\", \"EGFR\", \"SOX2\", \"GATA3\"],\n  ChIP: [\"EGFR\", \"SOX2\", \"RUNX1\"]\n}, {theme: \"publication\", title: \"Multi-omics intersections\"})",
+      "theme": "publication",
+      "svg": "../../assets/bio-plot-gallery/upset.svg",
+      "png": "../../assets/bio-plot-gallery/upset@2x.png",
+      "aspectRatio": 1.5
+    }
+  ]
+}

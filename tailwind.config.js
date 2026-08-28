@@ -3,7 +3,7 @@ module.exports = {
   content: [
     './*.html',
     './notebook/**/*.html',
-    './js/notebook-*.js',
+    './js/**/*.js',
     './docs/**/*.html',
     './components/**/*.html',
   ],

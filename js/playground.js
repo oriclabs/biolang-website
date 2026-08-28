@@ -322,7 +322,15 @@
   function svgOutputHtml(markup) {
     var safe = sanitizeSvgMarkup(markup);
     if (!safe) return null;
-    return '<div class="bl-svg-output" style="background:#fff;border-radius:4px;padding:8px;margin:4px 0;overflow-x:auto;max-width:100%">' + safe + '</div>';
+    return '<div class="bl-svg-output">' + safe + '</div>';
+  }
+
+  function prepareVisualOutput(resultEl) {
+    var frame = resultEl.closest('pre');
+    var containers = Array.prototype.slice.call(resultEl.querySelectorAll('.bl-svg-output'));
+    resultEl.classList.toggle('bl-result-visuals', containers.length > 0);
+    resultEl.classList.toggle('bl-visual-gallery', containers.length > 1);
+    if (frame) frame.classList.toggle('bl-visual-result-frame', containers.length > 0);
   }
 
   // ── CLI detection ──
@@ -637,12 +645,7 @@
     }
 
     resultEl.innerHTML = lines.join('\n');
-    // Scale SVG to fit output container
-    var svgContainer = outputEl.querySelector('.bl-svg-output');
-    if (svgContainer) {
-      var svgEl = svgContainer.querySelector('svg');
-      if (svgEl) { svgEl.style.maxWidth = '100%'; svgEl.style.height = 'auto'; }
-    }
+    prepareVisualOutput(resultEl);
     timingEl.textContent = formatElapsed(t0);
     saveToHistory(code);
     resetButton(btn);

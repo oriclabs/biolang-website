@@ -240,6 +240,7 @@ println(f"p-value:    {round(model.p_value, 6)}")
 
 # Visualize the fit
 plot(data, {
+  theme:  "publication",
   x:      "dosage",
   y:      "expression",
   type:   "scatter",
@@ -254,6 +255,7 @@ let expr = select(data, "sample", "group", "gene_a", "gene_b", "gene_c", "gene_d
 # pca_plot performs PCA and renders a scatter plot of PC1 vs PC2
 # It accepts a table and a config record
 pca_plot(expr, {
+  theme:     "publication",
   group_col: "group",
   labels:    true,
   title:     "PCA — RNA-seq Samples",
@@ -266,7 +268,7 @@ let all_cols = colnames(expr)
 let heatmap_cols = all_cols |> filter(|c| c != "sample" and c != "group")
 let matrix = select(expr, ...heatmap_cols)
 
-clustered_heatmap(matrix)</code></pre>
+clustered_heatmap(matrix, {theme: "publication"})</code></pre>
 
         <!-- Step 9 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9 — Multiple Testing and FDR</h2>
@@ -345,11 +347,11 @@ fn statistical_analysis(data_file, output_dir) {
   let all_cols = colnames(data)
   let numeric_cols = all_cols |> filter(|c| c != "sample" and c != "treatment" and c != "group")
   let pca_input = select(data, ...(numeric_cols + ["treatment"]))
-  pca_plot(pca_input, {group_col: "treatment"})
+  pca_plot(pca_input, {group_col: "treatment", theme: "publication"})
     |> save_svg(f"{output_dir}/pca.svg")
 
   # 5. Clustered heatmap
-  clustered_heatmap(select(data, ...numeric_cols))
+  clustered_heatmap(select(data, ...numeric_cols), {theme: "publication"})
     |> save_svg(f"{output_dir}/heatmap.svg")
 
   println(f"\nAnalysis complete. Results in {output_dir}/")

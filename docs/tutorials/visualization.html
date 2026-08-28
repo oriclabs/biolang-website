@@ -36,6 +36,12 @@
           genome track rendering, and saving results to SVG files.
         </p>
 
+        <div class="rounded-lg border border-violet-500/30 bg-violet-500/10 px-4 py-3 mb-8 text-sm text-slate-300">
+          Tutorial figures use <code>theme: "publication"</code> for clear typography,
+          restrained grids, and reliable compact layouts. Omit the option when you
+          need BioLang's compatibility theme instead.
+        </div>
+
         <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-6 mb-8">
           <h3 class="text-white font-semibold mb-3">What you will learn</h3>
           <ul class="space-y-1 text-slate-400 text-sm">
@@ -75,6 +81,7 @@ let data = table({
 
 # Basic scatter plot
 let p = plot(data, {
+  theme:  "publication",
   x:      "dose",
   y:      "response",
   title:  "Dose-Response Relationship",
@@ -89,6 +96,7 @@ let time_data = table({
 })
 
 let p2 = plot(time_data, {
+  theme:  "publication",
   x:      "hour",
   y:      "expression",
   type:   "line",
@@ -106,6 +114,7 @@ let expr = table({
 })
 
 let p3 = plot(expr, {
+  theme:    "publication",
   x:        "gene_a",
   y:        "gene_b",
   color_by: "treatment",
@@ -136,6 +145,7 @@ let gc_values = [
 
 # Basic histogram
 let h = histogram(gc_values, {
+  theme:  "publication",
   bins:   15,
   title:  "GC Content Distribution",
   xlabel: "GC Content",
@@ -148,6 +158,7 @@ let quality_scores = [28, 30, 32, 35, 36, 37, 38, 34, 33, 31,
                       29, 36, 37, 35, 38, 39, 40, 33, 32, 30]
 
 let h2 = histogram(quality_scores, {
+  theme:  "publication",
   bins:   10,
   title:  "Read Quality Score Distribution",
   xlabel: "Phred Quality Score",
@@ -182,6 +193,7 @@ let de = table({
 
 # Basic volcano plot
 let v = volcano(de, {
+  theme:         "publication",
   fc:            "log2fc",
   p:             "pvalue",
   label:         "gene",
@@ -199,6 +211,7 @@ let v = volcano(de, {
 
 # Highlight specific genes of interest
 let v2 = volcano(de, {
+  theme:       "publication",
   fc:         "log2fc",
   p:          "pvalue",
   label:      "gene",
@@ -232,6 +245,7 @@ let de = table({
 
 # Basic MA plot
 let m = ma_plot(de, {
+  theme: "publication",
   a:      "mean_expr",
   m:      "log2fc",
   title:  "MA Plot — Treated vs Control",
@@ -241,6 +255,7 @@ let m = ma_plot(de, {
 
 # MA plot with significance coloring
 let m2 = ma_plot(de, {
+  theme:      "publication",
   a:           "mean_expr",
   m:           "log2fc",
   label:       "gene",
@@ -280,6 +295,7 @@ let expr_values = select(expr, ...sample_cols)
 
 # Basic heatmap
 let h = heatmap(expr_values, {
+  theme:       "publication",
   row_labels:   col(expr, "gene"),
   col_labels:   sample_cols,
   colors:       "blue_white_red",
@@ -288,6 +304,7 @@ let h = heatmap(expr_values, {
 
 # Heatmap with clustering and z-score normalization
 let h2 = heatmap(expr_values, {
+  theme:         "publication",
   row_labels:    col(expr, "gene"),
   col_labels:    sample_cols,
   cluster:       true,
@@ -317,6 +334,7 @@ let peaks = table({
 
 # Basic genome track
 let t = genome_track(peaks, {
+  theme: "publication",
   chrom:  "chrom",
   start:  "start",
   end:    "end",
@@ -326,6 +344,7 @@ let t = genome_track(peaks, {
 
 # Genome track with score-based coloring
 let t2 = genome_track(peaks, {
+  theme:    "publication",
   chrom:    "chrom",
   start:    "start",
   end:      "end",
@@ -345,6 +364,7 @@ let genes = table({
 })
 
 let t3 = genome_track(genes, {
+  theme:  "publication",
   chrom:  "chrom",
   start:  "start",
   end:    "end",
@@ -371,12 +391,12 @@ let data = table({
 })
 
 # Create a plot and save it
-let p = plot(data, { x: "x", y: "y", title: "My Plot" })
+let p = plot(data, {x: "x", y: "y", title: "My Plot", theme: "publication"})
 save_svg(p, "results/my_plot.svg")
 
 # Pipe a plot directly into save_svg
 let values = [28, 30, 32, 35, 36, 37, 38, 34, 33, 31]
-histogram(values, { bins: 8, title: "Quality Scores" })
+histogram(values, {bins: 8, title: "Quality Scores", theme: "publication"})
   |> save_svg("results/quality_hist.svg")
 
 # Save a volcano plot
@@ -386,7 +406,7 @@ let de = table({
   pvalue: [1e-12, 1e-15, 0.82],
 })
 
-volcano(de, { x: "log2fc", y: "pvalue", label: "gene" })
+volcano(de, {x: "log2fc", y: "pvalue", label: "gene", theme: "publication"})
   |> save_svg("results/volcano.svg")
 
 println("All plots saved to results/")</code></pre>
@@ -405,6 +425,7 @@ let de = read_csv("results/de_results.csv")
 
 # 1. Volcano plot of DE results
 let v = volcano(de, {
+  theme:         "publication",
   fc:            "log2fc",
   p:             "pvalue",
   label:         "gene",
@@ -417,6 +438,7 @@ save_svg(v, "figures/volcano.svg")
 
 # 2. MA plot of the same results
 let m = ma_plot(de, {
+  theme:       "publication",
   a:           "mean_expr",
   m:           "log2fc",
   pvalue:      "pvalue",
@@ -428,6 +450,7 @@ save_svg(m, "figures/ma_plot.svg")
 # 3. Histogram of fold-change distribution
 let fc_values = col(de, "log2fc")
 histogram(fc_values, {
+  theme:  "publication",
   bins:   30,
   title:  "log2 Fold Change Distribution",
   xlabel: "log2FC",
@@ -447,6 +470,7 @@ let samples = ["ctrl_1", "ctrl_2", "ctrl_3", "treat_1", "treat_2", "treat_3"]
 let heatmap_values = select(expr_matrix, ...samples)
 
 heatmap(heatmap_values, {
+  theme:       "publication",
   row_labels:   col(expr_matrix, "gene"),
   col_labels:   samples,
   cluster:      true,
@@ -459,6 +483,7 @@ let regions = de
   |> filter(|r| r.pvalue &lt; 1e-8)
 
 genome_track(regions, {
+  theme: "publication",
   chrom: "chrom",
   start: "start",
   end:   "end",
@@ -470,6 +495,7 @@ genome_track(regions, {
 # 6. General scatter plot of expression correlation
 let scatter_data = read_csv("data/expression_matrix.csv")
 plot(scatter_data, {
+  theme:  "publication",
   x:      "ctrl_mean",
   y:      "treat_mean",
   title:  "Control vs Treatment Expression",

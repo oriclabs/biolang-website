@@ -11,6 +11,12 @@ import {
 const MAX_NOTEBOOK_BYTES = 5 * 1024 * 1024;
 const MAX_ATTACHED_BYTES = 25 * 1024 * 1024;
 const MAX_ATTACHED_TOTAL = 100 * 1024 * 1024;
+const OPTIONAL_PACKAGES = {
+  statdata: {
+    local: new URL("../notebook/packages/statdata.json", import.meta.url).href,
+    remote: "https://raw.githubusercontent.com/oriclabs/biolang-statistics/main/browser/statdata.json",
+  },
+};
 const SAMPLE = `# See a distribution, then summarise it
 
 This small notebook runs entirely in your browser. Change a value and run the second cell again.
@@ -48,8 +54,98 @@ const state = {
   dirty: false,
   nextId: 1,
   localFiles: new Map(),
+  packageFiles: new Map(),
+  packageLoads: new Map(),
   objectUrls: new Map(),
 };
+
+function importedOptionalPackages(source) {
+  const found = new Set();
+  const pattern = /\bimport\s+["']([^"']+)["']/g;
+  for (const match of String(source).matchAll(pattern)) {
+    const name = match[1].replaceAll("\\", "/").split("/")[0];
+    if (Object.hasOwn(OPTIONAL_PACKAGES, name)) found.add(name);
+  }
+  return found;
+}
+
+async function fetchOptionalPackage(name) {
+  const locations = OPTIONAL_PACKAGES[name];
+  let lastError = null;
+  for (const url of [locations.local, locations.remote]) {
+    try {
+      const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error(`Optional package '${name}' could not be downloaded: ${lastError?.message || "unknown error"}`);
+}
+
+async function sha256(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function verifyOptionalPackage(name, bundle) {
+  if (!bundle?.module?.sha256 || await sha256(bundle.module.source) !== bundle.module.sha256) {
+    throw new Error(`Optional package '${name}' failed its module integrity check.`);
+  }
+  const entries = Object.entries(bundle.files || {});
+  await Promise.all(entries.map(async ([path, contents]) => {
+    const expected = bundle.file_sha256?.[path];
+    if (!expected || await sha256(contents) !== expected) {
+      throw new Error(`Optional package '${name}' failed its integrity check for '${path}'.`);
+    }
+  }));
+}
+
+async function ensureOptionalPackage(name, wasm) {
+  if (!state.packageLoads.has(name)) {
+    state.packageLoads.set(name, (async () => {
+      const bundle = await fetchOptionalPackage(name);
+      if (bundle?.schema !== 1 || bundle?.package !== name ||
+          bundle?.module?.path !== name || typeof bundle?.module?.source !== "string" ||
+          !bundle.files || typeof bundle.files !== "object") {
+        throw new Error(`Optional package '${name}' has an invalid browser bundle.`);
+      }
+      await verifyOptionalPackage(name, bundle);
+      for (const [path, contents] of Object.entries(bundle.files)) {
+        if (typeof contents !== "string" || !path.startsWith(`${name}/`)) {
+          throw new Error(`Optional package '${name}' contains an invalid data file.`);
+        }
+      }
+      return bundle;
+    })());
+  }
+  try {
+    const bundle = await state.packageLoads.get(name);
+    // Registration is cheap and idempotent. Repeating it also repairs the
+    // interpreter after WASM recovers from a user-code panic.
+    wasm.register_module(bundle.module.path, bundle.module.source);
+    for (const [path, contents] of Object.entries(bundle.files)) {
+      state.packageFiles.set(path, contents);
+    }
+    return bundle;
+  } catch (error) {
+    state.packageLoads.delete(name);
+    throw error;
+  }
+}
+
+async function prepareOptionalPackages(wasm, start, end) {
+  const packages = new Set();
+  for (let index = start; index <= end; index += 1) {
+    const cell = state.cells[index];
+    if (cell?.type === "code") {
+      for (const name of importedOptionalPackages(cell.source)) packages.add(name);
+    }
+  }
+  await Promise.all([...packages].map(name => ensureOptionalPackage(name, wasm)));
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -458,6 +554,7 @@ function invalidateKernelWithoutLoading() {
 
 async function executeRange(start, end) {
   const wasm = await ensureWasm();
+  await prepareOptionalPackages(wasm, start, end);
   state.running = true;
   updateActionState();
   try {
@@ -702,6 +799,7 @@ window.__blFetch = {
     const basename = decodeURIComponent(raw.split(/[?#]/)[0]).split(/[\\/]/).at(-1);
     if (state.localFiles.has(raw)) return state.localFiles.get(raw);
     if (state.localFiles.has(basename)) return state.localFiles.get(basename);
+    if (state.packageFiles.has(raw)) return state.packageFiles.get(raw);
     let url;
     try { url = new URL(raw, state.sourceUrl || location.href); }
     catch (_) { return `ERROR:File '${raw}' is not attached to this notebook.`; }

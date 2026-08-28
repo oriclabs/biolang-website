@@ -131,9 +131,9 @@ let richness_header = "Richness"
 let shannon_header = "Shannon"
 let simpson_header = "Simpson"
 let chao1_header = "Chao1"
-println(f"{sample_header:<20} {richness_header:>10} {shannon_header:>10} {simpson_header:>10} {chao1_header:>10}")
+println(f"{sample_header:&lt;20} {richness_header:>10} {shannon_header:>10} {simpson_header:>10} {chao1_header:>10}")
 for a in alpha {
-  println(f"{a.sample:<20} {a.richness:>10} {a.shannon |> round(3):>10} {a.simpson |> round(3):>10} {a.chao1 |> round(1):>10}")
+  println(f"{a.sample:&lt;20} {a.richness:>10} {a.shannon |> round(3):>10} {a.simpson |> round(3):>10} {a.chao1 |> round(1):>10}")
 }
 
 alpha |> to_table() |> write_tsv("alpha_diversity.tsv")</code></pre>

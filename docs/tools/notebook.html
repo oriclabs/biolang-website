@@ -32,7 +32,7 @@
         <h2>Quick Start</h2>
         <div class="not-prose mb-6 rounded-xl border border-violet-500/25 bg-violet-500/[0.05] p-5">
           <h3 class="text-base font-semibold text-white mb-2">No installation needed</h3>
-          <p class="text-sm text-slate-400 mb-4">Use the browser notebook for core BioLang, statistics, tables, and browser-safe plots. Your local files are read in the browser and are not uploaded.</p>
+          <p class="text-sm text-slate-400 mb-4">Use the browser notebook for core BioLang, statistics, tables, and browser-safe plots. Your local files are read in the browser and are not uploaded. Statistics workbooks fetch their small teaching-data package only when they import it.</p>
           <a href="../../notebook/" class="inline-flex items-center px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium">Open browser notebook &rarr;</a>
         </div>
         <pre><code class="language-bash"># Run a notebook in the terminal
@@ -64,7 +64,7 @@ bl notebook experiment.bln --to-ipynb > experiment.ipynb</code></pre>
           <table class="w-full text-sm text-left">
             <thead class="text-violet-400 border-b border-slate-700"><tr><th class="py-3 px-4">Runs in the browser</th><th class="py-3 px-4">Use the native CLI</th></tr></thead>
             <tbody class="divide-y divide-slate-800 text-slate-400">
-              <tr><td class="py-3 px-4">Core language and browser-safe builtins</td><td class="py-3 px-4">Installed packages and plugins</td></tr>
+              <tr><td class="py-3 px-4">Core language, browser-safe builtins, and <code>statistics</code>; optional <code>statdata</code> downloads on demand</td><td class="py-3 px-4">Other installed packages and plugins</td></tr>
               <tr><td class="py-3 px-4">Small local text datasets</td><td class="py-3 px-4">Large files, directories, and unrestricted filesystem access</td></tr>
               <tr><td class="py-3 px-4">Inline tables and SVG plots</td><td class="py-3 px-4">GPU, containers, subprocesses, and native libraries</td></tr>
             </tbody>

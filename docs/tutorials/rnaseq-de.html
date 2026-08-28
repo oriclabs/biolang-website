@@ -220,6 +220,7 @@ let de_with_q = mutate(de_results, "qvalue", |row| row.padj)
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — Volcano Plot</h2>
         <pre><code class="language-biolang"># Create a volcano plot
 let vp = volcano(de_results, {
+  theme: "publication",
   title: "Treated vs Control",
 })
 
@@ -228,6 +229,7 @@ println("Volcano plot saved")
 
 # Volcano plot with custom options
 let vp2 = volcano(de_results, {
+  theme:  "publication",
   title:  "Treated vs Control (custom)",
   fc_threshold: 1.0,
   fdr_threshold: 0.05,
@@ -238,6 +240,7 @@ let vp2 = volcano(de_results, {
         <pre><code class="language-biolang"># MA plot: log2FC vs average expression across both groups
 let de_for_ma = mutate(de_results, "mean_expr", |r| (r.mean_a + r.mean_b) / 2.0)
 let ma = ma_plot(de_for_ma, {
+  theme: "publication",
   a: "mean_expr",
   m: "log2fc",
   title: "MA Plot — Treated vs Control",
@@ -268,6 +271,7 @@ for s in sample_cols {
 # Plot only numeric columns and carry gene names as labels.
 let heatmap_values = select(z_scored, ...sample_cols)
 let hm = heatmap(heatmap_values, {
+  theme: "publication",
   row_labels: col(z_scored, "gene"),
   col_labels: sample_cols,
   title: "Top 50 DE Genes (z-score)",
@@ -304,6 +308,7 @@ println(head(kegg_summary, 10))
 
 # Visualize with a plot
 let p = plot(kegg_summary, {
+  theme: "publication",
   title: "KEGG Pathway Enrichment",
 })
 save_svg(p, "results/enrichment.svg")</code></pre>
@@ -336,11 +341,11 @@ fn run_de_analysis(counts_file, design_file, output_dir) {
   write_csv(sig, f"{output_dir}/significant_genes.csv")
 
   # Plots
-  let vp = volcano(de)
+  let vp = volcano(de, {theme: "publication"})
   save_svg(vp, f"{output_dir}/volcano.svg")
 
   let de_for_ma = mutate(de, "mean_expr", |r| (r.mean_a + r.mean_b) / 2.0)
-  let ma = ma_plot(de_for_ma, {a: "mean_expr", m: "log2fc"})
+  let ma = ma_plot(de_for_ma, {a: "mean_expr", m: "log2fc", theme: "publication"})
   save_svg(ma, f"{output_dir}/ma_plot.svg")
 
   # Summary

@@ -129,6 +129,7 @@ println(aa_table)
 
 # Visualize with a histogram
 histogram(col(aa_table, "count"), {
+  theme:  "publication",
   title:  "Amino Acid Frequency — TP53",
   xlabel: "Count",
   ylabel: "Number of amino acid types",
@@ -139,6 +140,7 @@ histogram(col(aa_table, "count"), {
 
 # Bar-style plot of composition
 plot(aa_table, {
+  theme:  "publication",
   x:      "amino_acid",
   y:      "pct",
   title:  "TP53 Amino Acid Composition (%)",
@@ -366,6 +368,7 @@ for item in tp_counts |> take(10) {
 # Visualize dipeptide frequency distribution
 let dp_table = dp_counts |> to_table()
 histogram(col(dp_table, "count"), {
+  theme:  "publication",
   title:  "Dipeptide Frequency Distribution — TP53",
   xlabel: "Occurrences",
   ylabel: "Number of dipeptides",

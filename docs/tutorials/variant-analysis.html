@@ -264,6 +264,7 @@ let plot_data = passed
 
 # Scatter plot of quality by position
 plot(plot_data, {
+  theme: "publication",
   x:     "pos",
   y:     "quality",
   title: "Variant Quality by Position",
@@ -271,7 +272,7 @@ plot(plot_data, {
 
 # Histogram of quality scores
 let qual_values = passed |> map(|v| v.quality)
-histogram(qual_values)
+histogram(qual_values, {theme: "publication"})
 
 println("Plots rendered")</code></pre>
 

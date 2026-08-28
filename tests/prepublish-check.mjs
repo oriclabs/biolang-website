@@ -32,7 +32,9 @@ import { fileURLToPath } from "node:url";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, "..");
-const REPO = path.resolve(SITE, "..");
+const REPO = process.env.BIOLANG_SOURCE
+  ? path.resolve(process.env.BIOLANG_SOURCE)
+  : path.resolve(SITE, "..", "biolang");
 
 const argv = process.argv.slice(2);
 const QUICK = argv.includes("--quick");
@@ -81,6 +83,14 @@ stages.push({
   why: "placeholders that would print literally because an f-string prefix is missing",
   cmd: ["node", ["tests/check_interpolation.mjs", DIR ?? "docs"]],
 });
+
+if (!DIR || path.normalize(DIR).startsWith(path.normalize("docs"))) {
+  stages.push({
+    name: "bio plot gallery",
+    why: "all biological plot renderers have current SVG previews and high-resolution downloads",
+    cmd: ["node", ["tests/bio-plot-gallery.mjs"]],
+  });
+}
 
 const META = ensureMetadata();
 if (META) {

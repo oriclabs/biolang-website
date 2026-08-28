@@ -107,6 +107,20 @@ jobs:
           cp _core/desktop/public/wasm/bl_wasm_bg.wasm _core/website/wasm/
           node _core/website/tests/write_wasm_builtins.mjs
 
+      # statdata remains owned by biolang-statistics. It is copied beside the
+      # notebook at deploy time and fetched only by notebooks that import it;
+      # neither bl.exe nor the WASM binary contains the package or its CSVs.
+      - name: Stage optional statistics notebook data
+        run: |
+          node _statistics/scripts/build-browser-bundle.mjs --check
+          mkdir -p _core/website/notebook/packages
+          cp _statistics/browser/statdata.json _core/website/notebook/packages/
+
+      - name: Execute statistics workbooks in browser runtime
+        env:
+          BIOLANG_STATISTICS_SOURCE: ${{ github.workspace }}/_statistics
+        run: node _core/website/tests/statistics-workbooks-wasm.mjs
+
       - name: Build example packs and documentation
         working-directory: _core
         run: |
@@ -180,6 +194,7 @@ jobs:
           test -f _core/website/books/statistics/index.html
           test -f _core/website/workbench/index.html
           test -f _core/website/notebook/index.html
+          test -f _core/website/notebook/packages/statdata.json
           test -f _core/website/js/notebook-browser.js
           test -f _core/website/wasm/bl_wasm_bg.wasm
 

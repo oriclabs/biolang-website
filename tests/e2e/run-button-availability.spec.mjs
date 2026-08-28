@@ -31,7 +31,10 @@ import { expect, test } from "@playwright/test";
 
 const websiteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const examplesRoot = path.join(websiteRoot, "docs", "examples");
-const packsRoot = path.resolve(websiteRoot, "..", "packs");
+const biolangRoot = process.env.BIOLANG_SOURCE
+  ? path.resolve(process.env.BIOLANG_SOURCE)
+  : path.resolve(websiteRoot, "..", "biolang");
+const packsRoot = path.join(biolangRoot, "packs");
 
 /**
  * Problems the manifests declare as needing the network. Their Run buttons are
