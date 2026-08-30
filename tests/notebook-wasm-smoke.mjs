@@ -32,6 +32,10 @@ assert.equal(guidedVisual.ok, true, guidedVisual.error);
 assert.match(guidedVisual.output, /usable observation/);
 assert.ok(guidedVisual.results.some(result => result.kind === "plot" && result.format === "svg"));
 
+const taskFirst = JSON.parse(wasm.evaluate('let comparison = stat.compare_groups([1, 2, 3, 4], [3, 4, 5, 7], {method: "welch"})\ncomparison.method.id'));
+assert.equal(taskFirst.ok, true, taskFirst.error);
+assert.equal(taskFirst.value, '"welch"');
+
 const optionalModule = JSON.parse(wasm.evaluate('import "optional_probe" as probe\nprobe.answer()'));
 assert.equal(optionalModule.ok, true, optionalModule.error);
 assert.equal(optionalModule.value, "42");

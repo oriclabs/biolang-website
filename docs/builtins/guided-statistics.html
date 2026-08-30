@@ -24,7 +24,7 @@
 
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Guided Statistics</h1>
-        <p class="text-lg text-slate-400 mb-6">Start with a question, see what the data can support, and keep the evidence visible. These 39 tools explain their clues instead of silently choosing an analysis for you.</p>
+        <p class="text-lg text-slate-400 mb-6">Start with a question, see what the data can support, and keep the evidence visible. The exploration and task-first tools explain their choices instead of silently choosing an analysis for you.</p>
 
         <div class="not-prose grid gap-4 md:grid-cols-3 mb-10">
           <div class="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-5">
@@ -52,6 +52,40 @@ println(stat.explain(result))
 println(stat.distribution_ascii(values))
 result.review_flags</code></pre>
         <p class="text-sm text-slate-500">The examples on this page are copyable package examples. The raw <code>stats_*</code> names shown in the tables are implementation-level builtins; application code should normally use <code>stat.*</code>.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-4">A short analysis that still explains itself</h2>
+        <p>When the study design is already known, use a task-first helper. The helper keeps the code short but returns the method, reason, assumptions, alternatives, effect estimates, uncertainty, and the equivalent low-level call. It does not guess whether observations are paired or independent.</p>
+        <pre><code class="language-text">import "statistics" as stat
+
+let control = [12.1, 12.4, 12.8, 13.0, 13.2]
+let treated = [13.0, 13.5, 13.9, 14.2, 14.8]
+
+let result = stat.compare_groups(control, treated, {method: "welch"})
+println(stat.explain_task(result))
+
+# Keep these with the numerical result.
+result.method
+result.assumptions
+result.alternatives
+result.reproducible_call</code></pre>
+
+        <div class="overflow-x-auto not-prose">
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-700 text-left"><th class="py-3 px-3 text-slate-400">Question</th><th class="py-3 px-3 text-slate-400">Helper</th><th class="py-3 px-3 text-slate-400">Explicit choices</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">Do two groups differ?</td><td class="py-3 px-3"><code>stat.compare_groups</code></td><td class="py-3 px-3">Welch, pooled t, Mann-Whitney, permutation</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">Did matched measurements change?</td><td class="py-3 px-3"><code>stat.paired_change</code></td><td class="py-3 px-3">Paired t or paired Wilcoxon</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">Do several groups differ?</td><td class="py-3 px-3"><code>stat.compare_many</code></td><td class="py-3 px-3">Welch/classical ANOVA or Kruskal-Wallis</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">Are categories associated?</td><td class="py-3 px-3"><code>stat.count_association</code></td><td class="py-3 px-3">Chi-square or Fisher exact</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">Is one odds ratio plausible across strata?</td><td class="py-3 px-3"><code>stat.stratified_association</code></td><td class="py-3 px-3">Tarone-adjusted Breslow-Day</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">How are numeric measurements related?</td><td class="py-3 px-3"><code>stat.numeric_relationship</code></td><td class="py-3 px-3">Linear/Pearson, Spearman, or Kendall</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3">What is survival over time?</td><td class="py-3 px-3"><code>stat.survival_summary</code></td><td class="py-3 px-3">Kaplan-Meier; optional Cox model</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The same schema powers the CLI notebook generator. Run <code>bl stats</code> to see its questions, then create an editable notebook:</p>
+        <pre><code class="language-text">bl stats compare measurements.csv --columns control,treated --output comparison.bln
+bl notebook comparison.bln</code></pre>
 
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-5 my-8">
           <h3 class="text-amber-300 font-semibold mt-0">What the guidance does not do</h3>
@@ -136,6 +170,11 @@ audit.recommendations</code></pre>
               <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.group_plot(values, groups, options?)</code></td><td class="py-3 px-3"><code>stats_group_plot</code></td><td class="py-3 px-3">Draw group observations and robust summaries in SVG or ASCII.</td></tr>
               <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.relationship_plot(x, y, options?)</code></td><td class="py-3 px-3"><code>stats_relationship_plot</code></td><td class="py-3 px-3">Draw a scatterplot and fitted line in SVG or ASCII.</td></tr>
               <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.categorical_plot(values, options?)</code></td><td class="py-3 px-3"><code>stats_categorical_plot</code></td><td class="py-3 px-3">Draw frequency bars in SVG or ASCII.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.compare_groups(a, b, options?)</code></td><td class="py-3 px-3">task-first wrapper</td><td class="py-3 px-3">Run a stated two-group method and preserve its reasoning and alternatives.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.compare_many(groups, options?)</code></td><td class="py-3 px-3">task-first wrapper</td><td class="py-3 px-3">Run a stated multi-group mean or rank analysis.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.count_association(counts, options?)</code></td><td class="py-3 px-3">task-first wrapper</td><td class="py-3 px-3">Run an explicit chi-square or Fisher analysis.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.stratified_association(strata, options?)</code></td><td class="py-3 px-3">task-first wrapper</td><td class="py-3 px-3">Check common-odds-ratio homogeneity with Tarone-adjusted Breslow-Day.</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-3 px-3"><code>stat.numeric_relationship(x, y, options?)</code></td><td class="py-3 px-3">task-first wrapper</td><td class="py-3 px-3">Run an explicit linear, Pearson, Spearman, or Kendall analysis.</td></tr>
             </tbody>
           </table>
         </div>

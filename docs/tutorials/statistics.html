@@ -131,24 +131,29 @@ println(f"Treated — mean: {round(mean(treated), 3)}, stdev: {round(stdev(treat
 
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — t-Tests and Non-Parametric Alternatives</h2>
-        <pre><code class="language-biolang"># Independent two-sample Student t-test (pooled variance)
-let t_result = ttest(control, treated)
-println("=== Independent t-Test (pooled variance) ===")
-println(f"t-statistic: {round(t_result.t_statistic, 4)}")
-println(f"p-value:     {round(t_result.p_value, 6)}")
-println(f"df:          {round(t_result.df, 1)}")
+        <p>State the design and method rather than asking software to diagnose them from the values. These are independent groups, so Welch's test is a useful default when a difference in means answers the question.</p>
+        <pre><code class="language-biolang">import "statistics" as stat
+
+# Independent groups; unequal variances are allowed.
+let t_result = stat.compare_groups(control, treated, {method: "welch"})
+println("=== Welch two-sample t-test ===")
+println(stat.explain_task(t_result))
+println(f"mean difference: {round(t_result.analysis.mean_diff, 4)}")
+println(f"p-value:         {round(t_result.analysis.p_value, 6)}")
+println(f"df:              {round(t_result.analysis.df, 1)}")
 
 # Paired t-test (for before/after measurements)
 let before = col(data, "before_treatment")
 let after  = col(data, "after_treatment")
-let paired = ttest_paired(before, after)
-println(f"\nPaired t-test p-value: {round(paired.p_value, 6)}")
+let paired = stat.paired_change(before, after, {method: "paired_t"})
+println(f"\nPaired t-test p-value: {round(paired.analysis.p_value, 6)}")
 
 # Non-parametric: Wilcoxon rank-sum test (two independent samples)
-let w = wilcoxon(control, treated)
+let w = stat.compare_groups(control, treated, {method: "mann_whitney"})
 println("\n=== Wilcoxon Rank-Sum Test ===")
-println(f"U-statistic: {round(w.u_statistic, 1)}")
-println(f"p-value:     {round(w.p_value, 6)}")</code></pre>
+println(f"U-statistic: {round(w.analysis.u_statistic, 1)}")
+println(f"p-value:     {round(w.analysis.p_value, 6)}")</code></pre>
+        <p>Mann-Whitney is a rank/distribution comparison; it is not automatically a test of medians. Pairing, independence, and the experimental unit come from the study design, not the histogram.</p>
 
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — ANOVA</h2>

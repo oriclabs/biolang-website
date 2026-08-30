@@ -121,6 +121,28 @@ bl install ../packages/oric
 # Install a package from Git
 bl install oric --git https://github.com/example/oric.git --branch main</code></pre>
 
+        <h2>bl stats</h2>
+        <p>
+          Start from a scientific question and generate an editable statistics
+          notebook. The selected method and input-column order are written into
+          ordinary BioLang; the command does not inspect the values and silently
+          choose a test.
+        </p>
+        <pre><code class="language-bash"># List supported questions, required columns, and methods
+bl stats
+
+# Generate a task-first notebook
+bl stats compare measurements.csv --columns control,treated --method welch --output comparison.bln
+bl notebook comparison.bln</code></pre>
+        <p>
+          The release includes the question-oriented <code>statistics</code>
+          package. If a source/Cargo installation lacks companion packages, use
+          <code>bl install statistics</code>. The optional <code>rstats</code>
+          package adds a small set of familiar R-style names through
+          <code>bl install rstats</code>; it is an MIT-licensed naming façade, not
+          an R interpreter.
+        </p>
+
         <h2>bl import</h2>
         <p>Convert Python, R, Jupyter, or R Markdown source into BioLang.</p>
         <pre><code class="language-bash"># Auto-detect the source format from its extension
