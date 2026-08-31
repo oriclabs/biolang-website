@@ -203,12 +203,27 @@ evaluate("mean(counts)");   // { ok: false, error: "undefined variable 'counts'"
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>list_builtins()</code></td>
                 <td class="py-2 pr-4"><code>[{ name, arity }]</code></td>
-                <td class="py-2">789 in the current build. Use it to drive autocomplete.</td>
+                <td class="py-2">902 in the current build. Query it rather than hard-coding a catalog.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>tokenize(source)</code></td>
                 <td class="py-2 pr-4"><code>[{ start, end, kind }]</code></td>
                 <td class="py-2">Byte offsets, for syntax highlighting.</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>language_diagnostics(source)</code></td>
+                <td class="py-2 pr-4">diagnostic array</td>
+                <td class="py-2">Parser errors with byte offsets and line/column ranges.</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>language_completions(prefix)</code></td>
+                <td class="py-2 pr-4">completion array</td>
+                <td class="py-2">Browser-safe builtin and keyword completions with compact signatures.</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>language_signature(name)</code></td>
+                <td class="py-2 pr-4">signature or <code>null</code></td>
+                <td class="py-2">Looks up one builtin signature for call help.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>format(source, indent)</code></td>
@@ -258,7 +273,7 @@ console.log(JSON.parse(wasm.evaluate("2 + 3")).value);   // "5"</code></pre>
 
         <h2>What is not in the browser build</h2>
         <p>
-          The WASM build ships a subset of the CLI's builtins &mdash; 789 of them. Anything that
+          The WASM build ships a subset of the CLI's builtins &mdash; 902 in the current build. Anything that
           needs a real operating system is absent: writing files, spawning processes, opening
           sockets, and the API clients that would be blocked by CORS anyway. A call to a missing
           builtin fails at runtime with an ordinary "undefined variable" error.

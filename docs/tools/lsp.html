@@ -182,27 +182,19 @@ kmer_count(seq, k)    Table — Count all k-mers
 
         <h2>Diagnostics</h2>
         <p>
-          The LSP reports errors and warnings in real time:
+          The LSP and browser editors share lexer and parser diagnostics. They report malformed
+          syntax in real time; name, type, file, and data-dependent failures remain execution
+          errors and are shown when the cell or script runs.
         </p>
-        <pre><code class="language-text"># Undefined variable (red underline)
-  samplse |> print()
-  ^^^^^^^
-  error: undefined variable 'samplse' (did you mean 'samples'?)
+        <pre><code class="language-text"># Missing closing bracket (red underline)
+let values = [1, 2, 3
+                      ^
+error: expected ']'
 
-# Type mismatch (red underline)
-  dna"ATCG" |> translate()
-             ^^^^^^^^^^
-  error: 'translate' expects RNA, got DNA (did you mean to call 'transcribe' first?)
-
-# Unused variable (yellow underline)
-  let temp = compute_something()
-  ^^^^
-  warning: unused variable 'temp'
-
-# Invalid sequence literal (red underline)
-  let seq = dna"ATCXYZ"
-            ^^^
-  error: invalid DNA characters 'XYZ' at position 3</code></pre>
+# Incomplete expression (red underline)
+let centre =
+            ^
+error: expected expression</code></pre>
 
         <h2>Troubleshooting</h2>
         <p>

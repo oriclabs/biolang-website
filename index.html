@@ -57,22 +57,16 @@
               <div class="w-3 h-3 rounded-full bg-red-500/80"></div>
               <div class="w-3 h-3 rounded-full bg-yellow-500/80"></div>
               <div class="w-3 h-3 rounded-full bg-green-500/80"></div>
-              <span class="text-slate-500 text-xs ml-2">analysis.bl</span>
+              <span class="text-slate-500 text-xs ml-2">edit · run in this page</span>
             </div>
-<pre class="!p-0 !m-0 !bg-transparent"><code class="language-biolang !p-0 !bg-transparent"># Stream FASTQ — constant memory
-read_fastq("data/reads.fastq")
-  |> filter(|r| mean_phred(r.quality) >= 30)
-  |> map(|r| r.id)
-  |> each(|id| println(id))
-
-# Native DNA literal + operations
-let seq = dna"ATCGATCGATCG"
-println(gc_content(seq))            # 0.5
-println(reverse_complement(seq))    # DNA(CGATCGATCGAT)
-
-# Query NCBI for gene info
-println("Fetching BRCA1 from NCBI...")
-ncbi_gene("BRCA1") |> println()</code></pre>
+<pre class="!p-0 !m-0 !bg-transparent"><code class="language-biolang !p-0 !bg-transparent" contenteditable="true" spellcheck="false" aria-label="Editable BioLang example">let sequence = dna"ATCGATCGATCG"
+let report = {
+  length: len(sequence),
+  gc: gc_content(sequence),
+  reverse: reverse_complement(sequence)
+}
+report</code></pre>
+            <div class="mt-3 text-right"><a href="https://studio.lang.bio/" target="_blank" rel="noopener" class="text-xs text-violet-300 hover:text-violet-200">Continue in Studio →</a></div>
           </div>
         </div>
       </div>

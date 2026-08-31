@@ -51,6 +51,13 @@ try {
   if (!title.includes("biolang-notebook-probe.bln")) fail(`unexpected title: ${title}`);
   if (await page.locator("#cells > *").count() !== 2) fail("local notebook did not split into two cells");
 
+  const firstCodeEditor = page.locator("#cells textarea.nb-editor").first();
+  const originalCode = await firstCodeEditor.inputValue();
+  await firstCodeEditor.fill("let x = [1, 2");
+  await page.locator(".nb-diagnostics").filter({ hasText: /Line 1:/ }).waitFor({ timeout: 15_000 });
+  await firstCodeEditor.fill(originalCode);
+  await page.locator(".nb-diagnostics").waitFor({ state: "hidden", timeout: 15_000 });
+
   // 3. Saving returns exactly what was opened. Checked before anything is
   //    edited, because a notebook that drifts on a round-trip silently
   //    rewrites the reader's file.
@@ -97,7 +104,7 @@ try {
   if (!rendered.includes("numeric")) fail(`the browser statistics package did not import:\n${rendered}`);
 
   if (errors.length) fail(`browser errors: ${errors.join("; ")}`);
-  console.log("notebook browser tests passed: url load, file open, save round-trip, attach, package import, execute");
+  console.log("notebook browser tests passed: url load, live diagnostics, file open, save round-trip, attach, package import, execute");
 } finally {
   await browser.close();
   await Promise.all([blnPath, csvPath, savedPath, remotePath].map((f) => fs.rm(f, { force: true })));

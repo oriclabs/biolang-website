@@ -38,6 +38,9 @@
         <pre><code class="language-bash"># Run a notebook in the terminal
 bl notebook analysis.bln
 
+# The general runner auto-detects .bln and .bl.md too
+bl run analysis.bln
+
 # Export to standalone HTML
 bl notebook analysis.bln --export html
 
@@ -53,6 +56,11 @@ bl notebook experiment.bln --to-ipynb > experiment.ipynb</code></pre>
           files or public URLs, lets you edit and reorder cells, and saves back to plain text.
           Interpreter state is shared across code cells. If you run a later cell first, the browser
           runs the required earlier code cells before it.
+        </p>
+        <p>
+          Code cells are checked by the same parser service used by BioLang WASM and the native
+          language server. Syntax errors appear below the cell before you run it; execution errors
+          still appear in that cell's output.
         </p>
         <p>
           Add <code>?url=</code> with an encoded public notebook URL to make a direct-open link.

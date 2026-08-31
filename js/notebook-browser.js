@@ -267,7 +267,35 @@ function renderMarkdown(source) {
 }
 
 function createCell(type, source = "") {
-  return { id: state.nextId++, type, source, editing: type === "code", status: "", result: null };
+  return { id: state.nextId++, type, source, editing: type === "code", status: "", result: null, diagnostics: [] };
+}
+
+const diagnosticTimers = new Map();
+function renderDiagnostics(cell, target) {
+  target.replaceChildren();
+  const diagnostics = Array.isArray(cell.diagnostics) ? cell.diagnostics : [];
+  target.classList.toggle("hidden", diagnostics.length === 0);
+  for (const item of diagnostics.slice(0, 4)) {
+    const row = document.createElement("p");
+    row.textContent = `Line ${Number(item.line || 0) + 1}:${Number(item.column || 0) + 1} — ${item.message}`;
+    target.append(row);
+  }
+}
+
+function scheduleDiagnostics(cell, target) {
+  clearTimeout(diagnosticTimers.get(cell.id));
+  const timer = setTimeout(async () => {
+    try {
+      const wasm = await ensureWasm();
+      cell.diagnostics = typeof wasm.language_diagnostics === "function"
+        ? JSON.parse(wasm.language_diagnostics(executableSource(cell.source))) : [];
+    } catch (error) {
+      cell.diagnostics = [{ line: 0, column: 0, message: `Live check unavailable: ${error.message}` }];
+    }
+    renderDiagnostics(cell, target);
+    diagnosticTimers.delete(cell.id);
+  }, 280);
+  diagnosticTimers.set(cell.id, timer);
 }
 
 function setNotice(message, kind = "info") {
@@ -450,9 +478,15 @@ function renderCells() {
         setDirty();
         fitTextarea(textarea);
         status.textContent = cell.result ? "stale" : "";
+        scheduleDiagnostics(cell, diagnostics);
       });
       textarea.addEventListener("keydown", event => handleEditorShortcut(event, index));
-      body.append(textarea);
+      const diagnostics = document.createElement("div");
+      diagnostics.className = "nb-diagnostics hidden";
+      diagnostics.setAttribute("role", "alert");
+      body.append(textarea, diagnostics);
+      renderDiagnostics(cell, diagnostics);
+      scheduleDiagnostics(cell, diagnostics);
       requestAnimationFrame(() => fitTextarea(textarea));
     } else if (cell.editing) {
       edit.classList.remove("hidden");
