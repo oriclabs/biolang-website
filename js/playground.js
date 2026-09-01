@@ -195,6 +195,36 @@
     return out;
   }
 
+  /**
+   * Comments removed, string literals kept.
+   *
+   * `blStripNonCode` also blanks the inside of strings, which is right when
+   * looking for calls and wrong for anything that reads a literal: the data
+   * file check matches `read_csv("reads.csv")` and then looks the name up, so
+   * blanking it turns every available file into a missing one. `#` inside a
+   * string is not a comment.
+   */
+  function blStripComments(code) {
+    var text = String(code), out = "", inString = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text.charAt(i);
+      if (inString) {
+        if (c === "\\") { out += c + text.charAt(i + 1); i++; continue; }
+        if (c === '"') inString = false;
+        out += c;
+        continue;
+      }
+      if (c === '"') { inString = true; out += c; continue; }
+      if (c === "#") {
+        while (i < text.length && text.charAt(i) !== "\n") i++;
+        out += "\n";
+        continue;
+      }
+      out += c;
+    }
+    return out;
+  }
+
   function blUnsupportedCalls(code) {
     var known = __blKnownBuiltins();
     if (!known) return [];
@@ -341,7 +371,13 @@
     if (prev && prev.textContent && prev.textContent.indexOf('Requires CLI') !== -1) return true;
     // Check code content for CLI-only patterns
     var code = pre.querySelector('code');
-    var text = code ? code.textContent : '';
+    // Every check below reads the block as code, so drop the comments first.
+    // `blUnsupportedCalls` already did that internally; the file and pattern
+    // checks did not, so a commented-out `read_csv("missing.csv")` — the "BAD:"
+    // half of a good/bad pair — disabled the runnable half beside it. Comments
+    // only: the file check reads the literal, so blanking strings as well would
+    // make every available data file look missing.
+    var text = blStripComments(code ? code.textContent : '');
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
     // Write operations are always CLI-only

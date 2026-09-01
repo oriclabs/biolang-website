@@ -58,11 +58,34 @@ function networkProblemIds() {
 
 const NETWORK = networkProblemIds();
 
+/**
+ * Packs whose pages carry their source, and therefore have Run buttons at all.
+ *
+ * A pack that sets `publish_source = false` renders coverage without code, so
+ * there is no block to offer a button for and nothing here to check. Read from
+ * the manifest rather than listed, for the same reason the network ids are.
+ */
+function publishingPacks() {
+  const packs = new Set();
+  for (const pack of fs.readdirSync(packsRoot, { withFileTypes: true })) {
+    if (!pack.isDirectory()) continue;
+    const manifest = path.join(packsRoot, pack.name, "pack.toml");
+    if (!fs.existsSync(manifest)) continue;
+    if (!/^publish_source = false$/m.test(fs.readFileSync(manifest, "utf8"))) {
+      packs.add(pack.name);
+    }
+  }
+  return packs;
+}
+
+const PUBLISHING = publishingPacks();
+
 /** Every generated pack section page, as a served URL. */
 function sectionPages() {
   const pages = [];
   for (const pack of fs.readdirSync(examplesRoot, { withFileTypes: true })) {
     if (!pack.isDirectory()) continue;
+    if (!PUBLISHING.has(pack.name)) continue;
     for (const file of fs.readdirSync(path.join(examplesRoot, pack.name))) {
       // `all.html` repeats every section on one page; skipping it keeps the
       // suite from checking the same blocks twice.
@@ -77,7 +100,10 @@ const PAGES = sectionPages();
 
 test("the section pages were found at all", () => {
   // A generation failure would otherwise show up as a suite that passes by
-  // testing nothing.
+  // testing nothing. Skipped rather than failed when every pack withholds its
+  // source: there are then legitimately no pages with buttons to check, and a
+  // red suite for that would be noise rather than signal.
+  test.skip(PUBLISHING.size === 0, "no pack publishes its source");
   expect(PAGES.length).toBeGreaterThan(20);
 });
 
@@ -102,15 +128,18 @@ for (const url of PAGES) {
   });
 }
 
-test("a block whose comment mentions a call still runs", async ({ page }) => {
-  await page.goto("/docs/examples/rosalind-stronghold/sequence.html#rna");
+test("a block whose comment mentions a call still offers Run", async ({ page }) => {
+  // This used to point at a Rosalind section page. Those pages no longer carry
+  // their source, so the fixture moved to a block with the same shape and a
+  // sharper one: its comment names `read_csv(`, which the browser build does
+  // not have, while the code itself never calls it.
+  //
+  // The regression is a button wrongly *disabled*, so that is what is asserted.
+  // Whether the block produces the right answer is settled by the WASM suite.
+  await page.goto("/docs/language/style.html");
 
-  const section = page.locator("section#rna");
-  const button = section.locator(".bl-run-btn").first();
-  await button.scrollIntoViewIfNeeded();
-  await expect(button).toBeEnabled();
-
-  await button.click();
-  // The transcription, not the "DNA(" that appears in the comment above it.
-  await expect(section).toContainText("GAUGGAACUUGACUACGUAAAUU", { timeout: 120_000 });
+  const block = page.locator("pre", { hasText: 'read_csv("missing.csv")' }).first();
+  await block.scrollIntoViewIfNeeded();
+  const button = block.locator("xpath=..").locator(".bl-run-btn").first();
+  await expect(button).toBeEnabled({ timeout: 30_000 });
 });
