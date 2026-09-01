@@ -124,7 +124,10 @@ jobs:
       - name: Build example packs and documentation
         working-directory: _core
         run: |
-          node scripts/build-packs.mjs --out website/packs
+          # --public withholds packs whose pack.toml sets publish_source = false.
+          # The CI job in the biolang repo builds without it, so every pack is
+          # still bundled and checked there; this only limits what the site serves.
+          node scripts/build-packs.mjs --out website/packs --public
           node scripts/generate-pack-docs.mjs --out website/docs/examples
 
       - name: Build sample-data bundle
