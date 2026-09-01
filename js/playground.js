@@ -393,6 +393,24 @@
     });
   }
 
+  // ── Warm the runtime on intent ──
+  //
+  // The module is a ~3 MB download and it only starts when someone presses Run,
+  // so the whole wait lands after the click. Starting it when the pointer
+  // reaches a runnable block, or the button takes focus, buys most of that time
+  // back before the press.
+  //
+  // Deliberately not started on page load. Most readers never run anything, and
+  // they should not spend 3 MB — often on a phone — on a download they will not
+  // use. Hover, focus and touch are intent; arriving on the page is not.
+  //
+  // `loadWasm` already returns early once loaded and coalesces concurrent
+  // callers into one fetch, so calling this repeatedly costs nothing.
+  function warmRuntime() {
+    if (wasm || wasmLoading) return;
+    loadWasm(function () {});
+  }
+
   // ── UI: Add Run buttons ──
 
   // Ordered list of runnable blocks on the page. Examples in docs pages build
@@ -447,6 +465,13 @@
       }
       wrapper.addEventListener('mouseenter', function(){ btn.style.opacity = '1'; });
       wrapper.addEventListener('mouseleave', function(){ if (!btn.disabled) btn.style.opacity = '0.6'; });
+      if (!cliRequired) {
+        // A CLI-only block never loads the runtime, so it must not warm it.
+        wrapper.addEventListener('mouseenter', warmRuntime);
+        btn.addEventListener('focus', warmRuntime);
+        // Touch has no hover; the press itself is the earliest signal available.
+        btn.addEventListener('touchstart', warmRuntime, { passive: true });
+      }
       wrapper.appendChild(btn);
 
       // Output panel (hidden initially)
@@ -530,7 +555,7 @@
     // Lazy-load WASM
     timingEl.textContent = '';
     outputEl.style.display = 'block';
-    resultEl.innerHTML = blBusyHtml('Downloading BioLang runtime (~4 MB)...');
+    resultEl.innerHTML = blBusyHtml('Downloading BioLang runtime (~3 MB, once per visit)...');
     var pre = outputEl.previousElementSibling || outputEl.parentNode.querySelector('pre');
     if (pre) pre.style.borderRadius = '8px 8px 0 0';
 

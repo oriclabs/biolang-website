@@ -2,6 +2,10 @@
 # Playwright run artefacts — regenerated on every run, never meaningful in a diff.
 test-results/
 playwright-report/
+# The reporter writes here too. `data/` alone reached 295 MB of traces, which the
+# rules above did not match, so a blanket `git add` would have committed it.
+tests/e2e/report/data/
+tests/e2e/report/trace/
 
 # Published artifacts. CI assembles these from BioLang and BioLang Workflows.
 /books/*
