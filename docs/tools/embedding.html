@@ -36,6 +36,13 @@
         </p>
 
         <div class="not-prose my-6 rounded-lg border border-violet-500/30 bg-violet-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0 mb-3">
+            <strong class="text-white">Most applications want the
+            <a href="javascript.html" class="text-violet-400 hover:text-violet-300">JavaScript SDK</a>
+            instead.</strong> It wraps this module: sessions, decoded JavaScript values, handles for
+            large results and a method per builtin. This page is the layer underneath, for when you
+            want the module itself.
+          </p>
           <p class="text-sm text-slate-300 m-0">
             <strong class="text-white">Everything on this page is verified.</strong> The API below is
             checked against the shipped module on every commit &mdash; all 274 Rosalind problems in
@@ -65,19 +72,23 @@ curl -O https://lang.bio/wasm/bl_wasm_bg.wasm</code></pre>
           the module fails to start.
         </p>
 
-        <h2>Running code</h2>
+        <h2>Running code in an isolated session</h2>
         <p>
-          Three calls: load the binary, initialise, evaluate. <code>init()</code> is not optional
-          &mdash; it installs the panic hook that turns a Rust panic into a readable error, and the
-          file-reading bridge described further down.
+          Load the binary once, initialise the runtime, then create a <code>WasmSession</code> for
+          each notebook, editor, request or user. Variables belong to that session: resetting one
+          session cannot erase another, and values do not leak between them. <code>init()</code> is
+          not optional &mdash; it installs the panic hook and file-reading bridge described below.
         </p>
-        <pre><code class="language-javascript">import init, { evaluate } from "./wasm/bl_wasm.js";
+        <pre><code class="language-javascript">import loadWasm, {
+  init as initRuntime,
+  WasmSession,
+} from "./wasm/bl_wasm.js";
 
-await init();          // loads and instantiates the .wasm
-const module = await import("./wasm/bl_wasm.js");
-module.init();         // panic hook + file bridge
+await loadWasm();      // loads and instantiates the .wasm once
+initRuntime();         // panic hook + file bridge
+const bl = new WasmSession();
 
-const result = JSON.parse(evaluate(`
+const result = JSON.parse(bl.evaluate(`
   let genome = dna("ATGCGCGATCGATCG")
   println("GC: " + str(gc_content(genome)))
   reverse_complement(genome)
@@ -85,7 +96,18 @@ const result = JSON.parse(evaluate(`
 
 console.log(result.output);   // "GC: 0.6\n"
 console.log(result.value);    // "DNA(CGATCGATCGCGCAT)"
-console.log(result.type);     // "DNA"</code></pre>
+console.log(result.type);     // "DNA"
+
+bl.free();                    // release this interpreter when finished</code></pre>
+
+        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Avoid the module-level <code>evaluate()</code>,
+            <code>reset()</code> and <code>list_variables()</code> exports in new applications.</strong>
+            They remain for compatibility and share one legacy interpreter. A
+            <code>WasmSession</code> owns its state and is the safe embedding API.
+          </p>
+        </div>
 
         <h2>What <code>evaluate</code> returns</h2>
         <p>
@@ -117,23 +139,24 @@ console.log(result.type);     // "DNA"</code></pre>
           progress and then fails should still show the reader how far it got.
         </p>
 
-        <h2>State persists between calls</h2>
+        <h2>State persists inside one session</h2>
         <p>
-          The interpreter is kept alive between <code>evaluate</code> calls, so an embedded editor
-          behaves like a REPL without any work on your part:
+          A session behaves like a REPL: its variables persist between calls. A different session
+          starts clean and remains independent:
         </p>
-        <pre><code class="language-javascript">evaluate("let counts = read_fasta('reads.fa') |> map(|r| len(r.seq))");
-evaluate("mean(counts)");   // counts is still in scope
+        <pre><code class="language-javascript">const notebook = new WasmSession();
+const preview = new WasmSession();
 
-reset();                    // drop every variable and start clean
-evaluate("mean(counts)");   // { ok: false, error: "undefined variable 'counts'" }</code></pre>
+notebook.evaluate("let counts = [10, 12, 14]");
+notebook.evaluate("mean(counts)");   // counts is still in scope
+
+preview.evaluate("mean(counts)");    // error: counts was never defined here
+preview.reset();                      // does not affect notebook
+notebook.evaluate("mean(counts)");   // still succeeds</code></pre>
         <p>
-          This is worth deciding about deliberately. A notebook wants the state; a "run this
-          snippet" widget on a documentation page usually does not, and should call
-          <code>reset()</code> before each run so one example cannot silently depend on another.
-          That failure mode is real &mdash; it is the reason this project runs each example pack as
-          a single shared session in CI, which caught roughly a dozen examples that only worked
-          because of a variable an earlier one had left behind.
+          A notebook normally keeps one session. A documentation runner should create a fresh
+          session per independent example, or deliberately reset its own session first. Do not use
+          one shared session for different users, requests, tabs or patient datasets.
         </p>
 
         <h2>Reading files</h2>
@@ -169,7 +192,10 @@ evaluate("mean(counts)");   // { ok: false, error: "undefined variable 'counts'"
         </p>
 
         <h2>The rest of the API</h2>
-        <p>Every export returns a JSON string unless noted.</p>
+        <p>
+          Session methods are the stateful surface. A few filesystem-free language services remain
+          module-level because they do not read or mutate interpreter state.
+        </p>
         <div class="not-prose overflow-x-auto">
           <table class="w-full text-sm border-collapse">
             <thead>
@@ -186,19 +212,19 @@ evaluate("mean(counts)");   // { ok: false, error: "undefined variable 'counts'"
                 <td class="py-2">Panic hook and file bridge. Call once, after the loader.</td>
               </tr>
               <tr class="border-b border-slate-900">
-                <td class="py-2 pr-4"><code>evaluate(source)</code></td>
+                <td class="py-2 pr-4"><code>session.evaluate(source)</code></td>
                 <td class="py-2 pr-4">result object</td>
-                <td class="py-2">Runs code in the persistent interpreter.</td>
+                <td class="py-2">Runs code in this session; returns a JSON string.</td>
               </tr>
               <tr class="border-b border-slate-900">
-                <td class="py-2 pr-4"><code>reset()</code></td>
+                <td class="py-2 pr-4"><code>session.reset()</code></td>
                 <td class="py-2 pr-4">&mdash;</td>
-                <td class="py-2">Discards all variables and functions.</td>
+                <td class="py-2">Discards only this session's variables and functions.</td>
               </tr>
               <tr class="border-b border-slate-900">
-                <td class="py-2 pr-4"><code>list_variables()</code></td>
+                <td class="py-2 pr-4"><code>session.list_variables()</code></td>
                 <td class="py-2 pr-4"><code>[{ name, type, preview, members }]</code></td>
-                <td class="py-2">Everything currently in scope &mdash; for a variables pane.</td>
+                <td class="py-2">Everything in this session &mdash; for a variables pane.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>list_builtins()</code></td>
@@ -265,7 +291,9 @@ const wasm = await import("./wasm/bl_wasm.js");
 await wasm.default({ module_or_path: bytes });
 wasm.init();
 
-console.log(JSON.parse(wasm.evaluate("2 + 3")).value);   // "5"</code></pre>
+const bl = new wasm.WasmSession();
+console.log(JSON.parse(bl.evaluate("2 + 3")).value);   // "5"
+bl.free();</code></pre>
         <p>
           This is exactly how this project's own CI runs all 274 example problems through the
           module, so it is a supported path rather than a trick.
@@ -290,8 +318,9 @@ console.log(JSON.parse(wasm.evaluate("2 + 3")).value);   // "5"</code></pre>
           The release module is a few megabytes and compiles once per page load. Two things worth
           doing: serve it with <code>Content-Encoding: br</code> or <code>gzip</code>, which roughly
           quarters the transfer, and start the load before the user needs it rather than on their
-          first click. Once instantiated, <code>evaluate</code> is a direct call with no per-run
-          startup cost.
+          first click. The binary is loaded once; creating isolated sessions does not download a
+          second copy. Once instantiated, <code>session.evaluate</code> is a direct call with no
+          per-run process startup cost.
         </p>
 
         <h2>Licensing</h2>

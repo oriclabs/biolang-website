@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From JavaScript &mdash; BioLang</title>
+  <meta name="description" content="How BioLang maps onto JavaScript, and how to use the same runtime without leaving JavaScript at all.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="getting-started/from-javascript"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a>
+        <span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Getting Started</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">From JavaScript</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>From JavaScript</h1>
+        <p>
+          You have two ways in, and they run the same engine. You can write BioLang, which is
+          shorter for pipelines and is what the rest of this documentation uses. Or you can stay in
+          JavaScript entirely and call the runtime through the
+          <a href="../tools/javascript.html">JavaScript SDK</a> &mdash; your loops, your objects,
+          your <code>try</code>/<code>catch</code>, with the sequence work and statistics happening
+          in Rust either way.
+        </p>
+        <p>
+          This page shows the same computation both ways so you can decide per task. Every
+          JavaScript snippet below was generated from the BioLang beside it and then executed and
+          compared against it, so these are checked translations rather than plausible ones.
+        </p>
+
+        <h2>Key Differences at a Glance</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>JavaScript</th>
+              <th>BioLang</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Bindings</td>
+              <td><code>const</code> / <code>let</code></td>
+              <td><code>let</code> (immutable by default)</td>
+            </tr>
+            <tr>
+              <td>Chaining</td>
+              <td>Method chains, or nested calls</td>
+              <td><code>|&gt;</code> pipe, left to right</td>
+            </tr>
+            <tr>
+              <td>Anonymous functions</td>
+              <td><code>(x) =&gt; x * 2</code></td>
+              <td><code>|x| x * 2</code></td>
+            </tr>
+            <tr>
+              <td>String interpolation</td>
+              <td><code>`n=${n}`</code></td>
+              <td><code>f"n={n}"</code></td>
+            </tr>
+            <tr>
+              <td>Biological types</td>
+              <td>Strings, plus a library</td>
+              <td><code>dna"ACGT"</code>, <code>rna</code>, <code>protein</code> are language types</td>
+            </tr>
+            <tr>
+              <td>Tables</td>
+              <td>Arrays of objects, plus a library</td>
+              <td><code>Table</code> is built in, with <code>filter</code>, <code>mutate</code>, <code>arrange</code></td>
+            </tr>
+            <tr>
+              <td>Numbers</td>
+              <td>One <code>number</code> type</td>
+              <td><code>Int</code> and <code>Float</code> are distinct</td>
+            </tr>
+            <tr>
+              <td>Equality</td>
+              <td><code>===</code> with coercion rules to remember</td>
+              <td><code>==</code>, no coercion</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>GC content</h2>
+        <h3>BioLang</h3>
+        <pre><code class="language-biolang">gc_content(dna"ATCGATCGATCGATCG")
+# 0.5</code></pre>
+        <h3>JavaScript</h3>
+        <pre><code class="language-javascript">bl.gcContent(bl.dna("ATCGATCGATCGATCG"));
+// 0.5</code></pre>
+        <p>
+          Builtin names are available in both spellings, so <code>bl.gc_content(...)</code> works
+          too. Use whichever reads better in the surrounding code.
+        </p>
+
+        <h2>Filtering and transforming</h2>
+        <h3>BioLang</h3>
+        <pre><code class="language-biolang">let xs = [1, 5, 12, 20]
+xs |> filter(|x| x &gt; 10) |> map(|x| x * 2) |> sum()
+# 64</code></pre>
+        <h3>JavaScript</h3>
+        <pre><code class="language-javascript">const xs = [1, 5, 12, 20];
+bl.sum(bl.map(bl.filter(xs, (x) =&gt; x &gt; 10), (x) =&gt; x * 2));
+// 64</code></pre>
+        <p>
+          This is the one place the mapping is genuinely worse in JavaScript. A pipe reads left to
+          right in the order the data flows; nested calls read inside out, so the first step is
+          buried deepest. Ordinary JavaScript array methods are an option when the data is already
+          in JavaScript &mdash; and for scalar loops they are also faster, because V8 beats a
+          tree-walking interpreter. Reach for the BioLang builtins when the operation is one you
+          would not want to reimplement.
+        </p>
+
+        <h2>Tables</h2>
+        <h3>BioLang</h3>
+        <pre><code class="language-biolang">let t = table({gene: ["TP53", "BRCA1", "EGFR"], expr: [142.5, 87.3, 210.0]})
+t |> filter(|r| r.expr &gt; 100.0) |> nrow()
+# 2</code></pre>
+        <h3>JavaScript</h3>
+        <pre><code class="language-javascript">const t = bl.table({ gene: ["TP53", "BRCA1", "EGFR"], expr: [142.5, 87.3, 210.0] });
+bl.nrow(bl.filter(t, (r) =&gt; r.expr &gt; 100.0));
+// 2</code></pre>
+        <p>
+          A plain JavaScript object of columns becomes a BioLang <code>Table</code>, and rows come
+          back as objects whose fields you can read normally. Nothing needs to be reshaped by hand
+          at the boundary.
+        </p>
+
+        <h2>Functions</h2>
+        <h3>BioLang</h3>
+        <pre><code class="language-biolang">fn tm(primer) {
+  return 64.9 + 41.0 * (gc_content(primer) - 0.164)
+}
+
+round(tm(dna"ACGTACGTACGT"), 2)</code></pre>
+        <h3>JavaScript</h3>
+        <pre><code class="language-javascript">function tm(primer) {
+  return 64.9 + 41.0 * (bl.gcContent(primer) - 0.164);
+}
+
+bl.round(tm(bl.dna("ACGTACGTACGT")), 2);</code></pre>
+        <p>
+          A BioLang function becomes a JavaScript function. Control flow stays yours: write
+          <code>if</code>, <code>for</code> and <code>try</code>/<code>catch</code> the way you
+          normally would, and call into BioLang for the parts that are worth calling into.
+        </p>
+
+        <h2>String interpolation</h2>
+        <h3>BioLang</h3>
+        <pre><code class="language-biolang">let counts = [10, 12, 14, 11]
+f"mean={mean(counts)}"</code></pre>
+        <h3>JavaScript</h3>
+        <pre><code class="language-javascript">const counts = [10, 12, 14, 11];
+`mean=${bl.mean(counts)}`;</code></pre>
+
+        <h2>Which should I write?</h2>
+        <p>
+          Write <strong>BioLang</strong> when the work is a pipeline &mdash; several stages of
+          filter, map and summarise over sequences, reads or tables. That is what the pipe operator
+          and the built-in biological types exist for, and the BioLang version is usually half the
+          length.
+        </p>
+        <p>
+          Write <strong>JavaScript</strong> when BioLang is one step inside a larger program you
+          already have: a web app, an API server, a notebook UI, an Electron shell. You keep your
+          own tooling, debugger and error handling, and reach into the runtime for the
+          bioinformatics.
+        </p>
+        <p>
+          You are not choosing once. <code>bl.run(source)</code> takes BioLang source from inside
+          JavaScript, and <code>bl.transpileJavaScript(source)</code> converts an existing
+          <code>.bl</code> file into the direct JavaScript API. Mixing the two in one program is
+          normal.
+        </p>
+
+        <h2>Next</h2>
+        <ul>
+          <li><a href="../tools/javascript.html">JavaScript SDK</a> &mdash; sessions, values, handles, callbacks and what the build checks.</li>
+          <li><a href="../examples/equivalents.html">Verified equivalents</a> &mdash; the same computation in BioLang, JavaScript, Python and R, each one executed and compared.</li>
+          <li><a href="../tools/embedding.html">Embedding (WASM)</a> &mdash; the raw module, if you do not want the package.</li>
+          <li><a href="../language/pipes.html">Pipes &amp; operators</a> &mdash; the part of BioLang with no JavaScript equivalent.</li>
+        </ul>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

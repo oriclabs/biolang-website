@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio &mdash; BioLang</title>
+  <meta name="description" content="A notebook application for learning and reproducible analysis: BioLang in a browser Worker, registry lessons, verified datasets, and exportable run records.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/studio"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Studio</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Studio</h1>
+        <p>
+          <a href="https://studio.lang.bio/" target="_blank" rel="noopener">studio.lang.bio</a> is a
+          notebook application for learning and reproducible analysis. It runs ordinary BioLang in a
+          browser Worker, can borrow a native desktop bridge for large local files, and can hand
+          heavier work to a SOMER remote kernel.
+        </p>
+        <p>
+          It is deliberately separate from the CLI. <code>bl</code> stays small and scriptable; Studio
+          is free to grow an editor, offline storage, a lesson catalogue and visual result panes
+          without dragging any of that into the command line.
+        </p>
+
+        <h2>Notebooks</h2>
+        <p>
+          A <code>.bln</code> notebook mixes Markdown and BioLang cells. Several notebooks can be open
+          at once as tabs, each with its own variables, so one analysis cannot quietly overwrite
+          another's state. When you run a cell that depends on earlier ones, the prerequisites run
+          first rather than failing with an undefined variable.
+        </p>
+        <p>
+          The interpreter is the BioLang WebAssembly build, kept off the UI thread.
+          Results come back typed: tables as tables, text as text, plots as sandboxed SVG. Code cells
+          also carry a paired JavaScript tab, so a cell can be read in either language &mdash; see the
+          <a href="javascript.html">JavaScript SDK</a> for what that surface is.
+        </p>
+
+        <h2>Guided statistics</h2>
+        <p>
+          <strong>Guided stats</strong> starts from the scientific question rather than the function
+          name. You choose the question, name the input columns, and review the proposed method; Studio
+          then writes an ordinary <code>.bln</code> containing editable BioLang. It does not execute
+          on your behalf and does not keep the decision hidden in application state &mdash; the first
+          cells inspect the table, the analysis cell calls the statistics package, and the method,
+          assumptions, alternatives, effect estimates, intervals and p-value are all left in the
+          notebook where they can be read and challenged.
+        </p>
+
+        <h2>Lessons from the registry</h2>
+        <p>
+          Studio is a client of the
+          <a href="registry.html">Registry</a>. Its catalogue supports shareable searches and filters
+          by content kind, runtime, category, access class and trust level, with provenance and file
+          details for each entry.
+        </p>
+        <p>
+          Because installation is device-local, Studio adds states the public catalogue cannot show:
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">State</th>
+                <th class="py-2 font-semibold text-white">Meaning</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Available</td><td class="py-2">In the registry; nothing fetched to this device.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Installed</td><td class="py-2">The verified revision is present locally.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Prepared</td><td class="py-2">Its declared inputs are downloaded and checksum-verified.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Update available</td><td class="py-2">A newer version is published.</td></tr>
+              <tr><td class="py-2 pr-4">Locally modified</td><td class="py-2">You edited it; the published revision is kept separate so your work is not overwritten.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          A lesson link names an exact <code>publisher/name@version</code>. Opening it shows a
+          mandatory review screen &mdash; it never installs, downloads or runs anything on its own.
+          Installing is the explicit <strong>Install, prepare &amp; run all</strong> action. If the
+          same verified revision is already open, Studio focuses that notebook rather than opening a
+          duplicate, and a revision you have edited is kept apart from the published one.
+        </p>
+        <p>
+          Custom lesson packages can be added and removed without rebuilding Studio.
+        </p>
+
+        <h2>Your data stays yours</h2>
+        <p>
+          Attachments can be scoped to one notebook or shared across a workspace. Registry datasets are
+          fetched on demand and cached once by checksum. HTTPS text imports are consent-driven, with an
+          optional expected size and checksum, a hard browser limit, cached bytes and recorded URL
+          provenance.
+        </p>
+        <p>
+          The workspace autosaves privately to OPFS, falling back to local storage, and the app installs
+          as a PWA. Autosaves are checksum-wrapped and recoverable, with verified temporary and backup
+          copies. Storage usage, quota warnings and cache clearing are visible and under your control;
+          clearing caches preserves notebooks and data references.
+        </p>
+        <p>
+          A <code>.blw</code> workspace export is portable by design: it carries notebook text and data
+          <em>references</em>, never embedded raw data and never interpreter variables.
+        </p>
+
+        <h2>Bigger work</h2>
+        <p>
+          An opt-in native Desktop bridge gives per-notebook private directories, native file
+          selection, checksum-verified HTTPS streaming and direct-to-disk variable export, plus real
+          Open, Save and Save As dialogs with same-directory atomic replacement, recent files,
+          external-change detection and overwrite protection.
+        </p>
+        <p>
+          For work that does not belong in a browser tab at all, a SOMER remote kernel uses the same
+          <code>/v1</code> contract as BioLang Desktop.
+        </p>
+
+        <h2>Getting the work out</h2>
+        <p>
+          Notebooks export as self-contained HTML, as a print-ready view for the browser's
+          <em>Save as PDF</em>, or as a Markdown ZIP containing SVG figures and provenance. Intermediate
+          outputs can be published with checksums and producer/run provenance, scoped to one notebook or
+          shared across the workspace. Bounded, exact export from the Variables menu covers small values;
+          larger ones are pointed at <code>:export name file.ext</code> so they stream straight to disk.
+        </p>
+        <p>
+          A run record can be exported carrying the notebook and executed-source hashes, exact input
+          fingerprints, backend disclosure, timing, and native BioLang and platform details where
+          available &mdash; enough for someone else to establish what actually ran.
+        </p>
+
+        <h2>Handing a lesson to the CLI</h2>
+        <p>
+          A project exported from Studio runs without Studio:
+        </p>
+        <pre><code class="language-bash">bl lesson prepare   # download or verify every declared input
+bl lesson run       # prepare, then run the generated BioLang script</code></pre>
+
+        <h2>Related</h2>
+        <ul>
+          <li><a href="registry.html">Registry</a> &mdash; where lessons, datasets and packages come from.</li>
+          <li><a href="notebook.html">Notebook</a> &mdash; the lighter browser notebook on this site.</li>
+          <li><a href="javascript.html">JavaScript SDK</a> &mdash; the API behind the paired JavaScript cell tabs.</li>
+        </ul>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

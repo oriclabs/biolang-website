@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registry &mdash; BioLang</title>
+  <meta name="description" content="The shared discovery index for BioLang lessons, packages, workflows, datasets and providers. Static JSON, checksummed manifests, no account.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/registry"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Registry</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Registry</h1>
+        <p>
+          <a href="https://registry.lang.bio/" target="_blank" rel="noopener">registry.lang.bio</a> is the
+          shared discovery index for BioLang lessons, packages, workflows, datasets and data providers.
+          It behaves like a small package index: list, search, filter, inspect &mdash; and then, as a
+          separate and explicit step, install or download an immutable version.
+        </p>
+        <p>
+          It stores <em>metadata and checksummed manifest links only</em>. Source code, notebooks,
+          validation tests and dataset bytes stay in the repositories and data banks that own them.
+          There is no registry application server and no account: every document is static JSON served
+          from a CDN.
+        </p>
+
+        <div class="not-prose my-6 rounded-lg border border-violet-500/30 bg-violet-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Opening a link never installs anything.</strong> Following a
+            catalogue link does not download data, install content, or execute code. Fetching is a
+            separate action you take deliberately &mdash; <code>bl data fetch</code> on the command
+            line, or <strong>Install, prepare &amp; run all</strong> behind a review screen in
+            <a href="studio.html" class="text-violet-400 hover:text-violet-300">Studio</a>.
+          </p>
+        </div>
+
+        <h2>What is in it</h2>
+        <p>
+          Five kinds of entry. The catalogue is young &mdash; these are the counts in the published
+          index today, not a target:
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">Kind</th>
+                <th class="py-2 pr-4 font-semibold text-white">Now</th>
+                <th class="py-2 font-semibold text-white">What it points at</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>lesson</code></td><td class="py-2 pr-4">4</td><td class="py-2">One notebook, or an ordered multi-notebook collection.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>dataset</code></td><td class="py-2 pr-4">1</td><td class="py-2">A checksummed manifest of source URLs, sizes, hashes and suggested BioLang readers.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>package</code></td><td class="py-2 pr-4">1</td><td class="py-2">A BioLang package in its own repository.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>workflow</code></td><td class="py-2 pr-4">1</td><td class="py-2">A multi-step analysis with its own validation.</td></tr>
+              <tr><td class="py-2 pr-4"><code>provider</code></td><td class="py-2 pr-4">1</td><td class="py-2">The API and capabilities behind a set of datasets.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Using it from the command line</h2>
+        <p>
+          Search and inspect cost nothing and touch no data. <code>fetch</code> is the boundary.
+        </p>
+        <pre><code class="language-bash">bl data search "NHANES" --category statistics
+bl data info oriclabs/nhanes-bdsr-teaching
+bl data fetch oriclabs/nhanes-bdsr-teaching
+bl data path oriclabs/nhanes-bdsr-teaching</code></pre>
+        <p>
+          <code>fetch</code> streams each file to a temporary path, enforces the size the manifest
+          declared, verifies its SHA-256, and only then activates it atomically in
+          <code>~/.biolang/data</code>. A file already present and verified is reused rather than
+          downloaded again. Set <code>BIOLANG_DATA_HOME</code> to move the cache, or
+          <code>BIOLANG_REGISTRY_URL</code> to point at another compatible registry.
+        </p>
+
+        <h2>Trust</h2>
+        <p>
+          Every entry carries the manifest URL and its <code>manifestSha256</code>, so a client can
+          check that the thing it fetched is the thing the registry described. Verified entries must
+          point at an immutable tag or commit &mdash; never <code>main</code>, <code>master</code> or
+          <code>latest</code>. Preview entries may track a moving branch while content is being
+          prepared, and clients are required to label them as such.
+        </p>
+        <p>
+          Provider manifests are declarative. They select an adapter that is already compiled into the
+          client; they cannot carry shell commands, JavaScript, URL templates that execute as code, or
+          credentials. The initial <code>direct-https</code> adapter handles manifest-pinned HTTPS
+          files. Authentication tokens for controlled repositories stay in the client and never appear
+          in registry metadata.
+        </p>
+
+        <h2>The JSON API</h2>
+        <p>
+          Clients read <code>https://registry.lang.bio/v1/</code>. The complete endpoint map is
+          <code>/v1/api.json</code>:
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">Endpoint</th>
+                <th class="py-2 font-semibold text-white">Contents</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>index.json</code></td><td class="py-2">Every entry, deterministically ordered.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>search-index.json</code></td><td class="py-2">A compact document for client-side search.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>categories.json</code></td><td class="py-2">The category list.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>datasets.json</code></td><td class="py-2">Dataset-only catalogue.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>providers.json</code></td><td class="py-2">Provider and API catalogue.</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>entries/{kind}/{publisher}/{name}/{version}.json</code></td><td class="py-2">One exact version of one entry.</td></tr>
+              <tr><td class="py-2 pr-4"><code>categories/{category}.json</code></td><td class="py-2">One category's catalogue.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Only the generated <code>registry/</code> directory is published. Source entries, build
+          scripts, JSON schemas and repository history are not part of the served artifact. If the CDN
+          is unavailable, the raw document in the repository is a deliberate fallback:
+        </p>
+        <pre><code class="language-bash">https://raw.githubusercontent.com/oriclabs/biolang-registry/main/registry/v1/index.json</code></pre>
+
+        <h2>Publishing an entry</h2>
+        <ol>
+          <li>Publish an immutable HTTPS manifest in the repository that owns the content.</li>
+          <li>Add one JSON file under <code>entries/&lt;kind&gt;/</code>.</li>
+          <li>Use the manifest's exact SHA-256.</li>
+          <li>Run <code>npm test</code>, and <code>npm run test:local</code> when sibling repositories are present.</li>
+          <li>Regenerate the index with <code>npm run build</code>.</li>
+        </ol>
+        <p>
+          Lesson entries additionally carry structured <code>discoverability</code> metadata: the
+          learner problem phrases, the statistical or biological methods used, plot types, important
+          terms, common aliases, and the BioLang function names involved. Registry search, Studio and
+          the CLI all flatten those into one shared search vocabulary, so a lesson is findable by the
+          question it answers rather than only by its title.
+        </p>
+        <p>
+          The schemas and contribution guide live in the
+          <a href="https://github.com/oriclabs/biolang-registry" target="_blank" rel="noopener">registry repository</a>.
+        </p>
+
+        <h2>Two views of one contract</h2>
+        <p>
+          The public catalogue and Studio are deliberately the same data seen differently. The website
+          is the shareable discovery surface; Studio adds the states that only make sense on your own
+          device &mdash; Available, Installed, Prepared, Update available, Locally modified. Content
+          kinds, checksum wording, trust labels, version identity and search text are kept aligned by
+          tests, so the two cannot drift into describing the same entry differently.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

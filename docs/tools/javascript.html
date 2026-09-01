@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript SDK &mdash; BioLang</title>
+  <meta name="description" content="Write JavaScript or TypeScript while BioLang's Rust/WebAssembly runtime does the bioinformatics and statistics.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/javascript"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <span class="text-slate-300">JavaScript SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>JavaScript SDK</h1>
+        <p>
+          The SDK lets you stay in JavaScript &mdash; your own loops, your own objects, your own
+          <code>try</code>/<code>catch</code> &mdash; while BioLang's Rust runtime does the sequence
+          work, the statistics and the file parsing. Every builtin the module reports is callable as
+          a method, and none of them is reimplemented in JavaScript.
+        </p>
+        <p>
+          If you want the raw WebAssembly module instead &mdash; no npm package, no wrapper &mdash;
+          see <a href="embedding.html">Embedding (WASM)</a>. This page is the layer above it.
+        </p>
+
+        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not
+            on the public npm registry yet, so <code>npm install biolang</code> will not resolve.
+            Until it does, build it from a checkout with <code>node scripts/build-npm.mjs</code> and
+            install the <code>npm/</code> directory as a local dependency. Everything else on this
+            page is current.
+          </p>
+        </div>
+
+        <h2>A first session</h2>
+        <p>
+          <code>BioLang.create()</code> loads the WebAssembly module and returns a session that owns
+          its own interpreter. Methods run immediately and return ordinary JavaScript values &mdash;
+          a number is a number, not a wrapper you have to unpack.
+        </p>
+        <pre><code class="language-javascript">import { BioLang } from "biolang";
+
+const bl = await BioLang.create();
+
+bl.mean([1, 2, 3]);                    // 2
+bl.gcContent(bl.dna("ATGC"));          // 0.5
+bl.runtimeVersion();                   // the version compiled into the WASM
+
+bl.dispose();</code></pre>
+        <p>
+          Builtin names work in both spellings: <code>bl.gc_content(...)</code> as BioLang writes it,
+          and <code>bl.gcContent(...)</code> as JavaScript does. They are the same function.
+        </p>
+
+        <h2>Values cross the boundary with their meaning intact</h2>
+        <p>
+          Small values are copied into ordinary JavaScript data. Types that would lose their meaning
+          as a bare array keep a wrapper: a table stays a table, a sequence knows whether it is DNA,
+          RNA or protein, and quality scores stay distinguishable from a byte buffer.
+        </p>
+        <pre><code class="language-javascript">bl.evalValue("summary([12, 14, 15, 19])");
+// { count: 4, mean: 15, median: 14.5, min: 12, max: 19, sd: 2.943... }
+
+bl.setValue("sample", { id: "S1", values: [12, 14, 15, 19] });
+bl.getValue("sample");                 // { id: "S1", values: [12, 14, 15, 19] }
+
+const t = bl.table({ gene: ["TP53", "BRCA1"], expr: [1.0, null] });
+bl.dropNull(t);                        // rows containing null are dropped</code></pre>
+        <p>
+          Integers beyond JavaScript's safe range arrive as <code>bigint</code>. Numeric matrices use
+          <code>Float64Array</code> and quality scores use <code>Uint8Array</code>. Values the SDK
+          cannot represent unambiguously are refused rather than guessed &mdash; a bare
+          <code>Uint8Array</code>, or a <code>NaN</code>, raises a <code>TypeError</code> saying what
+          to pass instead.
+        </p>
+
+        <h2>Large values stay in Rust</h2>
+        <p>
+          Anything past the inline limit is left where it is and handed back as a handle. A handle
+          can be paged, converted to a typed array, and passed straight back into the session without
+          a copy in either direction.
+        </p>
+        <pre><code class="language-javascript">const genes = bl.evalValue("repeat([1], 1000000)", { maximumInlineBytes: 1024 });
+
+genes.valueType;                       // "List"
+genes.length;                          // 1000000
+genes.page({ offset: 100, limit: 20 });
+bl.len(genes);                         // passed back without copying
+
+genes.dispose();</code></pre>
+        <p>
+          Handles belong to the session that made them. One passed to a different session is rejected
+          rather than silently resolving to an unrelated value with the same internal id.
+        </p>
+
+        <h2>Sessions are isolated</h2>
+        <p>
+          Each <code>create()</code> owns a separate interpreter. Variables, registered modules and
+          <code>reset()</code> do not cross between them, even in one Node process or one browser
+          Worker, and file and network policy is reapplied per call so a second session cannot
+          retarget the first one's <code>cwd</code>.
+        </p>
+        <pre><code class="language-javascript">const a = await BioLang.create();
+const b = await BioLang.create();
+
+a.run("let secret = 42");
+b.run("secret");        // { ok: false, error: "undefined variable 'secret'" }
+b.reset();              // does not touch a
+
+a.dispose();
+b.dispose();</code></pre>
+
+        <h2>Calling JavaScript from BioLang</h2>
+        <p>
+          A synchronous JavaScript function can be registered and then used inside BioLang, including
+          by higher-order builtins such as <code>map</code>.
+        </p>
+        <pre><code class="language-javascript">bl.registerFunction(
+  "calibrate",
+  { parameters: ["Number"], returns: "Number" },
+  (measurement) =&gt; measurement * 1.08,
+);
+
+bl.evalValue("map([10, 20, 30], calibrate)");   // [10.8, 21.6, 32.4]</code></pre>
+        <p>
+          Callbacks must finish synchronously and cannot re-enter their own session, which is what
+          keeps interpreter state predictable. They are also the slowest way across the boundary: for
+          a tight numeric loop it is faster to pull the data into JavaScript, or to express the whole
+          thing as one BioLang call, than to call back per element.
+        </p>
+
+        <h2>Building BioLang source instead of running it</h2>
+        <p>
+          The package root executes. The <code>biolang/expressions</code> subpath constructs: its
+          functions return lazy <code>BioExpression</code> objects and calculate nothing until an
+          expression is given to a session. The split is deliberate &mdash;
+          <code>bl.mean(values)</code> always runs and <code>mean(values)</code> from the subpath
+          always builds source, so a name never means two things.
+        </p>
+        <pre><code class="language-javascript">import { function_, if_, program, ref, return_ } from "biolang/expressions";
+
+const classify = program(
+  function_("classify", ["x"], if_(ref("x").gte(10), return_("high"), return_("low"))),
+);
+
+bl.run(classify);</code></pre>
+        <p>
+          JavaScript cannot overload <code>===</code>, <code>&gt;=</code> or <code>&amp;&amp;</code>,
+          so the builder API spells them <code>.eq()</code>, <code>.gte()</code> and
+          <code>.and()</code>. An expression that a JavaScript operator would silently discard is
+          reported rather than dropped &mdash; a scientific predicate that quietly disappears is worse
+          than one that fails loudly.
+        </p>
+
+        <h2>Converting existing BioLang</h2>
+        <p>
+          <code>transpileJavaScript</code> turns a <code>.bl</code> program into the direct API, which
+          is useful for porting a script or for showing the two side by side.
+        </p>
+        <pre><code class="language-javascript">bl.transpileJavaScript('let m = [12, 14, 15]\nsummary(m)');
+// let m = [12, 14, 15];
+// let result = bl.summary(m);
+// result;</code></pre>
+        <p>
+          Structural builders appear only where a BioLang construct has no direct JavaScript spelling.
+          See the <a href="../examples/equivalents.html">verified equivalents</a> for generated
+          JavaScript that has been executed and compared against its BioLang.
+        </p>
+
+        <h2>Files, Node and the browser</h2>
+        <p>
+          Under Node, relative paths resolve against <code>cwd</code> and network reads can be
+          switched off. In the browser there is no filesystem, so supply a synchronous reader over
+          files you prepared beforehand, and run the session in a Worker so a blocking read cannot
+          freeze the page.
+        </p>
+        <pre><code class="language-javascript">// Node
+const bl = await BioLang.create({ cwd: "./data", network: false });
+
+// Browser
+const files = new Map([["reads.fa", "&gt;a\nACGT\n"]]);
+const web = await BioLang.create({
+  fetchSync: (path) =&gt; files.get(path) ?? "ERROR:not found",
+});</code></pre>
+
+        <h2>What is checked, and how</h2>
+        <p>
+          The claims on this page are enforced by the build rather than maintained by hand.
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">Check</th>
+                <th class="py-2 font-semibold text-white">What it proves</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>check:coverage</code></td>
+                <td class="py-2">Every builtin the WASM module reports has a JavaScript method and a TypeScript declaration. A builtin added in Rust without a wrapper fails the build.</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>check:corpus</code></td>
+                <td class="py-2">Every tracked <code>.bl</code> file transpiles, and JavaScript's own parser compiles the result.</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>check:equivalence</code></td>
+                <td class="py-2">Deterministic programs are executed as BioLang <em>and</em> as their generated JavaScript, and the decoded results compared. This is what catches a translation that parses but computes something else.</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4"><code>check:package</code></td>
+                <td class="py-2">The published package carries one shared WASM payload, not one per target.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>The low-level API</h2>
+        <p>
+          <code>biolang/raw</code> exposes the wasm-bindgen surface directly. Its module-level
+          <code>evaluate</code>, <code>reset</code> and <code>list_variables</code> functions share one
+          default interpreter by design and are <em>not</em> isolated sessions. Anything handling
+          concurrent, private or patient-derived data should use <code>BioLang.create()</code>.
+        </p>
+
+        <h2>Licensing</h2>
+        <p>
+          MIT, like the rest of BioLang. The licence text travels with the package.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

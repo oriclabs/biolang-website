@@ -5,7 +5,7 @@
   <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Verified Equivalents &mdash; BioLang</title>
-  <meta name="description" content="The same computation in BioLang, Python and R, with every trio checked by the correctness suite.">
+  <meta name="description" content="The same computation in BioLang, JavaScript, Python and R, with every case checked rather than asserted.">
   <link rel="icon" href="../../assets/favicon.svg">
   <link rel="stylesheet" href="../../assets/styles.css">
   <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
@@ -34,15 +34,21 @@
     <main class="flex-1 min-w-0 px-6 py-10 max-w-4xl">
       <h1 class="text-4xl font-bold text-white mb-3">Verified equivalents</h1>
       <p class="text-lg text-slate-400 mb-4">
-        The same computation in BioLang, Python and R. Every trio on this page is
-        run in all three languages by the correctness suite and compared &mdash;
-        floats to 1e-9, integers and strings exactly &mdash; so these are checked
+        The same computation in BioLang, JavaScript, Python and R. Every case on
+        this page is run and compared rather than eyeballed &mdash; floats to
+        1e-9, integers and strings exactly &mdash; so these are checked
         translations rather than plausible ones.
       </p>
       <p class="text-slate-400 mb-8">
-        48 cases. Only the BioLang tab has a Run button, because only
-        BioLang runs in the browser; every tab can be copied. Add a case by
-        adding one row to
+        48 cases. The Python and R panes are written by hand and checked
+        by the correctness suite. The JavaScript panes are not written at all:
+        the shipped transpiler generates each one from the BioLang beside it, and
+        a pane only appears if running it through the
+        <a href="../tools/javascript.html" class="text-violet-400 hover:text-violet-300">JavaScript SDK</a>
+        returns the same decoded value BioLang returns &mdash; 48
+        of 48 do.
+        Only the BioLang tab has a Run button, because only BioLang runs in this
+        page; every tab can be copied. Add a case by adding one row to
         <code>benchmarks/correctness/oneliners/cases.tsv</code>, and it appears
         here once it passes.
       </p>
@@ -52,6 +58,12 @@
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(gc_content(dna&quot;ACGTACGT&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent(bl.dna(&quot;ACGTACGT&quot;)));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.SeqUtils import gc_fraction
@@ -67,6 +79,12 @@ print(gc_fraction(&quot;ACGTACGT&quot;))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(gc_content(dna&quot;GGGGCCCC&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent(bl.dna(&quot;GGGGCCCC&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.SeqUtils import gc_fraction
 print(gc_fraction(&quot;GGGGCCCC&quot;))</code></pre>
@@ -81,6 +99,12 @@ print(gc_fraction(&quot;GGGGCCCC&quot;))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(gc_content(dna&quot;AAATTT&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent(bl.dna(&quot;AAATTT&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.SeqUtils import gc_fraction
 print(gc_fraction(&quot;AAATTT&quot;))</code></pre>
@@ -94,6 +118,12 @@ print(gc_fraction(&quot;AAATTT&quot;))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(str(reverse_complement(dna&quot;ACGTACGT&quot;)))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.reverseComplement(bl.dna(&quot;ACGTACGT&quot;))));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.Seq import Seq
@@ -110,6 +140,12 @@ print(as.character(reverseComplement(DNAString(&quot;ACGTACGT&quot;))))</code></
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(str(reverse_complement(dna&quot;GAATTC&quot;)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.reverseComplement(bl.dna(&quot;GAATTC&quot;))));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.Seq import Seq
 print(str(Seq(&quot;GAATTC&quot;).reverse_complement()))</code></pre>
@@ -124,6 +160,12 @@ print(as.character(reverseComplement(DNAString(&quot;GAATTC&quot;))))</code></pr
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(str(complement(dna&quot;ACGTACGT&quot;)))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.complement(bl.dna(&quot;ACGTACGT&quot;))));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.Seq import Seq
@@ -140,6 +182,12 @@ print(as.character(complement(DNAString(&quot;ACGTACGT&quot;))))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(str(transcribe(dna&quot;ACGTACGT&quot;)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.transcribe(bl.dna(&quot;ACGTACGT&quot;))));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.Seq import Seq
 print(str(Seq(&quot;ACGTACGT&quot;).transcribe()))</code></pre>
@@ -153,6 +201,12 @@ print(str(Seq(&quot;ACGTACGT&quot;).transcribe()))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(str(translate(rna&quot;AUGGCCAUUGUA&quot;)))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.translate(bl.rna(&quot;AUGGCCAUUGUA&quot;))));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.Seq import Seq
@@ -169,6 +223,12 @@ print(as.character(translate(RNAString(&quot;AUGGCCAUUGUA&quot;))))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(str(translate(rna&quot;AUGUUUUAA&quot;)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.translate(bl.rna(&quot;AUGUUUUAA&quot;))));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">from Bio.Seq import Seq
 print(str(Seq(&quot;AUGUUUUAA&quot;).back_transcribe().translate(to_stop=True)))</code></pre>
@@ -184,6 +244,12 @@ print(sub(&quot;[*].*$&quot;,&quot;&quot;,as.character(translate(RNAString(&quot
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(seq_len(dna&quot;ACGTACGTAA&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.seqLen(bl.dna(&quot;ACGTACGTAA&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(len(&quot;ACGTACGTAA&quot;))</code></pre>
         </div>
@@ -196,6 +262,12 @@ print(sub(&quot;[*].*$&quot;,&quot;&quot;,as.character(translate(RNAString(&quot
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(hamming_distance(dna&quot;ACGT&quot;, dna&quot;ACGT&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.hammingDistance(bl.dna(&quot;ACGT&quot;), bl.dna(&quot;ACGT&quot;)));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(sum(a != b for a, b in zip(&quot;ACGT&quot;, &quot;ACGT&quot;)))</code></pre>
@@ -210,6 +282,12 @@ print(sub(&quot;[*].*$&quot;,&quot;&quot;,as.character(translate(RNAString(&quot
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(hamming_distance(dna&quot;GAGCCTACTAACGGGAT&quot;, dna&quot;CATCGTAATGACGGCCT&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.hammingDistance(bl.dna(&quot;GAGCCTACTAACGGGAT&quot;), bl.dna(&quot;CATCGTAATGACGGCCT&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(sum(a != b for a, b in zip(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;)))</code></pre>
         </div>
@@ -222,6 +300,12 @@ print(sub(&quot;[*].*$&quot;,&quot;&quot;,as.character(translate(RNAString(&quot
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(edit_distance(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.editDistance(&quot;kitten&quot;, &quot;sitting&quot;));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">def levenshtein(a, b):
@@ -245,6 +329,12 @@ print(levenshtein(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(edit_distance(&quot;abcdef&quot;, &quot;abcdef&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.editDistance(&quot;abcdef&quot;, &quot;abcdef&quot;));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">def levenshtein(a, b):
     prev = list(range(len(b) + 1))
@@ -266,6 +356,12 @@ print(levenshtein(&quot;abcdef&quot;, &quot;abcdef&quot;))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(edit_distance(&quot;&quot;, &quot;abc&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.editDistance(&quot;&quot;, &quot;abc&quot;));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">def levenshtein(a, b):
@@ -289,6 +385,12 @@ print(levenshtein(&quot;&quot;, &quot;abc&quot;))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(tm(dna&quot;ACGTACGTACGT&quot;), 6))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.tm(bl.dna(&quot;ACGTACGTACGT&quot;)), 6));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(round(2*(&quot;ACGTACGTACGT&quot;.count(&quot;A&quot;)+&quot;ACGTACGTACGT&quot;.count(&quot;T&quot;)) + 4*(&quot;ACGTACGTACGT&quot;.count(&quot;G&quot;)+&quot;ACGTACGTACGT&quot;.count(&quot;C&quot;)), 6))</code></pre>
         </div>
@@ -301,6 +403,12 @@ print(levenshtein(&quot;&quot;, &quot;abc&quot;))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(mean([1.0, 2.0, 3.0, 4.0]))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.mean([1.0, 2.0, 3.0, 4.0]));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import statistics
@@ -316,6 +424,12 @@ print(statistics.mean([1,2,3,4]))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(mean([-5.0, 0.0, 5.0]))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.mean([(-5.0), 0.0, 5.0]));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import statistics
 print(statistics.mean([-5,0,5]))</code></pre>
@@ -329,6 +443,12 @@ print(statistics.mean([-5,0,5]))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(median([3.0, 1.0, 2.0]))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.median([3.0, 1.0, 2.0]));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import statistics
@@ -344,6 +464,12 @@ print(statistics.median([3,1,2]))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(median([4.0, 1.0, 3.0, 2.0]))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.median([4.0, 1.0, 3.0, 2.0]));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import statistics
 print(statistics.median([4,1,3,2]))</code></pre>
@@ -358,6 +484,12 @@ print(statistics.median([4,1,3,2]))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import statistics
 print(round(statistics.stdev([2,4,4,4,5,5,7,9]), 9))</code></pre>
@@ -371,6 +503,12 @@ print(round(statistics.stdev([2,4,4,4,5,5,7,9]), 9))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(variance([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.variance([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import statistics
@@ -389,6 +527,12 @@ print(round(statistics.variance([2,4,4,4,5,5,7,9]), 9))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(sum([1.5, 2.5, 3.0]))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum([1.5, 2.5, 3.0]));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(sum([1.5,2.5,3.0]))</code></pre>
         </div>
@@ -401,6 +545,12 @@ print(round(statistics.variance([2,4,4,4,5,5,7,9]), 9))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(min([4.0, 2.0, 9.0]))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.min([4.0, 2.0, 9.0]));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(min([4,2,9]))</code></pre>
@@ -415,6 +565,12 @@ print(round(statistics.variance([2,4,4,4,5,5,7,9]), 9))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(max([4.0, 2.0, 9.0]))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.max([4.0, 2.0, 9.0]));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(max([4,2,9]))</code></pre>
         </div>
@@ -428,6 +584,12 @@ print(round(statistics.variance([2,4,4,4,5,5,7,9]), 9))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(abs(-7.5))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.abs((-7.5)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(abs(-7.5))</code></pre>
         </div>
@@ -440,6 +602,12 @@ print(round(statistics.variance([2,4,4,4,5,5,7,9]), 9))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(sqrt(2.0), 9))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.sqrt(2.0), 9));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import math
@@ -455,6 +623,12 @@ print(round(math.sqrt(2), 9))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(log(10.0), 9))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.log(10.0), 9));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import math
 print(round(math.log(10), 9))</code></pre>
@@ -469,6 +643,12 @@ print(round(math.log(10), 9))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(pow(2.0, 10.0), 6))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.pow(2.0, 10.0), 6));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(round(2**10, 6))</code></pre>
         </div>
@@ -481,6 +661,12 @@ print(round(math.log(10), 9))</code></pre>
       <div class="code-tabs" data-verified-note="conventions differ - see note" data-verified-href="#conventions">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(2.5, 0))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(2.5, 0));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(round(2.5))</code></pre>
@@ -495,6 +681,12 @@ print(round(math.log(10), 9))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(round(2.675, 2))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(2.675, 2));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(round(2.675, 2))</code></pre>
         </div>
@@ -507,6 +699,12 @@ print(round(math.log(10), 9))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(floor(3.7))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.floor(3.7));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import math
@@ -521,6 +719,12 @@ print(math.floor(3.7))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(ceil(3.2))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.ceil(3.2));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">import math
@@ -539,6 +743,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(upper(&quot;acgt&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.upper(&quot;acgt&quot;));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;acgt&quot;.upper())</code></pre>
         </div>
@@ -551,6 +761,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(lower(&quot;ACGT&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.lower(&quot;ACGT&quot;));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;ACGT&quot;.lower())</code></pre>
@@ -565,6 +781,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(trim(&quot;  hello  &quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.trim(&quot;  hello  &quot;));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;  hello  &quot;.strip())</code></pre>
         </div>
@@ -577,6 +799,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(substr(&quot;ABCDEFGH&quot;, 2, 3))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.substr(&quot;ABCDEFGH&quot;, 2, 3));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;ABCDEFGH&quot;[2:5])</code></pre>
@@ -591,6 +819,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(starts_with(&quot;ACGTACGT&quot;, &quot;ACG&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.startsWith(&quot;ACGTACGT&quot;, &quot;ACG&quot;));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;ACGTACGT&quot;.startswith(&quot;ACG&quot;))</code></pre>
         </div>
@@ -603,6 +837,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(contains(&quot;ACGTACGT&quot;, &quot;GTA&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.contains(&quot;ACGTACGT&quot;, &quot;GTA&quot;));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;GTA&quot; in &quot;ACGTACGT&quot;)</code></pre>
@@ -617,6 +857,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(len(split(&quot;a,b,c,d&quot;, &quot;,&quot;)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.split(&quot;a,b,c,d&quot;, &quot;,&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(len(&quot;a,b,c,d&quot;.split(&quot;,&quot;)))</code></pre>
         </div>
@@ -630,6 +876,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], &quot;-&quot;))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], &quot;-&quot;));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;-&quot;.join([&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]))</code></pre>
         </div>
@@ -642,6 +894,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(replace(&quot;banana&quot;, &quot;a&quot;, &quot;o&quot;))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.replace(&quot;banana&quot;, &quot;a&quot;, &quot;o&quot;));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(&quot;banana&quot;.replace(&quot;a&quot;,&quot;o&quot;))</code></pre>
@@ -659,6 +917,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(len([1, 2, 3, 4, 5]))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len([1, 2, 3, 4, 5]));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(len([1,2,3,4,5]))</code></pre>
         </div>
@@ -671,6 +935,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(sort([3, 1, 2]))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sort([3, 1, 2]));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(sorted([3,1,2]))</code></pre>
@@ -685,6 +955,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(reverse([1, 2, 3]))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.reverse([1, 2, 3]));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(list(reversed([1,2,3])))</code></pre>
         </div>
@@ -697,6 +973,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(len(unique([1, 1, 2, 2, 3])))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.unique([1, 1, 2, 2, 3])));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(len(set([1,1,2,2,3])))</code></pre>
@@ -714,6 +996,12 @@ print(math.ceil(3.2))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(len(kmers(dna&quot;ACGTACGT&quot;, 3)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.kmers(bl.dna(&quot;ACGTACGT&quot;), 3)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(len([(&quot;ACGTACGT&quot;)[i:i+3] for i in range(len(&quot;ACGTACGT&quot;)-3+1)]))</code></pre>
         </div>
@@ -726,6 +1014,12 @@ print(math.ceil(3.2))</code></pre>
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(kmer_distinct(dna&quot;AAAAAA&quot;, 3))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.kmerDistinct(bl.dna(&quot;AAAAAA&quot;), 3));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python">print(len(set(&quot;AAAAAA&quot;[i:i+3] for i in range(len(&quot;AAAAAA&quot;)-2))))</code></pre>
