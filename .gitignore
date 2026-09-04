@@ -6,6 +6,15 @@ playwright-report/
 # rules above did not match, so a blanket `git add` would have committed it.
 tests/e2e/report/data/
 tests/e2e/report/trace/
+# The rest of the reporter's output, for the same reason. These were committed
+# once at repository creation and once since, never maintained as a baseline,
+# and nothing reads them back -- results.json alone is an 18k-line diff per run.
+tests/e2e/report/index.html
+tests/e2e/results.json
+# Written by tests/prepublish-check.mjs and by doc-examples.spec.mjs as a
+# handoff to check-doc-examples-cli.mjs. Both are regenerated, never inputs.
+tests/builtin-metadata.json
+tests/cli-only-blocks.json
 
 # Published artifacts. CI assembles these from BioLang and BioLang Workflows.
 /books/*
