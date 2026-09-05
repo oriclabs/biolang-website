@@ -1,5 +1,5 @@
 // BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-viewer-v9";
+const CACHE_NAME = "biolang-viewer-v10";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 const IS_DEV = self.location.hostname === "localhost"
@@ -72,6 +72,26 @@ self.addEventListener("fetch", function(e) {
             status: 503,
             headers: { "Content-Type": "text/plain" },
           });
+        });
+      })
+    );
+  } else if (url.pathname.indexOf("/packs/") === 0) {
+    // Network-first for the pack catalog and bundles. These decide which
+    // examples the playground offers, so a cache-first copy pins withdrawn
+    // packs on screen indefinitely -- which is exactly what happened when
+    // the Rosalind packs stopped being published.
+    e.respondWith(
+      fetch(e.request).then(function(res) {
+        if (res.status === 200) {
+          var fresh = res.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(e.request, fresh);
+          });
+        }
+        return res;
+      }).catch(function() {
+        return caches.match(e.request).then(function(r) {
+          return r || new Response("", { status: 503 });
         });
       })
     );
