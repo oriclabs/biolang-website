@@ -24,8 +24,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -194,8 +192,6 @@ jobs:
           # The biostatistics introduction links to this notebook beside the
           # book; mdbook only copies what is under src/, so it is staged here.
           cp _workflows/books/biostatistics/practical-statistics-validation.bln             _core/website/books/biostatistics/
-          test -f _core/website/CNAME
-          test "$(cat _core/website/CNAME)" = "lang.bio"
           test -f _core/website/books/language/html/index.html
           test -f _core/website/books/biostatistics/html/index.html
           test -f _core/website/books/biostatistics/practical-statistics-validation.bln
@@ -207,13 +203,7 @@ jobs:
           test -f _core/website/js/notebook-browser.js
           test -f _core/website/wasm/bl_wasm_bg.wasm
 
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _core/website
-
-      # Cloudflare Pages serves this site at biolang.oriclabs.com. The step is skipped until the
-      # repository has CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, so the
-      # build stays green either way.
+      # Cloudflare Pages serves this site at biolang.dev.
       - name: Publish to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
         uses: cloudflare/wrangler-action@v3
@@ -221,14 +211,3 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy _core/website --project-name=biolang --branch=main
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy
-        id: deployment
-        uses: actions/deploy-pages@v4
