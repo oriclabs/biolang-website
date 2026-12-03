@@ -99,7 +99,7 @@ fn parse_score(text) {
 
 # Parse all rows
 let results = read_csv("data/expression.csv")
-  |> map(|row| parse_score(row["score"]))
+  |> map(|row| parse_score(row["sample1"]))
 
 # Handle mixed results
 let successes = filter(results, |r| r.ok) |> map(|r| r.value)
