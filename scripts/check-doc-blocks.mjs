@@ -152,14 +152,22 @@ function classifyFailure(output) {
   ) {
     return "missing-data";
   }
-  if (/api_key|auth error|unauthorized|401|403/.test(text)) return "credentials";
+  // The CI image ships the AWS CLI with no account behind it, so the cloud
+  // examples get as far as asking for credentials; the CLI exits 253-255 for
+  // a missing or rejected configuration.
+  if (
+    /api_key|auth error|unauthorized|401|403|unable to locate credentials|s3_\w+\(\) exited with code 25[3-5]/.test(text)
+  ) {
+    return "credentials";
+  }
   if (/module or plugin .* not found/.test(text)) return "missing-plugin";
   // Examples that shell out to samtools or bwa are documenting real pipelines;
   // the tool simply is not installed here.
   // BioLang words a missing executable as "'aws' not found — program not
   // found"; Windows answers for an absent Python with a Store prompt.
+  // dash, the shell on the CI image, says "sh: 1: samtools: not found".
   if (
-    /is not recognized as an internal or external command|command not found|no such tool|program not found|python was not found/.test(
+    /is not recognized as an internal or external command|command not found|sh: \d+: \S+: not found|no such tool|program not found|python was not found/.test(
       text,
     )
   ) {
