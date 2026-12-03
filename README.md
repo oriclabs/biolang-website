@@ -1,6 +1,6 @@
 # BioLang Website
 
-This repository owns the source and deployment of [lang.bio](https://lang.bio).
+This repository owns the source and deployment of [biolang.dev](https://biolang.dev).
 It deliberately does not own the BioLang implementation or applied learning
 material.
 

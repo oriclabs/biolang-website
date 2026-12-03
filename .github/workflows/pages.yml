@@ -1,4 +1,4 @@
-name: Publish lang.bio
+name: Publish biolang.dev
 
 on:
   push:
@@ -34,6 +34,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - name: Check out website
         uses: actions/checkout@v4
@@ -204,6 +206,17 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _core/website
+
+      # Cloudflare Pages serves this site at biolang.oriclabs.com. The step is skipped until the
+      # repository has CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, so the
+      # build stays green either way.
+      - name: Publish to Cloudflare Pages
+        if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy _core/website --project-name=biolang --branch=main
 
   deploy:
     needs: build

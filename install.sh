@@ -1,6 +1,6 @@
 #!/bin/sh
-# BioLang installer — https://lang.bio
-# Usage: curl -fsSL https://lang.bio/install.sh | sh
+# BioLang installer — https://biolang.dev
+# Usage: curl -fsSL https://biolang.dev/install.sh | sh
 #    or: curl -fsSL https://raw.githubusercontent.com/oriclabs/biolang/main/website/install.sh | sh
 set -e
 
@@ -125,7 +125,7 @@ main() {
         say "  bl run script.bl # run a script"
         say "  bl --help        # all commands"
         say ""
-        say "Documentation: https://lang.bio"
+        say "Documentation: https://biolang.dev"
     else
         say ""
         say "BioLang binaries installed to $INSTALL_DIR"

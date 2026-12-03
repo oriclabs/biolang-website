@@ -118,7 +118,7 @@ export function notebookName(value, fallback = "notebook.bln") {
 }
 
 /** Resolve a user-provided notebook URL while excluding active-content schemes. */
-export function resolveNotebookUrl(value, base = "https://lang.bio/notebook/") {
+export function resolveNotebookUrl(value, base = "https://biolang.dev/notebook/") {
   const url = new URL(String(value).trim(), base);
   if (!/^https?:$/.test(url.protocol) || url.username || url.password) {
     throw new Error("Use an http:// or https:// URL without embedded credentials.");

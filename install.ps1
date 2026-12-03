@@ -1,6 +1,6 @@
-# BioLang installer for Windows — https://lang.bio
+# BioLang installer for Windows — https://biolang.dev
 #
-# Usage: iwr -useb https://lang.bio/install.ps1 | iex
+# Usage: iwr -useb https://biolang.dev/install.ps1 | iex
 #
 # The shell installer (install.sh) covers Linux and macOS. Windows had no
 # equivalent, so the documented Windows path was a manual download, unzip and
@@ -141,4 +141,4 @@ Say "  bl repl          # interactive REPL"
 Say "  bl run script.bl # run a script"
 Say "  bl --help        # all commands"
 Say ""
-Say "Documentation: https://lang.bio"
+Say "Documentation: https://biolang.dev"

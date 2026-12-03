@@ -5899,7 +5899,7 @@
       });
       ctx.fillStyle = isDark ? "#1e293b" : "#e2e8f0";
       ctx.font = "9px system-ui";
-      ctx.fillText("BioPeek — lang.bio", 800 - 120, canvasH - 8);
+      ctx.fillText("BioPeek — biolang.dev", 800 - 120, canvasH - 8);
     } else if (f.parsed.rows) {
       // Table view screenshot — match actual column widths from DOM
       var maxCharPerCol = 80; // allow up to 80 chars per column
@@ -6091,7 +6091,7 @@
       // Watermark
       ctx.fillStyle = isDark ? "#1e293b" : "#e2e8f0";
       ctx.font = "9px system-ui";
-      ctx.fillText("BioPeek — lang.bio", canvasW - 120, canvasH - 8);
+      ctx.fillText("BioPeek — biolang.dev", canvasW - 120, canvasH - 8);
     }
 
     canvas.toBlob(function(blob) {
@@ -6388,7 +6388,7 @@
       "background:linear-gradient(90deg,rgba(124,58,237,0.1),rgba(34,211,238,0.08));" +
       "border-bottom:1px solid rgba(124,58,237,0.25);font-family:var(--vw-sans);font-size:12px;color:var(--vw-accent);flex-shrink:0;";
     updateBanner.innerHTML = '<span>&#9889; Updated to v' + CURRENT_VERSION + ': NCBI fetch, IUPAC motifs, streaming mode, heatmap toggle, 7 bug fixes. ' +
-      '<a href="https://lang.bio/docs/tools/viewer-help.html" target="_blank" style="color:var(--vw-cyan);text-decoration:underline">Details</a></span>';
+      '<a href="https://biolang.dev/docs/tools/viewer-help.html" target="_blank" style="color:var(--vw-cyan);text-decoration:underline">Details</a></span>';
     var dismissBtn = document.createElement("button");
     dismissBtn.textContent = "\u00D7";
     dismissBtn.style.cssText = "background:none;border:none;color:var(--vw-text-muted);cursor:pointer;font-size:16px;padding:0 4px;margin-left:12px;";
