@@ -5,7 +5,7 @@
 // now exercised the part a user actually touches: opening a notebook,
 // attaching data, running a cell against it, and saving the result back.
 //
-// Needs a static server on 127.0.0.1:3000 (npm run serve).
+// Needs the site built and served on 127.0.0.1:3000 (npm run build, npm run serve).
 import { chromium } from "@playwright/test";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -17,7 +17,8 @@ const notebook = "# Probe\n\nSome prose with *emphasis*.\n\n```biolang\nlet x = 
 const blnPath = path.join(tmp, "biolang-notebook-probe.bln");
 const csvPath = path.join(tmp, "biolang-notebook-probe.csv");
 const savedPath = path.join(tmp, "biolang-notebook-saved.bln");
-const remotePath = path.resolve("notebook", "_notebook-browser-test.bln");
+// The page is served from the built site (dist), so the probe goes there.
+const remotePath = path.resolve(process.env.BL_SITE_DIR || "dist", "notebook", "_notebook-browser-test.bln");
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
