@@ -38,7 +38,7 @@ export default defineConfig({
   webServer: process.env.BL_BASE_URL
     ? undefined
     : {
-        command: "npx http-server . -p 3000 -c-1 --ext html --silent",
+        command: "npx http-server dist -p 3000 -c-1 --ext html --silent",
         url: "http://localhost:3000/docs/index.html",
         reuseExistingServer: true,
         timeout: 60 * 1000,

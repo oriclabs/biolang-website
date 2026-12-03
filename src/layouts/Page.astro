@@ -1,0 +1,35 @@
+---
+// The frame every authored page shares. The page supplies its own title,
+// description and any page-specific scripts through `head`; the layout owns
+// the rest of the head and the three shared parts.
+import Header from "../components/Header.astro";
+import Sidebar from "../components/Sidebar.astro";
+import Footer from "../components/Footer.astro";
+
+const { page } = Astro.props;
+const { base, head, segments, active, hasSidebar, htmlAttrs, bodyAttrs } = page;
+// Before first paint: a stored choice wins, otherwise the system setting.
+// Page scripts switch mode by toggling the `dark` class; the observer keeps
+// data-theme, which the shared design reads, in step with it.
+const mode = `(function(){var e=document.documentElement,t=null;try{t=localStorage.getItem("theme")}catch(x){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;e.classList.toggle("dark",d);var s=function(){e.dataset.theme=e.classList.contains("dark")?"dark":"light"};s();new MutationObserver(s).observe(e,{attributes:true,attributeFilter:["class"]})})()`;
+---
+<html lang={htmlAttrs.lang || "en"} class="dark">
+<head>
+  <meta charset="utf-8">
+  <script is:inline set:html={mode}></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href={`${base}/assets/favicon.svg`}>
+  <link rel="stylesheet" href={`${base}/design/tokens.css`}>
+  <link rel="stylesheet" href={`${base}/design/base.css`}>
+  <link rel="stylesheet" href={`${base}/assets/styles.css`}>
+  <Fragment set:html={head} />
+</head>
+<body {...bodyAttrs}>
+{segments.map((segment) =>
+  segment.part === "header" ? <Header base={base} active={active} hasSidebar={hasSidebar} />
+  : segment.part === "nav" ? <Sidebar base={base} active={active} />
+  : segment.part === "footer" ? <Footer base={base} />
+  : <Fragment set:html={segment.html} />
+)}
+</body>
+</html>

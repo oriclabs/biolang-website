@@ -1,0 +1,10 @@
+---
+import Page from "../layouts/Page.astro";
+import { findPages, routeParam } from "../lib/site.mjs";
+
+export function getStaticPaths() {
+  return findPages().map((page) => ({ params: { path: routeParam(page.route) }, props: { page } }));
+}
+const { page } = Astro.props;
+---
+<Page page={page} />

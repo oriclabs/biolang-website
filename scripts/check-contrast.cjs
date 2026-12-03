@@ -22,7 +22,13 @@ const path = require("path");
 const { execFileSync } = require("child_process");
 const { chromium } = require("playwright");
 
-const root = path.resolve(__dirname, "..");
+const repo = path.resolve(__dirname, "..");
+// The built site: the shared header, sidebar and footer exist only there.
+const root = path.join(repo, "dist");
+if (!require("fs").existsSync(path.join(root, "index.html"))) {
+  console.error("No built site in dist/. Run `npm run build` first.");
+  process.exit(2);
+}
 const only = process.argv[2] || "";
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm", ".ico": "image/x-icon" };
@@ -115,7 +121,7 @@ const serve = () => new Promise((resolve) => {
 });
 
 (async () => {
-  const pages = execFileSync("git", ["ls-files", "*.html"], { cwd: root, encoding: "utf8" })
+  const pages = execFileSync("git", ["ls-files", "*.html"], { cwd: repo, encoding: "utf8" })
     .split(/\r?\n/)
     .filter((file) => file && !/^(tests|components|extension)\//.test(file) && file !== "test.html")
     .filter((file) => file.startsWith(only));

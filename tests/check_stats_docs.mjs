@@ -22,7 +22,7 @@ const runtime = read("crates/bl-runtime/src/stats.rs", biolangRoot);
 const wrappers = read("packages/statistics/src/explore.bl", biolangRoot);
 const guided = read("docs/builtins/guided-statistics.html");
 const coreStats = read("docs/builtins/math-stats.html");
-const nav = read("components/nav.html");
+const nav = read("src/data/nav.json");
 const index = read("docs/builtins/index.html");
 
 const runtimeNames = [...runtime.matchAll(/\("(stats_[a-z0-9_]+)",\s*Arity::/g)]

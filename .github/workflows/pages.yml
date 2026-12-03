@@ -61,7 +61,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       # Runs here, from the website checkout, and deliberately not later
       # against the staged copy. The checker finds its pages with
@@ -96,17 +96,7 @@ jobs:
         working-directory: _core/website
         run: |
           npm ci
-          npm run build
-
-      # Pages are always fetched fresh; .css and .js may be kept by a browser
-      # for four hours. A version in each link makes a changed file a new
-      # address, so a deploy never shows new pages with old styles. Runs
-      # before the workbench and books are copied in: they version their own.
-      - name: Version the stylesheet and script links
-        working-directory: _core/website
-        run: |
-          node tests/stamp-assets.mjs
-          node scripts/stamp-assets.mjs .
+          npm run build:css
 
       # The workbench owns the committed browser module in BioLang. The
       # website receives a deployment copy, so there is only one source copy.
@@ -142,6 +132,25 @@ jobs:
 
       - name: Build sample-data bundle
         run: node scripts/build-data-bundle.mjs --out ../_core/website/packs
+
+      # Astro writes the shared head, header, sidebar and footer into every
+      # page that asks for them, in place, so no address changes. It runs after
+      # the example pages are generated, so they get the same frame, and
+      # before the workbench and books arrive, which bring their own.
+      - name: Render the shared page frame
+        working-directory: _core/website
+        run: node scripts/build-site.mjs --in-place
+
+      # Pages are always fetched fresh; .css and .js may be kept by a browser
+      # for four hours. A version in each link makes a changed file a new
+      # address, so a deploy never shows new pages with old styles. Runs
+      # after the pages are rendered, and before the workbench and books are
+      # copied in: they version their own.
+      - name: Version the stylesheet and script links
+        working-directory: _core/website
+        run: |
+          node tests/stamp-assets.mjs
+          node scripts/stamp-assets.mjs .
 
       - name: Build browser workbench
         working-directory: _core/desktop

@@ -1,0 +1,22 @@
+---
+import sections from "../data/nav.json";
+const { base, active = "" } = Astro.props;
+const item = "block py-1 pl-3 text-sm border-l transition-colors";
+---
+<aside id="sidebar" class="fixed lg:sticky top-14 z-40 w-64 h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-slate-800 bg-slate-950 px-4 py-6 -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0" aria-label="Documentation">
+  {sections.map((section, index) => (
+    <details data-section open={index === 0 || section.items.some((entry) => entry.key === active)}>
+      <summary data-section-toggle class="flex items-center justify-between cursor-pointer text-sm font-semibold text-slate-200 mb-2 select-none">
+        {section.title}
+        <svg class="w-3.5 h-3.5 text-slate-500 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+      </summary>
+      <ul class="space-y-0.5 mb-5 ml-1">
+        {section.items.map((entry) => entry.group
+          ? <li class="pt-2"><span class="text-xs text-slate-500 pl-3">{entry.group}</span></li>
+          : <li><a href={`${base}/${entry.href}`} data-nav={entry.key} aria-current={entry.key === active ? "page" : undefined}
+                class:list={[item, entry.key === active ? "text-violet-400 font-semibold border-l-2 border-violet-400" : "text-slate-400 hover:text-slate-100 border-slate-800"]}>{entry.label}</a></li>
+        )}
+      </ul>
+    </details>
+  ))}
+</aside>

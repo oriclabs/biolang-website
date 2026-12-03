@@ -1,83 +1,82 @@
 /** @type {import('tailwindcss').Config} */
-const colors = require('tailwindcss/colors');
 const plugin = require('tailwindcss/plugin');
+const tokens = require('./design/tokens.json').roles;
 
-// The pages are written with dark-theme classes: bg-slate-950, text-slate-300,
-// text-violet-400. Light mode used to be a list of overrides for some of those
-// classes, and every class the list missed kept its dark value on a light
-// page. The palette itself is theme-aware instead: each colour below is a CSS
-// variable with a light and a dark value, so every class, including the
-// half-transparent ones, is right in both modes without naming it anywhere.
+// The pages are written with Tailwind's dark-theme classes: bg-slate-950,
+// text-slate-300, text-violet-400. Those names are kept, but each one is
+// pointed at a role in the shared BioLang design (design/tokens.json), so the
+// whole site takes its colours from the same place as the registry, the
+// studio and the workbench, and follows light and dark without a second list
+// of overrides.
 //
-// The values are chosen to meet WCAG AA (4.5:1 for text); the audit in
-// scripts/check-contrast.cjs measures the rendered pages against that.
+// design/build.mjs holds the contrast rule for the roles themselves;
+// scripts/check-contrast.cjs measures the rendered pages.
 
 const triplet = (hex) => {
   const n = parseInt(hex.slice(1), 16);
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
 };
-const ref = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+const role = (name) => `rgb(var(--bl-${name}-rgb) / <alpha-value>)`;
+const fixed = (hex) => `rgb(${triplet(hex)} / <alpha-value>)`;
 const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
-const s = colors.slate;
+const each = (shades, pick) => Object.fromEntries(shades.map((shade) => [shade, pick(shade)]));
 
-// Surfaces and borders. Dark is the slate scale as written; light mirrors it.
-const surfaceLight = {
-  950: '#ffffff', 900: s[50], 800: s[100], 700: s[200], 600: s[300], 500: s[400],
-  400: s[500], 300: s[600], 200: s[700], 100: s[800], 50: s[900],
+// Neutrals. The slate scale is read three ways, as the pages use it.
+const surface = each(SHADES, (n) => role(n >= 950 ? 'bg' : n >= 900 ? 'panel' : n >= 800 ? 'panel-soft' : n >= 700 ? 'border' : n >= 600 ? 'border-strong' : n >= 400 ? 'muted' : n >= 300 ? 'dim' : 'text'));
+const border = each(SHADES, (n) => role(n >= 700 ? 'border' : 'border-strong'));
+// 700 and darker are written for text on a bright fill, so they stay dark.
+const text = each(SHADES, (n) => (n >= 700 ? fixed(tokens.text.light) : role(n >= 500 ? 'muted' : n >= 400 ? 'dim' : 'text')));
+
+// Every Tailwind hue the pages use belongs to one of five roles: the brand
+// violet, or one of the four chromatogram colours.
+const HUES = {
+  violet: 'accent', purple: 'accent', indigo: 'accent', fuchsia: 'accent', pink: 'accent',
+  emerald: 'green', green: 'green', teal: 'green', lime: 'green',
+  cyan: 'blue', sky: 'blue', blue: 'blue',
+  amber: 'amber', yellow: 'amber', orange: 'amber', stone: 'amber',
+  red: 'red', rose: 'red',
 };
-const borderLight = { ...surfaceLight, 800: s[200], 700: s[300], 600: s[400] };
-
-// Text. Muted text is the part that failed in both modes: slate-500 and
-// slate-600 on the dark surfaces, and their lightened versions on white.
-const textDark = { ...s, 500: '#8b98ad', 600: '#8b98ad' };
-const textLight = {
-  50: s[900], 100: s[900], 200: s[900], 300: s[700], 400: s[600], 500: s[600], 600: s[600],
-  // 700 and darker are written for light surfaces already (text on a bright
-  // button), so they are the same in both modes.
-  700: s[700], 800: s[800], 900: s[900], 950: s[950],
-};
-
-// Accent text. Written as the 200-500 shades, which read on dark and vanish on
-// white; in light mode each becomes the 800 shade of the same hue, which also
-// holds on the tinted chips (bg-emerald-500/20 and the like).
-const HUES = ['violet', 'cyan', 'green', 'emerald', 'amber', 'yellow', 'teal', 'blue', 'orange',
-  'fuchsia', 'sky', 'rose', 'red', 'purple', 'pink', 'lime', 'indigo', 'stone'];
-const ACCENT_SHADES = [200, 300, 400, 500];
-
-const light = { 't-white': triplet(s[900]) };
-const dark = { 't-white': '255 255 255' };
-for (const shade of SHADES) {
-  light[`s-${shade}`] = triplet(surfaceLight[shade]);
-  dark[`s-${shade}`] = triplet(s[shade]);
-  light[`b-${shade}`] = triplet(borderLight[shade]);
-  dark[`b-${shade}`] = triplet(s[shade]);
-  light[`t-${shade}`] = triplet(textLight[shade]);
-  dark[`t-${shade}`] = triplet(textDark[shade]);
+// A solid fill carries a white label in both modes, so it uses the role's
+// darker (light-mode) value in both. A tinted form (bg-emerald-500/10) is a
+// chip or callout behind text of the same hue, so it is the role's soft
+// surface (fainter for the faintest tints), which the shared design pairs
+// with that text.
+const channels = (name) => (name === 'accent' ? 'var(--bl-accent-solid-rgb)' : triplet(tokens[name].light));
+const solid = (name) => ({ opacityValue }) =>
+  opacityValue !== undefined && !String(opacityValue).startsWith('var(') && Number(opacityValue) < 0.8
+    ? `rgb(var(--bl-${name}-soft-rgb) / ${Math.min(1, Number(opacityValue) * 5)})`
+    : `rgb(${channels(name)} / ${opacityValue === undefined ? 1 : opacityValue})`;
+const hueText = {}, hueBg = {}, hueBorder = {};
+for (const [hue, name] of Object.entries(HUES)) {
+  hueText[hue] = each(SHADES, () => role(name));
+  hueBg[hue] = each(SHADES, (n) => (n >= 800 || n <= 200 ? role(`${name}-soft`) : solid(name)));
+  hueBorder[hue] = each(SHADES, () => role(name));
 }
-const accentText = {};
-for (const hue of HUES) {
-  accentText[hue] = {};
-  for (const shade of ACCENT_SHADES) {
-    light[`t-${hue}-${shade}`] = triplet(colors[hue][800]);
-    dark[`t-${hue}-${shade}`] = triplet(colors[hue][shade]);
-    accentText[hue][shade] = ref(`t-${hue}-${shade}`);
+
+// Styles written inside individual pages read the colours as bare channels:
+// rgb(var(--s-900) / 0.9), var(--t-violet-400). Those names are kept as
+// aliases of the same roles.
+const neutralRole = {
+  s: (n) => (n >= 950 ? 'bg' : n >= 900 ? 'panel' : n >= 800 ? 'panel-soft' : n >= 700 ? 'border' : n >= 600 ? 'border-strong' : n >= 400 ? 'muted' : n >= 300 ? 'dim' : 'text'),
+  b: (n) => (n >= 700 ? 'border' : 'border-strong'),
+  t: (n) => (n >= 500 ? 'muted' : n >= 400 ? 'dim' : 'text'),
+};
+const aliases = { '--t-white': 'var(--bl-text-rgb)' };
+for (const shade of SHADES) {
+  for (const kind of ['s', 'b', 't']) aliases[`--${kind}-${shade}`] = `var(--bl-${neutralRole[kind](shade)}-rgb)`;
+  for (const kind of ['t-700', 't-800', 't-900', 't-950']) aliases[`--${kind}`] = triplet(tokens.text.light);
+}
+for (const [hue, name] of Object.entries(HUES)) {
+  for (const shade of SHADES) {
+    aliases[`--t-${hue}-${shade}`] = `var(--bl-${name}-rgb)`;
+    aliases[`--b-${hue}-${shade}`] = `var(--bl-${name}-rgb)`;
+    aliases[`--s-${hue}-${shade}`] = `var(--bl-${name}-soft-rgb)`;
   }
 }
-const scale = (prefix) => Object.fromEntries(SHADES.map((shade) => [shade, ref(`${prefix}-${shade}`)]));
-// Dark tints behind callouts (bg-emerald-900/20, border-emerald-800/50) turn
-// grey on white; in light mode they use the pale end of the same hue.
-const tintBg = {}; const tintBorder = {};
-for (const hue of HUES) {
-  light[`s-${hue}-900`] = triplet(colors[hue][200]); dark[`s-${hue}-900`] = triplet(colors[hue][900]);
-  light[`b-${hue}-800`] = triplet(colors[hue][300]); dark[`b-${hue}-800`] = triplet(colors[hue][800]);
-  tintBg[hue] = { 900: ref(`s-${hue}-900`) }; tintBorder[hue] = { 800: ref(`b-${hue}-800`) };
-}
-const asVars = (map) => Object.fromEntries(Object.entries(map).map(([k, v]) => [`--${k}`, v]));
 
-// A label on a solid colour stays white in light mode: `text-white` means
-// "strong text" everywhere else, where it has to turn dark.
-const SOLID = ['violet-500', 'violet-600', 'violet-700', 'emerald-600', 'emerald-700', 'cyan-600', 'cyan-700',
-  'teal-600', 'fuchsia-600', 'fuchsia-500', 'red-500', 'red-600', 'yellow-600', 'yellow-700', 'blue-600', 'indigo-600'];
+// `text-white` means "strong text" on a page surface, where it has to follow
+// the mode; on a solid fill it stays white.
+const SOLID_FILL = Object.keys(HUES).flatMap((hue) => [300, 400, 500, 600, 700].map((shade) => `${hue}-${shade}`));
 
 module.exports = {
   content: [
@@ -85,7 +84,7 @@ module.exports = {
     './notebook/**/*.html',
     './js/**/*.js',
     './docs/**/*.html',
-    './components/**/*.html',
+    './src/**/*.astro',
   ],
   darkMode: 'class',
   theme: {
@@ -93,30 +92,25 @@ module.exports = {
       maxWidth: {
         '8xl': '90rem',
       },
-      colors: { slate: scale('s') },
-      // White labels sit on these, at rest (600) and on hover (500); the stock
-      // shades give under 4.5:1, so both use the 700 shade.
-      backgroundColor: {
-        ...tintBg,
-        emerald: { ...tintBg.emerald, 600: colors.emerald[700], 500: colors.emerald[700] },
-        cyan: { ...tintBg.cyan, 600: colors.cyan[700], 500: colors.cyan[700] },
-        teal: { ...tintBg.teal, 600: colors.teal[700], 500: colors.teal[700] },
-        violet: { ...tintBg.violet, 500: colors.violet[600] },
+      fontFamily: {
+        sans: ['var(--bl-font-text)'],
+        mono: ['var(--bl-font-code)'],
       },
-      borderColor: { slate: scale('b'), ...tintBorder },
-      divideColor: { slate: scale('b') },
-      ringColor: { slate: scale('b') },
-      textColor: { white: ref('t-white'), slate: scale('t'), ...accentText },
-      placeholderColor: { slate: scale('t') },
+      colors: { slate: surface, gray: surface, zinc: surface },
+      backgroundColor: hueBg,
+          borderColor: { slate: border, gray: border, zinc: border, ...hueBorder },
+      divideColor: { slate: border },
+      ringColor: { slate: border, ...hueBorder },
+      textColor: { white: 'rgb(var(--t-white) / <alpha-value>)', slate: text, gray: text, zinc: text, ...hueText },
+      placeholderColor: { slate: text },
     },
   },
   plugins: [
     plugin(({ addBase }) => {
       addBase({
-        ':root': asVars(light),
-        'html.dark': asVars(dark),
-        // Matches the class itself and its near-opaque forms (bg-emerald-600/90).
-        [SOLID.flatMap((c) => [`html:not(.dark) [class~="bg-${c}"]`, `html:not(.dark) [class*="bg-${c}/9"]`, `html:not(.dark) [class*="bg-${c}/8"]`]).join(', ')]: { '--t-white': '255 255 255' },
+        ':root': aliases,
+        // The class itself and its near-opaque forms (bg-emerald-600/90).
+        [SOLID_FILL.flatMap((c) => [`[class~="bg-${c}"]`, `[class*="bg-${c}/9"]`, `[class*="bg-${c}/8"]`]).join(', ')]: { '--t-white': '255 255 255' },
       });
     }),
   ],

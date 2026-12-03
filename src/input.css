@@ -3,83 +3,28 @@
 @tailwind utilities;
 
 @layer base {
+  /* Colours come from the shared BioLang design (design/tokens.css), through
+     the Tailwind names mapped in tailwind.config.js. Nothing here names a
+     colour for one mode only. */
   .hero-gradient {
-    background: linear-gradient(135deg, rgb(var(--s-900, 15 23 42)) 0%, #1e1b4b 50%, #312e81 100%);
+    background: rgb(var(--bl-panel-soft-rgb));
   }
-  html:not(.dark) .hero-gradient {
-    background: linear-gradient(135deg, #f8fafc 0%, #ede9fe 50%, #ddd6fe 100%);
-  }
-  .dna-a { color: #e74c3c; }
-  .dna-t { color: #3498db; }
-  .dna-g { color: #2ecc71; }
-  .dna-c { color: #f1c40f; }
+  .dna-a { color: rgb(var(--bl-green-rgb)); }
+  .dna-c { color: rgb(var(--bl-blue-rgb)); }
+  .dna-g { color: rgb(var(--bl-amber-rgb)); }
+  .dna-t { color: rgb(var(--bl-red-rgb)); }
 
-  /* ── Light mode ──
-     Pages are written with dark-theme classes (bg-slate-950, text-slate-300).
-     Those colours are theme-aware variables defined in tailwind.config.js, so
-     they need no overrides here. What follows is only for elements that are
-     not styled through those classes. */
-
-  /* Sidebar */
-  html:not(.dark) #sidebar {
-    background-color: #f8fafc !important;
-    border-color: #e2e8f0 !important;
+  body {
+    font-family: var(--bl-font-text);
   }
-
-  /* Header */
-  html:not(.dark) header {
-    background-color: rgba(255, 255, 255, 0.95) !important;
-    border-color: #e2e8f0 !important;
+  code, kbd, pre, samp {
+    font-family: var(--bl-font-code);
   }
-
-  /* Footer */
-  html:not(.dark) footer {
-    background-color: #f8fafc !important;
-    border-color: #e2e8f0 !important;
+  pre {
+    background-color: rgb(var(--bl-panel-soft-rgb));
   }
-
-  /* Code blocks in light mode */
-  html:not(.dark) pre {
-    background-color: #f1f5f9 !important;
-    border-color: #e2e8f0 !important;
-  }
-  html:not(.dark) pre code {
-    color: #334155 !important;
-  }
-  html:not(.dark) code:not(pre code) {
-    background-color: rgba(139, 92, 246, 0.08) !important;
-    color: #7c3aed !important; /* violet-600 for contrast */
-  }
-
-  /* Cards — hover borders stay violet */
-  html:not(.dark) .hover\:border-violet-500\/30:hover {
-    border-color: rgba(139, 92, 246, 0.3) !important;
-  }
-
-  /* Accent badges */
-  html:not(.dark) .bg-violet-500\/10 {
-    background-color: rgba(139, 92, 246, 0.08) !important;
-  }
-  html:not(.dark) .bg-cyan-500\/10 {
-    background-color: rgba(34, 211, 238, 0.08) !important;
-  }
-  html:not(.dark) .bg-violet-600\/10 {
-    background-color: rgba(124, 58, 237, 0.08) !important;
-  }
-
-  /* Gradient text stays readable */
-  html:not(.dark) .from-violet-400 {
-    --tw-gradient-from: #7c3aed;
-  }
-  html:not(.dark) .to-cyan-400 {
-    --tw-gradient-to: #0891b2;
-  }
-
-  /* Search results dropdown */
-  html:not(.dark) #search-results {
-    background-color: #ffffff !important;
-    border-color: #e2e8f0 !important;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
+  #search-results {
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.14);
   }
 
   /* A link styled as a solid button keeps its own label colour. */
@@ -537,22 +482,30 @@
   noscript + * { opacity: 1 !important; animation: none !important; }
 }
 
-/* Code highlighting. The stock light and dark themes each have a few colours
-   under 4.5:1 on our code background; these replace them. Kept outside the
-   layers: the classes are added at run time, so a layered rule is purged. */
-html:not(.dark) .hljs-built_in,
-html:not(.dark) .hljs-symbol,
-html:not(.dark) .hljs-variable,
-html:not(.dark) .hljs-template-variable { color: #9a3412; }
-html:not(.dark) .hljs-keyword,
-html:not(.dark) .hljs-doctag,
-html:not(.dark) .hljs-type,
-html:not(.dark) .hljs-meta .hljs-keyword { color: #b91c1c; }
-html:not(.dark) .hljs-comment,
-html:not(.dark) .hljs-code,
-html:not(.dark) .hljs-formula { color: #475569; }
-html:not(.dark) .hljs-name,
-html:not(.dark) .hljs-quote,
-html:not(.dark) .hljs-selector-tag,
-html:not(.dark) .hljs-selector-pseudo { color: #166534; }
-html.dark .hljs-section { color: #58a6ff; }
+/* Kept outside the layers: these classes are added at run time or carry
+   utilities that a layered rule would lose to. */
+
+/* Code highlighting, in the shared syntax colours: keywords in the brand
+   violet, strings green, numbers amber, names blue. */
+html .hljs { color: var(--bl-text); background: transparent; }
+html .hljs-keyword, html .hljs-doctag, html .hljs-meta .hljs-keyword, html .hljs-selector-tag { color: var(--bl-accent); }
+html .hljs-string, html .hljs-regexp, html .hljs-addition, html .hljs-meta .hljs-string { color: var(--bl-green); }
+html .hljs-number, html .hljs-literal { color: var(--bl-amber); }
+html .hljs-built_in, html .hljs-type, html .hljs-title, html .hljs-section, html .hljs-name, html .hljs-attr,
+html .hljs-attribute, html .hljs-variable, html .hljs-template-variable, html .hljs-symbol, html .hljs-selector-pseudo { color: var(--bl-blue); }
+html .hljs-comment, html .hljs-quote, html .hljs-code, html .hljs-formula, html .hljs-meta { color: var(--bl-muted); }
+html .hljs-operator, html .hljs-punctuation, html .hljs-subst { color: var(--bl-dim); }
+html .hljs-deletion { color: var(--bl-red); }
+
+/* One colour for emphasised words and figures, not a gradient. */
+.bg-clip-text.text-transparent {
+  background-image: none;
+  color: var(--bl-accent);
+}
+section[class*="bg-gradient-to-"] { background-image: none; }
+
+/* Sections on the landing pages share one vertical rhythm. */
+section.py-20, section.py-16, section.py-14 {
+  padding-top: var(--bl-gap-section);
+  padding-bottom: var(--bl-gap-section);
+}

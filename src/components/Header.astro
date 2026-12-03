@@ -1,0 +1,48 @@
+---
+import site from "../data/site.json";
+const { base, active = "", hasSidebar = false } = Astro.props;
+const isActive = (key) => active === key || active.startsWith(key + "/");
+const link = "px-3 py-1.5 text-sm rounded-md hover:bg-slate-800 transition-colors";
+const iconButton = "p-2 text-slate-400 hover:text-slate-100 rounded-md hover:bg-slate-800 transition-colors";
+---
+<header class="site-header sticky top-0 z-50 border-b border-slate-800 bg-slate-950">
+  <div class="max-w-8xl mx-auto flex items-center justify-between px-4 h-14">
+    <a href={`${base}/`} class="flex items-center gap-2.5 shrink-0">
+      <img src={`${base}/assets/favicon.svg`} alt="" class="w-7 h-7">
+      <span class="text-lg font-bold text-slate-100">BioLang</span>
+    </a>
+
+    <div class="relative hidden md:block flex-1 max-w-xs mx-6">
+      <label class="sr-only" for="search-input">Search the documentation</label>
+      <input id="search-input" type="text" placeholder="Search docs (press /)" autocomplete="off" class="w-full bg-slate-900 border border-slate-700 rounded-md px-3 py-1.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-violet-500">
+      <div id="search-results" class="hidden absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-md shadow-lg overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+    </div>
+
+    <nav id="topnav" class="hidden lg:flex items-center gap-1" aria-label="Site">
+      {site.top.map((item) => (
+        <a href={`${base}/${item.href}`} data-nav={item.key} aria-current={isActive(item.key) ? "page" : undefined}
+           class:list={[link, isActive(item.key) ? "text-violet-400 font-semibold" : "text-slate-400 hover:text-slate-100"]}>{item.label}</a>
+      ))}
+    </nav>
+
+    <div class="flex items-center gap-1 ml-4">
+      <button id="dark-toggle" type="button" class={iconButton} title="Switch between light and dark" aria-label="Switch between light and dark"></button>
+      <a href="https://github.com/oriclabs/biolang" class={iconButton} title="BioLang on GitHub" aria-label="BioLang on GitHub">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+      </a>
+      <button id="mobile-menu-btn" type="button" class:list={[iconButton, "lg:hidden"]} aria-label={hasSidebar ? "Show the documentation menu" : "Show the site menu"}>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-nav-dropdown" class="hidden lg:hidden border-b border-slate-800 bg-slate-950">
+  <nav class="max-w-8xl mx-auto px-4 py-3 flex flex-col gap-1" aria-label="Site, small screens">
+    {[...site.top, ...site.mobileExtra].map((item) => (
+      <a href={`${base}/${item.href}`} class="px-3 py-2 text-sm text-slate-300 hover:text-slate-100 rounded-md hover:bg-slate-800 transition-colors">{item.label}</a>
+    ))}
+  </nav>
+</div>
+
+<div id="sidebar-overlay" class="hidden fixed inset-0 z-30 bg-black/50 lg:hidden"></div>

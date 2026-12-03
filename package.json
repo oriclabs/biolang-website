@@ -4,10 +4,11 @@
   "private": true,
   "repository": "https://github.com/oriclabs/biolang-website",
   "scripts": {
-    "build": "npx tailwindcss -i src/input.css -o assets/styles.css --minify",
+    "build": "node scripts/build-site.mjs",
+    "build:css": "npx tailwindcss -i src/input.css -o assets/styles.css --minify",
     "watch": "npx tailwindcss -i src/input.css -o assets/styles.css --watch",
-    "serve": "npx http-server . -p 3000 -c-1 --ext html",
-    "dev": "npx http-server . -p 3000 -c-1 --ext html",
+    "serve": "npx http-server dist -p 3000 -c-1 --ext html",
+    "dev": "node scripts/build-site.mjs && npx http-server dist -p 3000 -c-1 --ext html",
     "dev:css": "npx tailwindcss -i src/input.css -o assets/styles.css --watch",
     "build:bio-plot-gallery": "node scripts/build-bio-plot-gallery.mjs",
     "build:wasm-catalog": "node tests/write_wasm_builtins.mjs",
@@ -32,6 +33,7 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
+    "astro": "^6.4.8",
     "tailwindcss": "^3.4.19"
   },
   "dependencies": {

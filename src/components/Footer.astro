@@ -1,0 +1,45 @@
+---
+const { base } = Astro.props;
+const year = new Date().getFullYear();
+const columns = [
+  { title: "Documentation", links: [
+    ["Getting started", "docs/getting-started/index.html"], ["Language reference", "docs/language/index.html"],
+    ["Builtins", "docs/builtins/index.html"], ["Bio reference", "docs/bio/index.html"], ["API clients", "docs/apis/index.html"]] },
+  { title: "Resources", links: [
+    ["Tutorials", "docs/tutorials/index.html"], ["Examples", "docs/examples/index.html"],
+    ["Workflows and courses", "workflows.html"], ["Cookbook", "docs/cookbook/patterns.html"], ["CLI and tools", "docs/tools/cli.html"]] },
+  { title: "Community", links: [
+    ["GitHub", "https://github.com/oriclabs/biolang"], ["Issues", "https://github.com/oriclabs/biolang/issues"],
+    ["Discussions", "https://github.com/oriclabs/biolang/discussions"], ["Changelog", "https://github.com/oriclabs/biolang/blob/main/CHANGELOG.md"]] },
+];
+const href = (target) => (target.startsWith("https://") ? target : `${base}/${target}`);
+---
+<footer class="site-footer border-t border-slate-800 bg-slate-950">
+  <div class="bl-read" aria-hidden="true"></div>
+  <div class="max-w-7xl mx-auto px-6 py-10">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+      <div>
+        <div class="flex items-center gap-2 mb-3">
+          <img src={`${base}/assets/favicon.svg`} alt="" class="w-6 h-6">
+          <span class="text-lg font-bold text-slate-100">BioLang</span>
+        </div>
+        <p class="text-sm text-slate-400 leading-relaxed">A language for bioinformatics: pipe-first syntax, native DNA types, 1000+ builtins, written in Rust.</p>
+      </div>
+      {columns.map((column) => (
+        <div>
+          <h2 class="text-sm font-semibold text-slate-200 mb-3">{column.title}</h2>
+          <ul class="space-y-2">
+            {column.links.map(([label, target]) => (
+              <li><a href={href(target)} class="text-sm text-slate-400 hover:text-violet-400 transition-colors">{label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="mt-8 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p class="text-xs text-slate-500">&copy; {year} <a href="https://oriclabs.com" class="hover:text-violet-400 transition-colors">ORIC Labs</a>. Open source under the MIT License.</p>
+      <p class="text-xs text-slate-500"><a href={`${base}/privacy.html`} class="hover:text-violet-400 transition-colors">Privacy</a></p>
+    </div>
+  </div>
+</footer>
+<script is:inline defer src={`${base}/design/read.js`}></script>
