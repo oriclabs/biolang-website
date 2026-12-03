@@ -95,7 +95,7 @@ try {
     Expand-Archive -Path $zip -DestinationPath $tmp -Force
 
     if (-not (Test-Path $InstallDir)) { New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null }
-    foreach ($exe in @("bl.exe", "bl-lsp.exe")) {
+    foreach ($exe in @("bl.exe", "bl-lsp.exe", "bl-convert.exe")) {
         $src = Join-Path $tmp $exe
         if (Test-Path $src) {
             # A running bl.exe cannot be overwritten. Renaming it out of the way
@@ -108,6 +108,27 @@ try {
                 try { Rename-Item -Path $dest -NewName ($exe + ".old") -Force } catch {}
             }
             Copy-Item -Path $src -Destination $dest -Force
+        }
+    }
+
+    # The packages the release ships go in a folder of their own under
+    # ~\.biolang, which bl searches after the packages you installed yourself.
+    # It is replaced whole, so it always matches the bl just installed.
+    $Bundled = $null
+    $srcPackages = Join-Path $tmp "packages"
+    if ((Test-Path $srcPackages) -and $env:USERPROFILE) {
+        $blHome = Join-Path $env:USERPROFILE ".biolang"
+        $target = Join-Path $blHome "bundled-packages"
+        $staging = "$target.new"
+        try {
+            if (-not (Test-Path $blHome)) { New-Item -ItemType Directory -Path $blHome -Force | Out-Null }
+            if (Test-Path $staging) { Remove-Item $staging -Recurse -Force }
+            Copy-Item -Path $srcPackages -Destination $staging -Recurse -Force
+            if (Test-Path $target) { Remove-Item $target -Recurse -Force }
+            Rename-Item -Path $staging -NewName "bundled-packages"
+            $Bundled = $target
+        } catch {
+            Say "note: the bundled packages could not be written to $target"
         }
     }
 } finally {
@@ -133,7 +154,10 @@ if (-not (Test-Path $bl)) { Fail "bl.exe was not found in $InstallDir after extr
 Say ""
 Say "BioLang installed successfully!"
 Say ("  bl:     " + (& $bl --version))
-if (Test-Path (Join-Path $InstallDir "bl-lsp.exe")) { Say "  bl-lsp: installed" }
+foreach ($tool in @("bl-lsp", "bl-convert")) {
+    if (Test-Path (Join-Path $InstallDir "$tool.exe")) { Say "  ${tool}: installed" }
+}
+if ($Bundled) { Say "  packages: $Bundled" }
 Say "  path:   $InstallDir"
 Say ""
 Say "Get started:"

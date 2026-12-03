@@ -96,17 +96,35 @@ main() {
     if [ -w "$INSTALL_DIR" ]; then
         cp "$TMPDIR/bl" "$INSTALL_DIR/bl"
         chmod +x "$INSTALL_DIR/bl"
-        if [ -f "$TMPDIR/bl-lsp" ]; then
-            cp "$TMPDIR/bl-lsp" "$INSTALL_DIR/bl-lsp"
-            chmod +x "$INSTALL_DIR/bl-lsp"
-        fi
+        for tool in bl-lsp bl-convert; do
+            if [ -f "$TMPDIR/$tool" ]; then
+                cp "$TMPDIR/$tool" "$INSTALL_DIR/$tool"
+                chmod +x "$INSTALL_DIR/$tool"
+            fi
+        done
     else
         say "Installing to $INSTALL_DIR (requires sudo)..."
         sudo cp "$TMPDIR/bl" "$INSTALL_DIR/bl"
         sudo chmod +x "$INSTALL_DIR/bl"
-        if [ -f "$TMPDIR/bl-lsp" ]; then
-            sudo cp "$TMPDIR/bl-lsp" "$INSTALL_DIR/bl-lsp"
-            sudo chmod +x "$INSTALL_DIR/bl-lsp"
+        for tool in bl-lsp bl-convert; do
+            if [ -f "$TMPDIR/$tool" ]; then
+                sudo cp "$TMPDIR/$tool" "$INSTALL_DIR/$tool"
+                sudo chmod +x "$INSTALL_DIR/$tool"
+            fi
+        done
+    fi
+
+    # The packages the release ships go in a folder of their own under
+    # ~/.biolang, which bl searches after the packages you installed yourself.
+    # It is replaced whole, so it always matches the bl just installed.
+    if [ -d "$TMPDIR/packages" ] && [ -n "${HOME:-}" ]; then
+        BUNDLED="$HOME/.biolang/bundled-packages"
+        if mkdir -p "$HOME/.biolang" && rm -rf "$BUNDLED.new" \
+            && cp -R "$TMPDIR/packages" "$BUNDLED.new" \
+            && rm -rf "$BUNDLED" && mv "$BUNDLED.new" "$BUNDLED"; then
+            PACKAGES_INSTALLED=1
+        else
+            say "note: the bundled packages could not be written to $BUNDLED"
         fi
     fi
 
@@ -115,8 +133,13 @@ main() {
         say ""
         say "BioLang installed successfully!"
         say "  bl:     $(bl version 2>&1 | head -1)"
-        if command -v bl-lsp >/dev/null 2>&1; then
-            say "  bl-lsp: installed"
+        for tool in bl-lsp bl-convert; do
+            if command -v "$tool" >/dev/null 2>&1; then
+                say "  $tool: installed"
+            fi
+        done
+        if [ "${PACKAGES_INSTALLED:-0}" = "1" ]; then
+            say "  packages: $BUNDLED"
         fi
         say ""
         say "Get started:"
