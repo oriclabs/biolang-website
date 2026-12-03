@@ -101,15 +101,15 @@ println("Latest:", latest.tag)</code></pre>
         <pre><code class="language-biolang"># Get parameter schema for rnaseq
 let params = nfcore_params("rnaseq")
 println(params)
-# => { input_output: [{ name: "input", type: "string", description: "...", default: nil }, ...],
-#      reference_genome: [{ name: "genome", type: "string", ... }, ...],
+# => { input_output_options: [{ name: "input", type: "string", description: "...", default: nil }, ...],
+#      alignment_options: [{ name: "aligner", type: "string", ... }, ...],
 #      ... }
 
 # List all parameter groups
 params |> keys() |> println()
 
 # Inspect a specific group
-params.input_output |> println()</code></pre>
+params.input_output_options |> println()</code></pre>
         <p>
           Returns a Record of parameter groups, where each group maps to a List of
           <code>{name, type, description, default}</code>.

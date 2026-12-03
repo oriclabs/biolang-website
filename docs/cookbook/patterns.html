@@ -39,9 +39,10 @@ fn quality_filter(stream, min_qual, min_len) {
 
 fn trim_adapter(stream, adapter) {
   stream |> map(|r| {
-    let idx = find_motif(r.seq, adapter)
-    if idx != nil {
-      substr(r.seq, 0, idx)
+    let hits = find_motif(r.seq, adapter)
+    if len(hits) > 0 {
+      let cut = hits[0]
+      {...r, seq: slice(r.seq, 0, cut), quality: slice(r.quality, 0, cut)}
     } else {
       r
     }
@@ -72,14 +73,14 @@ read_fastq("data/reads.fastq")
 
         <h3>Tap for side effects</h3>
         <pre><code class="language-biolang"># Use each to inspect data mid-pipeline
-let count = 0
+let n_pass = 0
 
 let variants = read_vcf("data/variants.vcf")
   |> filter(|v| v.filter == "PASS")
   |> collect
 
-each(variants, |v| { count = count + 1 })
-println(f"Total PASS variants: {count}")
+each(variants, |v| { n_pass = n_pass + 1 })
+println(f"Total PASS variants: {n_pass}")
 
 # Filter to SNPs and write
 let snps = filter(variants, |v| len(v.ref) == 1 && len(v.alt) == 1)

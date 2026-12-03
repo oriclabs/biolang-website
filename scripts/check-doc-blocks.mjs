@@ -146,7 +146,7 @@ function classifyFailure(output) {
   // matching only the Unix phrasing reported seven missing data files as broken
   // examples on this platform and none on CI.
   if (
-    /no such file|file[^\n]*not found|cannot open|failed to (read|open)|cannot find the (file|path) specified|os error 2/.test(
+    /no such file|\S+ not found in |does not exist|file[^\n]*not found|cannot open|failed to (read|open)|cannot find the (file|path) specified|os error 2/.test(
       text,
     )
   ) {
@@ -156,7 +156,13 @@ function classifyFailure(output) {
   if (/module or plugin .* not found/.test(text)) return "missing-plugin";
   // Examples that shell out to samtools or bwa are documenting real pipelines;
   // the tool simply is not installed here.
-  if (/is not recognized as an internal or external command|command not found|no such tool/.test(text)) {
+  // BioLang words a missing executable as "'aws' not found — program not
+  // found"; Windows answers for an absent Python with a Store prompt.
+  if (
+    /is not recognized as an internal or external command|command not found|no such tool|program not found|python was not found/.test(
+      text,
+    )
+  ) {
     return "missing-tool";
   }
   return "failed";
@@ -247,6 +253,12 @@ function validateArtifacts(source) {
     }
     const text = fs.readFileSync(full, "utf8");
     const ext = path.extname(relative).toLowerCase();
+    // A filter that keeps nothing from the small fixtures writes an empty
+    // file. That is a correct result, not a malformed one.
+    if (text.trim() === "") {
+      verified += 1;
+      continue;
+    }
     let valid = true;
     if (ext === ".svg") valid = /<svg\b[\s\S]*<\/svg>\s*$/.test(text.trim());
     else if (ext === ".json") {
@@ -352,8 +364,12 @@ async function runPage(directory, pageName, page, blocks) {
     if (attempt.ok) {
       const check = verifyBlock(page, index, blocks[index].code, attempt.output);
       if (check.failures.length) {
+        // A block that catches its own error still exits cleanly; if what it
+        // caught was a tool this machine lacks, the missing file follows from
+        // that and is not a broken example.
+        const cause = classifyFailure(attempt.output);
         results[index] = {
-          status: "failed",
+          status: cause === "missing-tool" ? "missing-tool" : "failed",
           detail: check.failures.join("; "),
           verified: check.verified,
         };

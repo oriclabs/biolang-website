@@ -118,8 +118,8 @@ let stats = read_stats("data/reads.fastq")
 
 # read_stats computes quality and length metrics in constant memory
 println(f"Total reads: {stats.total_reads}")
-println(f"Mean length: {stats.mean_length |> round(1)}")
-println(f"Mean quality: {stats.mean_quality |> round(1)}")</code></pre>
+println(f"Mean length: {stats.length.mean |> round(1)}")
+println(f"Mean quality: {stats.quality.mean |> round(1)}")</code></pre>
 
         <h2>Encoding Issues</h2>
 

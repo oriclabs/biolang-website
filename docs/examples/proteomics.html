@@ -39,7 +39,7 @@ let aa_mass = {
 }
 
 let prot = protein"MKWVTFISLLFLFSSAYSRGVFRR"
-let residues = to_string(prot) |> split("")
+let residues = to_string(prot) |> chars
 
 # Calculate molecular weight
 let mw = residues |> map(|aa| { aa_mass[aa] }) |> sum
@@ -49,7 +49,7 @@ println(f"Sequence length: {prot |> seq_len} aa")</code></pre>
 
         <h3>Amino acid composition</h3>
         <pre><code class="language-biolang">let prot = protein"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFK"
-let residues = to_string(prot) |> split("")
+let residues = to_string(prot) |> chars
 let total = residues |> len
 
 # frequencies() returns a Record; convert it to sortable rows
@@ -73,7 +73,7 @@ println(f"\nHydrophobic residues: {hydrophobic}/{total}")</code></pre>
         <pre><code class="language-biolang"># Extinction coefficient from Trp, Tyr, and Cys counts
 # E280 = nW * 5500 + nY * 1490 + nC_pairs * 125
 let seq = protein"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE"
-let residues = to_string(seq) |> split("")
+let residues = to_string(seq) |> chars
 let counts = residues |> frequencies
 
 let n_trp = if has_key(counts, "W") { counts["W"] } else { 0 }
@@ -105,7 +105,7 @@ println(f"Potential phosphorylation sites: {phos_sites |> len}")
 
 # N-terminal hydrophobicity check
 let hydrophobic_aa = ["A", "V", "I", "L", "M", "F", "W", "P"]
-let signal = substr(prot.seq, 0, 30) |> to_string |> split("")
+let signal = substr(prot.seq, 0, 30) |> to_string |> chars
 let n_hydro = signal |> filter(|aa| { hydrophobic_aa |> contains(aa) }) |> len
 let hydro_frac = n_hydro |> float / (signal |> len) |> float
 println(f"N-terminal hydrophobic fraction: {hydro_frac |> round(3)} (>0.5 suggests signal peptide)")</code></pre>
@@ -149,7 +149,7 @@ let aa_mass = {
 }
 
 fn peptide_mass(pep) {
-  let residues = pep |> split("")
+  let residues = pep |> chars
   let mass = residues |> map(|aa| { aa_mass[aa] }) |> sum
   mass + 18.02  # add water
 }
@@ -171,7 +171,7 @@ let aa_mass = {
 }
 
 fn peptide_mass(pep) {
-  pep |> split("") |> map(|aa| { aa_mass[aa] }) |> sum |> round(4)
+  pep |> chars |> map(|aa| { aa_mass[aa] }) |> sum |> round(4)
 }
 
 let proteins = read_fasta("proteome.fa")
@@ -237,7 +237,7 @@ for i in 0..(proteins |> len) {
         <h3>Multiple sequence alignment conservation</h3>
         <pre><code class="language-biolang"># Analyze per-column conservation from a pre-aligned FASTA
 let seqs = read_fasta("aligned_proteins.fa") |> collect
-let aligned = seqs |> map(|s| { to_string(s.seq) |> split("") })
+let aligned = seqs |> map(|s| { to_string(s.seq) |> chars })
 let n_seqs = aligned |> len
 let n_cols = aligned |> first |> len
 

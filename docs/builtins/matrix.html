@@ -86,20 +86,17 @@ solve(A, b)   # [1.0, 3.0]</code></pre>
             </table>
           </div>
           <pre><code class="language-biolang"># PCA on gene expression matrix (genes x samples)
-let expr = read_csv("data/expression.csv") |> matrix_from_table(["value"])
-let result = pca(expr, 3)
+let expr = read_csv("data/expression.csv")
+  |> matrix_from_table(["sample1", "sample2", "sample3"])
+let result = pca(expr, 2)
 
-println("Variance explained:", result.variance_explained)
-# [0.45, 0.23, 0.12]
+println("Variance explained:", result.explained_variance_ratio)
+# [0.9999, 0.0001]
 
 # Plot first two principal components
-scatter(result.scores, {
-  x_col: 0,
-  y_col: 1,
-  title: "PCA - Gene Expression",
-  x_label: format("PC1 ({}%)", round(result.variance_explained[0] * 100, 1)),
-  y_label: format("PC2 ({}%)", round(result.variance_explained[1] * 100, 1))
-})</code></pre>
+# The coordinates come back as a matrix; a table gives them column names
+let scores = matrix_to_table(result.transformed)
+plot(scores, {type: "scatter", x: "V1", y: "V2", title: "PCA - Gene Expression"})</code></pre>
 
           <h3 class="text-xl font-bold text-white mt-8 mb-4">Linear Algebra Examples</h3>
           <pre><code class="language-biolang"># PCA on gene expression matrix

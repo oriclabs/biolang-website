@@ -307,7 +307,10 @@ with Pool(4) as pool:
 results &lt;- mclapply(file_list, process_file, mc.cores = 4)</code></pre>
 
         <h3>BioLang</h3>
-        <pre><code class="language-biolang">let file_list = glob("data/*.fastq")
+        <pre><code class="language-biolang"># analyze() stands for your own per-read function
+fn analyze(r) { gc_content(r.seq) }
+
+let file_list = glob("data/*.fastq")
 let results = file_list
   |> map(|path| {
     read_fastq(path) |> map(|r| analyze(r))

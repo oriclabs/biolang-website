@@ -71,9 +71,9 @@
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">label_top</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Label top N hits</td></tr>
             </tbody>
           </table>
-          <pre><code class="language-biolang">let gwas = read_csv("data/expression.csv")
+          <pre><code class="language-biolang">let gwas = read_csv("data/gwas.csv")
 manhattan(gwas, {
-  chrom: "CHR", pos: "BP", pvalue: "P",
+  chrom: "chr", pos: "pos", pvalue: "pvalue",
   label_top: 5,
   title: "GWAS Manhattan Plot"
 }) |> save_svg("manhattan.svg")</code></pre>
@@ -197,7 +197,7 @@ manhattan(gwas, {
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">qq_plot</span></h2>
           <p class="text-slate-400 mt-2">Quantile-quantile plot for p-value distribution assessment. Includes genomic inflation factor (lambda).</p>
           <pre><code class="language-text">qq_plot(pvalues, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">let pvals = gwas |> select("P") |> to_records |> map(|r| r.P)
+          <pre><code class="language-biolang">let pvals = gwas |> select("pvalue") |> to_records |> map(|r| r.pvalue)
 qq_plot(pvals, {title: "QQ Plot", show_lambda: true})</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>

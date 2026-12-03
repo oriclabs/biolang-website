@@ -214,7 +214,8 @@ let sequences = read_fasta("data/sequences.fasta")</code></pre>
           if the format doesn't match. This catches common mistakes like passing a FASTA file
           to <code>fastq()</code>:
         </p>
-        <pre><code class="language-biolang"># Wrong function for the file format
+        <pre><code class="language-biolang"># illustrative: each call below stops with the error shown under it
+# Wrong function for the file format
 read_fastq("data/sequences.fasta")
 # TypeError: read_fastq(): file appears to be FASTA format
 #   (starts with >), not FASTQ. Use read_fasta() instead

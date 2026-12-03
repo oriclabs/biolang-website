@@ -57,7 +57,7 @@ let de = read_csv("data/expression.csv")
 let bed = read_csv("data/regions.bed", {separator: "\t", header: false})
 
 # Write filtered results
-de |> filter(|row| row.padj &lt; 0.05)
+de |> filter(|row| row.pvalue &lt; 0.05)
    |> write_csv("significant.csv")</code></pre>
         </section>
 
@@ -65,23 +65,23 @@ de |> filter(|row| row.padj &lt; 0.05)
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">select</span></h2>
           <p class="text-slate-400 mt-2">Select a subset of columns by name.</p>
           <pre><code class="language-text">select(tbl, columns...) -> table</code></pre>
-          <pre><code class="language-biolang">de |> select("gene", "log2fc", "padj")</code></pre>
+          <pre><code class="language-biolang">de |> select("gene", "log2fc", "pvalue")</code></pre>
         </section>
 
         <section class="mb-12" id="filter-table">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">filter</span> <span class="text-sm text-slate-500">(table)</span></h2>
           <p class="text-slate-400 mt-2">Filter rows where a predicate returns true. The callback receives each row as a map.</p>
           <pre><code class="language-text">filter(tbl, fn) -> table</code></pre>
-          <pre><code class="language-biolang">de |> filter(|row| row.padj &lt; 0.05 and abs(row.log2fc) > 1.0)</code></pre>
+          <pre><code class="language-biolang">de |> filter(|row| row.pvalue &lt; 0.05 and abs(row.log2fc) > 1.0)</code></pre>
         </section>
 
         <section class="mb-12" id="arrange">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">arrange</span></h2>
           <p class="text-slate-400 mt-2">Sort table rows by one or more columns. Prefix with <code>"-"</code> for descending.</p>
           <pre><code class="language-text">arrange(tbl, columns...) -> table</code></pre>
-          <pre><code class="language-biolang">de |> arrange("padj")           # ascending by p-value
+          <pre><code class="language-biolang">de |> arrange("pvalue")         # ascending by p-value
 de |> arrange("-log2fc")        # descending by fold change
-de |> arrange("chrom", "start") # multi-column sort</code></pre>
+de |> arrange("condition", "pvalue") # multi-column sort</code></pre>
         </section>
 
         <section class="mb-12" id="group_by_table">
@@ -109,8 +109,8 @@ counts
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">mutate</span></h2>
           <p class="text-slate-400 mt-2">Add or modify a column using a row-wise function.</p>
           <pre><code class="language-text">mutate(tbl, name, fn) -> table</code></pre>
-          <pre><code class="language-biolang">de |> mutate("neg_log10p", |row| -log10(row.padj))
-   |> mutate("significant", |row| row.padj &lt; 0.05 and abs(row.log2fc) > 1)
+          <pre><code class="language-biolang">de |> mutate("neg_log10p", |row| -log10(row.pvalue))
+   |> mutate("significant", |row| row.pvalue &lt; 0.05 and abs(row.log2fc) > 1)
    |> mutate("direction", |row| if row.log2fc > 0 { "up" } else { "down" })</code></pre>
         </section>
 
@@ -179,14 +179,17 @@ let long = pivot_longer(wide_expr, ["S1", "S2", "S3"], "sample", "expression")</
 rank(tbl, col) -> table
 lead(tbl, col, n?) -> table
 lag(tbl, col, n?) -> table</code></pre>
-          <pre><code class="language-biolang"># Rank genes by p-value per chromosome
-de |> group_by("chrom")
-   |> rank("padj")
+          <pre><code class="language-biolang"># Rank genes by p-value
+de |> rank("pvalue")
+
+# Rank within one condition: narrow the table first
+de |> filter(|row| row.condition == "treatment")
+   |> rank("pvalue")
 
 # Compute running difference
-de |> arrange("padj")
-   |> lag("padj", 1)
-   |> mutate("delta", |row| row.padj - (row.padj_lag1 ?? 0))</code></pre>
+de |> arrange("pvalue")
+   |> lag("pvalue", 1)
+   |> mutate("delta", |row| row.pvalue - (row.pvalue_lag1 ?? 0))</code></pre>
         </section>
 
         <section class="mb-12" id="utility">

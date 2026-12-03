@@ -101,8 +101,8 @@ variants
 
 # Filter significant genes
 let sig = data
-  |> filter(|row| { row["padj"] |> float &lt; 0.05 })
-  |> filter(|row| { (row["log2FoldChange"] |> float) |> abs > 1.0 })
+  |> filter(|row| { row["pvalue"] |> float &lt; 0.05 })
+  |> filter(|row| { (row["log2fc"] |> float) |> abs > 1.0 })
 
 println(f"Significant DE genes: {sig |> len}")
 sig |> write_csv("significant_genes.csv")</code></pre>
@@ -111,13 +111,13 @@ sig |> write_csv("significant_genes.csv")</code></pre>
         <pre><code class="language-biolang">let data = read_csv("data/expression.csv")
 
 # Sort by a single column
-data |> sort_by(|a, b| a.p_value - b.p_value) |> head(20) |> print
+data |> sort_by(|a, b| a.pvalue - b.pvalue) |> head(20) |> print
 
 # Sort descending
-data |> sort_by(|a, b| b.fold_change - a.fold_change) |> head(10) |> print
+data |> sort_by(|a, b| b.log2fc - a.log2fc) |> head(10) |> print
 
-# Multi-column sort
-data |> sort_by(|a, b| [a.chromosome, a.position]) |> write_csv("sorted.csv")</code></pre>
+# Multi-column sort: arrange() takes the columns in priority order
+data |> arrange("condition", "pvalue") |> write_csv("sorted.csv")</code></pre>
 
         <h2>Grouping and Aggregation</h2>
 
@@ -165,9 +165,9 @@ let missing = full |> filter(|row| { row["count"] == nil })
 println(f"Genes without counts: {missing |> len}")</code></pre>
 
         <h3>Concatenating tables</h3>
-        <pre><code class="language-biolang"># Stack tables vertically
-let batch1 = read_csv("data/expression.csv")
-let batch2 = read_csv("data/counts.csv")
+        <pre><code class="language-biolang"># Stack tables vertically (both must have the same columns)
+let batch1 = read_csv("data/expression.csv") |> filter(|row| row.condition == "treatment")
+let batch2 = read_csv("data/expression.csv") |> filter(|row| row.condition == "control")
 let combined = concat(batch1, batch2)
 combined |> write_csv("all_results.csv")
 

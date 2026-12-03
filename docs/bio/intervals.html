@@ -142,8 +142,9 @@ let genes = read_bed("data/regions.bed")
 let peaks = read_bed("data/regions.bed")
 let repeats = read_bed("data/regions.bed")
 
-# Use flank() to get upstream regions (2kb)
-let promoters = flank(genes, 2000)
+# Use flank() to get upstream regions (2kb).
+# flank() works on records, so convert the table and back
+let promoters = genes |> to_records |> flank(2000) |> to_table
 
 # Intersect with peaks, then subtract repeats, then merge
 let result = intersect(promoters, peaks)

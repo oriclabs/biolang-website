@@ -81,7 +81,7 @@ let matrix = all_genera |> flat_map(|genus| {
   })
 })
 
-matrix |> write_tsv("genus_abundance_table.tsv")
+matrix |> from_records |> write_tsv("genus_abundance_table.tsv")
 println(f"Abundance table: {all_genera |> len} genera across {samples |> len} samples")</code></pre>
 
         <h2>Diversity Analysis</h2>
@@ -139,7 +139,8 @@ for a in alpha {
 alpha |> to_table() |> write_tsv("alpha_diversity.tsv")</code></pre>
 
         <h3>Beta diversity and ordination</h3>
-        <pre><code class="language-biolang"># Bray-Curtis dissimilarity between samples
+        <pre><code class="language-biolang"># illustrative: needs the abundance table built from your Kraken2 reports above
+# Bray-Curtis dissimilarity between samples
 let abundance = tsv("genus_abundance_table.tsv")
 let sample_names = abundance |> colnames |> filter(|c| { c != "genus" })
 

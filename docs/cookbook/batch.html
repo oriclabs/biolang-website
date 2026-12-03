@@ -98,7 +98,8 @@ println(f"Batch complete: {total} samples processed")</code></pre>
 
         <h3>Processing samples in parallel</h3>
         <pre><code class="language-biolang"># Process multiple samples concurrently
-let samples = read_csv("data/sample_sheet.csv") |> collect
+# par_map takes a list, so turn the table into a list of records
+let samples = read_csv("data/sample_sheet.csv") |> to_records
 
 fn process_sample(sample) {
   let name = sample["sample_id"]
@@ -139,7 +140,7 @@ println(f"  Mean pass rate:    {round(mean(map(results, |r| r.pass_rate)), 1)}%"
 
         <h3>Parallel with error handling</h3>
         <pre><code class="language-biolang"># Handle failures gracefully in parallel processing
-let samples = read_csv("data/sample_sheet.csv") |> collect
+let samples = read_csv("data/sample_sheet.csv") |> to_records
 
 let results = par_map(samples, |sample| {
   try {
@@ -187,7 +188,7 @@ let log_file = "batch_progress.log"
 
 fn log(msg) {
   let line = f"[{now()}] {msg}"
-  write_text(line, log_file)
+  append_text(log_file, line + "\n")
   println(line)
 }
 
@@ -198,9 +199,9 @@ for [i, sample] in enumerate(samples) {
   let name = sample["sample_id"]
   log(f"Processing {name} ({i + 1}/{len(samples)})")
 
-  let t0 = now()
+  let t0 = timestamp_ms()
   # ... process sample ...
-  let elapsed = now() - t0
+  let elapsed = (timestamp_ms() - t0) / 1000.0
 
   log(f"Completed {name} in {elapsed}s")
 }

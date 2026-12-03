@@ -52,17 +52,21 @@ plot({"A": 30, "T": 25, "C": 28, "G": 27}, {type: "bar"})</code></pre>
 
         <section class="mb-12" id="scatter">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">scatter</span></h2>
-          <p class="text-slate-400 mt-2">Scatter plot with optional color and size mapping.</p>
-          <pre><code class="language-text">scatter(data, opts?) -> svg</code></pre>
+          <p class="text-slate-400 mt-2">Scatter plot of two lists of numbers. To plot columns of a table, with a title and colour mapping, use <code>plot</code> with <code>type: "scatter"</code>.</p>
+          <pre><code class="language-text">scatter(xs, ys) -> svg</code></pre>
           <pre><code class="language-biolang">let expr = read_csv("data/expression.csv")
-scatter(expr, {
-  x: "control_mean",
-  y: "treated_mean",
-  color: "significant",
-  title: "Control vs Treated Expression",
-  x_label: "Control (TPM)",
-  y_label: "Treated (TPM)"
-}) |> save_svg("scatter.svg")</code></pre>
+
+# Two lists
+scatter(col(expr, "sample1"), col(expr, "sample2")) |> save_svg("scatter.svg")
+
+# Columns of a table, coloured by a third column
+plot(expr, {
+  type: "scatter",
+  x: "sample1",
+  y: "sample2",
+  color: "condition",
+  title: "Sample 1 vs Sample 2"
+}) |> save_svg("scatter_by_condition.svg")</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <div class="p-4 bg-slate-900/50 flex justify-center">

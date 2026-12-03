@@ -45,11 +45,11 @@ try {
 try {
   let data = read_csv("data/expression.csv")
   let processed = data |> map(|row| {
-    let val = float(row["score"])
-    if val &lt; 0 { error(f"Negative score at row {row}") }
-    val
+    let val = float(row["log2fc"])
+    if val &lt; -10 { error(f"Implausible fold change at row {row}") }
+    {gene: row["gene"], log2fc: val}
   })
-  write_csv(processed, "output.csv")
+  write_csv(from_records(processed), "output.csv")
 } catch e {
   println(f"Error: {to_string(e)}")
   exit(1)

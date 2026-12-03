@@ -83,7 +83,8 @@ println(f"Mean GC: {round(result.gc_sum / result.n, 3)}")</code></pre>
 
         <h3>par_map for CPU-bound work</h3>
         <pre><code class="language-biolang"># par_map distributes work across CPU cores
-let proteins = read_fasta("data/sequences.fasta") |> collect
+# par_map takes a list, so turn the table into a list of records
+let proteins = read_fasta("data/sequences.fasta") |> to_records
 
 # Sequential (slow for large datasets)
 let results_seq = map(proteins, |p| len(p.seq))
@@ -204,23 +205,25 @@ write_tsv(from_records(results), "output.tsv")</code></pre>
         <h2>Profiling</h2>
 
         <h3>Timing operations</h3>
-        <pre><code class="language-biolang"># Time a block of code using time_it
+        <pre><code class="language-biolang"># time_it wraps a function; calling the wrapper runs it and prints how long it took
 fn filter_high_quality_reads() {
   read_fastq("data/reads.fastq")
     |> filter(|r| mean_phred(r.quality) >= 30.0)
     |> count
 }
-let result = time_it(filter_high_quality_reads)
-println(f"Filtering took {result}ms")
+let timed = time_it(filter_high_quality_reads)
+let kept = timed()
+println(f"Kept {kept} reads")
 
 # Profile individual stages
-let t1 = now()
+# timestamp_ms() is a number; now() is a text timestamp
+let t1 = timestamp_ms()
 let data = read_vcf("data/variants.vcf") |> collect
-let read_time = now() - t1
+let read_time = timestamp_ms() - t1
 
-let t2 = now()
+let t2 = timestamp_ms()
 let filtered = data |> filter(|v| v.filter == "PASS") |> collect
-let filter_time = now() - t2
+let filter_time = timestamp_ms() - t2
 
 println(f"Read: {read_time}ms, Filter: {filter_time}ms")</code></pre>
 
@@ -244,8 +247,8 @@ println(top_kmers)</code></pre>
 fn custom_quality_score(qual_string) {
   let s = 0.0
   let weight_sum = 0.0
-  for i in range(0, len(qual_string)) {
-    let q = float(qual_string[i])
+  # parse_qual turns the quality string into Phred scores
+  for q in parse_qual(qual_string) {
     let weight = 1.0 / (1.0 + pow(2.718, -0.1 * (q - 20.0)))
     s = s + q * weight
     weight_sum = weight_sum + weight

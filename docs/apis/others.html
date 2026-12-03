@@ -196,10 +196,11 @@ println(f"EGFR: {egfr |> len()} mutations found")</code></pre>
           Takes three positional arguments: dataset, attributes (list), and filters (record).
         </p>
         <pre><code class="language-biolang"># Query gene attributes in a genomic region
+# Filters are [name, value] pairs; several values go in one comma-separated string
 let genes = biomart_query(
   "hsapiens_gene_ensembl",
   ["ensembl_gene_id", "external_gene_name", "gene_biotype", "start_position", "end_position"],
-  {chromosome_name: "17", start: 43044295, end: 43170245}
+  [["chromosome_name", "17"], ["start", "43044295"], ["end", "43170245"]]
 )
 genes |> to_table() |> println()
 
@@ -207,7 +208,7 @@ genes |> to_table() |> println()
 let go_annot = biomart_query(
   "hsapiens_gene_ensembl",
   ["hgnc_symbol", "go_id", "name_1006", "namespace_1003"],
-  {hgnc_symbol: ["BRCA1", "TP53", "EGFR"]}
+  [["hgnc_symbol", "BRCA1,TP53,EGFR"]]
 )
 go_annot |> to_table() |> println()
 
@@ -215,7 +216,7 @@ go_annot |> to_table() |> println()
 let orthologs = biomart_query(
   "hsapiens_gene_ensembl",
   ["external_gene_name", "mmusculus_homolog_ensembl_gene", "mmusculus_homolog_orthology_type"],
-  {hgnc_symbol: ["BRCA1", "TP53"]}
+  [["hgnc_symbol", "BRCA1,TP53"]]
 )
 orthologs |> to_table() |> println()</code></pre>
 
