@@ -43,7 +43,10 @@ test("hovering a row changes its background", async ({ page }) => {
   const row = page.locator("table tbody tr").first();
   const before = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
   await row.hover();
-  const after = await row.evaluate((el) => getComputedStyle(el).backgroundColor);
 
-  expect(after).not.toBe(before);
+  // The row fades to its hover colour over 150 ms, so a value read straight
+  // after the pointer arrives can still be the starting one.
+  await expect
+    .poll(() => row.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .not.toBe(before);
 });
