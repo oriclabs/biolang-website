@@ -455,7 +455,7 @@ try {
   for (const file of allFiles) {
     // A previous tutorial must never satisfy or corrupt a later tutorial's
     // inputs. Restore a pristine workspace before every page.
-    await rm(workspace, { recursive: true, force: true });
+    await rm(workspace, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     await cp(fixtureBaseline, workspace, { recursive: true });
     const html = fs.readFileSync(file, "utf8");
     const relative = path.relative(websiteRoot, file).replace(/\\/g, "/");
@@ -495,7 +495,7 @@ try {
     );
   }
 } finally {
-  await rm(directory, { recursive: true, force: true });
+  await rm(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }
 
 const count = (status) => rows.filter((r) => r.status === status).length;
