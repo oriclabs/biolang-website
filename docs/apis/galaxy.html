@@ -183,6 +183,7 @@ galaxy_results
 
 println("BioContainers results:")
 bc_results
+  |> map(|t| biocontainers_info(t.name))
   |> map(|t| { name: t.name, versions: t.version_count, image: t.latest_image })
   |> println()</code></pre>
       </article>

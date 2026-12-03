@@ -33,14 +33,13 @@
         <h2>Searching Tools</h2>
         <p>
           Use <code>biocontainers_search()</code> to find tools by name or keyword.
-          Results include the tool name, description, organization, version count,
-          and the latest image URI:
+          Results include the tool name, description and organization:
         </p>
         <pre><code class="language-biolang"># Search for samtools
 let results = biocontainers_search("samtools")
 results |> println()
 # => [{ name: "samtools", description: "...", organization: "biocontainers",
-#        version_count: 42, latest_version: "1.19", latest_image: "quay.io/..." }, ...]
+#        version_count: nil, latest_version: nil, latest_image: nil }, ...]
 
 # Search with a result limit
 biocontainers_search("bwa", 5) |> println()
@@ -50,6 +49,12 @@ biocontainers_search("alignment") |> println()</code></pre>
         <p>
           Returns a List of Records: <code>{name, description, organization, version_count, latest_version, latest_image}</code>.
           Default limit is 25.
+        </p>
+        <p>
+          The registry lists versions in a separate call, so in a search or popular result
+          <code>version_count</code>, <code>latest_version</code> and <code>latest_image</code> are
+          <code>nil</code>, meaning "not fetched". Call <code>biocontainers_info(name)</code> for the
+          tool you want and the same three fields are filled in.
         </p>
 
         <h2>Popular Tools</h2>
@@ -62,7 +67,7 @@ popular |> println()
 
 # Get top 50
 biocontainers_popular(50)
-  |> map(|t| { name: t.name, versions: t.version_count })
+  |> map(|t| { name: t.name, about: t.description })
   |> println()</code></pre>
         <p>
           Returns a List of Records with the same fields as <code>biocontainers_search</code>.
@@ -171,6 +176,7 @@ tools
         <h3>Compare Tool Versions</h3>
         <pre><code class="language-biolang"># See how many versions are available for popular tools
 biocontainers_popular(10)
+  |> map(|t| biocontainers_info(t.name))
   |> map(|t| { name: t.name, versions: t.version_count, latest: t.latest_version })
   |> sort_by(|tool| tool.versions)
   |> reverse()
