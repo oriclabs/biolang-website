@@ -7,19 +7,12 @@
 <title>BioLang design specimen</title>
 <script src="theme.js"></script>
 <script>if (/[?&]theme=(light|dark)/.test(location.search)) document.documentElement.setAttribute("data-theme", RegExp.$1);</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="base.css">
 <style>
-  :root {
-    --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-    --font-code: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
-  }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bl-bg); color: var(--bl-text); font: 17px/1.6 var(--font-text); }
+  body { margin: 0; background: var(--bl-bg); color: var(--bl-text); font: 17px/1.6 var(--bl-font-text); }
   a { color: var(--bl-accent); text-underline-offset: 3px; }
-  :focus-visible { outline: 2px solid var(--bl-accent); outline-offset: 2px; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
 
   header .wrap { display: flex; align-items: baseline; gap: 28px; padding-top: 18px; padding-bottom: 14px; }
@@ -29,12 +22,6 @@
   header nav a:hover { color: var(--bl-text); text-decoration: underline; }
   .mode { font: inherit; font-size: 15px; background: none; color: var(--bl-dim); border: 1px solid var(--bl-border-strong); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
 
-  /* The one decoration: a real sequence, one tick per base, in the four trace colours. */
-  .read { display: flex; height: 10px; }
-  .read i { flex: 1; }
-  .read .A { background: var(--bl-green); } .read .C { background: var(--bl-blue); }
-  .read .G { background: var(--bl-amber); } .read .T { background: var(--bl-red); }
-  .read-note { font-size: 14px; color: var(--bl-muted); margin: 6px 0 0; }
 
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; padding: 56px 0 64px; }
   h1 { font-size: 52px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 20px; }
@@ -43,16 +30,16 @@
   .button { font: inherit; font-weight: 600; padding: 10px 20px; border-radius: 4px; text-decoration: none; border: 1px solid var(--bl-accent-solid); }
   .button.primary { background: var(--bl-accent-solid); color: var(--bl-on-accent); }
   .button.plain { background: transparent; color: var(--bl-accent); border-color: var(--bl-border-strong); }
-  .install { font: 15px/1.5 var(--font-code); background: var(--bl-panel-soft); border-left: 3px solid var(--bl-accent); padding: 10px 14px; overflow-x: auto; white-space: nowrap; }
+  .install { font: 15px/1.5 var(--bl-font-code); background: var(--bl-panel-soft); border-left: 3px solid var(--bl-accent); padding: 10px 14px; overflow-x: auto; white-space: nowrap; }
 
-  pre, code { font-family: var(--font-code); }
+  pre, code { font-family: var(--bl-font-code); }
   .code { background: var(--bl-panel); border: 1px solid var(--bl-border); border-radius: 6px; overflow: hidden; }
   .code .file { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--bl-border); font-size: 14px; color: var(--bl-dim); background: var(--bl-panel-soft); }
   .code .file button { font: inherit; font-weight: 600; background: var(--bl-accent-solid); color: var(--bl-on-accent); border: 0; border-radius: 4px; padding: 3px 14px; cursor: pointer; }
   .code pre { margin: 0; padding: 16px 18px; font-size: 15px; line-height: 1.6; overflow-x: auto; }
   .k { color: var(--bl-accent); font-weight: 600; } .s { color: var(--bl-green); } .n { color: var(--bl-amber); }
   .f { color: var(--bl-blue); } .c { color: var(--bl-muted); }
-  .out { border-top: 1px solid var(--bl-border); padding: 12px 18px; font: 14px/1.6 var(--font-code); color: var(--bl-dim); background: var(--bl-panel-soft); white-space: pre; overflow-x: auto; }
+  .out { border-top: 1px solid var(--bl-border); padding: 12px 18px; font: 14px/1.6 var(--bl-font-code); color: var(--bl-dim); background: var(--bl-panel-soft); white-space: pre; overflow-x: auto; }
 
   section { padding: 44px 0; border-top: 1px solid var(--bl-border); }
   h2 { font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 10px; }
@@ -61,7 +48,7 @@
   table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--bl-panel); }
   th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--bl-border); }
   th { font-weight: 600; color: var(--bl-dim); background: var(--bl-panel-soft); }
-  td.num, th.num { text-align: right; font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; font-family: var(--bl-font-code); font-variant-numeric: tabular-nums; }
   .tier { font-weight: 600; }
   .note { border-left: 3px solid; padding: 10px 14px; margin: 0 0 10px; }
   .note strong { display: block; }
@@ -85,7 +72,7 @@
     <nav><a href="#">Docs</a><a href="#">Playground</a><a href="#">Books</a><a href="#">Packages</a></nav>
     <button class="mode" id="mode" type="button">Dark mode</button>
   </div>
-  <div class="read" id="read" aria-hidden="true"></div>
+  <div class="bl-read" aria-hidden="true"></div>
 </header>
 
 <main>
@@ -150,10 +137,8 @@ Mean quality: 33.41</div>
 
 <footer><div class="wrap">BioLang is open source. This page is a specimen of the proposed design, not the live site.</div></footer>
 
+<script src="read.js"></script>
 <script>
-  // First bases of the phiX174 genome, the control every sequencing run carries.
-  var bases = "GAGTTTTATCGCTTCCATGACGCAGAAGTTAACACTTTCGGATATTTCTGATGAGTCGAAAAATTATCTTGATAAAGCAGGAATTACTACTGCTTGTTTACGAATTAAATCGAAGTGGACTGCTGGCGGAAAATGAGAAAATTCGACCTATCCTTGCGCAGCTCGAGAAGCTCTTACTTTGCGACCTTTCGCCATCAACTAACGATTCTGTCAAAAACTGACGCGTTGGATGAGGAGAAGTGGCTTAATATGCTTGGCACG";
-  document.getElementById("read").innerHTML = bases.split("").map(function (b) { return '<i class="' + b + '"></i>'; }).join("");
   var button = document.getElementById("mode");
   function label() { button.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; }
   button.addEventListener("click", function () { BioLangTheme.toggle(); label(); });
