@@ -98,6 +98,16 @@ jobs:
           npm ci
           npm run build
 
+      # Pages are always fetched fresh; .css and .js may be kept by a browser
+      # for four hours. A version in each link makes a changed file a new
+      # address, so a deploy never shows new pages with old styles. Runs
+      # before the workbench and books are copied in: they version their own.
+      - name: Version the stylesheet and script links
+        working-directory: _core/website
+        run: |
+          node tests/stamp-assets.mjs
+          node scripts/stamp-assets.mjs .
+
       # The workbench owns the committed browser module in BioLang. The
       # website receives a deployment copy, so there is only one source copy.
       - name: Stage browser runtime and catalog
