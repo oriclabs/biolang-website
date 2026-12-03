@@ -416,6 +416,7 @@ let regions = read_bed("regions.bed") # already 0-based</code></pre>
           If your analysis is strand-specific, filter afterwards:
         </p>
         <pre><code class="language-biolang"># Strand-aware filtering
+let my_interval = interval("chr1", 1000, 2000, "+")
 let hits = regions
   |> filter(|iv| iv.strand == my_interval.strand)</code></pre>
         <p>

@@ -394,6 +394,9 @@
     // WASM file bridge. A visible Run button promises a local, deterministic
     // example, so network calls get an explicit CLI-only button instead.
     if (/\b(ncbi_search|ncbi_gene|ncbi_sequence|ncbi_summary|ncbi_fetch|ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|uniprot_fasta|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/.test(text)) return true;
+    // Ending the process: a browser tab has no process to end, and the
+    // runtime stops with a bare "unreachable" instead of an exit status.
+    if (/\bexit\s*\(/.test(text)) return true;
     // LLM chat
     if (/\b(chat|chat_code|llm|ask_llm)\s*\(/.test(text)) return true;
     // Notebooks and pipelines
