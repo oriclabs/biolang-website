@@ -1,7 +1,6 @@
 #!/bin/sh
 # BioLang installer — https://biolang.dev
 # Usage: curl -fsSL https://biolang.dev/install.sh | sh
-#    or: curl -fsSL https://raw.githubusercontent.com/oriclabs/biolang/main/website/install.sh | sh
 set -e
 
 REPO="oriclabs/biolang"
