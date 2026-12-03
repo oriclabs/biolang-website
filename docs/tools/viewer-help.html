@@ -11,16 +11,16 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
   <script src="../../js/biolang-highlight.js"></script>
   <style>
-    .feature-card { background: rgba(30,41,59,0.5); border: 1px solid rgba(100,116,139,0.2); border-radius: 12px; padding: 20px 24px; margin: 16px 0; }
-    .feature-card h3 { color: #a78bfa; margin-top: 0; font-size: 1.1rem; }
-    .feature-card p { color: #94a3b8; font-size: 0.9rem; line-height: 1.7; }
-    .diagram { background: rgba(15,23,42,0.6); border: 1px solid rgba(100,116,139,0.15); border-radius: 10px; padding: 16px; margin: 12px 0; text-align: center; overflow-x: auto; }
+    .feature-card { background: rgb(var(--s-800, 30 41 59) / 0.5); border: 1px solid rgb(var(--b-500, 100 116 139) / 0.2); border-radius: 12px; padding: 20px 24px; margin: 16px 0; }
+    .feature-card h3 { color: rgb(var(--t-violet-400, 167 139 250)); margin-top: 0; font-size: 1.1rem; }
+    .feature-card p { color: rgb(var(--t-400, 148 163 184)); font-size: 0.9rem; line-height: 1.7; }
+    .diagram { background: rgb(var(--s-900, 15 23 42) / 0.6); border: 1px solid rgb(var(--b-500, 100 116 139) / 0.15); border-radius: 10px; padding: 16px; margin: 12px 0; text-align: center; overflow-x: auto; }
     .diagram svg { max-width: 100%; height: auto; }
-    .key-combo { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 2px 7px; border-radius: 4px; background: rgba(124,58,237,0.15); color: #c4b5fd; border: 1px solid rgba(124,58,237,0.3); }
-    .note-box { background: rgba(251,191,36,0.08); border-left: 3px solid #fbbf24; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.88rem; color: #fbbf24; }
-    .note-box strong { color: #fcd34d; }
-    .info-box { background: rgba(34,211,238,0.06); border-left: 3px solid #22d3ee; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.88rem; color: #67e8f9; }
-    .toolbar-icon { display: inline-block; padding: 2px 8px; border-radius: 5px; border: 1px solid rgba(100,116,139,0.3); background: rgba(30,41,59,0.5); font-size: 0.85rem; color: #e2e8f0; font-family: system-ui; }
+    .key-combo { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 2px 7px; border-radius: 4px; background: rgba(124,58,237,0.15); color: rgb(var(--t-violet-300, 196 181 253)); border: 1px solid rgba(124,58,237,0.3); }
+    .note-box { background: rgba(251,191,36,0.08); border-left: 3px solid #fbbf24; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.88rem; color: rgb(var(--t-amber-400, 251 191 36)); }
+    .note-box strong { color: rgb(var(--t-amber-300, 252 211 77)); }
+    .info-box { background: rgba(34,211,238,0.06); border-left: 3px solid #22d3ee; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.88rem; color: rgb(var(--t-cyan-300, 103 232 249)); }
+    .toolbar-icon { display: inline-block; padding: 2px 8px; border-radius: 5px; border: 1px solid rgb(var(--b-500, 100 116 139) / 0.3); background: rgb(var(--s-800, 30 41 59) / 0.5); font-size: 0.85rem; color: rgb(var(--t-200, 226 232 240)); font-family: system-ui; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-300">
@@ -45,11 +45,11 @@
 
         <div class="feature-card" style="text-align:center">
           <h3 style="margin-bottom:12px">Feature Tour</h3>
-          <video controls playsinline preload="metadata" style="width:100%;max-width:900px;border-radius:8px;border:1px solid rgba(100,116,139,0.2)" poster="screenshots/landing.png">
+          <video controls playsinline preload="metadata" style="width:100%;max-width:900px;border-radius:8px;border:1px solid rgb(var(--b-500, 100 116 139) / 0.2)" poster="screenshots/landing.png">
             <source src="video/tutorial.webm" type="video/webm">
             Your browser does not support the video tag.
           </video>
-          <p style="margin-top:8px;font-size:0.8rem;color:#64748b">~1 minute tour of key features</p>
+          <p style="margin-top:8px;font-size:0.8rem;color:rgb(var(--t-500, 100 116 139))">~1 minute tour of key features</p>
         </div>
 
         <div class="diagram" style="padding:0;overflow:hidden;border-radius:10px">
@@ -81,14 +81,14 @@
 
         <h3>Supported Formats Gallery</h3>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0">
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-vcf.png" alt="VCF file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">VCF</div></div>
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-fasta.png" alt="FASTA file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">FASTA</div></div>
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-fastq.png" alt="FASTQ file with quality colors" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">FASTQ</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-vcf.png" alt="VCF file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">VCF</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-fasta.png" alt="FASTA file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">FASTA</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-fastq.png" alt="FASTQ file with quality colors" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">FASTQ</div></div>
         </div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0">
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-bed.png" alt="BED file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">BED</div></div>
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-csv.png" alt="CSV file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">CSV</div></div>
-          <div class="diagram" style="padding:0;overflow:hidden;opacity:0.3;display:flex;align-items:center;justify-content:center;min-height:80px"><span style="color:#64748b;font-size:12px">More formats supported</span></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-bed.png" alt="BED file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">BED</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/loading-csv.png" alt="CSV file loaded" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">CSV</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden;display:flex;align-items:center;justify-content:center;min-height:80px"><span style="color:rgb(var(--t-500, 100 116 139));font-size:12px">More formats supported</span></div>
         </div>
 
         <!-- ═══════════════════════════════════════════════════════════ -->
@@ -108,9 +108,9 @@
         </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0">
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/view-table.png" alt="Table view" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Table</div></div>
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/view-stats.png" alt="Stats view" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Stats</div></div>
-          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/view-raw.png" alt="Raw view" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Raw</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/view-table.png" alt="Table view" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Table</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/view-stats.png" alt="Stats view" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Stats</div></div>
+          <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/view-raw.png" alt="Raw view" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Raw</div></div>
         </div>
 
         <ul>
@@ -215,7 +215,7 @@
         <div class="feature-card">
           <h3>&#8800; Diff &mdash; Compare Two Files</h3>
           <p>When two or more files of the same format are open, the <span class="toolbar-icon">Diff</span> button appears. Click it to compare rows between the active file and the next same-format tab. Rows are matched by natural keys:</p>
-          <ul style="color:#94a3b8;font-size:0.9rem">
+          <ul style="color:rgb(var(--t-400, 148 163 184));font-size:0.9rem">
             <li><strong>VCF</strong>: CHROM:POS:REF&gt;ALT</li>
             <li><strong>BED</strong>: CHROM:START-END</li>
             <li><strong>FASTA/FASTQ</strong>: Sequence ID</li>
@@ -417,7 +417,7 @@
         <div class="feature-card">
           <h3>Sequence Selection Tools</h3>
           <p>Select any DNA/RNA text in the table and a popup appears with:</p>
-          <ul style="color:#94a3b8;font-size:0.9rem">
+          <ul style="color:rgb(var(--t-400, 148 163 184));font-size:0.9rem">
             <li><strong>Reverse complement</strong> &mdash; computed client-side</li>
             <li><strong>GC content</strong> &mdash; percentage of G+C bases</li>
             <li><strong>Codon translation</strong> &mdash; 3-frame translation to amino acids</li>
@@ -490,8 +490,8 @@
           <h3>&#9788; Theme Toggle</h3>
           <p>Click the <span class="toolbar-icon">Theme</span> button in the toolbar to switch between dark and light mode. Your preference is persisted in <code>localStorage</code> and applied automatically on next visit. The theme also applies to screenshots and exported HTML.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
-            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/theme-dark.png" alt="Dark theme" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Dark theme</div></div>
-            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/theme-light.png" alt="Light theme" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Light theme</div></div>
+            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/theme-dark.png" alt="Dark theme" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Dark theme</div></div>
+            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/theme-light.png" alt="Light theme" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Light theme</div></div>
           </div>
         </div>
 
@@ -509,8 +509,8 @@
           <h3>Sort Arrows</h3>
           <p>Active sort columns display visual indicators in the header: <strong>&#9650;</strong> for ascending and <strong>&#9660;</strong> for descending. The sorted column header is highlighted to make the current sort state immediately visible. Click a column header to cycle through: ascending &rarr; descending &rarr; unsorted.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
-            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/sort-ascending.png" alt="Sort ascending with arrow indicator" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Ascending</div></div>
-            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/sort-descending.png" alt="Sort descending with arrow indicator" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Descending</div></div>
+            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/sort-ascending.png" alt="Sort ascending with arrow indicator" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Ascending</div></div>
+            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/sort-descending.png" alt="Sort descending with arrow indicator" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Descending</div></div>
           </div>
         </div>
 
@@ -519,8 +519,8 @@
           <h3>&#128204; Pin Columns</h3>
           <p>Pin any column to keep it visible while scrolling horizontally. Right-click a column header and select <strong>Pin Column</strong>, or use the <span class="toolbar-icon">Pin Cols</span> toolbar button to pin the first two columns. Pinned columns stay frozen on the left side of the table. You can pin multiple columns independently &mdash; not just the first two.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0">
-            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/header-menu.png" alt="Column header right-click context menu" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Header context menu</div></div>
-            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/cell-menu.png" alt="Cell right-click context menu" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:#64748b;padding:4px">Cell context menu</div></div>
+            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/header-menu.png" alt="Column header right-click context menu" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Header context menu</div></div>
+            <div class="diagram" style="padding:0;overflow:hidden"><img src="screenshots/cell-menu.png" alt="Cell right-click context menu" style="width:100%;display:block;border-radius:10px" loading="lazy"><div style="text-align:center;font-size:11px;color:rgb(var(--t-500, 100 116 139));padding:4px">Cell context menu</div></div>
           </div>
         </div>
 
@@ -680,13 +680,13 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800">
-                <tr><td class="py-2 px-4 font-mono">VCF</td><td class="py-2 px-4" style="color:#22d3ee">Cyan</td></tr>
-                <tr><td class="py-2 px-4 font-mono">FASTA</td><td class="py-2 px-4" style="color:#34d399">Green</td></tr>
-                <tr><td class="py-2 px-4 font-mono">FASTQ</td><td class="py-2 px-4" style="color:#a78bfa">Violet</td></tr>
-                <tr><td class="py-2 px-4 font-mono">BED</td><td class="py-2 px-4" style="color:#fbbf24">Amber</td></tr>
-                <tr><td class="py-2 px-4 font-mono">GFF/GTF</td><td class="py-2 px-4" style="color:#f472b6">Pink</td></tr>
-                <tr><td class="py-2 px-4 font-mono">SAM</td><td class="py-2 px-4" style="color:#fb923c">Orange</td></tr>
-                <tr><td class="py-2 px-4 font-mono">CSV/TSV</td><td class="py-2 px-4" style="color:#94a3b8">Slate</td></tr>
+                <tr><td class="py-2 px-4 font-mono">VCF</td><td class="py-2 px-4" style="color:rgb(var(--t-cyan-400, 34 211 238))">Cyan</td></tr>
+                <tr><td class="py-2 px-4 font-mono">FASTA</td><td class="py-2 px-4" style="color:rgb(var(--t-emerald-400, 52 211 153))">Green</td></tr>
+                <tr><td class="py-2 px-4 font-mono">FASTQ</td><td class="py-2 px-4" style="color:rgb(var(--t-violet-400, 167 139 250))">Violet</td></tr>
+                <tr><td class="py-2 px-4 font-mono">BED</td><td class="py-2 px-4" style="color:rgb(var(--t-amber-400, 251 191 36))">Amber</td></tr>
+                <tr><td class="py-2 px-4 font-mono">GFF/GTF</td><td class="py-2 px-4" style="color:rgb(var(--t-pink-400, 244 114 182))">Pink</td></tr>
+                <tr><td class="py-2 px-4 font-mono">SAM</td><td class="py-2 px-4" style="color:rgb(var(--t-orange-400, 251 146 60))">Orange</td></tr>
+                <tr><td class="py-2 px-4 font-mono">CSV/TSV</td><td class="py-2 px-4" style="color:rgb(var(--t-400, 148 163 184))">Slate</td></tr>
               </tbody>
             </table>
           </div>
@@ -934,7 +934,7 @@
         <div class="feature-card">
           <h3>Data Quality Badge</h3>
           <p>Each tab tooltip includes a data quality score, shown as a percentage badge. The score is composed of two metrics:</p>
-          <ul style="color:#94a3b8;font-size:0.9rem">
+          <ul style="color:rgb(var(--t-400, 148 163 184));font-size:0.9rem">
             <li><strong>Completeness %</strong> &mdash; percentage of non-empty cells across all columns</li>
             <li><strong>Validity %</strong> &mdash; percentage of values that pass format-specific checks (e.g., valid chromosome names, positive coordinates, parseable numbers)</li>
           </ul>
@@ -959,7 +959,7 @@
         <div class="feature-card">
           <h3>FASTQ QC Panel</h3>
           <p>FASTQ files display a dedicated quality control panel in the Stats view with:</p>
-          <ul style="color:#94a3b8;font-size:0.9rem">
+          <ul style="color:rgb(var(--t-400, 148 163 184));font-size:0.9rem">
             <li><strong>Read statistics</strong> &mdash; total reads, mean/median length, min/max length</li>
             <li><strong>Q30%</strong> &mdash; percentage of bases with quality score &ge; 30</li>
             <li><strong>Quality histogram</strong> &mdash; SVG bar chart of per-base quality distribution</li>
@@ -1177,7 +1177,7 @@ data |> filter(|r| r.gc > 0.5)</code></pre>
         <div class="feature-card">
           <h3>Streaming Stats for Large Files</h3>
           <p>For files larger than 50 MB, only the first 50 MB is loaded into the table view. To get accurate statistics for the <em>entire</em> file, click the <span class="toolbar-icon">Compute full stats</span> button that appears in the Stats view.</p>
-          <ul style="color:#94a3b8;font-size:0.9rem">
+          <ul style="color:rgb(var(--t-400, 148 163 184));font-size:0.9rem">
             <li>Streams the file in <strong>8 MB chunks</strong> without loading the entire file into memory</li>
             <li>Uses <strong>Welford's online algorithm</strong> for exact mean, variance, and standard deviation</li>
             <li>Uses <strong>reservoir sampling</strong> (k=1000) for approximate median and percentiles</li>
@@ -1211,7 +1211,7 @@ data |> filter(|r| r.gc > 0.5)</code></pre>
               <li><strong>Large File Streaming Mode</strong> &mdash; Files larger than 10 MB activate streaming mode automatically with preview and Load All option.</li>
               <li><strong>Sort &amp; Filter Column Icons</strong> &mdash; Column headers show visible sort arrows and filter funnel icons with tooltips.</li>
             </ul>
-            <p style="color:#c4b5fd;font-weight:600;margin-top:14px;">Bug Fixes</p>
+            <p style="color:rgb(var(--t-violet-300, 196 181 253));font-weight:600;margin-top:14px;">Bug Fixes</p>
             <ul>
               <li>Stack overflow on large files (<code>Math.min/max.apply</code> replaced with loop-based <code>safeMin</code>/<code>safeMax</code>)</li>
               <li>Heatmap not applying on tab switch or to CSV string columns</li>

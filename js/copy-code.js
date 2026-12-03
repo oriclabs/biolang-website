@@ -13,20 +13,18 @@
 
       var btn = document.createElement('button');
       btn.className = 'copy-btn';
-      btn.style.cssText = 'position:absolute;top:8px;right:8px;padding:4px 8px;font-size:12px;border-radius:4px;background:rgba(51,65,85,0.8);color:#94a3b8;border:none;cursor:pointer;opacity:0.6;transition:opacity 0.2s;z-index:10';
+      btn.style.cssText = 'position:absolute;top:8px;right:8px;padding:4px 8px;font-size:12px;border-radius:4px;background:rgb(var(--s-700, 51 65 85));color:rgb(var(--t-300, 203 213 225));border:none;cursor:pointer;z-index:10';
       btn.textContent = 'Copy';
       btn.addEventListener('click', function () {
         var code = pre.querySelector('code');
         var text = code ? code.textContent : pre.textContent;
         navigator.clipboard.writeText(text).then(function () {
           btn.textContent = 'Copied!';
-          btn.style.color = '#a78bfa';
-          setTimeout(function () { btn.textContent = 'Copy'; btn.style.color = '#94a3b8'; }, 2000);
+          btn.style.color = 'rgb(var(--t-violet-400, 167 139 250))';
+          setTimeout(function () { btn.textContent = 'Copy'; btn.style.color = ''; }, 2000);
         });
       });
-      wrapper.addEventListener('mouseenter', function () { btn.style.opacity = '1'; });
-      wrapper.addEventListener('mouseleave', function () { btn.style.opacity = '0.6'; });
-      wrapper.appendChild(btn);
+            wrapper.appendChild(btn);
     });
   }
   if (document.readyState === 'loading') {

@@ -18,14 +18,14 @@
       --bg:#080c14;--p1:#0d1117;--p2:#151b2b;--p3:#1a2233;
       --b:#1e293b;--bf:#7c3aed;
       --acc:#a78bfa;--cy:#22d3ee;--gn:#34d399;--am:#fbbf24;--rd:#f87171;--or:#fb923c;--pk:#f472b6;
-      --tx:#e2e8f0;--dm:#64748b;--mt:#334155;
+      --tx:#e2e8f0;--dm:#8b98ad;--mt:#334155;--ft:#7d8aa0;
       --f:'JetBrains Mono',ui-monospace,monospace;
     }
     html:not(.dark){
       --bg:#f1f5f9;--p1:#fff;--p2:#f8fafc;--p3:#f1f5f9;
       --b:#e2e8f0;--bf:#7c3aed;
       --acc:#7c3aed;--cy:#0891b2;--gn:#059669;--am:#d97706;--rd:#dc2626;--or:#ea580c;--pk:#db2777;
-      --tx:#1e293b;--dm:#64748b;--mt:#cbd5e1;
+      --tx:#1e293b;--dm:#475569;--mt:#cbd5e1;--ft:#5b6b82;
     }
     html,body{height:100%;font-family:var(--f);background:var(--bg);color:var(--tx);overflow:hidden;font-size:12px;line-height:1.5}
     ::selection{background:rgba(124,58,237,.3)}
@@ -42,12 +42,12 @@
     .tab .badge{font-size:9px;padding:0 5px;border-radius:8px;background:var(--mt);color:var(--dm);min-width:16px;text-align:center}
     .tab.active .badge{background:rgba(167,139,250,.2);color:var(--acc)}
     .tab-right{margin-left:auto;display:flex;align-items:center;gap:6px;padding-right:8px}
-    .tab-right .hint{font-size:10px;color:var(--mt)}
+    .tab-right .hint{font-size:10px;color:var(--ft)}
     .tab-right button{background:none;border:none;color:var(--dm);cursor:pointer;padding:2px 4px}
     .tab-right button:hover{color:var(--tx)}
 
     /* Status bar */
-    .status-bar{display:flex;align-items:center;height:22px;background:var(--p2);border-top:1px solid var(--b);padding:0 8px;gap:12px;flex-shrink:0;font-size:10px;color:var(--mt)}
+    .status-bar{display:flex;align-items:center;height:22px;background:var(--p2);border-top:1px solid var(--b);padding:0 8px;gap:12px;flex-shrink:0;font-size:10px;color:var(--ft)}
     .status-bar .dot{width:6px;height:6px;border-radius:50%}
     .status-bar .dot.ok{background:var(--gn)} .status-bar .dot.loading{background:var(--am);animation:pulse 1s infinite} .status-bar .dot.err{background:var(--rd)}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
@@ -63,11 +63,11 @@
     .search-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--b);background:var(--p1);flex-shrink:0}
     .search-bar input{flex:1;background:var(--p2);border:1px solid var(--b);border-radius:4px;padding:5px 10px;color:var(--tx);outline:none}
     .search-bar input:focus{border-color:var(--bf);box-shadow:0 0 0 2px rgba(124,58,237,.15)}
-    .search-bar input::placeholder{color:var(--mt)}
+    .search-bar input::placeholder{color:var(--ft)}
     .search-bar .filter{padding:4px 10px;border-radius:4px;border:1px solid var(--b);background:var(--p2);color:var(--dm);cursor:pointer}
     .search-bar .filter:hover{border-color:var(--acc);color:var(--tx)}
     .search-bar .filter.on{background:rgba(124,58,237,.15);color:var(--acc);border-color:var(--acc)}
-    .search-btn{padding:4px 14px;border-radius:4px;border:none;background:var(--acc);color:#fff;cursor:pointer;font-weight:600}
+    .search-btn{padding:4px 14px;border-radius:4px;border:none;background:#7c3aed;color:#fff;cursor:pointer;font-weight:600}
     .search-btn:hover{opacity:.9}
 
     /* ── Results list ── */
@@ -83,8 +83,8 @@
     .result-tag.org{color:var(--gn);border-color:rgba(52,211,153,.3)}
     .result-tag.type{color:var(--am);border-color:rgba(251,191,36,.3)}
     .result-loading{padding:20px;text-align:center;color:var(--dm)}
-    .result-empty{padding:40px 20px;text-align:center;color:var(--mt);font-size:13px}
-    .result-count{padding:4px 10px;font-size:10px;color:var(--mt);background:var(--p1);border-bottom:1px solid var(--b)}
+    .result-empty{padding:40px 20px;text-align:center;color:var(--ft);font-size:13px}
+    .result-count{padding:4px 10px;font-size:10px;color:var(--ft);background:var(--p1);border-bottom:1px solid var(--b)}
 
     /* ── Resizers ── */
     .h-resizer{width:5px;cursor:col-resize;background:var(--b);transition:background .2s;flex-shrink:0;position:relative;z-index:2}
@@ -118,21 +118,21 @@
     .file-card:hover{border-color:var(--acc);transform:translateY(-1px)}
     .file-card .name{font-size:12px;font-weight:500;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .file-card .meta{font-size:10px;color:var(--dm);margin-top:4px}
-    .file-drop-zone{border:2px dashed var(--b);border-radius:8px;padding:40px;text-align:center;color:var(--mt);margin:12px;cursor:pointer;transition:all .2s}
+    .file-drop-zone{border:2px dashed var(--b);border-radius:8px;padding:40px;text-align:center;color:var(--ft);margin:12px;cursor:pointer;transition:all .2s}
     .file-drop-zone:hover,.file-drop-zone.drag-over{border-color:var(--acc);color:var(--dm);background:rgba(124,58,237,.04)}
 
     /* ── Editor panel ── */
     .editor-split{display:flex;flex:1;overflow:hidden}
     .editor-pane{flex:1;display:flex;flex-direction:column;overflow:hidden}
     .editor-pane textarea{flex:1;resize:none;border:none;outline:none;padding:8px 12px;background:var(--p1);color:var(--tx);tab-size:2;line-height:1.65}
-    .editor-pane textarea::placeholder{color:var(--mt)}
+    .editor-pane textarea::placeholder{color:var(--ft)}
     .editor-output{flex:1;overflow:auto;padding:8px 12px;background:var(--bg);border-left:1px solid var(--b)}
     .editor-toolbar{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--p2);border-bottom:1px solid var(--b);flex-shrink:0}
     .editor-toolbar button{padding:3px 10px;border-radius:4px;border:1px solid var(--b);background:var(--p2);color:var(--dm);cursor:pointer;font-size:11px}
     .editor-toolbar button:hover{border-color:var(--acc);color:var(--tx)}
     .editor-toolbar button.run{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
     .editor-toolbar .spacer{flex:1}
-    .editor-toolbar .timing{font-size:10px;color:var(--mt)}
+    .editor-toolbar .timing{font-size:10px;color:var(--ft)}
     .runtime-select{height:25px;max-width:150px;padding:0 7px;border:1px solid var(--b);border-radius:4px;background:var(--p1);color:var(--tx);outline:none}
     .runtime-select:focus{border-color:var(--bf)}
 
@@ -186,7 +186,7 @@
     .vars-panel{width:220px;border-left:1px solid var(--b);overflow-y:auto;background:var(--p1);flex-shrink:0}
     .vars-header{padding:6px 10px;border-bottom:1px solid var(--b);font-size:10px;color:var(--dm);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
     .var-row{display:flex;align-items:baseline;gap:6px;padding:3px 10px;font-size:11px}
-    .var-row .n{color:var(--cy)}.var-row .t{color:var(--mt);font-size:10px}.var-row .v{color:var(--dm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px}
+    .var-row .n{color:var(--cy)}.var-row .t{color:var(--ft);font-size:10px}.var-row .v{color:var(--dm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100px}
 
     /* Helpers */
     .nt-A{color:#34d399}.nt-T{color:#f87171}.nt-C{color:#60a5fa}.nt-G{color:#fbbf24}.nt-N{color:#94a3b8}
@@ -279,7 +279,7 @@
       <div class="results" id="files-content" style="padding:12px">
         <div class="file-drop-zone" id="file-drop-zone">
           Drop bioinformatics files here<br>
-          <span style="font-size:10px;color:var(--mt)">FASTA, FASTQ, VCF, BED, GFF, CSV, TSV — files stay on your machine</span>
+          <span style="font-size:10px;color:var(--ft)">FASTA, FASTQ, VCF, BED, GFF, CSV, TSV — files stay on your machine</span>
         </div>
         <div class="file-grid" id="file-grid"></div>
       </div>

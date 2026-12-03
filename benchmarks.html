@@ -12,7 +12,7 @@
   <style>
     .bench-table th, .bench-table td { white-space: nowrap; }
     .highlight-card { background: linear-gradient(135deg, rgba(139,92,246,0.08), rgba(34,211,238,0.06)); border: 1px solid rgba(139,92,246,0.15); }
-    .methodology-card { background: rgba(30,41,59,0.6); border: 1px solid rgba(51,65,85,0.5); }
+    .methodology-card { background: rgb(var(--s-800, 30 41 59) / 0.6); border: 1px solid rgb(var(--b-700, 51 65 85) / 0.5); }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-300">
@@ -213,7 +213,7 @@
             </tbody>
           </table>
         </div>
-        <p class="text-slate-500 text-xs mt-4"><span class="text-amber-400/70">Amber rows</span>: Python wins on VCF/CSV/GFF text parsing and pipeline orchestration where Python's regex, csv, and dict modules are highly optimized C extensions. BioLang excels at I/O-heavy and compute-heavy tasks (FASTA/FASTQ parsing, k-mer counting, interval overlaps).</p>
+        <p class="text-slate-500 text-xs mt-4"><span class="text-amber-400">Amber rows</span>: Python wins on VCF/CSV/GFF text parsing and pipeline orchestration where Python's regex, csv, and dict modules are highly optimized C extensions. BioLang excels at I/O-heavy and compute-heavy tasks (FASTA/FASTQ parsing, k-mer counting, interval overlaps).</p>
       </div>
 
       <!-- ==================== WINDOWS TAB ==================== -->

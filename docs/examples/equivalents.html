@@ -13,13 +13,13 @@
   <script src="../../js/biolang-highlight.js"></script>
   <style>
     .code-tab-strip { display: flex; align-items: center; gap: 0.25rem; margin-bottom: -1px; flex-wrap: wrap; }
-    .code-tab { padding: 0.3rem 0.85rem; font-size: 0.8rem; font-weight: 600; color: rgb(148,163,184);
-                background: rgba(30,41,59,0.6); border: 1px solid rgba(51,65,85,0.6); border-bottom: none;
+    .code-tab { padding: 0.3rem 0.85rem; font-size: 0.8rem; font-weight: 600; color: rgb(var(--t-400, 148 163 184));
+                background: rgb(var(--s-800, 30 41 59) / 0.6); border: 1px solid rgb(var(--b-700, 51 65 85) / 0.6); border-bottom: none;
                 border-radius: 0.4rem 0.4rem 0 0; cursor: pointer; }
-    .code-tab:hover { color: rgb(226,232,240); }
-    .code-tab-active { color: rgb(167,139,250); background: rgb(15,23,42); border-color: rgba(139,92,246,0.4); }
-    .code-tab-note { margin-left: auto; font-size: 0.7rem; color: rgb(100,116,139); text-decoration: none; }
-    a.code-tab-note:hover { color: rgb(167,139,250); text-decoration: underline; }
+    .code-tab:hover { color: rgb(var(--t-200, 226 232 240)); }
+    .code-tab-active { color: rgb(var(--t-violet-400, 167 139 250)); background: rgb(var(--s-900, 15 23 42)); border-color: rgba(139,92,246,0.4); }
+    .code-tab-note { margin-left: auto; font-size: 0.7rem; color: rgb(var(--t-500, 100 116 139)); text-decoration: none; }
+    a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decoration: underline; }
     .code-tabs pre { margin-top: 0; border-top-left-radius: 0; }
     /* Without JavaScript every pane shows, stacked. Nothing is lost. */
     .code-tab-pane[hidden] { display: none; }

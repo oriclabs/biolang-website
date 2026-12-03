@@ -490,17 +490,15 @@
       var btn = document.createElement('button');
       btn.className = 'bl-run-btn';
       if (cliRequired) {
-        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:rgba(71,85,105,0.85);color:#94a3b8;border:none;cursor:not-allowed;opacity:0.6;transition:opacity 0.2s;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:rgb(var(--s-700, 51 65 85));color:rgb(var(--t-400, 148 163 184));border:none;cursor:not-allowed;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
         btn.innerHTML = '&#9654; CLI Only';
         btn.title = 'This example requires file I/O or network APIs — run with: bl run';
         btn.disabled = true;
       } else {
-        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:rgba(124,58,237,0.85);color:#fff;border:none;cursor:pointer;opacity:0.6;transition:opacity 0.2s;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:#7c3aed;color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
         btn.innerHTML = '&#9654; Run';
         btn.title = 'Run this code (loads BioLang WASM on first click)';
       }
-      wrapper.addEventListener('mouseenter', function(){ btn.style.opacity = '1'; });
-      wrapper.addEventListener('mouseleave', function(){ if (!btn.disabled) btn.style.opacity = '0.6'; });
       if (!cliRequired) {
         // A CLI-only block never loads the runtime, so it must not warm it.
         wrapper.addEventListener('mouseenter', warmRuntime);
@@ -515,14 +513,14 @@
       outputEl.className = 'bl-output';
       outputEl.style.cssText = 'display:none;border:1px solid #334155;border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
       outputEl.innerHTML =
-        '<div style="padding:6px 12px;background:rgba(30,41,59,0.6);border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between">' +
-          '<span style="font-size:11px;color:#64748b;font-family:system-ui,sans-serif">Output</span>' +
+        '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between">' +
+          '<span style="font-size:11px;color:rgb(var(--t-500, 100 116 139));font-family:system-ui,sans-serif">Output</span>' +
           '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span class="bl-timing" style="font-size:11px;color:#94a3b8;font-family:system-ui,sans-serif"></span>' +
-            '<button class="bl-close" style="font-size:14px;color:#64748b;background:none;border:none;cursor:pointer;line-height:1">&times;</button>' +
+            '<span class="bl-timing" style="font-size:11px;color:rgb(var(--t-400, 148 163 184));font-family:system-ui,sans-serif"></span>' +
+            '<button class="bl-close" style="font-size:14px;color:rgb(var(--t-500, 100 116 139));background:none;border:none;cursor:pointer;line-height:1">&times;</button>' +
           '</div>' +
         '</div>' +
-        '<pre style="border:0;border-radius:0;margin:0;background:rgba(15,23,42,0.85);padding:8px 12px;max-height:300px;overflow-y:auto"><code class="bl-result" style="font-size:13px;line-height:1.5;white-space:pre-wrap"></code></pre>';
+        '<pre style="border:0;border-radius:0;margin:0;background:rgb(var(--s-900, 15 23 42) / 0.85);padding:8px 12px;max-height:300px;overflow-y:auto"><code class="bl-result" style="font-size:13px;line-height:1.5;white-space:pre-wrap"></code></pre>';
       wrapper.appendChild(outputEl);
 
       if (!cliRequired) {
@@ -563,7 +561,7 @@
 
   function blBusyHtml(message) {
     blEnsureSpinnerStyles();
-    return '<span style="display:inline-flex;align-items:center;gap:8px;color:#94a3b8">' +
+    return '<span style="display:inline-flex;align-items:center;gap:8px;color:rgb(var(--t-400, 148 163 184))">' +
              '<span class="bl-spinner"></span>' +
              '<span>' + escapeHtml(message) + '</span>' +
            '</span>';
@@ -597,7 +595,7 @@
 
     loadWasm(function(err) {
       if (err) {
-        resultEl.innerHTML = '<span style="color:#f87171">Failed to load WASM: ' + escapeHtml(String(err)) + '</span>';
+        resultEl.innerHTML = '<span style="color:rgb(var(--t-red-400, 248 113 113))">Failed to load WASM: ' + escapeHtml(String(err)) + '</span>';
         resetButton(btn);
         return;
       }
@@ -648,7 +646,7 @@
     try {
       resultJson = wasm.evaluate(code);
     } catch (e) {
-      resultEl.innerHTML = '<span style="color:#f87171">Runtime error: ' + escapeHtml(String(e)) + '</span>';
+      resultEl.innerHTML = '<span style="color:rgb(var(--t-red-400, 248 113 113))">Runtime error: ' + escapeHtml(String(e)) + '</span>';
       timingEl.textContent = formatElapsed(t0);
       resetButton(btn);
       return;
@@ -658,7 +656,7 @@
     try {
       result = JSON.parse(resultJson);
     } catch (e) {
-      resultEl.innerHTML = '<span style="color:#94a3b8">' + escapeHtml(resultJson) + '</span>';
+      resultEl.innerHTML = '<span style="color:rgb(var(--t-400, 148 163 184))">' + escapeHtml(resultJson) + '</span>';
       timingEl.textContent = formatElapsed(t0);
       resetButton(btn);
       return;
@@ -674,13 +672,13 @@
         for (var pi = 0; pi < parts.length; pi++) {
           if (parts[pi].trimStart().indexOf('<svg') === 0) {
             var stdoutSvg = svgOutputHtml(parts[pi].trim());
-            lines.push(stdoutSvg || '<span style="color:#e2e8f0">' + escapeHtml(parts[pi]) + '</span>');
+            lines.push(stdoutSvg || '<span style="color:rgb(var(--t-200, 226 232 240))">' + escapeHtml(parts[pi]) + '</span>');
           } else if (parts[pi].trim()) {
-            lines.push('<span style="color:#e2e8f0">' + escapeHtml(parts[pi]) + '</span>');
+            lines.push('<span style="color:rgb(var(--t-200, 226 232 240))">' + escapeHtml(parts[pi]) + '</span>');
           }
         }
       } else {
-        lines.push('<span style="color:#e2e8f0">' + escapeHtml(stdoutText) + '</span>');
+        lines.push('<span style="color:rgb(var(--t-200, 226 232 240))">' + escapeHtml(stdoutText) + '</span>');
       }
     }
 
@@ -693,16 +691,16 @@
         if (valueSvg) {
           lines.push(valueSvg);
         } else {
-          var typeLabel = result.type ? '<span style="color:#94a3b8;font-size:11px"> : ' + escapeHtml(result.type) + '</span>' : '';
-          lines.push('<span style="color:#4ade80">\u2192 ' + escapeHtml(result.value) + typeLabel + '</span>');
+          var typeLabel = result.type ? '<span style="color:rgb(var(--t-400, 148 163 184));font-size:11px"> : ' + escapeHtml(result.type) + '</span>' : '';
+          lines.push('<span style="color:rgb(var(--t-green-400, 74 222 128))">\u2192 ' + escapeHtml(result.value) + typeLabel + '</span>');
         }
       }
     } else {
-      lines.push('<span style="color:#f87171">\u2716 ' + escapeHtml(result.error || 'Unknown error') + '</span>');
+      lines.push('<span style="color:rgb(var(--t-red-400, 248 113 113))">\u2716 ' + escapeHtml(result.error || 'Unknown error') + '</span>');
     }
 
     if (lines.length === 0) {
-      lines.push('<span style="color:#64748b">(no output)</span>');
+      lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">(no output)</span>');
     }
 
     resultEl.innerHTML = lines.join('\n');
@@ -868,7 +866,7 @@
   // Create tooltip element
   var docTooltip = document.createElement("div");
   docTooltip.id = "bl-doc-tooltip";
-  docTooltip.style.cssText = "display:none;position:fixed;z-index:9999;background:#1e293b;color:#e2e8f0;border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:12px;font-family:system-ui,sans-serif;pointer-events:none;max-width:350px;box-shadow:0 4px 12px rgba(0,0,0,0.3);white-space:nowrap;";
+  docTooltip.style.cssText = "display:none;position:fixed;z-index:9999;background:rgb(var(--s-800, 30 41 59));color:rgb(var(--t-200, 226 232 240));border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:12px;font-family:system-ui,sans-serif;pointer-events:none;max-width:350px;box-shadow:0 4px 12px rgba(0,0,0,0.3);white-space:nowrap;";
   document.body.appendChild(docTooltip);
 
   // Scan code blocks and wrap builtin names in hoverable spans
