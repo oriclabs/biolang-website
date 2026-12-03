@@ -191,10 +191,14 @@ jobs:
       - name: Stage practical books and verify stable URLs
         run: |
           cp -r _workflows/website/books/. _core/website/books/
+          # The biostatistics introduction links to this notebook beside the
+          # book; mdbook only copies what is under src/, so it is staged here.
+          cp _workflows/books/biostatistics/practical-statistics-validation.bln             _core/website/books/biostatistics/
           test -f _core/website/CNAME
           test "$(cat _core/website/CNAME)" = "lang.bio"
           test -f _core/website/books/language/html/index.html
           test -f _core/website/books/biostatistics/html/index.html
+          test -f _core/website/books/biostatistics/practical-statistics-validation.bln
           test -f _core/website/books/hbc-scrnaseq-validated/index.html
           test -f _core/website/books/statistics/index.html
           test -f _core/website/workbench/index.html
