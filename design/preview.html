@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BioLang design tokens</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  body { margin: 0; font: 15px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; background: #64748b; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); }
+  .mode { background: var(--bl-bg); color: var(--bl-text); padding: 28px; }
+  h2 { margin: 0 0 16px; font-size: 22px; }
+  .surfaces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .surface { border: 1px solid var(--bl-border); border-radius: 10px; padding: 12px 14px; }
+  .surface p { margin: 4px 0; display: flex; justify-content: space-between; }
+  .surface span { font-variant-numeric: tabular-nums; }
+  code { font: 12px ui-monospace, Consolas, monospace; color: var(--bl-dim); }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 18px 0; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; cursor: pointer; }
+  .solid { background: var(--bl-accent-solid); color: var(--bl-on-accent); border: 1px solid var(--bl-accent-solid); }
+  .ghost { background: var(--bl-panel); color: var(--bl-text); border: 1px solid var(--bl-border-strong); }
+  a { color: var(--bl-accent); }
+  input { font: inherit; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--bl-border-strong); background: var(--bl-panel); color: var(--bl-text); }
+  input::placeholder { color: var(--bl-muted); opacity: 1; }
+  .callout { flex: 1 1 220px; border-left: 3px solid; border-radius: 0 8px 8px 0; padding: 10px 14px; color: var(--bl-text); }
+  table { width: 100%; border-collapse: collapse; background: var(--bl-panel); border: 1px solid var(--bl-border); }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--bl-border); font-size: 13px; }
+  th { background: var(--bl-panel-soft); color: var(--bl-dim); font-weight: 600; }
+  td i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--bl-border-strong); margin-right: 8px; vertical-align: -2px; }
+</style>
+</head>
+<body>
+<div class="modes">
+<div class="mode" data-theme="light">
+  <h2>Light</h2>
+  <div class="surfaces">
+    <div class="surface" style="background:var(--bl-bg)">
+      <code>bg</code>
+      <p style="color:var(--bl-text)">text <span>15.05</span></p>
+      <p style="color:var(--bl-dim)">dim <span>7.20</span></p>
+      <p style="color:var(--bl-muted)">muted <span>5.14</span></p>
+      <p style="color:var(--bl-accent)">accent <span>9.32</span></p>
+      <p style="color:var(--bl-green)">green <span>5.94</span></p>
+      <p style="color:var(--bl-blue)">blue <span>5.89</span></p>
+      <p style="color:var(--bl-amber)">amber <span>5.41</span></p>
+      <p style="color:var(--bl-red)">red <span>5.86</span></p>
+    </div>
+    <div class="surface" style="background:var(--bl-panel)">
+      <code>panel</code>
+      <p style="color:var(--bl-text)">text <span>16.48</span></p>
+      <p style="color:var(--bl-dim)">dim <span>7.89</span></p>
+      <p style="color:var(--bl-muted)">muted <span>5.63</span></p>
+      <p style="color:var(--bl-accent)">accent <span>10.20</span></p>
+      <p style="color:var(--bl-green)">green <span>6.51</span></p>
+      <p style="color:var(--bl-blue)">blue <span>6.45</span></p>
+      <p style="color:var(--bl-amber)">amber <span>5.93</span></p>
+      <p style="color:var(--bl-red)">red <span>6.42</span></p>
+    </div>
+    <div class="surface" style="background:var(--bl-panel-soft)">
+      <code>panel-soft</code>
+      <p style="color:var(--bl-text)">text <span>13.95</span></p>
+      <p style="color:var(--bl-dim)">dim <span>6.68</span></p>
+      <p style="color:var(--bl-muted)">muted <span>4.76</span></p>
+      <p style="color:var(--bl-accent)">accent <span>8.64</span></p>
+      <p style="color:var(--bl-green)">green <span>5.51</span></p>
+      <p style="color:var(--bl-blue)">blue <span>5.46</span></p>
+      <p style="color:var(--bl-amber)">amber <span>5.02</span></p>
+      <p style="color:var(--bl-red)">red <span>5.43</span></p>
+    </div>
+  </div>
+  <div class="row">
+    <button class="solid">Primary button</button>
+    <button class="ghost">Secondary</button>
+    <a href="#">A link in running text</a>
+    <input placeholder="Placeholder text">
+  </div>
+  <div class="row">
+    <div class="callout" style="background:var(--bl-accent-soft);border-color:var(--bl-accent)"><strong style="color:var(--bl-accent)">accent</strong> Callout body text on the accent tint.</div>
+    <div class="callout" style="background:var(--bl-green-soft);border-color:var(--bl-green)"><strong style="color:var(--bl-green)">green</strong> Callout body text on the green tint.</div>
+    <div class="callout" style="background:var(--bl-blue-soft);border-color:var(--bl-blue)"><strong style="color:var(--bl-blue)">blue</strong> Callout body text on the blue tint.</div>
+    <div class="callout" style="background:var(--bl-amber-soft);border-color:var(--bl-amber)"><strong style="color:var(--bl-amber)">amber</strong> Callout body text on the amber tint.</div>
+    <div class="callout" style="background:var(--bl-red-soft);border-color:var(--bl-red)"><strong style="color:var(--bl-red)">red</strong> Callout body text on the red tint.</div>
+  </div>
+  <table>
+    <tr><th>Role</th><th>Value</th><th>Used for</th></tr>
+    <tr><td><i style="background:var(--bl-bg)"></i><code>--bl-bg</code></td><td><code>#f3f5f4</code></td><td>Page background</td></tr>
+    <tr><td><i style="background:var(--bl-panel)"></i><code>--bl-panel</code></td><td><code>#ffffff</code></td><td>Cards, dialogs, raised surfaces</td></tr>
+    <tr><td><i style="background:var(--bl-panel-soft)"></i><code>--bl-panel-soft</code></td><td><code>#e9edeb</code></td><td>Inset areas, code, table headers</td></tr>
+    <tr><td><i style="background:var(--bl-border)"></i><code>--bl-border</code></td><td><code>#d9dfdc</code></td><td>Dividers and outlines</td></tr>
+    <tr><td><i style="background:var(--bl-border-strong)"></i><code>--bl-border-strong</code></td><td><code>#b9c2be</code></td><td>Input outlines, emphasised dividers</td></tr>
+    <tr><td><i style="background:var(--bl-text)"></i><code>--bl-text</code></td><td><code>#16202a</code></td><td>Body text and headings</td></tr>
+    <tr><td><i style="background:var(--bl-dim)"></i><code>--bl-dim</code></td><td><code>#46535f</code></td><td>Secondary text</td></tr>
+    <tr><td><i style="background:var(--bl-muted)"></i><code>--bl-muted</code></td><td><code>#5c6975</code></td><td>Captions, placeholders, the faintest text allowed</td></tr>
+    <tr><td><i style="background:var(--bl-accent)"></i><code>--bl-accent</code></td><td><code>#43308f</code></td><td>Links and accent text</td></tr>
+    <tr><td><i style="background:var(--bl-accent-solid)"></i><code>--bl-accent-solid</code></td><td><code>#43308f</code></td><td>Primary button background</td></tr>
+    <tr><td><i style="background:var(--bl-on-accent)"></i><code>--bl-on-accent</code></td><td><code>#ffffff</code></td><td>Label on a primary button</td></tr>
+    <tr><td><i style="background:var(--bl-accent-soft)"></i><code>--bl-accent-soft</code></td><td><code>#e9e5f7</code></td><td>Tinted background behind accent text</td></tr>
+    <tr><td><i style="background:var(--bl-green)"></i><code>--bl-green</code></td><td><code>#1a6b43</code></td><td>A trace. Success, and strings in code</td></tr>
+    <tr><td><i style="background:var(--bl-green-soft)"></i><code>--bl-green-soft</code></td><td><code>#dcefe3</code></td><td>Success callout background</td></tr>
+    <tr><td><i style="background:var(--bl-blue)"></i><code>--bl-blue</code></td><td><code>#1d5fa8</code></td><td>C trace. Information, and function names in code</td></tr>
+    <tr><td><i style="background:var(--bl-blue-soft)"></i><code>--bl-blue-soft</code></td><td><code>#dde9f7</code></td><td>Information callout background</td></tr>
+    <tr><td><i style="background:var(--bl-amber)"></i><code>--bl-amber</code></td><td><code>#8a5a00</code></td><td>G trace. Warning, and numbers in code</td></tr>
+    <tr><td><i style="background:var(--bl-amber-soft)"></i><code>--bl-amber-soft</code></td><td><code>#f6ead0</code></td><td>Warning callout background</td></tr>
+    <tr><td><i style="background:var(--bl-red)"></i><code>--bl-red</code></td><td><code>#b3273c</code></td><td>T trace. Errors only</td></tr>
+    <tr><td><i style="background:var(--bl-red-soft)"></i><code>--bl-red-soft</code></td><td><code>#f8dfe2</code></td><td>Error callout background</td></tr>
+  </table>
+</div>
+<div class="mode" data-theme="dark">
+  <h2>Dark</h2>
+  <div class="surfaces">
+    <div class="surface" style="background:var(--bl-bg)">
+      <code>bg</code>
+      <p style="color:var(--bl-text)">text <span>14.98</span></p>
+      <p style="color:var(--bl-dim)">dim <span>8.63</span></p>
+      <p style="color:var(--bl-muted)">muted <span>6.83</span></p>
+      <p style="color:var(--bl-accent)">accent <span>8.22</span></p>
+      <p style="color:var(--bl-green)">green <span>9.39</span></p>
+      <p style="color:var(--bl-blue)">blue <span>7.93</span></p>
+      <p style="color:var(--bl-amber)">amber <span>9.83</span></p>
+      <p style="color:var(--bl-red)">red <span>7.72</span></p>
+    </div>
+    <div class="surface" style="background:var(--bl-panel)">
+      <code>panel</code>
+      <p style="color:var(--bl-text)">text <span>13.48</span></p>
+      <p style="color:var(--bl-dim)">dim <span>7.77</span></p>
+      <p style="color:var(--bl-muted)">muted <span>6.15</span></p>
+      <p style="color:var(--bl-accent)">accent <span>7.40</span></p>
+      <p style="color:var(--bl-green)">green <span>8.46</span></p>
+      <p style="color:var(--bl-blue)">blue <span>7.14</span></p>
+      <p style="color:var(--bl-amber)">amber <span>8.85</span></p>
+      <p style="color:var(--bl-red)">red <span>6.95</span></p>
+    </div>
+    <div class="surface" style="background:var(--bl-panel-soft)">
+      <code>panel-soft</code>
+      <p style="color:var(--bl-text)">text <span>11.58</span></p>
+      <p style="color:var(--bl-dim)">dim <span>6.67</span></p>
+      <p style="color:var(--bl-muted)">muted <span>5.28</span></p>
+      <p style="color:var(--bl-accent)">accent <span>6.35</span></p>
+      <p style="color:var(--bl-green)">green <span>7.26</span></p>
+      <p style="color:var(--bl-blue)">blue <span>6.13</span></p>
+      <p style="color:var(--bl-amber)">amber <span>7.60</span></p>
+      <p style="color:var(--bl-red)">red <span>5.97</span></p>
+    </div>
+  </div>
+  <div class="row">
+    <button class="solid">Primary button</button>
+    <button class="ghost">Secondary</button>
+    <a href="#">A link in running text</a>
+    <input placeholder="Placeholder text">
+  </div>
+  <div class="row">
+    <div class="callout" style="background:var(--bl-accent-soft);border-color:var(--bl-accent)"><strong style="color:var(--bl-accent)">accent</strong> Callout body text on the accent tint.</div>
+    <div class="callout" style="background:var(--bl-green-soft);border-color:var(--bl-green)"><strong style="color:var(--bl-green)">green</strong> Callout body text on the green tint.</div>
+    <div class="callout" style="background:var(--bl-blue-soft);border-color:var(--bl-blue)"><strong style="color:var(--bl-blue)">blue</strong> Callout body text on the blue tint.</div>
+    <div class="callout" style="background:var(--bl-amber-soft);border-color:var(--bl-amber)"><strong style="color:var(--bl-amber)">amber</strong> Callout body text on the amber tint.</div>
+    <div class="callout" style="background:var(--bl-red-soft);border-color:var(--bl-red)"><strong style="color:var(--bl-red)">red</strong> Callout body text on the red tint.</div>
+  </div>
+  <table>
+    <tr><th>Role</th><th>Value</th><th>Used for</th></tr>
+    <tr><td><i style="background:var(--bl-bg)"></i><code>--bl-bg</code></td><td><code>#101623</code></td><td>Page background</td></tr>
+    <tr><td><i style="background:var(--bl-panel)"></i><code>--bl-panel</code></td><td><code>#182031</code></td><td>Cards, dialogs, raised surfaces</td></tr>
+    <tr><td><i style="background:var(--bl-panel-soft)"></i><code>--bl-panel-soft</code></td><td><code>#222c40</code></td><td>Inset areas, code, table headers</td></tr>
+    <tr><td><i style="background:var(--bl-border)"></i><code>--bl-border</code></td><td><code>#2c374c</code></td><td>Dividers and outlines</td></tr>
+    <tr><td><i style="background:var(--bl-border-strong)"></i><code>--bl-border-strong</code></td><td><code>#3e4b63</code></td><td>Input outlines, emphasised dividers</td></tr>
+    <tr><td><i style="background:var(--bl-text)"></i><code>--bl-text</code></td><td><code>#e6eaf0</code></td><td>Body text and headings</td></tr>
+    <tr><td><i style="background:var(--bl-dim)"></i><code>--bl-dim</code></td><td><code>#aab4c3</code></td><td>Secondary text</td></tr>
+    <tr><td><i style="background:var(--bl-muted)"></i><code>--bl-muted</code></td><td><code>#94a0b2</code></td><td>Captions, placeholders, the faintest text allowed</td></tr>
+    <tr><td><i style="background:var(--bl-accent)"></i><code>--bl-accent</code></td><td><code>#b3a4f5</code></td><td>Links and accent text</td></tr>
+    <tr><td><i style="background:var(--bl-accent-solid)"></i><code>--bl-accent-solid</code></td><td><code>#5a43c4</code></td><td>Primary button background</td></tr>
+    <tr><td><i style="background:var(--bl-on-accent)"></i><code>--bl-on-accent</code></td><td><code>#ffffff</code></td><td>Label on a primary button</td></tr>
+    <tr><td><i style="background:var(--bl-accent-soft)"></i><code>--bl-accent-soft</code></td><td><code>#2a2550</code></td><td>Tinted background behind accent text</td></tr>
+    <tr><td><i style="background:var(--bl-green)"></i><code>--bl-green</code></td><td><code>#5fd08f</code></td><td>A trace. Success, and strings in code</td></tr>
+    <tr><td><i style="background:var(--bl-green-soft)"></i><code>--bl-green-soft</code></td><td><code>#12382a</code></td><td>Success callout background</td></tr>
+    <tr><td><i style="background:var(--bl-blue)"></i><code>--bl-blue</code></td><td><code>#6fb0f5</code></td><td>C trace. Information, and function names in code</td></tr>
+    <tr><td><i style="background:var(--bl-blue-soft)"></i><code>--bl-blue-soft</code></td><td><code>#14304f</code></td><td>Information callout background</td></tr>
+    <tr><td><i style="background:var(--bl-amber)"></i><code>--bl-amber</code></td><td><code>#f0b54a</code></td><td>G trace. Warning, and numbers in code</td></tr>
+    <tr><td><i style="background:var(--bl-amber-soft)"></i><code>--bl-amber-soft</code></td><td><code>#3d2f0c</code></td><td>Warning callout background</td></tr>
+    <tr><td><i style="background:var(--bl-red)"></i><code>--bl-red</code></td><td><code>#f58a97</code></td><td>T trace. Errors only</td></tr>
+    <tr><td><i style="background:var(--bl-red-soft)"></i><code>--bl-red-soft</code></td><td><code>#45191f</code></td><td>Error callout background</td></tr>
+  </table>
+</div>
+</div>
+</body>
+</html>

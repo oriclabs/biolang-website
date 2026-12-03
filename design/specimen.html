@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BioLang design specimen</title>
+<script src="theme.js"></script>
+<script>if (/[?&]theme=(light|dark)/.test(location.search)) document.documentElement.setAttribute("data-theme", RegExp.$1);</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Atkinson+Hyperlegible+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  :root {
+    --font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+    --font-code: "Atkinson Hyperlegible Mono", ui-monospace, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bl-bg); color: var(--bl-text); font: 17px/1.6 var(--font-text); }
+  a { color: var(--bl-accent); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--bl-accent); outline-offset: 2px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+
+  header .wrap { display: flex; align-items: baseline; gap: 28px; padding-top: 18px; padding-bottom: 14px; }
+  .name { font-weight: 700; font-size: 20px; color: var(--bl-text); text-decoration: none; margin-right: auto; }
+  header nav { display: flex; gap: 22px; }
+  header nav a { color: var(--bl-dim); text-decoration: none; }
+  header nav a:hover { color: var(--bl-text); text-decoration: underline; }
+  .mode { font: inherit; font-size: 15px; background: none; color: var(--bl-dim); border: 1px solid var(--bl-border-strong); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+
+  /* The one decoration: a real sequence, one tick per base, in the four trace colours. */
+  .read { display: flex; height: 10px; }
+  .read i { flex: 1; }
+  .read .A { background: var(--bl-green); } .read .C { background: var(--bl-blue); }
+  .read .G { background: var(--bl-amber); } .read .T { background: var(--bl-red); }
+  .read-note { font-size: 14px; color: var(--bl-muted); margin: 6px 0 0; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; padding: 56px 0 64px; }
+  h1 { font-size: 52px; line-height: 1.08; letter-spacing: -0.02em; font-weight: 700; margin: 0 0 20px; }
+  .lede { font-size: 20px; line-height: 1.5; color: var(--bl-dim); margin: 0 0 28px; max-width: 30em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 26px; }
+  .button { font: inherit; font-weight: 600; padding: 10px 20px; border-radius: 4px; text-decoration: none; border: 1px solid var(--bl-accent-solid); }
+  .button.primary { background: var(--bl-accent-solid); color: var(--bl-on-accent); }
+  .button.plain { background: transparent; color: var(--bl-accent); border-color: var(--bl-border-strong); }
+  .install { font: 15px/1.5 var(--font-code); background: var(--bl-panel-soft); border-left: 3px solid var(--bl-accent); padding: 10px 14px; overflow-x: auto; white-space: nowrap; }
+
+  pre, code { font-family: var(--font-code); }
+  .code { background: var(--bl-panel); border: 1px solid var(--bl-border); border-radius: 6px; overflow: hidden; }
+  .code .file { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--bl-border); font-size: 14px; color: var(--bl-dim); background: var(--bl-panel-soft); }
+  .code .file button { font: inherit; font-weight: 600; background: var(--bl-accent-solid); color: var(--bl-on-accent); border: 0; border-radius: 4px; padding: 3px 14px; cursor: pointer; }
+  .code pre { margin: 0; padding: 16px 18px; font-size: 15px; line-height: 1.6; overflow-x: auto; }
+  .k { color: var(--bl-accent); font-weight: 600; } .s { color: var(--bl-green); } .n { color: var(--bl-amber); }
+  .f { color: var(--bl-blue); } .c { color: var(--bl-muted); }
+  .out { border-top: 1px solid var(--bl-border); padding: 12px 18px; font: 14px/1.6 var(--font-code); color: var(--bl-dim); background: var(--bl-panel-soft); white-space: pre; overflow-x: auto; }
+
+  section { padding: 44px 0; border-top: 1px solid var(--bl-border); }
+  h2 { font-size: 30px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 10px; }
+  section > .wrap > p { color: var(--bl-dim); max-width: 38em; margin: 0 0 22px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; background: var(--bl-panel); }
+  th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--bl-border); }
+  th { font-weight: 600; color: var(--bl-dim); background: var(--bl-panel-soft); }
+  td.num, th.num { text-align: right; font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+  .tier { font-weight: 600; }
+  .note { border-left: 3px solid; padding: 10px 14px; margin: 0 0 10px; }
+  .note strong { display: block; }
+  .note.ok { background: var(--bl-green-soft); border-color: var(--bl-green); } .note.ok strong { color: var(--bl-green); }
+  .note.info { background: var(--bl-blue-soft); border-color: var(--bl-blue); } .note.info strong { color: var(--bl-blue); }
+  .note.warn { background: var(--bl-amber-soft); border-color: var(--bl-amber); } .note.warn strong { color: var(--bl-amber); }
+  .note.err { background: var(--bl-red-soft); border-color: var(--bl-red); } .note.err strong { color: var(--bl-red); }
+  footer { border-top: 1px solid var(--bl-border); padding: 22px 0 40px; color: var(--bl-muted); font-size: 15px; }
+
+  @media (max-width: 860px) {
+    .hero, .split { grid-template-columns: 1fr; gap: 28px; }
+    h1 { font-size: 38px; }
+    header nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="name" href="#">BioLang</a>
+    <nav><a href="#">Docs</a><a href="#">Playground</a><a href="#">Books</a><a href="#">Packages</a></nav>
+    <button class="mode" id="mode" type="button">Dark mode</button>
+  </div>
+  <div class="read" id="read" aria-hidden="true"></div>
+</header>
+
+<main>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1>A language for bioinformatics</h1>
+        <p class="lede">Read a FASTQ, filter it, and write the report in a dozen lines. DNA, RNA and protein are built-in types, and everything flows through pipes.</p>
+        <div class="actions">
+          <a class="button primary" href="#">Install BioLang</a>
+          <a class="button plain" href="#">Open the playground</a>
+        </div>
+        <div class="install">curl -fsSL https://biolang.dev/install.sh | sh</div>
+      </div>
+      <div class="code">
+        <div class="file"><span>qc_report.bl</span><button type="button">Run</button></div>
+<pre><span class="c"># Mean quality and GC content for every read</span>
+<span class="k">let</span> records = <span class="f">read_fastq</span>(<span class="s">"sample_R1.fastq"</span>)
+
+<span class="k">let</span> qualities = records |> <span class="f">map</span>(|record| {
+  {
+    name: record.id,
+    length: record.length,
+    mean_quality: <span class="f">mean_phred</span>(record.quality),
+    gc_content: <span class="f">gc_content</span>(record.seq)
+  }
+})
+
+<span class="k">let</span> mean_qual = qualities
+  |> <span class="f">map</span>(|r| r.mean_quality)
+  |> <span class="f">mean</span>()
+<span class="f">println</span>(<span class="s">f"Total reads: {len(records)}"</span>)
+<span class="f">println</span>(<span class="s">f"Mean quality: {round(mean_qual, 2)}"</span>)</pre>
+        <div class="out">Total reads: 25000
+Mean quality: 33.41</div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <h2>Tables and messages</h2>
+      <p>The same four colours mark status everywhere: in a result, in a callout and in the editor.</p>
+      <div class="split">
+        <table>
+          <tr><th>Read</th><th class="num">Length</th><th class="num">Mean quality</th><th class="num">GC</th><th>Tier</th></tr>
+          <tr><td>read_0001</td><td class="num">151</td><td class="num">36.82</td><td class="num">0.4901</td><td class="tier" style="color:var(--bl-green)">excellent</td></tr>
+          <tr><td>read_0002</td><td class="num">151</td><td class="num">31.07</td><td class="num">0.5232</td><td class="tier" style="color:var(--bl-blue)">good</td></tr>
+          <tr><td>read_0003</td><td class="num">148</td><td class="num">22.45</td><td class="num">0.4527</td><td class="tier" style="color:var(--bl-amber)">acceptable</td></tr>
+          <tr><td>read_0004</td><td class="num">97</td><td class="num">14.90</td><td class="num">0.6186</td><td class="tier" style="color:var(--bl-red)">poor</td></tr>
+        </table>
+        <div>
+          <div class="note ok"><strong>Report written</strong>qc_report.tsv, 24,112 reads passed.</div>
+          <div class="note info"><strong>Reading a compressed file</strong>read_fastq opens .fastq.gz directly.</div>
+          <div class="note warn"><strong>888 reads below the threshold</strong>They are left out of the report.</div>
+          <div class="note err"><strong>sample_R2.fastq was not found</strong>Check the path, or set FASTQ_INPUT.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">BioLang is open source. This page is a specimen of the proposed design, not the live site.</div></footer>
+
+<script>
+  // First bases of the phiX174 genome, the control every sequencing run carries.
+  var bases = "GAGTTTTATCGCTTCCATGACGCAGAAGTTAACACTTTCGGATATTTCTGATGAGTCGAAAAATTATCTTGATAAAGCAGGAATTACTACTGCTTGTTTACGAATTAAATCGAAGTGGACTGCTGGCGGAAAATGAGAAAATTCGACCTATCCTTGCGCAGCTCGAGAAGCTCTTACTTTGCGACCTTTCGCCATCAACTAACGATTCTGTCAAAAACTGACGCGTTGGATGAGGAGAAGTGGCTTAATATGCTTGGCACG";
+  document.getElementById("read").innerHTML = bases.split("").map(function (b) { return '<i class="' + b + '"></i>'; }).join("");
+  var button = document.getElementById("mode");
+  function label() { button.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; }
+  button.addEventListener("click", function () { BioLangTheme.toggle(); label(); });
+  label();
+</script>
+</body>
+</html>
