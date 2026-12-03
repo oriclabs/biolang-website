@@ -15,7 +15,9 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const FILES = [
+// A book built by mdBook takes one stand-alone stylesheet (--book).
+const book = process.argv.includes("--book");
+const FILES = book ? ["book.css"] : [
   "tokens.css",
   "base.css",
   "theme.js",
@@ -34,9 +36,10 @@ const hash = (file) => {
   return createHash("sha256").update(data).digest("hex");
 };
 
-const target = process.argv[2] ? resolve(process.argv[2]) : null;
+const where = process.argv.slice(2).find((a) => !a.startsWith("--"));
+const target = where ? resolve(where) : null;
 if (!target) {
-  console.error("usage: node design/sync.mjs <target directory>");
+  console.error("usage: node design/sync.mjs <target directory> [--book]");
   process.exit(2);
 }
 
