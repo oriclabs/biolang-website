@@ -50,3 +50,18 @@
 .bl-read .T { background: var(--bl-red); }
 
 :focus-visible { outline: 2px solid var(--bl-accent); outline-offset: 2px; }
+
+/* Icons from design/icons.svg. They take the size and colour of the text
+ * they sit in; stroke attributes are set here because a sprite's own do not
+ * reach a symbol used from another file. */
+.bl-icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  vertical-align: -0.2em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

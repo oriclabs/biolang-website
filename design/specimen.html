@@ -20,7 +20,7 @@
   header nav { display: flex; gap: 22px; }
   header nav a { color: var(--bl-dim); text-decoration: none; }
   header nav a:hover { color: var(--bl-text); text-decoration: underline; }
-  .mode { font: inherit; font-size: 15px; background: none; color: var(--bl-dim); border: 1px solid var(--bl-border-strong); border-radius: 4px; padding: 3px 10px; cursor: pointer; }
+  .mode { font: inherit; font-size: 17px; line-height: 1; background: none; color: var(--bl-dim); border: 1px solid var(--bl-border-strong); border-radius: 4px; padding: 6px 8px; cursor: pointer; }
 
 
   .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 48px; align-items: start; padding: 56px 0 64px; }
@@ -70,7 +70,7 @@
   <div class="wrap">
     <a class="name" href="#">BioLang</a>
     <nav><a href="#">Docs</a><a href="#">Playground</a><a href="#">Books</a><a href="#">Packages</a></nav>
-    <button class="mode" id="mode" type="button">Dark mode</button>
+    <button class="mode" id="mode" type="button" aria-label="Switch to dark mode"><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-moon"></use></svg></button>
   </div>
   <div class="bl-read" aria-hidden="true"></div>
 </header>
@@ -82,13 +82,13 @@
         <h1>A language for bioinformatics</h1>
         <p class="lede">Read a FASTQ, filter it, and write the report in a dozen lines. DNA, RNA and protein are built-in types, and everything flows through pipes.</p>
         <div class="actions">
-          <a class="button primary" href="#">Install BioLang</a>
+          <a class="button primary" href="#"><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-download"></use></svg> Install BioLang</a>
           <a class="button plain" href="#">Open the playground</a>
         </div>
         <div class="install">curl -fsSL https://biolang.dev/install.sh | sh</div>
       </div>
       <div class="code">
-        <div class="file"><span>qc_report.bl</span><button type="button">Run</button></div>
+        <div class="file"><span>qc_report.bl</span><button type="button"><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-play"></use></svg> Run</button></div>
 <pre><span class="c"># Mean quality and GC content for every read</span>
 <span class="k">let</span> records = <span class="f">read_fastq</span>(<span class="s">"sample_R1.fastq"</span>)
 
@@ -125,10 +125,10 @@ Mean quality: 33.41</div>
           <tr><td>read_0004</td><td class="num">97</td><td class="num">14.90</td><td class="num">0.6186</td><td class="tier" style="color:var(--bl-red)">poor</td></tr>
         </table>
         <div>
-          <div class="note ok"><strong>Report written</strong>qc_report.tsv, 24,112 reads passed.</div>
-          <div class="note info"><strong>Reading a compressed file</strong>read_fastq opens .fastq.gz directly.</div>
-          <div class="note warn"><strong>888 reads below the threshold</strong>They are left out of the report.</div>
-          <div class="note err"><strong>sample_R2.fastq was not found</strong>Check the path, or set FASTQ_INPUT.</div>
+          <div class="note ok"><strong><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-circle-check"></use></svg> Report written</strong>qc_report.tsv, 24,112 reads passed.</div>
+          <div class="note info"><strong><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-info"></use></svg> Reading a compressed file</strong>read_fastq opens .fastq.gz directly.</div>
+          <div class="note warn"><strong><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-triangle-alert"></use></svg> 888 reads below the threshold</strong>They are left out of the report.</div>
+          <div class="note err"><strong><svg class="bl-icon" aria-hidden="true"><use href="icons.svg#bl-icon-circle-x"></use></svg> sample_R2.fastq was not found</strong>Check the path, or set FASTQ_INPUT.</div>
         </div>
       </div>
     </div>
@@ -140,7 +140,11 @@ Mean quality: 33.41</div>
 <script src="read.js"></script>
 <script>
   var button = document.getElementById("mode");
-  function label() { button.textContent = document.documentElement.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode"; }
+  function label() {
+    var dark = document.documentElement.getAttribute("data-theme") === "dark";
+    button.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    button.querySelector("use").setAttribute("href", "icons.svg#bl-icon-" + (dark ? "sun" : "moon"));
+  }
   button.addEventListener("click", function () { BioLangTheme.toggle(); label(); });
   label();
 </script>

@@ -20,6 +20,7 @@ const FILES = [
   "base.css",
   "theme.js",
   "read.js",
+  "icons.svg",
   "fonts/atkinson-hyperlegible-next.woff2",
   "fonts/atkinson-hyperlegible-mono.woff2",
   "fonts/LICENSE.txt",
