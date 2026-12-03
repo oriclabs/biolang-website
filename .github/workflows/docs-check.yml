@@ -1,0 +1,68 @@
+name: Check documentation samples
+
+# Runs every code sample in docs/ through the latest released bl. It is on a
+# schedule and not on push: a run takes several minutes, and a sample that
+# fails must not hold back publishing an unrelated edit. A release that breaks
+# a documented sample shows up here within a week.
+
+on:
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+    inputs:
+      release:
+        description: BioLang release tag to test against (default latest)
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-check
+  cancel-in-progress: true
+
+jobs:
+  samples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BIOLANG_NO_UPDATE_CHECK: "1"
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Download the released bl
+        id: bl
+        run: |
+          tag="${{ inputs.release }}"
+          if [ -z "$tag" ]; then
+            tag=$(gh release view -R oriclabs/biolang --json tagName --jq .tagName)
+          fi
+          mkdir -p _bl
+          gh release download "$tag" -R oriclabs/biolang \
+            -p biolang-linux-x86_64.tar.gz -p checksums.sha256 -D _bl
+          (cd _bl && grep ' biolang-linux-x86_64.tar.gz$' checksums.sha256 | sha256sum -c -)
+          tar xzf _bl/biolang-linux-x86_64.tar.gz -C _bl
+          _bl/bl --version
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # The samples read the data files that ship with the books, so the
+      # source is checked out at the same release as the binary.
+      - name: Check out BioLang at that release
+        uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang
+          ref: ${{ steps.bl.outputs.tag }}
+          path: _core
+
+      - name: Run every documentation sample
+        env:
+          BIOLANG_CLI: ${{ github.workspace }}/_bl/bl
+          BIOLANG_SOURCE: ${{ github.workspace }}/_core
+        run: node scripts/check-doc-blocks.mjs
