@@ -24,74 +24,184 @@
       <article class="prose prose-invert max-w-none">
         <h1>NCBI</h1>
         <p>
-          The NCBI client provides access to the National Center for Biotechnology Information
-          databases via E-utilities and the newer Datasets API. It covers gene search, sequence
-          retrieval, literature queries, taxonomy lookups, and BLAST submissions. Set the
-          <code>NCBI_API_KEY</code> environment variable for higher rate limits (10 req/s
-          instead of 3 req/s).
+          The NCBI client calls the National Center for Biotechnology Information
+          E-utilities. It covers database search, record and sequence retrieval, document
+          summaries and PubMed queries. There is no BLAST or taxonomy function.
+        </p>
+        <p>
+          NCBI allows about 3 requests per second without an API key and 10 with one. Set the
+          <code>NCBI_API_KEY</code> environment variable to use a key. BioLang does not
+          throttle or retry: a script that sends requests faster than the limit fails with
+          <code>IOError: rate limited</code>. In a loop, put a <code>sleep(400)</code>
+          (milliseconds) between calls.
         </p>
 
         <h2>ncbi_search</h2>
         <p>
-          Search any NCBI database (gene, pubmed, nucleotide, protein, sra, etc.) and return
-          structured results:
+          Search any Entrez database (gene, pubmed, nucleotide, protein, sra, etc.). Returns
+          a List of ID strings, 20 at most unless you pass a different maximum. The term is
+          sent as written, so a bare word is a free-text search across every organism:
         </p>
         <pre><code class="language-biolang"># ncbi_search(db, term, [max_results])
 
-# Search the gene database — returns list of ID strings
-let results = ncbi_search("gene", "BRCA1")
+# A fielded query finds the one human gene — returns a list of ID strings
+let results = ncbi_search("gene", "BRCA1[sym] AND human[orgn]")
 println(results)
 # => ["672"]
+
+# A bare word is free text: this returns 20 gene IDs from many organisms,
+# and 672 is not among them
+let loose = ncbi_search("gene", "BRCA1")
+println(loose |> len())
+sleep(400)
 
 # Search PubMed for articles
 let articles = ncbi_search("pubmed", "CRISPR AND cancer", 10)
 articles |> println()
+sleep(400)
 
 # Search the nucleotide database
 let seqs = ncbi_search("nucleotide", "human mitochondria complete genome", 5)
 println(seqs)
+sleep(400)
 
 # Search SRA for sequencing runs
 let runs = ncbi_search("sra", "RNA-seq human liver", 20)
-println(runs)
-
-# Advanced query syntax (Entrez query language)
-results = ncbi_search("gene", "BRCA1[Gene] AND Homo sapiens[Organism]")</code></pre>
+println(runs)</code></pre>
 
         <h2>ncbi_fetch</h2>
         <p>
-          Fetch full records from NCBI by ID. The first argument is the ID (or list of IDs),
-          the second is the database, and the optional third is the return type:
+          Fetch full records by ID as text. The first argument is the ID (or list of IDs),
+          the second is the database, and the optional third is the return type. Without a
+          return type, <code>nucleotide</code> and <code>protein</code> give FASTA,
+          <code>pubmed</code> gives abstracts, and every other database gives XML:
         </p>
         <pre><code class="language-biolang"># ncbi_fetch(ids, db, [rettype]) — raw E-utilities efetch
-# Returns text in the requested format
+# Returns one Str in the requested format
 
-# Fetch a gene record in FASTA format
-let text = ncbi_fetch("NC_000017.11", "nucleotide", "fasta")
+# Fetch an mRNA record in FASTA format
+let text = ncbi_fetch("NM_000546", "nucleotide", "fasta")
 println(text)
+sleep(400)
 
-# Fetch multiple gene summaries
-let ids = ["672", "7157", "1956"]   # BRCA1, TP53, EGFR
-text = ncbi_fetch(ids, "gene")
+# Fetch PubMed abstracts for two articles, as one block of text
+let abstracts = ncbi_fetch(["33257863", "32015508"], "pubmed", "abstract")
+println(abstracts)</code></pre>
+        <p>
+          The accession decides how much comes back. <code>NC_000017.11</code> is the whole
+          of chromosome 17, about 84 MB of FASTA, and a <code>gene</code> record in XML runs
+          to tens of megabytes. For a few fields about a gene, use
+          <code>ncbi_summary</code> or <code>ncbi_gene</code> instead.
+        </p>
 
-# Fetch PubMed abstracts
-let abstracts = ncbi_fetch(["33257863", "32015508"], "pubmed", "abstract")</code></pre>
+        <h2>ncbi_summary</h2>
+        <p>
+          Fetch document summaries. Takes an ID (or list of IDs) and a database, and returns
+          a List of Records, one per ID. Each record has <code>uid</code> plus the fields
+          E-utilities returns for that database, under NCBI's own lower-case names; for
+          <code>gene</code> these include <code>name</code>, <code>description</code>,
+          <code>chromosome</code>, <code>maplocation</code>, <code>organism</code> (a
+          record) and <code>summary</code>:
+        </p>
+        <pre><code class="language-biolang"># ncbi_summary(ids, db)
+let docs = ncbi_summary(["672", "7157"], "gene")   # BRCA1, TP53
+docs |> each(|d| println(d.uid, d.name, d.maplocation, d.organism.scientificname))</code></pre>
 
         <h2>ncbi_gene / ncbi_pubmed / ncbi_sequence</h2>
         <p>
-          Convenience functions that wrap <code>ncbi_search</code> for common use cases:
+          Convenience functions for common lookups.
         </p>
-        <pre><code class="language-biolang"># ncbi_gene(term, [max]) — search the gene database
+        <p>
+          <code>ncbi_gene(term, [max])</code> searches the gene database. A bare symbol such
+          as <code>"BRCA1"</code> &mdash; one word of letters, digits, <code>-</code>,
+          <code>.</code> or <code>_</code> that is not all digits &mdash; is looked up as a
+          human gene symbol first (<code>BRCA1[sym] AND human[orgn]</code>). If that finds
+          nothing, or the term has a field tag, a space or a wildcard, the term is searched
+          as written. When the search finds exactly one gene, the result is a Record:
+          <code>{id, symbol, name, description, organism, chromosome, location, summary}</code>.
+          Otherwise it is a List of ID strings (10 at most by default). A symbol can match
+          more than one record &mdash; <code>ncbi_gene("MYC")</code> returns three IDs, with
+          4609 (MYC) first &mdash; so check <code>type()</code> before reading fields when
+          the input is not known in advance.
+        </p>
+        <pre><code class="language-biolang"># ncbi_gene(term, [max]) — a bare symbol is the human gene
 let gene = ncbi_gene("BRCA1")
-println(gene)
+println(gene.id, gene.symbol, gene.chromosome, gene.location)
+# => 672 BRCA1 17 17q21.31
+println(gene.description)   # => BRCA1 DNA repair associated
+sleep(400)
 
-# ncbi_pubmed(term, [max]) — search PubMed
+# A query with a field tag is searched as written; several hits give a list of IDs
+let mouse = ncbi_gene("Brca1[sym] AND mouse[orgn]")
+println(type(mouse), mouse)
+sleep(400)
+
+# ncbi_pubmed(term, [max]) — search PubMed, returns a list of PMID strings
 let pubs = ncbi_pubmed("CRISPR AND cancer", 10)
 println(pubs)
+sleep(400)
 
-# ncbi_sequence(id) — fetch a sequence as FASTA text
-let seq = ncbi_sequence("NC_000017.11")
+# ncbi_sequence(id) — fetch a nucleotide sequence as FASTA text
+let seq = ncbi_sequence("NM_000546")
 println(seq)</code></pre>
+
+        <h2>PubMed helpers</h2>
+        <p>
+          Three more functions use the same E-utilities endpoints for literature work.
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pubmed_search(query, [max])</td>
+                <td class="py-3 px-4">Record <code>{count, ids}</code>: the total number of matching articles and a List of up to <code>max</code> PMID strings (default 10)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pubmed_abstract(pmid)</td>
+                <td class="py-3 px-4">Str: the citation, authors, abstract and identifiers as PubMed's plain-text abstract format. The PMID must be a Str</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">paper_score(pmid_or_query)</td>
+                <td class="py-3 px-4">Record <code>{pmid, title, journal, pub_date, doi, authors, pub_types, quality_indicators}</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># pubmed_search gives the total as well as the IDs
+let hits = pubmed_search("BRCA1 breast cancer", 5)
+println(hits.count, "articles; first five:", hits.ids)
+sleep(400)
+
+# pubmed_abstract returns plain text
+let text = pubmed_abstract("17284678")
+println(text)
+sleep(400)
+
+# paper_score summarises one article
+let paper = paper_score("17284678")
+println(paper.title)
+println(paper.journal, paper.pub_date)        # => Genome Res 2007 Mar
+println(paper.authors |> len(), "authors")
+println(paper.pub_types)
+println(paper.quality_indicators)             # => []</code></pre>
+        <p>
+          <code>paper_score</code> takes a PMID (Int or all-digit Str) or a search query; for
+          a query it summarises the first PubMed hit only. Despite the name it returns no
+          score. <code>quality_indicators</code> is the subset of a fixed keyword list
+          (meta-analysis, systematic review, randomized, cohort, case-control, double-blind,
+          genome-wide, clinical trial and similar) found in the title or the publication
+          types. The abstract is not read, so an empty list says nothing about the study.
+          <code>doi</code> is PubMed's <code>elocationid</code> field: it keeps the
+          <code>doi: </code> prefix and is an empty string for older records that list the
+          DOI elsewhere. An optional second argument names the Entrez database to search,
+          but the summary is always read from PubMed, so leave it at the default.
+        </p>
 
         <h2>Practical Examples</h2>
         <h3>Gene Research Pipeline</h3>
@@ -100,27 +210,31 @@ let gene_name = "TP53"
 
 # 1. Get gene info
 let gene = ncbi_gene(gene_name)
-println("Gene:", gene)
+println("Gene:", gene.symbol, gene.description, gene.location)
+sleep(400)
 
 # 2. Find recent publications
 let pubs = ncbi_pubmed(f"{gene_name} AND cancer AND 2024[PDAT]", 10)
 println("\nRecent publications:", pubs)
+sleep(400)
 
-# 3. Get the reference sequence
-let seq = ncbi_sequence("NC_000017.11")
+# 3. Get the reference mRNA sequence
+let seq = ncbi_sequence("NM_000546")
 println("\nSequence:", seq |> len(), "characters")</code></pre>
 
         <h3>Batch Gene Lookup</h3>
         <pre><code class="language-biolang"># Look up multiple genes
-let genes = ["BRCA1", "BRCA2", "TP53", "EGFR", "KRAS", "PIK3CA", "PTEN", "MYC"]
+let genes = ["BRCA1", "BRCA2", "TP53", "EGFR", "KRAS", "PIK3CA", "PTEN", "ATM"]
 
 let summary = genes
   |> map(|name| {
-    let result = ncbi_search("gene", name)
+    let gene = ncbi_gene(name)
+    sleep(700)    # two requests per gene; stay under 3 requests/second
     {
-      symbol: name,
-      ids: result,
-      count: len(result)
+      symbol: gene.symbol,
+      id: gene.id,
+      chromosome: gene.chromosome,
+      location: gene.location
     }
   })
   |> to_table()

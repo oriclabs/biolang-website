@@ -32,7 +32,7 @@
         <h2>ucsc_genomes</h2>
         <p>
           List all available genome assemblies. Takes no arguments and returns a list
-          of records with assembly metadata:
+          of records <code>{name, description, organism}</code>:
         </p>
         <pre><code class="language-biolang"># ucsc_genomes() — list all available genomes
 let genomes = ucsc_genomes()
@@ -43,7 +43,7 @@ genomes
         <h2>ucsc_tracks</h2>
         <p>
           List available tracks for a genome assembly. Takes one argument (genome name)
-          and returns a list of track records:
+          and returns a list of records <code>{name, short_label, long_label, type}</code>:
         </p>
         <pre><code class="language-biolang"># ucsc_tracks(genome) — list tracks for an assembly
 let tracks = ucsc_tracks("hg38")
@@ -52,7 +52,9 @@ tracks |> each(|t| println(t.name, t.short_label))</code></pre>
         <h2>ucsc_sequence</h2>
         <p>
           Retrieve a DNA sequence for a specific genomic region. Takes four positional
-          arguments: genome, chromosome, start, and stop:
+          arguments: genome, chromosome, start, and stop. Returns the bases as a Str.
+          Coordinates follow the UCSC API: start is 0-based and stop is exclusive, so the
+          result has stop &minus; start bases:
         </p>
         <pre><code class="language-biolang"># ucsc_sequence(genome, chrom, start, stop)
 let seq = ucsc_sequence("hg38", "chr17", 43044295, 43170245)

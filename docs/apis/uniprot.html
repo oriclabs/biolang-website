@@ -25,27 +25,35 @@
         <h1>UniProt</h1>
         <p>
           The UniProt client provides access to the Universal Protein Resource, the most
-          comprehensive protein knowledge base. It supports protein entry retrieval, full-text
-          search, sequence BLAST, feature annotations, GO terms, and ID mapping between
-          databases. No API key is required.
+          comprehensive protein knowledge base. It supports protein entry retrieval, search,
+          FASTA download, feature annotations and GO terms. There is no BLAST or ID-mapping
+          function. No API key is required.
         </p>
 
         <h2>uniprot_entry</h2>
         <p>
-          Fetch a complete UniProt entry by accession number. Returns detailed protein
-          information including sequence, function, features, and cross-references:
+          Fetch a UniProt entry by accession number. Returns a Record
+          <code>{accession, name, organism, sequence_length, gene_names, function}</code>.
+          <code>name</code> is the recommended protein name, not the entry name
+          (<code>BRCA1_HUMAN</code>). The record does not hold the sequence, features or
+          cross-references; use <code>uniprot_fasta</code>, <code>uniprot_features</code> and
+          <code>uniprot_go</code> for those:
         </p>
         <pre><code class="language-biolang"># Fetch BRCA1 protein
 let entry = uniprot_entry("P38398")
 
 println(entry.accession)        # => "P38398"
-println(entry.name)             # => "BRCA1_HUMAN"
+println(entry.name)             # => "Breast cancer type 1 susceptibility protein"
 println(entry.organism)         # => "Homo sapiens"
 println(entry.sequence_length)  # => 1863
 println(entry.gene_names)       # => ["BRCA1"]
 
 # Function annotation
 println(entry.function)
+
+# The sequence comes from uniprot_fasta(), as FASTA text
+let fasta = uniprot_fasta("P38398")
+println(fasta |> len(), "characters of FASTA")
 
 # Features are fetched separately with uniprot_features()
 let features = uniprot_features("P38398")
@@ -58,7 +66,8 @@ features
         <h2>uniprot_search</h2>
         <p>
           Search UniProt using free text or structured queries. Takes a query string
-          and an optional max results limit. Supports the full UniProt query syntax:
+          and an optional max results limit (default 10), and returns a List of the same
+          records as <code>uniprot_entry</code>. Supports the full UniProt query syntax:
         </p>
         <pre><code class="language-biolang"># Simple text search (query, [max_results])
 let results = uniprot_search("BRCA1 AND organism_id:9606")
@@ -107,7 +116,7 @@ ptms |> each(|p| println(p.type, "@", p.location, ":", p.description))
 # GO terms are fetched with uniprot_go(accession)
 let go = uniprot_go("P38398")
 go
-  |> filter(|g| g.aspect == "biological_process")
+  |> filter(|g| g.aspect == "P")    # P = biological process, F = molecular function, C = cellular component
   |> each(|g| println(g.id, g.term))</code></pre>
 
         <h2>Practical Example: Protein Comparison</h2>
@@ -130,10 +139,12 @@ let comparison = cancer_genes |> map(|gene| {
 comparison |> to_table() |> println()
 comparison |> to_table() |> write_csv("protein_comparison.csv")</code></pre>
 
-        <h2>ID Mapping</h2>
-        <pre><code class="language-biolang"># Map between database identifiers
-# UniProt accession → Ensembl gene ID
-# Fetch entries and compare across accessions
+        <h2>Comparing entries</h2>
+        <p>
+          BioLang has no UniProt ID-mapping function. To go from an accession to gene names,
+          read <code>gene_names</code> from the entry:
+        </p>
+        <pre><code class="language-biolang"># Fetch entries and compare across accessions
 let accessions = ["P38398", "P04637", "P00533"]
 accessions |> map(|acc| {
   let entry = uniprot_entry(acc)

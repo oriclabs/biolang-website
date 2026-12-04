@@ -46,7 +46,7 @@
 <h2 id="cancer-genomics">Cancer Genomics</h2>
 <p>Somatic mutation analysis for a molecular tumor board: filter variants by quality and allele
 frequency, classify as SNV/indel, flag Tier-1 cancer driver genes, query COSMIC and ClinVar,
-look up drug targets in KEGG, generate a volcano plot and oncoprint, and compile a clinical report.</p>
+look up drug targets in Open Targets, generate a volcano plot and oncoprint, and compile a clinical report.</p>
 
 <pre><code class="language-biolang"># requires: internet connection (NCBI, COSMIC, UniProt, KEGG APIs)
 # cancer_genomics.bl — Identifying Actionable Mutations in a Tumor Sample
@@ -122,11 +122,13 @@ for m in top_tp53 {
 
 # ── 6. ClinVar Pathogenicity Check ─────────────────────────────────
 println("\n=== Querying ClinVar ===")
-let clinvar_tp53 = ncbi_search("clinvar", "TP53[gene] AND pathogenic[clinsig]")
-println("TP53 pathogenic ClinVar records:", len(clinvar_tp53))
+# ncbi_search returns IDs, 20 unless a maximum is given; it does not report the total.
+# clinsig_pathogenic[prop] is ClinVar's filter for records classified pathogenic.
+let clinvar_tp53 = ncbi_search("clinvar", "TP53[gene] AND clinsig_pathogenic[prop]", 200)
+println("TP53 pathogenic ClinVar records (first 200 at most):", len(clinvar_tp53))
 
-let clinvar_brca1 = ncbi_search("clinvar", "BRCA1[gene] AND pathogenic[clinsig]")
-println("BRCA1 pathogenic ClinVar records:", len(clinvar_brca1))
+let clinvar_brca1 = ncbi_search("clinvar", "BRCA1[gene] AND clinsig_pathogenic[prop]", 200)
+println("BRCA1 pathogenic ClinVar records (first 200 at most):", len(clinvar_brca1))
 
 # ── 7. UniProt Protein Domain Annotation ───────────────────────────
 println("\n=== Querying UniProt ===")
@@ -134,21 +136,24 @@ let p53_entry = uniprot_entry("P04637")
 println("Protein:", p53_entry.name, "(" + str(p53_entry.sequence_length) + " aa)")
 
 let p53_features = uniprot_features("P04637")
-let domains = filter(p53_features, |f| f.type == "Domain")
-println("Found", len(domains), "domains")
+# Each feature is {type, location, description}. P53 has no "Domain" features;
+# its DNA-binding domain is typed "DNA binding" and the rest are "Region".
+let domains = filter(p53_features, |f| f.type == "DNA binding" or f.type == "Region")
+println("Found", len(domains), "annotated regions")
 for d in domains {
-    println("  Domain: " + d.description + " [" + str(d.start) + "-" + str(d.end) + "]")
+    println("  " + d.type + ": " + d.description + " [" + d.location + "]")
 }
 
-# ── 8. Drug Target Lookup via KEGG ─────────────────────────────────
-println("\n=== Querying KEGG drug targets ===")
-let egfr_drugs = kegg_find("drug", "EGFR inhibitor")
-println("EGFR-targeted drugs in KEGG:", len(egfr_drugs))
+# ── 8. Drug Target Lookup via Open Targets ─────────────────────────
+# ot_drugs takes an Ensembl gene ID and returns one row per drug and indication
+println("\n=== Querying Open Targets drug targets ===")
+let egfr_drugs = ot_drugs("ENSG00000146648") |> map(|d| d.name) |> unique()   # EGFR
+println("EGFR-targeted drugs in Open Targets:", len(egfr_drugs))
 for d in head(egfr_drugs, 5) {
-    println("  " + d.id + ": " + d.name)
+    println("  " + d)
 }
 
-let braf_drugs = kegg_find("drug", "BRAF inhibitor")
+let braf_drugs = ot_drugs("ENSG00000157764") |> map(|d| d.name) |> unique()   # BRAF
 println("BRAF-targeted drugs:", len(braf_drugs))
 
 # ── 9. Volcano Plot: Tumor vs Normal Expression ────────────────────
@@ -564,7 +569,7 @@ forest_plot(forest_data, {format: "svg"})
   |> save_svg("output/t2d_forest.svg")
 
 let gwas_genes = annotated |> map(|row| row.nearest_gene) |> unique
-let tcf7l2_go = go_annotations("TCF7L2")
+let tcf7l2_go = go_annotations("Q9NQB0")   # TCF7L2 by UniProt accession; a gene symbol is rejected
 
 let annotated_table = table(annotated)
 let report = "# T2D GWAS Analysis Report\n\n" +
@@ -785,10 +790,10 @@ patients |> select("id","cyp2c9","vkorc1","metabolizer","predicted_dose_mg") |> 
 println("=== Drug Interaction Lookups ===")
 
 let warfarin_kegg = kegg_get("D00564")
-let cyp_inhibitors = kegg_find("drug", "CYP2C9 inhibitor")
+let warfarin_entries = kegg_find("drug", "warfarin")   # matches drug names, not mechanisms
 let cyp_pathways = reactome_pathways("CYP2C9")
 
-println("Known CYP2C9 inhibitors found: " + len(cyp_inhibitors))
+println("KEGG drug entries for warfarin: " + str(len(warfarin_entries)))
 
 # ── 6-8. Variant effects, population frequencies, visualizations ─
 let pop_freq = table([
@@ -1179,7 +1184,7 @@ println("ETS   (GGAA):   " + str(len(ets_hits)) + " sites")
 println("GC content: " + str(gc_content(se_seq)) + "%")
 
 # ── 7-9. Database queries, visualizations, report ────────────
-let myc_info = ncbi_gene("MYC")
+let myc_info = ncbi_gene("MYC[sym] AND human[orgn] AND alive[prop]")   # bare "MYC" matches three records
 let myc_network = string_network(["MYC"], 9606)
 
 let track = genome_track({data: peaks |> filter(|p| p.gene_near == "MYC"),
@@ -1398,8 +1403,8 @@ println("=== Gene-Disease Association Lookup ===")
 let mecp2_gene = ncbi_gene("MECP2")
 println("MECP2: " + mecp2_gene.description)
 
-let mecp2_clinvar = ncbi_search("clinvar", "MECP2[gene] AND pathogenic[clinsig]")
-println("MECP2 pathogenic ClinVar records: " + str(len(mecp2_clinvar)))
+let mecp2_clinvar = ncbi_search("clinvar", "MECP2[gene] AND clinsig_pathogenic[prop]", 200)
+println("MECP2 pathogenic ClinVar records (first 200 at most): " + str(len(mecp2_clinvar)))
 
 let scn1a_gene = ncbi_gene("SCN1A")
 println("SCN1A: " + scn1a_gene.description + " — Dravet syndrome gene")

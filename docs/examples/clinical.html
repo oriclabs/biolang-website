@@ -31,14 +31,12 @@
 
         <h3>Query ClinVar for a gene</h3>
         <pre><code class="language-biolang"># requires: internet connection
-# Search ClinVar for variants in BRCA1
-let ids = ncbi_search("clinvar", "BRCA1[gene] AND pathogenic[clinsig]")
+# Pathogenic and likely pathogenic BRCA1 variants in ClinVar (first 10)
+let variants = clinvar_search(
+  "BRCA1[gene] AND (clinsig_pathogenic[prop] OR clinsig_likely_pathogenic[prop])", 10)
 
-println(f"Pathogenic BRCA1 variant IDs: {ids |> len}")
-# Fetch summaries for the top results
-let summaries = ncbi_summary(ids |> take(10), "clinvar")
-summaries |> each(|s| {
-  println(f"  UID {s.uid}")
+variants |> each(|v| {
+  println(f"  {v.uid}  {v.clinical_significance}  {v.variation_name}")
 })</code></pre>
 
         <h3>Batch ClinVar annotation</h3>
@@ -48,7 +46,12 @@ let vcf = read_vcf("patient_variants.vcf")
 
 let annotated = vcf
   |> map(|v| {
-    let clinvar_ids = ncbi_search("clinvar", f"{v.chrom}:{v.pos}[chrpos] AND {v.alt}[alt]")
+    # Matches ClinVar records at this GRCh38 position (use [chrpos37] for GRCh37).
+    # The chromosome is written without "chr". ClinVar has no allele search field,
+    # so this matches the position, not the alternate allele.
+    let chrom = replace(v.chrom, "chr", "")
+    let clinvar_ids = ncbi_search("clinvar", f"{chrom}[chr] AND {v.pos}[chrpos38]")
+    sleep(400)    # NCBI allows about 3 requests per second without an API key
     {
       chrom: v.chrom,
       pos: v.pos,

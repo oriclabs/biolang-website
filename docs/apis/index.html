@@ -26,8 +26,9 @@
         <p>
           BioLang ships with built-in clients for 21 major bioinformatics databases, registries, and web
           services. These clients are available as global functions &mdash; no imports needed.
-          They handle authentication, rate limiting, response parsing, and caching automatically,
-          so you can focus on the biology rather than HTTP plumbing.
+          Each call builds the request, sends it and parses the response into a Record, a List
+          or a Str. The clients do not throttle, retry or cache; see
+          <a href="#rate-limits" class="text-violet-400 hover:text-violet-300">Rate limits</a> below.
         </p>
 
         <h2>Available Clients</h2>
@@ -45,6 +46,11 @@
                 <td class="py-3 px-4 font-mono text-cyan-400">NCBI</td>
                 <td class="py-3 px-4">NCBI E-utilities</td>
                 <td class="py-3 px-4">ncbi_search, ncbi_fetch, ncbi_summary, ncbi_gene, ncbi_pubmed, ncbi_sequence</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">PubMed</td>
+                <td class="py-3 px-4">NCBI E-utilities (PubMed)</td>
+                <td class="py-3 px-4">pubmed_search, pubmed_abstract, paper_score</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">Ensembl</td>
@@ -74,7 +80,7 @@
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">PDB</td>
                 <td class="py-3 px-4">RCSB Protein Data Bank</td>
-                <td class="py-3 px-4">pdb_entry, pdb_search</td>
+                <td class="py-3 px-4">pdb_entry, pdb_search, pdb_entity, pdb_sequence, pdb_chains</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">Reactome</td>
@@ -84,7 +90,7 @@
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">GO</td>
                 <td class="py-3 px-4">Gene Ontology (QuickGO)</td>
-                <td class="py-3 px-4">go_term, go_annotations, go_children, go_parents</td>
+                <td class="py-3 px-4">go_term, go_annotations, go_children, go_parents, go_ancestors, go_descendants</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">COSMIC</td>
@@ -102,6 +108,36 @@
                 <td class="py-3 px-4">datasets_gene</td>
               </tr>
               <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">ClinVar</td>
+                <td class="py-3 px-4">NCBI ClinVar</td>
+                <td class="py-3 px-4">clinvar_search, clinvar_variant, clinvar_gene, clinvar_pathogenic</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gnomAD</td>
+                <td class="py-3 px-4">Genome Aggregation Database</td>
+                <td class="py-3 px-4">gnomad_variant, gnomad_gene, gnomad_populations</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">GTEx</td>
+                <td class="py-3 px-4">GTEx Portal (v8)</td>
+                <td class="py-3 px-4">gtex_tissues, gtex_expression, gtex_top_tissues, gtex_eqtls</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">GEO</td>
+                <td class="py-3 px-4">NCBI Gene Expression Omnibus</td>
+                <td class="py-3 px-4">geo_search, geo_series, geo_samples, geo_platforms</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">cBioPortal</td>
+                <td class="py-3 px-4">cBioPortal for Cancer Genomics</td>
+                <td class="py-3 px-4">cbio_studies, cbio_mutations, cbio_clinical, cbio_expression</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">Open Targets</td>
+                <td class="py-3 px-4">Open Targets Platform</td>
+                <td class="py-3 px-4">ot_target, ot_associations, ot_drugs, ot_safety</td>
+              </tr>
+              <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">nf-core</td>
                 <td class="py-3 px-4">nf-core Pipeline Catalog</td>
                 <td class="py-3 px-4">nfcore_list, nfcore_search, nfcore_info, nfcore_params, nfcore_releases</td>
@@ -116,14 +152,19 @@
                 <td class="py-3 px-4">Galaxy ToolShed Registry</td>
                 <td class="py-3 px-4">galaxy_search, galaxy_popular, galaxy_categories, galaxy_tool</td>
               </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">Utilities</td>
+                <td class="py-3 px-4">No network request</td>
+                <td class="py-3 px-4">api_endpoints, bio_icon</td>
+              </tr>
             </tbody>
           </table>
         </div>
 
         <h2>Configuration</h2>
         <p>
-          Most API clients work without any configuration. For services that offer higher
-          rate limits with an API key, set the corresponding environment variable:
+          Most API clients work without any configuration. NCBI accepts an optional API key
+          and COSMIC requires one; set the corresponding environment variable:
         </p>
         <pre><code class="language-biolang"># NCBI: optional API key for higher rate limits (10 req/s vs 3 req/s)
 # Set NCBI_API_KEY environment variable
@@ -132,7 +173,9 @@
 # Set COSMIC_API_KEY environment variable
 
 # No configuration needed for:
-# Ensembl, UniProt, UCSC, KEGG, STRING, PDB, Reactome, GO, BioMart</code></pre>
+# Ensembl, UniProt, UCSC, KEGG, STRING, PDB, Reactome, GO, BioMart, NCBI Datasets,
+# gnomAD, GTEx, cBioPortal, Open Targets, nf-core, BioContainers, Galaxy ToolShed
+# (ClinVar, GEO and the PubMed helpers use NCBI, so NCBI_API_KEY applies to them)</code></pre>
 
         <h3>Environment Variables</h3>
         <div class="not-prose overflow-x-auto mb-8">
@@ -148,82 +191,92 @@
             <tbody class="divide-y divide-slate-800">
               <tr>
                 <td class="py-3 px-4 font-mono">NCBI_API_KEY</td>
-                <td class="py-3 px-4">NCBI</td>
+                <td class="py-3 px-4">NCBI, PubMed, ClinVar, GEO</td>
                 <td class="py-3 px-4">Optional</td>
-                <td class="py-3 px-4">Increases rate limit from 3 to 10 requests/second</td>
+                <td class="py-3 px-4">NCBI raises its limit from 3 to 10 requests/second</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono">COSMIC_API_KEY</td>
                 <td class="py-3 px-4">COSMIC</td>
                 <td class="py-3 px-4">Required</td>
-                <td class="py-3 px-4">Authentication for COSMIC database access</td>
+                <td class="py-3 px-4">Authentication for COSMIC database access; <code>cosmic_gene</code> fails without it</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono">GITHUB_TOKEN</td>
+                <td class="py-3 px-4">nf-core</td>
+                <td class="py-3 px-4">Optional</td>
+                <td class="py-3 px-4">Higher GitHub API limit for <code>nfcore_info</code> and <code>nfcore_releases</code></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h2>Rate Limiting</h2>
+        <h2 id="rate-limits">Rate limits</h2>
         <p>
-          BioLang automatically respects rate limits for each service. If a rate limit is
-          exceeded, the client transparently retries with exponential backoff. You do not
-          need to add any delay between calls:
+          BioLang does not throttle requests and does not retry. Each call is one or two HTTP
+          requests sent immediately, with a 30-second timeout. When a service answers HTTP 429
+          the call fails with <code>IOError: rate limited</code>. NCBI is the service where
+          this happens in practice: without a key it allows about 3 requests per second, and
+          a loop of NCBI calls exceeds that. Put a <code>sleep</code> (milliseconds) between
+          calls:
         </p>
-        <pre><code class="language-biolang"># This works fine even though it makes many requests —
-# BioLang handles rate limiting internally
+        <pre><code class="language-biolang"># One NCBI, one Ensembl and one UniProt request per gene, with a pause
+# so the NCBI requests stay under 3 per second
 let gene_ids = ["BRCA1", "TP53", "EGFR", "MYC", "KRAS", "PIK3CA"]
 
 let results = gene_ids
   |> map(|id| {
-    gene: id,
-    ncbi: ncbi_search("gene", id),
-    ensembl: ensembl_symbol("human", id),
-    uniprot: uniprot_search(f"gene:{id} AND organism_id:9606")
+    sleep(400)
+    {
+      gene: id,
+      ncbi: ncbi_search("gene", f"{id}[sym] AND human[orgn]"),
+      ensembl: ensembl_symbol("human", id).id,
+      uniprot: uniprot_search(f"gene:{id} AND organism_id:9606 AND reviewed:true", 1) |> map(|p| p.accession)
+    }
   })
   |> to_table()
   |> println()</code></pre>
 
         <h2>Caching</h2>
         <p>
-          API responses are cached in memory for the duration of a script execution. Identical
-          requests return cached results instantly. For persistent caching across runs, use
-          the <code>cache</code> parameter:
+          API responses are not cached, in memory or on disk. Calling the same function
+          twice with the same arguments sends two requests. Keep a result in a variable and
+          reuse it, or write it to a file, when a script needs it more than once:
         </p>
-        <pre><code class="language-biolang"># API responses are cached in memory for the duration of a script.
-# Identical calls return cached results instantly.
-let gene = ncbi_search("gene", "BRCA1")
-let gene2 = ncbi_search("gene", "BRCA1")   # cached — no network request</code></pre>
+        <pre><code class="language-biolang">let gene = ncbi_gene("BRCA1")      # one lookup
+println(gene.symbol, gene.location)
+println(gene.description)          # reuses the record; no second request</code></pre>
 
         <h2>Error Handling</h2>
         <p>
-          API functions return structured results. Network errors and API errors are
-          propagated as BioLang errors that can be caught:
+          API functions return structured results. Network errors and HTTP errors are
+          raised as BioLang errors that can be caught. A lookup that matches nothing is not
+          always an error: depending on the function it can return an empty list.
         </p>
-        <pre><code class="language-biolang"># Errors propagate naturally
-let result = ncbi_search("gene", "BRCA1")
-
-# Use try/catch for graceful error handling
-result = try {
-  ncbi_search("gene", "BRCA1")
+        <pre><code class="language-biolang"># Errors propagate naturally: an unknown Ensembl ID is an HTTP error
+let result = try {
+  ensembl_gene("ENSG00000000000")
 } catch err {
   println("API error:", err)
   nil
 }
 
 # Batch operations with error tolerance
-let genes = ["BRCA1", "TP53", "INVALID_GENE", "EGFR"]
-let results = genes |> map(|g| {
-  gene: g,
-  result: try { ncbi_gene(g) } catch _ { nil }
-}) |> filter(|r| r.result != nil)</code></pre>
+let ids = ["ENSG00000012048", "ENSG00000000000", "ENSG00000141510"]
+let results = ids |> map(|id| {
+  id: id,
+  gene: try { ensembl_gene(id) } catch _ { nil }
+}) |> filter(|r| r.gene != nil)
+results |> each(|r| println(r.id, r.gene.symbol))</code></pre>
 
         <h2>Quick Examples</h2>
-        <pre><code class="language-biolang"># Search a gene from NCBI
-let gene = ncbi_search("gene", "BRCA1")
-println(gene)
+        <pre><code class="language-biolang"># Look up a human gene at NCBI
+let gene = ncbi_gene("BRCA1")
+println(gene.id, gene.symbol, gene.location)
 
 # Get protein info from UniProt
 let protein = uniprot_entry("P38398")
-println(protein.name, protein.length)
+println(protein.name, protein.sequence_length)
 
 # Query Ensembl for variant effects
 let vep = ensembl_vep("1:g.230710048A>G")
@@ -239,11 +292,12 @@ println(structure.title, structure.resolution)</code></pre>
 
         <h2>Explore Each Client</h2>
         <ul>
-          <li><a href="ncbi.html" class="text-violet-400 hover:text-violet-300">NCBI</a> &mdash; E-utilities, BLAST, Datasets</li>
-          <li><a href="ensembl.html" class="text-violet-400 hover:text-violet-300">Ensembl</a> &mdash; Genes, variants, sequences, homology</li>
+          <li><a href="ncbi.html" class="text-violet-400 hover:text-violet-300">NCBI</a> &mdash; E-utilities search, fetch and summaries; PubMed helpers</li>
+          <li><a href="ensembl.html" class="text-violet-400 hover:text-violet-300">Ensembl</a> &mdash; Genes, sequences, variant effect prediction</li>
           <li><a href="uniprot.html" class="text-violet-400 hover:text-violet-300">UniProt</a> &mdash; Protein knowledge base</li>
-          <li><a href="ucsc.html" class="text-violet-400 hover:text-violet-300">UCSC</a> &mdash; Genome browser, tracks, BLAT</li>
+          <li><a href="ucsc.html" class="text-violet-400 hover:text-violet-300">UCSC</a> &mdash; Genomes, tracks, sequence by region</li>
           <li><a href="others.html" class="text-violet-400 hover:text-violet-300">Others</a> &mdash; KEGG, STRING, PDB, Reactome, GO, COSMIC, BioMart, NCBI Datasets</li>
+          <li><a href="clinical.html" class="text-violet-400 hover:text-violet-300">Clinical and population data</a> &mdash; ClinVar, gnomAD, GTEx, GEO, cBioPortal, Open Targets</li>
           <li><a href="nfcore.html" class="text-violet-400 hover:text-violet-300">nf-core</a> &mdash; Browse, search, and inspect 100+ curated bioinformatics pipelines</li>
           <li><a href="biocontainers.html" class="text-violet-400 hover:text-violet-300">BioContainers</a> &mdash; Search and discover 9,000+ containerized bioinformatics tools</li>
           <li><a href="galaxy.html" class="text-violet-400 hover:text-violet-300">Galaxy ToolShed</a> &mdash; Browse and search Galaxy ToolShed repositories</li>
@@ -260,7 +314,8 @@ println(structure.title, structure.resolution)</code></pre>
 
         <h2>Configurable Endpoints</h2>
         <p>
-          All API base URLs can be overridden for mirrors, proxies, or internal deployments:
+          API base URLs can be overridden for mirrors, proxies, or internal deployments. The
+          exception is GEO, whose E-utilities address is fixed:
         </p>
         <ul>
           <li><strong>Environment variable</strong>: <code>BIOLANG_NCBI_URL</code>, <code>BIOLANG_ENSEMBL_URL</code>, etc.</li>

@@ -25,14 +25,20 @@
         <h1>Other API Clients</h1>
         <p>
           Beyond the major databases, BioLang includes clients for KEGG, STRING, PDB,
-          Reactome, Gene Ontology, COSMIC, and BioMart. All are available as
-          global functions with no import required.
+          Reactome, Gene Ontology, COSMIC, BioMart and NCBI Datasets, plus one small
+          utility. All are available as global functions with no import required.
+          ClinVar, gnomAD, GTEx, GEO, cBioPortal and Open Targets are on the
+          <a href="clinical.html" class="text-violet-400 hover:text-violet-300">clinical and population data</a> page.
         </p>
 
         <h2>KEGG (Kyoto Encyclopedia of Genes and Genomes)</h2>
         <p>
           Search databases, retrieve entries, and find cross-references with three
           functions: <code>kegg_find</code>, <code>kegg_get</code>, and <code>kegg_link</code>.
+          <code>kegg_find(db, query)</code> returns a List of Records <code>{id, description}</code>,
+          <code>kegg_get(entry)</code> returns the KEGG flat-file text as a Str, and
+          <code>kegg_link(target_db, source)</code> returns a List of Records
+          <code>{source, target}</code>.
         </p>
         <pre><code class="language-biolang"># Search KEGG for pathways related to apoptosis
 let results = kegg_find("pathway", "apoptosis")
@@ -63,6 +69,9 @@ println(compound_text)</code></pre>
           Query protein interaction networks and functional enrichment with
           <code>string_network</code> and <code>string_enrichment</code>.
           The <code>species</code> argument is a numeric NCBI taxonomy ID (9606 = human).
+          <code>string_network</code> returns a List of Records
+          <code>{protein_a, protein_b, score}</code>; <code>string_enrichment</code> returns
+          <code>{category, term, description, gene_count, p_value, fdr}</code>.
         </p>
         <pre><code class="language-biolang"># Get interaction network for a protein (first arg must be a list)
 let network = string_network(["TP53"], 9606)
@@ -88,38 +97,87 @@ enrichment
 
         <h2>PDB (Protein Data Bank)</h2>
         <p>
-          Look up 3D protein structures with <code>pdb_entry</code> and search
-          the archive with <code>pdb_search</code>.
+          Look up 3D structures with <code>pdb_entry</code>, read the molecules in an entry
+          with <code>pdb_entity</code>, <code>pdb_sequence</code> and <code>pdb_chains</code>,
+          and search the archive with <code>pdb_search</code>.
         </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pdb_entry(id)</td>
+                <td class="py-3 px-4">Record <code>{id, title, method, resolution, release_date, organism}</code>. <code>resolution</code> is a Float in angstroms, or nil when the entry has none (NMR, for example). <code>organism</code> is the source organism of the entry's first polymer entity, and an empty string when that entity is synthetic</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pdb_entity(id, entity)</td>
+                <td class="py-3 px-4">Record <code>{entity_id, description, entity_type, sequence}</code> for one polymer entity; <code>entity</code> is an Int starting at 1</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pdb_sequence(id, entity)</td>
+                <td class="py-3 px-4">The entity's sequence as a Protein value. It is typed as Protein even when the entity is DNA or RNA</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pdb_chains(id)</td>
+                <td class="py-3 px-4">List of the same records as <code>pdb_entity</code>, for entities 1, 2, 3 and so on until one is missing, 10 at most. These are polymer entities, not chain letters: two identical chains are one entity</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">pdb_search(query)</td>
+                <td class="py-3 px-4">List of PDB ID strings from a full-text search, the first 25 hits only</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
         <pre><code class="language-biolang"># Get a structure entry
 let entry = pdb_entry("4HHB")          # Hemoglobin
 println(entry.title)
-println(entry.resolution)             # => 1.74 Angstroms
-println(entry.method)                 # => "X-RAY DIFFRACTION"
-println(entry.deposition_date)
+println(entry.resolution)             # => 1.74
+println(entry.method)                 # => X-RAY DIFFRACTION
+println(entry.release_date)           # => 1984-07-17T00:00:00.000+00:00
+println(entry.organism)               # => Homo sapiens
 
-# List entities (chains / molecules)
-entry.entities |> each(|e| println(e.description, e.type))
+# One polymer entity of an entry
+let protease = pdb_entity("6LU7", 1)   # SARS-CoV-2 main protease
+println(protease.description, protease.entity_type)   # => 3C-like proteinase polypeptide(L)
+
+# Its sequence only
+let seq = pdb_sequence("6LU7", 1)
+println(seq |> len())                 # => 306
+
+# Every polymer entity of the entry
+pdb_chains("6LU7") |> each(|e| println(e.entity_id, e.description, e.sequence |> len()))
 
 # Search PDB by keyword
 let ids = pdb_search("CRISPR Cas9")
 println(ids |> len(), "structures found")
 
 # Look up details for each hit
-ids |> take(5) |> map(|id| {
+ids |> take(5) |> each(|id| {
   let e = pdb_entry(id)
   println(e.id, e.title, e.resolution)
 })</code></pre>
 
         <h2>Reactome (Pathway Database)</h2>
         <p>
-          Search curated biological pathways with <code>reactome_search</code>
-          and find pathways for specific genes with <code>reactome_pathways</code>.
+          Search Reactome with <code>reactome_search</code> and find pathways for a gene
+          with <code>reactome_pathways</code>. <code>reactome_search(query)</code> returns a
+          List of Records <code>{id, name, schema_class, species}</code>; the hits are of
+          every kind (<code>schema_class</code> is Pathway, Reaction, Protein, Complex and
+          so on) and from every species. <code>reactome_pathways(gene, [species])</code>
+          returns <code>{id, name, species}</code> for pathways only; the species defaults
+          to <code>"Homo sapiens"</code>. Neither call pages
+          through the results: <code>reactome_pathways</code> gave 10 pathways for each of
+          TP53, BRCA1, BRCA2 and RAD51.
         </p>
         <pre><code class="language-biolang"># Search Reactome for DNA repair pathways
 let results = reactome_search("DNA repair")
 results
-  |> filter(|r| r.species == "Homo sapiens")
+  |> filter(|r| r.species == "Homo sapiens" and r.schema_class == "Pathway")
   |> each(|r| println(r.id, r.name))
 
 # Find pathways for a gene
@@ -128,7 +186,7 @@ pathways |> each(|p| println(p.id, p.name))
 
 # Find pathways for multiple genes
 let genes = ["BRCA1", "BRCA2", "RAD51"]
-genes |> map(|g| {
+genes |> each(|g| {
   let paths = reactome_pathways(g)
   println(f"{g}: {paths |> len()} pathways")
 })</code></pre>
@@ -136,28 +194,32 @@ genes |> map(|g| {
         <h2>Gene Ontology (GO)</h2>
         <p>
           Look up GO terms, retrieve annotations, and navigate
-          the ontology hierarchy. Functions include:
+          the ontology hierarchy through QuickGO. Functions include:
           <code>go_term</code>, <code>go_annotations</code>,
           <code>go_children</code>, <code>go_parents</code>,
           <code>go_ancestors</code>, and <code>go_descendants</code>.
+          <code>go_annotations</code> takes a gene product ID such as a UniProt accession
+          (<code>"P04637"</code>), not a gene symbol: <code>go_annotations("TP53")</code>
+          fails with HTTP 400.
         </p>
         <pre><code class="language-biolang"># Look up a GO term by ID
 let term = go_term("GO:0006915")       # Apoptotic process
-println(term.name)                    # => "apoptotic process"
-println(term.namespace)               # => "biological_process"
+println(term.name)                    # => apoptotic process
+println(term.aspect)                  # => biological_process
 println(term.definition)
 
-# Get annotations for a gene
-let annotations = go_annotations("TP53")
+# Get annotations for a protein, by UniProt accession (TP53 is P04637)
+let annotations = go_annotations("P04637")
 annotations |> map(|a| {
   go_id: a.go_id,
-  name: a.term,
-  aspect: a.aspect
+  name: a.go_name,
+  aspect: a.aspect,
+  evidence: a.evidence
 }) |> to_table() |> println()
 
 # Get parent terms in the GO hierarchy
 let parents = go_parents("GO:0006915")
-parents |> each(|p| println(p.id, p.name))
+parents |> each(|p| println(p.id, p.name))   # => GO:0012501 programmed cell death
 
 # Get child terms in the GO hierarchy
 let children = go_children("GO:0008150")   # biological_process
@@ -166,15 +228,19 @@ children |> each(|c| println(c.id, c.name))</code></pre>
 
         <h2>COSMIC (Catalogue of Somatic Mutations in Cancer)</h2>
         <p>
-          Query somatic mutation data for a gene. Requires the
-          <code>COSMIC_API_KEY</code> environment variable.
+          <code>cosmic_gene(gene)</code> queries somatic mutation data for a gene and returns
+          a List of Records <code>{id, gene, cds, aa, primary_site, mutation_type, count}</code>.
+          It needs the <code>COSMIC_API_KEY</code> environment variable; without it the call
+          fails with <code>auth error: COSMIC_API_KEY environment variable not set</code>.
+          The example below has not been run against the live service for this page, because
+          that requires a key.
         </p>
         <pre><code class="language-biolang"># Query mutations in a gene
 let mutations = cosmic_gene("TP53")
 mutations |> map(|m| {
   mutation_id: m.id,
-  position: m.genomic_position,
-  aa_change: m.aa_mutation,
+  cds_change: m.cds,
+  aa_change: m.aa,
   cancer_type: m.primary_site,
   count: m.count
 }) |> to_table() |> println()
@@ -184,7 +250,7 @@ mutations
   |> sort_by(|mutation| mutation.count)
   |> reverse()
   |> take(20)
-  |> each(|m| println(m.aa_mutation, "count:", m.count))
+  |> each(|m| println(m.aa, "count:", m.count))
 
 # Check another gene
 let egfr = cosmic_gene("EGFR")
@@ -193,7 +259,11 @@ println(f"EGFR: {egfr |> len()} mutations found")</code></pre>
         <h2>BioMart (Ensembl BioMart)</h2>
         <p>
           Bulk data retrieval from Ensembl BioMart via <code>biomart_query</code>.
-          Takes three positional arguments: dataset, attributes (list), and filters (record).
+          Takes three positional arguments: dataset, attributes (a list of names), and
+          filters (a list of <code>[name, value]</code> pairs, both strings). It returns a
+          List of rows. Each row is a List of Str values in the order the attributes were
+          asked for; there is no header row and numbers are not converted. Build records
+          from the rows when you want a table.
         </p>
         <pre><code class="language-biolang"># Query gene attributes in a genomic region
 # Filters are [name, value] pairs; several values go in one comma-separated string
@@ -202,7 +272,19 @@ let genes = biomart_query(
   ["ensembl_gene_id", "external_gene_name", "gene_biotype", "start_position", "end_position"],
   [["chromosome_name", "17"], ["start", "43044295"], ["end", "43170245"]]
 )
-genes |> to_table() |> println()
+println(genes |> first())     # one row: a list of five strings
+
+# Name the columns to get a table
+genes
+  |> map(|row| {
+    gene_id: row[0],
+    name: row[1],
+    biotype: row[2],
+    start: int(row[3]),
+    stop: int(row[4])
+  })
+  |> to_table()
+  |> println()
 
 # Get GO annotations for a gene list
 let go_annot = biomart_query(
@@ -210,7 +292,7 @@ let go_annot = biomart_query(
   ["hgnc_symbol", "go_id", "name_1006", "namespace_1003"],
   [["hgnc_symbol", "BRCA1,TP53,EGFR"]]
 )
-go_annot |> to_table() |> println()
+go_annot |> take(10) |> each(|row| println(row))
 
 # Get ortholog mappings
 let orthologs = biomart_query(
@@ -218,7 +300,34 @@ let orthologs = biomart_query(
   ["external_gene_name", "mmusculus_homolog_ensembl_gene", "mmusculus_homolog_orthology_type"],
   [["hgnc_symbol", "BRCA1,TP53"]]
 )
-orthologs |> to_table() |> println()</code></pre>
+orthologs |> each(|row| println(row))</code></pre>
+
+        <h2>NCBI Datasets</h2>
+        <p>
+          <code>datasets_gene(symbol, [taxon])</code> looks a gene symbol up in the NCBI
+          Datasets v2 API. The taxon defaults to <code>"human"</code>. It returns a List of
+          Records <code>{gene_id, symbol, description, taxname, chromosome, gene_type}</code>,
+          normally with one element.
+        </p>
+        <pre><code class="language-biolang">let hits = datasets_gene("TP53")
+let gene = hits |> first()
+println(gene.gene_id, gene.symbol, gene.chromosome, gene.gene_type)
+# => 7157 TP53 17 PROTEIN_CODING
+
+# Another organism
+datasets_gene("Trp53", "mouse") |> each(|g| println(g.gene_id, g.taxname))</code></pre>
+
+        <h2>Utilities</h2>
+        <p>
+          <code>bio_icon(name)</code> makes no network request. It builds a
+          <a href="https://bioicons.com" class="text-violet-400 hover:text-violet-300">bioicons.com</a>
+          search link for a keyword and returns a Record <code>{name, url, categories, tip}</code>.
+          <code>categories</code> is the same fixed list of twelve icon categories for every
+          keyword. It does not download an icon or check that one exists.
+        </p>
+        <pre><code class="language-biolang">let icon = bio_icon("dna helix")
+println(icon.url)          # => https://bioicons.com/?search=dna+helix
+println(icon.categories)</code></pre>
 
         <section id="go-traversal" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">GO Graph Traversal</h2>
@@ -231,12 +340,12 @@ orthologs |> to_table() |> println()</code></pre>
               </tr>
             </thead>
             <tbody>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_term(id)</code></td><td class="py-2 px-3">Look up a term by GO ID — returns {id, name, namespace, definition}</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_annotations(gene)</code></td><td class="py-2 px-3">Get GO annotations for a gene — returns list of {go_id, term, aspect}</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_children(id)</code></td><td class="py-2 px-3">Direct child terms</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_term(id)</code></td><td class="py-2 px-3">Look up a term by GO ID — returns {id, name, aspect, definition, is_obsolete}; aspect is biological_process, molecular_function or cellular_component</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_annotations(id, [limit])</code></td><td class="py-2 px-3">GO annotations for a gene product ID such as a UniProt accession — returns a list of {go_id, go_name, aspect, evidence, gene_product_id}, 25 at most by default</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_children(id)</code></td><td class="py-2 px-3">Direct child terms, as a list of the same records as go_term</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_parents(id)</code></td><td class="py-2 px-3">Direct parent terms</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_ancestors(id)</code></td><td class="py-2 px-3">All ancestor terms</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_descendants(id)</code></td><td class="py-2 px-3">All descendant terms</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_ancestors(id)</code></td><td class="py-2 px-3">All ancestor terms, not including the term itself</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_descendants(id)</code></td><td class="py-2 px-3">All descendant terms (347 for GO:0006915, so expect a slow call for broad terms)</td></tr>
             </tbody>
           </table>
           <pre><code class="language-biolang"># Navigate the GO hierarchy
@@ -249,17 +358,18 @@ let term = go_term("GO:0005634")     # nucleus
 let kids = go_children("GO:0005634")
 println(f"{term.name} has {kids |> len()} children")
 
-# Get annotations and cross-reference with term details
-let annotations = go_annotations("BRCA1")
-annotations |> map(|a| {
-  let detail = go_term(a.go_id)
-  println(a.go_id, detail.name, f"({detail.namespace})")
-})</code></pre>
+# Walk up from apoptotic process
+go_ancestors("GO:0006915") |> each(|t| println(t.id, t.name))
+println(go_descendants("GO:0006915") |> len(), "descendants")
+
+# Annotations for BRCA1 (UniProt P38398) already carry the term name and aspect
+let annotations = go_annotations("P38398", 10)
+annotations |> each(|a| println(a.go_id, a.go_name, f"({a.aspect})"))</code></pre>
         </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="ucsc.html" class="text-violet-400 hover:text-violet-300">&larr; UCSC</a>
-        <div></div>
+        <a href="clinical.html" class="text-violet-400 hover:text-violet-300">Clinical and Population Data &rarr;</a>
       </nav>
     </main>
   </div>

@@ -86,16 +86,17 @@ println(f"Chromosome:  {gene.chromosome}")
 println(f"Location:    {gene.location}")
 println(f"Description: {gene.description}")
 
-# For broader searches, use ncbi_search(db, query)
-# Returns a list of IDs
-let ids = ncbi_search("gene", "BRCA1 human")
+# For broader searches, use ncbi_search(db, query, [max])
+# Returns a list of IDs. The query is sent as written, so use Entrez field tags:
+# plain words such as "BRCA1 human" are free text and return unrelated genes.
+let ids = ncbi_search("gene", "BRCA1[sym] AND primates[orgn]", 5)
 println(f"Found {len(ids)} gene IDs")
 println(f"First ID: {ids[0]}")
 
 # Get summaries for those IDs
 let summaries = ncbi_summary(ids, "gene")
 for s in summaries {
-  println(f"  {s.uid}: {s}"  )
+  println(f"  {s.uid}: {s.name} ({s.organism.scientificname}) — {s.description}")
 }</code></pre>
 
         <!-- Step 2 -->
@@ -106,7 +107,7 @@ let fasta = ncbi_sequence("NM_000546.6")
 println(f"FASTA (first 200 chars): {fasta[0..200]}...")
 
 # Or use ncbi_fetch for more control — ncbi_fetch(ids, db, [rettype])
-let xml = ncbi_fetch(["7157"], "gene")  # fetch gene XML by ID
+let xml = ncbi_fetch(["7157"], "gene")  # fetch gene XML by ID (large: about 35 MB for TP53)
 println(f"Gene XML length: {len(xml)} chars")
 
 # Fetch nucleotide sequences
@@ -120,7 +121,7 @@ println(f"Found {len(pmids)} PubMed IDs: {pmids}")
 # Get summaries for the publications
 let papers = ncbi_summary(pmids, "pubmed")
 for p in papers {
-  println(f"  PMID {p.uid}: {p}")
+  println(f"  PMID {p.uid}: {p.title} ({p.source}, {p.pubdate})")
 }</code></pre>
 
         <!-- Step 3 -->
@@ -280,6 +281,8 @@ println(f"Title:      {entry.title}")
 println(f"Method:     {entry.method}")
 println(f"Resolution: {entry.resolution}")
 println(f"Released:   {entry.release_date}")
+# organism is that of the entry's first polymer entity; in 1TUP that entity
+# is synthetic DNA, so the field is an empty string here
 println(f"Organism:   {entry.organism}")</code></pre>
 
         <!-- Step 8 -->
@@ -304,7 +307,7 @@ fn gene_report(symbol: String) {
   println(f"Biotype:      {ens.biotype}")
 
   # UniProt: protein info
-  let up_results = uniprot_search(f"gene:{symbol} AND organism_id:9606", 1)
+  let up_results = uniprot_search(f"gene:{symbol} AND organism_id:9606 AND reviewed:true", 1)
   if len(up_results) > 0 {
     let up = uniprot_entry(up_results[0].accession)
     println(f"\nUniProt:      {up.accession}")
@@ -343,14 +346,16 @@ gene_report("TP53")</code></pre>
         </p>
         <pre><code class="language-biolang"># requires: internet connection (optional: NCBI_API_KEY for higher rate limits)
 # Annotate a list of genes from multiple databases
-let gene_symbols = ["TP53", "BRCA1", "EGFR", "KRAS", "MYC"]
+# ncbi_gene returns a record only when the symbol matches one gene; "MYC"
+# matches three records and would return a list of IDs instead
+let gene_symbols = ["TP53", "BRCA1", "EGFR", "KRAS", "PTEN"]
 
 let annotations = gene_symbols |> map(|symbol| {
   # Ensembl: location
   let ens = ensembl_symbol("human", symbol)
 
   # UniProt: protein info
-  let up_hits = uniprot_search(f"gene:{symbol} AND organism_id:9606", 1)
+  let up_hits = uniprot_search(f"gene:{symbol} AND organism_id:9606 AND reviewed:true", 1)
   let prot_len = if len(up_hits) > 0 {
     up_hits[0].sequence_length
   } else {
@@ -360,6 +365,7 @@ let annotations = gene_symbols |> map(|symbol| {
   # KEGG: pathway count
   let ncbi = ncbi_gene(symbol)
   let paths = kegg_link("pathway", f"hsa:{ncbi.id}")
+  sleep(500)  # ncbi_gene makes two NCBI requests; stay under 3 per second
 
   {
     symbol:     symbol,
@@ -388,7 +394,7 @@ println(annotations)</code></pre>
             </li>
             <li>
               <strong class="text-white">Ensembl:</strong> 15 requests/second. BioLang
-              automatically throttles to stay within limits.
+              does not throttle requests to any service; pause between calls in a loop.
             </li>
             <li>
               <strong class="text-white">UniProt:</strong> No hard rate limit, but be
@@ -450,7 +456,10 @@ for [i, batch] in enumerate(chunks) {
             </p>
             <p><strong class="text-cyan-400">PDB:</strong>
               <code>pdb_entry(id)</code>,
-              <code>pdb_search(query)</code>
+              <code>pdb_search(query)</code>,
+              <code>pdb_entity(id, entity)</code>,
+              <code>pdb_sequence(id, entity)</code>,
+              <code>pdb_chains(id)</code>
             </p>
           </div>
         </div>

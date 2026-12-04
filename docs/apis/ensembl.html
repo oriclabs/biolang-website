@@ -26,8 +26,8 @@
         <p>
           The Ensembl client provides access to the Ensembl REST API for gene annotation,
           variant effect prediction (VEP), and sequence retrieval across
-          hundreds of species. No API key is required. Rate limit is 15 requests per second,
-          handled automatically.
+          hundreds of species. No API key is required. Ensembl allows 15 requests per second;
+          BioLang does not throttle, so a tight loop of calls can be refused.
         </p>
 
         <h2>ensembl_gene</h2>
@@ -35,7 +35,7 @@
           Look up gene information by Ensembl gene ID. Returns a record with fields:
           <code>id</code>, <code>symbol</code>, <code>description</code>, <code>species</code>,
           <code>biotype</code>, <code>start</code>, <code>end</code>, <code>strand</code>,
-          <code>chromosome</code>.
+          <code>chromosome</code>, <code>canonical_transcript</code>.
         </p>
         <pre><code class="language-biolang"># Look up by Ensembl gene ID
 let gene = ensembl_gene("ENSG00000012048")
@@ -43,7 +43,7 @@ println(gene.id)          # => "ENSG00000012048"
 println(gene.symbol)      # => "BRCA1"
 println(gene.biotype)     # => "protein_coding"
 println(gene.chromosome)  # => "17"
-println(gene.start)       # => 43044295
+println(gene.start)       # => 43044292
 println(gene.end)         # => 43170245
 println(gene.strand)      # => -1
 println(gene.description)

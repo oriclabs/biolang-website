@@ -49,8 +49,11 @@ galaxy_search("bwa", 5) |> println()
 # Search for variant-related tools
 galaxy_search("variant") |> println()</code></pre>
         <p>
-          Returns a List of Records: <code>{name, owner, description, downloads, url}</code>.
-          Default limit is 25.
+          Returns a List of Records:
+          <code>{name, owner, description, downloads, approved, last_updated, url}</code>.
+          The default limit is 25, but the ToolShed search sends back its first 10 hits and
+          BioLang does not ask for more, so a search returns 10 repositories at most
+          whatever limit you pass.
         </p>
 
         <h2>Popular Tools</h2>
@@ -66,7 +69,7 @@ galaxy_popular(10)
   |> map(|t| { name: t.name, downloads: t.downloads })
   |> println()</code></pre>
         <p>
-          Returns a List of Records: <code>{name, owner, description, downloads, url}</code>.
+          Returns a List of Records with the same fields as <code>galaxy_search</code>.
           Default limit is 20.
         </p>
 
@@ -126,7 +129,7 @@ println("Last updated:", info.last_updated)</code></pre>
               <td><code>galaxy_search</code></td>
               <td>query, limit?</td>
               <td>List&lt;Record&gt;</td>
-              <td>Search repositories by name or keyword (default limit 25)</td>
+              <td>Search repositories by name or keyword (default limit 25; the service returns 10 at most)</td>
             </tr>
             <tr>
               <td><code>galaxy_popular</code></td>
@@ -152,7 +155,7 @@ println("Last updated:", info.last_updated)</code></pre>
         <h2>Practical Examples</h2>
         <h3>Find Alignment Tools</h3>
         <pre><code class="language-biolang"># Search for alignment tools and sort by download count
-galaxy_search("alignment", 50)
+galaxy_search("alignment")
   |> sort_by(|tool| tool.downloads)
   |> reverse()
   |> map(|t| { name: t.name, owner: t.owner, downloads: t.downloads })

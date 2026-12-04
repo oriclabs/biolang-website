@@ -79,6 +79,9 @@ jobs:
       - name: Check statistics documentation coverage
         run: node tests/check_stats_docs.mjs --biolang-source _core
 
+      - name: Check API documentation coverage
+        run: node tests/check_api_docs.mjs --biolang-source _core
+
       - name: Stage authored website
         run: |
           rm -rf _core/website

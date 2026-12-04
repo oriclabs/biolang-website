@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clinical and Population Data — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="apis/clinical"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">API Clients</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Clinical and Population Data</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Clinical and population data</h1>
+        <p>
+          Six clients cover variant interpretation, population allele frequencies, tissue
+          expression and cancer cohorts: ClinVar, gnomAD, GTEx, GEO, cBioPortal and Open
+          Targets. All are global functions, need no API key, and return a Record or a List
+          of Records. Each section lists the fields a call returns and what it leaves out;
+          several calls return only the first page the service sends.
+        </p>
+        <p>
+          None of these clients throttles, retries or caches. ClinVar and GEO go through
+          NCBI E-utilities, which allow about 3 requests per second without an
+          <code>NCBI_API_KEY</code>; most of their calls make two requests, so space calls out
+          with <code>sleep(400)</code> in a loop.
+        </p>
+
+        <h2 id="clinvar">ClinVar</h2>
+        <p>
+          Clinical classifications of variants, read from NCBI ClinVar. Every function
+          returns the same record:
+          <code>{uid, variation_name, gene, clinical_significance, review_status, conditions, accessions}</code>.
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">clinvar_search(query, [max])</td>
+                <td class="py-3 px-4">List of Records for an Entrez query, sent as written. Default <code>max</code> is 20</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">clinvar_variant(variation_id)</td>
+                <td class="py-3 px-4">One Record for a ClinVar variation ID, given as a Str</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">clinvar_gene(gene, [max])</td>
+                <td class="py-3 px-4">List of Records for the query <code>GENE[gene]</code>. Default <code>max</code> is 20</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">clinvar_pathogenic(gene, [max])</td>
+                <td class="py-3 px-4">List of Records for <code>GENE[gene] AND (pathogenic[clinsig] OR likely pathogenic[clinsig])</code>. Default <code>max</code> is 20. The filter is loose; see below</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># One variation by ID
+let v = clinvar_variant("15333")
+println(v.clinical_significance)        # => Pathogenic
+println(v.review_status)
+println(v.accessions |> len(), "RCV accessions")
+println(v.conditions |> unique())
+sleep(400)
+
+# Pathogenic and likely pathogenic variants in a gene: check the field,
+# because the search behind clinvar_pathogenic also returns other classifications
+clinvar_pathogenic("BRCA1", 20)
+  |> filter(|p| contains(lower(p.clinical_significance), "pathogenic"))
+  |> filter(|p| not contains(p.clinical_significance, "Conflicting"))
+  |> each(|p| println(p.uid, p.clinical_significance, p.variation_name))</code></pre>
+        <p>
+          <code>variation_name</code> is ClinVar's own name for the variant, usually an HGVS
+          expression; there are no separate chromosome, position or allele fields.
+          <code>clinical_significance</code> and <code>review_status</code> come from the
+          germline classification when the record has one, otherwise from the clinical
+          impact or oncogenicity classification. <code>conditions</code> has one entry per
+          submitted condition and repeats names (variation 15333 lists
+          &ldquo;Hb SS disease&rdquo; three times), so pass it through <code>unique()</code>.
+          <code>accessions</code> are RCV accessions. <code>gene</code> is the first gene
+          ClinVar lists and can be an empty string, as it is for some duplications and
+          deletions.
+          The functions return ClinVar's first <code>max</code> hits in its own order; they
+          do not sort by significance.
+        </p>
+        <p>
+          <code>clinvar_pathogenic</code> does not return pathogenic variants only. ClinVar
+          matches its query loosely: of the first 100 rows for BRCA1, 58 were Pathogenic or
+          Likely pathogenic, 33 were Likely benign and the rest uncertain or conflicting.
+          Filter the result on <code>clinical_significance</code> as above, or search with
+          ClinVar's own classification filter, which returned only Pathogenic and Likely
+          pathogenic rows for the same gene:
+        </p>
+        <pre><code class="language-biolang">let strict = clinvar_search(
+  "BRCA1[gene] AND (clinsig_pathogenic[prop] OR clinsig_likely_pathogenic[prop])", 20)
+strict |> map(|v| v.clinical_significance) |> unique() |> println()</code></pre>
+
+        <h2 id="gnomad">gnomAD</h2>
+        <p>
+          Allele frequencies from the Genome Aggregation Database. Variant IDs are written
+          <code>chrom-pos-ref-alt</code>. The optional last argument is the gnomAD dataset
+          and defaults to <code>"gnomad_r4"</code> (GRCh38).
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gnomad_variant(variant_id, [dataset])</td>
+                <td class="py-3 px-4">Record <code>{variant_id, chrom, pos, ref, alt, af, ac, an, n_homozygotes, consequence, lof, gene, dataset}</code></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gnomad_gene(symbol, [dataset])</td>
+                <td class="py-3 px-4">Record <code>{gene_id, gene_name, variants}</code>, where <code>variants</code> is a List of the records above for every variant in the gene</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gnomad_populations(variant_id, [dataset])</td>
+                <td class="py-3 px-4">List of Records <code>{population, af, ac, an, n_homozygotes}</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># A PCSK9 intron variant
+let v = gnomad_variant("1-55051215-G-GA")
+println(v.consequence)            # => intron_variant
+println(v.ac, v.an, v.af)         # => 192 303936 0.0006317119393556538
+
+# The same variant by population, skipping the per-sex and subset rows
+gnomad_populations("1-55051215-G-GA")
+  |> filter(|p| not contains(p.population, "_") and not contains(p.population, ":"))
+  |> filter(|p| p.population != "XX" and p.population != "XY")
+  |> sort_by(|p| p.af)
+  |> reverse()
+  |> each(|p| println(p.population, p.ac, p.an, p.af))</code></pre>
+        <p>
+          <code>ac</code>, <code>an</code>, <code>af</code> and <code>n_homozygotes</code>
+          are the exome counts when the variant has an exome allele count above zero, and
+          the genome counts otherwise. They are never the two combined.
+          <code>gnomad_populations</code> does the opposite and reads the genome
+          populations when the variant has genome data, so its rows do not add up to the
+          counts <code>gnomad_variant</code> gives for the same variant. It returns every
+          group gnomAD lists, including per-sex rows such as <code>afr_XX</code> and
+          sub-cohorts such as <code>1kg:ceu</code> (112 rows for the example above), and
+          computes <code>af</code> as <code>ac / an</code>.
+        </p>
+        <p>
+          <code>consequence</code> and <code>lof</code> are those of the canonical
+          transcript; <code>lof</code> is an empty string unless gnomAD has a
+          loss-of-function call. <code>gnomad_variant</code> always returns an empty
+          <code>gene</code>; only the variants inside a <code>gnomad_gene</code> result
+          carry the symbol. <code>gnomad_gene</code> returns every variant in one call
+          (4,544 for PCSK9) and looks the gene up on GRCh38 only, so it fails with
+          &ldquo;gene not found&rdquo; for a GRCh37 dataset such as
+          <code>"gnomad_r2_1"</code>. In a gene result, a variant with no exome allele
+          count and no genome data has <code>ac</code>, <code>an</code> and <code>af</code>
+          of 0 (1,360 of the PCSK9 variants), so filter on <code>an &gt; 0</code> before
+          reading frequencies.
+        </p>
+
+        <h2 id="gtex">GTEx</h2>
+        <p>
+          Tissue expression and eQTLs from the GTEx Portal. Every call uses dataset
+          <code>gtex_v8</code>; there is no argument to choose another release. Genes are
+          identified by the versioned GENCODE ID that release uses, such as
+          <code>ENSG00000141510.16</code> for TP53. A gene symbol or an unversioned Ensembl
+          ID returns an empty list, not an error.
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gtex_tissues()</td>
+                <td class="py-3 px-4">List of Records <code>{tissue_id, tissue_name, tissue_site, sample_count, color_hex}</code>, one per tissue (54)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gtex_expression(gencode_id)</td>
+                <td class="py-3 px-4">List of Records <code>{gencode_id, gene_symbol, tissue_id, median, unit, dataset_id}</code>, one per tissue; <code>median</code> is the median TPM</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gtex_top_tissues(gencode_id, [n])</td>
+                <td class="py-3 px-4">The same records, sorted by <code>median</code> from highest, first <code>n</code> (default 10)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">gtex_eqtls(gencode_id, tissue_id)</td>
+                <td class="py-3 px-4">List of Records <code>{gencode_id, gene_symbol, tissue_id, variant_id, rs_id, chr, pos, nes, p_value, q_value}</code> for the significant single-tissue eQTLs of a gene</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># Where is TP53 expressed most?
+gtex_top_tissues("ENSG00000141510.16", 5)
+  |> each(|t| println(t.tissue_id, t.median, t.unit))
+
+# eQTLs for ERAP2 in whole blood, strongest first
+let eqtls = gtex_eqtls("ENSG00000164308.16", "Whole_Blood")
+println(eqtls |> len(), "rows")          # => 250 rows
+eqtls
+  |> sort_by(|e| e.p_value)
+  |> take(5)
+  |> each(|e| println(e.rs_id, e.variant_id, e.nes, e.p_value))</code></pre>
+        <p>
+          <code>gtex_eqtls</code> returns the first 250 rows the service sends and does not
+          fetch further pages, so a gene with more significant eQTLs is cut off at 250.
+          <code>q_value</code> is always nil because GTEx does not send one, and
+          <code>p_value</code> is nil for a row that has none. <code>nes</code> is the
+          normalized effect size. The tissue argument is a <code>tissue_id</code> from
+          <code>gtex_tissues()</code>, such as <code>Whole_Blood</code>; any other spelling
+          fails with HTTP 422.
+        </p>
+
+        <h2 id="geo">GEO</h2>
+        <p>
+          Series, sample and platform records from the NCBI Gene Expression Omnibus. These
+          functions return metadata only. They do not download expression matrices or
+          supplementary files.
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">geo_search(query, [max])</td>
+                <td class="py-3 px-4">List of Records <code>{accession, title, summary, organism, n_samples, platform, pubmed_ids}</code> for a free-text search of GEO DataSets. Default <code>max</code> is 20</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">geo_series(accession)</td>
+                <td class="py-3 px-4">One Record with the same fields for a series accession such as <code>GSE2553</code></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">geo_samples(series_accession, [max])</td>
+                <td class="py-3 px-4">List of Records <code>{accession, title, source, organism, characteristics}</code>. Default <code>max</code> is 50</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">geo_platforms(organism, [max])</td>
+                <td class="py-3 px-4">List of Records <code>{accession, title, organism, technology, n_samples}</code>. Default <code>max</code> is 20</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># A sarcoma expression series
+let series = geo_series("GSE2553")
+println(series.title)
+println(series.organism, series.n_samples, series.platform)   # => Homo sapiens 181 GPL1977
+println(series.pubmed_ids)                                    # => [16230383]
+sleep(400)
+
+# Its first three samples
+geo_samples("GSE2553", 3) |> each(|s| println(s.accession, s.title))</code></pre>
+        <p>
+          In a sample record <code>characteristics</code> is always an empty list, and
+          <code>source</code> holds the sample's summary text (for GSM48757,
+          &ldquo;Malignant Fibrous Histiocytoma (channel 1) Pooled sarcoma cell lines
+          (channel 2)&rdquo;), not a source-name field. The Entrez summaries these functions
+          read do not carry per-channel characteristics. <code>geo_samples</code> returns
+          the first <code>max</code> samples only: GSE2553 has 181 and the default gives 50.
+          <code>platform</code> is one <code>GPL</code> accession, or several joined with
+          <code>;</code>. <code>geo_search</code> sends the query as written and adds no entry-type
+          filter; add <code>AND gse[Entry Type]</code> to the query to be sure of series
+          only. The GEO
+          endpoint cannot be redirected with <code>BIOLANG_*_URL</code> or
+          <code>apis.yaml</code>.
+        </p>
+
+        <h2 id="cbioportal">cBioPortal</h2>
+        <p>
+          Cancer study data from the public cBioPortal instance.
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">cbio_studies([keyword])</td>
+                <td class="py-3 px-4">List of Records <code>{study_id, name, description, cancer_type, reference_genome, n_samples}</code>, 50 at most, in study ID order</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">cbio_mutations(study_id, gene)</td>
+                <td class="py-3 px-4">List of Records <code>{sample_id, gene, protein_change, mutation_type, chromosome, start_position, ref_allele, alt_allele, variant_classification}</code>, 500 at most</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">cbio_clinical(study_id)</td>
+                <td class="py-3 px-4">List of Records <code>{sample_id, patient_id, attribute, value}</code>, 500 at most</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">cbio_expression(study_id, gene, [max])</td>
+                <td class="py-3 px-4">List of Records <code>{sample_id, gene, value}</code>. Default <code>max</code> is 500</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># Breast cancer studies
+cbio_studies("breast")
+  |> take(5)
+  |> each(|s| println(s.study_id, s.n_samples, s.name))
+
+# TP53 mutations in TCGA breast cancer
+let muts = cbio_mutations("brca_tcga", "TP53")
+println(muts |> len(), "mutations")
+let first_mut = muts |> first()
+println(first_mut.sample_id, first_mut.protein_change, first_mut.mutation_type)
+# => TCGA-A1-A0SI-01 R175H Missense_Mutation
+
+# How many are missense?
+println(muts |> filter(|m| m.mutation_type == "Missense_Mutation") |> len(), "missense")</code></pre>
+        <p>
+          <code>cbio_studies()</code> without a keyword returns the first 50 studies by ID,
+          not the whole catalogue; pass a keyword to narrow it.
+          <code>cbio_mutations</code> assumes the study's mutation profile is named
+          <code>{study_id}_mutations</code> and its sample list
+          <code>{study_id}_all</code>. That holds for most public studies; where it does
+          not, the call fails with HTTP 404. It returns at most 500 rows and does not fetch
+          more, so a frequently mutated gene in a large study is truncated.
+          <code>mutation_type</code> and <code>variant_classification</code> hold the same
+          value.
+        </p>
+        <p>
+          <code>cbio_clinical</code> returns sample-level attributes in long form, one row
+          per sample and attribute, with every <code>value</code> a Str. It stops at the
+          first 500 rows, which for a study the size of <code>brca_tcga</code> covers only
+          some samples; patient-level attributes such as survival are not returned.
+          <code>cbio_expression</code> reads the <code>{study_id}_rna_seq_v2_mrna</code>
+          profile and fails for a study that has no profile of that name.
+        </p>
+
+        <h2 id="opentargets">Open Targets</h2>
+        <p>
+          Target, disease-association, drug and safety data from the Open Targets Platform.
+          Every function takes an Ensembl gene ID such as <code>ENSG00000141510</code>
+          (TP53), not a gene symbol.
+        </p>
+        <div class="not-prose overflow-x-auto mb-8">
+          <table class="w-full text-sm text-left">
+            <thead class="text-violet-400 border-b border-slate-700">
+              <tr>
+                <th class="py-3 px-4">Function</th>
+                <th class="py-3 px-4">Returns</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">ot_target(ensembl_id)</td>
+                <td class="py-3 px-4">Record <code>{id, approved_symbol, approved_name, biotype, chromosome, description}</code></td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">ot_associations(ensembl_id, [max])</td>
+                <td class="py-3 px-4">List of Records <code>{disease_id, disease_name, score, datatypes_score}</code>, highest <code>score</code> first. Default <code>max</code> is 20</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">ot_drugs(ensembl_id)</td>
+                <td class="py-3 px-4">List of Records <code>{id, name, molecule_type, max_phase, max_stage, indication}</code>, one row per drug and indication</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono text-cyan-400">ot_safety(ensembl_id)</td>
+                <td class="py-3 px-4">List of Records <code>{event, effects, sources}</code>; <code>effects</code> and <code>sources</code> are Lists of Str</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-biolang"># TP53 and its strongest disease associations
+let target = ot_target("ENSG00000141510")
+println(target.approved_symbol, target.approved_name, target.biotype)
+# => TP53 tumor protein p53 protein_coding
+
+ot_associations("ENSG00000141510", 5)
+  |> each(|a| println(a.disease_id, a.disease_name, a.score))
+
+# Drugs against EGFR (ENSG00000146648) whose stage is APPROVAL
+ot_drugs("ENSG00000146648")
+  |> filter(|d| d.max_stage == "APPROVAL")
+  |> map(|d| d.name)
+  |> unique()
+  |> println()</code></pre>
+        <p>
+          <code>ot_drugs</code> gives one row per drug and indication, so a drug tried in
+          many diseases appears many times (1,489 rows for 82 drugs against EGFR); use
+          <code>unique()</code> on <code>name</code> or <code>id</code> to count drugs.
+          <code>max_stage</code> is the stage name the service reports for the drug, such as
+          <code>PHASE_1</code>, <code>PHASE_2_3</code>, <code>APPROVAL</code>,
+          <code>WITHDRAWAL</code> or <code>UNKNOWN</code>. It describes the drug, not the
+          row's indication, and is the same on every row of a drug.
+          <code>max_phase</code> is a number BioLang derives from it: 4 for
+          <code>APPROVAL</code> and <code>PHASE_4</code>, 3 for <code>PHASE_3</code> and
+          <code>PHASE_2_3</code>, 2 for <code>PHASE_2</code> and <code>PHASE_1_2</code>, 1
+          for <code>PHASE_1</code>, and 0 for anything else. A withdrawn drug therefore has
+          <code>max_phase</code> 0 even if it was once approved.
+        </p>
+        <p>
+          <code>datatypes_score</code> is the score of the first data type the service
+          lists for the association, not a summary across data types. In
+          <code>ot_safety</code>, each effect is a direction such as
+          <code>Inhibition/Decrease/Downregulation</code>, followed by the dosing in
+          parentheses when there is one; <code>effects</code> can be empty.
+          <code>ot_target</code> with an ID the service does not know, including a gene
+          symbol, returns a record of empty strings, not an error, so check
+          <code>approved_symbol</code>.
+        </p>
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="others.html" class="text-violet-400 hover:text-violet-300">&larr; Other API Clients</a>
+        <a href="nfcore.html" class="text-violet-400 hover:text-violet-300">nf-core &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
