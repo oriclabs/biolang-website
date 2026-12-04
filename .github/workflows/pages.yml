@@ -101,8 +101,26 @@ jobs:
           npm ci
           npm run build:css
 
-      # The workbench owns the committed browser module in BioLang. The
-      # website receives a deployment copy, so there is only one source copy.
+      # The browser runtime is built from the BioLang checkout. BioLang stopped
+      # committing it in 1.7.1; building here works for a checkout from either
+      # side of that change, because the build writes over any committed copy.
+      - name: Install Rust for the browser runtime
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Cache the BioLang build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: _core
+      - name: Install wasm-pack
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.14.0
+      - name: Build browser runtime
+        working-directory: _core
+        run: node scripts/build-wasm.mjs
+
+      # The website receives a deployment copy of the module built above.
       - name: Stage browser runtime and catalog
         run: |
           mkdir -p _core/website/wasm
