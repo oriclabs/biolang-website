@@ -1,0 +1,62 @@
+---
+// Phones only: the four places people go most, and More for everything else.
+// Wider screens keep the header's menu and never see this.
+import site from "../data/site.json";
+// `route` is the page's address without `.html`, for example `docs/bio/index`.
+const { base, route = "" } = Astro.props;
+const under = (prefix) => route === prefix || route.startsWith(prefix + "/");
+const isActive = (key) => under(key);
+const at = (href) => route === href.replace(/\.html$/, "");
+const items = [
+  { label: "Docs", href: "docs/getting-started/index.html", on: under("docs"),
+    icon: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>' },
+  { label: "Playground", href: "playground.html", on: isActive("playground"),
+    icon: '<polygon points="6 3 20 12 6 21 6 3"/>' },
+  { label: "Books", href: "books.html", on: isActive("books"),
+    icon: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' },
+  { label: "Tools", href: "tools.html", on: isActive("tools"),
+    icon: '<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>' },
+];
+const more = [
+  ...site.top.filter((item) => !["books", "tools"].includes(item.key)),
+  ...site.mobileExtra,
+  { label: "Contact", href: "contact.html", key: "contact" },
+];
+const slot = "flex flex-1 flex-col items-center justify-center gap-0.5 min-h-[56px] text-xs";
+---
+<nav id="bottom-bar" class="bottom-bar md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-800 bg-slate-950" aria-label="Main, small screens">
+  <div class="flex items-stretch">
+    {items.map((item) => (
+      <a href={`${base}/${item.href}`} aria-current={item.on ? "page" : undefined}
+         class:list={[slot, item.on ? "text-violet-400 font-semibold" : "text-slate-400"]}>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true" set:html={item.icon}></svg>
+        <span>{item.label}</span>
+      </a>
+    ))}
+    <button id="more-open" type="button" class:list={[slot, "text-slate-400"]} aria-haspopup="dialog" aria-controls="more-sheet">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>More</span>
+    </button>
+  </div>
+</nav>
+
+<dialog id="more-sheet" class="more-sheet bg-slate-950 text-slate-300 border-t border-slate-800" aria-labelledby="more-title">
+  <div class="flex items-center justify-between px-4 pt-4 pb-2">
+    <h2 id="more-title" class="text-base font-semibold text-slate-100">More</h2>
+    <button id="more-close" type="button" class="p-2 text-slate-400 rounded-md hover:bg-slate-800" aria-label="Close">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+  <nav class="px-2 pb-2 grid grid-cols-2 gap-1" aria-label="More pages">
+    {more.map((item) => (
+      <a href={`${base}/${item.href}`} aria-current={at(item.href) ? "page" : undefined}
+         class:list={["px-3 py-3 text-sm rounded-md hover:bg-slate-800", at(item.href) ? "text-violet-400 font-semibold" : "text-slate-300"]}>{item.label}</a>
+    ))}
+  </nav>
+  <div class="px-4 py-3 border-t border-slate-800">
+    <button id="install-app" type="button" hidden class="w-full px-4 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold">Install BioLang on this device</button>
+    <p id="install-ios" hidden class="text-sm text-slate-400">To install: tap Share, then “Add to Home Screen”.</p>
+    <p id="install-done" hidden class="text-sm text-slate-400">BioLang is installed. Pages you have opened can be read offline.</p>
+    <p id="install-none" class="text-sm text-slate-400">Pages you have opened can be read again without a connection.</p>
+  </div>
+</dialog>

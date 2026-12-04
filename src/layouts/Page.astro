@@ -5,24 +5,30 @@
 import Header from "../components/Header.astro";
 import Sidebar from "../components/Sidebar.astro";
 import Footer from "../components/Footer.astro";
+import BottomBar from "../components/BottomBar.astro";
 
 const { page } = Astro.props;
-const { base, head, segments, active, hasSidebar, htmlAttrs, bodyAttrs } = page;
+const { base, head, segments, active, hasSidebar, htmlAttrs, bodyAttrs, route } = page;
 // Before first paint: a stored choice wins, otherwise the system setting.
 // Page scripts switch mode by toggling the `dark` class; the observer keeps
 // data-theme, which the shared design reads, in step with it.
 const mode = `(function(){var e=document.documentElement,t=null;try{t=localStorage.getItem("theme")}catch(x){}var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;e.classList.toggle("dark",d);var s=function(){e.dataset.theme=e.classList.contains("dark")?"dark":"light"};s();new MutationObserver(s).observe(e,{attributes:true,attributeFilter:["class"]})})()`;
+// Pages inside the shared frame get the phone bar and can be installed. A
+// page that names its own manifest (the viewer, the notebook) keeps it.
+const framed = segments.some((segment) => segment.part === "header");
+const ownManifest = /rel=["']manifest["']/.test(head);
 ---
 <html lang={htmlAttrs.lang || "en"} class="dark">
 <head>
   <meta charset="utf-8">
   <script is:inline set:html={mode}></script>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <link rel="icon" href={`${base}/assets/favicon.svg`}>
   <link rel="stylesheet" href={`${base}/design/tokens.css`}>
   <link rel="stylesheet" href={`${base}/design/base.css`}>
   <link rel="stylesheet" href={`${base}/assets/styles.css`}>
   <Fragment set:html={head} />
+  {framed && !ownManifest && <link rel="manifest" href={`${base}/manifest-site.json`} />}
 </head>
 <body {...bodyAttrs}>
 {segments.map((segment) =>
@@ -31,5 +37,7 @@ const mode = `(function(){var e=document.documentElement,t=null;try{t=localStora
   : segment.part === "footer" ? <Footer base={base} />
   : <Fragment set:html={segment.html} />
 )}
+{framed && <BottomBar base={base} route={route} />}
+{framed && <script is:inline defer src={`${base}/js/app-shell.js`}></script>}
 </body>
 </html>

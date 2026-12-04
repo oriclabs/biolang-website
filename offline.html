@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Offline — BioLang</title>
+  <link rel="icon" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-300 flex items-center justify-center min-h-screen">
+  <main class="text-center px-6 max-w-md">
+    <h1 class="text-3xl font-extrabold text-white mb-4">You are offline</h1>
+    <p class="text-lg text-slate-400 mb-8">This page has not been opened on this device before, so there is no saved copy. Pages you have already opened still work.</p>
+    <a href="/" class="inline-flex items-center gap-2 px-5 py-2.5 bg-violet-600 hover:bg-violet-500 text-white font-semibold rounded-lg transition-colors">Go to the home page</a>
+    <p class="mt-6"><button type="button" onclick="location.reload()" class="text-sm text-violet-400 underline">Try again</button></p>
+  </main>
+</body>
+</html>

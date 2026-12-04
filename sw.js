@@ -1,12 +1,21 @@
 // BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-viewer-v10";
+const CACHE_NAME = "biolang-site-v11";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
-const IS_DEV = self.location.hostname === "localhost"
-            || self.location.hostname === "127.0.0.1"
-            || self.location.hostname === "0.0.0.0";
+// Registering the worker as `sw.js?offline-test` switches the bypass off, so
+// offline behaviour can be tested against a local build.
+const IS_DEV = (self.location.hostname === "localhost"
+             || self.location.hostname === "127.0.0.1"
+             || self.location.hostname === "0.0.0.0")
+            && self.location.search.indexOf("offline-test") === -1;
 
 const ASSETS = [
+  "/",
+  "/offline.html",
+  "/manifest-site.json",
+  "/design/tokens.css",
+  "/design/base.css",
+  "/js/app-shell.js",
   "/viewer.html",
   "/browser.html",
   "/notebook/",
@@ -64,10 +73,21 @@ self.addEventListener("fetch", function(e) {
   }
 
   if (e.request.mode === "navigate") {
-    // Network-first for HTML pages; fall back to cache when offline.
+    // Network-first for HTML pages, keeping a copy of each one opened so it
+    // can be read again offline. A page never opened gets the offline page.
     e.respondWith(
-      fetch(e.request).catch(function() {
-        return caches.match(e.request).then(function(r) {
+      fetch(e.request).then(function(res) {
+        if (res.status === 200) {
+          var page = res.clone();
+          caches.open(CACHE_NAME).then(function(cache) {
+            cache.put(e.request, page);
+          });
+        }
+        return res;
+      }).catch(function() {
+        return caches.match(e.request, { ignoreSearch: true }).then(function(r) {
+          return r || caches.match("/offline.html");
+        }).then(function(r) {
           return r || new Response("Offline — page not cached.", {
             status: 503,
             headers: { "Content-Type": "text/plain" },
@@ -75,11 +95,12 @@ self.addEventListener("fetch", function(e) {
         });
       })
     );
-  } else if (url.pathname.indexOf("/packs/") === 0) {
-    // Network-first for the pack catalog and bundles. These decide which
-    // examples the playground offers, so a cache-first copy pins withdrawn
-    // packs on screen indefinitely -- which is exactly what happened when
-    // the Rosalind packs stopped being published.
+  } else {
+    // Network-first for everything else too, with the saved copy as the
+    // fallback. Cache-first pinned whatever was fetched first: withdrawn
+    // example packs stayed on screen, and it would do the same to styles and
+    // scripts now that every page registers this worker. The browser's own
+    // HTTP cache still answers unchanged files without a download.
     e.respondWith(
       fetch(e.request).then(function(res) {
         if (res.status === 200) {
@@ -92,25 +113,6 @@ self.addEventListener("fetch", function(e) {
       }).catch(function() {
         return caches.match(e.request).then(function(r) {
           return r || new Response("", { status: 503 });
-        });
-      })
-    );
-  } else {
-    // Cache-first for assets; populate cache on first network hit.
-    e.respondWith(
-      caches.match(e.request).then(function(cached) {
-        if (cached) return cached;
-        return fetch(e.request).then(function(res) {
-          if (res.status === 200) {
-            var clone = res.clone();
-            caches.open(CACHE_NAME).then(function(cache) {
-              cache.put(e.request, clone);
-            });
-          }
-          return res;
-        }).catch(function() {
-          // Network unavailable and asset not cached — return empty 503.
-          return new Response("", { status: 503 });
         });
       })
     );

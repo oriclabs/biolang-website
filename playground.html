@@ -63,6 +63,15 @@
         grid-template-rows: 1fr 1fr;
       }
     }
+    @media (max-width: 767px) {
+      /* Leave room for the phone bar, and let the buttons wrap instead of
+         widening the page. The keyboard hint means nothing on a phone. */
+      .pg-layout {
+        height: calc(100dvh - 3.5rem - 56px - env(safe-area-inset-bottom, 0px));
+      }
+      .pg-toolbar { flex-wrap: wrap; }
+      .pg-toolbar .pg-kbd { display: none; }
+    }
 
     .pg-panel {
       display: flex;
@@ -148,12 +157,15 @@
       text-align: right;
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
-      line-height: 1.6;
+      /* The editor's line height (14px x 1.6), so number n sits beside line n. */
+      line-height: 22.4px;
       color: var(--pg-line-num);
       pointer-events: none;
       user-select: none;
       z-index: 1;
       overflow: hidden;
+      /* One number per line: the numbers are separated by newlines. */
+      white-space: pre;
     }
 
     .pg-output-wrap {
