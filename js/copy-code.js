@@ -3,13 +3,21 @@
   'use strict';
   function addCopyButtons() {
     document.querySelectorAll('pre').forEach(function (pre) {
-      if (pre.querySelector('.copy-btn')) return;
+      // The button goes on the wrapper around `pre`, not inside it, so the
+      // block itself carries the mark that it has one.
+      if (pre.hasAttribute('data-copy-button')) return;
+      pre.setAttribute('data-copy-button', '');
 
-      // Wrap pre in a container for proper button positioning
-      var wrapper = document.createElement('div');
-      wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
-      pre.parentNode.insertBefore(wrapper, pre);
-      wrapper.appendChild(pre);
+      // A runnable block already has a positioned wrapper holding its Run
+      // button. Use that one: a second wrapper in between would separate the
+      // block from its Run button and its output.
+      var wrapper = pre.parentNode;
+      if (wrapper.style.position !== 'relative') {
+        wrapper = document.createElement('div');
+        wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+      }
 
       var btn = document.createElement('button');
       btn.className = 'copy-btn';
