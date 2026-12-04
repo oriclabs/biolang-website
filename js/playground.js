@@ -233,6 +233,10 @@
     var re = /([A-Za-z_][A-Za-z0-9_]*)\s*\(/g;
     while ((m = re.exec(code))) {
       var n = m[1];
+      // `stat.proportion_ci(...)` calls a function of an imported package or
+      // a field of a record, not a builtin, so the builtin list says nothing
+      // about it. The runtime reports it properly if it does not exist.
+      if (m.index > 0 && code.charAt(m.index - 1) === ".") continue;
       if (local[n] || __blAvailablePageLocals[n] || known[n] || __BL_KEYWORDS[n]) continue;
       if (bad.indexOf(n) === -1) bad.push(n);
     }

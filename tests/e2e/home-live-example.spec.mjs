@@ -13,3 +13,14 @@ test("home hero is editable and runs in the browser", async ({ page }) => {
   await run.click();
   await expect(wrapper.locator(".bl-result")).toContainText("1", { timeout: 30_000 });
 });
+
+test("a function of an imported package runs in the browser", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const editor = page.getByLabel("Editable BioLang example");
+  const wrapper = editor.locator("xpath=ancestor::div[1]");
+  const run = wrapper.locator(".bl-run-btn");
+  await expect(run).toBeEnabled();
+  await editor.fill('import "statistics" as stat\nround(stat.bayes_proportion(7, 20).mean, 4)');
+  await run.click();
+  await expect(wrapper.locator(".bl-result")).toContainText("0.3636", { timeout: 60_000 });
+});
