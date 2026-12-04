@@ -51,9 +51,7 @@ galaxy_search("variant") |> println()</code></pre>
         <p>
           Returns a List of Records:
           <code>{name, owner, description, downloads, approved, last_updated, url}</code>.
-          The default limit is 25, but the ToolShed search sends back its first 10 hits and
-          BioLang does not ask for more, so a search returns 10 repositories at most
-          whatever limit you pass.
+          The default limit is 25, and a search returns up to the limit you pass.
         </p>
 
         <h2>Popular Tools</h2>

@@ -27,7 +27,7 @@
           BioLang ships with built-in clients for 21 major bioinformatics databases, registries, and web
           services. These clients are available as global functions &mdash; no imports needed.
           Each call builds the request, sends it and parses the response into a Record, a List
-          or a Str. The clients do not throttle, retry or cache; see
+          or a Str. The clients pace requests to NCBI and retry a busy service, and they do not cache; see
           <a href="#rate-limits" class="text-violet-400 hover:text-violet-300">Rate limits</a> below.
         </p>
 
@@ -213,15 +213,17 @@
 
         <h2 id="rate-limits">Rate limits</h2>
         <p>
-          BioLang does not throttle requests and does not retry. Each call is one or two HTTP
-          requests sent immediately, with a 30-second timeout. When a service answers HTTP 429
-          the call fails with <code>IOError: rate limited</code>. NCBI is the service where
-          this happens in practice: without a key it allows about 3 requests per second, and
-          a loop of NCBI calls exceeds that. Put a <code>sleep</code> (milliseconds) between
-          calls:
+          Each call is one or two HTTP requests with a 30-second timeout. Requests to NCBI
+          are spaced to its published limit: about 3 a second without a key, and 10 a
+          second when <code>NCBI_API_KEY</code> is set. When any service answers that it is
+          busy (HTTP 429, 502, 503 or 504) the request is sent again, twice at most, after a
+          short wait; if it is still refused the call fails with
+          <code>IOError: rate limited</code> or the service's own error. The other services
+          are not paced, so a long loop over one of them is still worth a
+          <code>sleep</code> (milliseconds) between calls:
         </p>
         <pre><code class="language-biolang"># One NCBI, one Ensembl and one UniProt request per gene, with a pause
-# so the NCBI requests stay under 3 per second
+# that keeps the load on Ensembl and UniProt light
 let gene_ids = ["BRCA1", "TP53", "EGFR", "MYC", "KRAS", "PIK3CA"]
 
 let results = gene_ids

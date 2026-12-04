@@ -116,15 +116,15 @@ enrichment
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">pdb_entity(id, entity)</td>
-                <td class="py-3 px-4">Record <code>{entity_id, description, entity_type, sequence}</code> for one polymer entity; <code>entity</code> is an Int starting at 1</td>
+                <td class="py-3 px-4">Record <code>{entity_id, description, entity_type, polymer_type, chains, sequence}</code> for one polymer entity; <code>polymer_type</code> is Protein, DNA or RNA and <code>chains</code> lists its chain letters; <code>entity</code> is an Int starting at 1</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">pdb_sequence(id, entity)</td>
-                <td class="py-3 px-4">The entity's sequence as a Protein value. It is typed as Protein even when the entity is DNA or RNA</td>
+                <td class="py-3 px-4">The entity's sequence, typed by its polymer: a Protein, DNA or RNA value. A DNA/RNA hybrid comes back as a Str</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">pdb_chains(id)</td>
-                <td class="py-3 px-4">List of the same records as <code>pdb_entity</code>, for entities 1, 2, 3 and so on until one is missing, 10 at most. These are polymer entities, not chain letters: two identical chains are one entity</td>
+                <td class="py-3 px-4">List of the same records as <code>pdb_entity</code>, one for every polymer entity of the entry. Two identical chains are one entity; <code>chains</code> lists the chain letters that are copies of it. An unknown entry is an error</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">pdb_search(query)</td>
@@ -170,9 +170,9 @@ ids |> take(5) |> each(|id| {
           every kind (<code>schema_class</code> is Pathway, Reaction, Protein, Complex and
           so on) and from every species. <code>reactome_pathways(gene, [species])</code>
           returns <code>{id, name, species}</code> for pathways only; the species defaults
-          to <code>"Homo sapiens"</code>. Neither call pages
-          through the results: <code>reactome_pathways</code> gave 10 pathways for each of
-          TP53, BRCA1, BRCA2 and RAD51.
+          to <code>"Homo sapiens"</code>. <code>reactome_pathways</code> returns every pathway the search finds for the
+          gene, up to 250 (55 for TP53). <code>reactome_search</code> returns the first
+          page of hits only.
         </p>
         <pre><code class="language-biolang"># Search Reactome for DNA repair pathways
 let results = reactome_search("DNA repair")

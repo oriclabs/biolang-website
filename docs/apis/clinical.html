@@ -66,7 +66,7 @@
               </tr>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">clinvar_pathogenic(gene, [max])</td>
-                <td class="py-3 px-4">List of Records for <code>GENE[gene] AND (pathogenic[clinsig] OR likely pathogenic[clinsig])</code>. Default <code>max</code> is 20. The filter is loose; see below</td>
+                <td class="py-3 px-4">List of Records for the gene's variants that ClinVar classifies as Pathogenic or Likely pathogenic. Default <code>max</code> is 20</td>
               </tr>
             </tbody>
           </table>
@@ -100,12 +100,10 @@ clinvar_pathogenic("BRCA1", 20)
           do not sort by significance.
         </p>
         <p>
-          <code>clinvar_pathogenic</code> does not return pathogenic variants only. ClinVar
-          matches its query loosely: of the first 100 rows for BRCA1, 58 were Pathogenic or
-          Likely pathogenic, 33 were Likely benign and the rest uncertain or conflicting.
-          Filter the result on <code>clinical_significance</code> as above, or search with
-          ClinVar's own classification filter, which returned only Pathogenic and Likely
-          pathogenic rows for the same gene:
+          <code>clinvar_pathogenic</code> searches with ClinVar's own classification
+          filter, so every row is Pathogenic, Likely pathogenic or the two combined. It is
+          shorthand for this search, which you can adapt, for example to add a review
+          status:
         </p>
         <pre><code class="language-biolang">let strict = clinvar_search(
   "BRCA1[gene] AND (clinsig_pathogenic[prop] OR clinsig_likely_pathogenic[prop])", 20)
@@ -156,7 +154,9 @@ gnomad_populations("1-55051215-G-GA")
         <p>
           <code>ac</code>, <code>an</code>, <code>af</code> and <code>n_homozygotes</code>
           are the exome counts when the variant has an exome allele count above zero, and
-          the genome counts otherwise. They are never the two combined.
+          the genome counts otherwise. A variant called in exomes only, with no carrier
+          left after filtering, keeps its exome <code>an</code> with <code>ac</code> 0.
+          They are never the two combined.
           <code>gnomad_populations</code> does the opposite and reads the genome
           populations when the variant has genome data, so its rows do not add up to the
           counts <code>gnomad_variant</code> gives for the same variant. It returns every
@@ -167,9 +167,9 @@ gnomad_populations("1-55051215-G-GA")
         <p>
           <code>consequence</code> and <code>lof</code> are those of the canonical
           transcript; <code>lof</code> is an empty string unless gnomAD has a
-          loss-of-function call. <code>gnomad_variant</code> always returns an empty
-          <code>gene</code>; only the variants inside a <code>gnomad_gene</code> result
-          carry the symbol. <code>gnomad_gene</code> returns every variant in one call
+          loss-of-function call. <code>gene</code> is the symbol of the canonical transcript's gene, for
+          <code>gnomad_variant</code> and for the variants inside a
+          <code>gnomad_gene</code> result alike. <code>gnomad_gene</code> returns every variant in one call
           (4,544 for PCSK9) and looks the gene up on GRCh38 only, so it fails with
           &ldquo;gene not found&rdquo; for a GRCh37 dataset such as
           <code>"gnomad_r2_1"</code>. In a gene result, a variant with no exome allele
@@ -181,10 +181,12 @@ gnomad_populations("1-55051215-G-GA")
         <h2 id="gtex">GTEx</h2>
         <p>
           Tissue expression and eQTLs from the GTEx Portal. Every call uses dataset
-          <code>gtex_v8</code>; there is no argument to choose another release. Genes are
-          identified by the versioned GENCODE ID that release uses, such as
-          <code>ENSG00000141510.16</code> for TP53. A gene symbol or an unversioned Ensembl
-          ID returns an empty list, not an error.
+          <code>gtex_v8</code>; there is no argument to choose another release. GTEx
+          indexes genes by the versioned GENCODE ID that release uses, such as
+          <code>ENSG00000141510.16</code> for TP53. <code>gtex_expression</code> also takes a
+          gene symbol or an unversioned Ensembl ID and looks the versioned ID up first; a
+          name GTEx does not know is an error. The eQTL functions still need the versioned
+          ID.
         </p>
         <div class="not-prose overflow-x-auto mb-8">
           <table class="w-full text-sm text-left">
@@ -428,8 +430,7 @@ ot_drugs("ENSG00000146648")
           <code>Inhibition/Decrease/Downregulation</code>, followed by the dosing in
           parentheses when there is one; <code>effects</code> can be empty.
           <code>ot_target</code> with an ID the service does not know, including a gene
-          symbol, returns a record of empty strings, not an error, so check
-          <code>approved_symbol</code>.
+          symbol, is an error that says so.
         </p>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">

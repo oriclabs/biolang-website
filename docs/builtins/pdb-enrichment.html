@@ -88,8 +88,11 @@ ids[0..3]
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
-              Lists the polymer chains in a structure. Each entry is a record with
-              chain ID, entity ID, and description.
+              Lists every polymer entity in a structure. Identical chains are one entity:
+              each record has <code>entity_id</code>, <code>description</code>,
+              <code>entity_type</code>, <code>polymer_type</code> (Protein, DNA or RNA),
+              <code>chains</code> (the chain letters that are copies of it) and
+              <code>sequence</code>. An unknown entry is an error.
             </p>
             <pre><code class="language-biolang"># requires: internet connection (PDB API)
 let chains = pdb_chains("4HHB")
@@ -107,9 +110,10 @@ chains |> each(|c| println(str(c.entity_id) + ": " + c.description))
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
-              Fetches detailed information about a specific entity within a structure.
-              Returns a record with the entity description, type, molecular weight,
-              chain assignments, and organism source.
+              Fetches one polymer entity of a structure. Returns the same record as
+              <code>pdb_chains</code> gives for each entity: <code>entity_id</code>,
+              <code>description</code>, <code>entity_type</code>,
+              <code>polymer_type</code>, <code>chains</code> and <code>sequence</code>.
             </p>
             <pre><code class="language-biolang"># requires: internet connection (PDB API)
 let alpha = pdb_entity("4HHB", 1)
@@ -123,12 +127,12 @@ println(len(alpha.sequence)) # 141</code></pre>
         <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="pdb_sequence">
           <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
             <code class="text-violet-400 font-semibold">pdb_sequence(pdb_id, entity_id)</code>
-            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String, Int &rarr; String</span>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String, Int &rarr; Protein, DNA or RNA</span>
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
-              Retrieves the amino acid sequence for a given entity. Returns a plain
-              protein sequence string suitable for alignment or further analysis.
+              Retrieves the sequence of a given entity, typed by its polymer: a Protein
+              value for a protein, DNA or RNA for a nucleic acid strand.
             </p>
             <pre><code class="language-biolang"># requires: internet connection (PDB API)
 let seq = pdb_sequence("4HHB", 1)
@@ -461,9 +465,9 @@ sig_gsea |> write_tsv("gsea_significant.tsv")</code></pre>
             <tbody>
               <tr><td><code>pdb_entry(pdb_id)</code></td><td>Record</td><td>Fetch structure metadata (title, method, resolution, organism, release_date)</td></tr>
               <tr><td><code>pdb_search(query)</code></td><td>List</td><td>Search PDB by keyword; returns list of PDB IDs</td></tr>
-              <tr><td><code>pdb_chains(pdb_id)</code></td><td>List</td><td>List polymer chains (entity_id, entity_type, description, sequence)</td></tr>
-              <tr><td><code>pdb_entity(pdb_id, entity_id)</code></td><td>Record</td><td>Entity detail (description, type, weight, chains)</td></tr>
-              <tr><td><code>pdb_sequence(pdb_id, entity_id)</code></td><td>String</td><td>Amino acid sequence for an entity</td></tr>
+              <tr><td><code>pdb_chains(pdb_id)</code></td><td>List</td><td>Every polymer entity (entity_id, description, entity_type, polymer_type, chains, sequence)</td></tr>
+              <tr><td><code>pdb_entity(pdb_id, entity_id)</code></td><td>Record</td><td>One polymer entity, the same record</td></tr>
+              <tr><td><code>pdb_sequence(pdb_id, entity_id)</code></td><td>Protein, DNA or RNA</td><td>Sequence of an entity, typed by its polymer</td></tr>
             </tbody>
           </table>
         </div>

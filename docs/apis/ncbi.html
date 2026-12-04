@@ -30,10 +30,11 @@
         </p>
         <p>
           NCBI allows about 3 requests per second without an API key and 10 with one. Set the
-          <code>NCBI_API_KEY</code> environment variable to use a key. BioLang does not
-          throttle or retry: a script that sends requests faster than the limit fails with
-          <code>IOError: rate limited</code>. In a loop, put a <code>sleep(400)</code>
-          (milliseconds) between calls.
+          <code>NCBI_API_KEY</code> environment variable to use a key. BioLang
+          spaces its NCBI requests to stay inside whichever limit applies, and sends a
+          request again when NCBI answers that it is busy, so a loop of NCBI calls needs no
+          <code>sleep</code> of its own. A script that runs several NCBI calls at once on
+          different threads is paced as a whole.
         </p>
 
         <h2>ncbi_search</h2>
@@ -197,10 +198,10 @@ println(paper.quality_indicators)             # => []</code></pre>
           (meta-analysis, systematic review, randomized, cohort, case-control, double-blind,
           genome-wide, clinical trial and similar) found in the title or the publication
           types. The abstract is not read, so an empty list says nothing about the study.
-          <code>doi</code> is PubMed's <code>elocationid</code> field: it keeps the
-          <code>doi: </code> prefix and is an empty string for older records that list the
-          DOI elsewhere. An optional second argument names the Entrez database to search,
-          but the summary is always read from PubMed, so leave it at the default.
+          <code>doi</code> is the bare DOI, such as <code>10.1038/s41586-020-2832-5</code>,
+          and an empty string when PubMed lists none. An optional second argument names
+          the Entrez database, used for the search and for the summary; the score is
+          designed around PubMed's fields, so other databases fill in less.
         </p>
 
         <h2>Practical Examples</h2>
