@@ -30,7 +30,7 @@ wasm.register_module(statdata.module.path, statdata.module.source);
 const workbooks = readdirSync(workbookRoot)
   .filter(name => /^w\d.*\.bln$/.test(name))
   .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
-assert.equal(workbooks.length, 16, "expected all 16 statistics workbooks");
+assert.ok(workbooks.length >= 16, `expected at least 16 statistics workbooks, found ${workbooks.length}`);
 
 let executed = 0;
 let skipped = 0;

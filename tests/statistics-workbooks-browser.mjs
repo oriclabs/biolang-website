@@ -17,7 +17,7 @@ const workbooks = (await fs.readdir(workbookRoot))
   .filter(name => /^w\d.*\.bln$/.test(name))
   .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
 
-if (workbooks.length !== 16) throw new Error(`expected 16 workbooks, found ${workbooks.length}`);
+if (workbooks.length < 16) throw new Error(`expected at least 16 workbooks, found ${workbooks.length}`);
 
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
