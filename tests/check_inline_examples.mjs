@@ -21,6 +21,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { NETWORK_CALL_NAMES } from "../scripts/network-calls.mjs";
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
 const VERBOSE = argv.includes("--verbose");
@@ -35,7 +37,7 @@ const SHARED_CLI = [
   /\b(open|save|write_file|write_lines|mkdir)\s*\(/,
   /\b(save_plot|save_svg|save_png)\s*\(/,
   /\b(read_sam|read_bam)\b/,
-  /\b(ncbi_search|ncbi_gene|ncbi_sequence|ncbi_summary|ncbi_fetch|ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|uniprot_fasta|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/,
+  new RegExp(`\\b(${NETWORK_CALL_NAMES})\\b`),
   /\b(chat|chat_code|llm|ask_llm)\s*\(/,
 ];
 const cliBook = (t) =>

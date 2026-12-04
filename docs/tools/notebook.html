@@ -50,6 +50,20 @@ bl notebook experiment.ipynb --from-ipynb > experiment.bln
 # Convert to Jupyter
 bl notebook experiment.bln --to-ipynb > experiment.ipynb</code></pre>
 
+        <h3 id="serve">Local notebook server</h3>
+        <p>
+          <code>bl notebook serve</code> runs a notebook with the full CLI runtime and shows it
+          in your browser. It listens on your own machine only.
+        </p>
+        <pre><code class="language-bash">bl notebook serve analysis.bln</code></pre>
+        <pre><code class="language-text">BioLang notebook server: http://127.0.0.1:8765/?token=blnt-...
+The link includes this session's access token; share it only with people who should run code here.</code></pre>
+        <p>
+          Open the printed link. The address without the <code>?token=</code> part is refused,
+          so a page in another browser tab cannot reach the notebook. Anyone who has the whole
+          link can run code as you for as long as the server is running.
+        </p>
+
         <h2>Browser Notebook</h2>
         <p>
           The standalone <a href="../../notebook/">notebook page</a> opens local <code>.bln</code>

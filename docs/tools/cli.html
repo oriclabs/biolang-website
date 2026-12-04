@@ -41,6 +41,47 @@ bl run analysis.bl --verbose
 
 # Emit JSON Lines lifecycle and output events for tool integrations
 bl run analysis.bl --events</code></pre>
+        <p>
+          Some transfer functions hand the work to another program: the AWS CLI for
+          <code>s3_download</code>, <code>gsutil</code> for <code>gcs_download</code>, and so on.
+          When a script calls one whose program is not installed, <code>bl run</code> says so
+          before the script starts. The script still runs, and fails only if it reaches that call.
+        </p>
+        <pre><code class="language-text">warning: s3_download() needs the AWS CLI, and 'aws' is not installed or is not on your PATH.</code></pre>
+        <p>
+          <a href="#doctor"><code>bl doctor</code></a> lists which of these programs this machine has.
+        </p>
+
+        <h3 id="run-url">Running a script from a URL</h3>
+        <p>
+          <code>bl run</code> also takes an <code>https://</code> address. A script is code, so
+          a fetched one is reported first (its size, its SHA-256 and the functions it calls) and
+          you are asked to confirm. It then runs with limits: it can read and write files under
+          the current folder and fetch from the network. It cannot start other programs, read
+          environment variables, send data out, or touch files anywhere else. A refusal names
+          the flag that lifts it.
+        </p>
+        <pre><code class="language-bash"># Fetch, review and run
+bl run https://example.org/analysis.bl
+
+# Let it send data out: needed for chat(), uploads and POST requests
+bl run https://example.org/analysis.bl --allow net-write
+
+# Only this host, and only this exact content. With --sha256 no question is
+# asked, which is what makes a remote run usable in CI.
+bl run https://example.org/analysis.bl --allow-host eutils.ncbi.nlm.nih.gov --sha256 &lt;hex&gt;</code></pre>
+        <p>
+          <code>--allow</code> takes <code>subprocess</code>, <code>env</code>,
+          <code>net-read</code>, <code>net-write</code>, <code>fs-read</code>,
+          <code>fs-write</code> and <code>plugin</code>. <code>chat()</code> and
+          <code>chat_code()</code> send your prompt to a model provider, so they need
+          <code>net-write</code>. Imports are held to the same folder, plus the packages you
+          have installed.
+        </p>
+        <p>
+          These limits stop accidents and casual misuse. They are not isolation: the script
+          still runs as you. The stronger boundary, <code>--sandbox wasm</code>, is not in the standard build yet, and asking for it stops the run instead of quietly using the weaker limits.
+        </p>
 
         <h2>bl repl</h2>
         <p>
@@ -125,6 +166,12 @@ bl install ../packages/oric
 
 # Install a package from Git
 bl install oric --git https://github.com/example/oric.git --branch main</code></pre>
+        <p>
+          A Git address must start with <code>https://</code> or <code>ssh://</code>, or have the
+          form <code>git@host:path</code>. Anything else is refused, including
+          <code>http://</code> and <code>file://</code>. A package name may use letters, digits,
+          <code>.</code>, <code>_</code> and <code>-</code>, and must start with a letter or digit.
+        </p>
 
         <h2>bl stats</h2>
         <p>
@@ -159,13 +206,19 @@ bl import notebook.ipynb --json
 # Import stdin when a source name and format are supplied
 bl import - --from r --name analysis.R --output analysis.bl</code></pre>
 
-        <h2>bl doctor / bl metadata</h2>
+        <h2 id="doctor">bl doctor / bl metadata</h2>
         <p>
           Inspect native and container capability readiness, or export the authoritative
           language metadata consumed by editors and documentation checks.
         </p>
         <pre><code class="language-bash">bl doctor
 bl metadata --format json</code></pre>
+        <p>
+          <code>bl doctor</code> also lists the programs the transfer functions rely on
+          (<code>aws</code>, <code>gsutil</code>, <code>rsync</code>, <code>scp</code>,
+          <code>ascp</code>, <code>prefetch</code> and <code>fasterq-dump</code>), says whether
+          each was found on your <code>PATH</code>, and names the functions that need it.
+        </p>
 
         <h2>bl convert</h2>
         <p>

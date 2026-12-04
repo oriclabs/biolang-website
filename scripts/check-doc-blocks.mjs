@@ -41,6 +41,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
+import { NETWORK_CALL_NAMES } from "./network-calls.mjs";
+
 const execFileAsync = promisify(execFile);
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const websiteRoot = repositoryRoot;
@@ -73,8 +75,9 @@ const expectations = fs.existsSync(expectationsPath)
 
 const BLOCK_RE =
   /<code[^>]*class="[^"]*\b(?:language-bio|language-biolang)\b[^"]*"[^>]*>([\s\S]*?)<\/code>/g;
-const EXTERNAL_CALL =
-  /\b(ncbi_\w+|ensembl_\w+|uniprot_\w+|kegg_\w+|pdb_entry|string_network|go_\w+|reactome_\w+|ucsc_\w+|datasets_\w+|cosmic_\w+|fetch|http_get|http_post|llm_\w+|chat|chat_code)\s*\(/;
+const EXTERNAL_CALL = new RegExp(
+  `\\b(${NETWORK_CALL_NAMES}|llm_\\w+|chat|chat_code)\\s*\\(`,
+);
 
 function decode(text) {
   return text
@@ -166,8 +169,11 @@ function classifyFailure(output) {
   // BioLang words a missing executable as "'aws' not found — program not
   // found"; Windows answers for an absent Python with a Store prompt.
   // dash, the shell on the CI image, says "sh: 1: samtools: not found".
+  // Since 1.7.1 a transfer function names the missing program itself:
+  // "s3_download() needs the AWS CLI, and 'aws' is not installed or is not on
+  // your PATH."
   if (
-    /is not recognized as an internal or external command|command not found|sh: \d+: \S+: not found|no such tool|program not found|python was not found/.test(
+    /is not recognized as an internal or external command|command not found|sh: \d+: \S+: not found|no such tool|program not found|python was not found|is not installed or is not on your path/.test(
       text,
     )
   ) {

@@ -369,6 +369,42 @@
 
   // ── CLI detection ──
 
+  // Every function that makes a request to a remote service. This is the
+  // one list: the checks under scripts/ and tests/ read it from this file
+  // through scripts/network-calls.mjs, and tests/check_api_docs.mjs fails
+  // when the runtime registers an API function that is not in it.
+  var BL_NETWORK_CALLS = [
+    // NCBI
+    "ncbi_search", "ncbi_gene", "ncbi_sequence", "ncbi_summary", "ncbi_fetch", "ncbi_pubmed",
+    "pubmed_search", "pubmed_abstract", "paper_score", "datasets_gene",
+    // Ensembl and BioMart
+    "ensembl_gene", "ensembl_symbol", "ensembl_sequence", "ensembl_vep", "biomart_query",
+    // UniProt
+    "uniprot_search", "uniprot_entry", "uniprot_fasta", "uniprot_features", "uniprot_go",
+    // UCSC
+    "ucsc_genomes", "ucsc_sequence", "ucsc_tracks",
+    // KEGG, Reactome, GO, STRING
+    "kegg_get", "kegg_find", "kegg_link", "reactome_pathways", "reactome_search", "go_term",
+    "go_annotations", "go_parents", "go_children", "go_ancestors", "go_descendants",
+    "string_network", "string_enrichment",
+    // PDB
+    "pdb_entry", "pdb_search", "pdb_entity", "pdb_sequence", "pdb_chains",
+    // Clinical and population data
+    "clinvar_search", "clinvar_gene", "clinvar_variant", "clinvar_pathogenic", "gnomad_gene",
+    "gnomad_variant", "gnomad_populations", "gtex_expression", "gtex_tissues",
+    "gtex_top_tissues", "gtex_eqtls", "geo_search", "geo_series", "geo_samples",
+    "geo_platforms", "cbio_studies", "cbio_mutations", "cbio_clinical", "cbio_expression",
+    "ot_target", "ot_associations", "ot_drugs", "ot_safety", "cosmic_gene",
+    // Tool registries
+    "biocontainers_search", "biocontainers_popular", "biocontainers_info",
+    "biocontainers_versions", "galaxy_search", "galaxy_popular", "galaxy_categories",
+    "galaxy_tool", "nfcore_list", "nfcore_search", "nfcore_info", "nfcore_releases",
+    "nfcore_params",
+    // Plain HTTP
+    "fetch", "http_get", "http_post",
+  ];
+  var BL_NETWORK_CALL_RE = new RegExp('\\b(' + BL_NETWORK_CALLS.join('|') + ')\\b');
+
   function isCLIRequired(pre) {
     // Check if the preceding element is a blockquote/note with "Requires CLI"
     var prev = pre.previousElementSibling;
@@ -397,7 +433,7 @@
     // limited, or the browser forbids the synchronous request used by the
     // WASM file bridge. A visible Run button promises a local, deterministic
     // example, so network calls get an explicit CLI-only button instead.
-    if (/\b(ncbi_search|ncbi_gene|ncbi_sequence|ncbi_summary|ncbi_fetch|ensembl_gene|ensembl_vep|uniprot_search|uniprot_entry|uniprot_fasta|kegg_get|kegg_find|pdb_entry|string_network|go_term|go_annotations|cosmic_gene|datasets_gene|reactome_pathways|ucsc_sequence|fetch|http_get|http_post)\b/.test(text)) return true;
+    if (BL_NETWORK_CALL_RE.test(text)) return true;
     // Ending the process: a browser tab has no process to end, and the
     // runtime stops with a bare "unreachable" instead of an exit status.
     if (/\bexit\s*\(/.test(text)) return true;

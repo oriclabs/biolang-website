@@ -21,6 +21,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
+import { NETWORK_CALL_NAMES } from "../scripts/network-calls.mjs";
+
 const execFileAsync = promisify(execFile);
 const websiteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const repositoryRoot = path.resolve(websiteRoot, "..");
@@ -43,8 +45,9 @@ if (!fs.existsSync(cli)) {
 }
 
 /** Blocks that cannot run here, and why. Compiled but not executed. */
-const NEEDS_THE_WORLD =
-  /\b(read_csv|read_tsv|read_fasta|read_fastq|read_vcf|read_bed|read_sam|read_bam|read_json|read_text|read_lines|open|write_\w+|save_\w+|ncbi_\w+|ensembl_\w+|uniprot_\w+|kegg_\w+|pdb_entry|string_network|go_\w+|fetch|http_get|http_post|llm_\w+|chat)\s*\(/;
+const NEEDS_THE_WORLD = new RegExp(
+  `\\b(read_csv|read_tsv|read_fasta|read_fastq|read_vcf|read_bed|read_sam|read_bam|read_json|read_text|read_lines|open|write_\\w+|save_\\w+|${NETWORK_CALL_NAMES}|llm_\\w+|chat)\\s*\\(`,
+);
 
 /** A shell transcript or REPL session, not a program. */
 const NOT_A_PROGRAM = /^\s*(bl>|\$|#!\/)/;

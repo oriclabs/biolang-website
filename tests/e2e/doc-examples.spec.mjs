@@ -3,6 +3,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { NETWORK_CALL_NAMES } from "../../scripts/network-calls.mjs";
+
 /**
  * Click Run on every runnable block in the docs and check what comes back.
  *
@@ -32,8 +34,7 @@ const cliOutputPath = path.join(websiteRoot, "tests", "cli-only-blocks.json");
  * is slow, flaky, and not this test's business. One of them hung a page for the
  * full five-minute timeout. They are collected and compile-checked instead.
  */
-const REACHES_THE_NETWORK =
-  /(ncbi_\w+|ensembl_\w+|uniprot_\w+|kegg_\w+|pdb_entry|string_network|go_\w+|reactome_\w+|ucsc_\w+|datasets_\w+|cosmic_\w+|fetch|http_get|http_post|llm_\w+|chat)\s*\(/;
+const REACHES_THE_NETWORK = new RegExp(`\\b(${NETWORK_CALL_NAMES}|llm_\\w+|chat)\\s*\\(`);
 
 /** Pages whose blocks demonstrate a failure on purpose. */
 const EXPECTED_TO_FAIL = new Set([

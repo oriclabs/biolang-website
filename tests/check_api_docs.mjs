@@ -17,6 +17,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { NETWORK_CALLS } from "../scripts/network-calls.mjs";
+
 const websiteRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceFlag = process.argv.indexOf("--biolang-source");
 const biolangRoot = sourceFlag >= 0
@@ -67,6 +69,23 @@ if (index) {
   }
 } else {
   errors.push("docs/apis/index.html is missing");
+}
+
+// A block that calls a remote service is labelled "CLI only" on the page and
+// is compiled, not run, by the checks. Both decisions come from one list in
+// js/playground.js, and a function missing from it gets a Run button that
+// makes a live request from the reader's browser.
+const ANSWERS_WITHOUT_A_REQUEST = new Set(["api_endpoints", "bio_icon"]);
+const PLAIN_HTTP = new Set(["fetch", "http_get", "http_post"]);
+for (const name of runtimeNames) {
+  if (!ANSWERS_WITHOUT_A_REQUEST.has(name) && !NETWORK_CALLS.includes(name)) {
+    errors.push(`${name} is registered in apis.rs but is missing from BL_NETWORK_CALLS in js/playground.js`);
+  }
+}
+for (const name of NETWORK_CALLS) {
+  if (!PLAIN_HTTP.has(name) && !runtimeNames.includes(name)) {
+    errors.push(`${name} is in BL_NETWORK_CALLS in js/playground.js but apis.rs no longer registers it`);
+  }
 }
 
 for (const { file } of pages) {

@@ -23,7 +23,24 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Transfer</h1>
-        <p class="text-lg text-slate-400 mb-8">10 functions for moving data between local storage, cloud providers, and public repositories. All transfers support resume, checksums, and progress callbacks.</p>
+        <p class="text-lg text-slate-400 mb-8">Functions for moving data between local storage, cloud providers, and public repositories.</p>
+
+        <div class="not-prose mb-10 rounded-xl border border-slate-700 bg-slate-800/40 p-5" id="requirements">
+          <h2 class="text-base font-semibold text-white mb-2">What needs to be installed</h2>
+          <p class="text-sm text-slate-300 mb-3"><code>ftp_download</code>, <code>ftp_upload</code>, <code>download</code> and <code>upload</code> are built in. The rest run a program that BioLang does not ship:</p>
+          <table class="w-full text-sm text-left text-slate-300">
+            <thead><tr class="border-b border-slate-700 text-slate-200"><th scope="col" class="py-2 pr-4 font-semibold">Program</th><th scope="col" class="py-2 pr-4 font-semibold">Comes with</th><th scope="col" class="py-2 font-semibold">Functions</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800"><td class="py-2 pr-4 font-mono">aws</td><td class="py-2 pr-4">AWS CLI</td><td class="py-2 font-mono">s3_download, s3_upload, s3_list</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-2 pr-4 font-mono">gsutil</td><td class="py-2 pr-4">Google Cloud CLI</td><td class="py-2 font-mono">gcs_download, gcs_upload</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-2 pr-4 font-mono">rsync</td><td class="py-2 pr-4">rsync</td><td class="py-2 font-mono">rsync</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-2 pr-4 font-mono">scp</td><td class="py-2 pr-4">OpenSSH client</td><td class="py-2 font-mono">scp, sftp_download, sftp_upload</td></tr>
+              <tr class="border-b border-slate-800"><td class="py-2 pr-4 font-mono">ascp</td><td class="py-2 pr-4">IBM Aspera Connect</td><td class="py-2 font-mono">aspera_download</td></tr>
+              <tr><td class="py-2 pr-4 font-mono">prefetch, fasterq-dump</td><td class="py-2 pr-4">NCBI SRA Toolkit</td><td class="py-2 font-mono">sra_prefetch, sra_fastq</td></tr>
+            </tbody>
+          </table>
+          <p class="text-sm text-slate-300 mt-3">Run <code>bl doctor</code> to see which of these your machine has. <code>bl run</code> warns before a script starts if it calls a function whose program is missing, and the function itself reports the missing program when it is called.</p>
+        </div>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">FTP</h2>
 
