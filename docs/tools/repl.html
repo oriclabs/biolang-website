@@ -34,19 +34,18 @@
         <h2>Getting Started</h2>
         <pre><code class="language-bash"># Launch the REPL
 bl repl</code></pre>
-        <pre><code class="language-text">BioLang v0.1.0 REPL — Type :help for commands, Ctrl+D to exit
->>> let seq = dna"ATCGATCG"
-=> dna"ATCGATCG"
-
->>> seq |> gc_content()
-=> 0.5
-
->>> seq |> reverse_complement()
-=> dna"CGATCGAT"</code></pre>
+        <pre><code class="language-text">bl> let seq = dna"ATCGATCG"
+bl> seq |> gc_content()
+0.5
+bl> seq |> reverse_complement()
+DNA(CGATCGAT)
+bl> |> len()
+8</code></pre>
         <p>
           The REPL evaluates each line and prints the result. Variables persist across
           lines within a session. The last expression's value is also available as
-          <code>_</code> (underscore).
+          <code>_</code> (underscore), and a line that starts with <code>|&gt;</code>
+          continues from it. A <code>let</code> prints nothing.
         </p>
 
         <h2>REPL Commands</h2>
@@ -63,64 +62,89 @@ bl repl</code></pre>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800">
-              <tr><td class="py-3 px-4 font-mono">:help</td><td class="py-3 px-4">Show all available commands</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:env</td><td class="py-3 px-4">List all variables in the current environment with their types</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:type &lt;expr&gt;</td><td class="py-3 px-4">Show the type of an expression without evaluating it</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:time &lt;expr&gt;</td><td class="py-3 px-4">Evaluate and print execution time</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:profile &lt;expr&gt;</td><td class="py-3 px-4">Run expression with profiling (call counts, hot paths)</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:load &lt;file&gt;</td><td class="py-3 px-4">Load and execute a .bl file into the current environment</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:save &lt;file&gt;</td><td class="py-3 px-4">Save the current session's input history to a .bl file</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:reset</td><td class="py-3 px-4">Clear all variables and reset the environment</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:plugins</td><td class="py-3 px-4">List loaded plugins</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:clear</td><td class="py-3 px-4">Clear the screen</td></tr>
-              <tr><td class="py-3 px-4 font-mono">:quit</td><td class="py-3 px-4">Exit the REPL (also Ctrl+D)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:help [fn]</td><td class="py-3 px-4">Show the commands, or the details of one function</td></tr>
+              <tr><td class="py-3 px-4 font-mono">?name</td><td class="py-3 px-4">Show a function's signature, for example <code>?mean</code></td></tr>
+              <tr><td class="py-3 px-4 font-mono">:env</td><td class="py-3 px-4">List the variables you have defined, with their types</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:type &lt;expr&gt;</td><td class="py-3 px-4">Show the type of an expression</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:time &lt;expr&gt;</td><td class="py-3 px-4">Evaluate and print how long it took</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:profile &lt;expr&gt;</td><td class="py-3 px-4">Evaluate and count the function calls made</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:builtins [category]</td><td class="py-3 px-4">List built-in functions (<code>:fns</code> does the same)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:load &lt;file&gt;</td><td class="py-3 px-4">Run a .bl file in the current session</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:paste</td><td class="py-3 px-4">Paste a block of lines; a single <code>.</code> on its own line runs it</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:save &lt;file&gt;</td><td class="py-3 px-4">Write the last result to a .csv, .tsv, .json, .txt or .fasta file. With a .bl name it writes what you have typed this session</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:export &lt;name&gt; &lt;file&gt;</td><td class="py-3 px-4">Write a named variable to a .csv, .tsv, .json or .txt file</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:workspace [file]</td><td class="py-3 px-4">Save the values of your variables (default <code>~/.biolang/workspace.json.gz</code>)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:restore [file]</td><td class="py-3 px-4">Bring back variables saved by <code>:workspace</code></td></tr>
+              <tr><td class="py-3 px-4 font-mono">:history [n|text]</td><td class="py-3 px-4">Show the last n lines you entered, or search them</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:plot [mode]</td><td class="py-3 px-4">Choose how plots are shown: auto, unicode, ascii, file, open, raw or none</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:reset</td><td class="py-3 px-4">Clear all variables</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:plugins</td><td class="py-3 px-4">List installed plugins</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:clear</td><td class="py-3 px-4">Clear the screen (<code>:cls</code> does the same)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">:quit</td><td class="py-3 px-4">Leave the REPL. <code>:q</code>, <code>quit</code>, <code>exit</code> and Ctrl+D do the same</td></tr>
             </tbody>
           </table>
         </div>
 
         <h3>:env — Environment Inspection</h3>
-        <pre><code class="language-text">>>> let seq = dna"ATCGATCG"
->>> let gc = seq |> gc_content()
->>> let reads = read_fastq("data/reads.fastq")
-
->>> :env
-Name     Type       Value
-seq      DNA        dna"ATCGATCG"
-gc       Float      0.5
-reads    Stream     Stream&lt;FastqRecord&gt; (unconsumed)</code></pre>
+        <pre><code class="language-text">bl> let seq = dna"ATCGATCG"
+bl> let gc = seq |> gc_content()
+bl> :env
+User-defined variables:
+  gc               Float        0.5
+  seq              DNA          8bp</code></pre>
 
         <h3>:type — Type Inspection</h3>
-        <pre><code class="language-text">>>> :type dna"ATCG"
+        <pre><code class="language-text">bl> :type dna"ATCG"
 DNA
-
->>> :type dna"ATCG" |> gc_content()
+bl> :type dna"ATCG" |> gc_content()
 Float
-
->>> :type [1, 2, 3] |> map(|x| x * 2)
-List&lt;Int&gt;
-
->>> :type read_fasta("data/sequences.fasta")
-Stream&lt;FastaRecord&gt;</code></pre>
+bl> :type [1, 2, 3] |> map(|x| x * 2)
+List</code></pre>
+        <p>The expression is evaluated to find its type, so a slow expression is slow here too.</p>
 
         <h3>:time — Benchmarking</h3>
-        <pre><code class="language-text">>>> :time dna"ATCGATCG" * 1000000 |> gc_content()
-=> 0.5
-Time: 12.3ms
-
->>> :time read_fastq("data/reads.fastq") |> map(|r| r.seq |> gc_content()) |> mean()
-=> 0.423
-Time: 3.41s</code></pre>
+        <pre><code class="language-text">bl> :time [1, 2, 3] |> map(|x| x * 2) |> sum()
+12
+(elapsed: 70.600µs)</code></pre>
 
         <h3>:profile — Profiling</h3>
-        <pre><code class="language-text">>>> :profile read_fasta("data/sequences.fasta") |> map(|r| r.seq |> kmer_count(21)) |> collect()
+        <pre><code class="language-text">bl> :profile [1, 2, 3] |> map(|x| x * 2) |> sum()
+12
+Profile (83.400µs total):
+  Function                          Calls        Total          Avg
+  ------------------------------------------------------------------
+  anonymous                             3       13.4us        4.5us</code></pre>
+        <p>The table lists the functions written in BioLang that were called, here the closure passed to <code>map</code>.</p>
 
-Profile Results:
-  kmer_count      called 24x    total: 890ms   avg: 37.1ms
-  map             called 1x     total: 891ms
-  fasta      called 1x     total: 45ms
-  collect         called 1x     total: 936ms
+        <h2>Leaving and Interrupting</h2>
+        <p>
+          <code>:quit</code>, <code>quit</code>, <code>exit</code> or Ctrl+D leave the
+          REPL. If you have given a variable the name <code>quit</code> or
+          <code>exit</code>, the word shows that variable and the colon form still quits.
+        </p>
+        <p>What Ctrl+C does depends on where you are:</p>
+        <ul>
+          <li><strong>At the prompt</strong> it clears the line and says how to quit. A second Ctrl+C straight after it quits; entering any line in between starts over.</li>
+          <li><strong>Part-way through a multi-line statement</strong> it throws the statement away. Nothing runs.</li>
+          <li><strong>While a statement is running</strong> it stops the statement and keeps your session, variables and history. A single long-running function finishes before the stop is seen; a second Ctrl+C ends the REPL.</li>
+        </ul>
 
-Total: 936ms</code></pre>
+        <h2>Sequence and Database Shorthands</h2>
+        <p>
+          A few things typed on their own are rewritten into the call they stand for. The
+          REPL prints the call it ran, on a line starting with <code>&rarr;</code>.
+        </p>
+        <pre><code class="language-text">bl> ATCGATCGATCG          # more than 10 bases: becomes dna"ATCGATCGATCG"
+bl> 6LU7                  # a PDB id: pdb_entry("6LU7")
+bl> P53_HUMAN             # a UniProt entry name: uniprot_entry("P53_HUMAN")
+bl> P04637                # a UniProt accession: uniprot_entry("P04637")
+bl> ncbi "BRCA1"          # ncbi_gene("BRCA1")</code></pre>
+        <p>
+          The database lookups go to the network, so the rules are narrow. A number is
+          always a number, a name you have defined is always your variable, and UniProt
+          names must be upper case. Anything with a space, a bracket or an operator is
+          ordinary code.
+        </p>
 
         <h2>Tab Completion</h2>
         <p>
@@ -128,111 +152,100 @@ Total: 936ms</code></pre>
           file paths, and command arguments:
         </p>
         <pre><code class="language-text"># Variable names
->>> se&lt;TAB&gt;
+bl> se&lt;TAB&gt;
 seq    sequence    sequences
 
 # Method completion on typed values
->>> seq |> gc_&lt;TAB&gt;
+bl> seq |> gc_&lt;TAB&gt;
 gc_content
 
 # Builtin function completion
->>> ncbi_&lt;TAB&gt;
+bl> ncbi_&lt;TAB&gt;
 ncbi_search    ncbi_fetch    ncbi_gene    ncbi_pubmed    ncbi_sequence
 
 # File path completion (after quotes)
->>> read_fasta("data/&lt;TAB&gt;
+bl> read_fasta("data/&lt;TAB&gt;
 data/genome.fa    data/reads.fa    data/reference.fa.gz
 
 # Command completion
->>> :&lt;TAB&gt;
-:help  :env  :type  :time  :profile  :load  :save  :reset  :plugins  :clear  :quit</code></pre>
+bl> :&lt;TAB&gt;
+:builtins  :clear  :env  :export  :help  :history  :load  :paste  :plot  ...</code></pre>
 
         <h2>Multi-Line Input</h2>
         <p>
-          The REPL automatically detects incomplete expressions and continues on the next
-          line. Open braces, brackets, and parentheses trigger multi-line mode. You can
-          also explicitly enter multi-line mode:
+          A line that is not finished continues on the next one: an open brace, bracket
+          or parenthesis, or a line ending in an operator. The prompt changes to
+          <code>+</code> until the statement is complete. Ctrl+C abandons it.
         </p>
-        <pre><code class="language-text"># Automatic multi-line detection
->>> let results = [1, 2, 3]
-...   |> map(|x| {
-...     value: x,
-...     squared: x * x
-...   })
-...   |> to_table()
-=> Table(3 rows x 2 cols)
-
-# Pipe chains continue automatically
->>> dna"ATCGATCG"
-...   |> reverse_complement()
-...   |> transcribe()
-...   |> translate()
-=> protein"RI"</code></pre>
+        <pre><code class="language-text">bl> [1, 2, 3] |> map(|x| {
++       value: x,
++       squared: x * x
++   }) |> to_table()
+Table: 3 rows × 2 cols
+┌─────────┬───────┐
+│ squared │ value │
+├─────────┼───────┤
+│       1 │     1 │
+│       4 │     2 │
+│       9 │     3 │
+└─────────┴───────┘</code></pre>
+        <p>
+          A line that starts with <code>|&gt;</code> continues from the previous result,
+          so a chain can be built one stage at a time, looking at each result on the way:
+        </p>
+        <pre><code class="language-text">bl> dna"ATCGATCG"
+DNA(ATCGATCG)
+bl> |> reverse_complement()
+DNA(CGATCGAT)
+bl> |> transcribe() |> translate()
+Protein(RS)</code></pre>
+        <p>
+          For a block copied from elsewhere, <code>:paste</code> takes lines exactly as
+          they are until a single <code>.</code> on its own line, then runs them together.
+        </p>
 
         <h2>History</h2>
         <p>
-          The REPL maintains persistent history across sessions, stored in
-          <code>~/.biolang/history</code>:
+          What you type is kept across sessions in <code>~/.biolang/history</code>. A
+          script piped into <code>bl repl</code> is not added to it.
         </p>
         <ul>
-          <li><strong>Up/Down arrows</strong> &mdash; navigate through previous inputs</li>
-          <li><strong>Ctrl+R</strong> &mdash; reverse search through history</li>
-          <li><strong>:save session.bl</strong> &mdash; save current session inputs to a file</li>
+          <li><strong>Up/Down arrows</strong> &mdash; move through previous inputs</li>
+          <li><strong>Ctrl+R</strong> &mdash; search backwards through history</li>
+          <li><strong>:history 20</strong> &mdash; list the last 20 inputs; <strong>:history kmer</strong> searches them</li>
+          <li><strong>:save session.bl</strong> &mdash; write this session's inputs to a script</li>
         </ul>
-        <pre><code class="language-text"># Reverse search
->>> &lt;Ctrl+R&gt;
-(reverse-i-search)`kmer': seq |> kmer_count(21)
+        <pre><code class="language-text">bl> :save my_analysis.bl
+Saved 9 inputs to 'my_analysis.bl'.</code></pre>
 
-# Save your exploration as a script
->>> :save my_analysis.bl
-Saved 42 inputs to my_analysis.bl</code></pre>
+        <h2>Output</h2>
+        <p>Each kind of value prints in its own form:</p>
+        <pre><code class="language-text">bl> dna"ATCGATCG"
+DNA(ATCGATCG)
 
-        <h2>Rich Output</h2>
+bl> read_csv("data/expression.csv") |> head(3)
+Table: 3 rows × 3 cols
+┌────────┬───────┬───────┐
+│ sample │ gene  │ expr  │
+├────────┼───────┼───────┤
+│ S001   │ BRCA1 │ 12.45 │
+│ S002   │ BRCA1 │  8.91 │
+│ S003   │ BRCA1 │ 15.23 │
+└────────┴───────┴───────┘</code></pre>
         <p>
-          The REPL formats different value types with appropriate visual representations:
+          Plots are drawn in the terminal where it can show them; <code>:plot</code>
+          switches between drawing them, saving them to a file and opening them.
         </p>
-        <pre><code class="language-text"># DNA sequences show with color coding
->>> dna"ATCGATCG"
-=> dna"ATCGATCG"
-
-# Tables render with borders and alignment
->>> read_csv("data/expression.csv") |> head(3)
-=> ┌────────┬───────┬──────────┐
-   │ sample │ gene  │ expr     │
-   ├────────┼───────┼──────────┤
-   │ S001   │ BRCA1 │ 12.45    │
-   │ S002   │ BRCA1 │ 8.91     │
-   │ S003   │ BRCA1 │ 15.23    │
-   └────────┴───────┴──────────┘
-   3 rows x 3 columns
-
-# Maps show key-value pairs
->>> dna"ATCGATCG" |> kmer_count(2)
-=> { "AT": 2, "TC": 2, "CG": 2, "GA": 1, "TG": 0, ... }
-
-# Streams show type information
->>> read_fastq("data/reads.fastq")
-=> Stream&lt;FastqRecord&gt; (unconsumed)</code></pre>
 
         <h2>Loading Scripts</h2>
         <p>
-          Use <code>:load</code> to execute a script and bring its definitions into scope.
-          This is useful for setting up helper functions or loading data:
+          <code>:load</code> runs a script in the current session, so its functions and
+          variables are available afterwards:
         </p>
-        <pre><code class="language-text"># Load a utility script
->>> :load utils.bl
-Loaded 5 functions, 2 variables from utils.bl
-
-# Now use the loaded functions
->>> my_custom_filter(data)
-
-# Load fresh data
->>> :load setup.bl
->>> :env
-Name       Type         Value
-samples    Table        Table(100 rows x 8 cols)
-metadata   Table        Table(100 rows x 3 cols)
-config     Map          { genome: "hg38", ... }</code></pre>
+        <pre><code class="language-text">bl> :load utils.bl
+Loaded 'utils.bl'.
+bl> helper(base)
+11</code></pre>
 
         <h2>REPL Tips</h2>
         <ul>
@@ -240,8 +253,8 @@ config     Map          { genome: "hg38", ... }</code></pre>
             Use <code>_</code> to reference the last result: <code>_ |> len()</code>
           </li>
           <li>
-            Prefix an expression with <code>;</code> to suppress output:
-            <code>;let data = read_csv("data/expression.csv")</code>
+            A <code>let</code> prints nothing, so bind a large result to a name when you
+            do not want it on screen: <code>let data = read_csv("data/expression.csv")</code>
           </li>
           <li>
             Use <code>:time</code> before committing to a full analysis to estimate
