@@ -100,8 +100,9 @@ quantile(data, 0.95)   # 19.1</code></pre>
 
         <section class="mb-12" id="ttest_one">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">ttest_one</span></h2>
-          <p class="text-slate-400 mt-2">Two-sided one-sample t-test of whether a numeric sample's mean differs from a specified reference mean. Returns the t statistic, p-value, and n − 1 degrees of freedom.</p>
-          <pre><code class="language-text">ttest_one(values, reference_mean) -> record{t_statistic, statistic, p_value, pvalue, df}</code></pre>
+          <p class="text-slate-400 mt-2">One-sample t-test of whether a numeric sample's mean differs from a specified reference mean. Two-sided unless you ask otherwise. Returns the t statistic, p-value, n − 1 degrees of freedom, a confidence interval for the mean and Cohen's d.</p>
+          <pre><code class="language-text">ttest_one(values, reference_mean, options?) -> record{t_statistic, p_value, df, mean, mean_diff, confidence_lower, confidence_upper, cohens_d, ...}</code></pre>
+          <p class="text-sm text-slate-400 mt-3">Options: <code>alternative</code> is <code>"two_sided"</code> (the default), <code>"less"</code> or <code>"greater"</code>; <code>confidence</code> sets the level of the interval (default 0.95).</p>
           <pre><code class="language-biolang">let expression = [10.4, 10.8, 11.1, 10.7, 11.0]
 let result = ttest_one(expression, 10.0)
 println("t:", result.t_statistic, "p:", result.p_value, "df:", result.df)</code></pre>
@@ -110,20 +111,26 @@ println("t:", result.t_statistic, "p:", result.p_value, "df:", result.df)</code>
 
         <section class="mb-12" id="ttest">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">ttest</span></h2>
-          <p class="text-slate-400 mt-2">Two-sided, independent two-sample Student's t-test using a pooled variance. Returns the t statistic, p-value, degrees of freedom, and difference in means.</p>
-          <pre><code class="language-text">ttest(a, b) -> record{t_statistic, statistic, p_value, pvalue, df, mean_diff}</code></pre>
+          <p class="text-slate-400 mt-2">Independent two-sample t-test. It is Welch's test by default, as in R's <code>t.test()</code>, so the two groups may have different variances; it is two-sided unless you ask otherwise. Returns the t statistic, p-value, degrees of freedom, the difference in means with its confidence interval, and Cohen's d.</p>
+          <pre><code class="language-text">ttest(a, b, options?) -> record{method, t_statistic, p_value, df, mean_diff, confidence_lower, confidence_upper, cohens_d, hedges_g, ...}</code></pre>
+          <p class="text-sm text-slate-400 mt-3">Options: <code>variance</code> is <code>"welch"</code> (the default) or <code>"pooled"</code> for Student's equal-variance test. <code>alternative</code> is <code>"two_sided"</code> (the default), <code>"less"</code> or <code>"greater"</code>; <code>confidence</code> sets the level of the interval (default 0.95).</p>
           <pre><code class="language-biolang">let control = [5.1, 4.9, 5.3, 5.0, 4.8]
 let treated = [6.2, 5.8, 6.5, 6.1, 5.9]
 let result = ttest(control, treated)
 println("difference:", result.mean_diff)
-println("t:", result.t_statistic, "p:", result.p_value, "df:", result.df)</code></pre>
-          <p class="text-sm text-slate-500 mt-3">This is the equal-variance version, not Welch's t-test. Report the effect and uncertainty alongside the p-value.</p>
+println("t:", result.t_statistic, "p:", result.p_value, "df:", result.df)
+println("95% interval:", result.confidence_lower, "to", result.confidence_upper)
+
+# Student's test with a pooled variance, one-sided
+let pooled = ttest(control, treated, {variance: "pooled", alternative: "less"})
+println(pooled.method, "p:", pooled.p_value, "df:", pooled.df)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">The difference is the first group minus the second. <code>result.method</code> says which test ran. Report the effect and its interval alongside the p-value.</p>
         </section>
 
         <section class="mb-12" id="anova">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">anova</span></h2>
-          <p class="text-slate-400 mt-2">One-way ANOVA test across multiple groups.</p>
-          <pre><code class="language-text">anova(groups) -> map</code></pre>
+          <p class="text-slate-400 mt-2">One-way ANOVA across two or more groups. It assumes equal variances by default; pass <code>{variance: "welch"}</code> for Welch's ANOVA when the groups' spreads differ.</p>
+          <pre><code class="language-text">anova(groups, options?) -> record{method, f_statistic, p_value, df_between, df_within, eta_squared, ...}</code></pre>
           <pre><code class="language-biolang">let g1 = [23, 25, 28, 22]
 let g2 = [30, 32, 35, 29]
 let g3 = [18, 20, 22, 19]
@@ -144,8 +151,8 @@ println("chi-squared:", result.chi2, "p:", result.p_value, "df:", result.df)</co
 
         <section class="mb-12" id="fisher_exact">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">fisher_exact</span></h2>
-          <p class="text-slate-400 mt-2">Two-sided Fisher exact test for a 2 × 2 table supplied as four non-negative cell counts.</p>
-          <pre><code class="language-text">fisher_exact(a, b, c, d) -> record{p_value, pvalue, odds_ratio}</code></pre>
+          <p class="text-slate-400 mt-2">Two-sided Fisher exact test for a 2 × 2 table supplied as four non-negative cell counts. Returns the p-value, the odds ratio and its confidence interval; pass <code>{confidence: 0.9}</code> to change the interval's level from 0.95.</p>
+          <pre><code class="language-text">fisher_exact(a, b, c, d, options?) -> record{p_value, odds_ratio, confidence_lower, confidence_upper, conditional_odds_ratio, ...}</code></pre>
           <pre><code class="language-biolang">#             response   no response
 # treatment      12           3
 # control         4          11

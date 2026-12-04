@@ -58,6 +58,30 @@ for (const name of ["ttest_one", "fisher_exact", "glm", "power_t_test"]) {
   }
 }
 
+// A test's entry has to name every option the runtime accepts for it, or the
+// page describes a function that no longer exists (a fixed two-sided pooled
+// t-test, say, where the runtime defaults to Welch and takes three options).
+const wordPattern = (word) => new RegExp("(^|[^a-z_])" + word + "([^a-z_]|$)");
+const optionLists = [...runtime.matchAll(
+  /inference_options\(\s*&args,\s*\d+,\s*"([a-z0-9_]+)",\s*&\[([^\]]*)\],?\s*\)/g,
+)].map((match) => ({
+  name: match[1],
+  options: [...match[2].matchAll(/"([a-z_]+)"/g)].map((option) => option[1]),
+}));
+if (optionLists.length === 0) {
+  errors.push("no inference_options(...) calls were found in stats.rs; the option check needs updating");
+}
+for (const { name, options } of optionLists) {
+  const start = coreStats.indexOf(`<section class="mb-12" id="${name}">`);
+  if (start < 0) continue;
+  const section = coreStats.slice(start, coreStats.indexOf("</section>", start));
+  for (const option of options) {
+    if (!wordPattern(option).test(section)) {
+      errors.push(`${name} accepts the option '${option}', which its math-stats.html entry does not mention`);
+    }
+  }
+}
+
 if (coreStats.includes("27 functions")) {
   errors.push("math-stats.html still contains the stale fixed count '27 functions'");
 }
