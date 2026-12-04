@@ -537,3 +537,9 @@ section.py-20, section.py-16, section.py-14 {
 .more-sheet:not([open]) {
   display: none;
 }
+
+/* A phone browser set to darken every page must not darken a page whose
+   reader chose light. `only` is what opts a page out of that. */
+html[data-theme="light"] {
+  color-scheme: only light;
+}

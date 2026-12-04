@@ -70,3 +70,22 @@ test.describe("offline", () => {
     await context.setOffline(false);
   });
 });
+
+test.describe("light and dark on a phone", () => {
+  test.use({ ...phone, colorScheme: "dark" });
+
+  test("the switch changes the page and tells the browser which mode it is in", async ({ page }) => {
+    await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+    const scheme = page.locator('meta[name="color-scheme"]');
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(scheme).toHaveAttribute("content", "dark");
+    await page.getByRole("button", { name: "Switch between light and dark" }).tap();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    // `only light` stops a browser that darkens pages by itself from undoing the choice.
+    await expect(scheme).toHaveAttribute("content", "only light");
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toMatch(/only/);
+    await page.goto("/docs/getting-started/index.html", { waitUntil: "domcontentloaded" });
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(page.locator("#bottom-bar")).toHaveCSS("background-color", "rgb(243, 245, 244)");
+  });
+});
