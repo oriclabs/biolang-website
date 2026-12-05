@@ -40,7 +40,29 @@ bl run analysis.bl
 bl run analysis.bl --verbose
 
 # Emit JSON Lines lifecycle and output events for tool integrations
-bl run analysis.bl --events</code></pre>
+bl run analysis.bl --events
+
+# After the run, show what each |&gt; stage took in, passed on and cost
+bl run analysis.bl --trace</code></pre>
+        <h3 id="run-trace">Seeing what each pipe stage did</h3>
+        <p>
+          When a pipeline ends with no rows, or takes longer than it should, <code>--trace</code> shows
+          where, without adding a line to the script. After the run it prints one line per
+          <code>|&gt;</code> stage: the rows or items the stage was handed, what it passed on, and the time
+          it took.
+        </p>
+        <pre><code class="language-text">Pipe trace
+  line  stage                            in     out       time
+     5  filter(|v| v.info.DP &gt; 20)   13,176  10,807     150 ms
+     6  filter(|v| v.chrom == "17")  10,807       0      55 ms  &lt;- nothing left after this stage
+     7  map(|v| v.pos)                    0       0    0.04 ms
+     8  sort()                            0       0    0.02 ms</code></pre>
+        <p>
+          A stage inside a function that ran many times is one line with totals and a count of runs. A
+          stage that failed is marked, and the trace is printed whether the script finished or not. A stream
+          is read as it is used, so its rows are not counted and its time is charged to the stage that
+          reads it. With <code>--events</code> the same facts are emitted as <code>pipe_stage</code> events.
+        </p>
         <p>
           Some transfer functions hand the work to another program: the AWS CLI for
           <code>s3_download</code>, <code>gsutil</code> for <code>gcs_download</code>, and so on.

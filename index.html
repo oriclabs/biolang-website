@@ -380,13 +380,13 @@ report</code></pre>
       <div>
         <h2 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h2>
         <p class="text-slate-400 mb-3">
-          <code>mean</code>, <code>stdev</code>, <code>anova</code> and <code>lm</code> are compared on every commit with
-          the certified values of 29 of the
+          <code>mean</code>, <code>stdev</code>, <code>anova</code>, <code>lm</code> and <code>nls</code> are compared on
+          every commit with the certified values of 56 of the 58
           <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>.
         </p>
         <p class="text-slate-500 text-sm">
-          Agreement is 12 or more digits on the ordinary datasets and falls to 2.5 on the three NIST built to break
-          double-precision arithmetic.
+          Agreement is 12 or more digits on the ordinary datasets, 6.6 to 11 on the nonlinear fits, and falls to 2.5
+          on the three NIST built to break double-precision arithmetic.
           <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">Every dataset and the accuracy it is held to</a>.
         </p>
       </div>

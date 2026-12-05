@@ -35,7 +35,8 @@
           <code>mean</code>, <code>stdev</code>, <code>anova</code> and <code>lm</code> are checked on every commit
           against the certified values of the
           <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>:
-          nine univariate datasets, eleven one-way ANOVA datasets and nine linear regressions. Sums are compensated, and
+          nine univariate datasets, eleven one-way ANOVA datasets and nine linear regressions. <code>nls</code> is
+          checked against all 27 of NIST's nonlinear datasets. Sums are compensated, and
           <code>lm</code> solves by QR decomposition, so data with a large constant offset or nearly collinear
           predictors keeps its precision.
           <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">The accuracy each dataset is held to</a>.
@@ -187,6 +188,21 @@ println("Required per group:", plan.n)</code></pre>
           <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4 mt-4">
             <p class="text-sm text-cyan-200 mb-0">For residual, dispersion, influence, calibration, and zero-count clues, prefer <a href="guided-statistics.html" class="text-cyan-300 underline"><code>stat.glm_diagnostics</code></a>.</p>
           </div>
+        </section>
+
+        <section class="mb-12" id="nls">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">nls</span></h2>
+          <p class="text-slate-400 mt-2">Fit a model you write as a function to data by nonlinear least squares: enzyme kinetics, dose-response curves, growth and decay. The model takes one observation's <code>x</code> and the parameters, and returns the predicted <code>y</code>. The starting values name the parameters.</p>
+          <pre><code class="language-text">nls(x, y, model, start, options?) -> record{params, std_errors, fitted, residuals, rss, sigma, df, n, iterations, converged}</code></pre>
+          <pre><code class="language-biolang">let substrate = [0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0]
+let rate      = [1.7, 3.0, 4.9, 6.9, 8.8, 10.5, 11.3]
+
+let fit = nls(substrate, rate, |s, p| p.vmax * s / (p.km + s), {vmax: 10, km: 1})
+println(fit.params.vmax, fit.params.km)
+println(fit.std_errors.vmax, fit.std_errors.km)</code></pre>
+          <p class="text-slate-400 mt-3"><code>x</code> can be a table, and the model then receives one row at a time, so a model with several predictors reads <code>row.dose</code> and <code>row.hours</code>. <code>start</code> can also be a list, and the model then receives the parameters as a list. Options are <code>max_iter</code> (default 1000) and <code>tol</code> (default 1e-12).</p>
+          <p class="text-slate-400 mt-3">Starting values matter: a nonlinear fit finds the nearest minimum, not necessarily the best one. When the search finds no minimum, or ends where a parameter no longer affects the curve, <code>nls</code> stops with an error that says which, and returns no estimates.</p>
+          <p class="text-sm text-slate-500 mt-3">Derivatives are taken numerically. On NIST's 27 nonlinear reference datasets <code>nls</code> fits all 27 from the nearer of NIST's two starting points and 25 from the farther, agreeing with the certified parameters to between 6.6 and 11 digits. <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#nonlinear-least-squares" class="text-violet-400 hover:text-violet-300">The two it refuses, and why</a>.</p>
         </section>
 
         <section class="mb-12" id="cor">

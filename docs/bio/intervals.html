@@ -159,6 +159,13 @@ write_bed(result, "clean_promoter_peaks.bed")</code></pre>
           implement the most-used <em>bedtools</em> operations natively, without shelling out to
           external tools. All coordinate arithmetic follows the zero-based, half-open convention.
         </p>
+        <p>
+          <code>intersect</code>, <code>subtract</code>, <code>closest</code> and <code>bulk_overlaps</code>
+          warn about two inputs that cannot mean what was intended: one side naming chromosomes
+          <code>chr1</code> and the other <code>1</code>, so that nothing overlaps, or a table with BED
+          columns combined with one that has GFF columns, whose starts differ by one for the same base. The
+          result is unchanged; the warning says what to change.
+        </p>
 
         <h3>bed_intersect(a, b)</h3>
         <p>

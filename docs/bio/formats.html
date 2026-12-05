@@ -207,6 +207,33 @@ records |> println()</code></pre>
         <p>
           Each format has its own reader function. Use the appropriate one for your file:
         </p>
+        <h3 id="regions">Reading one region of a large file</h3>
+        <p>
+          <code>read_bam</code>, <code>read_vcf</code>, <code>read_bed</code>, <code>read_gff</code> and
+          <code>read_fasta</code> take a region as a second argument. With an index beside the file they read
+          only the part that overlaps it, so asking for one gene in a whole-genome file takes milliseconds
+          instead of a scan from the first byte.
+        </p>
+        <pre><code class="language-biolang">let reads = read_bam("sample.bam", "chr17:7661779-7687538")
+let calls = read_vcf("cohort.vcf.gz", "chr17:7,661,779-7,687,538")
+let whole = read_vcf("cohort.vcf.gz", {region: "chr17"})
+let bases = read_fasta("genome.fa", "chr17:7661779-7661800")</code></pre>
+        <p>
+          A region is written the way samtools and tabix write it: 1-based with both ends included, for every
+          format, BED included. The rows that come back are the file's own, so a BED row still has its 0-based
+          start. A deletion or structural variant that starts before the region and runs into it is returned.
+          Asking for <code>17</code> in a file that says <code>chr17</code> is an error that names the
+          difference, not an empty table.
+        </p>
+        <p>
+          The index is the usual one: <code>.bai</code> or <code>.csi</code> for BAM, <code>.tbi</code> for
+          bgzip-compressed VCF, BED and GFF, <code>.fai</code> for FASTA. <code>index_file</code> writes it if
+          you do not have one, and <code>bgzip</code> produces the compression an index needs:
+        </p>
+        <pre><code class="language-biolang">index_file("sample.bam")                  # sample.bam.bai, needs a coordinate-sorted BAM
+index_file("genome.fa")                   # genome.fa.fai
+bgzip("calls.vcf", "calls.vcf.gz")        # blocked gzip, not plain gzip
+index_file("calls.vcf.gz")                # calls.vcf.gz.tbi, needs sorted records</code></pre>
         <pre><code class="language-biolang"># Each format has a dedicated reader
 let variants = read_vcf("data/variants.vcf")
 let reads = read_fastq("data/reads.fastq")
