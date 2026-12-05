@@ -42,8 +42,10 @@ let seq = dna"ATCGATCGATCG"
 # Length
 seq_len(seq)              # => 12
 
-# GC content as a fraction between 0.0 and 1.0
+# GC content as a fraction between 0.0 and 1.0, over the bases that are known.
+# N, the other ambiguity codes and gaps are left out; S (G or C) counts as GC.
 gc_content(seq)           # => 0.5
+gc_content(dna"GGNN")     # => 1.0
 
 # Reverse complement
 reverse_complement(seq)   # => dna"CGATCGATCGAT"
