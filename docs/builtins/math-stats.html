@@ -31,6 +31,15 @@
 
         <!-- Descriptive Stats -->
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Descriptive Statistics</h2>
+        <p class="mb-8">
+          <code>mean</code>, <code>stdev</code>, <code>anova</code> and <code>lm</code> are checked on every commit
+          against the certified values of the
+          <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>:
+          nine univariate datasets, eleven one-way ANOVA datasets and nine linear regressions. Sums are compensated, and
+          <code>lm</code> solves by QR decomposition, so data with a large constant offset or nearly collinear
+          predictors keeps its precision.
+          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">The accuracy each dataset is held to</a>.
+        </p>
 
         <section class="mb-12" id="mean">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">mean</span></h2>

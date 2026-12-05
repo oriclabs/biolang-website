@@ -198,6 +198,13 @@ records |> println()</code></pre>
 
         <h2>Format-Specific Readers</h2>
         <p>
+          <code>read_fasta</code>, <code>read_fastq</code>, <code>read_bed</code>, <code>read_gff</code> and
+          <code>read_vcf</code> read <code>.gz</code> and <code>.bgz</code> files directly, including files made of
+          several gzip members. <code>read_gff</code> stops at a <code>##FASTA</code> line, as GFF3 specifies. The
+          readers are tested on every commit against
+          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#bio-format-and-interval-conformance-hts-specs--bedtools" class="text-violet-400 hover:text-violet-300">corner cases from the format specifications</a>.
+        </p>
+        <p>
           Each format has its own reader function. Use the appropriate one for your file:
         </p>
         <pre><code class="language-biolang"># Each format has a dedicated reader

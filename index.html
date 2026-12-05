@@ -374,6 +374,37 @@ report</code></pre>
     </div>
   </section>
 
+  <!-- Statistics against NIST, file readers against the format specifications -->
+  <section class="py-16 border-b border-slate-800/50">
+    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10">
+      <div>
+        <h2 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h2>
+        <p class="text-slate-400 mb-3">
+          <code>mean</code>, <code>stdev</code>, <code>anova</code> and <code>lm</code> are compared on every commit with
+          the certified values of 29 of the
+          <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>.
+        </p>
+        <p class="text-slate-500 text-sm">
+          Agreement is 12 or more digits on the ordinary datasets and falls to 2.5 on the three NIST built to break
+          double-precision arithmetic.
+          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">Every dataset and the accuracy it is held to</a>.
+        </p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-white mb-3">File readers tested on the awkward cases</h2>
+        <p class="text-slate-400 mb-3">
+          The SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ readers are run on every commit against corner cases taken from
+          the format specifications: multi-member gzip, every CIGAR operation, a FASTA section inside a GFF3 file,
+          <code>@</code> and <code>+</code> inside FASTQ quality strings.
+        </p>
+        <p class="text-slate-500 text-sm">
+          These are our tests of the specifications, not a certification by anyone else.
+          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#bio-format-and-interval-conformance-hts-specs--bedtools" class="text-violet-400 hover:text-violet-300">What is covered</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <section class="py-20 bg-slate-900/30 border-b border-slate-800/50">
     <div class="max-w-4xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Try it in your browser</h2>
