@@ -109,8 +109,9 @@
       var hljsLink = document.getElementById('hljs-theme');
       if (hljsLink) {
         // Both themes sit beside each other on this site; keep the page's own path to them.
+        // The published link carries ?v=<hash> of one theme, which is not the other's.
         var current = hljsLink.getAttribute('href') || '';
-        hljsLink.setAttribute('href', current.replace(/github(?:-dark)?\.min\.css$/, isDark ? 'github-dark.min.css' : 'github.min.css'));
+        hljsLink.setAttribute('href', current.replace(/github(?:-dark)?\.min\.css(?:\?[^#]*)?$/, isDark ? 'github-dark.min.css' : 'github.min.css'));
       }
     }
   }

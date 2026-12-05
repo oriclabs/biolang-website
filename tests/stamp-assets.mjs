@@ -36,6 +36,23 @@ try {
   run();
   const again = /href="assets\/styles\.css\?v=([0-9a-f]{10})"/.exec(readFileSync(join(root, "index.html"), "utf8"));
   assert.ok(again && again[1] !== css[1], "a changed file gets a new stamp");
+  // The interpreter is two files, a script and the module it loads. Kept for
+  // four hours each, a deploy left visitors with one old and one new, and
+  // the pair would not link: "function import requires a callable".
+  mkdirSync(join(root, "wasm"));
+  const glue = "module_or_path = new URL('bl_wasm_bg.wasm', import.meta.url);";
+  writeFileSync(join(root, "wasm/bl_wasm.js"), glue);
+  writeFileSync(join(root, "wasm/bl_wasm_bg.wasm"), "first build");
+  run();
+  const stamped = readFileSync(join(root, "wasm/bl_wasm.js"), "utf8");
+  const first = /new URL\('bl_wasm_bg\.wasm\?v=([0-9a-f]{10})', import\.meta\.url\)/.exec(stamped);
+  assert.ok(first, "the script names the module by its contents: " + stamped);
+  run();
+  assert.equal(readFileSync(join(root, "wasm/bl_wasm.js"), "utf8"), stamped, "stamping the module link twice changes nothing");
+  writeFileSync(join(root, "wasm/bl_wasm_bg.wasm"), "second build");
+  run();
+  const second = /bl_wasm_bg\.wasm\?v=([0-9a-f]{10})/.exec(readFileSync(join(root, "wasm/bl_wasm.js"), "utf8"));
+  assert.ok(second && second[1] !== first[1], "a rebuilt module gets a new address");
   console.log("stamp-assets: ok");
 } finally {
   rmSync(root, { recursive: true, force: true });

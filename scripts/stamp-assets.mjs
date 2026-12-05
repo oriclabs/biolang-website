@@ -61,3 +61,33 @@ for (const page of pages) {
   }
 }
 console.log(`Stamped ${links} stylesheet and script links in ${changed} of ${pages.length} pages.`);
+
+// A script that loads a WebAssembly module names it the same way: by what is
+// in it. wasm-bindgen writes `new URL('x_bg.wasm', import.meta.url)`. The
+// script and the module are kept by browsers separately, so after a deploy a
+// visitor could hold one old and one new, and the two do not link ("function
+// import requires a callable"). With the module's hash in the script, a new
+// script can only ever load the module it was built with.
+const MODULE = /new URL\('([^'?#:]+\.wasm)(?:\?v=[0-9a-f]+)?', import\.meta\.url\)/g;
+let modules = 0;
+const scripts = [];
+const walkScripts = (dir) => {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) walkScripts(full);
+    else if (entry.name.endsWith(".js") && existsSync(full.replace(/\.js$/, "_bg.wasm"))) scripts.push(full);
+  }
+};
+walkScripts(root);
+for (const script of scripts) {
+  const source = readFileSync(script, "utf8");
+  const next = source.replace(MODULE, (whole, path) => {
+    const stamp = stampOf(join(dirname(script), path));
+    if (!stamp) return whole;
+    modules++;
+    return `new URL('${path}?v=${stamp}', import.meta.url)`;
+  });
+  if (next !== source) writeFileSync(script, next);
+}
+if (modules) console.log(`Stamped ${modules} WebAssembly module link${modules === 1 ? "" : "s"}.`);

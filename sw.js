@@ -1,5 +1,5 @@
 // BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-site-v16";
+const CACHE_NAME = "biolang-site-v17";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 // Registering the worker as `sw.js?offline-test` switches the bypass off, so
@@ -128,8 +128,14 @@ self.addEventListener("fetch", function(e) {
     // example packs stayed on screen, and it would do the same to styles and
     // scripts now that every page registers this worker. The browser's own
     // HTTP cache still answers unchanged files without a download.
+    // The interpreter is a script and a module that must come from the same
+    // build. Asked for the ordinary way, either could be answered from the
+    // browser's four-hour copy while the other was new, and the pair would not
+    // link. These are checked with the server every time; an unchanged file is
+    // still not downloaded again.
+    var paired = url.pathname.startsWith("/wasm/");
     e.respondWith(
-      fetch(e.request).then(function(res) {
+      (paired ? fetch(e.request, { cache: "no-cache" }) : fetch(e.request)).then(function(res) {
         if (res.status === 200) {
           var fresh = res.clone();
           caches.open(CACHE_NAME).then(function(cache) {
@@ -138,7 +144,9 @@ self.addEventListener("fetch", function(e) {
         }
         return res;
       }).catch(function() {
-        return caches.match(e.request).then(function(r) {
+        // Offline, the module is asked for under the address its script
+        // carries (?v=...), and was saved under the plain one.
+        return caches.match(e.request, { ignoreSearch: paired }).then(function(r) {
           return r || new Response("", { status: 503 });
         });
       })

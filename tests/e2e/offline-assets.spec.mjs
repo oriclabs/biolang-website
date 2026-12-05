@@ -25,7 +25,7 @@ test("code on a docs page is highlighted without any other site", async ({ page 
     await toggle.click();
     const dark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
     const theme = await page.locator("#hljs-theme").getAttribute("href");
-    expect(theme).toMatch(dark ? /github-dark\.min\.css$/ : /github\.min\.css$/);
+    expect(theme).toMatch(dark ? /github-dark\.min\.css(\?v=\w+)?$/ : /github\.min\.css(\?v=\w+)?$/);
     expect(theme).not.toMatch(/^https?:/);
     expect(await page.evaluate((href) => fetch(new URL(href, location.href)).then((r) => r.status), theme)).toBe(200);
     seen.push(theme);
@@ -36,7 +36,7 @@ test("code on a docs page is highlighted without any other site", async ({ page 
 test("a first visit does not download the interpreter, and tools still work offline later", async ({ page, context }) => {
   const fetched = [];
   page.on("request", (request) => fetched.push(new URL(request.url()).pathname));
-  const cached = (path) => page.evaluate(async (p) => !!(await caches.match(p)), path);
+  const cached = (path) => page.evaluate(async (p) => !!(await caches.match(p, { ignoreSearch: true })), path);
 
   // `?offline-test` makes the worker behave on localhost as it does live.
   await page.goto("/index.html?offline-test", { waitUntil: "load" });
