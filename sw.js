@@ -1,5 +1,5 @@
 // BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-site-v13";
+const CACHE_NAME = "biolang-site-v14";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 // Registering the worker as `sw.js?offline-test` switches the bypass off, so
@@ -21,6 +21,8 @@ const ASSETS = [
   "/notebook/",
   "/manifest-notebook.json",
   "/workbench.html",
+  "/playground.html",
+  "/js/wasm-playground.js",
   "/js/viewer.js",
   "/js/browser.js",
   "/js/main.js",
@@ -32,10 +34,32 @@ const ASSETS = [
   "/js/somer-client.js",
   "/assets/styles.css",
   "/assets/favicon.svg",
+  "/assets/vendor/highlight/highlight.min.js",
+  "/assets/vendor/highlight/github-dark.min.css",
+  "/assets/vendor/highlight/github.min.css"
+];
+
+// The interpreter is ten megabytes. Someone reading a docs page on a phone
+// did not ask for it, so it is not fetched when the worker installs. A page
+// that runs BioLang fetches it anyway, and that copy is kept like any other
+// file; a tool that only needs it later (BioPeek's expressions) asks for it
+// with a "cache-tools" message, so the tool still works offline afterwards.
+const TOOL_ASSETS = [
   "/wasm-build-fingerprint.json",
   "/wasm/bl_wasm.js",
   "/wasm/bl_wasm_bg.wasm"
 ];
+
+self.addEventListener("message", function(e) {
+  if (IS_DEV || !e.data || e.data.type !== "cache-tools") return;
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(function(cache) {
+      return Promise.allSettled(TOOL_ASSETS.map(function(url) {
+        return cache.match(url).then(function(hit) { return hit || cache.add(url); });
+      }));
+    })
+  );
+});
 
 self.addEventListener("install", function(e) {
   if (IS_DEV) { self.skipWaiting(); return; }

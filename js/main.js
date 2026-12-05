@@ -108,9 +108,9 @@
       // Swap highlight.js theme
       var hljsLink = document.getElementById('hljs-theme');
       if (hljsLink) {
-        hljsLink.href = isDark
-          ? 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css'
-          : 'https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css';
+        // Both themes sit beside each other on this site; keep the page's own path to them.
+        var current = hljsLink.getAttribute('href') || '';
+        hljsLink.setAttribute('href', current.replace(/github(?:-dark)?\.min\.css$/, isDark ? 'github-dark.min.css' : 'github.min.css'));
       }
     }
   }

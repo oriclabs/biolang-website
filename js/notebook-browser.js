@@ -897,5 +897,11 @@ if ("launchQueue" in window) {
   });
 }
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-  navigator.serviceWorker.register("../sw.js", { scope: "/" }).catch(() => {});
+  // The same address the rest of the site registers, so there is one worker.
+  const swTest = /[?&]offline-test(?:&|$)/.test(location.search) ? "?offline-test" : "";
+  navigator.serviceWorker.register("../sw.js" + swTest, { scope: "/" }).catch(() => {});
+  // Keep the interpreter for offline use: this page loads it at the first run.
+  navigator.serviceWorker.ready
+    .then(registration => registration.active?.postMessage({ type: "cache-tools" }))
+    .catch(() => {});
 }

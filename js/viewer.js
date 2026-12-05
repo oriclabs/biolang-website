@@ -7043,7 +7043,13 @@
 
   // Register service worker
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js").catch(function() {});
+    // The same address the rest of the site registers, so there is one worker.
+    var swTest = /[?&]offline-test(?:&|$)/.test(location.search) ? "?offline-test" : "";
+    navigator.serviceWorker.register("sw.js" + swTest).catch(function() {});
+    navigator.serviceWorker.ready.then(function(registration) {
+      // Keep the interpreter for offline use: this page loads it only when asked.
+      if (registration.active) registration.active.postMessage({ type: "cache-tools" });
+    }).catch(function() {});
   }
 
   // Handle files opened via PWA file_handlers
