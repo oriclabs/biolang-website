@@ -85,6 +85,13 @@
   // table and the browser-claims audit both said it ran. Neither of those
   // checks looks at the button, which is why the page-level Playwright sweep
   // exists.
+  //
+  // The list below is only what is used until the catalog arrives, or when
+  // the catalog predates `keywords`. The catalog's list comes from the
+  // interpreter's own lexer (wasm/builtins.json, written by
+  // tests/write_wasm_builtins.mjs), so a keyword added to the language no
+  // longer has to be added here as well: `unless (x)` and `guard (x)` were
+  // CLI Only for exactly that reason.
   var __BL_KEYWORDS = {
     "if": 1, "for": 1, "while": 1, "fn": 1, "let": 1, "match": 1, "return": 1,
     "and": 1, "or": 1, "not": 1, "in": 1, "else": 1, "then": 1, "import": 1,
@@ -787,6 +794,7 @@
       .then(function(catalog) {
         __blKnown = {};
         (catalog.builtins || []).forEach(function(name) { __blKnown[name] = true; });
+        (catalog.keywords || []).forEach(function(word) { __BL_KEYWORDS[word] = 1; });
         // Merge rather than replace: an exported notebook carries its own data
         // inline and declares it here, and those files exist regardless of what
         // the host site happens to publish.
