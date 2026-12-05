@@ -163,9 +163,19 @@ write_bed(result, "clean_promoter_peaks.bed")</code></pre>
           <code>intersect</code>, <code>subtract</code>, <code>closest</code> and <code>bulk_overlaps</code>
           warn about two inputs that cannot mean what was intended: one side naming chromosomes
           <code>chr1</code> and the other <code>1</code>, so that nothing overlaps, or a table with BED
-          columns combined with one that has GFF columns, whose starts differ by one for the same base. The
-          result is unchanged; the warning says what to change.
+          columns combined with one that has GFF columns, whose starts differ by one for the same base.
+          <code>chrM</code> against <code>MT</code> counts as the same mismatch. The result is unchanged;
+          the warning says what to change, and is shown once per run.
         </p>
+        <p>
+          <code>strip_chr</code> and <code>add_chr</code> take a table as well as a name or an interval,
+          and return a copy with its <code>chrom</code>, <code>chr</code> or <code>seqid</code> column
+          renamed, so one call makes the two sides agree:
+        </p>
+        <pre><code class="language-biolang">let peaks = table({chrom: ["chr1"], start: [100], end: [200]})
+let genes = table({chrom: ["1"], start: [150], end: [400]})
+let hits = intersect(strip_chr(peaks), genes)
+println(nrow(hits))    # => 1</code></pre>
 
         <h3>bed_intersect(a, b)</h3>
         <p>

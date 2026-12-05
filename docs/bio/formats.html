@@ -222,11 +222,18 @@ let bases = read_fasta("genome.fa", "chr17:7661779-7661800")</code></pre>
           A region is written the way samtools and tabix write it: 1-based with both ends included, for every
           format, BED included. The rows that come back are the file's own, so a BED row still has its 0-based
           start. A deletion or structural variant that starts before the region and runs into it is returned.
-          Asking for <code>17</code> in a file that says <code>chr17</code> is an error that names the
-          difference, not an empty table.
+          Asking for <code>17</code> in a file that says <code>chr17</code>, or <code>chrM</code> in one that
+          says <code>MT</code>, is an error that names the difference, not an empty table.
         </p>
         <p>
-          The index is the usual one: <code>.bai</code> or <code>.csi</code> for BAM, <code>.tbi</code> for
+          The second argument is a region, <code>{region: "..."}</code>, or a mode (<code>"table"</code>,
+          <code>"stream"</code>, <code>{stream: false}</code>). Anything else, such as a misspelt option
+          or a number, is an error and not a read of the whole file. The streaming readers
+          <code>bam</code>, <code>vcf</code>, <code>bed</code>, <code>gff</code> and <code>fasta</code> read
+          a whole file and refuse a region, naming the <code>read_*</code> function that takes one.
+        </p>
+        <p>
+          The index is the usual one: <code>.bai</code> or <code>.csi</code> for BAM, <code>.tbi</code> or <code>.csi</code> for
           bgzip-compressed VCF, BED and GFF, <code>.fai</code> for FASTA. <code>index_file</code> writes it if
           you do not have one, and <code>bgzip</code> produces the compression an index needs:
         </p>

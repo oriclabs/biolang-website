@@ -58,7 +58,9 @@ bl run analysis.bl --trace</code></pre>
      7  map(|v| v.pos)                    0       0    0.04 ms
      8  sort()                            0       0    0.02 ms</code></pre>
         <p>
-          A stage inside a function that ran many times is one line with totals and a count of runs. A
+          A stage inside a function that ran many times is one line with totals and a count of runs,
+          and of the runs that failed if any did. Stages are listed in the order they started, and a
+          stage inside a function imported from another file is shown against that file. A
           stage that failed is marked, and the trace is printed whether the script finished or not. A stream
           is read as it is used, so its rows are not counted and its time is charged to the stage that
           reads it. With <code>--events</code> the same facts are emitted as <code>pipe_stage</code> events.
