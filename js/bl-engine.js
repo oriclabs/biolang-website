@@ -2,6 +2,8 @@
 // (js/bl-worker.js) so that a long script cannot freeze the tab.
 //
 //   var engine = BlEngine.create({ files: function () { return map; } });
+//     also: missingFileHint (text added to "file not found"), and baseUrl, a
+//     function giving the address relative locations are read from
 //   engine.ready.then(...)                 // the interpreter has loaded
 //   engine.evaluate(source).then(json)     // every call returns a promise
 //   engine.stop()                          // end whatever is running
@@ -54,7 +56,11 @@
         failAll(new Error(event.message || "the BioLang worker failed to load"));
       };
       var files = options.files ? Array.from(options.files()) : [];
-      engine.ready = send("start", [{ files: files, missingFileHint: options.missingFileHint || "" }]);
+      engine.ready = send("start", [{
+        files: files,
+        missingFileHint: options.missingFileHint || "",
+        baseUrl: options.baseUrl ? options.baseUrl() : "",
+      }]);
       // Reported where it is awaited; this keeps an unawaited copy quiet.
       engine.ready.catch(function () {});
       return engine.ready;
@@ -75,6 +81,8 @@
 
     engine.setFile = function (name, text) { return send("set_file", [name, text]); };
     engine.deleteFile = function (name) { return send("delete_file", [name]); };
+    // Where relative locations are read from; see js/bl-worker.js.
+    engine.setBase = function (url) { return send("set_base", [url]); };
 
     // End the run in progress. Resolves when a fresh interpreter is ready.
     engine.stop = function () {

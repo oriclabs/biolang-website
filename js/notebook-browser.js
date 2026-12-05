@@ -36,12 +36,30 @@ histogram(measurements, {bins: 8, title: "Measurements"})
 `;
 
 const elements = Object.fromEntries([
-  "kernel-badge", "notebook-title", "open-button", "run-all-button", "restart-button",
+  "kernel-badge", "notebook-title", "open-button", "run-all-button", "stop-button", "restart-button",
   "save-button", "welcome-panel", "drop-zone", "welcome-open-button", "sample-button",
   "url-form", "url-input", "notebook-panel", "notice", "cells", "add-text-button",
   "add-code-button", "attach-button", "file-list", "build-info", "notebook-file-input",
   "data-file-input", "cell-template",
 ].map(id => [id.replaceAll("-", "_"), document.getElementById(id)]));
+
+// Files a script can read, kept in step with the interpreter, which runs in
+// a worker and has its own copy.
+class MirroredFiles extends Map {
+  set(name, text) {
+    super.set(name, text);
+    state.wasm?.setFile(name, text).catch(() => {});
+    return this;
+  }
+  delete(name) {
+    state.wasm?.deleteFile(name).catch(() => {});
+    return super.delete(name);
+  }
+  clear() {
+    for (const name of this.keys()) state.wasm?.deleteFile(name).catch(() => {});
+    super.clear();
+  }
+}
 
 const state = {
   cells: [],
@@ -53,8 +71,8 @@ const state = {
   validThrough: -1,
   dirty: false,
   nextId: 1,
-  localFiles: new Map(),
-  packageFiles: new Map(),
+  localFiles: new MirroredFiles(),
+  packageFiles: new MirroredFiles(),
   packageLoads: new Map(),
   objectUrls: new Map(),
 };
@@ -125,7 +143,7 @@ async function ensureOptionalPackage(name, wasm) {
     const bundle = await state.packageLoads.get(name);
     // Registration is cheap and idempotent. Repeating it also repairs the
     // interpreter after WASM recovers from a user-code panic.
-    wasm.register_module(bundle.module.path, bundle.module.source);
+    await wasm.register_module(bundle.module.path, bundle.module.source);
     for (const [path, contents] of Object.entries(bundle.files)) {
       state.packageFiles.set(path, contents);
     }
@@ -287,10 +305,12 @@ function scheduleDiagnostics(cell, target) {
   const timer = setTimeout(async () => {
     try {
       const wasm = await ensureWasm();
-      cell.diagnostics = typeof wasm.language_diagnostics === "function"
-        ? JSON.parse(wasm.language_diagnostics(executableSource(cell.source))) : [];
+      cell.diagnostics = JSON.parse(await wasm.language_diagnostics(executableSource(cell.source)));
     } catch (error) {
-      cell.diagnostics = [{ line: 0, column: 0, message: `Live check unavailable: ${error.message}` }];
+      // A check cut off by Stop says nothing about the code.
+      if (!error?.stopped) {
+        cell.diagnostics = [{ line: 0, column: 0, message: `Live check unavailable: ${error.message}` }];
+      }
     }
     renderDiagnostics(cell, target);
     diagnosticTimers.delete(cell.id);
@@ -427,71 +447,119 @@ function renderOutput(cell, target) {
   if (!target.childNodes.length) target.classList.add("hidden");
 }
 
-function renderCells() {
-  elements.cells.innerHTML = "";
-  state.cells.forEach((cell, index) => {
-    const fragment = elements.cell_template.content.cloneNode(true);
-    const article = fragment.querySelector("article");
-    article.dataset.cellId = cell.id;
-    fragment.querySelector('[data-role="cell-number"]').textContent = `[${index + 1}]`;
-    fragment.querySelector('[data-role="cell-type"]').textContent = cell.type;
-    const status = fragment.querySelector('[data-role="cell-state"]');
-    status.textContent = cell.status;
-    status.classList.toggle("nb-running", cell.status === "running");
-    const body = fragment.querySelector('[data-role="body"]');
-    const edit = fragment.querySelector('[data-action="edit"]');
-    const run = fragment.querySelector('[data-action="run"]');
-    const up = fragment.querySelector('[data-action="up"]');
-    const down = fragment.querySelector('[data-action="down"]');
-    up.disabled = index === 0;
-    down.disabled = index === state.cells.length - 1;
-    up.classList.toggle("opacity-30", up.disabled);
-    down.classList.toggle("opacity-30", down.disabled);
+// Cells are rendered in place. A cell keeps its element for as long as it is
+// the same kind of thing, so running one cell does not replace the editor of
+// another: what was typed there can still be undone, and it stays scrolled
+// and focused where it was.
+const cellNodes = new Map(); // cell id -> { article, kind }
 
-    if (cell.type === "code") {
-      run.classList.remove("hidden");
-      const textarea = document.createElement("textarea");
-      textarea.className = "nb-editor block w-full bg-slate-950/70 p-4 font-mono text-[13px] leading-6 text-slate-200 focus:outline-none";
-      textarea.value = cell.source;
-      textarea.spellcheck = false;
-      textarea.setAttribute("aria-label", `Code cell ${index + 1}`);
-      textarea.addEventListener("input", () => {
-        cell.source = textarea.value;
-        invalidateFrom(index);
-        setDirty();
-        fitTextarea(textarea);
-        status.textContent = cell.result ? "stale" : "";
-        scheduleDiagnostics(cell, diagnostics);
+function cellKind(cell) {
+  if (cell.type === "code") return "code";
+  return cell.editing ? "text-editing" : "text";
+}
+
+function buildCell(cell) {
+  const fragment = elements.cell_template.content.cloneNode(true);
+  const article = fragment.querySelector("article");
+  article.dataset.cellId = cell.id;
+  // Looked up when needed: a cell moves, and its handlers must follow it.
+  const position = () => state.cells.indexOf(cell);
+  const status = fragment.querySelector('[data-role="cell-state"]');
+  const body = fragment.querySelector('[data-role="body"]');
+  const edit = fragment.querySelector('[data-action="edit"]');
+  const run = fragment.querySelector('[data-action="run"]');
+
+  if (cell.type === "code") {
+    run.classList.remove("hidden");
+    const textarea = document.createElement("textarea");
+    textarea.className = "nb-editor block w-full bg-slate-950/70 p-4 font-mono text-[13px] leading-6 text-slate-200 focus:outline-none";
+    textarea.value = cell.source;
+    textarea.spellcheck = false;
+    const diagnostics = document.createElement("div");
+    diagnostics.className = "nb-diagnostics hidden";
+    diagnostics.setAttribute("role", "alert");
+    textarea.addEventListener("input", () => {
+      cell.source = textarea.value;
+      invalidateFrom(position());
+      setDirty();
+      fitTextarea(textarea);
+      // Every cell from here down is now out of date, and says so.
+      state.cells.forEach(other => {
+        const node = cellNodes.get(other.id);
+        if (node) node.article.querySelector('[data-role="cell-state"]').textContent = other.status;
       });
-      textarea.addEventListener("keydown", event => handleEditorShortcut(event, index));
-      const diagnostics = document.createElement("div");
-      diagnostics.className = "nb-diagnostics hidden";
-      diagnostics.setAttribute("role", "alert");
-      body.append(textarea, diagnostics);
-      renderDiagnostics(cell, diagnostics);
+      status.textContent = cell.result ? "stale" : "";
       scheduleDiagnostics(cell, diagnostics);
-      requestAnimationFrame(() => fitTextarea(textarea));
-    } else if (cell.editing) {
-      edit.classList.remove("hidden");
-      edit.textContent = "Preview";
-      const textarea = document.createElement("textarea");
-      textarea.className = "nb-markdown-editor block w-full bg-slate-950/50 p-4 text-sm leading-6 text-slate-200 focus:outline-none";
-      textarea.value = cell.source;
-      textarea.setAttribute("aria-label", `Text cell ${index + 1}`);
-      textarea.addEventListener("input", () => { cell.source = textarea.value; setDirty(); fitTextarea(textarea); });
-      textarea.addEventListener("keydown", event => handleEditorShortcut(event, index));
-      body.append(textarea);
-      requestAnimationFrame(() => fitTextarea(textarea));
-    } else {
-      edit.classList.remove("hidden");
-      const preview = document.createElement("div");
-      preview.className = "nb-prose px-5 py-4 min-h-12";
-      preview.innerHTML = renderMarkdown(cell.source);
-      preview.addEventListener("dblclick", () => { cell.editing = true; renderCells(); });
-      body.append(preview);
+    });
+    textarea.addEventListener("keydown", event => handleEditorShortcut(event, position()));
+    body.append(textarea, diagnostics);
+    renderDiagnostics(cell, diagnostics);
+    scheduleDiagnostics(cell, diagnostics);
+    requestAnimationFrame(() => fitTextarea(textarea));
+  } else if (cell.editing) {
+    edit.classList.remove("hidden");
+    edit.textContent = "Preview";
+    const textarea = document.createElement("textarea");
+    textarea.className = "nb-markdown-editor block w-full bg-slate-950/50 p-4 text-sm leading-6 text-slate-200 focus:outline-none";
+    textarea.value = cell.source;
+    textarea.addEventListener("input", () => { cell.source = textarea.value; setDirty(); fitTextarea(textarea); });
+    textarea.addEventListener("keydown", event => handleEditorShortcut(event, position()));
+    body.append(textarea);
+    requestAnimationFrame(() => fitTextarea(textarea));
+  } else {
+    edit.classList.remove("hidden");
+    const preview = document.createElement("div");
+    preview.className = "nb-prose px-5 py-4 min-h-12";
+    preview.dataset.role = "preview";
+    preview.addEventListener("dblclick", () => { cell.editing = true; renderCells(); });
+    body.append(preview);
+  }
+  return article;
+}
+
+function updateCell(cell, index, article) {
+  article.querySelector('[data-role="cell-number"]').textContent = `[${index + 1}]`;
+  article.querySelector('[data-role="cell-type"]').textContent = cell.type;
+  const status = article.querySelector('[data-role="cell-state"]');
+  status.textContent = cell.status;
+  status.classList.toggle("nb-running", cell.status === "running");
+  const up = article.querySelector('[data-action="up"]');
+  const down = article.querySelector('[data-action="down"]');
+  up.disabled = index === 0;
+  down.disabled = index === state.cells.length - 1;
+  up.classList.toggle("opacity-30", up.disabled);
+  down.classList.toggle("opacity-30", down.disabled);
+
+  const textarea = article.querySelector("textarea");
+  if (textarea) {
+    textarea.setAttribute("aria-label", `${cell.type === "code" ? "Code" : "Text"} cell ${index + 1}`);
+    // Only when something other than typing changed the source.
+    if (textarea.value !== cell.source) { textarea.value = cell.source; fitTextarea(textarea); }
+  }
+  // A preview is redrawn: an image it shows may have been attached since.
+  const preview = article.querySelector('[data-role="preview"]');
+  if (preview) preview.innerHTML = renderMarkdown(cell.source);
+  renderOutput(cell, article.querySelector('[data-role="output"]'));
+}
+
+function renderCells() {
+  const open = new Set(state.cells.map(cell => cell.id));
+  for (const [id, node] of cellNodes) {
+    if (!open.has(id)) { node.article.remove(); cellNodes.delete(id); }
+  }
+  state.cells.forEach((cell, index) => {
+    const kind = cellKind(cell);
+    let node = cellNodes.get(cell.id);
+    if (!node || node.kind !== kind) {
+      const article = buildCell(cell);
+      if (node) node.article.replaceWith(article);
+      node = { article, kind };
+      cellNodes.set(cell.id, node);
     }
-    renderOutput(cell, fragment.querySelector('[data-role="output"]'));
-    elements.cells.append(fragment);
+    updateCell(cell, index, node.article);
+    // Moved only when out of place: moving an element drops its focus.
+    const here = elements.cells.children[index];
+    if (here !== node.article) elements.cells.insertBefore(node.article, here || null);
   });
 }
 
@@ -518,16 +586,36 @@ function focusCell(index) {
   article?.querySelector("textarea,button[data-action='run'],button[data-action='edit']")?.focus();
 }
 
+// The interpreter, in a worker (js/bl-engine.js): a cell that runs for a
+// minute, or for ever, leaves the page usable and can be stopped. Every call
+// on it returns a promise.
+function kernel() {
+  const engine = window.BlEngine.create({
+    files: () => new Map([...state.packageFiles, ...state.localFiles]),
+    missingFileHint: ". Attach the file, or use a URL that allows cross-origin reads.",
+    baseUrl: () => sourceBase(),
+  });
+  return {
+    ready: () => engine.ready,
+    evaluate: source => engine.evaluate(source),
+    reset: () => engine.reset(),
+    register_module: (path, source) => engine.call("register_module", path, source),
+    language_diagnostics: source => engine.call("language_diagnostics", source),
+    setFile: (name, text) => engine.setFile(name, text),
+    deleteFile: name => engine.deleteFile(name),
+    setBase: url => engine.setBase(url),
+    stop: () => engine.stop(),
+  };
+}
+
 async function ensureWasm() {
-  if (state.wasm) return state.wasm;
+  if (state.wasm) { await state.wasm.ready(); return state.wasm; }
   if (state.wasmLoading) return state.wasmLoading;
   setKernelBadge("Loading WebAssembly…", "busy");
   state.wasmLoading = (async () => {
+    const wasm = kernel();
     try {
-      const moduleUrl = new URL("../wasm/bl_wasm.js", import.meta.url);
-      const wasm = await import(moduleUrl.href);
-      await wasm.default();
-      wasm.init();
+      await wasm.ready();
       state.wasm = wasm;
       setKernelBadge("WASM kernel ready", "ready");
       elements.restart_button.disabled = false;
@@ -556,7 +644,7 @@ async function loadBuildInfo() {
 
 async function restartKernel(announce = true) {
   const wasm = await ensureWasm();
-  wasm.reset();
+  await wasm.reset();
   state.validThrough = -1;
   state.cells.forEach(cell => { if (cell.type === "code") cell.status = cell.result ? "stale" : ""; });
   if (announce) setNotice("Kernel restarted. Run a cell to rebuild its variables.", "info");
@@ -564,7 +652,7 @@ async function restartKernel(announce = true) {
 }
 
 function invalidateKernelWithoutLoading() {
-  if (state.wasm) state.wasm.reset();
+  state.wasm?.reset().catch(() => {});
   state.validThrough = -1;
   state.cells.forEach(cell => { if (cell.type === "code") cell.status = cell.result ? "stale" : ""; });
 }
@@ -592,8 +680,13 @@ async function executeRange(start, end) {
       await new Promise(resolve => requestAnimationFrame(resolve));
       let result;
       try {
-        result = JSON.parse(wasm.evaluate(executableSource(cell.source)));
+        result = JSON.parse(await wasm.evaluate(executableSource(cell.source)));
       } catch (error) {
+        if (error?.stopped) {
+          cell.status = "stopped";
+          renderCells();
+          return false;
+        }
         result = { ok: false, error: error.message, output: "" };
       }
       cell.result = result;
@@ -613,6 +706,27 @@ async function executeRange(start, end) {
   }
 }
 
+// End the run in progress. Only ending the worker can interrupt code that is
+// already running, so the variables go with it; attached files are handed to
+// the interpreter that replaces it.
+async function stopRun() {
+  if (!state.running || !state.wasm) return;
+  setKernelBadge("Restarting…", "busy");
+  const restarted = state.wasm.stop();
+  state.validThrough = -1;
+  state.cells.forEach(cell => {
+    if (cell.type === "code" && cell.status !== "running") cell.status = cell.result ? "stale" : "";
+  });
+  setNotice("Stopped. Variables were cleared; run a cell to rebuild them. Attached files are still here.", "info");
+  try {
+    await restarted;
+    setKernelBadge("WASM kernel ready", "ready");
+  } catch (error) {
+    setKernelBadge("Kernel failed to load", "error");
+    setNotice(`BioLang WebAssembly could not restart: ${error.message}`, "error");
+  }
+}
+
 async function runCell(index) {
   if (state.running || state.cells[index]?.type !== "code") return;
   setNotice("");
@@ -622,7 +736,7 @@ async function runCell(index) {
     const ok = await executeRange(start, index);
     if (ok) setNotice(`Cell ${index + 1} finished. Earlier code cells were run when needed.`, "success");
   } catch (error) {
-    setNotice(error.message, "error");
+    if (!error?.stopped) setNotice(error.message, "error");
   }
 }
 
@@ -634,7 +748,7 @@ async function runAll() {
     const ok = await executeRange(0, state.cells.length - 1);
     if (ok) setNotice("Notebook finished successfully.", "success");
   } catch (error) {
-    setNotice(error.message, "error");
+    if (!error?.stopped) setNotice(error.message, "error");
   }
 }
 
@@ -643,14 +757,16 @@ function updateActionState() {
   elements.run_all_button.disabled = !open || state.running;
   elements.save_button.disabled = !open || state.running;
   elements.restart_button.disabled = !state.wasm || state.running;
+  elements.stop_button.hidden = !state.running;
 }
 
 async function openNotebookText(source, name, url = null) {
   if (new TextEncoder().encode(source).length > MAX_NOTEBOOK_BYTES) throw new Error("Notebook is larger than the 5 MB browser limit. Use the BioLang CLI for this file.");
-  if (state.wasm) state.wasm.reset();
+  state.wasm?.reset().catch(() => {});
   state.cells = parseNotebook(source).map(cell => createCell(cell.type, cell.source));
   state.filename = notebookName(name);
   state.sourceUrl = url;
+  state.wasm?.setBase(sourceBase()).catch(() => {});
   state.validThrough = -1;
   state.localFiles.clear();
   clearObjectUrls();
@@ -810,32 +926,11 @@ elements.cells.addEventListener("click", event => {
   }
 });
 
-window.__blFetch = {
-  sync(requested) {
-    const raw = String(requested || "");
-    const basename = decodeURIComponent(raw.split(/[?#]/)[0]).split(/[\\/]/).at(-1);
-    if (state.localFiles.has(raw)) return state.localFiles.get(raw);
-    if (state.localFiles.has(basename)) return state.localFiles.get(basename);
-    if (state.packageFiles.has(raw)) return state.packageFiles.get(raw);
-    let url;
-    try { url = new URL(raw, state.sourceUrl || location.href); }
-    catch (_) { return `ERROR:File '${raw}' is not attached to this notebook.`; }
-    if (!/^https?:$/.test(url.protocol)) return `ERROR:Unsupported browser file location '${url.protocol}'.`;
-    try {
-      const request = new XMLHttpRequest();
-      request.open("GET", url.href, false);
-      request.send(null);
-      return request.status >= 200 && request.status < 300 ? request.responseText : `ERROR:HTTP ${request.status} loading '${url.href}'`;
-    } catch (error) {
-      return `ERROR:${error.message}. Attach the file or use a CORS-enabled URL.`;
-    }
-  },
-};
-
 makeButtonHandler(elements.open_button, () => elements.notebook_file_input.click());
 makeButtonHandler(elements.welcome_open_button, () => elements.notebook_file_input.click());
 makeButtonHandler(elements.sample_button, () => openNotebookText(SAMPLE, "statistics-example.bln").catch(error => setNotice(error.message, "error")));
 makeButtonHandler(elements.run_all_button, runAll);
+makeButtonHandler(elements.stop_button, stopRun);
 makeButtonHandler(elements.restart_button, () => restartKernel(true).catch(error => setNotice(error.message, "error")));
 makeButtonHandler(elements.save_button, saveNotebook);
 makeButtonHandler(elements.attach_button, () => elements.data_file_input.click());
@@ -881,7 +976,8 @@ window.addEventListener("beforeunload", event => {
   event.preventDefault();
   event.returnValue = "";
 });
-window.addEventListener("unload", clearObjectUrls);
+// pagehide, not unload: browsers are retiring unload and it blocks the back/forward cache.
+window.addEventListener("pagehide", clearObjectUrls);
 
 const initialUrl = new URL(location.href).searchParams.get("url");
 if (initialUrl) {

@@ -16,24 +16,47 @@ self.window = self;
 // Files the page has opened, by the name a script reads them under.
 const files = new Map();
 let missingFileHint = "";
+// Where a relative location is read from, for a page that has one (a
+// notebook opened from a URL reads its data beside itself). Without it only
+// a full http(s) address is fetched.
+let baseUrl = "";
+
+function basename(location) {
+  const path = location.split(/[?#]/)[0];
+  const name = path.replace(/^.*[/\\]/, "");
+  try { return decodeURIComponent(name); } catch { return name; }
+}
+
+function fetchable(location) {
+  if (/^https?:\/\//i.test(location)) return location;
+  if (!baseUrl) return null;
+  try {
+    const resolved = new URL(location, baseUrl);
+    return /^https?:$/.test(resolved.protocol) ? resolved.href : null;
+  } catch {
+    return null;
+  }
+}
 
 self.__blFetch = {
   sync(url) {
-    const name = url.replace(/^.*[/\\]/, "");
+    url = String(url || "");
+    const name = basename(url);
     if (files.has(url)) return files.get(url);
     if (files.has(name)) return files.get(name);
-    if (/^https?:\/\//i.test(url)) {
+    const target = fetchable(url);
+    if (target) {
       try {
         // Synchronous on purpose: the interpreter calls this mid-statement.
         // It blocks this worker, not the page.
         const request = new XMLHttpRequest();
-        request.open("GET", url, false);
+        request.open("GET", target, false);
         request.send();
         return request.status >= 200 && request.status < 300
           ? request.responseText
-          : "ERROR:" + request.status;
+          : "ERROR:HTTP " + request.status + " loading '" + target + "'" + missingFileHint;
       } catch (error) {
-        return "ERROR:" + error;
+        return "ERROR:" + ((error && error.message) || error) + missingFileHint;
       }
     }
     return "ERROR:File not found: " + url + missingFileHint;
@@ -68,12 +91,15 @@ self.onmessage = async (event) => {
     if (call === "start") {
       const options = args[0] || {};
       missingFileHint = options.missingFileHint || "";
+      baseUrl = options.baseUrl || "";
       for (const [name, text] of options.files || []) files.set(name, text);
       await ready;
     } else if (call === "set_file") {
       files.set(args[0], args[1]);
     } else if (call === "delete_file") {
       files.delete(args[0]);
+    } else if (call === "set_base") {
+      baseUrl = args[0] || "";
     } else if (CALLS.has(call)) {
       await ready;
       value = bl[call](...args);

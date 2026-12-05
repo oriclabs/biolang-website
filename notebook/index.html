@@ -58,6 +58,7 @@
       <div class="flex flex-wrap gap-2" aria-label="Notebook actions">
         <button id="open-button" type="button" class="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors">Open .bln</button>
         <button id="run-all-button" type="button" disabled class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors">Run all</button>
+        <button id="stop-button" type="button" hidden class="px-4 py-2 rounded-lg bg-red-700 hover:bg-red-600 text-white text-sm font-medium transition-colors">Stop</button>
         <button id="restart-button" type="button" disabled class="px-4 py-2 rounded-lg border border-slate-700 hover:border-slate-500 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition-colors">Restart kernel</button>
         <button id="save-button" type="button" disabled class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/60 disabled:opacity-40 disabled:cursor-not-allowed text-sm transition-colors">Save .bln</button>
       </div>
@@ -147,6 +148,7 @@
   <div data-component="footer" data-base-path=".."></div>
   <script src="../js/main.js"></script>
   <script src="../js/safe-svg.js"></script>
+  <script src="../js/bl-engine.js"></script>
   <script type="module" src="../js/notebook-browser.js"></script>
 </body>
 </html>
