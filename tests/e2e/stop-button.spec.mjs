@@ -1,0 +1,93 @@
+import { expect, test } from "@playwright/test";
+
+// A script that would hold the interpreter for hours. On the page's own
+// thread it froze the tab: no repaint, no clicks, nothing to do but close it.
+const ENDLESS = "let n = 0\nwhile n < 1000000000000 {\n  n = n + 1\n}\nprintln(n)\n";
+
+// Runs in the page. If the interpreter held the page's thread this would not
+// come back until the script finished, and the test would time out.
+async function pageAnswers(page) {
+  const started = Date.now();
+  const answer = await page.evaluate(() => 6 * 7);
+  expect(answer).toBe(42);
+  expect(Date.now() - started).toBeLessThan(2000);
+}
+
+test("the playground stays usable while a script runs, and Stop ends it", async ({ page }) => {
+  await page.goto("/playground.html");
+  await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });
+
+  await page.locator("#pg-editor").fill(ENDLESS);
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-run")).toHaveText(/Stop/);
+  await pageAnswers(page);
+  await expect(page.locator("#pg-status-text")).toHaveText(/Running/);
+
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output")).toContainText("Stopped");
+  await expect(page.locator("#pg-run")).toHaveText(/Run/);
+  await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });
+
+  // The interpreter that comes back works, and starts clean.
+  await page.locator("#pg-editor").fill("println(40 + 2)\nn");
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output")).toContainText("42");
+  await expect(page.locator("#pg-output .pg-output-error")).toHaveCount(1);
+});
+
+test("the playground keeps variables between runs that finish", async ({ page }) => {
+  await page.goto("/playground.html");
+  await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });
+  await page.locator("#pg-editor").fill("let kept = 7");
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-vars")).toContainText("kept");
+  await page.locator("#pg-editor").fill("println(kept * 6)");
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output")).toContainText("42");
+});
+
+test("the workbench stays usable while a script runs, and Stop ends it", async ({ page }) => {
+  await page.goto("/workbench.html");
+  await expect(page.locator("#wasm-status")).toHaveText("WASM ready", { timeout: 60_000 });
+  await page.locator('[data-tab="editor"]').click();
+
+  await page.locator("#editor-code").fill(ENDLESS);
+  await page.locator("#editor-run").click();
+  await expect(page.locator("#editor-run")).toHaveText(/Stop/);
+  await pageAnswers(page);
+
+  await page.locator("#editor-run").click();
+  await expect(page.locator("#editor-output")).toContainText("Stopped");
+  await expect(page.locator("#editor-run")).toHaveText(/Run/);
+  await expect(page.locator("#wasm-status")).toHaveText("WASM ready", { timeout: 60_000 });
+
+  await page.locator("#editor-code").fill("println(40 + 2)");
+  await page.locator("#editor-run").click();
+  await expect(page.locator("#editor-output")).toContainText("42");
+});
+
+test("a file opened in the workbench is still readable after a stop", async ({ page }) => {
+  await page.goto("/workbench.html");
+  await expect(page.locator("#wasm-status")).toHaveText("WASM ready", { timeout: 60_000 });
+  await page.locator("#file-input").setInputFiles({
+    name: "peaks.bed",
+    mimeType: "text/plain",
+    buffer: Buffer.from("chr1\t10\t20\nchr1\t30\t40\nchr2\t5\t9\n"),
+  });
+  await page.locator('[data-tab="editor"]').click();
+  const run = async (code) => {
+    await page.locator("#editor-clear").click();
+    await page.locator("#editor-code").fill(code);
+    await page.locator("#editor-run").click();
+  };
+  await run('println(nrow(read_bed("peaks.bed")))');
+  await expect(page.locator("#editor-output")).toContainText("3");
+
+  await run(ENDLESS);
+  await expect(page.locator("#editor-run")).toHaveText(/Stop/);
+  await page.locator("#editor-run").click();
+  await expect(page.locator("#wasm-status")).toHaveText("WASM ready", { timeout: 60_000 });
+
+  await run('println(nrow(read_bed("peaks.bed")) + 100)');
+  await expect(page.locator("#editor-output")).toContainText("103");
+});

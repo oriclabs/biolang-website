@@ -223,9 +223,10 @@
       filter: brightness(1.15);
       box-shadow: 0 0 12px rgba(167, 139, 250, 0.3);
     }
+    /* While a script runs this is the Stop button: it has to take clicks. */
     .pg-btn-run.running {
-      opacity: 0.7;
-      pointer-events: none;
+      background: #b91c1c;
+      border-color: #b91c1c;
     }
     .pg-btn-secondary {
       background: transparent;
@@ -434,6 +435,7 @@ println(f"\n3-mer counts: {kmers}")
   </div>
 
   <script src="js/main.js"></script>
+  <script src="js/bl-engine.js"></script>
   <script src="js/wasm-playground.js"></script>
 </body>
 </html>

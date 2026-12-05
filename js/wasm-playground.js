@@ -1,9 +1,11 @@
-// BioLang WASM Playground — loads br-wasm module for in-browser execution
+// BioLang WASM Playground — runs the interpreter in a worker (js/bl-engine.js),
+// so a long script leaves the page usable and can be stopped.
 (function () {
   'use strict';
 
-  var wasm = null;
+  var engine = null;
   var ready = false;
+  var running = false;
 
   var editor   = document.getElementById('pg-editor');
   var output   = document.getElementById('pg-output');
@@ -59,28 +61,34 @@
   });
 
   // ── WASM loading ──
-  async function loadWasm() {
-    try {
-      var module = await import('../wasm/bl_wasm.js');
-      await module.default();
-      module.init();
-      wasm = module;
+  var RUN_LABEL = '<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg> Run';
+  var STOP_LABEL = '<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><rect width="12" height="12" rx="1.5"/></svg> Stop';
+
+  function whenReady() {
+    return engine.ready.then(function () {
       ready = true;
       statusDot.classList.remove('loading');
       statusText.textContent = 'Ready';
-    } catch (err) {
+    }, function (err) {
+      ready = false;
       statusDot.classList.remove('loading');
       statusDot.classList.add('error');
       statusText.textContent = 'Failed to load';
       appendOutput('Failed to load BioLang WASM module: ' + err.message, 'error');
       console.error('WASM load error:', err);
-    }
+    });
+  }
+
+  function loadWasm() {
+    engine = window.BlEngine.create();
+    whenReady();
   }
 
   loadWasm();
 
   // ── Run code ──
   function runCode() {
+    if (running) return;
     if (!ready) {
       appendOutput('WASM module not loaded yet. Please wait...', 'error');
       return;
@@ -89,25 +97,18 @@
     var source = editor.value;
     if (!source.trim()) return;
 
+    running = true;
     runBtn.classList.add('running');
-    runBtn.innerHTML = '<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" class="animate-spin"><circle cx="6" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="20 10"/></svg> Running...';
+    runBtn.innerHTML = STOP_LABEL;
+    runBtn.title = 'Stop the run';
+    statusText.textContent = 'Running';
 
     // Clear previous output
     output.innerHTML = '';
     timingEl.textContent = '';
 
-    // Use setTimeout to let the UI update before blocking on WASM
-    setTimeout(function () {
-      var t0 = performance.now();
-      var resultJson;
-      try {
-        resultJson = wasm.evaluate(source);
-      } catch (err) {
-        appendOutput('Runtime error: ' + err.message, 'error');
-        finishRun(t0);
-        return;
-      }
-
+    var t0 = performance.now();
+    engine.evaluate(source).then(function (resultJson) {
       var result;
       try {
         result = JSON.parse(resultJson);
@@ -143,14 +144,38 @@
 
       finishRun(t0);
       updateVarsBar();
-    }, 10);
+    }, function (err) {
+      if (err && err.stopped) return; // stopRun() has reported it
+      appendOutput('Runtime error: ' + err.message, 'error');
+      finishRun(t0);
+    });
+  }
+
+  // End the run in progress. Only ending the worker can interrupt code that
+  // is already running, so the variables go with it; the page says so.
+  function stopRun() {
+    if (!running) return;
+    ready = false;
+    var restarted = engine.stop();
+    finishRun(null);
+    appendOutput('Stopped. Variables were cleared.', 'stdout');
+    varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
+    statusDot.classList.add('loading');
+    statusText.textContent = 'Restarting';
+    restarted.then(function () {}, function () {});
+    whenReady();
   }
 
   function finishRun(t0) {
-    var elapsed = performance.now() - t0;
-    timingEl.textContent = elapsed < 1 ? '<1ms' : Math.round(elapsed) + 'ms';
+    if (t0 !== null) {
+      var elapsed = performance.now() - t0;
+      timingEl.textContent = elapsed < 1 ? '<1ms' : Math.round(elapsed) + 'ms';
+      statusText.textContent = 'Ready';
+    }
+    running = false;
     runBtn.classList.remove('running');
-    runBtn.innerHTML = '<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M0 0l12 7-12 7z"/></svg> Run';
+    runBtn.innerHTML = RUN_LABEL;
+    runBtn.title = 'Run code';
   }
 
   function appendOutput(text, kind, typeName) {
@@ -185,8 +210,7 @@
   // ── Variables bar ──
   function updateVarsBar() {
     if (!ready) return;
-    try {
-      var varsJson = wasm.list_variables();
+    engine.listVariables().then(function (varsJson) {
       var vars = JSON.parse(varsJson);
       if (vars.length === 0) {
         varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
@@ -201,13 +225,13 @@
         html += '</span>';
       }
       varsBar.innerHTML = html;
-    } catch (e) {
-      // Ignore
-    }
+    }).catch(function () { /* the bar is a convenience */ });
   }
 
   // ── Buttons ──
-  runBtn.addEventListener('click', runCode);
+  runBtn.addEventListener('click', function () {
+    if (running) stopRun(); else runCode();
+  });
 
   clearBtn.addEventListener('click', function () {
     output.innerHTML = '';
@@ -215,12 +239,13 @@
   });
 
   resetBtn.addEventListener('click', function () {
-    if (!ready) return;
-    wasm.reset();
-    output.innerHTML = '';
-    timingEl.textContent = '';
-    varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
-    appendOutput('Interpreter state reset.', 'stdout');
+    if (!ready || running) return;
+    engine.reset().then(function () {
+      output.innerHTML = '';
+      timingEl.textContent = '';
+      varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
+      appendOutput('Interpreter state reset.', 'stdout');
+    }).catch(function () {});
   });
 
   // ── Examples dropdown ──
@@ -423,9 +448,11 @@
     editor.value = code;
     updateLineNumbers();
     exMenu.classList.remove('open');
-    // Auto-reset and run
+    // Auto-reset and run. Calls reach the worker in order, so the reset is
+    // done before the run starts.
+    if (running) stopRun();
     if (ready) {
-      wasm.reset();
+      engine.reset().catch(function () {});
       varsBar.innerHTML = '';
     }
     runCode();

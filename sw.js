@@ -1,5 +1,5 @@
 // BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-site-v11";
+const CACHE_NAME = "biolang-site-v12";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 // Registering the worker as `sw.js?offline-test` switches the bypass off, so
@@ -24,6 +24,8 @@ const ASSETS = [
   "/js/viewer.js",
   "/js/browser.js",
   "/js/main.js",
+  "/js/bl-engine.js",
+  "/js/bl-worker.js",
   "/js/notebook-browser.js",
   "/js/notebook-format.js",
   "/js/somer-client.js",

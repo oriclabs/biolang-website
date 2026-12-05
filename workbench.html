@@ -373,52 +373,64 @@
   </footer>
 </dialog>
 
+<script src="js/bl-engine.js"></script>
 <script type="module">
 import { SomerClient } from "./js/somer-client.js";
 // ══════════════════════════════════════════════════════════════
 // BioLang Workbench — Bioinformatics IDE
 // ══════════════════════════════════════════════════════════════
 
-// ── WASM ──
-let wasm = null;
-const wasmReady = (async () => {
-  try {
-    const mod = await import("./wasm/bl_wasm.js");
-    await mod.default(); mod.init();
-    wasm = {
-      evaluate: mod.evaluate,
-      reset: mod.reset,
-      listVars: mod.list_variables,
-      importSource: mod.import_source,
-      validateImport: mod.validate_import,
-    };
-    $("wasm-dot").className = "dot ok";
-    $("wasm-status").textContent = "WASM ready";
-  } catch (e) {
-    $("wasm-dot").className = "dot err";
-    $("wasm-status").textContent = "WASM error";
-  }
-})();
-
 // ── Local file registry ──
-const localFiles = new Map();
+// The interpreter runs in a worker (js/bl-engine.js), so a slow script leaves
+// the page usable and can be stopped. The worker cannot see this page's
+// memory: each file opened here is handed to it, and handed again to the
+// worker that replaces it after a stop.
+class OpenedFiles extends Map {
+  set(name, text) {
+    super.set(name, text);
+    engine?.setFile(name, text);
+    return this;
+  }
+  delete(name) {
+    engine?.deleteFile(name);
+    return super.delete(name);
+  }
+}
+const localFiles = new OpenedFiles();
 // Files the 50 MB reader cap cut short, mapped to their real size on disk.
 const truncatedFiles = new Map();
 let editorNotebook = false;
-window.__blFetch = {
-  sync(url) {
-    const name = url.replace(/^.*[/\\]/, "");
-    if (localFiles.has(url)) return localFiles.get(url);
-    if (localFiles.has(name)) return localFiles.get(name);
-    if (/^https?:\/\//i.test(url)) {
-      try {
-        const x = new XMLHttpRequest(); x.open("GET", url, false); x.send();
-        return x.status >= 200 && x.status < 300 ? x.responseText : "ERROR:" + x.status;
-      } catch (e) { return "ERROR:" + e; }
-    }
-    return "ERROR:File not found: " + url + " — open it in Files tab first";
-  }
-};
+
+// ── WASM ──
+const engine = window.BlEngine.create({
+  files: () => localFiles,
+  missingFileHint: " — open it in Files tab first",
+});
+let wasm = null;
+let localRun = null;
+function watchEngine() {
+  wasm = null;
+  $("wasm-dot").className = "dot loading";
+  $("wasm-status").textContent = "Loading WASM...";
+  const loading = engine.ready;
+  return loading.then(() => {
+    if (engine.ready !== loading) return;
+    wasm = {
+      evaluate: code => engine.evaluate(code),
+      reset: () => engine.reset(),
+      listVars: () => engine.listVariables(),
+      importSource: (source, format, name) => engine.call("import_source", source, format, name),
+      validateImport: (source, notebook) => engine.call("validate_import", source, notebook),
+    };
+    $("wasm-dot").className = "dot ok";
+    $("wasm-status").textContent = "WASM ready";
+  }, () => {
+    if (engine.ready !== loading) return;
+    $("wasm-dot").className = "dot err";
+    $("wasm-status").textContent = "WASM error";
+  });
+}
+let wasmReady = Promise.resolve().then(watchEngine);
 
 // ── Helpers ──
 const $ = id => document.getElementById(id);
@@ -815,13 +827,19 @@ function showImportValidation(report) {
   ).join("");
 }
 
-function validateImportPreview() {
+let importValidations = 0;
+async function validateImportPreview() {
   if (!pendingCodeImport || !wasm?.validateImport) return;
+  // Typing outruns the worker: only the answer to the latest text is shown.
+  const turn = ++importValidations;
+  const checked = pendingCodeImport;
   try {
-    const report = JSON.parse(wasm.validateImport($("import-content").value, pendingCodeImport.notebook));
+    const report = JSON.parse(await wasm.validateImport($("import-content").value, checked.notebook));
+    if (turn !== importValidations || pendingCodeImport !== checked) return;
     pendingCodeImport.validation = report;
     showImportValidation(report);
   } catch (error) {
+    if (turn !== importValidations) return;
     showImportValidation({
       valid: false,
       unitsChecked: 0,
@@ -846,7 +864,7 @@ async function openCodeImport(file) {
     return;
   }
   try {
-    const response = JSON.parse(wasm.importSource(await file.text(), format, file.name));
+    const response = JSON.parse(await wasm.importSource(await file.text(), format, file.name));
     if (!response.ok) throw new Error(response.error || "Import failed");
     pendingCodeImport = response.result;
     $("import-source-name").textContent = pendingCodeImport.sourceName;
@@ -1011,8 +1029,25 @@ async function runEditorCode() {
     appendEditorOutput("Cancellation requested for SOMER job " + activeRemoteJob.id, "info");
     return;
   }
+  if (localRun) {
+    stopLocalRun();
+    return;
+  }
   if (executionTarget.value === "somer") await runRemoteCode(code);
-  else runCode(code);
+  else await runCode(code);
+}
+
+// End the local run in progress. Only ending the worker can interrupt code
+// that is already running, so the variables go with it; opened files are
+// handed to the worker that replaces it.
+function stopLocalRun() {
+  if (!localRun) return;
+  localRun = null;
+  engine.stop().catch(() => {});
+  wasmReady = watchEngine();
+  $("editor-run").textContent = RUN_LABEL;
+  $("var-list").innerHTML = "";
+  appendEditorOutput("Stopped. Variables were cleared; opened files are still available.", "info");
 }
 
 async function runRemoteCode(code) {
@@ -1049,11 +1084,22 @@ async function runRemoteCode(code) {
   }
 }
 
-function runCode(code) {
+const RUN_LABEL = "▶ Run (Ctrl+Enter)";
+async function runCode(code) {
   if (!wasm) { appendEditorOutput("WASM not loaded", "error"); return; }
   const t0 = performance.now();
+  const run = localRun = {};
+  $("editor-run").textContent = "■ Stop";
   let resultJson;
-  try { resultJson = wasm.evaluate(code); } catch (e) { appendEditorOutput("Crash: " + e, "error"); return; }
+  try {
+    resultJson = await wasm.evaluate(code);
+  } catch (e) {
+    // A stopped run has been reported by stopLocalRun().
+    if (!e?.stopped) appendEditorOutput("Crash: " + (e?.message || e), "error");
+    if (localRun === run) { localRun = null; $("editor-run").textContent = RUN_LABEL; }
+    return;
+  }
+  if (localRun === run) { localRun = null; $("editor-run").textContent = RUN_LABEL; }
   const elapsed = ((performance.now() - t0) / 1000).toFixed(3);
   $("editor-timing").textContent = elapsed + "s";
 
@@ -1104,10 +1150,10 @@ function appendEditorSvg(svg) {
   editorOutput.scrollTop = editorOutput.scrollHeight;
 }
 
-function refreshVars() {
+async function refreshVars() {
   if (!wasm?.listVars) return;
   try {
-    const vars = JSON.parse(wasm.listVars());
+    const vars = JSON.parse(await wasm.listVars());
     $("var-list").innerHTML = vars.map(v =>
       '<div class="var-row"><span class="n">' + esc(v.name) + '</span><span class="t">' + esc(v.type) + '</span><span class="v">' + esc((v.preview || "").substring(0, 50)) + '</span></div>'
     ).join("");
@@ -1117,7 +1163,7 @@ function refreshVars() {
 $("editor-run").addEventListener("click", runEditorCode);
 $("editor-clear").addEventListener("click", () => { editorOutput.innerHTML = ""; $("editor-timing").textContent = ""; });
 $("editor-reset").addEventListener("click", () => {
-  if (wasm) { wasm.reset(); refreshVars(); appendEditorOutput("Interpreter reset", "info"); }
+  if (wasm && !localRun) wasm.reset().then(() => { refreshVars(); appendEditorOutput("Interpreter reset", "info"); }, () => {});
 });
 editorCode.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runEditorCode(); }

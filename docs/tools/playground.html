@@ -67,6 +67,16 @@
           </table>
         </div>
 
+        <h2>Stopping a run</h2>
+        <p>
+          On the <a href="../../playground.html">playground</a> and in the
+          <a href="../../workbench.html">Workbench</a> the interpreter runs in a Web Worker, so the page
+          stays usable while a script runs. <strong>Run</strong> becomes <strong>Stop</strong> for the
+          length of the run. Stopping ends the worker, because nothing else can interrupt code that is
+          already running in it, and starts a fresh one: variables are cleared, and files opened in the
+          Workbench stay available. The Run buttons on documentation pages still run on the page itself.
+        </p>
+
         <h2>Limitations</h2>
         <ul>
           <li>File I/O reads via synchronous XHR (<code>__blFetch.sync</code>) — works for URLs only</li>
