@@ -142,6 +142,16 @@ cat(sprintf("GC content: %.3f\n", sum(gc)))</code></pre>
         <h3>BioLang</h3>
         <pre><code class="language-biolang">dna"ATCGATCGATCGATCG" |> gc_content() |> println()
 # 0.500</code></pre>
+        <p>
+          The three agree on a sequence of plain A, C, G and T. They differ when it holds
+          <code>N</code> or another ambiguity code. <code>gc_content()</code> and Biopython's
+          <code>gc_fraction()</code> leave those bases out, so a contig that is half
+          <code>N</code> still reports the GC of the half that was sequenced. The Biostrings
+          line above divides by the full width. To get that number, for checking a result
+          against an R pipeline, ask for it:
+        </p>
+        <pre><code class="language-biolang">gc_content(dna"GGCANNNN")                        # 0.75
+gc_content(dna"GGCANNNN", {ambiguous: "count"})  # 0.375, as letterFrequency gives</code></pre>
 
         <h2>Filtering and Transforming Data</h2>
         <h3>Python (pandas)</h3>

@@ -46,6 +46,8 @@ seq_len(seq)              # => 12
 # N, the other ambiguity codes and gaps are left out; S (G or C) counts as GC.
 gc_content(seq)           # => 0.5
 gc_content(dna"GGNN")     # => 1.0
+# G and C over the full length, as a count of letters gives
+gc_content(dna"GGNN", {ambiguous: "count"})   # => 0.5
 
 # Reverse complement
 reverse_complement(seq)   # => dna"CGATCGATCGAT"
