@@ -373,6 +373,7 @@
   </footer>
 </dialog>
 
+<script src="js/safe-svg.js"></script>
 <script src="js/bl-engine.js"></script>
 <script type="module">
 import { SomerClient } from "./js/somer-client.js";
@@ -441,9 +442,15 @@ function stripAnsi(s) { return s.replace(/\x1b\[[0-9;]*m/g, ""); }
 // ── Execution target ──
 const executionTarget = $("execution-target");
 const runtimeDialog = $("runtime-dialog");
-executionTarget.value = localStorage.getItem("biolang.workbench.executionTarget") || "wasm";
-$("somer-url").value = localStorage.getItem("biolang.workbench.somerUrl") || "http://127.0.0.1:8787";
-$("somer-resources").value = localStorage.getItem("biolang.workbench.somerResources") || "standard";
+// Saved settings. A browser can refuse storage (private windows, blocked site
+// data); the page then starts with the defaults and keeps changes for this visit.
+const settings = {
+  get(key) { try { return localStorage.getItem(key); } catch { return null; } },
+  set(key, value) { try { localStorage.setItem(key, value); } catch { /* this visit only */ } },
+};
+executionTarget.value = settings.get("biolang.workbench.executionTarget") || "wasm";
+$("somer-url").value = settings.get("biolang.workbench.somerUrl") || "http://127.0.0.1:8787";
+$("somer-resources").value = settings.get("biolang.workbench.somerResources") || "standard";
 $("somer-token").value = sessionStorage.getItem("biolang.workbench.somerToken") || "";
 
 function updateRuntimeStatus() {
@@ -458,14 +465,14 @@ function currentSomerClient() {
 }
 
 executionTarget.addEventListener("change", () => {
-  localStorage.setItem("biolang.workbench.executionTarget", executionTarget.value);
+  settings.set("biolang.workbench.executionTarget", executionTarget.value);
   updateRuntimeStatus();
   if (executionTarget.value === "somer" && !$("somer-token").value) runtimeDialog.showModal();
 });
 $("runtime-settings").addEventListener("click", () => runtimeDialog.showModal());
 $("runtime-close").addEventListener("click", () => runtimeDialog.close());
-$("somer-url").addEventListener("change", () => localStorage.setItem("biolang.workbench.somerUrl", $("somer-url").value.trim()));
-$("somer-resources").addEventListener("change", () => localStorage.setItem("biolang.workbench.somerResources", $("somer-resources").value));
+$("somer-url").addEventListener("change", () => settings.set("biolang.workbench.somerUrl", $("somer-url").value.trim()));
+$("somer-resources").addEventListener("change", () => settings.set("biolang.workbench.somerResources", $("somer-resources").value));
 $("somer-token").addEventListener("input", () => sessionStorage.setItem("biolang.workbench.somerToken", $("somer-token").value));
 $("runtime-test").addEventListener("click", async () => {
   $("runtime-connection-status").textContent = "Connecting...";
@@ -1143,9 +1150,12 @@ function appendEditorOutput(text, cls) {
 function appendEditorSvg(svg) {
   const div = document.createElement("div");
   div.style.cssText = "background:#fff;border-radius:6px;padding:8px;margin:6px 0;overflow-x:auto";
-  div.innerHTML = svg;
-  const el = div.querySelector("svg");
-  if (el) { el.style.maxWidth = "100%"; el.style.height = "auto"; }
+  const el = window.BlSafeSvg.sanitize(svg);
+  // Not a drawing after all: show it as the text it is.
+  if (!el) { appendEditorOutput(svg, "value"); return; }
+  el.style.maxWidth = "100%";
+  el.style.height = "auto";
+  div.appendChild(el);
   editorOutput.appendChild(div);
   editorOutput.scrollTop = editorOutput.scrollHeight;
 }
@@ -1189,7 +1199,7 @@ $("repl-input").addEventListener("keydown", e => {
 // ══════════════════════════════════════════════════════════════
 $("btn-theme").addEventListener("click", () => {
   document.documentElement.classList.toggle("dark");
-  localStorage.setItem("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
+  settings.set("theme", document.documentElement.classList.contains("dark") ? "dark" : "light");
 });
 
 function truncate(s, n) { return s.length > n ? s.substring(0, n) + "…" : s; }

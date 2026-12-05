@@ -31,16 +31,19 @@
         <h2>Features</h2>
         <ul>
           <li>Persistent state between runs — variables and functions carry over</li>
-          <li>Block numbering and "Run All Above + This" for multi-block scripts</li>
+          <li>A Stop button: a script that takes too long can be ended without closing the tab</li>
+          <li>Format, which lays the code out as <code>bl fmt</code> does</li>
+          <li>Share, which copies a link that opens the same code. The code is in the link itself,
+            after the <code>#</code>, and is not sent to any server; whoever opens it sees the code
+            and decides whether to run it</li>
           <li>Inline SVG chart rendering from <code>bar_chart()</code>, <code>scatter()</code>, <code>histogram()</code>, etc.</li>
-          <li>Syntax highlighting with BioLang-aware tokenizer</li>
           <li>Dark/light theme toggle</li>
         </ul>
 
         <h2>How It Works</h2>
         <ul>
-          <li>The playground compiles BioLang to WebAssembly via the <code>br-wasm</code> crate</li>
-          <li>Each code block runs in a shared interpreter instance (thread-local)</li>
+          <li>The playground compiles BioLang to WebAssembly via the <code>bl-wasm</code> crate</li>
+          <li>The interpreter runs in a Web Worker, off the page's own thread, and keeps its state between runs</li>
           <li>Output is captured as JSON: <code>{ ok, value, type, output, error }</code></li>
           <li>SVG output is rendered inline with white background</li>
         </ul>

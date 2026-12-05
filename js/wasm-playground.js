@@ -118,9 +118,11 @@
         return;
       }
 
-      // Show stdout first
-      if (result.output && result.output.trim()) {
-        var lines = result.output.split('\n');
+      // What the script printed. A printed plot is in there as the text of
+      // its SVG, and comes again below as a figure: leave the text out.
+      var printed = (result.output || '').replace(/<svg[\s\S]*?<\/svg>\n?/g, '');
+      if (printed.trim()) {
+        var lines = printed.split('\n');
         for (var i = 0; i < lines.length; i++) {
           if (lines[i] !== '' || i < lines.length - 1) {
             appendOutput(lines[i], 'stdout');
@@ -128,15 +130,17 @@
         }
       }
 
+      // Plots, printed or left as the last value, as figures.
+      var plots = (result.results || []).filter(function (item) {
+        return item && item.kind === 'plot' && item.format === 'svg' && typeof item.data === 'string';
+      });
+      plots.forEach(function (item) { appendSvg(item.data); });
+      var valueIsPlot = result.structured && result.structured.kind === 'plot';
+
       // Show result or error
       if (result.ok) {
-        if (result.value && result.value !== 'nil' && result.value !== '()') {
-          // Detect SVG output — render inline
-          if (result.value.trimStart().indexOf('<svg') === 0) {
-            appendSvg(result.value);
-          } else {
-            appendOutput(result.value, 'result', result.type);
-          }
+        if (!valueIsPlot && result.value && result.value !== 'nil' && result.value !== '()') {
+          appendOutput(result.value, 'result', result.type);
         }
       } else if (result.error) {
         appendOutput(result.error, 'error');
@@ -200,9 +204,12 @@
   function appendSvg(svgStr) {
     var wrapper = document.createElement('div');
     wrapper.style.cssText = 'background:#fff;border-radius:4px;padding:8px;margin:4px 0;overflow-x:auto;max-width:100%';
-    wrapper.innerHTML = svgStr;
-    var svg = wrapper.querySelector('svg');
-    if (svg) { svg.style.maxWidth = '100%'; svg.style.height = 'auto'; }
+    var svg = window.BlSafeSvg.sanitize(svgStr);
+    // Not a drawing after all: show it as the text it is.
+    if (!svg) { appendOutput(svgStr, 'stdout'); return; }
+    svg.style.maxWidth = '100%';
+    svg.style.height = 'auto';
+    wrapper.appendChild(svg);
     output.appendChild(wrapper);
     output.scrollTop = output.scrollHeight;
   }
@@ -247,6 +254,77 @@
       appendOutput('Interpreter state reset.', 'stdout');
     }).catch(function () {});
   });
+
+  // ── Format ──
+  var formatBtn = document.getElementById('pg-format');
+  if (formatBtn) formatBtn.addEventListener('click', function () {
+    if (!ready || running || !editor.value.trim()) return;
+    engine.call('format', editor.value, 4).then(function (formatted) {
+      if (typeof formatted !== 'string' || formatted === editor.value) return;
+      editor.value = formatted;
+      updateLineNumbers();
+    }).catch(function () { /* code that does not parse is left as it is */ });
+  });
+
+  // ── Share ──
+  // The code travels in the link itself, after the #, which browsers do not
+  // send to any server. Opening such a link fills the editor and stops there:
+  // code from someone else runs when the reader presses Run.
+  var SHARE_PREFIX = '#code=';
+  var MAX_SHARE_URL = 8000;
+
+  function encodeShared(text) {
+    var bytes = new TextEncoder().encode(text);
+    var binary = '';
+    for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeShared(encoded) {
+    try {
+      var binary = atob(encoded.replace(/-/g, '+').replace(/_/g, '/'));
+      var bytes = new Uint8Array(binary.length);
+      for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function flash(button, text) {
+    var label = button.textContent;
+    button.textContent = text;
+    setTimeout(function () { button.textContent = label; }, 2000);
+  }
+
+  var shareBtn = document.getElementById('pg-share');
+  if (shareBtn) shareBtn.addEventListener('click', function () {
+    if (!editor.value.trim()) return;
+    var url = location.href.split('#')[0] + SHARE_PREFIX + encodeShared(editor.value);
+    if (url.length > MAX_SHARE_URL) {
+      flash(shareBtn, 'Too long for a link');
+      return;
+    }
+    history.replaceState(null, '', url);
+    var copied = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(url) : Promise.reject();
+    copied.then(function () { flash(shareBtn, 'Link copied'); },
+                function () { flash(shareBtn, 'Link is in the address bar'); });
+  });
+
+  function loadShared() {
+    if (location.hash.indexOf(SHARE_PREFIX) !== 0) return;
+    var code = decodeShared(location.hash.slice(SHARE_PREFIX.length));
+    if (code === null) {
+      appendOutput('This link does not hold readable code.', 'error');
+      return;
+    }
+    editor.value = code;
+    updateLineNumbers();
+    appendOutput('Code from a shared link. Read it, then press Run.', 'stdout');
+  }
+  loadShared();
+  window.addEventListener('hashchange', loadShared);
 
   // ── Examples dropdown ──
   var EXAMPLES = [

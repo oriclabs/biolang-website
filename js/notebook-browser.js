@@ -381,25 +381,8 @@ function renderStructured(item, container) {
   }
 }
 
-function sanitizedSvg(markup) {
-  if (!/^\s*<svg[\s>]/i.test(markup) || markup.length > 5 * 1024 * 1024) return null;
-  const parsed = new DOMParser().parseFromString(markup, "image/svg+xml");
-  if (parsed.querySelector("parsererror")) return null;
-  const root = parsed.documentElement;
-  const blocked = "script,style,foreignObject,iframe,object,embed,audio,video";
-  root.querySelectorAll(blocked).forEach(node => node.remove());
-  [root, ...root.querySelectorAll("*")].forEach(node => {
-    Array.from(node.attributes).forEach(attribute => {
-      const name = attribute.name.toLowerCase();
-      const value = attribute.value.trim();
-      if (name.startsWith("on") || /(?:javascript|vbscript):/i.test(value) || (name === "style" && /url\s*\(/i.test(value))) {
-        node.removeAttribute(attribute.name);
-      }
-      if ((name === "href" || name.endsWith(":href")) && value && !value.startsWith("#")) node.removeAttribute(attribute.name);
-    });
-  });
-  return document.importNode(root, true);
-}
+// Shared with the playground and the workbench: js/safe-svg.js.
+const sanitizedSvg = markup => window.BlSafeSvg.sanitize(markup);
 
 function renderOutput(cell, target) {
   target.innerHTML = "";

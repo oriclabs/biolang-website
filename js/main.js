@@ -93,7 +93,7 @@
     // The page head has already applied the stored choice or the system setting.
     toggle.addEventListener('click', function () {
       html.classList.toggle('dark');
-      localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light');
+      try { localStorage.setItem('theme', html.classList.contains('dark') ? 'dark' : 'light'); } catch (e) { /* this visit only */ }
       updateToggleIcon();
     });
     updateToggleIcon();
