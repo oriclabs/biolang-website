@@ -228,14 +228,25 @@ let bases = read_fasta("genome.fa", "chr17:7661779-7661800")</code></pre>
         <p>
           The second argument is a region, <code>{region: "..."}</code>, or a mode (<code>"table"</code>,
           <code>"stream"</code>, <code>{stream: false}</code>). Anything else, such as a misspelt option
-          or a number, is an error and not a read of the whole file. The streaming readers
-          <code>bam</code>, <code>vcf</code>, <code>bed</code>, <code>gff</code> and <code>fasta</code> read
-          a whole file and refuse a region, naming the <code>read_*</code> function that takes one.
+          or a number, is an error and not a read of the whole file.
         </p>
+        <p>
+          <code>read_*</code> returns a table, which holds every row of the region at once. For a region
+          too large for that, such as a whole chromosome of a whole-genome BAM, the streaming readers
+          <code>bam</code>, <code>vcf</code>, <code>bed</code>, <code>gff</code> and <code>fasta</code> take
+          the same region and return a stream that decodes each record as it is asked for:
+        </p>
+        <pre><code class="language-biolang">let deep = bam("sample.bam", "chr1")
+  |> filter(|r| r.mapq >= 30)
+  |> take(1000)
+  |> collect()</code></pre>
         <p>
           The index is the usual one: <code>.bai</code> or <code>.csi</code> for BAM, <code>.tbi</code> or <code>.csi</code> for
           bgzip-compressed VCF, BED and GFF, <code>.fai</code> for FASTA. <code>index_file</code> writes it if
-          you do not have one, and <code>bgzip</code> produces the compression an index needs:
+          you do not have one, and <code>bgzip</code> produces the compression an index needs. A
+          <code>.bai</code> or <code>.tbi</code> cannot address a position past 512 Mb, so for a genome
+          with longer chromosomes (wheat, barley) <code>index_file</code> writes a <code>.csi</code>
+          instead; <code>index_file(path, {format: "csi"})</code> asks for one outright:
         </p>
         <pre><code class="language-biolang">index_file("sample.bam")                  # sample.bam.bai, needs a coordinate-sorted BAM
 index_file("genome.fa")                   # genome.fa.fai
