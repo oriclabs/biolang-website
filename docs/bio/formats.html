@@ -196,6 +196,36 @@ let records = read_maf("multiz30way.maf")
 # MAF records are returned as a table
 records |> println()</code></pre>
 
+        <h2 id="bigwig">bigWig</h2>
+        <p>
+          A bigWig holds a signal along the genome: read depth, ChIP-seq or ATAC-seq enrichment, a
+          conservation score. <code>read_bigwig</code> returns its intervals as a table of
+          <code>chrom</code>, <code>start</code>, <code>end</code> and <code>value</code>, with the
+          start counted from 0 and the end left out, as in bedGraph:
+        </p>
+        <pre><code class="language-biolang">let signal = read_bigwig("h3k27ac.bw", "chr17:7,661,779-7,687,538")
+println(nrow(signal), "intervals")
+
+# Mean signal over the region, weighted by how many bases each interval covers
+let covered = signal |> mutate("bases", |r| r.end - r.start)
+let total = covered |> mutate("area", |r| r.value * r.bases) |> col("area") |> sum()
+println(total / sum(col(covered, "bases")))</code></pre>
+        <p>
+          A bigWig is its own index, so nothing has to be built first: a region read decompresses only
+          the blocks that can hold the region. The region is written as for the other readers, 1-based
+          with both ends included, and the intervals that come back are the file's own, so the first and
+          last can reach past the region. Without a region the whole track is read, which for a
+          whole-genome track is a great many rows: <code>bigwig</code> takes the same arguments and
+          returns a stream instead.
+        </p>
+        <pre><code class="language-biolang">let peaks = bigwig("h3k27ac.bw", "chr17")
+  |> filter(|r| r.value > 20.0)
+  |> collect()</code></pre>
+        <p>
+          Values are stored as 32-bit numbers. They are returned as the decimal that was written, so a
+          track made from <code>0.06792</code> reads back as <code>0.06792</code>.
+        </p>
+
         <h2>Format-Specific Readers</h2>
         <p>
           <code>read_fasta</code>, <code>read_fastq</code>, <code>read_bed</code>, <code>read_gff</code> and
