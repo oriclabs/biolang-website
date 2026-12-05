@@ -526,13 +526,21 @@
     editor.value = code;
     updateLineNumbers();
     exMenu.classList.remove('open');
-    // Auto-reset and run. Calls reach the worker in order, so the reset is
-    // done before the run starts.
+    // Start clean and run. A script still running is stopped first, which
+    // replaces the interpreter: the example then has to wait for the new one,
+    // as it does when the page itself has not finished loading. Running at
+    // once printed "not loaded yet" in place of the example's output.
     if (running) stopRun();
-    if (ready) {
-      engine.reset().catch(function () {});
-      varsBar.innerHTML = '';
+    if (!ready) {
+      engine.ready.then(function () {
+        // Unless something else has been put in the editor meanwhile.
+        if (editor.value === code && !running) runCode();
+      }, function () { /* whenReady() reports a failed load */ });
+      return;
     }
+    // Calls reach the worker in order, so the reset is done before the run.
+    engine.reset().catch(function () {});
+    varsBar.innerHTML = '';
     runCode();
   }
 

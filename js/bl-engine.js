@@ -27,6 +27,9 @@
     var worker = null;
     var nextId = 1;
     var pending = new Map();
+    // Which worker is current. A call started on a worker that has since been
+    // stopped must not touch the count kept for the one that replaced it.
+    var generation = 0;
     var engine = { ready: null, running: 0 };
 
     function send(call, args) {
@@ -69,8 +72,10 @@
     // A call to the interpreter by its exported name.
     engine.call = function (name) {
       var args = Array.prototype.slice.call(arguments, 1);
+      var mine = generation;
       engine.running++;
-      var done = function () { engine.running--; };
+      // stop() has already set the count to zero for calls it ended.
+      var done = function () { if (mine === generation) engine.running--; };
       var result = send(name, args);
       result.then(done, done);
       return result;
@@ -87,6 +92,7 @@
     // End the run in progress. Resolves when a fresh interpreter is ready.
     engine.stop = function () {
       worker.terminate();
+      generation++;
       failAll(Stopped());
       engine.running = 0;
       return start();
