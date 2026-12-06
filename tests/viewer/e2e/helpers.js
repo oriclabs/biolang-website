@@ -60,9 +60,16 @@ async function getFooterRows(page) {
  * Get all visible table header texts (excluding the row-number column '#').
  */
 async function getTableHeaders(page) {
-  const headers = await page.locator('.vw-table th').allTextContents();
-  // Clean up sort arrows and whitespace
-  return headers.map(h => h.replace(/[▲▼↕]/g, '').trim()).filter(h => h !== '#' && h !== '');
+  // A header cell holds the column name, then a .sort-arrow span (⇅, ▲, ▼ or
+  // a sort priority such as ①▲) and a filter icon. Read the name alone, by
+  // dropping those elements, so a new marker character cannot leak into it.
+  const headers = await page.locator('.vw-table th').evaluateAll(cells =>
+    cells.map(th => {
+      const copy = th.cloneNode(true);
+      copy.querySelectorAll('.sort-arrow, .col-filter-icon, .col-resizer').forEach(e => e.remove());
+      return copy.textContent.trim();
+    }));
+  return headers.filter(h => h !== '#' && h !== '');
 }
 
 /**
