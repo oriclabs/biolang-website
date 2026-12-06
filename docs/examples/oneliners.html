@@ -115,7 +115,7 @@ keys(freq) |> map(|k| {kmer: k, count: freq[k]}) |> sort_by(|r| -r.count) |> fir
         <pre><code class="language-biolang">read_lines("data.txt") |> len |> print</code></pre>
 
         <h3>Extract a column from TSV</h3>
-        <pre><code class="language-biolang">tsv("data.tsv") |> map(|row| row["gene_name"]) |> unique |> print</code></pre>
+        <pre><code class="language-biolang">read_tsv("data.tsv") |> map(|row| row["gene_name"]) |> unique |> print</code></pre>
 
         <h3>Sum a numeric column</h3>
         <pre><code class="language-biolang">read_csv("data/counts.csv") |> map(|row| row.S1_ctrl |> int) |> sum |> print</code></pre>

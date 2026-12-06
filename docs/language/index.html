@@ -126,15 +126,15 @@ println(top)</code></pre>
         <h2>Type System</h2>
         <p>
           BioLang is dynamically typed. Every value has a runtime type that you can inspect with
-          <code>typeof()</code>:
+          <code>type()</code>:
         </p>
-        <pre><code class="language-biolang">println(typeof(42))                # Int
-println(typeof(3.14))              # Float
-println(typeof("hello"))           # Str
-println(typeof(true))              # Bool
-println(typeof(dna"ATCG"))         # DNA
-println(typeof([1, 2, 3]))         # List
-println(typeof({name: "BRCA1"}))   # Record</code></pre>
+        <pre><code class="language-biolang">println(type(42))                # Int
+println(type(3.14))              # Float
+println(type("hello"))           # Str
+println(type(true))              # Bool
+println(type(dna"ATCG"))         # DNA
+println(type([1, 2, 3]))         # List
+println(type({name: "BRCA1"}))   # Record</code></pre>
 
         <h3>Built-in Types</h3>
         <table>

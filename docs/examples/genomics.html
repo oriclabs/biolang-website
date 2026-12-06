@@ -177,7 +177,7 @@ println(f"Heterozygosity rate: {het_rate |> round(4)}")</code></pre>
         <h3>Assembly statistics</h3>
         <pre><code class="language-biolang">let contigs = read_fasta("data/sequences.fasta")
   |> map(|r| len(r.seq))
-  |> sort_by(|a, b| b - a)
+  |> sort_by(|x| -x)
   |> collect
 
 let total = contigs |> sum

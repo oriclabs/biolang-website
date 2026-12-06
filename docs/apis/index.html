@@ -270,7 +270,7 @@ let results = gene_ids
       uniprot: uniprot_search(f"gene:{id} AND organism_id:9606 AND reviewed:true", 1) |> map(|p| p.accession)
     }
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h2>Caching</h2>

@@ -165,7 +165,7 @@ let protein = gene
   |> transcribe()
   |> translate()
 
-println(protein)          # MASK*
+println(protein)          # MASK (translation ends at the TGA stop codon)
 println(type(protein))    # Protein</code></pre>
         <p>
           Here we introduced the <strong>pipe operator</strong> <code>|&gt;</code>.

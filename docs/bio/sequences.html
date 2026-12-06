@@ -128,7 +128,7 @@ seq_len(prot)                 # => 20
 subseq(prot, 0, 5)           # => protein"MKTLV"
 
 # Convert to string
-prot |> to_string()           # => "MKTLVFGADRHWYCNQEIPS"</code></pre>
+prot |> str()           # => "MKTLVFGADRHWYCNQEIPS"</code></pre>
 
         <h2>The Central Dogma as a Pipeline</h2>
         <p>
@@ -158,7 +158,7 @@ gc_content(gene) |> println()   # => 0.389</code></pre>
 let seq = dna"ATCGATCG"
 println(type(seq))              # => "DNA"
 println(seq_len(seq))           # => 8
-println(base_counts(seq))       # => {A: 2, T: 2, C: 2, G: 2}</code></pre>
+println(base_counts(seq))       # => {A: 2, C: 2, G: 2, GC: 0.5, N: 0, T: 2, total: 8}</code></pre>
 
         <h2>Working with Sequence Collections</h2>
         <p>
@@ -176,9 +176,9 @@ let stats = sequences
   |> map(|s| {
     length: seq_len(s),
     gc: gc_content(s),
-    revcomp: reverse_complement(s) |> to_string()
+    revcomp: reverse_complement(s) |> str()
   })
-  |> to_table()
+  |> table()
   |> println()
 
 # Filter sequences by GC content
@@ -199,7 +199,7 @@ let rna_seq = rna("AUCGAUCG")
 let prot = protein("MKTLVF")
 
 # Sequence to string
-let str = to_string(seq)        # => "ATCGATCG"
+let str = str(seq)        # => "ATCGATCG"
 
 # Biologically meaningful: DNA → RNA via transcribe()
 let rna_from_dna = transcribe(seq)</code></pre>

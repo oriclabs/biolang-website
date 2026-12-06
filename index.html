@@ -168,7 +168,7 @@ report</code></pre>
           <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
           <div>
             <span class="text-white font-medium">Fast without C extensions</span>
-            <span class="text-slate-400"> &mdash; compiled to native bytecode via Rust. No NumPy wheel issues, no Cython compilation step. Single binary, runs everywhere.</span>
+            <span class="text-slate-400"> &mdash; a single Rust binary whose builtins are compiled Rust. No NumPy wheel issues, no Cython compilation step. Single binary, runs everywhere.</span>
           </div>
         </div>
         <div class="flex gap-3">
@@ -277,7 +277,7 @@ report</code></pre>
             <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           </div>
           <h3 class="text-lg font-semibold text-white mb-2">Rust Performance</h3>
-          <p class="text-sm text-slate-400">Native Rust I/O via noodles, and sequence work that runs in compiled code rather than a loop: <strong class="text-slate-200">16x</strong> faster than BioPython on translation, <strong class="text-slate-200">3.6x</strong> on GC content. It loses elsewhere &mdash; k-mer counting is <strong class="text-slate-200">3.9x slower</strong> than a Python dict, and anything written as an interpreted loop is slower still. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
+          <p class="text-sm text-slate-400">Native Rust I/O via noodles, and sequence work that runs in compiled code rather than a loop: <strong class="text-slate-200">11.4x</strong> faster than BioPython on translation, <strong class="text-slate-200">3.0x</strong> on GC content. It loses elsewhere &mdash; k-mer counting is <strong class="text-slate-200">4.7x slower</strong> than a Python dict, and anything written as an interpreted loop is slower still. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
         </div>
       </div>
     </div>
@@ -294,7 +294,7 @@ report</code></pre>
         solution is asserted against the official answer, and every one is re-run on each commit &mdash; natively, and
         again through the same WebAssembly build this site serves.
       </p>
-      <p class="text-slate-500 text-center mb-8 text-sm">All four tracks are complete &mdash; every problem in each, asserted against its published answer.</p>
+      <p class="text-slate-500 text-center mb-8 text-sm">All four tracks are complete. Every problem has a solution, and 276 of the 278 are asserted against their published answer.</p>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <a href="/docs/examples/rosalind-armory.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
@@ -459,41 +459,39 @@ genes
   <section class="py-20 bg-slate-950">
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">BioLang vs Python</h2>
-      <p class="text-slate-400 text-center mb-12">Same task, less code, more clarity.</p>
+      <p class="text-slate-400 text-center mb-12">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table.</p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
             <span class="text-sm font-medium text-slate-300">Python + BioPython + pandas</span>
-            <span class="text-xs text-slate-500">14 lines</span>
+            <span class="text-xs text-slate-500">9 lines</span>
           </div>
           <div class="p-4">
 <pre class="!m-0 text-sm"><code class="language-python">from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
 import pandas as pd
 
-records = []
+rows = []
 for rec in SeqIO.parse("reads.fq", "fastq"):
-    quals = rec.letter_annotations[
-        "phred_quality"
-    ]
-    if sum(quals)/len(quals) >= 30:
-        gc = (rec.seq.count("G")
-              + rec.seq.count("C")) \
-              / len(rec.seq)
-        records.append({"id": rec.id,
-                        "gc": gc})
-df = pd.DataFrame(records)
-print(df.describe())</code></pre>
+    quals = rec.letter_annotations["phred_quality"]
+    if sum(quals) / len(quals) >= 30:
+        rows.append({"id": rec.id, "gc": gc_fraction(rec.seq)})
+
+print(pd.DataFrame(rows).describe())</code></pre>
           </div>
         </div>
         <div class="bg-slate-900/80 border border-violet-500/30 rounded-xl overflow-hidden ring-1 ring-violet-500/20">
           <div class="px-4 py-3 border-b border-violet-500/20 flex items-center justify-between">
             <span class="text-sm font-medium text-violet-400">BioLang</span>
-            <span class="text-xs text-violet-400">5 lines</span>
+            <span class="text-xs text-violet-400">6 lines</span>
           </div>
           <div class="p-4">
-<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("data/reads.fastq")
+<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fq")
   |> filter(|r| mean_phred(r.quality) >= 30)
-  |> each(|r| println(f"{r.id}: len={r.length}"))</code></pre>
+  |> map(|r| {id: r.id, gc: gc_content(r.seq)})
+  |> from_records()
+  |> describe()
+  |> println()</code></pre>
           </div>
         </div>
       </div>
@@ -505,7 +503,7 @@ print(df.describe())</code></pre>
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Benchmarked against BioPython &amp; Bioconductor</h2>
       <p class="text-slate-400 text-center mb-2">32 bioinformatics tasks on real-world data (NCBI, UniProt, ClinVar, ENCODE).</p>
-      <p class="text-slate-400 text-center mb-8 text-sm">These are <strong class="text-slate-300">whole-script times</strong>: interpreter startup and library imports included, which is what a one-off analysis actually costs &mdash; <code class="text-violet-300">import Bio</code> alone takes 400&nbsp;ms or more. That framing flatters BioLang on small inputs, so read the large ones. Parsing a 30&nbsp;kB FASTA comes out 76&times; faster, which is mostly startup; counting k-mers across 51&nbsp;MB of chr22 comes out <strong class="text-slate-300">2.8&times;</strong>, and that is the figure that reflects the work rather than the launch. Re-measured on bl&nbsp;1.1.0 in August 2026 &mdash; the previous set was bl&nbsp;0.2.1 from March, and understated current performance.</p>
+      <p class="text-slate-400 text-center mb-8 text-sm">These are <strong class="text-slate-300">whole-script times</strong>: interpreter startup and library imports included, which is what a one-off analysis actually costs &mdash; <code class="text-violet-300">import Bio</code> alone takes 400&nbsp;ms or more. That framing flatters BioLang on small inputs, so read the large ones. Parsing a 30&nbsp;kB FASTA comes out 76&times; faster, which is mostly startup; counting k-mers across 51&nbsp;MB of chr22 comes out <strong class="text-slate-300">2.8&times;</strong>, and that is the figure that reflects the work rather than the launch. Re-measured in August 2026, on bl&nbsp;1.0.0 for these Linux figures and bl&nbsp;1.1.0 on Windows &mdash; the previous set was bl&nbsp;0.2.1 from March, and understated current performance.</p>
 
       <!-- Top wins highlight cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -550,13 +548,13 @@ print(df.describe())</code></pre>
         </table>
       </div>
 
-      <p class="text-slate-500 text-xs mb-6">Linux (WSL2) &mdash; Intel i9-12900K, 16 GB RAM. Python wins on VCF/CSV text parsing where C extensions dominate. K-mer counting uses canonical (strand-agnostic) 21-mers &mdash; BioLang does strictly more work.</p>
+      <p class="text-slate-500 text-xs mb-6">Linux (WSL2) &mdash; Intel i9-12900K, 15 GB RAM. Python wins on VCF/CSV text parsing where C extensions dominate. K-mer counting uses canonical (strand-agnostic) 21-mers &mdash; BioLang does strictly more work.</p>
 
-      <p class="text-slate-500 text-xs mb-6">Take the startup out and the picture changes, so here it is too. Timed per operation on a 1&nbsp;Mb genome, every implementation checked to return the same answer before any timing is believed. BioLang wins where a Rust builtin does the work &mdash; translation <strong class="text-slate-400">16&times; faster</strong> than BioPython, GC content <strong class="text-slate-400">3.6&times;</strong>, Viterbi decoding <strong class="text-slate-400">4.7&times;</strong> faster than pure Python. It loses wherever the work happens in interpreted BioLang: k-mer counting <strong class="text-slate-400">3.9&times; slower</strong> than a Python dict, FASTA parsing 3.3&times; slower, a plain loop <strong class="text-slate-400">9&times; slower</strong> than CPython. Against C it still loses, by less than it did &mdash; edit distance runs Myers&rsquo; bit-parallel algorithm now, the same one <a href="https://github.com/Martinsos/edlib" class="text-violet-400 hover:text-violet-300">edlib</a> uses, which took it from 4.0&times; slower to 1.9&times;. Suffix arrays are still 6.8&times; behind pydivsufsort, because they use prefix doubling where it uses SA-IS. The harness is <a href="https://github.com/oriclabs/biolang/blob/main/bench/harness.py" class="text-violet-400 hover:text-violet-300">bench/harness.py</a>, and <a href="https://github.com/oriclabs/biolang/blob/main/bench/Dockerfile" class="text-violet-400 hover:text-violet-300">bench/Dockerfile</a> pins all three toolchains so you can reproduce it.</p>
+      <p class="text-slate-500 text-xs mb-6">Take the startup out and the picture changes, so here it is too. Timed per operation on a 1&nbsp;Mb genome, every implementation checked to return the same answer before any timing is believed. BioLang wins where a Rust builtin does the work &mdash; translation <strong class="text-slate-400">11.4&times; faster</strong> than BioPython, GC content <strong class="text-slate-400">3.0&times;</strong>, Viterbi decoding <strong class="text-slate-400">4.5&times;</strong> faster than pure Python. It loses wherever the work happens in interpreted BioLang: k-mer counting <strong class="text-slate-400">4.7&times; slower</strong> than a Python dict, FASTA parsing 3.3&times; slower, a plain loop <strong class="text-slate-400">11.2&times; slower</strong> than CPython. Against C it still loses, by less than it did &mdash; edit distance runs Myers&rsquo; bit-parallel algorithm now, the same one <a href="https://github.com/Martinsos/edlib" class="text-violet-400 hover:text-violet-300">edlib</a> uses, which took it from 4.0&times; slower to 2.0&times;. Suffix arrays are still 3.8&times; behind pydivsufsort, because they use prefix doubling where it uses SA-IS. The harness is <a href="https://github.com/oriclabs/biolang/blob/main/bench/harness.py" class="text-violet-400 hover:text-violet-300">bench/harness.py</a>, and <a href="https://github.com/oriclabs/biolang/blob/main/bench/Dockerfile" class="text-violet-400 hover:text-violet-300">bench/Dockerfile</a> pins all three toolchains so you can reproduce it.</p>
 
       <div class="text-center">
         <a href="benchmarks.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors border border-slate-700">
-          Full benchmark results (30 tasks, Linux &amp; Windows)
+          Full benchmark results (32 tasks, Linux &amp; Windows)
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </a>
       </div>
@@ -575,7 +573,7 @@ print(df.describe())</code></pre>
         <div class="text-sm text-slate-500 mt-1">Bio API Clients</div>
       </div>
       <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">15</div>
+        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">20+</div>
         <div class="text-sm text-slate-500 mt-1">File Formats</div>
       </div>
       <div>
@@ -770,7 +768,11 @@ print(df.describe())</code></pre>
           Read the docs
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
         </a>
+        <a href="docs/getting-started/core-30.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">
+          The Core 30: functions most scripts use
+        </a>
       </div>
+      <p class="text-slate-500 text-sm mt-6">Building a web app? The same interpreter runs in the browser as WebAssembly: <a href="docs/tools/embedding.html" class="text-violet-400 hover:text-violet-300">embed BioLang in a page</a>.</p>
     </div>
   </section>
 

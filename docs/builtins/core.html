@@ -42,8 +42,8 @@
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">nil</code></p>
-          <pre><code class="language-biolang">println("GC content: ", 0.42)   # GC content: 0.42
-println("chr", 1)                # chr1</code></pre>
+          <pre><code class="language-biolang">print("GC content:", 0.42)   # GC content: 0.42 (one space between values)
+print("\n")                  # print adds no newline of its own</code></pre>
         </section>
 
         <!-- println -->
@@ -60,9 +60,9 @@ println("chr", 1)                # chr1</code></pre>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">nil</code></p>
-          <pre><code class="language-biolang">println("Hello, BioLang!")           # Hello, BioLang!\n
-println("Reads:", 1_000_000)          # Reads: 1000000\n
-println([1, 2, 3])                    # [1, 2, 3]\n</code></pre>
+          <pre><code class="language-biolang">println("Hello, BioLang!")           # Hello, BioLang!
+println("Reads:", 1_000_000)          # Reads: 1000000
+println([1, 2, 3])                    # [1, 2, 3]</code></pre>
         </section>
 
         <!-- len -->
@@ -341,10 +341,10 @@ let result = [1, 2, 3]
           <h2 class="text-2xl font-bold text-white flex items-center gap-2">
             <span class="text-violet-400 font-mono">typeof</span>
           </h2>
-          <p class="text-slate-400 mt-2">Alias for <code>type()</code>. Returns the type name of a value as a string.</p>
+          <p class="text-slate-400 mt-2">Alias of <code>type()</code>, kept so existing scripts run. New code should use <code>type()</code>, the name the docs teach.</p>
           <pre><code class="language-text">typeof(value) -> string</code></pre>
-          <pre><code class="language-biolang">typeof(42)       # "int"
-typeof("ACGT")   # "string"</code></pre>
+          <pre><code class="language-biolang">println(typeof(42))       # Int
+println(typeof("ACGT"))   # Str</code></pre>
         </section>
 
         <!-- is_nil -->
@@ -377,7 +377,7 @@ if is_nil(result) {
           <h2 class="text-2xl font-bold text-white flex items-center gap-2">
             <span class="text-violet-400 font-mono">to_string</span>
           </h2>
-          <p class="text-slate-400 mt-2">Alias for <code>str()</code>. Convert any value to its string representation.</p>
+          <p class="text-slate-400 mt-2">Alias of <code>str()</code>, kept so existing scripts run. New code should use <code>str()</code>, the name the docs teach.</p>
           <pre><code class="language-text">to_string(value) -> string</code></pre>
           <pre><code class="language-biolang">to_string(42)          # "42"
 to_string([1, 2, 3])   # "[1, 2, 3]"</code></pre>

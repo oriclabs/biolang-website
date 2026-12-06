@@ -136,13 +136,16 @@ sort_by(chroms, |c| {
         <!-- push / pop -->
         <section class="mb-12" id="push">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">push</span> / <span class="text-violet-400 font-mono">pop</span></h2>
-          <p class="text-slate-400 mt-2">List manipulation primitives.</p>
-          <pre><code class="language-text">push(list, value) -> list   # append to end
-pop(list) -> value          # remove + return last element</code></pre>
+          <p class="text-slate-400 mt-2">Both return a new list and leave the original unchanged, so keep the result: <code>samples = push(samples, "S3")</code>. A <code>push</code> on a line of its own does nothing, and <code>bl run</code> warns about it.</p>
+          <pre><code class="language-text">push(list, value) -> list   # a copy with value added at the end
+pop(list) -> list           # a copy without the last element</code></pre>
           <pre><code class="language-biolang">let samples = ["S1", "S2"]
-let updated = push(samples, "S3")   # ["S1", "S2", "S3"]
+let updated = push(samples, "S3")
+println(updated)   # ["S1", "S2", "S3"]
 
-let last = pop(updated)       # "S3"</code></pre>
+let final_sample = last(updated)
+println(final_sample)   # S3
+println(pop(updated))   # ["S1", "S2"]</code></pre>
         </section>
 
         <!-- zip -->

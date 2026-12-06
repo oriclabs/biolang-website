@@ -59,7 +59,7 @@ println(f"Computed frequencies for {freqs |> len} variants")</code></pre>
 
         <h3>Minor allele frequency spectrum</h3>
         <pre><code class="language-biolang"># Generate a site frequency spectrum (SFS)
-let freqs = tsv("allele_frequencies.tsv")
+let freqs = read_tsv("allele_frequencies.tsv")
 
 let maf = freqs
   |> map(|f| {
@@ -118,7 +118,7 @@ println(f"Variants out of HWE (p &lt; 0.001): {out_of_hwe}")
 hwe_results |> write_tsv("hwe_results.tsv")</code></pre>
 
         <h3>Observed vs expected heterozygosity</h3>
-        <pre><code class="language-biolang">let hwe = tsv("hwe_results.tsv")
+        <pre><code class="language-biolang">let hwe = read_tsv("hwe_results.tsv")
 
 let obs_mean = hwe |> map(|r| { r["obs_het"] |> float }) |> mean
 let exp_mean = hwe |> map(|r| { r["exp_het"] |> float }) |> mean
@@ -133,7 +133,7 @@ println(f"Inbreeding coefficient (Fis): {f_is |> round(4)}")</code></pre>
         <h3>Weir-Cockerham Fst</h3>
         <pre><code class="language-biolang"># Calculate Fst between two populations
 let vcf = read_vcf("merged_populations.vcf.gz")
-let pop_map = tsv("population_map.tsv")  # sample_id, population
+let pop_map = read_tsv("population_map.tsv")  # sample_id, population
 
 let pop1_samples = pop_map |> filter(|r| { r["population"] == "POP1" }) |> map(|x| x.sample_id) |> collect
 let pop2_samples = pop_map |> filter(|r| { r["population"] == "POP2" }) |> map(|x| x.sample_id) |> collect
@@ -183,7 +183,7 @@ outliers |> write_tsv("fst_outliers.tsv")</code></pre>
 
         <h3>Windowed Fst</h3>
         <pre><code class="language-biolang"># Fst in sliding windows for selection scans
-let fst_data = tsv("fst_per_snp.tsv")
+let fst_data = read_tsv("fst_per_snp.tsv")
 
 let window_size = 50000
 let step = 25000
@@ -191,7 +191,7 @@ let step = 25000
 let windowed = fst_data
   |> group_by("chrom")
   |> flat_map(|chrom, snps| {
-    let sorted = snps |> sort_by(|a, b| (a["pos"] |> int) - (b["pos"] |> int))
+    let sorted = snps |> sort_by(|s| s["pos"] |> int)
     let max_pos = (sorted |> last()).pos |> int
     let starts = range(0, max_pos, step)
     starts |> map(|start| {
@@ -211,7 +211,7 @@ windowed |> write_tsv("windowed_fst.tsv")
 
 # Report top windows
 windowed
-  |> sort_by(|a, b| b.mean_fst - a.mean_fst)
+  |> sort_by(|r| -r.mean_fst)
   |> take(10)
   |> each(|w| { println(f"{w.chrom}:{w.mid} Fst={w.mean_fst |> round(3)} (n={w.n_snps})") })</code></pre>
 
@@ -258,7 +258,7 @@ for [i, var_pct] in pca_result.variance_ratio |> enumerate {
 
 # Export PC coordinates for plotting
 # Define sample names from metadata or VCF header
-let samples = tsv("sample_list.tsv") |> map(|r| r["sample"])
+let samples = read_tsv("sample_list.tsv") |> map(|r| r["sample"])
 let pc_data = samples |> enumerate |> map(|i, name| { {
   sample: name,
   pc1: pca_result.components[i][0],
@@ -269,8 +269,8 @@ pc_data |> write_tsv("pca_coordinates.tsv")</code></pre>
 
         <h3>Admixture-style analysis</h3>
         <pre><code class="language-biolang"># Estimate ancestry proportions using graph-based clustering
-let pc_data = tsv("pca_coordinates.tsv")
-let pop_map = tsv("population_map.tsv")
+let pc_data = read_tsv("pca_coordinates.tsv")
+let pop_map = read_tsv("population_map.tsv")
 
 let labeled = pc_data |> left_join(pop_map, "sample")
 
@@ -285,7 +285,7 @@ let k = 15
 let dm = dist_matrix(coord_mat, "euclidean")
 let n = dm |> len
 let adj = range(0, n) |> map(|i| {
-  let dists = dm[i] |> enumerate |> filter(|j, _| { j != i }) |> sort_by(|a, b| a[1] - b[1]) |> take(k)
+  let dists = dm[i] |> enumerate |> filter(|j, _| { j != i }) |> sort_by(|p| p[1]) |> take(k)
   let neighbors = dists |> map(|pair| pair[0])
   range(0, n) |> map(|j| { if neighbors |> contains(j) { 1.0 } else { 0.0 } })
 })

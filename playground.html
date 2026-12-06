@@ -9,9 +9,6 @@
   <meta name="description" content="Try BioLang in your browser. No installation required. Write bioinformatics code with native DNA types, pipes, and 1000+ builtins.">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <style>
     :root {
       --pg-bg: #0a0e1a;
@@ -89,7 +86,7 @@
       }
     }
 
-    /* JetBrains Mono ligates |> into a single right-pointing triangle. In a
+    /* Some monospace fonts (Cascadia Code, JetBrains Mono) ligate |> into one triangle. In a
        playground that is actively misleading: the pipe operator is two
        characters that a learner has to type, and the glyph shows neither of
        them. Same for != and ->. Ligatures off wherever the font is used. */
@@ -109,7 +106,7 @@
       flex-shrink: 0;
     }
     .pg-panel-label {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
       font-weight: 500;
       text-transform: uppercase;
@@ -130,7 +127,7 @@
       width: 100%;
       height: 100%;
       padding: 16px 16px 16px 52px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 14px;
       line-height: 1.6;
       color: var(--pg-text);
@@ -155,7 +152,7 @@
       width: 40px;
       padding: 16px 8px 16px 0;
       text-align: right;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       /* The editor's line height (14px x 1.6), so number n sits beside line n. */
       line-height: 22.4px;
@@ -173,7 +170,7 @@
       overflow: auto;
       background: var(--pg-output-bg);
       padding: 16px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 13px;
       line-height: 1.6;
       color: var(--pg-text);
@@ -205,7 +202,7 @@
       align-items: center;
       gap: 6px;
       padding: 6px 14px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       font-weight: 500;
       border-radius: 6px;
@@ -263,7 +260,7 @@
       width: 100%;
       text-align: left;
       padding: 8px 14px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       color: var(--pg-text);
       background: none;
@@ -291,7 +288,7 @@
 
     .pg-status {
       margin-left: auto;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
       color: var(--pg-text-dim);
       display: flex;
@@ -342,7 +339,7 @@
     .pg-vars-bar {
       border-top: 1px solid var(--pg-border);
       padding: 6px 12px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
       color: var(--pg-text-dim);
       background: var(--pg-gutter);
@@ -371,7 +368,7 @@
     }
     .pg-btn-sm:hover { color: var(--pg-text); border-color: var(--pg-accent); }
     .pg-timing {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
       color: var(--pg-text-dim);
       margin-right: 4px;
@@ -385,7 +382,7 @@
     }
     /* Shown while the editor has focus: how a keyboard user gets out. */
     .pg-editor-hint {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 11px;
       color: var(--pg-text-dim);
       visibility: hidden;
@@ -398,7 +395,7 @@
       flex-wrap: wrap;
       gap: 8px;
       padding: 6px 12px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       color: var(--pg-text);
       background: var(--pg-accent-dim);
@@ -433,7 +430,7 @@
     #pg-examples-search {
       width: 100%;
       padding: 6px 10px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       color: var(--pg-text);
       background: var(--pg-bg);
@@ -451,7 +448,7 @@
     .pg-ex-none {
       margin: 0;
       padding: 8px 14px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12px;
       color: var(--pg-text-dim);
     }
@@ -508,6 +505,7 @@
         </div>
       </div>
       <button type="button" class="pg-btn pg-btn-secondary" id="pg-share" title="Copy a link that opens this code">Share</button>
+      <a class="pg-btn pg-btn-secondary" id="pg-core30" href="docs/getting-started/core-30.html" title="The 30 functions and five pieces of syntax most scripts use" style="text-decoration: none">Core 30</a>
       <div class="pg-status">
         <span class="pg-status-dot loading" id="pg-status-dot"></span>
         <span id="pg-status-text">Loading WASM...</span>

@@ -102,7 +102,7 @@ boxes
     matched:  h.matched,
     mm:       h.mismatches
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h3>IUPAC degenerate pattern</h3>
@@ -115,7 +115,7 @@ hits |> each(|h| println("pos:", h.pos, "strand:", h.strand, "seq:", h.matched))
 # N wildcard: find all 8-mers starting with GG and ending with CC
 let seq = read_fasta("data/genome.fasta") |> first()
 find_pattern(seq.seq, "GGNNNNNCC")
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <hr>
@@ -190,7 +190,7 @@ enzymes
     pos:    group.sites[0].pos,
     site:   group.sites[0].site
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h3>Custom IUPAC recognition pattern</h3>
@@ -230,7 +230,7 @@ chrom.seq
     }
   })
   |> filter(|w| w.at_pct > 70.0)
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h3>Non-overlapping tiles (genome binning)</h3>
@@ -245,7 +245,7 @@ bins
     pos:    w.pos,
     gc_pct: gc_content(w.seq) * 100.0
   })
-  |> to_table()
+  |> table()
   |> write_csv("gc_per_bin.csv")</code></pre>
 
         <h3>K-mer frequency in each window</h3>
@@ -258,7 +258,7 @@ seq.seq
     pos:       w.pos,
     cg_count:  motif_count(w.seq, "CG")
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <hr>
@@ -305,7 +305,7 @@ gc_skew(chrom.seq, 5000)
     skew:            w.skew,
     cumulative_skew: w.cumulative_skew
   })
-  |> to_table()
+  |> table()
   |> write_csv("ecoli_gc_skew.csv")
 
 println("Wrote GC skew profile")</code></pre>
@@ -318,7 +318,7 @@ read_fasta("bacteria_genomes.fasta")
     oric:   (gc_skew(rec.seq, 10000) |> sort_by(|w| w.cumulative_skew) |> first()).pos,
     ter:    (gc_skew(rec.seq, 10000) |> sort_by(|w| w.cumulative_skew) |> last()).pos
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <hr>
@@ -353,7 +353,7 @@ println(len(low_complexity), "low-complexity windows (&lt; 1.5 bits)")
 
 low_complexity
   |> map(|w| { pos: w.pos, end: w.end, entropy: w.entropy })
-  |> to_table()
+  |> table()
   |> write_csv("low_complexity_regions.csv")</code></pre>
 
         <h3>Soft-mask a sequence based on entropy</h3>
@@ -377,7 +377,7 @@ read_fasta("assembly.fasta")
                     |> mean()
   })
   |> filter(|r| r.mean_entropy &lt; 1.6)    # flag suspicious contigs
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <hr>
@@ -432,7 +432,7 @@ oligos
     seq:   str(oligo),
     valid: iupac_match(oligo, pattern)
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <hr>
@@ -513,7 +513,7 @@ dnaa_boxes
     matched:    h.matched,
     mismatches: h.mismatches
   })
-  |> to_table()
+  |> table()
   |> println()
 
 # ── 5. Shannon entropy scan of the oriC window ───────────────────────────────
@@ -523,7 +523,7 @@ entropy(oric_seq.seq, 100, 50)
     genome_pos: oric_pos - flank + w.pos,
     entropy:    w.entropy
   })
-  |> to_table()
+  |> table()
   |> write_csv("oric_low_complexity.csv")</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">

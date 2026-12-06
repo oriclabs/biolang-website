@@ -115,7 +115,7 @@ println(enriched)</code></pre>
 ])
 
 # sort_by with a comparison closure
-let by_fc = data |> sort_by(|a, b| b.log2fc - a.log2fc)
+let by_fc = data |> sort_by(|r| -r.log2fc)
 println(by_fc)
 
 # arrange by column name (string args)
@@ -224,7 +224,7 @@ println(multi_omics)</code></pre>
         <pre><code class="language-biolang">let data = read_csv("data/expression.csv")
 data
   |> filter(|r| r.pvalue &lt; 0.01)
-  |> sort_by(|a, b| b.log2fc - a.log2fc)
+  |> sort_by(|r| -r.log2fc)
   |> each(|r| println(f"{r.gene}: FC={r.log2fc}, p={r.pvalue}"))</code></pre>
 
         <h2>Writing Tables</h2>

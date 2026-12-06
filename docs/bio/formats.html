@@ -80,7 +80,7 @@ read_fastq("data/reads.fastq")
     gc: gc_content(r.seq),
     mean_qual: mean_phred(r.quality)
   })
-  |> to_table()
+  |> table()
   |> write_csv("read_stats.csv")</code></pre>
 
         <h2>BED</h2>
@@ -124,7 +124,7 @@ annotations
     start: r.start,
     end: r.end
   })
-  |> to_table()
+  |> table()
   |> println()
 
 # Read GTF
@@ -158,7 +158,7 @@ read_vcf("data/variants.vcf")
     alt_allele: v.alt,
     qual: v.qual
   })
-  |> to_table()
+  |> table()
   |> write_csv("variant_summary.csv")
 
 # Write filtered VCF
@@ -178,7 +178,7 @@ let alignments = read_bam("sorted.bam")
 alignments
   |> filter(|a| a.mapq >= 30)
   |> map(|a| { name: a.qname, chrom: a.rname, pos: a.pos })
-  |> to_table()
+  |> table()
   |> println()
 
 # Read SAM (text format)
@@ -370,7 +370,7 @@ for v in variants {
 # Type checking
 println(type(v))            # "Variant"
 println(is_snp(v))          # true
-println(variant_type(v))    # "SNP"</code></pre>
+println(variant_type(v))    # "Snp"</code></pre>
         </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">

@@ -70,7 +70,7 @@ read_fasta("data/sequences.fasta")
     gene: r.id,
     tata_boxes: motif_count(r.seq, "TATAWAW")
   })
-  |> to_table()
+  |> table()
   |> filter(|r| r.tata_boxes > 0)
   |> println()</code></pre>
 
@@ -145,7 +145,7 @@ read_fasta("data/sequences.fasta")
     chrom: r.chrom, pos: s.pos, score: s.score
   }))
   |> flatten()
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h2>Combining Motif Functions</h2>
@@ -179,7 +179,7 @@ seqs
     id: r.id,
     hits: motif_count(r.seq, "TATAWAW")
   })
-  |> to_table()
+  |> table()
   |> filter(|r| r.hits > 0)
   |> println()
 
@@ -230,7 +230,7 @@ hits |> map(|h| {
   strand:     h.strand,
   matched:    h.matched,
   mismatches: h.mismatches
-}) |> to_table() |> println()</code></pre>
+}) |> table() |> println()</code></pre>
 
         <h3>Biological example: transcription factor binding sites with a degenerate consensus</h3>
         <pre><code class="language-biolang"># NF-κB canonical site: GGGRNNTCC
@@ -250,7 +250,7 @@ nfkb_fuzzy |> map(|h| {
   strand:     h.strand,
   sequence:   h.matched,
   mismatches: h.mismatches
-}) |> to_table() |> println()</code></pre>
+}) |> table() |> println()</code></pre>
 
         <h3>Difference from find_motif</h3>
         <p>

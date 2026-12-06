@@ -203,7 +203,7 @@ pipelines
     let latest = releases |> first()
     { pipeline: name, latest_tag: latest.tag, released: latest.published_at }
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">

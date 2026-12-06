@@ -60,7 +60,7 @@ let features = uniprot_features("P38398")
 features
   |> filter(|f| f.type == "Domain")
   |> map(|f| { type: f.type, location: f.location, description: f.description })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h2>uniprot_search</h2>
@@ -83,12 +83,12 @@ results = uniprot_search("gene:TP53 AND organism_id:9606 AND reviewed:true")
 results = uniprot_search("go:0006915 AND organism_id:9606")
 results
   |> map(|r| { accession: r.accession, name: r.name, length: r.sequence_length })
-  |> to_table()
+  |> table()
   |> println()
 
 # Broad kinase search
 results = uniprot_search("kinase AND organism_id:9606 AND reviewed:true", 100)
-results |> to_table() |> println()</code></pre>
+results |> table() |> println()</code></pre>
 
         <h2>Features and Annotations</h2>
         <p>
@@ -136,8 +136,8 @@ let comparison = cancer_genes |> map(|gene| {
   }
 })
 
-comparison |> to_table() |> println()
-comparison |> to_table() |> write_csv("protein_comparison.csv")</code></pre>
+comparison |> table() |> println()
+comparison |> table() |> write_csv("protein_comparison.csv")</code></pre>
 
         <h2>Comparing entries</h2>
         <p>
@@ -154,7 +154,7 @@ accessions |> map(|acc| {
     genes: entry.gene_names,
     length: entry.sequence_length
   }
-}) |> to_table() |> println()</code></pre>
+}) |> table() |> println()</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="ensembl.html" class="text-violet-400 hover:text-violet-300">&larr; Ensembl</a>

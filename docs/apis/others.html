@@ -215,7 +215,7 @@ annotations |> map(|a| {
   name: a.go_name,
   aspect: a.aspect,
   evidence: a.evidence
-}) |> to_table() |> println()
+}) |> table() |> println()
 
 # Get parent terms in the GO hierarchy
 let parents = go_parents("GO:0006915")
@@ -243,7 +243,7 @@ mutations |> map(|m| {
   aa_change: m.aa,
   cancer_type: m.primary_site,
   count: m.count
-}) |> to_table() |> println()
+}) |> table() |> println()
 
 # Sort by mutation frequency
 mutations
@@ -283,7 +283,7 @@ genes
     start: int(row[3]),
     stop: int(row[4])
   })
-  |> to_table()
+  |> table()
   |> println()
 
 # Get GO annotations for a gene list

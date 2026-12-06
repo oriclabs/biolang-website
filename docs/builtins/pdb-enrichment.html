@@ -168,7 +168,7 @@ seqs |> each(|s| {
   let seq = s.sequence
   println(s.info.description)
   println("  Length:   " + str(len(seq)) + " residues")
-  println("  His pct: " + str(round(count_if(chars(to_string(seq)), |aa| aa == "H") / len(seq) * 100, 1)) + "%")
+  println("  His pct: " + str(round(count_if(chars(str(seq)), |aa| aa == "H") / len(seq) * 100, 1)) + "%")
 })
 
 # Output:
@@ -257,11 +257,11 @@ let review = papers |> map(|p| {
 
 # Sort by year descending and display
 review
-  |> to_table()
+  |> table()
   |> println()
 
 # Export for reference management
-review |> to_table() |> write_tsv("literature_review.tsv")</code></pre>
+review |> table() |> write_tsv("literature_review.tsv")</code></pre>
 
         <!-- ============================================================ -->
         <!-- ENRICHMENT ANALYSIS                                          -->
@@ -347,7 +347,7 @@ ora
               <code>leading_edge</code> (the core enrichment genes).
             </p>
             <pre><code class="language-biolang"># Prepare ranked gene list (e.g., from differential expression)
-let de_results = tsv("de_results.tsv")
+let de_results = read_tsv("de_results.tsv")
 let ranked = de_results
   |> mutate("score", |r| r.log2fc * -log10(r.pvalue))
   |> select("gene", "score")
@@ -399,7 +399,7 @@ HALLMARK_P53_PATHWAY    https://www.gsea-msigdb.org/...    AEN    ANKLE1    APC 
         </p>
 
         <pre><code class="language-biolang"># Load differential expression results
-let de = tsv("deseq2_results.tsv")
+let de = read_tsv("deseq2_results.tsv")
   |> filter(|r| !is_nan(r.padj))
 
 # --- Over-Representation Analysis ---
