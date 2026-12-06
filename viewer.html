@@ -28,7 +28,7 @@
       --vw-red: #f87171;
       --vw-text: #e2e8f0;
       --vw-text-dim: #8b98ad;
-      --vw-text-muted: #7d8aa0;
+      --vw-text-muted: #8f9cb2;
       --vw-row-hover: rgba(124, 58, 237, 0.06);
       --vw-row-alt: rgba(15, 23, 42, 0.4);
       --vw-mono: 'JetBrains Mono', ui-monospace, monospace;
@@ -42,10 +42,11 @@
       --vw-tab-bg: #f1f5f9;
       --vw-tab-active: #ffffff;
       --vw-accent: #7c3aed;
-      --vw-cyan: #0891b2;
-      --vw-green: #059669;
-      --vw-amber: #d97706;
-      --vw-red: #dc2626;
+      /* The -700 shades: the -600s were under 4.5:1 on the pale tints. */
+      --vw-cyan: #0e7490;
+      --vw-green: #047857;
+      --vw-amber: #b45309;
+      --vw-red: #b91c1c;
       --vw-text: #1e293b;
       --vw-text-dim: #475569;
       --vw-text-muted: #5b6b82;
@@ -127,6 +128,8 @@
     .vw-table .seq-cell { font-family: var(--vw-mono); letter-spacing: 0.5px; }
     .vw-table .qual-cell { font-size: 10px; color: var(--vw-text-dim); }
     .vw-table .num-cell { color: var(--vw-cyan); text-align: right; font-variant-numeric: tabular-nums; }
+    /* On a heat-map colour, coloured digits drop to 2:1; plain text stays readable. */
+    .vw-table td.heat-cell { color: var(--vw-text); }
     /* Sticky row-number column */
     .vw-table td:first-child, .vw-table th:first-child { position: sticky; left: 0; z-index: 1; background: var(--vw-bg); }
     .vw-table thead th:first-child { z-index: 3; }
@@ -188,7 +191,7 @@
     .vw-stat-value { font-family: var(--vw-mono); font-size: 20px; font-weight: 700; color: var(--vw-text); }
     .vw-stat-sub { font-family: var(--vw-mono); font-size: 11px; color: var(--vw-text-muted); margin-top: 2px; }
     .vw-stat-card { position: relative; }
-    .vw-chart-save { position: absolute; top: 8px; right: 8px; background: rgba(124, 58, 237, 0.15); border: 1px solid rgba(124, 58, 237, 0.4); border-radius: 5px; padding: 4px 10px; cursor: pointer; color: var(--vw-accent); font-size: 11px; font-family: var(--vw-sans); font-weight: 600; opacity: 0.85; transition: all 0.15s; z-index: 5; line-height: 1; }
+    .vw-chart-save { position: absolute; top: 8px; right: 8px; background: rgba(124, 58, 237, 0.15); border: 1px solid rgba(124, 58, 237, 0.4); border-radius: 5px; padding: 4px 10px; cursor: pointer; color: var(--vw-accent); font-size: 11px; font-family: var(--vw-sans); font-weight: 600; transition: all 0.15s; z-index: 5; line-height: 1; }
     .vw-chart-save:hover { opacity: 1; background: rgba(124, 58, 237, 0.25); border-color: var(--vw-accent); }
     .vw-table tr.bookmarked { background: rgba(251, 191, 36, 0.08) !important; }
     .vw-table td .bookmark-star { cursor: pointer; color: var(--vw-text-muted); font-size: 13px; user-select: none; }

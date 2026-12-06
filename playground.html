@@ -36,9 +36,9 @@
       --pg-border: #e2e8f0;
       --pg-accent: #7c3aed;
       --pg-accent-dim: rgba(124, 58, 237, 0.08);
-      --pg-cyan: #0891b2;
-      --pg-green: #059669;
-      --pg-red: #dc2626;
+      --pg-cyan: #0e7490;
+      --pg-green: #047857;
+      --pg-red: #b91c1c;
       --pg-text: #1e293b;
       --pg-text-dim: #475569;
       --pg-line-num: #5b6b82;
@@ -359,6 +359,127 @@
     }
     .pg-var-name { color: var(--pg-cyan); }
     .pg-var-type { color: var(--pg-text-dim); }
+    /* Controls sit beside what they act on: Format on the editor, Copy and
+       Clear on the output, Clear variables on the variables. */
+    .pg-panel-actions { display: flex; align-items: center; gap: 6px; }
+    .pg-btn-sm {
+      padding: 2px 10px;
+      font-size: 11px;
+      background: transparent;
+      color: var(--pg-text-dim);
+      border-color: var(--pg-border);
+    }
+    .pg-btn-sm:hover { color: var(--pg-text); border-color: var(--pg-accent); }
+    .pg-timing {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--pg-text-dim);
+      margin-right: 4px;
+    }
+    .pg-btn:focus-visible,
+    .pg-link:focus-visible,
+    .pg-output-wrap:focus-visible,
+    #pg-examples-search:focus-visible {
+      outline: 2px solid var(--pg-accent);
+      outline-offset: 2px;
+    }
+    /* Shown while the editor has focus: how a keyboard user gets out. */
+    .pg-editor-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--pg-text-dim);
+      visibility: hidden;
+    }
+    #pg-editor-panel:has(#pg-editor:focus) .pg-editor-hint { visibility: visible; }
+    @media (max-width: 767px) { .pg-editor-hint { display: none; } }
+    .pg-restore-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 6px 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--pg-text);
+      background: var(--pg-accent-dim);
+      border-bottom: 1px solid var(--pg-border);
+      flex-shrink: 0;
+    }
+    .pg-restore-bar[hidden] { display: none; }
+    .pg-restore-bar span { margin-right: auto; }
+    .pg-vars-bar { align-items: center; flex-wrap: nowrap; max-height: none; overflow: visible; }
+    .pg-vars-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+      flex: 1;
+      min-width: 0;
+      max-height: 48px;
+      overflow-y: auto;
+    }
+    .pg-examples-dropdown {
+      min-width: 320px;
+      max-width: calc(100vw - 24px);
+      max-height: min(70vh, 520px);
+      padding-bottom: 4px;
+    }
+    .pg-ex-search-wrap {
+      position: sticky;
+      top: 0;
+      padding: 8px;
+      background: var(--pg-editor-bg);
+      border-bottom: 1px solid var(--pg-border);
+    }
+    #pg-examples-search {
+      width: 100%;
+      padding: 6px 10px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--pg-text);
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
+    }
+    #pg-examples-search::placeholder { color: var(--pg-text-dim); opacity: 1; }
+    .pg-examples-dropdown button:focus-visible {
+      background: var(--pg-accent-dim);
+      color: var(--pg-accent);
+      outline: 2px solid var(--pg-accent);
+      outline-offset: -2px;
+    }
+    .pg-ex-note { color: var(--pg-text-dim); }
+    .pg-ex-none {
+      margin: 0;
+      padding: 8px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--pg-text-dim);
+    }
+    .pg-ex-none[hidden] { display: none; }
+    .pg-welcome p { margin: 0 0 12px; color: var(--pg-text); }
+    .pg-starters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pg-link {
+      padding: 0;
+      font: inherit;
+      color: var(--pg-accent);
+      background: none;
+      border: none;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .pg-output-note { color: var(--pg-text-dim); font-style: italic; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-300">
@@ -368,22 +489,25 @@
   <div class="pg-layout" id="pg-app">
     <!-- Toolbar -->
     <div class="pg-toolbar">
-      <button class="pg-btn pg-btn-run" id="pg-run" title="Run code">
-        <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor"><path d="M0 0l12 7-12 7z"/></svg>
+      <button type="button" class="pg-btn pg-btn-run" id="pg-run" title="Run (Ctrl+Enter)" aria-keyshortcuts="Control+Enter">
+        <svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg>
         Run
       </button>
-      <button class="pg-btn pg-btn-secondary" id="pg-clear" title="Clear output">Clear</button>
-      <button class="pg-btn pg-btn-secondary" id="pg-reset" title="Reset interpreter state">Reset</button>
-      <button class="pg-btn pg-btn-secondary" id="pg-format" title="Tidy the code's layout">Format</button>
-      <button class="pg-btn pg-btn-secondary" id="pg-share" title="Copy a link that opens this code">Share</button>
-      <div class="pg-examples-btn">
-        <button class="pg-btn pg-btn-secondary" id="pg-examples-toggle">
-          Examples
-          <svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor"><path d="M0 0l4 5 4-5z"/></svg>
+      <kbd class="pg-kbd" id="pg-shortcut">Ctrl+Enter</kbd>
+      <div class="pg-examples-btn" id="pg-examples">
+        <button type="button" class="pg-btn pg-btn-secondary" id="pg-examples-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="pg-examples-menu">
+          <span id="pg-examples-label">Examples</span>
+          <svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor" aria-hidden="true"><path d="M0 0l4 5 4-5z"/></svg>
         </button>
-        <div class="pg-examples-dropdown" id="pg-examples-menu"></div>
+        <div class="pg-examples-dropdown" id="pg-examples-menu" role="dialog" aria-label="Examples">
+          <div class="pg-ex-search-wrap">
+            <input type="search" id="pg-examples-search" placeholder="Search examples" aria-label="Search examples" autocomplete="off" spellcheck="false">
+          </div>
+          <div id="pg-examples-list"></div>
+          <p class="pg-ex-none" id="pg-examples-none" hidden>No examples match.</p>
+        </div>
       </div>
-      <span class="pg-kbd" style="margin-left:4px">Ctrl+Enter</span>
+      <button type="button" class="pg-btn pg-btn-secondary" id="pg-share" title="Copy a link that opens this code">Share</button>
       <div class="pg-status">
         <span class="pg-status-dot loading" id="pg-status-dot"></span>
         <span id="pg-status-text">Loading WASM...</span>
@@ -393,14 +517,22 @@
     <!-- Workspace: Editor + Output -->
     <div class="pg-workspace">
       <!-- Editor panel -->
-      <div class="pg-panel">
+      <div class="pg-panel" id="pg-editor-panel">
         <div class="pg-panel-header">
           <span class="pg-panel-label">Editor</span>
-          <span style="font-size:11px;color:var(--pg-text-dim);font-family:'JetBrains Mono',monospace">.bl</span>
+          <div class="pg-panel-actions">
+            <span class="pg-editor-hint" aria-hidden="true">Esc then Tab leaves the editor</span>
+            <button type="button" class="pg-btn pg-btn-sm" id="pg-format" title="Tidy the code's layout">Format</button>
+          </div>
+        </div>
+        <div class="pg-restore-bar" id="pg-restore-bar" hidden>
+          <span id="pg-restore-text"></span>
+          <button type="button" class="pg-btn pg-btn-sm" id="pg-restore">Restore my code</button>
+          <button type="button" class="pg-btn pg-btn-sm" id="pg-restore-dismiss">Keep the example</button>
         </div>
         <div class="pg-editor-wrap">
-          <div class="pg-line-numbers" id="pg-line-nums"></div>
-          <textarea id="pg-editor" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
+          <div class="pg-line-numbers" id="pg-line-nums" aria-hidden="true"></div>
+          <textarea id="pg-editor" aria-label="Code editor" aria-describedby="pg-editor-help" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
 # BioLang Playground — try it live!
 let seq = dna"ATCGATCGATCGATCGATCG"
 println(f"Sequence:  {seq}")
@@ -422,18 +554,29 @@ let kmers = kmer_count(seq, 3)
 println(f"\n3-mer counts: {kmers}")
 </textarea>
         </div>
-        <div class="pg-vars-bar" id="pg-vars"></div>
+        <p class="sr-only" id="pg-editor-help">Tab inserts two spaces. To leave the editor, press Escape, then Tab. Ctrl+Enter runs the code.</p>
+        <div class="pg-vars-bar">
+          <div class="pg-vars-list" id="pg-vars"></div>
+          <button type="button" class="pg-btn pg-btn-sm" id="pg-reset" title="Forget the variables earlier runs left">Clear variables</button>
+        </div>
       </div>
 
       <!-- Output panel -->
-      <div class="pg-panel">
+      <div class="pg-panel" id="pg-output-panel">
         <div class="pg-panel-header">
           <span class="pg-panel-label">Output</span>
-          <span id="pg-timing" style="font-size:11px;color:var(--pg-text-dim);font-family:'JetBrains Mono',monospace"></span>
+          <div class="pg-panel-actions">
+            <span class="pg-timing" id="pg-timing"></span>
+            <button type="button" class="pg-btn pg-btn-sm" id="pg-copy" title="Copy the output">Copy</button>
+            <button type="button" class="pg-btn pg-btn-sm" id="pg-clear" title="Clear the output">Clear</button>
+          </div>
         </div>
-        <div class="pg-output-wrap" id="pg-output"></div>
+        <div class="pg-output-wrap" id="pg-output" role="region" aria-label="Output" tabindex="0"></div>
       </div>
     </div>
+    <!-- What a run did, said to screen readers; the output itself is not read
+         out line by line. -->
+    <div class="sr-only" id="pg-announce" aria-live="polite"></div>
   </div>
 
   <script src="js/main.js"></script>
