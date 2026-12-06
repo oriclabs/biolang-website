@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spreadsheets &amp; Statistics Files — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="builtins/data-files"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Builtins</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Spreadsheets &amp; Statistics Files</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1 class="text-4xl font-bold text-white mb-2">Spreadsheets &amp; Statistics Files</h1>
+        <p class="text-lg text-slate-400 mb-6">Read Excel, OpenDocument, SPSS and Stata files, and keep their variable labels, value labels and missing-value codes with the table.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">Spreadsheets</h2>
+        <p class="mb-8">Excel and OpenDocument files are read in pure Rust, with no Excel or LibreOffice installed. Reading files needs the <code>bl</code> command line; the browser playground cannot open files from your disk.</p>
+
+        <section class="mb-12" id="excel_sheets">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">excel_sheets</span></h2>
+          <p class="text-slate-400 mt-2">The names of a workbook's sheets, in order.</p>
+          <pre><code class="language-text">excel_sheets(path) -&gt; list&lt;str&gt;</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">path</td><td class="py-2 px-3">str</td><td class="py-2 px-3">An .xlsx, .xls, .xlsb or .ods file</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(excel_sheets("data/outbreak.xlsx"))</code></pre>
+        </section>
+
+        <section class="mb-12" id="read_excel">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">read_excel</span></h2>
+          <p class="text-slate-400 mt-2">Read one sheet as a table. Whole-number columns become integers, dates come as ISO text, and empty cells and Excel errors (such as <code>#N/A</code>) become <code>nil</code>, as R's readxl reads them.</p>
+          <pre><code class="language-text">read_excel(path, options?) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">path</td><td class="py-2 px-3">str</td><td class="py-2 px-3">An .xlsx, .xls, .xlsb or .ods file</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>sheet</code> (a name, or a position counted from 1; the first by default), <code>skip</code> (rows above the header) and <code>header</code> (<code>false</code> when the sheet has none)</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let cases = read_excel("data/outbreak.xlsx", {sheet: "cases"})
+  |&gt; select("id", "onset", "age", "sex", "ill")
+println(cases)</code></pre>
+          <pre><code class="language-biolang">println(read_excel("data/outbreak.xlsx", {sheet: 2}))</code></pre>
+        </section>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">SPSS and Stata files</h2>
+        <p class="mb-8">SPSS and Stata files carry a variable dictionary: a label for each column, names for coded values, codes that mean missing, and a measurement level. BioLang keeps all of it with the table, and the summaries use it. The readers are pure Rust and are checked against files written by R's haven.</p>
+
+        <section class="mb-12" id="read_sav">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">read_sav</span></h2>
+          <p class="text-slate-400 mt-2">Read an SPSS <code>.sav</code> (uncompressed or bytecode-compressed) or <code>.zsav</code> file with its variable labels, value labels, missing codes and measurement levels.</p>
+          <pre><code class="language-text">read_sav(path) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">path</td><td class="py-2 px-3">str</td><td class="py-2 px-3">A .sav or .zsav file</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let survey = read_sav("data/survey.sav") |&gt; select("id", "sex", "age", "income")
+println(survey)
+println(codebook(survey))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Dates and date-times come as ISO text (<code>2024-01-15</code>, <code>2024-01-15T13:45:30</code>), which the date functions accept.</p>
+        </section>
+
+        <section class="mb-12" id="read_dta">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">read_dta</span></h2>
+          <p class="text-slate-400 mt-2">Read a Stata <code>.dta</code> file, versions 114 to 119, with its variable and value labels.</p>
+          <pre><code class="language-text">read_dta(path) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">path</td><td class="py-2 px-3">str</td><td class="py-2 px-3">A .dta file</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let stata = read_dta("data/survey.dta")
+println(nrow(stata), "rows,", ncol(stata), "columns")</code></pre>
+        </section>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">The variable dictionary</h2>
+        <p class="mb-8">The same dictionary can be written by hand, for a CSV file or a table built in code. It travels with the table through <code>select</code>, <code>filter_by</code>, <code>arrange</code>, <code>group_by</code> and the other table operations.</p>
+
+        <section class="mb-12" id="codebook">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">codebook</span></h2>
+          <p class="text-slate-400 mt-2">One row per column with its type, label, value labels, missing codes, measurement level, and the number of valid and missing values.</p>
+          <pre><code class="language-text">codebook(table) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">Any table</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let clinic = table({id: [1, 2, 3, 4], smoker: [1, 2, 1, 9], sbp: [128, 141, 999, 133]})
+  |&gt; set_var_label({smoker: "Current smoker", sbp: "Systolic blood pressure (mmHg)"})
+  |&gt; set_value_labels("smoker", {"1": "Yes", "2": "No", "9": "Unknown"})
+  |&gt; set_missing("smoker", [9])
+  |&gt; set_missing("sbp", [999])
+  |&gt; set_measure("smoker", "nominal")
+println(codebook(clinic))</code></pre>
+        </section>
+
+        <section class="mb-12" id="set_var_label">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">set_var_label</span></h2>
+          <p class="text-slate-400 mt-2">Label one column, or pass a record of <code>{column: label}</code> in place of <code>col</code> to label several.</p>
+          <pre><code class="language-text">set_var_label(table, col, label?) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">col</td><td class="py-2 px-3">str | record</td><td class="py-2 px-3">A column name, or a record of labels</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">label?</td><td class="py-2 px-3">str</td><td class="py-2 px-3">The label, when <code>col</code> is a name</td></tr></tbody>
+          </table>
+        </section>
+
+        <section class="mb-12" id="set_value_labels">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">set_value_labels</span></h2>
+          <p class="text-slate-400 mt-2">Name the codes of a column. Summaries and <code>table1</code> then show the names.</p>
+          <pre><code class="language-text">set_value_labels(table, col, labels) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">col</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column name</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">labels</td><td class="py-2 px-3">record</td><td class="py-2 px-3">Code to name, as in <code>{"1": "Yes", "2": "No"}</code></td></tr></tbody>
+          </table>
+        </section>
+
+        <section class="mb-12" id="set_missing">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">set_missing</span></h2>
+          <p class="text-slate-400 mt-2">Declare codes that mean missing in a column, such as 99 or -1. Column summaries then leave them out.</p>
+          <pre><code class="language-text">set_missing(table, col, codes) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">col</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column name</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">codes</td><td class="py-2 px-3">list</td><td class="py-2 px-3">The codes that mean missing</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang"># 999 is declared missing, so it does not drag the mean up.
+println(col_mean(clinic, "sbp"))</code></pre>
+        </section>
+
+        <section class="mb-12" id="set_measure">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">set_measure</span></h2>
+          <p class="text-slate-400 mt-2">Mark a column <code>nominal</code>, <code>ordinal</code> or <code>scale</code>. This decides how <code>table1</code> and <code>describe</code> summarise it, and whether <code>glm</code> treats a coded column as categories.</p>
+          <pre><code class="language-text">set_measure(table, col, measure) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">col</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column name</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">measure</td><td class="py-2 px-3">str</td><td class="py-2 px-3">nominal, ordinal or scale</td></tr></tbody>
+          </table>
+        </section>
+
+        <section class="mb-12" id="set_dataset_label">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">set_dataset_label</span></h2>
+          <p class="text-slate-400 mt-2">Give the table a descriptive label.</p>
+          <pre><code class="language-text">set_dataset_label(table, label) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">label</td><td class="py-2 px-3">str</td><td class="py-2 px-3">The label</td></tr></tbody>
+          </table>
+        </section>
+
+        <section class="mb-12" id="col_meta">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">col_meta</span></h2>
+          <p class="text-slate-400 mt-2">The dictionary entry of one column.</p>
+          <pre><code class="language-text">col_meta(table, col) -&gt; record{column, label, value_labels, missing_values, measure}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">col</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column name</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(col_meta(clinic, "smoker"))</code></pre>
+        </section>
+
+        <section class="mb-12" id="decode_labels">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">decode_labels</span></h2>
+          <p class="text-slate-400 mt-2">Replace codes with their value labels, in every labelled column or only those listed. Declared missing codes become <code>nil</code>.</p>
+          <pre><code class="language-text">decode_labels(table, cols?) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">cols?</td><td class="py-2 px-3">list&lt;str&gt;</td><td class="py-2 px-3">Columns to decode; every labelled column by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(decode_labels(clinic))</code></pre>
+        </section>
+
+        <section class="mb-12" id="apply_missing">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">apply_missing</span></h2>
+          <p class="text-slate-400 mt-2">Replace every declared missing code with <code>nil</code>, for functions that do not read the dictionary.</p>
+          <pre><code class="language-text">apply_missing(table) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3"></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(apply_missing(clinic))</code></pre>
+        </section>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="tables.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          <span>&larr;</span> Tables
+        </a>
+        <a href="matrix.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          Matrix <span>&rarr;</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

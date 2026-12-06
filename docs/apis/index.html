@@ -202,6 +202,36 @@
                 <td class="py-3 px-4">Authentication for COSMIC database access; <code>cosmic_gene</code> fails without it</td>
               </tr>
               <tr>
+                <td class="py-3 px-4 font-mono">BIOLANG_API_TIMEOUT_SECS</td>
+                <td class="py-3 px-4">All</td>
+                <td class="py-3 px-4">Optional</td>
+                <td class="py-3 px-4">Seconds to wait for a response; 30 by default (BioMart allows 90)</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono">BIOLANG_API_CACHE</td>
+                <td class="py-3 px-4">All</td>
+                <td class="py-3 px-4">Optional</td>
+                <td class="py-3 px-4"><code>0</code>, <code>false</code> or <code>off</code> turns the response cache off</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono">BIOLANG_API_CACHE_TTL_SECS</td>
+                <td class="py-3 px-4">All</td>
+                <td class="py-3 px-4">Optional</td>
+                <td class="py-3 px-4">How long a cached response is reused; 86400 (24 hours) by default, <code>0</code> disables</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono">BIOLANG_API_CACHE_DIR</td>
+                <td class="py-3 px-4">All</td>
+                <td class="py-3 px-4">Optional</td>
+                <td class="py-3 px-4">Where the cache lives; <code>~/.biolang/cache/apis</code> by default</td>
+              </tr>
+              <tr>
+                <td class="py-3 px-4 font-mono">BIOLANG_API_CACHE_MAX_MB</td>
+                <td class="py-3 px-4">All</td>
+                <td class="py-3 px-4">Optional</td>
+                <td class="py-3 px-4">Size the cache is kept under; 512 by default</td>
+              </tr>
+              <tr>
                 <td class="py-3 px-4 font-mono">GITHUB_TOKEN</td>
                 <td class="py-3 px-4">nf-core</td>
                 <td class="py-3 px-4">Optional</td>
@@ -213,17 +243,21 @@
 
         <h2 id="rate-limits">Rate limits</h2>
         <p>
-          Each call is one or two HTTP requests with a 30-second timeout. Requests to NCBI
-          are spaced to its published limit: about 3 a second without a key, and 10 a
-          second when <code>NCBI_API_KEY</code> is set. When any service answers that it is
-          busy (HTTP 429, 502, 503 or 504) the request is sent again, twice at most, after a
-          short wait; if it is still refused the call fails with
-          <code>IOError: rate limited</code> or the service's own error. The other services
-          are not paced, so a long loop over one of them is still worth a
+          Each call is one or two HTTP requests, with a 30-second timeout unless
+          <code>BIOLANG_API_TIMEOUT_SECS</code> says otherwise. Requests are spaced to each
+          service's published limit, across every thread of the script: NCBI about 3 a
+          second without a key and 10 with <code>NCBI_API_KEY</code>, Ensembl 15 a second,
+          KEGG 3 and UniProt 10. A service that reports its remaining allowance
+          (<code>X-RateLimit-Remaining</code> and <code>X-RateLimit-Reset</code>) is waited for
+          when it runs out. When a service answers that it is busy (HTTP 429, 502, 503 or
+          504) the request is sent again, twice at most, after the wait it asks for or a
+          short pause; if it is still refused the call fails with
+          <code>IOError: rate limited</code> or the service's own error. Services without a
+          published limit are not paced, so a long loop over one of them is still worth a
           <code>sleep</code> (milliseconds) between calls:
         </p>
-        <pre><code class="language-biolang"># One NCBI, one Ensembl and one UniProt request per gene, with a pause
-# that keeps the load on Ensembl and UniProt light
+        <pre><code class="language-biolang"># One NCBI, one Ensembl and one UniProt request per gene. All three are
+# paced; the pause keeps the load light on a long list
 let gene_ids = ["BRCA1", "TP53", "EGFR", "MYC", "KRAS", "PIK3CA"]
 
 let results = gene_ids
@@ -241,9 +275,20 @@ let results = gene_ids
 
         <h2>Caching</h2>
         <p>
-          API responses are not cached, in memory or on disk. Calling the same function
-          twice with the same arguments sends two requests. Keep a result in a variable and
-          reuse it, or write it to a file, when a script needs it more than once:
+          The command line keeps API responses on disk, in <code>~/.biolang/cache/apis</code>,
+          for 24 hours. Running a script again, or asking the same question in another
+          script, reuses the answer instead of sending the request again. Only successful
+          responses to plain lookups are kept, and JSON is kept only if it parses. Requests to
+          your own machine (<code>localhost</code>) and requests that carry credentials
+          (an <code>Authorization</code> header, a cookie or a token) are never cached, and an
+          <code>api_key</code> in an address is removed before anything is written. The
+          directory is kept under 512 MB. The environment variables above change the
+          lifetime, the place and the size, or turn the cache off; set
+          <code>BIOLANG_API_CACHE=0</code> when you need answers fresh from the service.
+        </p>
+        <p>
+          Within one script, keeping a result in a variable is still the simplest way to use
+          it twice:
         </p>
         <pre><code class="language-biolang">let gene = ncbi_gene("BRCA1")      # one lookup
 println(gene.symbol, gene.location)
