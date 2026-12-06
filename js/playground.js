@@ -433,8 +433,9 @@
     if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
     if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
     // Read operations are allowed — fetch bridge loads data from server
-    // BAM/SAM are binary formats that can't be fetched as text
-    if (/\b(read_sam|read_bam)\b/.test(text)) return true;
+    // BAM/SAM, workbooks and SPSS/Stata files are binary formats that can't
+    // be fetched as text; the browser build reads them only from bytes.
+    if (/\b(read_sam|read_bam|read_excel|excel_sheets|read_sav|read_dta)\b/.test(text)) return true;
     // Remote APIs are CLI-only on documentation pages. Even an endpoint that
     // currently permits CORS can fail because the reader is offline, rate
     // limited, or the browser forbids the synchronous request used by the
