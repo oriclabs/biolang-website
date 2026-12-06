@@ -149,6 +149,83 @@ println("F:", result.f_statistic, "p:", result.p_value)
 println("df:", result.df_between, result.df_within)</code></pre>
         </section>
 
+        <section class="mb-12" id="anova_two_way">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">anova_two_way</span></h2>
+          <p class="text-slate-400 mt-2">Two-factor ANOVA with the interaction. Type 3 sums of squares by default, as SPSS and Prism report; pass <code>{type: 1}</code> or <code>{type: 2}</code> for R's sequential or marginal forms. The three differ only when the cells are unequal.</p>
+          <pre><code class="language-text">anova_two_way(y, a, b, options?) -&gt; record{table, type, balanced, n}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">y</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">The response, one value per observation</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a</td><td class="py-2 px-3">list</td><td class="py-2 px-3">First factor, same length</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">b</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Second factor, same length</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>type</code> (1, 2 or 3) and <code>names</code> for the two factors</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let yields = [20.1, 21.4, 19.8, 24.5, 25.1, 23.9, 22.0, 22.8, 21.5, 28.4, 27.9, 29.1]
+let fertiliser = ["low", "low", "low", "low", "low", "low", "high", "high", "high", "high", "high", "high"]
+let water = ["dry", "dry", "dry", "wet", "wet", "wet", "dry", "dry", "dry", "wet", "wet", "wet"]
+let two = anova_two_way(yields, fertiliser, water, {names: ["fertiliser", "water"]})
+println(two.table |&gt; select("term", "df", "f", "p_value"))</code></pre>
+        </section>
+
+        <section class="mb-12" id="anova_rm">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">anova_rm</span></h2>
+          <p class="text-slate-400 mt-2">One-way repeated-measures ANOVA. Rows are subjects, columns conditions. Reports Mauchly's test of sphericity and the Greenhouse-Geisser and Huynh-Feldt corrected p-values to use when it fails.</p>
+          <pre><code class="language-text">anova_rm(matrix) -&gt; record{f, df1, df2, p_value, mauchly_p_value, epsilon_gg, p_value_gg, p_value_hf, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">matrix</td><td class="py-2 px-3">list&lt;list&lt;number&gt;&gt;</td><td class="py-2 px-3">One row per subject, one column per condition</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang"># Five subjects measured at three time points
+let rm = anova_rm([[5.1, 5.8, 6.4], [4.8, 5.2, 6.1], [5.5, 6.3, 6.9], [4.9, 5.6, 6.0], [5.2, 5.9, 6.6]])
+println("F", round(rm.f, 1), "Mauchly p", round(rm.mauchly_p_value, 2), "GG-corrected p", rm.p_value_gg)</code></pre>
+        </section>
+
+        <section class="mb-12" id="dunn_test">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">dunn_test</span></h2>
+          <p class="text-slate-400 mt-2">Pairwise comparisons of mean ranks after a Kruskal-Wallis test, with adjusted p-values.</p>
+          <pre><code class="language-text">dunn_test(groups, options?) -&gt; table{contrast, mean_rank_difference, z, p_value, p_adjusted}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">groups</td><td class="py-2 px-3">list&lt;list&lt;number&gt;&gt;</td><td class="py-2 px-3">One list of values per group</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>method</code>: holm (default), bonferroni, bh or none</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(dunn_test([[2.1, 3.4, 2.8, 3.0], [4.5, 5.1, 4.8, 5.6], [3.2, 3.9, 3.5, 4.1]])
+  |&gt; select("contrast", "z", "p_adjusted"))</code></pre>
+        </section>
+
+        <section class="mb-12" id="cohen_kappa">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">cohen_kappa</span></h2>
+          <p class="text-slate-400 mt-2">Agreement between two raters beyond what chance would give. Weighted kappa, linear or quadratic, is for ordered categories.</p>
+          <pre><code class="language-text">cohen_kappa(rater1, rater2, options?) -&gt; record{kappa, ci_lower, ci_upper, p_value, observed_agreement, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">rater1</td><td class="py-2 px-3">list</td><td class="py-2 px-3">First rater's category for each subject</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">rater2</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Second rater's, same order</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>weights</code> (none, linear or quadratic) and <code>conf_level</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let k = cohen_kappa(["yes", "yes", "no", "no", "yes", "no", "yes", "yes"],
+                    ["yes", "no", "no", "no", "yes", "no", "yes", "yes"])
+println("kappa", k.kappa, "observed agreement", k.observed_agreement)</code></pre>
+        </section>
+
+        <section class="mb-12" id="icc">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">icc</span></h2>
+          <p class="text-slate-400 mt-2">Intraclass correlation. Rows are subjects, columns raters. The default is two-way, absolute agreement, single rater: ICC(A,1).</p>
+          <pre><code class="language-text">icc(matrix, options?) -&gt; record{icc, name, ci_lower, ci_upper, f, p_value, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">matrix</td><td class="py-2 px-3">list&lt;list&lt;number&gt;&gt;</td><td class="py-2 px-3">One row per subject, one column per rater</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>model</code>, <code>type</code>, <code>unit</code> and <code>conf_level</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let r = icc([[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8], [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]])
+println(r.name, round(r.icc, 3), "95% CI", round(r.ci_lower, 3), "to", round(r.ci_upper, 3))</code></pre>
+        </section>
+
+        <section class="mb-12" id="bland_altman">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">bland_altman</span></h2>
+          <p class="text-slate-400 mt-2">Bias and 95% limits of agreement between two methods measuring the same subjects, with a confidence interval for each.</p>
+          <pre><code class="language-text">bland_altman(a, b, options?) -&gt; record{bias, loa_lower, loa_upper, sd, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">First method's measurements</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">b</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Second method's, same subjects</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>conf_level</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let ba = bland_altman([120, 135, 128, 142, 118, 150], [118, 138, 125, 145, 120, 147])
+println("bias", ba.bias, "limits", round(ba.loa_lower, 1), "to", round(ba.loa_upper, 1))</code></pre>
+        </section>
+
         <section class="mb-12" id="chi_square">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">chi_square</span></h2>
           <p class="text-slate-400 mt-2">Chi-squared goodness-of-fit test comparing observed and expected count vectors of equal length. Every expected value must be positive.</p>
@@ -182,9 +259,30 @@ println("Required per group:", plan.n)</code></pre>
 
         <section class="mb-12" id="glm">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">glm</span></h2>
-          <p class="text-slate-400 mt-2">Fit a generalized linear model from a BioLang formula and table. Supported families are <code>binomial</code> (also <code>logistic</code>), <code>gaussian</code>, and <code>poisson</code>.</p>
-          <pre><code class="language-text">glm(formula, table, family?) -> record</code></pre>
-          <p class="text-slate-400 mt-3">The returned record contains coefficients and family-specific fit information. Multi-predictor binomial and Poisson fits also report <code>converged</code> and <code>iterations</code>; check convergence before interpreting coefficients.</p>
+          <p class="text-slate-400 mt-2">Fit a generalised linear model from a formula and a table. Families are <code>binomial</code> (the default; logistic regression), <code>gaussian</code>, <code>poisson</code>, <code>quasipoisson</code> and <code>negative_binomial</code>. Logistic models report odds ratios and count models rate ratios, each with a Wald interval. Held to R's <code>glm</code> and <code>MASS::glm.nb</code>.</p>
+          <pre><code class="language-text">glm(formula, table, family_or_options?) -&gt; record{terms, coefficients, standard_errors, p_values, odds_ratios | rate_ratios, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">formula</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Such as <code>"y ~ x1 + x2"</code></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">One row per observation</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">family_or_options?</td><td class="py-2 px-3">str | record</td><td class="py-2 px-3">A family name, or a record with <code>family</code>, <code>exposure</code>, <code>offset</code> and <code>reference</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang"># A rate model: cases per person-year, with the follow-up as the exposure
+let study = table({
+  cases:        [12, 30, 8, 25, 5, 18, 9, 22],
+  person_years: [1500.0, 1800.0, 1200.0, 1600.0, 900.0, 1100.0, 1300.0, 1400.0],
+  smoker:       ["no", "yes", "no", "yes", "no", "yes", "no", "yes"]
+})
+let rates = glm("cases ~ smoker", study, {family: "poisson", exposure: "person_years"})
+println(rates.terms, "rate ratio", round(rates.rate_ratios[1], 2))</code></pre>
+          <pre><code class="language-biolang"># Logistic regression with a category compared against a chosen reference
+let cc = table({
+  ill: [1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1],
+  sex: ["male", "female", "male", "male", "female", "male", "female", "female", "male", "female", "male", "female"],
+  age: [34, 28, 51, 45, 30, 62, 41, 25, 57, 33, 48, 39]
+})
+let fit = glm("ill ~ sex + age", cc, {family: "binomial", reference: {sex: "female"}})
+println(fit.terms)
+println(fit.odds_ratios |&gt; map(|x| round(x, 2)))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Text columns, and coded columns declared <code>nominal</code> or <code>ordinal</code> with <code>set_measure</code>, enter as categories compared with the first level unless <code>reference</code> names another; terms are named as R names them (<code>sexmale</code>). <code>exposure</code> takes the follow-up column and logs it; <code>offset</code> takes a column that is already a log. When the counts are more spread out than Poisson allows, use <code>quasipoisson</code> or <code>negative_binomial</code>; the latter reports <code>theta</code> with its standard error. Check <code>converged</code> and <code>warnings</code>: a predictor that separates the outcomes completely is reported there.</p>
           <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4 mt-4">
             <p class="text-sm text-cyan-200 mb-0">For residual, dispersion, influence, calibration, and zero-count clues, prefer <a href="guided-statistics.html" class="text-cyan-300 underline"><code>stat.glm_diagnostics</code></a>.</p>
           </div>

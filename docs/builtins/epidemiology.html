@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Epidemiology &amp; Outbreaks — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="builtins/epidemiology"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Builtins</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Epidemiology &amp; Outbreaks</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1 class="text-4xl font-bold text-white mb-2">Epidemiology &amp; Outbreaks</h1>
+        <p class="text-lg text-slate-400 mb-6">Measures of association, rates and proportions, baseline tables, and the tools of an outbreak investigation: epidemiological weeks, age bands, epidemic curves and attack-rate tables.</p>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">Two-by-two tables</h2>
+        <p class="mb-8">The four cells are given in the order epidemiology textbooks use: <code>a</code> and <code>b</code> are the exposed with and without the outcome, <code>c</code> and <code>d</code> the unexposed. Every function here is held to R reference values in BioLang's conformance tests.</p>
+
+        <section class="mb-12" id="odds_ratio">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">odds_ratio</span></h2>
+          <p class="text-slate-400 mt-2">Odds ratio of a 2&times;2 table, with a Wald interval on the log scale and Fisher's exact p-value. The usual measure for a case-control study.</p>
+          <pre><code class="language-text">odds_ratio(a, b, c, d, conf_level?) -&gt; record{odds_ratio, ci_lower, ci_upper, p_value, chi2, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Exposed, with the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">b</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Exposed, without the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">c</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Unexposed, with the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">d</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Unexposed, without the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">#            ill   not ill
+# exposed       30      70
+# unexposed     10      90
+let odds = odds_ratio(30, 70, 10, 90)
+println("OR", round(odds.odds_ratio, 2), "95% CI", round(odds.ci_lower, 2), "to", round(odds.ci_upper, 2))
+println("Fisher p", round(odds.p_value, 4))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">A zero cell gets the Haldane correction (0.5 added to every cell), and <code>haldane_correction</code> says so.</p>
+        </section>
+
+        <section class="mb-12" id="risk_ratio">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">risk_ratio</span></h2>
+          <p class="text-slate-400 mt-2">Risk ratio (relative risk) of a 2&times;2 cohort table, with its interval.</p>
+          <pre><code class="language-text">risk_ratio(a, b, c, d, conf_level?) -&gt; record{risk_ratio, risk_exposed, risk_unexposed, ci_lower, ci_upper, p_value, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Exposed, with the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">b</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Exposed, without the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">c</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Unexposed, with the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">d</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Unexposed, without the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let rr = risk_ratio(30, 70, 10, 90)
+println("risk", rr.risk_exposed, "vs", rr.risk_unexposed, "RR", round(rr.risk_ratio, 2))</code></pre>
+        </section>
+
+        <section class="mb-12" id="attributable_risk">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">attributable_risk</span></h2>
+          <p class="text-slate-400 mt-2">Risk difference between exposed and unexposed, with the attributable fraction among the exposed, the population attributable fraction, and the number needed to treat or harm.</p>
+          <pre><code class="language-text">attributable_risk(a, b, c, d, conf_level?) -&gt; record{risk_diff, ci_lower, ci_upper, afe, paf, par, nnt, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Exposed, with the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">b</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Exposed, without the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">c</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Unexposed, with the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">d</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Unexposed, without the outcome</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let ar = attributable_risk(30, 70, 10, 90)
+println("risk difference", round(ar.risk_diff, 2), "PAF", ar.paf, "NNT", ar.nnt)</code></pre>
+        </section>
+
+        <section class="mb-12" id="mantel_haenszel">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">mantel_haenszel</span></h2>
+          <p class="text-slate-400 mt-2">Odds ratio pooled over strata, each a <code>[a, b, c, d]</code> table, with the Cochran-Mantel-Haenszel test and Woolf's test of whether the strata agree. Use it to adjust for a confounder such as age band or site.</p>
+          <pre><code class="language-text">mantel_haenszel(strata, conf_level?) -&gt; record{mh_or, ci_lower, ci_upper, cmh_chi2, p_value, woolf_p_value, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">strata</td><td class="py-2 px-3">list&lt;list&lt;int&gt;&gt;</td><td class="py-2 px-3">One <code>[a, b, c, d]</code> table per stratum</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let pooled = mantel_haenszel([[12, 38, 5, 45], [18, 32, 6, 44]])
+println("MH OR", round(pooled.mh_or, 2), "p", round(pooled.p_value, 4))
+println("strata agree? Woolf p", round(pooled.woolf_p_value, 2))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">A small Woolf p-value means the odds ratio differs between strata, and a single pooled value may hide that.</p>
+        </section>
+
+        <section class="mb-12" id="diagnostic_accuracy">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">diagnostic_accuracy</span></h2>
+          <p class="text-slate-400 mt-2">Sensitivity, specificity, predictive values, likelihood ratios and accuracy of a test against a reference standard, each with its interval.</p>
+          <pre><code class="language-text">diagnostic_accuracy(tp, fp, fn_count, tn, conf_level?) -&gt; record{sensitivity, specificity, ppv, npv, lr_pos, lr_neg, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">tp</td><td class="py-2 px-3">int</td><td class="py-2 px-3">True positives</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">fp</td><td class="py-2 px-3">int</td><td class="py-2 px-3">False positives</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">fn_count</td><td class="py-2 px-3">int</td><td class="py-2 px-3">False negatives</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">tn</td><td class="py-2 px-3">int</td><td class="py-2 px-3">True negatives</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let dx = diagnostic_accuracy(90, 15, 10, 185)
+println("sensitivity", dx.sensitivity, "specificity", dx.specificity)
+println("PPV", round(dx.ppv, 3), "NPV", round(dx.npv, 3), "LR+", round(dx.lr_pos, 1))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Predictive values depend on prevalence: these are for the prevalence in the table, here 1 in 3.</p>
+        </section>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">Rates and proportions</h2>
+
+        <section class="mb-12" id="incidence_rate">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">incidence_rate</span></h2>
+          <p class="text-slate-400 mt-2">Events per unit of person-time with an exact Poisson interval.</p>
+          <pre><code class="language-text">incidence_rate(events, person_time, multiplier?, conf_level?) -&gt; record{rate, ci_lower, ci_upper, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">events</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Number of new cases</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">person_time</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Total follow-up</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">multiplier?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Scales the rate: 1000 for per 1,000 person-years</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let ir = incidence_rate(24, 3150.5, 1000)
+println(round(ir.rate, 2), "per 1,000 person-years, 95% CI", round(ir.ci_lower, 2), "to", round(ir.ci_upper, 2))</code></pre>
+        </section>
+
+        <section class="mb-12" id="prevalence">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">prevalence</span></h2>
+          <p class="text-slate-400 mt-2">Proportion with the condition and its Wilson interval.</p>
+          <pre><code class="language-text">prevalence(cases, total, multiplier?, conf_level?) -&gt; record{prevalence, ci_lower, ci_upper, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">cases</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Number with the condition</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">total</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Number examined</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">multiplier?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Scales the result: 100 for a percentage</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let p = prevalence(42, 1200, 100)
+println(round(p.prevalence, 1), "%, 95% CI", round(p.ci_lower, 1), "to", round(p.ci_upper, 1))</code></pre>
+        </section>
+
+        <section class="mb-12" id="age_standardize">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">age_standardize</span></h2>
+          <p class="text-slate-400 mt-2">Directly age-standardised rate: the rate the population would have with the standard population's age structure, with a Fay-Feuer gamma interval. One entry per age group in each list.</p>
+          <pre><code class="language-text">age_standardize(cases, pop, std_pop, multiplier?, conf_level?) -&gt; record{adj_rate, crude_rate, ci_lower, ci_upper, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">cases</td><td class="py-2 px-3">list&lt;int&gt;</td><td class="py-2 px-3">Cases in each age group</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">pop</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Population in each age group</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">std_pop</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Standard population, same groups</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">multiplier?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Scales the rates: 100000 for per 100,000</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let std = age_standardize([5, 20, 60], [10000, 8000, 4000], [30000, 25000, 15000], 100000)
+println("crude", round(std.crude_rate, 1), "standardised", round(std.adj_rate, 1), "per 100,000")</code></pre>
+        </section>
+
+        <section class="mb-12" id="survey_mean">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">survey_mean</span></h2>
+          <p class="text-slate-400 mt-2">Weighted mean with a design-based standard error.</p>
+          <pre><code class="language-text">survey_mean(values, weights, conf_level?) -&gt; record{mean, se, ci_lower, ci_upper, deff, n_effective, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">values</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">One value per respondent</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">weights</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Sampling weights</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let m = survey_mean([3.2, 4.1, 5.0, 2.8], [1.5, 2.0, 1.0, 0.5])
+println("weighted mean", m.mean, "SE", round(m.se, 3))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Weights only: strata and clusters are not taken into account, so the standard error is too small for a clustered design.</p>
+        </section>
+
+        <section class="mb-12" id="survey_prop">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">survey_prop</span></h2>
+          <p class="text-slate-400 mt-2">Weighted proportion of 0/1 indicators with a design-based standard error.</p>
+          <pre><code class="language-text">survey_prop(indicators, weights, conf_level?) -&gt; record{proportion, se, ci_lower, ci_upper, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">indicators</td><td class="py-2 px-3">list&lt;int&gt;</td><td class="py-2 px-3">1 where the respondent has the attribute, 0 otherwise</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">weights</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Sampling weights</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">conf_level?</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Confidence level of the interval, 0.95 by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let share = survey_prop([1, 0, 1, 1, 0], [2.0, 1.0, 1.5, 1.0, 0.5])
+println("weighted proportion", share.proportion)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Weights only, as for <code>survey_mean</code>.</p>
+        </section>
+
+        <section class="mb-12" id="table1">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">table1</span></h2>
+          <p class="text-slate-400 mt-2">The baseline-characteristics table of a paper: mean &plusmn; SD for numeric columns and n (%) for categories, overall and by group, with a test p-value for each variable.</p>
+          <pre><code class="language-text">table1(table, group_col, vars?) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">One row per participant</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">group_col</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column that defines the groups</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">vars?</td><td class="py-2 px-3">list&lt;str&gt;</td><td class="py-2 px-3">Columns to summarise; all others by default</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let trial = table({
+  arm: ["drug", "drug", "drug", "drug", "placebo", "placebo", "placebo", "placebo"],
+  age: [54, 61, 47, 58, 50, 63, 45, 59],
+  sex: ["F", "M", "F", "F", "M", "M", "F", "M"]
+})
+println(table1(trial, "arm"))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Value labels and declared missing codes are used when the table has them: see <a href="data-files.html" class="text-violet-400 hover:text-violet-300">Spreadsheets &amp; Statistics Files</a>.</p>
+        </section>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">Outbreak investigation</h2>
+        <p class="mb-8">Held to R and lubridate in <code>outbreak_conformance_tests.rs</code>. Dates are ISO text, as <code>read_csv</code> and <code>read_excel</code> give them.</p>
+
+        <section class="mb-12" id="epi_week">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">epi_week</span></h2>
+          <p class="text-slate-400 mt-2">Epidemiological year and week of a date, with the week's first day and a label. <code>iso</code> weeks start on Monday, as WHO and ECDC count; <code>mmwr</code> weeks start on Sunday, as CDC counts.</p>
+          <pre><code class="language-text">epi_week(date, system?) -&gt; record{year, week, start, label}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">date</td><td class="py-2 px-3">str</td><td class="py-2 px-3">ISO date, such as <code>2025-12-29</code></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">system?</td><td class="py-2 px-3">str</td><td class="py-2 px-3"><code>iso</code> (default) or <code>mmwr</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(epi_week("2025-12-29"))
+println(epi_week("2025-12-29", "mmwr").label)</code></pre>
+          <p class="text-sm text-slate-500 mt-3">The week can belong to the next or previous year: 29 December 2025 is in ISO week 1 of 2026 and MMWR week 53 of 2025.</p>
+        </section>
+
+        <section class="mb-12" id="age_group">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">age_group</span></h2>
+          <p class="text-slate-400 mt-2">Age band of an age, or of each age in a list, from the lower bound of each band. <code>[0, 5, 15, 45, 65]</code> gives 0-4, 5-14, 15-44, 45-64 and 65+, as R's <code>cut(right = FALSE)</code>.</p>
+          <pre><code class="language-text">age_group(age, lower_bounds, labels?) -&gt; str | list</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">age</td><td class="py-2 px-3">number | list&lt;number&gt;</td><td class="py-2 px-3">One age or a list of ages</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">lower_bounds</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Lower bound of each band, increasing</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">labels?</td><td class="py-2 px-3">list&lt;str&gt;</td><td class="py-2 px-3">Names for the bands, one per bound</td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">println(age_group([3, 17, 44, 70], [0, 5, 15, 45, 65]))</code></pre>
+          <p class="text-sm text-slate-500 mt-3">An age below the first bound gives <code>nil</code>.</p>
+        </section>
+
+        <section class="mb-12" id="epi_curve">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">epi_curve</span></h2>
+          <p class="text-slate-400 mt-2">The epidemic curve: case counts per day, week or month, with every period from the first case to the last, including the empty ones, so a plot shows the gaps.</p>
+          <pre><code class="language-text">epi_curve(table, date_col, options?) -&gt; table{start, label, count, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">The line list, one row per case</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">date_col</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column of onset dates</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>interval</code> (day, week or month), <code>system</code> for weeks, <code>group</code> for one count column per group, <code>from</code> and <code>to</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let cases = table({
+  onset: ["2025-03-03", "2025-03-03", "2025-03-05", "2025-03-06", "2025-03-06", "2025-03-06", "2025-03-09", "2025-03-11"],
+  sex: ["F", "M", "F", "F", "M", "F", "M", "F"]
+})
+println(epi_curve(cases, "onset"))</code></pre>
+          <pre><code class="language-biolang">println(epi_curve(cases, "onset", {interval: "week", group: "sex"}))</code></pre>
+        </section>
+
+        <section class="mb-12" id="attack_rates">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">attack_rates</span></h2>
+          <p class="text-slate-400 mt-2">The food-history table of an outbreak investigation: for each yes/no exposure, the attack rate in the exposed and unexposed, the risk ratio with its interval, and Fisher's exact p-value.</p>
+          <pre><code class="language-text">attack_rates(table, outcome, exposures, options?) -&gt; table</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">One row per person interviewed</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">outcome</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Column that is 1 for ill, 0 for well</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">exposures</td><td class="py-2 px-3">list&lt;str&gt;</td><td class="py-2 px-3">Yes/no columns, one per food or exposure</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>conf_level</code></td></tr></tbody>
+          </table>
+          <pre><code class="language-biolang">let picnic = table({
+  ill:     [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0],
+  chicken: ["yes", "yes", "yes", "yes", "no", "no", "yes", "no", "no", "no", "yes", "yes"],
+  salad:   ["yes", "no", "yes", "no", "yes", "yes", "no", "yes", "no", "yes", "no", "no"]
+})
+attack_rates(picnic, "ill", ["chicken", "salad"])
+  |&gt; select("exposure", "attack_rate_exposed", "attack_rate_unexposed", "risk_ratio", "p_value")</code></pre>
+          <p class="text-sm text-slate-500 mt-3">Exposure columns may hold yes/no, true/false or 1/0. Any other answer is an error that names it, rather than being counted as no.</p>
+        </section>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="guided-statistics.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          <span>&larr;</span> Guided Statistics
+        </a>
+        <a href="string.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          String Operations <span>&rarr;</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
