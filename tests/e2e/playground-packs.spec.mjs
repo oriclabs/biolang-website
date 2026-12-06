@@ -18,7 +18,7 @@ test("pack problems appear in the examples menu and run", async ({ page }) => {
   const menu = page.locator("#pg-examples-menu");
 
   // The catalog is fetched after load, so the pack heading arrives late.
-  await expect(menu.locator("button", { hasText: "Rosalind — Bioinformatics Armory" })).toBeVisible({
+  await expect(menu.locator(".pg-ex-cat", { hasText: "Rosalind — Bioinformatics Armory" })).toBeVisible({
     timeout: 30_000,
   });
 

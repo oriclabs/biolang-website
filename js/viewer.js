@@ -2528,6 +2528,7 @@
           var g = Math.round(ratio < 0.5 ? ratio * 2 * 200 : (1 - ratio) * 2 * 200);
           var b = Math.round(ratio < 0.5 ? (1 - ratio * 2) * 255 : 0);
           td.style.background = "rgba(" + r + "," + g + "," + b + ",0.25)";
+          td.classList.add("heat-cell");
         }
         // Right-click context menu for copy (Feature 4)
         (function(rowData, colIndex) {
@@ -5888,11 +5889,11 @@
 
     // Nucleotide colors for screenshot
     var ntColors = {
-      A: isDark ? "#34d399" : "#059669", // green
-      T: isDark ? "#f87171" : "#dc2626", // red
+      A: isDark ? "#34d399" : "#047857", // green
+      T: isDark ? "#f87171" : "#b91c1c", // red
       C: isDark ? "#60a5fa" : "#2563eb", // blue
-      G: isDark ? "#fbbf24" : "#d97706", // amber
-      U: isDark ? "#f87171" : "#dc2626", // red (like T)
+      G: isDark ? "#fbbf24" : "#b45309", // amber
+      U: isDark ? "#f87171" : "#b91c1c", // red (like T)
       N: isDark ? "#94a3b8" : "#64748b"  // gray
     };
 
@@ -6032,6 +6033,7 @@
           } else {
             // Heatmap background for numeric columns
             var ssNumVal = typeof rawVal === "number" ? rawVal : parseFloat(rawVal);
+            var ssHeated = false;
             if (heatmapGlobal && heatmapCols[ci] && heatmapCols[ci].enabled && !isNaN(ssNumVal)) {
               var hm = heatmapCols[ci];
               var range = hm.max - hm.min || 1;
@@ -6041,26 +6043,27 @@
               var hb = Math.round(ratio < 0.5 ? (1 - ratio * 2) * 255 : 0);
               ctx.fillStyle = "rgba(" + hr + "," + hg + "," + hb + ",0.25)";
               ctx.fillRect(x, y, colWidths[ci], rowH);
+              ssHeated = true;
             }
-            // Determine text color
-            if (type === "num") {
-              ctx.fillStyle = isDark ? "#22d3ee" : "#0891b2";
+            // Determine text color; on a heat-map colour, plain text.
+            if (type === "num" && !ssHeated) {
+              ctx.fillStyle = isDark ? "#22d3ee" : "#0e7490";
             } else {
               ctx.fillStyle = isDark ? "#e2e8f0" : "#1e293b";
             }
             // Special column coloring
             if (colName === "FILTER") {
-              ctx.fillStyle = val === "PASS" ? (isDark ? "#34d399" : "#059669") : (isDark ? "#f87171" : "#dc2626");
+              ctx.fillStyle = val === "PASS" ? (isDark ? "#34d399" : "#047857") : (isDark ? "#f87171" : "#b91c1c");
             } else if (colName === "QUAL") {
               var q = parseFloat(val);
-              ctx.fillStyle = q >= 100 ? (isDark ? "#34d399" : "#059669") :
-                              q >= 30 ? (isDark ? "#fbbf24" : "#d97706") :
-                              (isDark ? "#f87171" : "#dc2626");
+              ctx.fillStyle = q >= 100 ? (isDark ? "#34d399" : "#047857") :
+                              q >= 30 ? (isDark ? "#fbbf24" : "#b45309") :
+                              (isDark ? "#f87171" : "#b91c1c");
             } else if (colName === "STRAND" || colName === "strand") {
               ctx.fillStyle = isDark ? "#a78bfa" : "#7c3aed";
             } else if (colName === "FLAG" || colName === "flag") {
               var flg = parseInt(val);
-              if (flg & 4) ctx.fillStyle = isDark ? "#f87171" : "#dc2626"; // unmapped
+              if (flg & 4) ctx.fillStyle = isDark ? "#f87171" : "#b91c1c"; // unmapped
             }
 
             // Quality string: render as heatmap bar (matching table view)
@@ -7477,7 +7480,7 @@
     bar.innerHTML = '<span>Add GC% column?</span>';
     var yesBtn = document.createElement("button");
     yesBtn.textContent = "Yes";
-    yesBtn.style.cssText = "background:var(--vw-green);color:#000;border:none;border-radius:6px;padding:4px 14px;cursor:pointer;font-size:12px;font-weight:600;";
+    yesBtn.style.cssText = "background:var(--vw-green);color:var(--vw-panel);border:none;border-radius:6px;padding:4px 14px;cursor:pointer;font-size:12px;font-weight:600;";
     yesBtn.addEventListener("click", function() {
       var seqCol = f.parsed.colTypes.indexOf("seq");
       if (seqCol >= 0) { pushUndo(); addComputedColumn(f, "gc", seqCol); }

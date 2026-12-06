@@ -24,7 +24,7 @@
     html:not(.dark){
       --bg:#f1f5f9;--p1:#fff;--p2:#f8fafc;--p3:#f1f5f9;
       --b:#e2e8f0;--bf:#7c3aed;
-      --acc:#7c3aed;--cy:#0891b2;--gn:#059669;--am:#d97706;--rd:#dc2626;--or:#ea580c;--pk:#db2777;
+      --acc:#7c3aed;--cy:#0e7490;--gn:#047857;--am:#b45309;--rd:#b91c1c;--or:#c2410c;--pk:#be185d;
       --tx:#1e293b;--dm:#475569;--mt:#cbd5e1;--ft:#5b6b82;
     }
     html,body{height:100%;font-family:var(--f);background:var(--bg);color:var(--tx);overflow:hidden;font-size:12px;line-height:1.5}
@@ -63,7 +63,7 @@
     .search-bar{display:flex;align-items:center;gap:8px;padding:6px 10px;border-bottom:1px solid var(--b);background:var(--p1);flex-shrink:0}
     .search-bar input{flex:1;background:var(--p2);border:1px solid var(--b);border-radius:4px;padding:5px 10px;color:var(--tx);outline:none}
     .search-bar input:focus{border-color:var(--bf);box-shadow:0 0 0 2px rgba(124,58,237,.15)}
-    .search-bar input::placeholder{color:var(--ft)}
+    .search-bar input::placeholder,#repl-input::placeholder{color:var(--ft)}
     .search-bar .filter{padding:4px 10px;border-radius:4px;border:1px solid var(--b);background:var(--p2);color:var(--dm);cursor:pointer}
     .search-bar .filter:hover{border-color:var(--acc);color:var(--tx)}
     .search-bar .filter.on{background:rgba(124,58,237,.15);color:var(--acc);border-color:var(--acc)}
@@ -130,7 +130,7 @@
     .editor-toolbar{display:flex;align-items:center;gap:6px;padding:4px 10px;background:var(--p2);border-bottom:1px solid var(--b);flex-shrink:0}
     .editor-toolbar button{padding:3px 10px;border-radius:4px;border:1px solid var(--b);background:var(--p2);color:var(--dm);cursor:pointer;font-size:11px}
     .editor-toolbar button:hover{border-color:var(--acc);color:var(--tx)}
-    .editor-toolbar button.run{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+    .editor-toolbar button.run{background:var(--bf);color:#fff;border-color:var(--bf);font-weight:600}
     .editor-toolbar .spacer{flex:1}
     .editor-toolbar .timing{font-size:10px;color:var(--ft)}
     .runtime-select{height:25px;max-width:150px;padding:0 7px;border:1px solid var(--b);border-radius:4px;background:var(--p1);color:var(--tx);outline:none}

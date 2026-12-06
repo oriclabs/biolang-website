@@ -19,6 +19,20 @@
   var varsBar    = document.getElementById('pg-vars');
   var exToggle   = document.getElementById('pg-examples-toggle');
   var exMenu     = document.getElementById('pg-examples-menu');
+  var exWrap     = document.getElementById('pg-examples');
+  var exLabel    = document.getElementById('pg-examples-label');
+  var exSearch   = document.getElementById('pg-examples-search');
+  var exList     = document.getElementById('pg-examples-list');
+  var exNone     = document.getElementById('pg-examples-none');
+  var announcer  = document.getElementById('pg-announce');
+  var copyBtn    = document.getElementById('pg-copy');
+  var shortcutEl = document.getElementById('pg-shortcut');
+  var editorHelp = document.getElementById('pg-editor-help');
+  var restoreBar = document.getElementById('pg-restore-bar');
+  var restoreBtn = document.getElementById('pg-restore');
+  var restoreText = document.getElementById('pg-restore-text');
+  var restoreDismiss = document.getElementById('pg-restore-dismiss');
+  var NO_VARS = '<span style="color:var(--pg-text-dim)">No variables</span>';
 
   if (!editor) return;
 
@@ -43,22 +57,89 @@
   editor.value = editor.value.replace(/^\n/, '');
   updateLineNumbers();
 
-  // ── Tab key support ──
+  // ── Your code, kept between visits ──
+  // In this browser only (localStorage); it is not sent anywhere. The
+  // starter code is not saved, so a first visit always shows the current one.
+  var SAVE_KEY = 'bl-playground-code';
+  var STARTER = editor.value;
+
+  function saveCode() {
+    try {
+      if (editor.value === STARTER) localStorage.removeItem(SAVE_KEY);
+      else localStorage.setItem(SAVE_KEY, editor.value);
+    } catch (e) { /* storage full or blocked: the editor still works */ }
+  }
+
+  function savedCode() {
+    try { return localStorage.getItem(SAVE_KEY); } catch (e) { return null; }
+  }
+
+  editor.addEventListener('input', saveCode);
+
+  // ── Keyboard ──
+  var IS_MAC = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent || '');
+  var SHORTCUT = IS_MAC ? '\u2318 Enter' : 'Ctrl+Enter';
+  var RUN_TITLE = 'Run (' + SHORTCUT + ')';
+  if (shortcutEl) shortcutEl.textContent = SHORTCUT;
+  runBtn.title = RUN_TITLE;
+  runBtn.setAttribute('aria-keyshortcuts', IS_MAC ? 'Meta+Enter' : 'Control+Enter');
+  if (editorHelp) {
+    editorHelp.textContent = 'Tab inserts two spaces. To leave the editor, press Escape, then Tab. '
+      + SHORTCUT + ' runs the code.';
+  }
+
+  // Tab indents, as in any code editor. On its own that would trap keyboard
+  // users in the editor, so Escape releases it: Escape then Tab moves on, as
+  // in VS Code and CodeMirror. Shift+Tab always moves back.
+  var tabLeaves = false;
+  editor.addEventListener('focus', function () { tabLeaves = false; });
   editor.addEventListener('keydown', function (e) {
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      var start = this.selectionStart;
-      var end = this.selectionEnd;
-      this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
-      this.selectionStart = this.selectionEnd = start + 2;
-      updateLineNumbers();
+    if (e.key === 'Escape') {
+      tabLeaves = true;
+      return;
     }
-    // Ctrl+Enter to run
+    if (e.key === 'Tab') {
+      if (tabLeaves || e.shiftKey) {
+        tabLeaves = false;
+        return;
+      }
+      e.preventDefault();
+      // insertText keeps the browser's undo history; the fallback does not.
+      var inserted = false;
+      try { inserted = document.execCommand('insertText', false, '  '); } catch (err) { inserted = false; }
+      if (!inserted) {
+        var start = this.selectionStart;
+        var end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + '  ' + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 2;
+        updateLineNumbers();
+        saveCode();
+      }
+      return;
+    }
+    if (e.key !== 'Shift') tabLeaves = false;
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
       e.preventDefault();
       runCode();
     }
   });
+
+  // ── Screen readers ──
+  // A run is announced as a summary; reading out every line would bury it.
+  function announce(text) {
+    if (!announcer) return;
+    announcer.textContent = '';
+    setTimeout(function () { announcer.textContent = text; }, 50);
+  }
+
+  function describeOutput() {
+    var lines = output.querySelectorAll('.pg-output-line:not(.pg-output-note)').length;
+    var figures = output.querySelectorAll('svg').length;
+    var parts = [];
+    if (lines) parts.push(lines + (lines === 1 ? ' line' : ' lines') + ' of output');
+    if (figures) parts.push(figures + (figures === 1 ? ' figure' : ' figures'));
+    return parts.length ? parts.join(' and ') + '.' : 'No output.';
+  }
 
   // ── WASM loading ──
   var RUN_LABEL = '<svg width="12" height="14" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 0l12 7-12 7z"/></svg> Run';
@@ -145,13 +226,19 @@
       } else if (result.error) {
         appendOutput(result.error, 'error');
       }
+      // Say so, rather than leaving the panel looking as if nothing ran.
+      if (!output.firstChild) appendOutput('The code ran and printed nothing.', 'note');
 
-      finishRun(t0);
+      var took = finishRun(t0);
+      announce(result.ok
+        ? 'Run finished in ' + took + '. ' + describeOutput()
+        : 'Run finished with an error: ' + String(result.error || '').split('\n')[0]);
       updateVarsBar();
     }, function (err) {
       if (err && err.stopped) return; // stopRun() has reported it
       appendOutput('Runtime error: ' + err.message, 'error');
       finishRun(t0);
+      announce('Run finished with an error: ' + err.message);
     });
   }
 
@@ -163,23 +250,28 @@
     var restarted = engine.stop();
     finishRun(null);
     appendOutput('Stopped. Variables were cleared.', 'stdout');
-    varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
+    announce('Stopped. Variables were cleared.');
+    varsBar.innerHTML = NO_VARS;
     statusDot.classList.add('loading');
     statusText.textContent = 'Restarting';
     restarted.then(function () {}, function () {});
     whenReady();
   }
 
+  // Returns how long the run took, as shown beside the output.
   function finishRun(t0) {
+    var took = '';
     if (t0 !== null) {
       var elapsed = performance.now() - t0;
-      timingEl.textContent = elapsed < 1 ? '<1ms' : Math.round(elapsed) + 'ms';
+      took = elapsed < 1 ? '<1ms' : Math.round(elapsed) + 'ms';
+      timingEl.textContent = took;
       statusText.textContent = 'Ready';
     }
     running = false;
     runBtn.classList.remove('running');
     runBtn.innerHTML = RUN_LABEL;
-    runBtn.title = 'Run code';
+    runBtn.title = RUN_TITLE;
+    return took;
   }
 
   function appendOutput(text, kind, typeName) {
@@ -187,6 +279,7 @@
     line.className = 'pg-output-line';
     if (kind === 'error') line.className += ' pg-output-error';
     else if (kind === 'result') line.className += ' pg-output-result';
+    else if (kind === 'note') line.className += ' pg-output-note';
     else line.className += ' pg-output-stdout';
     line.textContent = text;
 
@@ -220,7 +313,7 @@
     engine.listVariables().then(function (varsJson) {
       var vars = JSON.parse(varsJson);
       if (vars.length === 0) {
-        varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
+        varsBar.innerHTML = NO_VARS;
         return;
       }
       var html = '';
@@ -243,16 +336,29 @@
   clearBtn.addEventListener('click', function () {
     output.innerHTML = '';
     timingEl.textContent = '';
+    showWelcome();
   });
 
+  // Forgets the variables; what earlier runs printed stays.
   resetBtn.addEventListener('click', function () {
     if (!ready || running) return;
     engine.reset().then(function () {
-      output.innerHTML = '';
-      timingEl.textContent = '';
-      varsBar.innerHTML = '<span style="color:var(--pg-text-dim)">No variables</span>';
-      appendOutput('Interpreter state reset.', 'stdout');
+      varsBar.innerHTML = NO_VARS;
+      var welcome = output.querySelector('.pg-welcome');
+      if (welcome) welcome.remove();
+      appendOutput('Variables cleared.', 'note');
+      announce('Variables cleared.');
     }).catch(function () {});
+  });
+
+  if (copyBtn) copyBtn.addEventListener('click', function () {
+    if (output.querySelector('.pg-welcome')) return;
+    var text = output.innerText.trim();
+    if (!text) return;
+    var copied = navigator.clipboard && navigator.clipboard.writeText
+      ? navigator.clipboard.writeText(text) : Promise.reject();
+    copied.then(function () { flash(copyBtn, 'Copied'); },
+                function () { flash(copyBtn, 'Could not copy'); });
   });
 
   // ── Format ──
@@ -263,6 +369,7 @@
       if (typeof formatted !== 'string' || formatted === editor.value) return;
       editor.value = formatted;
       updateLineNumbers();
+      saveCode();
     }).catch(function () { /* code that does not parse is left as it is */ });
   });
 
@@ -312,18 +419,21 @@
                 function () { flash(shareBtn, 'Link is in the address bar'); });
   });
 
+  // True when the address held a shared link, readable or not.
   function loadShared() {
-    if (location.hash.indexOf(SHARE_PREFIX) !== 0) return;
+    if (location.hash.indexOf(SHARE_PREFIX) !== 0) return false;
     var code = decodeShared(location.hash.slice(SHARE_PREFIX.length));
     if (code === null) {
       appendOutput('This link does not hold readable code.', 'error');
-      return;
+      return true;
     }
     editor.value = code;
     updateLineNumbers();
+    var welcome = output.querySelector('.pg-welcome');
+    if (welcome) welcome.remove();
     appendOutput('Code from a shared link. Read it, then press Run.', 'stdout');
+    return true;
   }
-  loadShared();
   window.addEventListener('hashchange', loadShared);
 
   // ── Examples dropdown ──
@@ -494,19 +604,30 @@
     }
   ];
 
+  // Code that came from an example: replacing it loses nothing of the user's.
+  var knownCode = {};
+  knownCode[STARTER] = true;
+  EXAMPLES.forEach(function (ex) { if (ex.code) knownCode[ex.code] = true; });
+
+  function indexOfExample(name) {
+    for (var i = 0; i < EXAMPLES.length; i++) if (EXAMPLES[i].name === name) return i;
+    return -1;
+  }
+
   function buildExamplesMenu() {
     var html = '';
     for (var i = 0; i < EXAMPLES.length; i++) {
       var ex = EXAMPLES[i];
       if (ex.cat) {
-        html += '<button class="pg-ex-cat" disabled>' + escapeHtml(ex.cat) + '</button>';
+        html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(ex.cat) + '</div>';
       } else {
-        html += '<button data-ex="' + i + '">' + escapeHtml(ex.name) + '</button>';
+        html += '<button type="button" data-ex="' + i + '">' + escapeHtml(ex.name) + '</button>';
       }
     }
-    exMenu.innerHTML = html;
+    exList.innerHTML = html;
+    updateExampleCount();
 
-    exMenu.addEventListener('click', function (e) {
+    exList.addEventListener('click', function (e) {
       var packBtn = e.target.closest('[data-pack-ex]');
       if (packBtn) {
         loadPackProblem(packBtn.dataset.packEx, packBtn);
@@ -514,18 +635,140 @@
       }
       var btn = e.target.closest('[data-ex]');
       if (!btn) return;
-      var idx = parseInt(btn.dataset.ex, 10);
-      var ex = EXAMPLES[idx];
-      if (ex && ex.code) {
-        loadIntoEditor(ex.code);
-      }
+      var ex = EXAMPLES[parseInt(btn.dataset.ex, 10)];
+      if (ex && ex.code) loadIntoEditor(ex.code, ex.name);
     });
   }
 
-  function loadIntoEditor(code) {
+  function exampleButtons() {
+    return Array.prototype.slice.call(exList.querySelectorAll('[data-ex],[data-pack-ex]'));
+  }
+
+  function updateExampleCount() {
+    exLabel.textContent = 'Examples (' + exampleButtons().length + ')';
+  }
+
+  // Every word typed must appear in the example's name or its group's.
+  function filterExamples() {
+    var words = exSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var heading = null;
+    var headingShown = false;
+    var any = false;
+    function closeGroup() { if (heading) heading.style.display = headingShown ? '' : 'none'; }
+    var nodes = exList.children;
+    for (var i = 0; i < nodes.length; i++) {
+      var node = nodes[i];
+      if (node.classList.contains('pg-ex-cat')) {
+        closeGroup();
+        heading = node;
+        headingShown = false;
+        continue;
+      }
+      var hay = ((heading ? heading.textContent : '') + ' ' + node.textContent).toLowerCase();
+      var show = words.every(function (w) { return hay.indexOf(w) >= 0; });
+      node.style.display = show ? '' : 'none';
+      if (show) { headingShown = true; any = true; }
+    }
+    closeGroup();
+    exNone.hidden = any;
+  }
+
+  function visibleExamples() {
+    return exampleButtons().filter(function (b) { return b.style.display !== 'none'; });
+  }
+
+  function openExamples() {
+    exMenu.classList.add('open');
+    exToggle.setAttribute('aria-expanded', 'true');
+    exSearch.value = '';
+    filterExamples();
+    exSearch.focus();
+  }
+
+  function closeExamples(returnFocus) {
+    if (!exMenu.classList.contains('open')) return;
+    exMenu.classList.remove('open');
+    exToggle.setAttribute('aria-expanded', 'false');
+    if (returnFocus) exToggle.focus();
+  }
+
+  // ── First visit: what to do, where the output will go ──
+  var STARTERS = ['Hello DNA', 'GC Content Analysis', 'K-mer Counting', 'Descriptive Stats'];
+
+  function showWelcome() {
+    if (output.firstChild) return;
+    var box = document.createElement('div');
+    box.className = 'pg-welcome';
+    var intro = document.createElement('p');
+    intro.textContent = 'Press Run (' + SHORTCUT + ') to run the code in the editor, or start from an example:';
+    box.appendChild(intro);
+    var list = document.createElement('div');
+    list.className = 'pg-starters';
+    STARTERS.forEach(function (name) {
+      var i = indexOfExample(name);
+      if (i < 0) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pg-btn pg-btn-secondary';
+      b.dataset.starter = String(i);
+      b.textContent = name;
+      list.appendChild(b);
+    });
+    box.appendChild(list);
+    var all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'pg-link';
+    all.id = 'pg-browse';
+    all.textContent = 'Browse all examples';
+    box.appendChild(all);
+    output.appendChild(box);
+  }
+
+  output.addEventListener('click', function (e) {
+    var starter = e.target.closest('[data-starter]');
+    if (starter) {
+      var ex = EXAMPLES[parseInt(starter.dataset.starter, 10)];
+      if (ex) loadIntoEditor(ex.code, ex.name);
+      return;
+    }
+    if (e.target.closest('#pg-browse')) {
+      e.stopPropagation();
+      openExamples();
+    }
+  });
+
+  // ── Loading an example keeps what it replaced ──
+  var stashed = null;
+
+  function hideRestore() {
+    stashed = null;
+    restoreBar.hidden = true;
+  }
+
+  restoreBtn.addEventListener('click', function () {
+    if (stashed === null) return;
+    editor.value = stashed;
+    hideRestore();
+    updateLineNumbers();
+    saveCode();
+    editor.focus();
+    announce('Your code is back in the editor.');
+  });
+  restoreDismiss.addEventListener('click', hideRestore);
+
+  function loadIntoEditor(code, name) {
+    var previous = editor.value;
+    if (previous !== code && previous.trim() && !knownCode[previous]) stashed = previous;
+    knownCode[code] = true;
+    if (stashed !== null) {
+      restoreText.textContent = 'Replaced your code with '
+        + (name ? '\u201c' + name + '\u201d' : 'an example') + '.';
+      restoreBar.hidden = false;
+    }
     editor.value = code;
     updateLineNumbers();
-    exMenu.classList.remove('open');
+    saveCode();
+    closeExamples(false);
     // Start clean and run. A script still running is stopped first, which
     // replaces the interpreter: the example then has to wait for the new one,
     // as it does when the page itself has not finished loading. Running at
@@ -564,7 +807,7 @@
       .then(function (catalog) {
         var html = '';
         (catalog.packs || []).forEach(function (pack) {
-          html += '<button class="pg-ex-cat" disabled>' + escapeHtml(pack.name) + '</button>';
+          html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(pack.name) + '</div>';
           (pack.index || []).forEach(function (problem) {
             var key = pack.id + ':' + problem.id;
             packProblems[key] = { pack: pack, problem: problem };
@@ -573,12 +816,17 @@
             var suffix = problem.network ? ' · needs NCBI'
               : problem.status !== 'solved' ? ' · partial'
               : '';
-            html += '<button data-pack-ex="' + escapeHtml(key) + '">'
-              + escapeHtml(problem.id + ' — ' + problem.title) + escapeHtml(suffix)
+            html += '<button type="button" data-pack-ex="' + escapeHtml(key) + '">'
+              + escapeHtml(problem.id + ' — ' + problem.title)
+              + (suffix ? '<span class="pg-ex-note">' + escapeHtml(suffix) + '</span>' : '')
               + '</button>';
           });
         });
-        if (html) exMenu.insertAdjacentHTML('beforeend', html);
+        if (html) {
+          exList.insertAdjacentHTML('beforeend', html);
+          updateExampleCount();
+          filterExamples();
+        }
       })
       .catch(function () { /* no catalog published; built-in examples still work */ });
   }
@@ -587,22 +835,23 @@
     var entry = packProblems[key];
     if (!entry) return;
     var pack = entry.pack;
+    var title = entry.problem.id + ' — ' + entry.problem.title;
     var cached = packBundles[pack.id];
     if (cached) {
-      loadIntoEditor(cached.files[entry.problem.file] || '');
+      loadIntoEditor(cached.files[entry.problem.file] || '', title);
       return;
     }
-    var label = btn.textContent;
+    var label = btn.innerHTML;
     btn.textContent = 'Downloading ' + pack.name + '…';
     fetch(packsBase() + '/' + pack.bundle.file)
       .then(function (response) { return response.ok ? response.json() : Promise.reject(); })
       .then(function (bundle) {
         packBundles[pack.id] = bundle;
-        btn.textContent = label;
-        loadIntoEditor(bundle.files[entry.problem.file] || '');
+        btn.innerHTML = label;
+        loadIntoEditor(bundle.files[entry.problem.file] || '', title);
       })
       .catch(function () {
-        btn.textContent = label;
+        btn.innerHTML = label;
         // Report rather than leaving a button that quietly does nothing.
         if (statusText) statusText.textContent = 'Could not download ' + pack.name;
       });
@@ -613,14 +862,46 @@
 
   exToggle.addEventListener('click', function (e) {
     e.stopPropagation();
-    exMenu.classList.toggle('open');
+    if (exMenu.classList.contains('open')) closeExamples(false);
+    else openExamples();
   });
-  document.addEventListener('click', function () {
-    exMenu.classList.remove('open');
+  document.addEventListener('click', function () { closeExamples(false); });
+  exMenu.addEventListener('click', function (e) { e.stopPropagation(); });
+  exSearch.addEventListener('input', filterExamples);
+
+  // Arrow keys move through the list, Escape closes it; focus leaving the
+  // menu closes it too, so it never sits open behind the keyboard.
+  exMenu.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeExamples(true);
+      return;
+    }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
+    var items = visibleExamples();
+    if (!items.length) return;
+    var at = items.indexOf(document.activeElement);
+    if ((e.key === 'Home' || e.key === 'End') && at < 0) return;
+    e.preventDefault();
+    if (e.key === 'Home') items[0].focus();
+    else if (e.key === 'End') items[items.length - 1].focus();
+    else if (e.key === 'ArrowDown') items[at < 0 ? 0 : Math.min(at + 1, items.length - 1)].focus();
+    else if (at <= 0) exSearch.focus();
+    else items[at - 1].focus();
   });
-  exMenu.addEventListener('click', function (e) {
-    e.stopPropagation();
+  exWrap.addEventListener('focusout', function (e) {
+    if (e.relatedTarget && !exWrap.contains(e.relatedTarget)) closeExamples(false);
   });
+
+  // A shared link wins over saved code; saved code over the starter.
+  if (!loadShared()) {
+    var saved = savedCode();
+    if (saved) {
+      editor.value = saved;
+      updateLineNumbers();
+    }
+    showWelcome();
+  }
 
   // ── Utility ──
   function escapeHtml(str) {
