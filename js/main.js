@@ -239,8 +239,31 @@
     });
   }
 
+  // ── Home hero: take the edited example to the Playground ──
+  // The Playground opens code from #code=<base64url>, the form its Share
+  // button writes, so the link always holds what is in the editor now.
+  var MAX_PLAYGROUND_LINK = 8000;
+
+  function initHeroPlaygroundLink() {
+    var link = document.getElementById('hero-playground-link');
+    var editor = document.querySelector('[aria-label="Editable BioLang example"]');
+    if (!link || !editor || typeof TextEncoder === 'undefined') return;
+    function update() {
+      var bytes = new TextEncoder().encode(editor.innerText.replace(/\n+$/, ''));
+      var binary = '';
+      for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      var encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      var href = 'playground.html#code=' + encoded;
+      // Too long for a link: open the Playground without it rather than fail.
+      link.href = href.length > MAX_PLAYGROUND_LINK ? 'playground.html' : href;
+    }
+    editor.addEventListener('input', update);
+    update();
+  }
+
   function initAll() {
     initRowLinks();
+    initHeroPlaygroundLink();
     loadComponents().finally(function () {
       clearTimeout(revealTimeout);
     });
