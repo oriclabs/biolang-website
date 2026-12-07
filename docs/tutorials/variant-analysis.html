@@ -125,7 +125,7 @@ println(f"Rare variants (AF&lt;1%):    {len(rare)}")</code></pre>
 # Count variant types using value_counts on a table
 passed
   |> map(|v| {chrom: v.chrom, pos: v.pos, vtype: v.variant_type})
-  |> to_table()
+  |> table()
   |> into type_table
 
 value_counts(type_table, "vtype") |> into type_counts
@@ -141,7 +141,7 @@ println(f"\nTi/Tv ratio: {round(ti_tv, 3)}")</code></pre>
         <pre><code class="language-biolang"># Count variants per chromosome
 let chrom_table = passed
   |> map(|v| {chromosome: v.chrom, pos: v.pos})
-  |> to_table()
+  |> table()
 
 value_counts(chrom_table, "chromosome")
   |> rename("value", "chromosome")
@@ -215,7 +215,7 @@ let summary = high_impact
     impact:      a.impact,
     af:          a.variant.info.AF,
   })
-  |> to_table()
+  |> table()
   |> arrange("quality", "desc")
 
 println("\n=== High-Impact Variants ===")
@@ -236,7 +236,7 @@ let het_table = passed
     is_het: v.is_het,
     is_hom: v.is_hom_alt,
   })
-  |> to_table()
+  |> table()
 
 # Count heterozygous variants
 let het_only = filter(het_table, |row| row.is_het == true)
@@ -260,7 +260,7 @@ let plot_data = passed
     quality: v.quality,
     dp:      v.info.DP,
   })
-  |> to_table()
+  |> table()
 
 # Scatter plot of quality by position
 plot(plot_data, {
@@ -296,7 +296,7 @@ fn analyze_vcf(input, output_dir) {
   # 2. Classify using built-in variant_type
   let type_tbl = filtered
     |> map(|v| {vtype: v.variant_type})
-    |> to_table()
+    |> table()
   let types = value_counts(type_tbl, "vtype")
   println(f"\nVariant types:")
   println(types)
@@ -313,7 +313,7 @@ fn analyze_vcf(input, output_dir) {
   # 4. Summarize by consequence type
   let conseq_tbl = annotated
     |> map(|a| {consequence: a.consequence})
-    |> to_table()
+    |> table()
   let by_consequence = value_counts(conseq_tbl, "consequence")
   println(f"\nConsequence types:")
   println(by_consequence)
@@ -322,7 +322,7 @@ fn analyze_vcf(input, output_dir) {
   let summary = filtered |> map(|v| {
     chrom: v.chrom, pos: v.pos, ref: v.ref,
     alt: v.alt, quality: v.quality, vtype: v.variant_type,
-  }) |> to_table()
+  }) |> table()
 
   write_csv(summary, f"{output_dir}/filtered_variants.csv")
 

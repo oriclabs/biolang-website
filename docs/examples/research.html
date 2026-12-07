@@ -320,10 +320,10 @@ let adjusted = p_adjust(pvalues, "bh")
 de_results = de_results
   |> enumerate()
   |> map(|pair| merge(pair[1], {padj: adjusted[pair[0]]}))
-  |> to_table()
+  |> table()
 
 de_results = de_results
-  |> sort_by(|a, b| a.padj - b.padj)
+  |> sort_by(|r| r.padj)
 
 println("Top hits by adjusted p-value:")
 de_results |> filter(|row| row.padj &lt; 0.05)
@@ -360,7 +360,7 @@ ora_results |> each(|row| println(f"  {row.term}\tp={row.pvalue}\toverlap={row.o
 
 let ranked_genes = de_results
   |> mutate("rank_score", |row| -log2(row.pvalue) * (row.log2fc |> sign()))
-  |> sort_by(|a, b| b.rank_score - a.rank_score)
+  |> sort_by(|r| -r.rank_score)
 
 let gsea_results = gsea(ranked_genes |> select("gene", "rank_score"), gene_sets)
 
@@ -496,11 +496,11 @@ println("=== Identify Significant Hits ===")
 
 let gw_significant = qc_pass
   |> filter(|row| row.pvalue &lt; 5e-8)
-  |> sort_by(|a, b| a.pvalue - b.pvalue)
+  |> sort_by(|r| r.pvalue)
 
 let suggestive = qc_pass
   |> filter(|row| row.pvalue >= 5e-8 && row.pvalue &lt; 1e-5)
-  |> sort_by(|a, b| a.pvalue - b.pvalue)
+  |> sort_by(|r| r.pvalue)
 
 println("Genome-wide significant (p &lt; 5e-8): " + str(len(gw_significant)) + " SNPs")
 println("Suggestive (5e-8 &lt;= p &lt; 1e-5): " + str(len(suggestive)) + " SNPs")
@@ -696,7 +696,7 @@ let diff_results = range(0, n_taxa) |> map(|i|
 )
 
 let diff_table = diff_results
-  |> sort_by(|a, b| a.p_value - b.p_value)
+  |> sort_by(|r| r.p_value)
   |> filter(|r| r.p_value &lt; 0.05)
 
 println("Differentially abundant taxa (p &lt; 0.05):")
@@ -1032,7 +1032,7 @@ let gene_stats = table(gene_names |> map(|g| {
    median_lfc: median(guides.lfc_treat_vs_plasmid),
    fitness_lfc: mean(guides.lfc_untreat_vs_plasmid)}
 }))
-gene_stats = gene_stats |> sort_by(|a, b| b.median_lfc - a.median_lfc)
+gene_stats = gene_stats |> sort_by(|r| -r.median_lfc)
 
 # ── 7. Statistical Testing ──
 let ctrl_lfcs = lfc |> filter(|r| r.gene == "NT_ctrl") |> select("lfc_treat_vs_plasmid")
@@ -1046,14 +1046,14 @@ let adj_pvals = p_adjust(gene_pvals.p_value, "bh")
 let gene_results = gene_pvals
   |> enumerate()
   |> map(|pair| merge(pair[1], {p_adj: adj_pvals[pair[0]]}))
-  |> to_table()
+  |> table()
 
 # ── 8. Hit Identification ──
 println("=== Hit Identification ===")
 
 let resistance_hits = gene_results
   |> filter(|r| r.median_lfc > 1.0 && r.p_adj &lt; 0.05)
-  |> sort_by(|a, b| b.median_lfc - a.median_lfc)
+  |> sort_by(|r| -r.median_lfc)
 
 let sensitizer_hits = gene_results
   |> filter(|r| r.median_lfc &lt; -1.0 && r.p_adj &lt; 0.05)
@@ -1155,7 +1155,7 @@ println("Total H3K27ac coverage: " + str(total_cov) + " bp")
 # ── 4. Super-Enhancer Identification ──────────────────────────
 println("=== Super-Enhancer Identification ===")
 
-let signals_sorted = peaks |> sort_by(|a, b| b.signal - a.signal) |> map(|p| p.signal)
+let signals_sorted = peaks |> sort_by(|r| -r.signal) |> map(|p| p.signal)
 let threshold = signals_sorted |> median()
 
 let super_enhancers = peaks |> filter(|p| p.signal >= threshold)
@@ -1395,7 +1395,7 @@ let scored = functional |> mutate("cadd_score", |v| {
     else 22.0
 })
 
-let ranked = scored |> sort_by(|a, b| b.cadd_score - a.cadd_score)
+let ranked = scored |> sort_by(|r| -r.cadd_score)
 
 # ── 4. Gene-Disease Association Lookup ─────────────────────────
 println("=== Gene-Disease Association Lookup ===")

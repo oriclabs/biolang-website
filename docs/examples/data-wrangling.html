@@ -45,12 +45,12 @@ let samples = read_csv("examples/sample-data/samples.csv")
 samples |> head(5) |> print
 
 # TSV is tab-delimited
-let data = tsv("data.txt")
+let data = read_tsv("data.txt")
 data |> describe |> print</code></pre>
 
         <h3>TSV files</h3>
         <pre><code class="language-biolang"># Read a TSV file (e.g., gene expression matrix)
-let expr = tsv("expression_matrix.tsv")
+let expr = read_tsv("expression_matrix.tsv")
 println(f"Rows: {len(expr)}")
 expr |> describe |> print</code></pre>
 
@@ -74,14 +74,14 @@ data |> select("gene_id", "sample_1", "sample_2") |> head(10) |> print
 data |> drop_cols("internal_id", "notes") |> write_csv("clean.csv")</code></pre>
 
         <h3>Renaming columns</h3>
-        <pre><code class="language-biolang">let data = tsv("results.tsv")
+        <pre><code class="language-biolang">let data = read_tsv("results.tsv")
 data
   |> rename("chr", "chrom")
   |> rename("pos", "position")
   |> write_tsv("renamed.tsv")</code></pre>
 
         <h3>Adding computed columns</h3>
-        <pre><code class="language-biolang">let variants = tsv("variants.tsv")
+        <pre><code class="language-biolang">let variants = read_tsv("variants.tsv")
 variants
   |> mutate("length", |row| { row["end"] - row["start"] })
   |> mutate("label", |row| {
@@ -111,10 +111,10 @@ sig |> write_csv("significant_genes.csv")</code></pre>
         <pre><code class="language-biolang">let data = read_csv("data/expression.csv")
 
 # Sort by a single column
-data |> sort_by(|a, b| a.pvalue - b.pvalue) |> head(20) |> print
+data |> sort_by(|r| r.pvalue) |> head(20) |> print
 
 # Sort descending
-data |> sort_by(|a, b| b.log2fc - a.log2fc) |> head(10) |> print
+data |> sort_by(|r| -r.log2fc) |> head(10) |> print
 
 # Multi-column sort: arrange() takes the columns in priority order
 data |> arrange("condition", "pvalue") |> write_csv("sorted.csv")</code></pre>
@@ -122,7 +122,7 @@ data |> arrange("condition", "pvalue") |> write_csv("sorted.csv")</code></pre>
         <h2>Grouping and Aggregation</h2>
 
         <h3>Group by and summarize</h3>
-        <pre><code class="language-biolang">let counts = tsv("gene_counts.tsv")
+        <pre><code class="language-biolang">let counts = read_tsv("gene_counts.tsv")
 
 # Count genes per chromosome
 counts
@@ -133,7 +133,7 @@ counts
     avg_length: rows |> map(|r| r.length) |> mean,
     max_expr: rows |> map(|r| r.expression) |> max
   })
-  |> sort_by(|a, b| b.n_genes - a.n_genes)
+  |> sort_by(|r| -r.n_genes)
   |> print</code></pre>
 
         <h3>Pivot / reshape</h3>
@@ -152,8 +152,8 @@ long_data
         <h2>Merging and Joining</h2>
 
         <h3>Join tables</h3>
-        <pre><code class="language-biolang">let genes = tsv("genes.tsv")        # gene_id, gene_name, chrom
-let counts = tsv("examples/sample-data/counts.tsv")  # chrom, start, end, count
+        <pre><code class="language-biolang">let genes = read_tsv("genes.tsv")        # gene_id, gene_name, chrom
+let counts = read_tsv("examples/sample-data/counts.tsv")  # chrom, start, end, count
 
 # Inner join on gene_id
 let merged = genes |> inner_join(counts, "gene_id")
@@ -180,7 +180,7 @@ labeled |> write_csv("labeled_results.csv")</code></pre>
 
         <h2>String Operations on Data</h2>
 
-        <pre><code class="language-biolang">let data = tsv("annotations.tsv")
+        <pre><code class="language-biolang">let data = read_tsv("annotations.tsv")
 
 # Extract gene symbol from description
 data
@@ -194,7 +194,7 @@ data
 
         <pre><code class="language-biolang">let results = read_csv("data/expression.csv")
   |> filter(|row| { row["quality"] |> float > 30.0 })
-  |> sort_by(|a, b| b.score - a.score)
+  |> sort_by(|r| -r.score)
 
 # Write in multiple formats
 results |> write_csv("output.csv")

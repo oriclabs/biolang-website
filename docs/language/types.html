@@ -25,7 +25,7 @@
         <h1>Type System</h1>
         <p>
           BioLang is dynamically typed. Every value carries its type at runtime, and you never
-          write type annotations. Use <code>typeof()</code> to inspect a value's type.
+          write type annotations. Use <code>type()</code> to inspect a value's type.
         </p>
 
         <h2>Primitive Types</h2>
@@ -37,7 +37,7 @@ let big = 1_000_000
 let negative = -17
 
 println(f"count={count}, big={big}, negative={negative}")
-println(f"Type: {typeof(count)}")</code></pre>
+println(f"Type: {type(count)}")</code></pre>
 
         <h3>Float</h3>
         <p>64-bit IEEE 754 floating-point numbers:</p>
@@ -46,7 +46,7 @@ let tiny = 1.0e-10
 
 println(f"pi={pi}")
 println(f"tiny={tiny}")
-println(f"Type: {typeof(pi)}")</code></pre>
+println(f"Type: {type(pi)}")</code></pre>
 
         <h3>Str</h3>
         <p>UTF-8 strings with f-string interpolation:</p>
@@ -58,7 +58,7 @@ println(greeting)
 println(upper(name))
 println(substr(name, 0, 3))
 println(split("A,B,C", ","))
-println(f"Type: {typeof(name)}")</code></pre>
+println(f"Type: {type(name)}")</code></pre>
 
         <h3>Bool</h3>
         <pre><code class="language-biolang">let yes = true
@@ -67,7 +67,7 @@ let result = 5 > 3
 let combined = yes && !no
 
 println(f"yes={yes}, no={no}, 5>3={result}, combined={combined}")
-println(f"Type: {typeof(yes)}")</code></pre>
+println(f"Type: {type(yes)}")</code></pre>
 
         <h3>Nil</h3>
         <p>
@@ -75,7 +75,7 @@ println(f"Type: {typeof(yes)}")</code></pre>
         </p>
         <pre><code class="language-biolang">let nothing = nil
 println(f"Value: {nothing}")
-println(f"Type: {typeof(nothing)}")
+println(f"Type: {type(nothing)}")
 
 # Use ?? for nil coalescing
 let safe = nothing ?? "default"
@@ -89,7 +89,7 @@ println(f"Safe: {safe}")</code></pre>
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCG"
 println(f"Sequence: {seq}")
-println(f"Type: {typeof(seq)}")
+println(f"Type: {type(seq)}")
 println(f"Length: {seq_len(seq)} bp")
 println(f"GC content: {gc_content(seq)}")
 
@@ -106,7 +106,7 @@ println(f"Base counts: {counts}")</code></pre>
         </p>
         <pre><code class="language-biolang">let mrna = rna"AUGCGAUUCGAA"
 println(f"RNA: {mrna}")
-println(f"Type: {typeof(mrna)}")
+println(f"Type: {type(mrna)}")
 
 let protein = translate(mrna)
 println(f"Protein: {protein}")
@@ -122,7 +122,7 @@ println(f"Transcribed: {rna_from_dna}")</code></pre>
         </p>
         <pre><code class="language-biolang">let prot = protein"MKTLLILAVS"
 println(f"Protein: {prot}")
-println(f"Type: {typeof(prot)}")
+println(f"Type: {type(prot)}")
 println(f"Length: {seq_len(prot)} aa")</code></pre>
 
         <h2>Collection Types</h2>
@@ -134,7 +134,7 @@ let genes = ["BRCA1", "TP53", "EGFR"]
 
 println(f"First: {nums[0]}")
 println(f"Length: {len(nums)}")
-println(f"Type: {typeof(nums)}")
+println(f"Type: {type(nums)}")
 
 # List operations
 let doubled = nums |> map(|x| x * 2)
@@ -152,7 +152,7 @@ println(f"Sum: {total}")</code></pre>
 
 println(f"Gene: {gene.name}")
 println(f"Chrom: {gene.chrom}")
-println(f"Type: {typeof(gene)}")
+println(f"Type: {type(gene)}")
 
 # Records with string keys
 let lookup = {"BRCA1": 672, "TP53": 7157}
@@ -170,24 +170,24 @@ println(f"Updated: {updated}")</code></pre>
   {gene: "EGFR", score: 0.72, chrom: "chr7"}
 ])
 
-println(f"Type: {typeof(t)}")
-println(f"Rows: {len(t)}, Cols: {ncols(t)}")
+println(f"Type: {type(t)}")
+println(f"Rows: {len(t)}, Cols: {ncol(t)}")
 println(t)</code></pre>
 
         <h2>Checking Types at Runtime</h2>
         <p>
-          Use <code>typeof()</code> to get the type name as a string:
+          Use <code>type()</code> to get the type name as a string:
         </p>
-        <pre><code class="language-biolang">println(typeof(42))                  # Int
-println(typeof(3.14))                # Float
-println(typeof("hello"))             # Str
-println(typeof(true))                # Bool
-println(typeof(nil))                 # Nil
-println(typeof(dna"ATCG"))           # DNA
-println(typeof(rna"AUGC"))           # RNA
-println(typeof(protein"MKT"))        # Protein
-println(typeof([1, 2, 3]))           # List
-println(typeof({x: 1}))             # Record</code></pre>
+        <pre><code class="language-biolang">println(type(42))                  # Int
+println(type(3.14))                # Float
+println(type("hello"))             # Str
+println(type(true))                # Bool
+println(type(nil))                 # Nil
+println(type(dna"ATCG"))           # DNA
+println(type(rna"AUGC"))           # RNA
+println(type(protein"MKT"))        # Protein
+println(type([1, 2, 3]))           # List
+println(type({x: 1}))             # Record</code></pre>
 
         <p>
           Type-checking predicates are also available:
@@ -205,12 +205,12 @@ println(f"is_nil(nil): {is_nil(nil)}")</code></pre>
         <pre><code class="language-biolang"># String to number
 let n = int("42")
 let f = float("3.14")
-println(f"int('42') = {n} ({typeof(n)})")
-println(f"float('3.14') = {f} ({typeof(f)})")
+println(f"int('42') = {n} ({type(n)})")
+println(f"float('3.14') = {f} ({type(f)})")
 
 # Number to string
 let s = str(42)
-println(f"str(42) = {s} ({typeof(s)})")
+println(f"str(42) = {s} ({type(s)})")
 
 # Number conversions
 let as_float = float(42)
@@ -229,9 +229,9 @@ let seq = dna"ATCGATCG"
 let rna_seq = rna"AUCGAUCG"
 let prot = protein"MKT"
 
-println(f"DNA: {seq} ({typeof(seq)})")
-println(f"RNA: {rna_seq} ({typeof(rna_seq)})")
-println(f"Protein: {prot} ({typeof(prot)})")
+println(f"DNA: {seq} ({type(seq)})")
+println(f"RNA: {rna_seq} ({type(rna_seq)})")
+println(f"Protein: {prot} ({type(prot)})")
 
 # Bio transformations
 let dna_seq = dna"ATGATGATG"
@@ -246,17 +246,17 @@ println(f"{dna_seq} -> {as_rna} -> {as_protein}")</code></pre>
         </p>
         <pre><code class="language-biolang"># Variables can hold any type
 let x = 42
-println(f"x = {x} ({typeof(x)})")
+println(f"x = {x} ({type(x)})")
 
 x = "now a string"
-println(f"x = {x} ({typeof(x)})")
+println(f"x = {x} ({type(x)})")
 
 x = dna"ATCG"
-println(f"x = {x} ({typeof(x)})")
+println(f"x = {x} ({type(x)})")
 
 # Functions accept any argument types
 fn describe(val) {
-  println(f"Value: {val}, Type: {typeof(val)}")
+  println(f"Value: {val}, Type: {type(val)}")
 }
 
 describe(42)

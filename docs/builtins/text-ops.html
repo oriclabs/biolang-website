@@ -93,12 +93,12 @@ write_text("gene_pvalues.tsv", combined)</code></pre>
           <pre><code class="language-biolang"># Count reads per chromosome
 let chroms = ["chr1", "chr1", "chr2", "chr1", "chrX", "chr2"]
 let counts = uniq_count(chroms)
-# {chr1: 3, chr2: 2, chrX: 1}
+# a table with count and value columns: 3 chr1, 2 chr2, 1 chrX
 
 # Count base composition
 let bases = split("ATCGATCGAA", "")
 let composition = uniq_count(bases)
-println(composition)  # {A: 4, T: 2, C: 2, G: 2}</code></pre>
+println(composition)  # a table: A counted 4 times, T, C and G twice each</code></pre>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">wc</span></h3>
           <p class="text-slate-400 mt-2">Count lines, words, and characters in text, similar to Unix <code>wc</code>.</p>

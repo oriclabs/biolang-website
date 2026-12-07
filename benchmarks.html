@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>Benchmarks — BioLang</title>
-  <meta name="description" content="BioLang performance benchmarks: 30 bioinformatics tasks compared against Python and R on real-world and synthetic data.">
+  <meta name="description" content="BioLang performance benchmarks: 32 bioinformatics tasks compared against Python and R on real-world and synthetic data.">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
   <style>
@@ -23,18 +23,18 @@
     <div class="max-w-5xl mx-auto px-6 text-center">
       <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/20 text-violet-400 text-sm mb-6">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-        30 Benchmarks &middot; 2 Platforms
+        32 Benchmarks &middot; 2 Platforms
       </div>
       <h1 class="text-4xl md:text-5xl font-extrabold text-white tracking-tight mb-4">
         BioLang <span class="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Performance</span>
       </h1>
       <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-4">
-        30 bioinformatics tasks benchmarked against Python (BioPython) and R (Bioconductor) on synthetic and real-world data from NCBI, UniProt, ClinVar, ENCODE, and Ensembl.
+        32 bioinformatics tasks benchmarked against Python (BioPython) and R (Bioconductor) on synthetic and real-world data from NCBI, UniProt, ClinVar, ENCODE, and Ensembl.
       </p>
-      <p class="text-sm text-slate-500">Best of 3 runs &middot; Wall-clock time &middot; bl 1.1.0</p>
+      <p class="text-sm text-slate-500">Best of 3 runs &middot; Wall-clock time &middot; bl 1.0.0 on Linux, 1.1.0 on Windows</p>
 
 <div class="max-w-2xl mx-auto mt-6 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-left">
-  <p class="text-sm text-amber-300 font-semibold mb-1">These figures are current, re-measured on bl 1.1.0 in August 2026.</p>
+  <p class="text-sm text-amber-300 font-semibold mb-1">These figures were re-measured in August 2026: bl 1.0.0 for the Linux tables, bl 1.1.0 for Windows and the per-operation table.</p>
   <p class="text-sm text-slate-400">
     They are wall-clock times for a whole script, so they include interpreter startup and
     library imports &mdash; <code class="text-violet-300">import Bio</code> alone costs
@@ -103,24 +103,24 @@
     <div class="max-w-5xl mx-auto px-6">
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div class="highlight-card rounded-xl p-6 text-center">
-          <div class="text-3xl font-extrabold text-green-400 mb-1">7.1x</div>
+          <div class="text-3xl font-extrabold text-green-400 mb-1">17.0x</div>
           <div class="text-sm text-white font-semibold">ENCODE Overlap</div>
-          <div class="text-xs text-slate-500 mt-1">0.363s vs 2.574s (Py)</div>
+          <div class="text-xs text-slate-500 mt-1">0.154s vs 2.61s (Py)</div>
         </div>
         <div class="highlight-card rounded-xl p-6 text-center">
-          <div class="text-3xl font-extrabold text-green-400 mb-1">7.0x</div>
+          <div class="text-3xl font-extrabold text-green-400 mb-1">14.0x</div>
           <div class="text-sm text-white font-semibold">Protein K-mers</div>
-          <div class="text-xs text-slate-500 mt-1">0.191s vs 1.331s (Py)</div>
+          <div class="text-xs text-slate-500 mt-1">0.011s vs 0.154s (Py)</div>
         </div>
         <div class="highlight-card rounded-xl p-6 text-center">
-          <div class="text-3xl font-extrabold text-green-400 mb-1">6.7x</div>
-          <div class="text-sm text-white font-semibold">FASTA Parse</div>
-          <div class="text-xs text-slate-500 mt-1">0.138s vs 0.926s (Py)</div>
+          <div class="text-3xl font-extrabold text-green-400 mb-1">5.8x</div>
+          <div class="text-sm text-white font-semibold">GC Content (51 MB)</div>
+          <div class="text-xs text-slate-500 mt-1">0.125s vs 0.721s (Py)</div>
         </div>
         <div class="highlight-card rounded-xl p-6 text-center">
-          <div class="text-3xl font-extrabold text-green-400 mb-1">3.2x</div>
+          <div class="text-3xl font-extrabold text-green-400 mb-1">3.3x</div>
           <div class="text-sm text-white font-semibold">K-mer Counting</div>
-          <div class="text-xs text-slate-500 mt-1">6.551s vs 21.01s (Py)</div>
+          <div class="text-xs text-slate-500 mt-1">6.12s vs 19.91s (Py)</div>
         </div>
       </div>
     </div>
@@ -130,7 +130,7 @@
   <section class="py-12 bg-slate-900/30">
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-2xl font-bold text-white text-center mb-2">Full Results</h2>
-      <p class="text-slate-400 text-center mb-8 text-sm">All 30 tasks across 6 categories. Click tabs to switch platforms.</p>
+      <p class="text-slate-400 text-center mb-8 text-sm">All 32 tasks across 12 categories. Click tabs to switch platforms.</p>
 
       <!-- Tab buttons -->
       <div class="flex justify-center gap-2 mb-6">
@@ -153,7 +153,7 @@
 
       <!-- ==================== LINUX TAB ==================== -->
       <div id="bench-linux">
-        <p class="text-slate-500 text-xs text-center mb-6">Linux (WSL2) &mdash; Intel i9-12900K, 16 GB RAM &mdash; BioLang 0.3.0, Python 3.12.3, R 4.3.3</p>
+        <p class="text-slate-500 text-xs text-center mb-6">Linux (WSL2) &mdash; Intel i9-12900K, 15 GB RAM &mdash; BioLang 1.0.0, Python 3.12.3, R 4.4.2 &mdash; re-measured August 2026</p>
 
         <div class="overflow-x-auto">
           <table class="bench-table w-full text-sm text-left">
@@ -169,47 +169,71 @@
             <tbody class="text-slate-300">
               <!-- Sequence I/O -->
               <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Sequence I/O</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Small (30 KB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.138s</td><td class="py-2.5 px-4 font-mono">0.926s</td><td class="py-2.5 px-4 font-mono">1.243s</td><td class="py-2.5 px-4 text-green-400 font-semibold">6.7x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Medium (4.6 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.170s</td><td class="py-2.5 px-4 font-mono">0.991s</td><td class="py-2.5 px-4 font-mono">1.371s</td><td class="py-2.5 px-4 text-green-400 font-semibold">5.8x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Statistics</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.995s</td><td class="py-2.5 px-4 font-mono">1.590s</td><td class="py-2.5 px-4 font-mono">1.764s</td><td class="py-2.5 px-4 text-green-400 font-semibold">1.6x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Large (51 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.821s</td><td class="py-2.5 px-4 font-mono">1.649s</td><td class="py-2.5 px-4 font-mono">2.103s</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.0x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA gzipped (1.3 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.141s</td><td class="py-2.5 px-4 font-mono">0.930s</td><td class="py-2.5 px-4 font-mono">1.327s</td><td class="py-2.5 px-4 text-green-400 font-semibold">6.6x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTQ QC</td><td class="py-2.5 px-4 text-violet-400 font-mono">1.960s</td><td class="py-2.5 px-4 font-mono">3.551s</td><td class="py-2.5 px-4 font-mono">4.404s</td><td class="py-2.5 px-4 text-green-400 font-semibold">1.8x</td></tr>
-
-              <!-- Real-world Genomes -->
-              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Real-world Genomes</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">E. coli Genome</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.176s</td><td class="py-2.5 px-4 font-mono">1.081s</td><td class="py-2.5 px-4 font-mono">1.354s</td><td class="py-2.5 px-4 text-green-400 font-semibold">6.1x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Human Chr22</td><td class="py-2.5 px-4 text-violet-400 font-mono">1.126s</td><td class="py-2.5 px-4 font-mono">1.673s</td><td class="py-2.5 px-4 font-mono">2.092s</td><td class="py-2.5 px-4 text-green-400 font-semibold">1.5x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">GC Content (51 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.830s</td><td class="py-2.5 px-4 font-mono">2.771s</td><td class="py-2.5 px-4 font-mono">2.358s</td><td class="py-2.5 px-4 text-green-400 font-semibold">3.3x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Statistics</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.036s</td><td class="py-2.5 px-4 font-mono">0.372s</td><td class="py-2.5 px-4 font-mono">1.35s</td><td class="py-2.5 px-4 text-green-400 font-semibold">10.3x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTQ QC</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.831s</td><td class="py-2.5 px-4 font-mono">2.31s</td><td class="py-2.5 px-4 font-mono">3.83s</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.8x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">E.coli Genome Stats</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.010s</td><td class="py-2.5 px-4 font-mono">0.164s</td><td class="py-2.5 px-4 font-mono">1.08s</td><td class="py-2.5 px-4 text-green-400 font-semibold">16.4x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Human Chr22 Stats</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.084s</td><td class="py-2.5 px-4 font-mono">0.449s</td><td class="py-2.5 px-4 font-mono">1.38s</td><td class="py-2.5 px-4 text-green-400 font-semibold">5.3x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">GC Content (51 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.125s</td><td class="py-2.5 px-4 font-mono">0.721s</td><td class="py-2.5 px-4 font-mono">1.41s</td><td class="py-2.5 px-4 text-green-400 font-semibold">5.8x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Reverse Complement</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.116s</td><td class="py-2.5 px-4 font-mono">0.238s</td><td class="py-2.5 px-4 font-mono">1.28s</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.1x</td></tr>
 
               <!-- K-mer Analysis -->
               <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">K-mer Analysis</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">K-mer Counting</td><td class="py-2.5 px-4 text-violet-400 font-mono">6.551s</td><td class="py-2.5 px-4 font-mono">21.01s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">3.2x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Chr22 21-mers</td><td class="py-2.5 px-4 text-violet-400 font-mono">10.72s</td><td class="py-2.5 px-4 font-mono">28.73s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.7x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Protein K-mers</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.191s</td><td class="py-2.5 px-4 font-mono">1.331s</td><td class="py-2.5 px-4 font-mono">1.298s</td><td class="py-2.5 px-4 text-green-400 font-semibold">7.0x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">K-mer Counting</td><td class="py-2.5 px-4 text-violet-400 font-mono">6.12s</td><td class="py-2.5 px-4 font-mono">19.91s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">3.3x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Chr22 21-mer Count</td><td class="py-2.5 px-4 text-violet-400 font-mono">9.96s</td><td class="py-2.5 px-4 font-mono">28.26s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.8x</td></tr>
 
-              <!-- Intervals & Overlaps -->
-              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Intervals &amp; Overlaps</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ENCODE Peak Overlap</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.363s</td><td class="py-2.5 px-4 font-mono">2.574s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">7.1x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Write Filtered FASTA</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.821s</td><td class="py-2.5 px-4 font-mono">1.679s</td><td class="py-2.5 px-4 font-mono">4.924s</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.0x</td></tr>
+              <!-- Variant Analysis -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Variant Analysis</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">VCF Filtering</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.066s</td><td class="py-2.5 px-4 font-mono">0.061s</td><td class="py-2.5 px-4 font-mono">5.41s</td><td class="py-2.5 px-4">~1.0x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ClinVar Variants</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.135s</td><td class="py-2.5 px-4 font-mono">0.064s</td><td class="py-2.5 px-4 font-mono">0.705s</td><td class="py-2.5 px-4 text-amber-400">Py 2.1x</td></tr>
 
-              <!-- Variant & Data -->
-              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Variant &amp; Data</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">VCF Filtering</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.349s</td><td class="py-2.5 px-4 font-mono">0.166s</td><td class="py-2.5 px-4 font-mono">6.312s</td><td class="py-2.5 px-4 text-amber-400">Py 2.1x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ClinVar Variants</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.661s</td><td class="py-2.5 px-4 font-mono">0.265s</td><td class="py-2.5 px-4 font-mono">1.208s</td><td class="py-2.5 px-4 text-amber-400">Py 2.5x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">CSV Join + Group-by</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.281s</td><td class="py-2.5 px-4 font-mono">0.156s</td><td class="py-2.5 px-4 font-mono">0.312s</td><td class="py-2.5 px-4 text-amber-400">Py 1.8x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">GFF3 Ensembl chr22</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.453s</td><td class="py-2.5 px-4 font-mono">0.171s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.6x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">BED Overlap (synthetic)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.160s</td><td class="py-2.5 px-4 font-mono">0.067s</td><td class="py-2.5 px-4 font-mono">1.279s</td><td class="py-2.5 px-4 text-amber-400">Py 2.4x faster</td></tr>
+              <!-- Data Wrangling -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Data Wrangling</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">CSV Join + Group-by</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.052s</td><td class="py-2.5 px-4 font-mono">0.033s</td><td class="py-2.5 px-4 font-mono">0.309s</td><td class="py-2.5 px-4 text-amber-400">Py 1.6x</td></tr>
 
-              <!-- Pipelines -->
-              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Pipelines</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTQ QC Pipeline</td><td class="py-2.5 px-4 text-violet-400 font-mono">2.349s</td><td class="py-2.5 px-4 font-mono">5.059s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.2x</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Variant Analysis Pipeline</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.268s</td><td class="py-2.5 px-4 font-mono">0.177s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 1.5x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ClinVar Variant Pipeline</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.591s</td><td class="py-2.5 px-4 font-mono">0.261s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.3x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Multi-Sample Aggregation</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.245s</td><td class="py-2.5 px-4 font-mono">0.090s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.7x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">RNA-seq DE Analysis</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.114s</td><td class="py-2.5 px-4 font-mono">0.054s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.1x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Variant Annotation</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.309s</td><td class="py-2.5 px-4 font-mono">0.122s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.5x faster</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ClinVar + Ensembl Annotation</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.409s</td><td class="py-2.5 px-4 font-mono">0.183s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.2x faster</td></tr>
+              <!-- Protein Analysis -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Protein Analysis</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Protein K-mers</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.011s</td><td class="py-2.5 px-4 font-mono">0.154s</td><td class="py-2.5 px-4 font-mono">1.07s</td><td class="py-2.5 px-4 text-green-400 font-semibold">14.0x</td></tr>
+
+              <!-- File I/O -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">File I/O</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Small (30 KB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.002s</td><td class="py-2.5 px-4 font-mono">0.153s</td><td class="py-2.5 px-4 font-mono">1.04s</td><td class="py-2.5 px-4 text-green-400 font-semibold">76.5x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Medium (4.6 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.012s</td><td class="py-2.5 px-4 font-mono">0.168s</td><td class="py-2.5 px-4 font-mono">1.11s</td><td class="py-2.5 px-4 text-green-400 font-semibold">14.0x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Large (51 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.101s</td><td class="py-2.5 px-4 font-mono">0.306s</td><td class="py-2.5 px-4 font-mono">1.29s</td><td class="py-2.5 px-4 text-green-400 font-semibold">3.0x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTQ (26 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.562s</td><td class="py-2.5 px-4 font-mono">0.985s</td><td class="py-2.5 px-4 font-mono">3.88s</td><td class="py-2.5 px-4 text-green-400 font-semibold">1.8x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">VCF (2.3 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.019s</td><td class="py-2.5 px-4 font-mono">0.014s</td><td class="py-2.5 px-4 font-mono">0.150s</td><td class="py-2.5 px-4 text-amber-400">Py 1.4x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">CSV (0.1 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.010s</td><td class="py-2.5 px-4 font-mono">0.017s</td><td class="py-2.5 px-4 font-mono">0.138s</td><td class="py-2.5 px-4 text-green-400 font-semibold">1.7x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA gzipped (1.3 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.018s</td><td class="py-2.5 px-4 font-mono">0.168s</td><td class="py-2.5 px-4 font-mono">1.17s</td><td class="py-2.5 px-4 text-green-400 font-semibold">9.3x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTA Large gzipped (10 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.154s</td><td class="py-2.5 px-4 font-mono">0.413s</td><td class="py-2.5 px-4 font-mono">1.42s</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.7x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Write Filtered FASTA</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.167s</td><td class="py-2.5 px-4 font-mono">0.281s</td><td class="py-2.5 px-4 font-mono">1.26s</td><td class="py-2.5 px-4 text-green-400 font-semibold">1.7x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">GFF3 (1.7 MB)</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.087s</td><td class="py-2.5 px-4 font-mono">0.016s</td><td class="py-2.5 px-4 font-mono">0.205s</td><td class="py-2.5 px-4 text-amber-400">Py 5.4x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">GFF3 Ensembl chr22</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.295s</td><td class="py-2.5 px-4 font-mono">0.036s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 8.2x</td></tr>
+
+              <!-- Interval Operations -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Interval Operations</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">BED Interval Overlap</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.049s</td><td class="py-2.5 px-4 font-mono">0.028s</td><td class="py-2.5 px-4 font-mono">1.14s</td><td class="py-2.5 px-4 text-amber-400">Py 1.8x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ENCODE Peak Overlap</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.154s</td><td class="py-2.5 px-4 font-mono">2.61s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">17.0x</td></tr>
+
+              <!-- QC Pipeline -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">QC Pipeline</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">FASTQ QC Pipeline</td><td class="py-2.5 px-4 text-violet-400 font-mono">1.02s</td><td class="py-2.5 px-4 font-mono">3.63s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">3.5x</td></tr>
+
+              <!-- Variant Pipeline -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Variant Pipeline</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Variant Analysis Pipeline</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.083s</td><td class="py-2.5 px-4 font-mono">0.094s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4">~1.0x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ClinVar Variant Pipeline</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.119s</td><td class="py-2.5 px-4 font-mono">0.084s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 1.4x</td></tr>
+
+              <!-- Multi-Sample Pipeline -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Multi-Sample Pipeline</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Multi-Sample Aggregation</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.048s</td><td class="py-2.5 px-4 font-mono">0.036s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 1.3x</td></tr>
+
+              <!-- RNA-seq Mini Pipeline -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">RNA-seq Mini Pipeline</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">RNA-seq DE Analysis</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.005s</td><td class="py-2.5 px-4 font-mono">0.013s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-green-400 font-semibold">2.6x</td></tr>
+
+              <!-- Annotation Pipeline -->
+              <tr class="border-b border-slate-800/50 bg-slate-900/30"><td class="py-2.5 px-4 text-slate-400 font-semibold" colspan="5">Annotation Pipeline</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">Variant Annotation</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.085s</td><td class="py-2.5 px-4 font-mono">0.053s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 1.6x</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2.5 px-4">ClinVar + Ensembl Annotation</td><td class="py-2.5 px-4 text-violet-400 font-mono">0.095s</td><td class="py-2.5 px-4 font-mono">0.034s</td><td class="py-2.5 px-4 text-slate-600">&mdash;</td><td class="py-2.5 px-4 text-amber-400">Py 2.8x</td></tr>
             </tbody>
           </table>
         </div>

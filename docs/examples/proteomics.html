@@ -39,7 +39,7 @@ let aa_mass = {
 }
 
 let prot = protein"MKWVTFISLLFLFSSAYSRGVFRR"
-let residues = to_string(prot) |> chars
+let residues = str(prot) |> chars
 
 # Calculate molecular weight
 let mw = residues |> map(|aa| { aa_mass[aa] }) |> sum
@@ -49,7 +49,7 @@ println(f"Sequence length: {prot |> seq_len} aa")</code></pre>
 
         <h3>Amino acid composition</h3>
         <pre><code class="language-biolang">let prot = protein"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFK"
-let residues = to_string(prot) |> chars
+let residues = str(prot) |> chars
 let total = residues |> len
 
 # frequencies() returns a Record; convert it to sortable rows
@@ -57,7 +57,7 @@ let residue_counts = residues |> frequencies
 let composition = residue_counts
   |> keys
   |> map(|aa| {key: aa, value: residue_counts[aa]})
-  |> sort_by(|a, b| b.value - a.value)
+  |> sort_by(|r| -r.value)
 
 for entry in composition {
   let pct = float(entry.value) / float(total) * 100.0
@@ -73,7 +73,7 @@ println(f"\nHydrophobic residues: {hydrophobic}/{total}")</code></pre>
         <pre><code class="language-biolang"># Extinction coefficient from Trp, Tyr, and Cys counts
 # E280 = nW * 5500 + nY * 1490 + nC_pairs * 125
 let seq = protein"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE"
-let residues = to_string(seq) |> chars
+let residues = str(seq) |> chars
 let counts = residues |> frequencies
 
 let n_trp = if has_key(counts, "W") { counts["W"] } else { 0 }
@@ -92,7 +92,7 @@ let records = read_fasta("protein.fa")
 let prot = records |> first
 
 # N-glycosylation sites: N-X-S/T (where X is not P)
-let seq_str = to_string(prot.seq)
+let seq_str = str(prot.seq)
 let nglyc_sites = seq_str |> regex_find_all("N[^P][ST]")
 println(f"N-glycosylation sites: {nglyc_sites |> len}")
 for site in nglyc_sites {
@@ -112,9 +112,9 @@ println(f"N-terminal hydrophobic fraction: {hydro_frac |> round(3)} (>0.5 sugges
 
         <h3>Domain annotation from Pfam hits</h3>
         <pre><code class="language-biolang"># Parse Pfam domain hits
-let domains = tsv("pfam_results.tsv")
+let domains = read_tsv("pfam_results.tsv")
   |> filter(|d| { d["e_value"] |> float &lt; 1e-5 })
-  |> sort_by(|a, b| a.start - b.start)
+  |> sort_by(|r| r.start)
 
 println("Significant domains found:")
 for d in domains {
@@ -133,7 +133,7 @@ if has_kinase && has_sh2 {
         <h3>In-silico tryptic digest</h3>
         <pre><code class="language-biolang"># Trypsin cleaves after K and R (except when followed by P)
 let prot = protein"MKWVTFISLLFLFSSAYSRGVFRRDAHKSEVAHRFKDLGE"
-let seq_str = to_string(prot)
+let seq_str = str(prot)
 
 # Rust-style regular expressions do not support look-around. Split after K/R;
 # filter proline exceptions separately when strict trypsin rules are required.
@@ -155,7 +155,7 @@ fn peptide_mass(pep) {
 }
 
 println("Tryptic peptides:")
-for pep in peptides |> sort_by(|a, b| len(a) - len(b)) {
+for pep in peptides |> sort_by(|s| len(s)) {
   let mass = peptide_mass(pep)
   let mz = mass + 1.00728  # [M+H]+
   println(f"  {pep} (m/z: {mz |> round(4)}, length: {pep |> len})")
@@ -178,7 +178,7 @@ let proteins = read_fasta("proteome.fa")
 
 let mass_db = proteins
   |> flat_map(|p| {
-    let peps = to_string(p.seq) |> regex_split("[KR]")
+    let peps = str(p.seq) |> regex_split("[KR]")
       |> filter(|pep| { pep |> len >= 6 && pep |> len &lt;= 30 })
     peps |> map(|pep| { {
       protein: p.id,
@@ -186,17 +186,17 @@ let mass_db = proteins
       mass: peptide_mass(pep)
     }})
   })
-  |> sort_by(|a, b| a.mass - b.mass)
+  |> sort_by(|r| r.mass)
 
 mass_db |> write_tsv("theoretical_masses.tsv")
 println(f"Generated {mass_db |> len} theoretical peptide masses")</code></pre>
 
         <h3>Matching observed masses to theoretical</h3>
         <pre><code class="language-biolang"># Match observed MS peaks to theoretical peptide masses
-let observed = tsv("observed_peaks.tsv")
+let observed = read_tsv("observed_peaks.tsv")
   |> map(|row| { row["mz"] |> float })
 
-let theoretical = tsv("theoretical_masses.tsv")
+let theoretical = read_tsv("theoretical_masses.tsv")
 
 let tolerance_ppm = 10.0
 
@@ -237,7 +237,7 @@ for i in 0..(proteins |> len) {
         <h3>Multiple sequence alignment conservation</h3>
         <pre><code class="language-biolang"># Analyze per-column conservation from a pre-aligned FASTA
 let seqs = read_fasta("aligned_proteins.fa") |> collect
-let aligned = seqs |> map(|s| { to_string(s.seq) |> chars })
+let aligned = seqs |> map(|s| { str(s.seq) |> chars })
 let n_seqs = aligned |> len
 let n_cols = aligned |> first |> len
 

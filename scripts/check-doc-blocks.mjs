@@ -298,12 +298,161 @@ function validateArtifacts(source) {
   return { failures, verified };
 }
 
-function verifyBlock(page, index, source, output) {
+// ── Output comments ─────────────────────────────────────────────────────────
+//
+// `println(x)   # [1, 2]` tells the reader what the line prints. Nothing used
+// to check that, and the comments drifted: a sort shown as [TP53, EGFR, BRCA1]
+// printed [EGFR, TP53, BRCA1], and `typeof(42)` was shown as "int". Each such
+// line at the top level of a block is wrapped in marker prints, so the text it
+// printed can be compared with its comment in the same run as everything else.
+
+const MARK = "\u0001doc-comment";
+const CLAIM_LINE = /^println\((.*)\)[ \t]+#[ \t]*(.+?)\s*$/;
+
+/** Bracket depth at the start of each line, ignoring strings and comments. */
+function lineDepths(code) {
+  const depths = [0];
+  let depth = 0;
+  let inString = false;
+  let inComment = false;
+  for (let i = 0; i < code.length; i++) {
+    const ch = code[i];
+    if (ch === "\n") {
+      inComment = false;
+      depths.push(depth);
+      continue;
+    }
+    if (inComment) continue;
+    if (inString) {
+      if (ch === "\\") i++;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') inString = true;
+    else if (ch === "#") inComment = true;
+    else if ("([{".includes(ch)) depth++;
+    else if (")]}".includes(ch)) depth = Math.max(0, depth - 1);
+  }
+  return depths;
+}
+
+/** The value a comment claims the line prints, or null when it is prose. */
+function claimText(comment) {
+  const text = comment.startsWith("=>") ? comment.slice(2).trim() : comment;
+  if (/^(-?\d|~|\[|\{|"|true\b|false\b|nil\b)/.test(text) || /^\S+$/.test(text)) return text;
+  // `# => consensus sequence string` describes the value; it does not show it.
+  return null;
+}
+
+function instrument(code, block) {
+  const lines = code.split("\n");
+  const depths = lineDepths(code);
+  const claims = [];
+  const out = [];
+  lines.forEach((line, n) => {
+    const match = CLAIM_LINE.exec(line);
+    const previous = lines.slice(0, n).reverse().find((l) => l.trim() && !l.trim().startsWith("#"));
+    const next = lines.slice(n + 1).find((l) => l.trim());
+    const continues = Boolean(
+      (previous && /(\|>|[,(+\-*/=]|\band|\bor)$/.test(previous.replace(/\s+#[^"]*$/, "").trimEnd()))
+      || (next && next.trim().startsWith("|>")),
+    );
+    const expected = match && depths[n] === 0 && !continues ? claimText(match[2]) : null;
+    if (expected === null) {
+      out.push(line);
+      return;
+    }
+    const key = `${block}:${claims.length}`;
+    claims.push({ key, line: line.trim(), expected });
+    out.push(`println("${MARK} start ${key}")`, line, `println("${MARK} end ${key}")`);
+  });
+  return { source: out.join("\n"), claims };
+}
+
+const normalize = (text) => text.replace(/\s+/g, " ").trim();
+
+/** The ways a comment writes a value, each reduced to the value itself. */
+function readings(expected) {
+  const e = normalize(expected.replace(/\\t/g, " "));
+  const out = new Set([e]);
+  // A trailing note: `# [chr1, chr10] (lexicographic!)`, `# nil, no crash`, `# false!`.
+  for (const pattern of [/^(.+?)\s+\(.*\)$/, /^(.+?)\s+[-—]\s.*$/, /^(.+?),\s+[a-z].*$/, /^(.+?)!$/]) {
+    const match = pattern.exec(e);
+    if (match) out.add(match[1]);
+  }
+  // Writers quote strings: `# "S3"` for S3, `# ["S1", "S2"]` for [S1, S2].
+  for (const value of [...out]) out.add(value.replace(/"/g, ""));
+  return [...out];
+}
+
+function sameValue(actual, expected) {
+  const a = normalize(actual);
+  return readings(expected).some((e) => {
+    if (a === e) return true;
+    // Only the value of a labelled line: `println("Rows:", n)   # 3`.
+    if (a.endsWith(`: ${e}`) || a.endsWith(`= ${e}`)) return true;
+    // Cut short: `# 0.888...`.
+    if (e.endsWith("...") && e.length > 3 && a.startsWith(e.slice(0, -3))) return true;
+    // A number shown to fewer places, optionally marked approximate.
+    const shown = /^~?(-?\d+(?:\.(\d+))?)$/.exec(e);
+    if (shown && /^-?\d+(\.\d+)?(e-?\d+)?$/.test(a)) {
+      const places = shown[2]?.length ?? 0;
+      return Number(a).toFixed(places) === Number(shown[1]).toFixed(places);
+    }
+    return false;
+  });
+}
+
+/** Compare each claimed line's printed text with its comment. */
+function validateClaims(claims, output) {
+  const failures = [];
+  let verified = 0;
+  const lines = output.split(/\r?\n/);
+  for (const claim of claims) {
+    const start = lines.indexOf(`${MARK} start ${claim.key}`);
+    const end = lines.indexOf(`${MARK} end ${claim.key}`, start + 1);
+    if (start < 0 || end < 0) continue; // the run stopped before this line
+    const printed = lines.slice(start + 1, end).join("\n");
+    if (sameValue(printed, claim.expected)) verified += 1;
+    else failures.push(`\`${claim.line}\` prints ${JSON.stringify(normalize(printed))}`);
+  }
+  return { failures, verified };
+}
+
+// ── Canonical names ─────────────────────────────────────────────────────────
+//
+// Builtins with two names (bl-runtime/src/aliases.rs) are taught by one. The
+// aliases keep working, but a page that uses `typeof` beside a page that uses
+// `type` leaves a learner wondering which is right. core.html documents the
+// aliases themselves.
+
+const ALIASES = {
+  typeof: "type",
+  to_string: "str",
+  to_table: "table",
+  ncols: "ncol",
+  inspect: "tap",
+  stats_normal_qq_plot: "normal_qq_plot",
+  csv: "read_csv",
+  tsv: "read_tsv",
+};
+const ALIAS_CALL = new RegExp(`(?<![\\w.])(${Object.keys(ALIASES).join("|")})\\(`, "g");
+const ALIAS_PAGES = new Set(["docs/builtins/core.html"]);
+
+function validateNames(page, source) {
+  if (ALIAS_PAGES.has(page.replaceAll("\\", "/"))) return [];
+  const code = source.replace(/#.*$/gm, "");
+  return [...new Set([...code.matchAll(ALIAS_CALL)].map((m) => m[1]))]
+    .map((alias) => `uses the alias \`${alias}\`; write \`${ALIASES[alias]}\``);
+}
+
+function verifyBlock(page, index, source, output, claims = []) {
   const expected = validateExpectedOutput(page, index, source, output);
   const artifacts = validateArtifacts(source);
+  const comments = validateClaims(claims, output);
   return {
-    failures: [...expected.failures, ...artifacts.failures],
-    verified: expected.verified + artifacts.verified,
+    failures: [...expected.failures, ...artifacts.failures, ...comments.failures, ...validateNames(page, source)],
+    verified: expected.verified + artifacts.verified + comments.verified,
   };
 }
 
@@ -319,8 +468,9 @@ async function runPage(directory, pageName, page, blocks) {
   const results = blocks.map(() => null);
   const codeIdx = blocks.map((b, i) => (b.kind === "code" ? i : -1)).filter((i) => i >= 0);
   if (codeIdx.length === 0) return results;
+  const instrumented = new Map(codeIdx.map((i) => [i, instrument(blocks[i].code, i)]));
 
-  const joined = codeIdx.map((i) => blocks[i].code).join("\n");
+  const joined = codeIdx.map((i) => instrumented.get(i).source).join("\n");
   // Offline verification must be deterministic and must not hammer public APIs.
   // A separate --live tier opts into those calls and treats an outage as a test
   // failure. Pages containing external calls are attributed block by block so
@@ -331,7 +481,7 @@ async function runPage(directory, pageName, page, blocks) {
     : await runSource(directory, pageName, joined);
   if (whole.ok) {
     for (const i of codeIdx) {
-      const check = verifyBlock(page, i, blocks[i].code, whole.output);
+      const check = verifyBlock(page, i, blocks[i].code, whole.output, instrumented.get(i).claims);
       results[i] = check.failures.length
         ? { status: "failed", detail: check.failures.join("; "), verified: check.verified }
         : { status: "ok", verified: check.verified };
@@ -373,10 +523,10 @@ async function runPage(directory, pageName, page, blocks) {
     const attempt = await runSource(
       directory,
       `${pageName}-${n}`,
-      good.concat(blocks[index].code).join("\n"),
+      good.concat(instrumented.get(index).source).join("\n"),
     );
     if (attempt.ok) {
-      const check = verifyBlock(page, index, blocks[index].code, attempt.output);
+      const check = verifyBlock(page, index, blocks[index].code, attempt.output, instrumented.get(index).claims);
       if (check.failures.length) {
         // A block that catches its own error still exits cleanly; if what it
         // caught was a tool this machine lacks, the missing file follows from
@@ -390,7 +540,7 @@ async function runPage(directory, pageName, page, blocks) {
         for (const name of boundNames(blocks[index].code)) unavailable.add(name);
       } else {
         results[index] = { status: "ok", verified: check.verified };
-        good.push(blocks[index].code);
+        good.push(instrumented.get(index).source);
       }
       continue;
     }

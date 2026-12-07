@@ -80,7 +80,7 @@ println(f"FASTA (first 80 chars): {substr(fasta, 0, 80)}...")
 # Extract the raw sequence from FASTA (skip header line), wrap as Protein
 let raw_seq = fasta |> split("\n") |> drop(1) |> join("")
 let seq = protein(raw_seq)
-println(f"Sequence type: {typeof(seq)}")    # Protein
+println(f"Sequence type: {type(seq)}")    # Protein
 println(f"Length:        {seq_len(seq)} aa")
 
 # You can also create protein sequences directly
@@ -101,7 +101,7 @@ let counts = aa_types |> map(|aa| {
 })
 
 # Sort by frequency (descending) and display
-counts |> sort_by(|a, b| b.count - a.count) |> into sorted
+counts |> sort_by(|r| -r.count) |> into sorted
 
 println("\n=== Amino Acid Composition ===")
 for item in sorted {
@@ -124,7 +124,7 @@ println(f"Hydrophobic: {hydro} ({round(hydro * 100.0 / total, 1)}%)")</code></pr
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — Amino Acid Composition as a Table</h2>
         <pre><code class="language-biolang"># Build a table of amino acid counts for downstream analysis
-let aa_table = sorted |> to_table()
+let aa_table = sorted |> table()
 println(aa_table)
 
 # Visualize with a histogram
@@ -211,7 +211,7 @@ println(f"\nFeature types: {feature_types}")
 let type_counts = feature_types |> map(|t| {
   let n = features |> count_if(|f| f.type == t)
   { type: t, count: n }
-}) |> sort_by(|a, b| b.count - a.count)
+}) |> sort_by(|r| -r.count)
 
 println("\n=== Feature Type Summary ===")
 for tc in type_counts {
@@ -309,7 +309,7 @@ let comparison = proteins
       organism:    p.organism,
     }
   })
-  |> to_table()
+  |> table()
 
 println("\n=== Protein Family Comparison ===")
 println(comparison)
@@ -329,7 +329,7 @@ let motif_comparison = proteins
       cys:     len(find_motif(seq, "C")),
     }
   })
-  |> to_table()
+  |> table()
 
 println("\n=== Motif Comparison ===")
 println(motif_comparison)</code></pre>
@@ -343,7 +343,7 @@ let dp_types = unique(dipeptides)
 let dp_counts = dp_types |> map(|dp| {
   let n = dipeptides |> count_if(|d| d == dp)
   { dipeptide: dp, count: n }
-}) |> sort_by(|a, b| b.count - a.count)
+}) |> sort_by(|r| -r.count)
 
 println("\n=== Top 20 Dipeptides ===")
 for item in dp_counts |> take(20) {
@@ -357,7 +357,7 @@ let tp_types = unique(tripeptides)
 let tp_counts = tp_types |> map(|tp| {
   let n = tripeptides |> count_if(|t| t == tp)
   { tripeptide: tp, count: n }
-}) |> sort_by(|a, b| b.count - a.count)
+}) |> sort_by(|r| -r.count)
 
 println(f"\nUnique tripeptides: {len(tp_types)}")
 println("Top 10 tripeptides:")
@@ -366,7 +366,7 @@ for item in tp_counts |> take(10) {
 }
 
 # Visualize dipeptide frequency distribution
-let dp_table = dp_counts |> to_table()
+let dp_table = dp_counts |> table()
 histogram(col(dp_table, "count"), {
   theme:  "publication",
   title:  "Dipeptide Frequency Distribution — TP53",
@@ -407,7 +407,7 @@ fn analyze_protein(accession) {
   let composition = aa_types |> map(|aa| {
     let n = residues |> count_if(|r| r == aa)
     { amino_acid: aa, count: n, pct: round(n * 100.0 / total, 1) }
-  }) |> sort_by(|a, b| b.count - a.count)
+  }) |> sort_by(|r| -r.count)
 
   println(f"\nTop 5 residues:")
   for item in composition |> take(5) {

@@ -61,6 +61,13 @@ jobs:
           ref: ${{ steps.bl.outputs.tag }}
           path: _core
 
+      # The benchmark tables are rendered from the harness's result summaries;
+      # this fails when a table or a task count on the site has drifted from them.
+      - name: Benchmark tables match the results
+        env:
+          BIOLANG_DIR: ${{ github.workspace }}/_core
+        run: node scripts/benchmark-tables.mjs
+
       - name: Run every documentation sample
         env:
           BIOLANG_CLI: ${{ github.workspace }}/_bl/bl

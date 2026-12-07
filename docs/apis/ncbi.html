@@ -238,7 +238,7 @@ let summary = genes
       location: gene.location
     }
   })
-  |> to_table()
+  |> table()
 
 summary |> println()
 summary |> write_csv("gene_summary.csv")</code></pre>

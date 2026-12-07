@@ -31,7 +31,7 @@
 
         <h3>Parsing Kraken2 output</h3>
         <pre><code class="language-biolang"># Parse Kraken2 report file
-let report = tsv("kraken2_report.tsv")
+let report = read_tsv("kraken2_report.tsv")
   |> map(|row| { {
     pct: row[0] |> trim |> float,
     count_clade: row[1] |> trim |> int,
@@ -44,7 +44,7 @@ let report = tsv("kraken2_report.tsv")
 # Top species
 let species = report
   |> filter(|r| { r.rank == "S" && r.pct > 0.1 })
-  |> sort_by(|a, b| b.pct - a.pct)
+  |> sort_by(|r| -r.pct)
 
 println("Top species by abundance:")
 for s in species |> take(15) {
@@ -58,7 +58,7 @@ let samples = glob("kraken2_reports/*.tsv")
 
 let abundance = samples |> map(|path| {
   let sample_name = basename(path) |> replace(".tsv", "")
-  let report = tsv(path)
+  let report = read_tsv(path)
     |> filter(|row| { row[3] |> trim == "G" })  # Genus level
     |> map(|row| { { genus: row[5] |> trim, count: row[2] |> trim |> int } })
   { sample: sample_name, genera: report }
@@ -88,7 +88,7 @@ println(f"Abundance table: {all_genera |> len} genera across {samples |> len} sa
 
         <h3>Alpha diversity</h3>
         <pre><code class="language-biolang"># Calculate alpha diversity metrics for each sample
-let abundance = tsv("genus_abundance_table.tsv")
+let abundance = read_tsv("genus_abundance_table.tsv")
 let sample_names = abundance |> colnames |> filter(|c| { c != "genus" })
 
 let alpha = sample_names |> map(|sample| {
@@ -136,12 +136,12 @@ for a in alpha {
   println(f"{a.sample:&lt;20} {a.richness:>10} {a.shannon |> round(3):>10} {a.simpson |> round(3):>10} {a.chao1 |> round(1):>10}")
 }
 
-alpha |> to_table() |> write_tsv("alpha_diversity.tsv")</code></pre>
+alpha |> table() |> write_tsv("alpha_diversity.tsv")</code></pre>
 
         <h3>Beta diversity and ordination</h3>
         <pre><code class="language-biolang"># illustrative: needs the abundance table built from your Kraken2 reports above
 # Bray-Curtis dissimilarity between samples
-let abundance = tsv("genus_abundance_table.tsv")
+let abundance = read_tsv("genus_abundance_table.tsv")
 let sample_names = abundance |> colnames |> filter(|c| { c != "genus" })
 
 # Build count matrix
@@ -183,8 +183,8 @@ coords |> write_tsv("ordination_coordinates.tsv")</code></pre>
 
         <h3>Comparing groups</h3>
         <pre><code class="language-biolang"># Simple differential abundance between two groups
-let abundance = tsv("genus_abundance_table.tsv")
-let metadata = tsv("sample_metadata.tsv")
+let abundance = read_tsv("genus_abundance_table.tsv")
+let metadata = read_tsv("sample_metadata.tsv")
 
 let group_a = metadata |> filter(|r| { r["group"] == "healthy" }) |> map(|x| x.sample) |> collect
 let group_b = metadata |> filter(|r| { r["group"] == "disease" }) |> map(|x| x.sample) |> collect
@@ -211,7 +211,7 @@ let pvals = diff_results |> map(|r| r.p_value)
 let qvals = p_adjust(pvals, "bh")
 let corrected = diff_results |> map(|r, i| { genus: r.genus, mean_healthy: r.mean_healthy, mean_disease: r.mean_disease, log2fc: r.log2fc, p_value: r.p_value, q_value: qvals[i] })
 
-let sig = corrected |> filter(|r| { r.q_value &lt; 0.05 }) |> sort_by(|a, b| a.q_value - b.q_value)
+let sig = corrected |> filter(|r| { r.q_value &lt; 0.05 }) |> sort_by(|r| r.q_value)
 println(f"Differentially abundant genera (FDR &lt; 0.05): {sig |> len}")
 sig |> each(|r| {
   let direction = if r.log2fc > 0 { "enriched in disease" } else { "enriched in healthy" }
@@ -222,7 +222,7 @@ sig |> each(|r| {
 
         <h3>Pathway abundance from HUMAnN output</h3>
         <pre><code class="language-biolang"># Parse HUMAnN3 pathway abundance output
-let pathways = tsv("humann3_pathabundance.tsv")
+let pathways = read_tsv("humann3_pathabundance.tsv")
   |> filter(|row| { !(row["pathway"] |> contains("|")) })  # Remove stratified rows
   |> filter(|row| { row["pathway"] != "UNMAPPED" && row["pathway"] != "UNINTEGRATED" })
 
@@ -249,7 +249,7 @@ println(f"{normalized |> len} pathways across {sample_cols |> len} samples")</co
 
         <h3>Resistome profiling</h3>
         <pre><code class="language-biolang"># Analyze antibiotic resistance gene abundance
-let amr = tsv("amr_results.tsv")
+let amr = read_tsv("amr_results.tsv")
 
 # Summarize by drug class
 let by_class = amr
@@ -260,7 +260,7 @@ let by_class = amr
     total_rpkm: rows |> map(|x| x.rpkm) |> sum,
     samples_present: rows |> map(|x| x.sample) |> unique |> len
   })
-  |> sort_by(|a, b| b.total_rpkm - a.total_rpkm)
+  |> sort_by(|r| -r.total_rpkm)
 
 println("AMR Gene Summary by Drug Class:")
 for cls in by_class {

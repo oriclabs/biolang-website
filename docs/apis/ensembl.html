@@ -141,8 +141,8 @@ let report = gene_symbols |> map(|name| {
   }
 })
 
-report |> to_table() |> println()
-report |> to_table() |> write_csv("gene_annotations.csv")
+report |> table() |> println()
+report |> table() |> write_csv("gene_annotations.csv")
 
 # VEP analysis for known variants
 let hgvs_list = ["17:g.7675088C>T", "7:g.55191822T>G", "12:g.25245350C>T"]
@@ -155,7 +155,7 @@ let vep_report = hgvs_list |> map(|hgvs| {
     alleles: first.allele_string
   }
 })
-vep_report |> to_table() |> println()</code></pre>
+vep_report |> table() |> println()</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="ncbi.html" class="text-violet-400 hover:text-violet-300">&larr; NCBI</a>

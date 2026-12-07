@@ -182,7 +182,7 @@ let ranked_genes = [
 ]
 
 # Run GSEA with permutation testing
-let gsea_results = gsea(to_table(ranked_genes), gene_sets)
+let gsea_results = gsea(table(ranked_genes), gene_sets)
 
 println("GSEA results:")
 gsea_results |> each(|r| {
@@ -285,7 +285,7 @@ let ranked = [
   {gene: "RB1", score: -0.8}, {gene: "BCL2", score: -2.1},
 ]
 
-let gsea_res = gsea(to_table(ranked), gene_sets)
+let gsea_res = gsea(table(ranked), gene_sets)
   |> sort_by(|r| r.fdr)
 
 gsea_res |> each(|r| println(f"  {r.term}: NES={r.nes}, FDR={r.fdr}"))

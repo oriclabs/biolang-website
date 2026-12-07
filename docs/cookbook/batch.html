@@ -148,7 +148,7 @@ let results = par_map(samples, |sample| {
     let n_reads = read_fastq(sample["fastq_r1"]) |> count
     { sample: name, status: "ok", reads: n_reads, error: nil }
   } catch e {
-    { sample: sample["sample_id"], status: "failed", reads: 0, error: to_string(e) }
+    { sample: sample["sample_id"], status: "failed", reads: 0, error: str(e) }
   }
 })
 
@@ -177,7 +177,7 @@ for [i, f] in enumerate(files) {
   let reads = read_fastq(f)
   let lengths = map(reads, |r| r.length)
   println(f"[{i + 1}/{total}] {f}: {len(reads)} reads")
-  push(results, { file: f, reads: len(reads), mean_len: round(mean(lengths), 1) })
+  results = push(results, { file: f, reads: len(reads), mean_len: round(mean(lengths), 1) })
 }
 
 write_tsv(from_records(results), "file_stats.tsv")</code></pre>
@@ -235,7 +235,7 @@ for sample in pending {
     |> write_fastq(f"results/{name}/filtered.fq.gz")
 
   # Mark as completed
-  push(completed, name)
+  completed = push(completed, name)
   write_json(completed, checkpoint_file)
 }
 

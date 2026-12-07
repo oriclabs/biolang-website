@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Core 30 — BioLang</title>
+  <meta name="description" content="The 30 functions and five pieces of syntax that most BioLang scripts use, on one page.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="getting-started/core-30"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a>
+        <span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Getting Started</a>
+        <span class="mx-2">/</span>
+        <span class="text-slate-300">The Core 30</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>The Core 30</h1>
+        <p>
+          BioLang has more than a thousand builtins, but most day-to-day scripts use about thirty of
+          them and five pieces of syntax. Learn these first. The rest are there when a task needs
+          them, and the editor and the REPL complete their names as you type.
+        </p>
+
+        <h2>Five pieces of syntax</h2>
+        <table>
+          <thead>
+            <tr><th>Syntax</th><th>What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>let reads = read_fastq(path)</code></td><td>Names a value. Give the name a new value later with <code>reads = &hellip;</code>.</td></tr>
+            <tr><td><code>reads |&gt; filter(f)</code></td><td>The pipe: <code>x |&gt; f(y)</code> is <code>f(x, y)</code>, so a chain of steps reads from left to right.</td></tr>
+            <tr><td><code>|r| r.length &gt; 100</code></td><td>A function written in place, for <code>map</code>, <code>filter</code>, <code>sort_by</code> and the like.</td></tr>
+            <tr><td><code>if q &gt;= 30 then "pass" else "fail"</code></td><td>A choice. <code>if</code> gives back a value; the block form <code>if q &gt;= 30 { &hellip; } else { &hellip; }</code> works too.</td></tr>
+            <tr><td><code>for row in table { &hellip; }</code></td><td>Runs the block once for each item of a list, row of a table or record of a file.</td></tr>
+          </tbody>
+        </table>
+        <p>
+          Strings that start with <code>f</code> fill in values: <code>f"{count(reads)} reads"</code>.
+          Comments start with <code>#</code>.
+        </p>
+
+        <h2>All of it in one script</h2>
+        <p>Run this in the <a href="../../playground.html">Playground</a> or with <code>bl run</code>:</p>
+        <pre><code class="language-biolang">let seq = dna"ATGGCTAGCAAATGA"
+println(len(seq))                       # 15
+println(round(gc_content(seq), 2))      # 0.4
+println(reverse_complement(seq))        # TCATTTGCTAGCCAT
+println(translate(seq))                 # MASK
+
+let reads = read_fastq("data/reads.fastq")
+let good = reads |&gt; filter(|r| mean_phred(r.quality) &gt;= 30)
+println(f"{count(good)} of {count(reads)} reads have mean quality 30 or more")
+
+let genes = table([
+  {gene: "TP53", chrom: "chr17", log2fc: 2.1},
+  {gene: "BRCA1", chrom: "chr17", log2fc: -1.4},
+  {gene: "EGFR", chrom: "chr7", log2fc: 3.2}
+])
+let ranked = genes
+  |&gt; mutate("direction", |r| if r.log2fc &gt; 0 then "up" else "down")
+  |&gt; arrange("-log2fc")
+  |&gt; select("gene", "direction")
+println(ranked)
+
+let per_chrom = genes
+  |&gt; group_by("chrom")
+  |&gt; summarize(|chrom, rows| {chrom: chrom, genes: count(rows)})
+for row in per_chrom {
+  println(f"{row.chrom}: {row.genes}")
+}
+println(type(genes))                    # Table
+println(round(mean(genes |&gt; map(|r| r.log2fc)), 2))   # 1.3</code></pre>
+
+        <h2>The 30 functions</h2>
+
+        <h3>Reading and writing files</h3>
+        <table>
+          <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>read_fastq(path)</code></td><td>A FASTQ file as a table, one row per read: <code>id</code>, <code>seq</code>, <code>quality</code>, <code>length</code>.</td></tr>
+            <tr><td><code>read_fasta(path)</code></td><td>A FASTA file as a table, one row per record.</td></tr>
+            <tr><td><code>read_vcf(path)</code></td><td>A VCF file as a list of variants, each with <code>chrom</code>, <code>pos</code>, <code>ref</code>, <code>alt</code> and <code>qual</code>.</td></tr>
+            <tr><td><code>read_bed(path)</code></td><td>A BED file as a table with <code>chrom</code>, <code>start</code> and <code>end</code>.</td></tr>
+            <tr><td><code>read_csv(path)</code></td><td>A comma-separated file as a table, with column names from the first row. <code>read_tsv</code> reads tab-separated files.</td></tr>
+            <tr><td><code>write_tsv(table, path)</code></td><td>Writes a table to a tab-separated file. <code>write_csv</code> writes commas.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Sequences</h3>
+        <table>
+          <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>len(x)</code></td><td>Bases in a sequence, characters in a string, items in a list.</td></tr>
+            <tr><td><code>gc_content(seq)</code></td><td>The fraction of bases that are G or C, from 0.0 to 1.0.</td></tr>
+            <tr><td><code>reverse_complement(seq)</code></td><td>The opposite strand, read 5&prime; to 3&prime;.</td></tr>
+            <tr><td><code>translate(seq)</code></td><td>Protein from a coding sequence, three bases per amino acid, stopping at the first stop codon.</td></tr>
+            <tr><td><code>kmer_count(seq, k)</code></td><td>Every k-mer of length <code>k</code> with its count, as a table.</td></tr>
+            <tr><td><code>mean_phred(quality)</code></td><td>The mean Phred score of a read&rsquo;s quality string.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Lists</h3>
+        <table>
+          <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>map(list, f)</code></td><td>A list of <code>f</code> applied to each item, or to each row of a table.</td></tr>
+            <tr><td><code>filter(list, f)</code></td><td>The items, or rows, for which <code>f</code> is true.</td></tr>
+            <tr><td><code>reduce(list, f, start)</code></td><td>Folds a list into one value: <code>f</code> takes the running value and the next item.</td></tr>
+            <tr><td><code>each(list, f)</code></td><td>Calls <code>f</code> on each item for what it does, such as printing.</td></tr>
+            <tr><td><code>sort_by(list, f)</code></td><td>A sorted copy, ordered by the key <code>f</code> returns: <code>sort_by(|g| g.score)</code>.</td></tr>
+            <tr><td><code>head(list, n)</code></td><td>The first <code>n</code> items or rows; 5 when <code>n</code> is left out.</td></tr>
+            <tr><td><code>count(list)</code></td><td>How many items, or rows.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Tables</h3>
+        <table>
+          <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>table(records)</code></td><td>A table from a list of records.</td></tr>
+            <tr><td><code>select(table, cols...)</code></td><td>Keeps the named columns, in that order.</td></tr>
+            <tr><td><code>mutate(table, col, f)</code></td><td>Adds a column, or replaces one, computed from each row.</td></tr>
+            <tr><td><code>arrange(table, cols...)</code></td><td>Sorts the rows by columns; <code>"-col"</code> sorts that column from high to low.</td></tr>
+            <tr><td><code>group_by(table, col)</code></td><td>Splits the rows into groups by the value of one column.</td></tr>
+            <tr><td><code>summarize(groups, f)</code></td><td>One row per group: <code>f</code> gets the group&rsquo;s value and its rows.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Numbers and output</h3>
+        <table>
+          <thead><tr><th>Function</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>mean(list)</code></td><td>The arithmetic mean. <code>median</code> and <code>stdev</code> work the same way.</td></tr>
+            <tr><td><code>round(n, digits)</code></td><td>Rounds to <code>digits</code> decimal places, or to a whole number.</td></tr>
+            <tr><td><code>println(values...)</code></td><td>Prints the values separated by spaces, then a new line.</td></tr>
+            <tr><td><code>str(value)</code></td><td>Any value as text, the way <code>println</code> shows it.</td></tr>
+            <tr><td><code>type(value)</code></td><td>The name of a value&rsquo;s type: <code>"Int"</code>, <code>"DNA"</code>, <code>"Table"</code>.</td></tr>
+          </tbody>
+        </table>
+
+        <h2>One thing that surprises people</h2>
+        <p>
+          Lists are values, so functions that change a list give back a new one and leave the
+          original alone: <code>push</code>, <code>pop</code>, <code>sort</code> and
+          <code>reverse</code> all work this way. Keep the result:
+        </p>
+        <pre><code class="language-biolang">let samples = ["S1", "S2"]
+samples = push(samples, "S3")
+println(samples)                        # [S1, S2, S3]</code></pre>
+        <p>
+          A line that calls <code>push(samples, "S3")</code> and keeps nothing changes nothing,
+          and <code>bl run</code>, <code>bl check</code> and the editor warn about it.
+        </p>
+
+        <h2>Learn later</h2>
+        <p>None of these is needed for a first analysis. Each is worth a look once the core feels familiar.</p>
+        <ul>
+          <li><a href="../language/streams.html">Lazy streams</a>, for files too big to hold in memory.</li>
+          <li><a href="../language/pattern-matching.html">Pattern matching</a> with <code>match</code>.</li>
+          <li><a href="../language/error-handling.html">Error handling</a> with <code>try</code> and <code>catch</code>.</li>
+          <li><a href="../language/modules.html">Modules</a> and the domain packages you <code>import</code>.</li>
+          <li><a href="../language/pipelines.html">Pipeline blocks</a> with stages and shell steps.</li>
+          <li><a href="../tools/plugins.html">Plugins</a>, for adding functions written in Python, R, TypeScript or any executable.</li>
+          <li><a href="../tools/compiler.html">The bytecode compiler and JIT</a>, which are experimental and not in the released <code>bl</code>.</li>
+        </ul>
+        <p>
+          For every builtin, see the <a href="../builtins/index.html">builtin reference</a>, or type
+          <code>help("name")</code> in the REPL.
+        </p>
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="quickstart.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          <span aria-hidden="true">&larr;</span> Quick Start
+        </a>
+        <a href="first-script.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          First Script <span aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

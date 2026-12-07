@@ -63,8 +63,8 @@ println(f"Average quality: {avg_qual |> round(1)}")</code></pre>
 
         <h3>Nil must be handled explicitly</h3>
         <pre><code class="language-biolang"># nil is a value; functions do not silently propagate it
-println(to_string(nil))       # "nil"
-println(len(to_string(nil)))  # 3
+println(str(nil))       # "nil"
+println(len(str(nil)))  # 3
 
 # Numeric aggregations reject nil values, so filter them first
 let values = [1.5, nil, 2.5]
@@ -139,10 +139,10 @@ let seq = dna"ATCGNNRYSWKM"
 # Standard functions handle ambiguity codes
 println(seq |> len)              # 12
 println(seq |> gc_content)       # Counts only definite G/C bases
-println(contains(to_string(seq), "N"))    # true
+println(contains(str(seq), "N"))    # true
 
 # Reverse complement preserves ambiguity codes
-println(seq |> reverse_complement)  # MKWSYRNNCGAT
+println(seq |> reverse_complement)  # KMWSRYNNCGAT
 
 # But k-mer counting may give unexpected results
 let kmer_counts = seq |> kmers(3) |> frequencies

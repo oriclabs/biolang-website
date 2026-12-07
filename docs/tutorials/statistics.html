@@ -290,7 +290,7 @@ let results = gene_cols |> map(|gene| {
   let treat = col(treat_rows, gene)
   let result = ttest(ctrl, treat)
   { gene: gene, pvalue: result.p_value, t_stat: result.t_statistic }
-}) |> to_table()
+}) |> table()
 
 # Collect raw p-values and apply correction methods
 let raw_pvals = col(results, "pvalue")
@@ -307,7 +307,7 @@ let result_tstats = col(results, "t_stat")
 let corrected = range(0, nrow(results)) |> map(|i| {
   { gene: result_genes[i], pvalue: result_pvalues[i], t_stat: result_tstats[i],
     bh_fdr: bh_adjusted[i], bonferroni: bonf_adjusted[i], holm: holm_adjusted[i] }
-}) |> to_table()
+}) |> table()
 
 # Compare methods
 for method in ["bh_fdr", "bonferroni", "holm"] {

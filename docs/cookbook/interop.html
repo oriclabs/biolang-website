@@ -69,7 +69,7 @@ if result.exit_code != 0 {
 }
 
 # Read results back into BioLang
-let de_results = tsv("_temp_deseq_results.tsv")
+let de_results = read_tsv("_temp_deseq_results.tsv")
 let significant = de_results
   |> filter(|r| float(r["padj"]) &lt; 0.05)
   |> filter(|r| abs(float(r["log2FoldChange"])) > 1.0)
@@ -152,7 +152,7 @@ remove("_deseq_output.csv")</code></pre>
 
         <h3>R for plotting</h3>
         <pre><code class="language-biolang"># Generate publication-quality plots with ggplot2
-let data = tsv("pca_coordinates.tsv")
+let data = read_tsv("pca_coordinates.tsv")
 write_tsv(data, "_plot_data.tsv")
 
 let r_plot = join([
@@ -206,7 +206,7 @@ let obs = read_csv("obs.csv")
 
 # Do something in BioLang
 let cluster_sizes = frequencies(map(obs, |row| row["leiden"]))
-println(f"Cluster sizes: {to_string(cluster_sizes)}")
+println(f"Cluster sizes: {str(cluster_sizes)}")
 
 # Compute custom scores
 let scores = map(obs, |cell| {
@@ -226,7 +226,7 @@ write_tsv(data, "data.tsv")
 # pd.read_csv("data.tsv", sep="\t")
 
 # Read TSV back
-let loaded = tsv("data.tsv")
+let loaded = read_tsv("data.tsv")
 println(f"Loaded {len(loaded)} rows from TSV")</code></pre>
 
         <h2>Best Practices</h2>
@@ -244,10 +244,10 @@ try {
   write_tsv(data, input_path)
   shell(f"python3 process.py {input_path} {output_path}")
 
-  let result = tsv(output_path)
+  let result = read_tsv(output_path)
   write_tsv(result, "final_output.tsv")
 } catch e {
-  println(f"Error: {to_string(e)}")
+  println(f"Error: {str(e)}")
 }
 
 # Clean up

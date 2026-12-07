@@ -126,7 +126,7 @@ let protein_table = proteins |> map(|p| {
     symbol:   p.symbol,
     length:   len(p.sequence),
   }
-}) |> to_table()
+}) |> table()
 
 println("\n=== Protein Sequence Lengths ===")
 println(protein_table)
@@ -163,7 +163,7 @@ let cds_table = cds_data |> map(|c| {
     g_count:    counts.G,
     c_count:    counts.C,
   }
-}) |> to_table()
+}) |> table()
 
 println("\n=== CDS Properties ===")
 println(cds_table)
@@ -206,7 +206,7 @@ let kmer_similarity = kmer_profiles |> map(|p| {
     shared_with_human: shared,
     jaccard:          round(shared / len(unique(flatten([human_kmers, keys(p.freqs)]))), 3),
   }
-}) |> to_table()
+}) |> table()
 
 println("\n=== K-mer Similarity to Human ===")
 println(kmer_similarity)
@@ -280,7 +280,7 @@ let family_data = family_queries |> map(|entry| {
       present: if result != nil then "Yes" else "No" }
   })
   results
-}) |> flatten() |> to_table()
+}) |> flatten() |> table()
 
 println("\n=== p53 Family Presence ===")
 let family_wide = family_data
@@ -301,7 +301,7 @@ let locus_table = orthologs |> map(|o| {
     locus_size:   gene.end - gene.start,
     genomic_len:  len(genomic.seq),
   }
-}) |> to_table()
+}) |> table()
 
 println("\n=== TP53 Locus Comparison ===")
 println(locus_table)
@@ -337,7 +337,7 @@ let motif_results = cds_data |> map(|c| {
   let hits = find_motif(c.sequence, motif_pattern)
   { species: c.species, motif_count: len(hits), cds_length: len(c.sequence),
     density: round(len(hits) / len(c.sequence) * 1000, 2) }
-}) |> to_table()
+}) |> table()
 
 println("\n=== CATG Motif Density in TP53 CDS ===")
 println(motif_results)
@@ -345,7 +345,7 @@ println(motif_results)
 # Look for start codon context (Kozak-like sequence)
 println("\n=== Start Codon Context ===")
 for c in cds_data {
-  let context = substr(to_string(c.sequence), 0, 12)
+  let context = substr(str(c.sequence), 0, 12)
   println(f"  {c.species}: {context}")
 }</code></pre>
 
@@ -462,7 +462,7 @@ fn compare_gene_across_species(gene_symbols, gene_label, output_dir) {
     { species: pair[0].species, symbol: pair[0].symbol,
       protein_len: len(pair[0].sequence), cds_len: pair[1].cds_len,
       gc_content: pair[1].gc }
-  }) |> to_table()
+  }) |> table()
   println(comparison)
 
   # 5. Export sequences for external phylogenetic analysis

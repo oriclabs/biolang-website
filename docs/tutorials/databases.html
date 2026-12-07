@@ -377,7 +377,7 @@ let annotations = gene_symbols |> map(|symbol| {
     protein_aa: prot_len,
     n_pathways: len(paths),
   }
-}) |> to_table()
+}) |> table()
 
 println("\n=== Gene Annotation Summary ===")
 println(annotations)</code></pre>

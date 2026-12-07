@@ -39,7 +39,7 @@
         <section class="mb-12" id="read_csv">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">csv</span> / <span class="text-violet-400 font-mono">write_csv</span></h2>
           <p class="text-slate-400 mt-2">Read a CSV/TSV file into a table or write a table to file.</p>
-          <pre><code class="language-text">csv(path, opts?) -> table
+          <pre><code class="language-text">read_csv(path, opts?) -> table
 write_csv(tbl, path, opts?) -> string</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Default</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
@@ -218,11 +218,11 @@ de |> head(5)   # preview first 5 rows</code></pre>
         <section id="where" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">where</h2>
           <p class="text-slate-400 mb-4">Alias for <code class="text-violet-400">filter</code> with a more SQL-like feel. Filters rows where a condition is true.</p>
-          <pre><code class="language-biolang">let data = to_table([
+          <pre><code class="language-biolang">let data = table([
   {gene: "BRCA1", score: 42.0},
   {gene: "TP53",  score: 18.5},
 ])
-let variants = to_table([
+let variants = table([
   {quality: 55.0, af: 0.004, impact: "HIGH"},
   {quality: 12.0, af: 0.20,  impact: "LOW"},
 ])
@@ -243,12 +243,12 @@ variants
         <section id="case-when" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">case_when</h2>
           <p class="text-slate-400 mb-4">Conditional value mapping &mdash; returns the value for the first matching condition. Takes alternating condition/value lambda pairs.</p>
-          <pre><code class="language-biolang">let data = to_table([
+          <pre><code class="language-biolang">let data = table([
   {variant: "rs1", af: 0.12},
   {variant: "rs2", af: 0.02},
   {variant: "rs3", af: 0.001},
 ])
-let patients = to_table([
+let patients = table([
   {id: "P1", score: 95.0},
   {id: "P2", score: 45.0},
 ])

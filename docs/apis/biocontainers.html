@@ -170,7 +170,7 @@ tools
     let latest = versions |> first()
     { tool: name, version: latest.version, image: latest.images |> first() }
   })
-  |> to_table()
+  |> table()
   |> println()</code></pre>
 
         <h3>Compare Tool Versions</h3>

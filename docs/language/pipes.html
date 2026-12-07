@@ -145,7 +145,7 @@ println(total)   # 15</code></pre>
         <p>Sort with a custom comparator:</p>
         <pre><code class="language-biolang"># Sort strings by length
 let sorted = ["BRCA1", "TP53", "EGFR", "A", "MYC"]
-  |> sort_by(|a, b| len(a) - len(b))
+  |> sort_by(|s| len(s))
 println(sorted)   # [A, MYC, TP53, EGFR, BRCA1]</code></pre>
 
         <h3>flat_map</h3>
@@ -191,7 +191,7 @@ let data = [
 # Filter significant, sort by fold change, report
 data
   |> filter(|r| r.pvalue &lt; 0.05)
-  |> sort_by(|a, b| if b.log2fc > a.log2fc then 1 else -1)
+  |> sort_by(|r| -r.log2fc)
   |> each(|r| println(f"{r.gene}: log2FC={r.log2fc}, p={r.pvalue}"))
 # BRCA1: log2FC=3.2, p=0.001
 # MYC: log2FC=2.8, p=0.01

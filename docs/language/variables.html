@@ -54,7 +54,7 @@ println(f"After: {x}")
 
 # Reassignment can change the type
 x = "now I'm a string"
-println(f"Changed type: {x} (type: {typeof(x)})")</code></pre>
+println(f"Changed type: {x} (type: {type(x)})")</code></pre>
 
         <h2>All Value Types</h2>
         <p>
@@ -76,9 +76,9 @@ let prot = protein"MKTLLILAVS"
 let nums = [1, 2, 3, 4, 5]
 let info = {gene: "BRCA1", chrom: "chr17", score: 0.95}
 
-println(f"DNA: {seq} ({typeof(seq)})")
-println(f"List: {nums} ({typeof(nums)})")
-println(f"Record: {info} ({typeof(info)})")</code></pre>
+println(f"DNA: {seq} ({type(seq)})")
+println(f"List: {nums} ({type(nums)})")
+println(f"Record: {info} ({type(info)})")</code></pre>
 
         <h2>String Interpolation</h2>
         <p>
@@ -108,9 +108,9 @@ println(f"Shadowed: {x}")
 
 # Shadowing can change type
 let val = "42"
-println(f"String: {val} ({typeof(val)})")
+println(f"String: {val} ({type(val)})")
 let val = int(val)
-println(f"Int: {val} ({typeof(val)})")</code></pre>
+println(f"Int: {val} ({type(val)})")</code></pre>
 
         <h2>Scope Rules</h2>
         <p>
@@ -189,15 +189,15 @@ println(f"First item: {first}")</code></pre>
         <h2>No Type Annotations</h2>
         <p>
           BioLang is dynamically typed. There are no type annotations on variables, function
-          parameters, or return types. Use <code>typeof()</code> to inspect types at runtime:
+          parameters, or return types. Use <code>type()</code> to inspect types at runtime:
         </p>
         <pre><code class="language-biolang">let x = 42
 let s = "hello"
 let seq = dna"ATCG"
 
-println(f"{x} is {typeof(x)}")
-println(f"{s} is {typeof(s)}")
-println(f"{seq} is {typeof(seq)}")</code></pre>
+println(f"{x} is {type(x)}")
+println(f"{s} is {type(s)}")
+println(f"{seq} is {type(seq)}")</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="index.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">

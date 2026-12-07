@@ -94,7 +94,7 @@ fn safe_vcf(path) {
   try {
     vcf(path)
   } catch e {
-    println(f"Warning: Could not read {path}: {to_string(e)}")
+    println(f"Warning: Could not read {path}: {str(e)}")
     []  # Return empty list
   }
 }
@@ -112,10 +112,10 @@ fn validate_fastq_pair(r1_path, r2_path) {
   let errs = []
 
   if !file_exists(r1_path) {
-    push(errs, f"R1 file not found: {r1_path}")
+    errs = push(errs, f"R1 file not found: {r1_path}")
   }
   if !file_exists(r2_path) {
-    push(errs, f"R2 file not found: {r2_path}")
+    errs = push(errs, f"R2 file not found: {r2_path}")
   }
 
   if len(errs) > 0 {
@@ -126,7 +126,7 @@ fn validate_fastq_pair(r1_path, r2_path) {
   let r1_count = fastq(r1_path) |> count
   let r2_count = fastq(r2_path) |> count
   if r1_count != r2_count {
-    push(errs, f"Read count mismatch: R1={r1_count}, R2={r2_count}")
+    errs = push(errs, f"Read count mismatch: R1={r1_count}, R2={r2_count}")
   }
 
   { ok: len(errs) == 0, errors: errs, r1_count: r1_count }
@@ -153,7 +153,7 @@ fn validate_table(data, schema) {
   for col_name in keys(schema) {
     let spec = schema[col_name]
     if !contains(cols, col_name) {
-      push(issues, f"Missing required column: {col_name}")
+      issues = push(issues, f"Missing required column: {col_name}")
       continue
     }
 
@@ -161,7 +161,7 @@ fn validate_table(data, schema) {
     if spec.required {
       let nulls = len(filter(data, |row| row[col_name] == nil || row[col_name] == ""))
       if nulls > 0 {
-        push(issues, f"{nulls} missing values in required column: {col_name}")
+        issues = push(issues, f"{nulls} missing values in required column: {col_name}")
       }
     }
   }

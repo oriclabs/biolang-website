@@ -174,7 +174,7 @@ let classify_variant = |v| {
   { variant: v, evidence: evidence, classification: classification }
 }
 
-let variants = tsv("annotated_variants.tsv")
+let variants = read_tsv("annotated_variants.tsv")
 let classified = variants |> map(classify_variant)
 
 for class in ["Pathogenic", "Likely pathogenic", "VUS", "Likely benign", "Benign"] {
@@ -188,8 +188,8 @@ classified |> write_csv("acmg_classifications.csv")</code></pre>
 
         <h3>Variant summary report</h3>
         <pre><code class="language-biolang"># Generate a clinical variant summary
-let tier1 = tsv("tier1_pathogenic.tsv")
-let tier2 = tsv("tier2_likely_pathogenic.tsv")
+let tier1 = read_tsv("tier1_pathogenic.tsv")
+let tier2 = read_tsv("tier2_likely_pathogenic.tsv")
 let patient = read_csv("data/sample_sheet.csv") |> first
 
 let report = {
@@ -220,7 +220,7 @@ println(f"Report generated: {report.reportable_findings} reportable findings")</
 
         <h3>Pharmacogenomics lookup</h3>
         <pre><code class="language-biolang"># Check pharmacogenomic variants
-let pgx_variants = tsv("pgx_reference.tsv")  # star alleles and rsIDs
+let pgx_variants = read_tsv("pgx_reference.tsv")  # star alleles and rsIDs
 let patient_vcf = read_vcf("patient.vcf.gz")
 
 let pgx_hits = pgx_variants |> map(|pgx| {

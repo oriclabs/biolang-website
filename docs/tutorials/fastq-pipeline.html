@@ -291,7 +291,7 @@ let clean_vals = [clean_stats.total_reads, round(clean_stats.length.mean, 1),
                   round(clean_stats.quality.mean, 2), round(clean_stats.gc_content, 4),
                   round(clean_stats.quality.q20_pct, 1), round(clean_stats.quality.q30_pct, 1)]
 
-let summary = to_table(map(
+let summary = table(map(
   [0, 1, 2, 3, 4, 5],
   |i| {metric: labels[i], raw: raw_vals[i], clean: clean_vals[i]}
 ))

@@ -48,7 +48,7 @@
       <div class="flex flex-wrap justify-center gap-3 mb-10">
         <span class="stat-pill"><span class="text-violet-400 font-bold">1000+</span> builtins</span>
         <span class="stat-pill"><span class="text-cyan-400 font-bold">21</span> bio APIs</span>
-        <span class="stat-pill"><span class="text-amber-400 font-bold">15</span> file formats</span>
+        <span class="stat-pill"><span class="text-amber-400 font-bold">20+</span> file formats</span>
         <span class="stat-pill"><span class="text-rose-400 font-bold">42</span> plot types</span>
         <span class="stat-pill"><span class="text-sky-400 font-bold">6</span> transfer protocols</span>
         <span class="stat-pill"><span class="text-emerald-400 font-bold">37</span> packages</span>
@@ -135,7 +135,7 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
             <span class="tag tag-lang">TYPES</span>
             <span class="font-semibold text-white text-sm">Gradual Typing</span>
           </div>
-          <p class="text-xs text-slate-400 mb-2">Full type inference. Add annotations when you want safety.</p>
+          <p class="text-xs text-slate-400 mb-2">Dynamically typed. Optional annotations document intent; they are not checked at run time.</p>
           <div class="mini-code">x = 42 &nbsp; <span class="text-slate-500"># inferred Int</span><br>s = dna"ATCG"<br>t = [0.1, 0.9]</div>
         </div>
         <div class="feature-cell">
@@ -143,7 +143,7 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
             <span class="tag tag-lang">ERRORS</span>
             <span class="font-semibold text-white text-sm">Result + try/catch</span>
           </div>
-          <p class="text-xs text-slate-400 mb-2">Rust-style Result with <code>?</code> operator, plus try/catch for scripts.</p>
+          <p class="text-xs text-slate-400 mb-2">try/catch, with errors that name the operation that failed.</p>
           <div class="mini-code">seq = read_fasta(path)<br>try { align(reads, ref) }<br>catch e { print(e.message) }</div>
         </div>
       </div>
@@ -156,10 +156,10 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
         <div class="feature-cell">
           <div class="flex items-center gap-2 mb-2">
             <span class="tag tag-bio">I/O</span>
-            <span class="font-semibold text-white text-sm">15 File Formats</span>
+            <span class="font-semibold text-white text-sm">20+ File Formats</span>
           </div>
           <p class="text-xs text-slate-400 mb-2">Native readers/writers with auto gzip detection.</p>
-          <div class="mini-code">read_fasta() &nbsp; read_fastq()<br>fasta() &nbsp; fastq() &nbsp; vcf()<br>bed() &nbsp; gff() &nbsp; sam() &nbsp; bam()<br>csv() &nbsp; tsv() &nbsp; json()<br>+ write_fasta/fastq/vcf/bed/gff</div>
+          <div class="mini-code">read_fasta() &nbsp; read_fastq()<br>fasta() &nbsp; fastq() &nbsp; vcf()<br>bed() &nbsp; gff() &nbsp; sam() &nbsp; bam()<br>read_csv() &nbsp; read_tsv() &nbsp; read_json()<br>read_parquet() &nbsp; read_excel() &nbsp; read_bigwig()<br>read_sav() &nbsp; read_dta() &nbsp; read_anndata()<br>+ write_fasta/fastq/vcf/bed/gff</div>
         </div>
         <div class="feature-cell">
           <div class="flex items-center gap-2 mb-2">
@@ -296,6 +296,30 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
           <p class="text-xs text-slate-500 mt-1">Pathways, analysis</p>
         </div>
         <div class="feature-cell text-center">
+          <span class="text-sm font-semibold text-white">ClinVar</span>
+          <p class="text-xs text-slate-500 mt-1">Variant lookup, pathogenic by gene</p>
+        </div>
+        <div class="feature-cell text-center">
+          <span class="text-sm font-semibold text-white">gnomAD</span>
+          <p class="text-xs text-slate-500 mt-1">Population allele frequencies</p>
+        </div>
+        <div class="feature-cell text-center">
+          <span class="text-sm font-semibold text-white">GTEx</span>
+          <p class="text-xs text-slate-500 mt-1">Tissue expression, eQTLs</p>
+        </div>
+        <div class="feature-cell text-center">
+          <span class="text-sm font-semibold text-white">GEO</span>
+          <p class="text-xs text-slate-500 mt-1">Series, samples, platforms</p>
+        </div>
+        <div class="feature-cell text-center">
+          <span class="text-sm font-semibold text-white">cBioPortal</span>
+          <p class="text-xs text-slate-500 mt-1">Studies, mutations, clinical</p>
+        </div>
+        <div class="feature-cell text-center">
+          <span class="text-sm font-semibold text-white">Open Targets</span>
+          <p class="text-xs text-slate-500 mt-1">Associations, drugs, safety</p>
+        </div>
+        <div class="feature-cell text-center">
           <span class="text-sm font-semibold text-white">QuickGO</span>
           <p class="text-xs text-slate-500 mt-1">GO terms, annotations</p>
         </div>
@@ -421,7 +445,7 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
             <span class="tag tag-lang">HTTP</span>
             <span class="font-semibold text-white text-sm">HTTP Downloads</span>
           </div>
-          <p class="text-xs text-slate-400 mb-2">Resumable downloads with progress. Proxy support built-in.</p>
+          <p class="text-xs text-slate-400 mb-2">Streaming downloads with progress. Proxy support built-in.</p>
           <div class="mini-code">download(url, "output.fa.gz")<br>upload("results.vcf", url)<br>http_get(url, headers)<br>http_post(url, body)</div>
         </div>
         <div class="feature-cell">
@@ -580,9 +604,9 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
         <div class="feature-cell">
           <div class="flex items-center gap-2 mb-2">
             <span class="tag tag-perf">PERF</span>
-            <span class="font-semibold text-white text-sm">Rust + JIT</span>
+            <span class="font-semibold text-white text-sm">Rust builtins</span>
           </div>
-          <p class="text-xs text-slate-400">Bytecode compiler + Cranelift JIT. Native noodles I/O. Single binary.</p>
+          <p class="text-xs text-slate-400">Tree-walking interpreter calling compiled Rust builtins. Native noodles I/O. Single binary.</p>
         </div>
       </div>
 
@@ -593,9 +617,9 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
   <section class="py-12 bg-slate-900/20">
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-xl font-bold text-white mb-2 flex items-center gap-2">
-        <span class="w-1 h-5 bg-violet-400 rounded-full"></span> 37 Domain Packages
+        <span class="w-1 h-5 bg-violet-400 rounded-full"></span> 38 Domain Packages
       </h2>
-      <p class="text-sm text-slate-400 mb-6">Pure-Rust implementations — no Python/R runtime needed. Import any package in one line.</p>
+      <p class="text-sm text-slate-400 mb-6">BioLang packages running on the compiled Rust builtins — no Python/R runtime needed. Import any package in one line.</p>
 
       <!-- Single-Cell -->
       <h3 class="text-xs font-semibold text-violet-400 uppercase tracking-wider mb-3">Single-Cell &amp; Spatial</h3>
@@ -627,6 +651,10 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
         <div class="feature-cell text-center">
           <span class="text-xs font-mono font-bold text-violet-300">grn</span>
           <p class="text-xs text-slate-500 mt-1">Gene regulatory networks</p>
+        </div>
+        <div class="feature-cell text-center">
+          <span class="text-xs font-mono font-bold text-violet-300">scref</span>
+          <p class="text-xs text-slate-500 mt-1">scanpy / scvi-tools reference runs</p>
         </div>
       </div>
 
@@ -709,6 +737,10 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
           <p class="text-xs text-slate-500 mt-1">BH/Bonferroni, Fisher, bootstrap</p>
         </div>
         <div class="feature-cell text-center">
+          <span class="text-xs font-mono font-bold text-rose-300">rstats</span>
+          <p class="text-xs text-slate-500 mt-1">R-style names for the stats</p>
+        </div>
+        <div class="feature-cell text-center">
           <span class="text-xs font-mono font-bold text-rose-300">differential</span>
           <p class="text-xs text-slate-500 mt-1">DE analysis, fold change</p>
         </div>
@@ -774,23 +806,21 @@ chat("What pathways involve BRCA1 and TP53?")</code></pre>
           <span class="text-xs font-mono font-bold text-orange-300">immune</span>
           <p class="text-xs text-slate-500 mt-1">VDJ, clonotype diversity</p>
         </div>
-        <div class="feature-cell text-center">
-          <span class="text-xs font-mono font-bold text-orange-300">grn</span>
-          <p class="text-xs text-slate-500 mt-1">TF-gene co-expression</p>
-        </div>
       </div>
 
       <!-- Example -->
       <div class="bg-slate-900/80 border border-violet-500/20 rounded-xl p-5 font-mono text-sm max-w-2xl">
-        <div class="text-xs text-slate-500 mb-3">example — single-cell + differential + GWAS</div>
+        <div class="text-xs text-slate-500 mb-3">example — single-cell + GWAS</div>
 <pre class="!p-0 !m-0 !bg-transparent"><code class="language-biolang !p-0 !bg-transparent">import "singlecell" as sc
-import "differential" as de
 import "gwas" as gwas
 
-let adata = sc.load("pbmc.h5ad") |> sc.normalize |> sc.pca |> sc.umap
-let markers = de.findmarkers(adata.counts, adata.clusters)
-let hits = gwas.load("eqtl_sumstats.txt") |> gwas.hits(p=5e-8)
-markers |> filter(fn(r) -> r.gene in hits.snp)</code></pre>
+# A 10x directory: matrix.mtx.gz, barcodes.tsv.gz, features.tsv.gz
+let cells = sc.load("nsclc_like")
+  |> sc.filter_genes(3) |> sc.filter_cells(20, 2500, 5.0)
+  |> sc.normalize(10000.0) |> sc.variable_genes(2000)
+  |> sc.run_pca(15) |> sc.neighbors(15) |> sc.cluster_leiden(15, 0.5)
+let markers = sc.find_all_markers(cells)
+let hits = gwas.load("sumstats.tsv") |> gwas.hits(5e-8)</code></pre>
       </div>
     </div>
   </section>
@@ -830,7 +860,7 @@ markers |> filter(fn(r) -> r.gene in hits.snp)</code></pre>
             </tr>
             <tr class="border-b border-slate-800/50">
               <td class="py-2.5 px-4 text-slate-300">Bio API clients</td>
-              <td class="py-2.5 px-4 text-center text-green-400">16 built-in</td>
+              <td class="py-2.5 px-4 text-center text-green-400">21 built-in</td>
               <td class="py-2.5 px-4 text-center text-slate-500">Separate packages</td>
               <td class="py-2.5 px-4 text-center text-slate-500">Separate packages</td>
             </tr>

@@ -192,8 +192,8 @@ println(sorted_nums)   # [1, 1, 3, 4, 5]
 
 # Sort by a computed key with sort_by
 let genes = ["EGFR", "BRCA1", "TP53"]
-let by_length = genes |> sort_by(|a, b| len(a) - len(b))
-println(by_length)   # [TP53, EGFR, BRCA1]
+let by_length = genes |> sort_by(|s| len(s))
+println(by_length)   # [EGFR, TP53, BRCA1]
 
 # Reverse after sorting for descending order
 let descending = sort([3, 1, 4, 1, 5]) |> reverse()

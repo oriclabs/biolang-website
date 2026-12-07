@@ -36,7 +36,7 @@ try {
   let cnt = data |> filter(|v| v.filter == "PASS") |> count
   println(f"PASS variants: {cnt}")
 } catch e {
-  println(f"Error reading VCF: {to_string(e)}")
+  println(f"Error reading VCF: {str(e)}")
   exit(1)
 }</code></pre>
 
@@ -51,7 +51,7 @@ try {
   })
   write_csv(from_records(processed), "output.csv")
 } catch e {
-  println(f"Error: {to_string(e)}")
+  println(f"Error: {str(e)}")
   exit(1)
 }</code></pre>
 
@@ -71,7 +71,7 @@ try {
 
   copy_file(f"{tmp_dir}/final.bam", "results/output.bam")
 } catch e {
-  println(f"Pipeline failed: {to_string(e)}")
+  println(f"Pipeline failed: {str(e)}")
 }
 
 # Clean up temp files
@@ -116,7 +116,7 @@ fn load_reference(path) {
   try {
     fasta(path)
   } catch e {
-    error(f"Failed to load reference genome at '{path}': {to_string(e)}")
+    error(f"Failed to load reference genome at '{path}': {str(e)}")
   }
 }
 
@@ -132,7 +132,7 @@ fn load_config(path) {
     }
     config
   } catch e {
-    error(f"Invalid config file '{path}': {to_string(e)}")
+    error(f"Invalid config file '{path}': {str(e)}")
   }
 }
 
@@ -169,7 +169,7 @@ for row in read_csv("data/expression.csv") {
     let gene = trim(row["gene"])
     if gene == "" { error("Empty gene name") }
     processed = processed + 1
-    push(results, { gene: gene, score: score })
+    results = push(results, { gene: gene, score: score })
   } catch _ {
     skipped = skipped + 1
   }
@@ -188,12 +188,12 @@ fn with_retries(operation, max_attempts, delay_ms) {
     } catch e {
       last_error = e
       if attempt &lt; max_attempts {
-        println(f"Attempt {attempt} failed: {to_string(e)}. Retrying in {delay_ms}ms...")
+        println(f"Attempt {attempt} failed: {str(e)}. Retrying in {delay_ms}ms...")
         sleep(delay_ms)
       }
     }
   }
-  error(f"All {max_attempts} attempts failed. Last error: {to_string(last_error)}")
+  error(f"All {max_attempts} attempts failed. Last error: {str(last_error)}")
 }
 
 # Use the retry helper with a named zero-argument function
@@ -209,7 +209,7 @@ let data = with_retries(fetch_gene_data, 3, 2000)</code></pre>
         <pre><code class="language-biolang"># Simple structured logging via helper functions
 fn log_msg(level, msg, ctx) {
   let line = f"[{now()}] [{level}] {msg}"
-  if ctx != nil { line = f"{line} {to_string(ctx)}" }
+  if ctx != nil { line = f"{line} {str(ctx)}" }
   println(line)
   write_text(line, "pipeline.log")
 }
@@ -223,7 +223,7 @@ for sample in samples {
     # ... process ...
     log_msg("INFO", "Sample complete", { sample: sample.name, reads: cnt })
   } catch e {
-    log_msg("ERROR", "Sample failed", { sample: sample.name, error: to_string(e) })
+    log_msg("ERROR", "Sample failed", { sample: sample.name, error: str(e) })
   }
 }
 

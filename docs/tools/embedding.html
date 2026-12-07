@@ -72,6 +72,60 @@ curl -O https://biolang.dev/wasm/bl_wasm_bg.wasm</code></pre>
           the module fails to start.
         </p>
 
+        <h3>Which version you get</h3>
+        <p>
+          The files under <code>biolang.dev/wasm/</code> are rebuilt every time this site is
+          deployed, from BioLang&rsquo;s <code>main</code> branch, so they can be newer than the
+          latest release and they change without notice. Copy them into your own project rather than
+          linking to them from your pages, and check which interpreter you have with
+          <code>runtime_version()</code>. To pin a release, build from its tag:
+        </p>
+        <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang && cd biolang
+git checkout v1.8.0
+wasm-pack build crates/bl-wasm --target web \
+  --out-dir ./wasm --no-typescript --release</code></pre>
+
+        <h2>A complete page</h2>
+        <p>
+          Save this as <code>index.html</code> next to <code>bl_wasm.js</code> and
+          <code>bl_wasm_bg.wasm</code>, serve the folder (for example with
+          <code>npx http-server</code>; opening the file directly will not load a module), and press
+          Run. It prints <code>GC: 0.4</code> and <code>=&gt; Protein(MASK)</code>.
+        </p>
+        <pre><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;BioLang in a page&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;textarea id="code" rows="6" cols="60"&gt;let seq = dna"ATGGCTAGCAAATGA"
+println("GC:", gc_content(seq))
+translate(seq)&lt;/textarea&gt;
+  &lt;p&gt;&lt;button id="run" disabled&gt;Loading…&lt;/button&gt;&lt;/p&gt;
+  &lt;pre id="out"&gt;&lt;/pre&gt;
+  &lt;script type="module"&gt;
+    import loadWasm, { init, runtime_version, WasmSession } from "./bl_wasm.js";
+
+    await loadWasm();   // fetches bl_wasm_bg.wasm from beside bl_wasm.js
+    init();             // panic hook and file bridge; call it once
+    const session = new WasmSession();
+
+    const run = document.getElementById("run");
+    const out = document.getElementById("out");
+    run.textContent = `Run (BioLang ${runtime_version()})`;
+    run.disabled = false;
+    run.addEventListener("click", () =&gt; {
+      const result = JSON.parse(session.evaluate(document.getElementById("code").value));
+      out.textContent = result.ok
+        ? `${result.output}=&gt; ${result.value}`
+        : `${result.output}error: ${result.error}`;
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+        <p>The sections below explain each part.</p>
+
         <h2>Running code in an isolated session</h2>
         <p>
           Load the binary once, initialise the runtime, then create a <code>WasmSession</code> for

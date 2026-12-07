@@ -94,7 +94,7 @@ gcs_upload("results/variants.vcf.gz", "gs://my-gcs-bucket/results/run_001/varian
 
 # Process GCS data locally after download
 gcs_download("gs://my-gcs-bucket/data/counts.tsv", "counts.tsv")
-let data = tsv("counts.tsv")
+let data = read_tsv("counts.tsv")
 println(f"Loaded {len(data)} rows")</code></pre>
 
         <h3>Accessing public GCS datasets</h3>

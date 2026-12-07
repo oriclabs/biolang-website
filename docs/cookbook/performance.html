@@ -242,7 +242,8 @@ println(top_kmers)</code></pre>
         <h2>JIT Compilation</h2>
 
         <pre><code class="language-biolang"># Write performance-critical functions as plain BioLang
-# The interpreter optimizes hot paths automatically
+# A function like this runs in the interpreter; where a builtin
+# does the same job, the builtin is faster
 
 fn custom_quality_score(qual_string) {
   let s = 0.0

@@ -61,7 +61,7 @@
         <!-- Step 1 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1 — Reading a CSV File</h2>
         <p>
-          The <code>csv()</code> function loads a CSV file into a <code>Table</code>.
+          The <code>read_csv()</code> function loads a CSV file into a <code>Table</code>.
           Column types are automatically inferred.
         </p>
         <pre><code class="language-biolang"># requires: data/expression.csv in working directory
@@ -84,8 +84,8 @@ println(expr)
 # Basic info
 println(f"Rows: {nrow(expr)}, Cols: {ncol(expr)}")
 println(f"Columns: {colnames(expr)}")</code></pre>
-        <p>For tab-separated files, use <code>tsv()</code>:</p>
-        <pre><code class="language-biolang">let tsv_data = tsv("data/results.tsv")</code></pre>
+        <p>For tab-separated files, use <code>read_tsv()</code>:</p>
+        <pre><code class="language-biolang">let tsv_data = read_tsv("data/results.tsv")</code></pre>
 
         <!-- Step 2 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Selecting Columns</h2>
