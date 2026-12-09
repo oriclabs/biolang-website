@@ -199,7 +199,7 @@ let rna_seq = rna("AUCGAUCG")
 let prot = protein("MKTLVF")
 
 # Sequence to string
-let str = str(seq)        # => "ATCGATCG"
+let text = str(seq)       # => "ATCGATCG"
 
 # Biologically meaningful: DNA → RNA via transcribe()
 let rna_from_dna = transcribe(seq)</code></pre>
@@ -256,6 +256,382 @@ let start = mb(10)
 let stop = start + kb(500)
 interval("chr1", start, stop)</code></pre>
         </section>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block
+            appears here only if they all gave the same value. A tab says <em>BioPython</em> or
+            <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those
+            libraries have no such function. R counts positions from 1, and BioLang and Python from 0, so
+            the R code shifts them. Every tab can be copied and run; the suite also runs each case through
+            BioLang's Python and R packages.
+            <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: gc_content_gene gc_content_ambiguous seq_len subseq base_count reverse_complement complement transcribe translate_gene codon_count find_motif gc_skew hamming_three edit_distance_classic melting_temp_wallace mean_phred min_phred -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>gc_content</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(gc_content(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+print(gc_fraction(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.numeric(letterFrequency(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), &quot;GC&quot;, as.prob = TRUE)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>0.5416666666666666</code> in BioLang, <code>0.5416666666666666</code> in BioPython, <code>0.5416666666667</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(gc_content(dna&quot;GGNN&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent(bl.dna(&quot;GGNN&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+print(gc_fraction(Seq(&quot;GGNN&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.numeric(letterFrequency(DNAString(&quot;GGNN&quot;), &quot;GC&quot;) / letterFrequency(DNAString(&quot;GGNN&quot;), &quot;ACGT&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>1</code> in BioLang, <code>1</code> in BioPython, <code>1</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>seq_len</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(seq_len(dna&quot;ACGTACGTAA&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.seqLen(bl.dna(&quot;ACGTACGTAA&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(len(Seq(&quot;ACGTACGTAA&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(length(DNAString(&quot;ACGTACGTAA&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>10</code> in BioLang, <code>10</code> in BioPython, <code>10</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>subseq</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(str(subseq(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, 0, 6)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.subseq(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), 0, 6)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(str(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)[0:6]))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.character(subseq(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), start = 1, end = 6)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;ATGGCC&quot;</code> in BioLang, <code>&quot;ATGGCC&quot;</code> in BioPython, <code>&quot;ATGGCC&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>base_counts</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(base_counts(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).G)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.baseCounts(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))).G);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).count(&quot;G&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.integer(letterFrequency(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), &quot;G&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>8</code> in BioLang, <code>8</code> in BioPython, <code>8</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>reverse_complement</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(str(reverse_complement(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.reverseComplement(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(str(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).reverse_complement()))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.character(reverseComplement(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;TCAGCGGCCCATTACAATGGCCAT&quot;</code> in BioLang, <code>&quot;TCAGCGGCCCATTACAATGGCCAT&quot;</code> in BioPython, <code>&quot;TCAGCGGCCCATTACAATGGCCAT&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>complement</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(str(complement(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.complement(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(str(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).complement()))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.character(complement(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;TACCGGTAACATTACCCGGCGACT&quot;</code> in BioLang, <code>&quot;TACCGGTAACATTACCCGGCGACT&quot;</code> in BioPython, <code>&quot;TACCGGTAACATTACCCGGCGACT&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>transcribe</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(str(transcribe(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.transcribe(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(str(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).transcribe()))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.character(RNAString(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;AUGGCCAUUGUAAUGGGCCGCUGA&quot;</code> in BioLang, <code>&quot;AUGGCCAUUGUAAUGGGCCGCUGA&quot;</code> in BioPython, <code>&quot;AUGGCCAUUGUAAUGGGCCGCUGA&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>translate</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(str(translate(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.str(bl.translate(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+print(str(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).translate(to_stop=True)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(sub(&quot;[*].*$&quot;, &quot;&quot;, as.character(translate(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;MAIVMGR&quot;</code> in BioLang, <code>&quot;MAIVMGR&quot;</code> in BioPython, <code>&quot;MAIVMGR&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>codon_usage</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(codon_usage(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;).ATG)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.codonUsage(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))).ATG);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print([&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;[i:i + 3] for i in range(0, 24, 3)].count(&quot;ATG&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(as.integer(trinucleotideFrequency(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), step = 3)[[&quot;ATG&quot;]]))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>2</code> in BioLang, <code>2</code> in Python, <code>2</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>find_motif</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(find_motif(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.findMotif(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), &quot;ATG&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;)[1:])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(start(matchPattern(&quot;ATG&quot;, DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))) - 1L)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>[0,12]</code> in BioLang, <code>[0,12]</code> in BioPython, <code>[0,12]</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>gc_skew</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(gc_skew(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)[0].skew)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.indexValue(bl.gcSkew(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;)), 0)).skew);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import GC_skew
+print(GC_skew(Seq(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))[0])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(with(as.list(letterFrequency(DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), c(&quot;G&quot;, &quot;C&quot;))), (G - C) / (G + C)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>0.23076923076923078</code> in BioLang, <code>0.23076923076923078</code> in BioPython, <code>0.2307692307692</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>hamming_distance</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(hamming_distance(dna&quot;GAGCCTACTAACGGGAT&quot;, dna&quot;CATCGTAATGACGGCCT&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.hammingDistance(bl.dna(&quot;GAGCCTACTAACGGGAT&quot;), bl.dna(&quot;CATCGTAATGACGGCCT&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print(sum(a != b for a, b in zip(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(as.integer(pwalign::stringDist(c(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;), method = &quot;hamming&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>7</code> in BioLang, <code>7</code> in Python, <code>7</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>edit_distance</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(edit_distance(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.editDistance(&quot;kitten&quot;, &quot;sitting&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">def levenshtein(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+print(levenshtein(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(as.integer(pwalign::stringDist(c(&quot;kitten&quot;, &quot;sitting&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>3</code> in BioLang, <code>3</code> in Python, <code>3</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>tm</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(round(tm(dna&quot;ACGTACGTACGT&quot;), 6))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.round(bl.tm(bl.dna(&quot;ACGTACGTACGT&quot;)), 6));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import MeltingTemp as mt
+print(round(mt.Tm_Wallace(&quot;ACGTACGTACGT&quot;), 6))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>36</code> in BioLang, <code>36</code> in BioPython.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>mean_phred</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(mean_phred(&quot;IIIII#####&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.meanPhred(&quot;IIIII#####&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">import io
+import statistics
+from Bio import SeqIO
+print(statistics.mean(SeqIO.read(io.StringIO(&quot;@r\nACGTACGTAC\n+\nIIIII#####\n&quot;), &quot;fastq&quot;).letter_annotations[&quot;phred_quality&quot;]))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(mean(as.integer(PhredQuality(&quot;IIIII#####&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>21</code> in BioLang, <code>21</code> in BioPython, <code>21</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>min_phred</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(min_phred(&quot;IIIII#####&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.minPhred(&quot;IIIII#####&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">import io
+from Bio import SeqIO
+print(min(SeqIO.read(io.StringIO(&quot;@r\nACGTACGTAC\n+\nIIIII#####\n&quot;), &quot;fastq&quot;).letter_annotations[&quot;phred_quality&quot;]))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(min(as.integer(PhredQuality(&quot;IIIII#####&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>2</code> in BioLang, <code>2</code> in BioPython, <code>2</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="index.html" class="text-violet-400 hover:text-violet-300">&larr; Overview</a>
@@ -266,6 +642,7 @@ interval("chr1", start, stop)</code></pre>
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>
