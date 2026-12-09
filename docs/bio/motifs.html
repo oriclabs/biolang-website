@@ -272,6 +272,119 @@ let records = find_pattern(seq, "ATCG")
 # [{pos:0, strand:"+", matched:"ATCG", mismatches:0},
 #  {pos:4, strand:"-", matched:"ATCG", mismatches:0},
 #  ...]</code></pre>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: consensus iupac_match iupac_mismatch motif_count_iupac find_motif -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>consensus</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(consensus([dna&quot;ACGT&quot;, dna&quot;ACGA&quot;, dna&quot;ACTT&quot;]))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.consensus([bl.dna(&quot;ACGT&quot;), bl.dna(&quot;ACGA&quot;), bl.dna(&quot;ACTT&quot;)]));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+from Bio import motifs
+print(str(motifs.create([Seq(&quot;ACGT&quot;), Seq(&quot;ACGA&quot;), Seq(&quot;ACTT&quot;)]).consensus))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(consensusString(DNAStringSet(c(&quot;ACGT&quot;, &quot;ACGA&quot;, &quot;ACTT&quot;)), ambiguityMap = &quot;?&quot;, threshold = 0.5))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;ACGT&quot;</code> in BioLang, <code>&quot;ACGT&quot;</code> in BioPython, <code>&quot;ACGT&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>iupac_match</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(iupac_match(dna&quot;ATGCGT&quot;, &quot;ATGNGT&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.iupacMatch(bl.dna(&quot;ATGCGT&quot;), &quot;ATGNGT&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGCGT&quot;, &quot;ATGNGT&quot;)[1:] == [0])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(countPattern(&quot;ATGNGT&quot;, DNAString(&quot;ATGCGT&quot;), fixed = FALSE) == 1)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>true</code> in BioLang, <code>true</code> in BioPython, <code>true</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(iupac_match(dna&quot;ATGCGA&quot;, &quot;ATGNGT&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.iupacMatch(bl.dna(&quot;ATGCGA&quot;), &quot;ATGNGT&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGCGA&quot;, &quot;ATGNGT&quot;)[1:] == [0])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(countPattern(&quot;ATGNGT&quot;, DNAString(&quot;ATGCGA&quot;), fixed = FALSE) == 1)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>false</code> in BioLang, <code>false</code> in BioPython, <code>false</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>motif_count</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(motif_count(dna&quot;ATGCATGGATGT&quot;, &quot;ATGN&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.motifCount(bl.dna(&quot;ATGCATGGATGT&quot;), &quot;ATGN&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(len(nt_search(&quot;ATGCATGGATGT&quot;, &quot;ATGN&quot;)) - 1)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(countPattern(&quot;ATGN&quot;, DNAString(&quot;ATGCATGGATGT&quot;), fixed = FALSE))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>3</code> in BioLang, <code>3</code> in BioPython, <code>3</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>find_motif</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(find_motif(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.findMotif(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), &quot;ATG&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;)[1:])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(start(matchPattern(&quot;ATG&quot;, DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))) - 1L)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>[0,12]</code> in BioLang, <code>[0,12]</code> in BioPython, <code>[0,12]</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="alignment.html" class="text-violet-400 hover:text-violet-300">&larr; Alignment</a>
@@ -282,6 +395,7 @@ let records = find_pattern(seq, "ATCG")
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

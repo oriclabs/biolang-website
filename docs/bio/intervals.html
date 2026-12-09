@@ -314,6 +314,41 @@ read_bed("chipseq/peaks.bed")
   |> filter(|r| r.distance &lt;= 10000)
   |> select("chrom", "start", "end", "b_gene_name", "distance")
   |> write_bed("chipseq/peak_gene_assignments.bed")</code></pre>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. The files are BioLang's sample data, <a href="https://github.com/oriclabs/biolang/tree/main/examples/sample-data" class="text-violet-400 hover:text-violet-300">examples/sample-data</a> in the repository, read from a <code>data</code> folder. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: bed_total_width bed_overlapping -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_bed</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(read_bed(&quot;data/promoters.bed&quot;) |&gt; map(|r| r.end - r.start) |&gt; sum())</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print(sum(int(f[2]) - int(f[1]) for f in (line.split(&quot;\t&quot;) for line in open(&quot;data/promoters.bed&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(sum(width(rtracklayer::import(&quot;data/promoters.bed&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>52000</code> in BioLang, <code>52000</code> in Python, <code>52000</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>intersect</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(len(intersect(read_bed(&quot;data/promoters.bed&quot;), read_bed(&quot;data/chip_peaks.bed&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print(sum(any(p[0] == q[0] and int(p[1]) &lt; int(q[2]) and int(q[1]) &lt; int(p[2]) for q in (line.split(&quot;\t&quot;) for line in open(&quot;data/chip_peaks.bed&quot;))) for p in (line.split(&quot;\t&quot;) for line in open(&quot;data/promoters.bed&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(GenomicRanges)
+print(length(subsetByOverlaps(rtracklayer::import(&quot;data/promoters.bed&quot;), rtracklayer::import(&quot;data/chip_peaks.bed&quot;), ignore.strand = TRUE)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>7</code> in BioLang, <code>7</code> in Python, <code>7</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="formats.html" class="text-violet-400 hover:text-violet-300">&larr; Formats</a>
@@ -324,6 +359,7 @@ read_bed("chipseq/peaks.bed")
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

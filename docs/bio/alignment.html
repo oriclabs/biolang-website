@@ -117,12 +117,109 @@ println(result)                # "ACGTTACGT" (plurality vote)
           <li><a href="motifs.html">Motifs &amp; Pattern Finding</a> — IUPAC-aware search</li>
           <li><a href="advanced.html">Advanced Sequence Analysis</a> — GC skew, entropy, windows</li>
         </ul>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. The alignment scores use the same scoring in all three: match, mismatch and a linear gap penalty. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: align_global align_global_gapped hamming_three edit_distance_classic -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>align</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(align(dna&quot;GATTACA&quot;, dna&quot;GCATGCT&quot;, &quot;global&quot;, 1, -1, -2).score)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.align(bl.dna(&quot;GATTACA&quot;), bl.dna(&quot;GCATGCT&quot;), &quot;global&quot;, 1, (-1), (-2))).score);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Align import PairwiseAligner
+print(PairwiseAligner(mode=&quot;global&quot;, match_score=1, mismatch_score=-1, gap_score=-2).score(&quot;GATTACA&quot;, &quot;GCATGCT&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(pwalign::score(pwalign::pairwiseAlignment(DNAString(&quot;GATTACA&quot;), DNAString(&quot;GCATGCT&quot;), type = &quot;global&quot;, substitutionMatrix = pwalign::nucleotideSubstitutionMatrix(match = 1, mismatch = -1), gapOpening = 0, gapExtension = 2)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>-1</code> in BioLang, <code>-1</code> in BioPython, <code>-1</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(align(dna&quot;GATTACAGATTACA&quot;, dna&quot;GATTTACAGTTACA&quot;, &quot;global&quot;, 2, -1, -2).score)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.align(bl.dna(&quot;GATTACAGATTACA&quot;), bl.dna(&quot;GATTTACAGTTACA&quot;), &quot;global&quot;, 2, (-1), (-2))).score);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Align import PairwiseAligner
+print(PairwiseAligner(mode=&quot;global&quot;, match_score=2, mismatch_score=-1, gap_score=-2).score(&quot;GATTACAGATTACA&quot;, &quot;GATTTACAGTTACA&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(pwalign::score(pwalign::pairwiseAlignment(DNAString(&quot;GATTACAGATTACA&quot;), DNAString(&quot;GATTTACAGTTACA&quot;), type = &quot;global&quot;, substitutionMatrix = pwalign::nucleotideSubstitutionMatrix(match = 2, mismatch = -1), gapOpening = 0, gapExtension = 2)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>22</code> in BioLang, <code>22</code> in BioPython, <code>22</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>hamming_distance</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(hamming_distance(dna&quot;GAGCCTACTAACGGGAT&quot;, dna&quot;CATCGTAATGACGGCCT&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.hammingDistance(bl.dna(&quot;GAGCCTACTAACGGGAT&quot;), bl.dna(&quot;CATCGTAATGACGGCCT&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print(sum(a != b for a, b in zip(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(as.integer(pwalign::stringDist(c(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;), method = &quot;hamming&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>7</code> in BioLang, <code>7</code> in Python, <code>7</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>edit_distance</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(edit_distance(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.editDistance(&quot;kitten&quot;, &quot;sitting&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">def levenshtein(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+print(levenshtein(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(as.integer(pwalign::stringDist(c(&quot;kitten&quot;, &quot;sitting&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>3</code> in BioLang, <code>3</code> in Python, <code>3</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
     </main>
   </div>
   <div data-component="footer" data-base-path="../.."></div>
   <script>document.addEventListener("DOMContentLoaded",()=>{hljs.highlightAll();})</script>
     <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
     <script src="../../js/main.js"></script>
     <script src="../../js/playground.js"></script>
   </body>

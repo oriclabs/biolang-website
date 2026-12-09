@@ -776,6 +776,53 @@ println("Pipeline complete — output written to output/population_expression_re
           </table>
         </section>
 
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in Python and R</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>SciPy</em> when it uses SciPy, and <em>Python</em> or <em>R</em> otherwise. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: hardy_weinberg tpm -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>hardy_weinberg</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(hardy_weinberg(50, 40, 10).p_value)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.hardyWeinberg(50, 40, 10)).p_value);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="SciPy">
+              <pre><code class="language-python">from scipy import stats
+print(stats.chisquare([50, 40, 10], [49, 42, 9], ddof=1).pvalue)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">print(pchisq(sum((c(50, 40, 10) - c(49, 42, 9))^2 / c(49, 42, 9)), df = 1, lower.tail = FALSE))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>0.6339386838813608</code> in BioLang, <code>0.6339386838813456</code> in SciPy, <code>0.6339386838813</code> in R.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>tpm</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println(tpm([10, 20, 30], [1000, 500, 2000]))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.tpm([10, 20, 30], [1000, 500, 2000]));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print([x / sum([10 / 1000, 20 / 500, 30 / 2000]) * 1e6 for x in [10 / 1000, 20 / 500, 30 / 2000]])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">print({rate &lt;- c(10, 20, 30) / c(1000, 500, 2000); rate / sum(rate) * 1e6})</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>[153846.15384615384,615384.6153846154,230769.23076923078]</code> in BioLang, <code>[153846.15384615384,615384.6153846154,230769.23076923075]</code> in Python, <code>[153846.15384615384,615384.6153846154,230769.23076923075]</code> in R.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="advanced.html" class="text-violet-400 hover:text-violet-300">&larr; Advanced Analytics</a>
@@ -786,6 +833,7 @@ println("Pipeline complete — output written to output/population_expression_re
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>
