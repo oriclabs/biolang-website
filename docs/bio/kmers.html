@@ -69,16 +69,16 @@ read_fastq("data/reads.fastq")
           <h4 class="text-amber-400 font-semibold mb-2">Memory Options for Large Datasets</h4>
           <p class="text-slate-400 text-sm mb-3">
             For whole-genome or deep-sequencing data, k-mer counting can generate millions of unique entries.
-            BioLang provides three strategies to manage memory:
+            Memory grows with the number of distinct k-mers, not with the number of reads:
           </p>
           <table class="text-sm text-slate-400 w-full">
             <tr class="border-b border-slate-800">
               <td class="py-2 pr-4 font-mono text-violet-400">kmer_count(seq, 21)</td>
-              <td class="py-2">Default — in-memory up to ~2M unique k-mers, then <strong>auto-spills to a temporary SQLite database on disk</strong>. No code changes needed.</td>
+              <td class="py-2">Default — Counts every distinct k-mer in memory, each packed into a 64-bit integer: about 50 bytes per distinct k-mer at its peak, so 2 million distinct 21-mers add roughly 100&nbsp;MB.</td>
             </tr>
             <tr class="border-b border-slate-800">
               <td class="py-2 pr-4 font-mono text-violet-400">kmer_count(seq, 21, 100)</td>
-              <td class="py-2"><strong>Top-N mode</strong> — only keeps the top N most frequent k-mers. Uses bounded memory with periodic pruning. Best when you only need the most common k-mers.</td>
+              <td class="py-2"><strong>Top-N mode</strong> — Returns only the N most frequent k-mers. Counting still holds every distinct k-mer, so memory is the same as the default; it is the result that is small. Best when you only need the most common k-mers.</td>
             </tr>
             <tr>
               <td class="py-2 pr-4 font-mono text-violet-400">fastq(...) |> kmer_count(21)</td>
@@ -197,13 +197,13 @@ println(seq)</code></pre>
         <p>
           K-mer analysis enables fast taxonomic classification without alignment:
         </p>
-        <pre><code class="language-biolang"># Top 21-mers across all reads — streaming, bounded memory
-read_fastq("data/reads.fastq")
+        <pre><code class="language-biolang"># Top 21-mers across all reads, streamed one read at a time
+fastq("data/reads.fastq")
   |> kmer_count(21, 50)
   |> println()
 
-# Or full k-mer profile (auto-spills to disk for large datasets)
-read_fastq("data/reads.fastq")
+# Or the full k-mer profile
+fastq("data/reads.fastq")
   |> kmer_count(21)
   |> head(20)
   |> bar_chart("Top 21-mers")</code></pre>

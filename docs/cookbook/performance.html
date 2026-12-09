@@ -153,26 +153,27 @@ read_fasta("data/sequences.fasta")
   })</code></pre>
 
         <h3>K-mer counting at scale</h3>
-        <p><code>kmer_count</code> has three memory strategies depending on data size:</p>
+        <p><code>kmer_count</code> keeps one count per distinct k-mer, so memory depends on how many distinct k-mers there are:</p>
         <pre><code class="language-biolang"># Small datasets — entirely in-memory (fast)
 let counts = kmer_count(dna"ATCGATCGATCG", 4)
 
-# Large FASTQ — stream reads, auto-spill to disk if > 2M unique k-mers
-read_fastq("data/reads.fastq")
+# Large FASTQ — stream the reads instead of loading them all
+fastq("data/reads.fastq")
   |> kmer_count(21)
   |> head(20)
   |> println()
 
-# Bounded memory — only track top N k-mers (periodic pruning)
-read_fastq("data/reads.fastq")
+# Only the most frequent: a small result, the same counting memory
+fastq("data/reads.fastq")
   |> kmer_count(21, 100)        # top 100 only
   |> bar_chart("Top 21-mers")</code></pre>
         <div class="rounded-xl border border-slate-700 bg-slate-900/40 p-4 my-4">
           <p class="text-sm text-slate-400">
-            <strong class="text-white">How auto-spill works:</strong> k-mers are counted in a HashMap.
-            When unique entries exceed ~2M (~300 MB), BioLang transparently spills to a temporary
-            SQLite database on disk. Counting continues at disk speed. The temp file is cleaned up
-            automatically. The result table is always sorted by count descending — no <code>sort_by</code> needed.
+            <strong class="text-white">How the memory adds up:</strong> k-mers are counted in a hash map
+            keyed by a 64-bit integer, about 50 bytes per distinct k-mer at its peak, so 2 million distinct
+            21-mers add roughly 100&nbsp;MB. Nothing is written to disk. Streaming with
+            <code>fastq()</code> keeps the reads themselves out of memory. The result table is always
+            sorted by count descending — no <code>sort_by</code> needed.
           </p>
         </div>
 
@@ -232,9 +233,9 @@ println(f"Read: {read_time}ms, Filter: {filter_time}ms")</code></pre>
 let data = read_fasta("data/sequences.fasta") |> collect
 println(f"Loaded {len(data)} sequences")
 
-# For large datasets, use streaming kmer_count (auto-spills to disk)
-let top_kmers = read_fasta("data/sequences.fasta")
-  |> kmer_count(21, 50)     # top 50 k-mers, bounded memory
+# For large datasets, stream the records into kmer_count
+let top_kmers = fasta("data/sequences.fasta")
+  |> kmer_count(21, 50)     # top 50 k-mers
 
 println("Top 50 21-mers:")
 println(top_kmers)</code></pre>

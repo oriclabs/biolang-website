@@ -218,12 +218,12 @@ println(detected)</code></pre>
         <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 my-6">
           <h4 class="text-amber-400 font-semibold mb-2">K-mer Memory Options</h4>
           <p class="text-slate-400 text-sm">
-            For large FASTQ files, <code>kmer_count</code> automatically manages memory:
+            For large FASTQ files, memory depends on how many distinct k-mers there are:
           </p>
           <ul class="text-slate-400 text-sm mt-2 space-y-1">
-            <li><strong>Default:</strong> in-memory up to ~2M unique k-mers, then auto-spills to disk (SQLite temp DB)</li>
-            <li><strong>Top-N:</strong> <code>kmer_count(reads, 21, 100)</code> — bounded memory, keeps only top 100</li>
-            <li><strong>Streaming:</strong> <code>read_fastq("data/reads.fastq") |> kmer_count(21)</code> — reads never loaded into memory</li>
+            <li><strong>Default:</strong> Counts every distinct k-mer in memory, each packed into a 64-bit integer: about 50 bytes per distinct k-mer at its peak, so 2 million distinct 21-mers add roughly 100&nbsp;MB.</li>
+            <li><strong>Top-N:</strong> <code>kmer_count(reads, 21, 100)</code> — returns only the top 100; counting memory is the same</li>
+            <li><strong>Streaming:</strong> <code>fastq("data/reads.fastq") |> kmer_count(21)</code> — reads never loaded into memory</li>
           </ul>
           <p class="text-slate-500 text-xs mt-2">
             Results are always sorted by count descending — no <code>sort_by</code> needed after <code>kmer_count</code>.

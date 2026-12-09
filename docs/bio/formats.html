@@ -590,6 +590,12 @@ print(length(readDNAStringSet(&quot;data/sequences.fasta&quot;)))</code></pre>
               </div>
               <!-- /block-equivalents -->
             </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readFasta(&quot;data/sequences.fasta&quot;)));</code></pre>
+            </div>
             <div class="code-tab-pane" data-lang="BioPython">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -653,6 +659,12 @@ print(sum(width(readDNAStringSet(&quot;data/sequences.fasta&quot;))))</code></pr
                 </div>
               </div>
               <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.col(bl.readFasta(&quot;data/sequences.fasta&quot;), &quot;length&quot;)));</code></pre>
             </div>
             <div class="code-tab-pane" data-lang="BioPython">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
@@ -721,6 +733,12 @@ print(as.numeric(letterFrequency(first, &quot;GC&quot;) / letterFrequency(first,
               </div>
               <!-- /block-equivalents -->
             </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent((bl.first(bl.readFasta(&quot;data/sequences.fasta&quot;))).seq));</code></pre>
+            </div>
             <div class="code-tab-pane" data-lang="BioPython">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -786,6 +804,12 @@ print(length(readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)))</code
                 </div>
               </div>
               <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readFastq(&quot;data/reads.fastq&quot;)));</code></pre>
             </div>
             <div class="code-tab-pane" data-lang="BioPython">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
@@ -853,6 +877,12 @@ print(mean(as(quality(reads), &quot;IntegerList&quot;)[[1]]))</code></pre>
                 </div>
               </div>
               <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.meanPhred((bl.first(bl.readFastq(&quot;data/reads.fastq&quot;))).quality));</code></pre>
             </div>
             <div class="code-tab-pane" data-lang="BioPython">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
@@ -1055,6 +1085,12 @@ print(sum(gff$type == &quot;gene&quot;))</code></pre>
               </div>
               <!-- /block-equivalents -->
             </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.filter(bl.readGff(&quot;data/annotations.gff&quot;), (r) =&gt; (bl.equalValues((r).type, &quot;gene&quot;)))));</code></pre>
+            </div>
             <div class="code-tab-pane" data-lang="Python">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -1118,6 +1154,12 @@ print(sum(width(gff[gff$type == &quot;exon&quot;])))</code></pre>
                 </div>
               </div>
               <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.map(bl.filter(bl.readGff(&quot;data/annotations.gff&quot;), (r) =&gt; (bl.equalValues((r).type, &quot;exon&quot;))), (r) =&gt; (bl.addValues(bl.subtractValues((r).end, (r).start), 1)))));</code></pre>
             </div>
             <div class="code-tab-pane" data-lang="Python">
               <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.

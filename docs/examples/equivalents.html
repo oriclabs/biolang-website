@@ -36,7 +36,7 @@
         the shipped transpiler generates each one from the BioLang beside it, and
         a pane only appears if running it through the
         <a href="../tools/javascript.html" class="text-violet-400 hover:text-violet-300">JavaScript SDK</a>
-        returns the same decoded value BioLang returns &mdash; 85
+        returns the same decoded value BioLang returns &mdash; 92
         of 94 do.
         Only the BioLang tab has a Run button, because only BioLang runs in this
         page; every tab can be copied. Add a case by adding one row to
@@ -806,6 +806,12 @@ print(round(mt.Tm_Wallace(&quot;ACGTACGTACGT&quot;), 6))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(len(read_fasta(&quot;data/sequences.fasta&quot;)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readFasta(&quot;data/sequences.fasta&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="BioPython">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -838,6 +844,12 @@ print(length(readDNAStringSet(&quot;data/sequences.fasta&quot;)))</code></pre>
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(read_fasta(&quot;data/sequences.fasta&quot;) |&gt; col(&quot;length&quot;) |&gt; sum())</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.col(bl.readFasta(&quot;data/sequences.fasta&quot;), &quot;length&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="BioPython">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -869,6 +881,12 @@ print(sum(width(readDNAStringSet(&quot;data/sequences.fasta&quot;))))</code></pr
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(gc_content((read_fasta(&quot;data/sequences.fasta&quot;) |&gt; first()).seq))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent((bl.first(bl.readFasta(&quot;data/sequences.fasta&quot;))).seq));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="BioPython">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
@@ -903,6 +921,12 @@ print(as.numeric(letterFrequency(readDNAStringSet(&quot;data/sequences.fasta&quo
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(len(read_fastq(&quot;data/reads.fastq&quot;)))</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readFastq(&quot;data/reads.fastq&quot;)));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="BioPython">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -934,6 +958,12 @@ print(length(readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)))</code
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(mean_phred((read_fastq(&quot;data/reads.fastq&quot;) |&gt; first()).quality))</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.meanPhred((bl.first(bl.readFastq(&quot;data/reads.fastq&quot;))).quality));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="BioPython">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
@@ -1101,6 +1131,12 @@ print(sum(VariantAnnotation::isSNV(VariantAnnotation::readVcf(&quot;data/variant
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(read_gff(&quot;data/annotations.gff&quot;) |&gt; filter(|r| r.type == &quot;gene&quot;) |&gt; len())</code></pre>
         </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.filter(bl.readGff(&quot;data/annotations.gff&quot;), (r) =&gt; (bl.equalValues((r).type, &quot;gene&quot;)))));</code></pre>
+        </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
 import os, urllib.request
@@ -1130,6 +1166,12 @@ print(sum(rtracklayer::import(&quot;data/annotations.gff&quot;)$type == &quot;ge
       <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
         <div class="code-tab-pane" data-lang="BioLang">
           <pre><code class="language-biolang">println(read_gff(&quot;data/annotations.gff&quot;) |&gt; filter(|r| r.type == &quot;exon&quot;) |&gt; map(|r| r.end - r.start + 1) |&gt; sum())</code></pre>
+        </div>
+        <div class="code-tab-pane" data-lang="JavaScript">
+          <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.map(bl.filter(bl.readGff(&quot;data/annotations.gff&quot;), (r) =&gt; (bl.equalValues((r).type, &quot;exon&quot;))), (r) =&gt; (bl.addValues(bl.subtractValues((r).end, (r).start), 1)))));</code></pre>
         </div>
         <div class="code-tab-pane" data-lang="Python">
           <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
