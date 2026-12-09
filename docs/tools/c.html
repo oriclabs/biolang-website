@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C interface &mdash; BioLang</title>
+  <meta name="description" content="BioLang's C interface: eleven functions that run BioLang code and pass values as JSON, for C and any language that can call C.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/c"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">C interface</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>C interface</h1>
+        <p>
+          BioLang's C interface is a library and a header, <code>biolang.h</code>, with eleven
+          functions: open a session, run code, call a function, read and set variables. Values cross as
+          JSON text, so any language that can call C can use it; the <a href="go.html">Go</a>,
+          <a href="dotnet.html">.NET</a> and <a href="dart.html">Dart</a> SDKs are built on it.
+        </p>
+
+        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Pre-release.</strong> No release carries the library and header
+            yet. Until one does, build them from a checkout of the BioLang repository with
+            <code>cargo build -p bl-ffi</code> (add <code>--release</code> for an optimised build in
+            <code>target/release</code>). The header is <code>crates/bl-ffi/include/biolang.h</code>,
+            and the library is <code>target/debug/biolang.dll</code> (with
+            <code>biolang.dll.lib</code> to link against), <code>libbiolang.so</code> or
+            <code>libbiolang.dylib</code>. Everything else on this page is current.
+          </p>
+        </div>
+
+        <h2>The functions</h2>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">Function</th>
+                <th class="py-2 font-semibold text-white">Does</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_version()</code></td>
+                <td class="py-2">the engine version, a static string</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_interface_version()</code></td>
+                <td class="py-2">this interface's version (1)</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_session_open()</code> / <code>bl_session_close(s)</code></td>
+                <td class="py-2">a session: variables and functions that persist across calls; <code>open</code> returns 0 on failure</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_eval(s, source)</code></td>
+                <td class="py-2">run BioLang source; the value is the last expression's</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_call(s, name, args_json)</code></td>
+                <td class="py-2">call a builtin or a session's function with a JSON array of wire values</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_get(s, name)</code> / <code>bl_set(s, name, value_json)</code></td>
+                <td class="py-2">read or define a variable</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_session_set_output(s, callback, context)</code></td>
+                <td class="py-2">stream what the session prints</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>bl_session_interrupt(s)</code></td>
+                <td class="py-2">stop the running call, from any thread</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4"><code>bl_string_free(text)</code></td>
+                <td class="py-2">free a string the library returned</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Every call that runs code returns JSON:</p>
+        <pre><code class="language-json">{"ok": true,  "value": &lt;wire value&gt;, "output": "what it printed"}
+{"ok": false, "error": {"kind": "NameError", "message": "..."}, "output": "..."}</code></pre>
+
+        <h2>A first program</h2>
+        <pre><code class="language-c">#include &lt;stdio.h&gt;
+#include "biolang.h"
+
+static void show(char *result) {
+    printf("%s\n", result);
+    bl_string_free(result);
+}
+
+static void on_output(void *context, const char *text) {
+    fprintf((FILE *)context, "[biolang] %s", text);
+}
+
+int main(void) {
+    printf("BioLang %s, interface %u\n", bl_version(), bl_interface_version());
+
+    uint64_t s = bl_session_open();
+    if (s == 0) return 1;
+
+    show(bl_call(s, "gc_content", "[{\"$dna\": \"ATGCGC\"}]"));
+
+    bl_string_free(bl_set(s, "counts",
+        "{\"$table\": {\"columns\": [\"gene\", \"count\"],"
+        " \"rows\": [[\"TP53\", 120], [\"MYC\", 45], [\"EGFR\", 300]]}}"));
+    show(bl_eval(s, "println(\"filtering\")\ncounts |&gt; filter(|r| r.count &gt; 100)"));
+
+    show(bl_call(s, "gc_content", "[42]"));
+
+    bl_session_set_output(s, on_output, stdout);
+    show(bl_eval(s, "println(\"reads checked: 3\")"));
+
+    bl_session_close(s);
+    return 0;
+}</code></pre>
+        <p>Build it beside the checkout and run it:</p>
+        <pre><code class="language-bash"># Linux and macOS
+cc hello.c -I biolang/crates/bl-ffi/include -L biolang/target/debug -lbiolang -o hello
+LD_LIBRARY_PATH=biolang/target/debug ./hello      # DYLD_LIBRARY_PATH on macOS
+
+# Windows, with MinGW's gcc; biolang.dll must be beside hello.exe or on PATH
+gcc hello.c -I biolang/crates/bl-ffi/include biolang/target/debug/biolang.dll -o hello.exe</code></pre>
+        <p>It prints:</p>
+        <pre><code class="language-text">BioLang 1.8.0, interface 1
+{"ok":true,"value":0.6666666666666666,"output":""}
+{"ok":true,"value":{"$table":{"columns":["gene","count"],"rows":[["TP53",120],["EGFR",300]]}},"output":"filtering\n"}
+{"ok":false,"error":{"kind":"TypeError","message":"gc_content() requires DNA or RNA, got Int"},"output":""}
+[biolang] reads checked: 3
+{"ok":true,"value":null,"output":""}</code></pre>
+        <p>
+          With an output callback set, printing goes to the callback as it happens and the result's
+          <code>output</code> is empty. The callback runs on the session's engine thread while your call
+          waits, and must not call back into the session. Once <code>bl_session_set_output</code> or
+          <code>bl_session_close</code> returns, the old callback is not called again.
+        </p>
+
+        <h2>The wire format</h2>
+        <p>
+          Plain JSON carries the plain types: <code>null</code>, booleans, strings, arrays, and objects
+          as records. An Int is a number without a fraction (<code>3</code>) and a Float one with
+          (<code>3.0</code>), so the two stay apart both ways; if your JSON writer prints a whole double
+          as <code>6</code>, send <code>6.0</code> when the type matters. The rest are one-key objects
+          tagged with <code>$</code>:
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">BioLang</th>
+                <th class="py-2 font-semibold text-white">Wire value</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">DNA, RNA, Protein</td>
+                <td class="py-2"><code>{"$dna": "ACGT"}</code>, <code>{"$rna": ...}</code>, <code>{"$protein": ...}</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Set</td>
+                <td class="py-2"><code>{"$set": [...]}</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Table</td>
+                <td class="py-2"><code>{"$table": {"columns": [...], "rows": [[...]]}}</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Matrix</td>
+                <td class="py-2"><code>{"$matrix": {"nrow", "ncol", "data", "row_names"?, "col_names"?}}</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">NaN and the infinities</td>
+                <td class="py-2"><code>{"$float": "NaN"}</code></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">anything else (streams, intervals, functions)</td>
+                <td class="py-2"><code>{"$opaque": {"type": ..., "text": ...}}</code>, which cannot be sent back</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Decoding is strict: a misspelt tag is an error, not a record. <code>crates/bl-ffi/src/wire.rs</code>
+          has the full table.
+        </p>
+
+        <h2>Memory, threads and interrupts</h2>
+        <ul>
+          <li>
+            <strong>Free every returned string</strong> with <code>bl_string_free</code>, once. That is
+            the only rule that is yours. The string from <code>bl_version()</code> is static: do not free
+            it.
+          </li>
+          <li>
+            <strong>A session is a number, not a pointer.</strong> A closed, stale or invented session
+            gives an error of kind <code>SessionError</code>; it cannot reach freed memory, and closing
+            twice is harmless.
+          </li>
+          <li>
+            <strong>Values are copied, never shared</strong>, so nothing your program does can corrupt
+            the engine's data. A null pointer or text that is not UTF-8 is an
+            <code>ArgumentError</code>, and a panic inside the engine comes back as an error instead of
+            unwinding into C.
+          </li>
+          <li>
+            <strong>Threads.</strong> Each session runs on its own thread with the 256 MB stack
+            <code>bl run</code> gives the interpreter. Calls from several threads take turns, and a deep
+            recursion is an error rather than an overflow of your thread's stack. Your thread only waits,
+            so another thread can call <code>bl_session_interrupt</code>: the running call fails with
+            kind <code>Interrupted</code> at its next statement or function call, and the session stays
+            usable.
+          </li>
+        </ul>
+
+        <h2>Versions and where it runs</h2>
+        <p>
+          <code>bl_version()</code> is the engine's version, 1.8.0 today. <code>bl_interface_version()</code>
+          is a separate number, 1 today, that goes up only when a function or the wire format changes in
+          a way an older caller would misread. Adding a function does not change it. Check it before the
+          first call.
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4 text-white">Linux</td>
+                <td class="py-2">x86_64 and arm64, glibc 2.28 or later (RHEL 8, Debian 10, Ubuntu 18.10 and later)</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4 text-white">macOS</td>
+                <td class="py-2">10.12 or later on Intel, 11 or later on Apple Silicon</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4 text-white">Windows</td>
+                <td class="py-2">x86_64</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4 text-white">Android</td>
+                <td class="py-2">API 24 (7.0) or later; arm64-v8a, armeabi-v7a, x86_64</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4 text-white">iOS</td>
+                <td class="py-2">device and simulator, as an XCFramework of static libraries; not yet run anywhere</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>macOS, Linux on arm64, Android and iOS are built and tested in CI only.</p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          The engine can do what <code>bl run</code> can: read and write files your program can reach,
+          and use the network (the bio APIs, <code>download</code>, FTP and HTTP). There is not yet a way
+          to switch that off for one session. If your program runs scripts written by its users, such as
+          a web service, run them only where that is acceptable, such as a container or a sandboxed
+          account.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dart and Flutter SDK &mdash; BioLang</title>
+  <meta name="description" content="Run BioLang code and call its builtins from Dart and Flutter with Dart values, through BioLang's C library.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/dart"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Dart and Flutter SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Dart and Flutter SDK</h1>
+        <p>
+          The <code>biolang</code> package runs BioLang code and calls its builtins with Dart values,
+          through BioLang's <a href="c.html">C interface</a>. Its build hook bundles the C library with
+          your program or Flutter app.
+        </p>
+
+        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not on
+            pub.dev yet, and its build hook has no prebuilt libraries to download. Until then, depend on
+            a checkout of the BioLang repository by path, with <code>biolang:</code> and
+            <code>path: ../biolang/sdk/dart</code> under <code>dependencies</code> in your
+            <code>pubspec.yaml</code>. The build hook then builds the library with cargo, which needs
+            Rust (and, for Android, the target's standard library, for example
+            <code>rustup target add aarch64-linux-android</code>). Everything else on this page is
+            current.
+          </p>
+        </div>
+
+        <h2>A first example</h2>
+        <p>
+          <code>BioLang.open()</code> opens the library the build hook bundled, and
+          <code>BioLang.open(path)</code> one at a path instead. The examples here take the path from
+          <code>BIOLANG_LIBRARY</code> when it is set, as the package's own tests do.
+        </p>
+        <pre><code class="language-dart">import 'dart:io';
+
+import 'package:biolang/biolang.dart';
+
+Future&lt;void&gt; main() async {
+  final bioLang = BioLang.open(Platform.environment['BIOLANG_LIBRARY']);
+  final session = bioLang.session();
+
+  print(session.call('gc_content', [const Dna('ATGCGC')])); // 0.6666666666666666
+  print(session.call('reverse_complement', [const Dna('ATGC')])); // GCAT, a Dna
+  print(session.call('mean', [
+    [1.0, 2.0, 4.5]
+  ])); // 2.5
+  print(bioLang.version); // 1.8.0
+
+  session.close();
+}</code></pre>
+
+        <h2>Sessions</h2>
+        <p>
+          A session keeps its variables and functions from call to call. <code>session['name']</code>
+          reads and writes variables, <code>eval</code> runs code and returns the value of its last
+          expression, and <code>call</code> calls a builtin or a function the session defined, with a
+          list of arguments. Close it when you are done.
+        </p>
+        <pre><code class="language-dart">session['counts'] = BlTable([
+  'gene',
+  'count'
+], [
+  ['TP53', 120],
+  ['MYC', 45],
+  ['EGFR', 300]
+]);
+session.eval('fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }');
+
+final top = session.call('top', [session['counts'], 100]) as BlTable;
+print(top.toRecords()); // [{gene: TP53, count: 120}, {gene: EGFR, count: 300}]</code></pre>
+
+        <h2>Values</h2>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">BioLang</th>
+                <th class="py-2 font-semibold text-white">Dart</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">nil, Bool, Int, Float, Str</td>
+                <td class="py-2"><code>null</code>, <code>bool</code>, <code>int</code>, <code>double</code>, <code>String</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">List, Record</td>
+                <td class="py-2"><code>List</code>, <code>Map&lt;String, Object?&gt;</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Set, Tuple</td>
+                <td class="py-2"><code>Set</code>, <code>BlTuple</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Map</td>
+                <td class="py-2"><code>Map</code> (sent back, it becomes a Record)</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">DNA, RNA, Protein</td>
+                <td class="py-2"><code>Dna</code>, <code>Rna</code>, <code>Protein</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Table, Matrix</td>
+                <td class="py-2"><code>BlTable</code> (not <code>Table</code>, which is a Flutter widget), <code>Matrix</code> (row by row, names kept)</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">anything else (streams, intervals, functions)</td>
+                <td class="py-2"><code>Opaque</code> (its type and text; it cannot be sent back)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-dart">print(session.eval('6.0') is double); // true
+print(session.eval('interval("chr1", 100, 200)')); // &lt;BioLang Interval&gt; chr1:100-200(.)</code></pre>
+        <p>
+          <code>6.0</code> stays a Float and <code>6</code> an Int. NaN and the infinities cross intact.
+          Sequences are checked as BioLang's <code>dna()</code> checks them.
+        </p>
+
+        <h2>Errors, printing and interrupts</h2>
+        <pre><code class="language-dart">try {
+  session.call('gc_content', [42]);
+} on BioLangException catch (e) {
+  print(e.kind); // TypeError
+  print(e.message); // gc_content() requires DNA or RNA, got Int
+}
+
+final log = StringBuffer();
+final quiet = bioLang.session(onOutput: log.write);
+quiet.eval('println("reads checked: 3")');
+print(log); // reads checked: 3
+quiet.close();
+
+final running = session.evalAsync('let n = 0\nwhile true { n = n + 1 }');
+await Future&lt;void&gt;.delayed(const Duration(milliseconds: 500));
+session.interrupt();
+try {
+  await running;
+} on BioLangException catch (e) {
+  print(e.kind); // Interrupted
+}
+print(session.eval('1 + 1')); // 2</code></pre>
+        <ul>
+          <li>
+            <strong>Errors</strong> throw <code>BioLangException</code> with <code>kind</code>,
+            <code>message</code>, and the <code>output</code> printed before the error.
+          </li>
+          <li>
+            <strong>Printing</strong> goes to <code>onOutput</code> (by default stdout) when each call
+            returns, not as it happens: Dart receives a callback from another thread only after the
+            callback has returned, and by then the text it points to is freed.
+          </li>
+          <li>
+            <strong>Isolates.</strong> A session is a number, so <code>evalAsync</code> runs a call on a
+            background isolate, which keeps a Flutter UI responsive, and <code>interrupt()</code> stops
+            it from this one. The session stays usable.
+          </li>
+          <li>
+            <strong>Threads.</strong> Each session runs on an engine thread with a large stack, so a deep
+            recursion is an error, not a crash of the app.
+          </li>
+        </ul>
+
+        <h2>The library and the build hook</h2>
+        <p>
+          The build hook gets the library for whatever Dart or Flutter is building (Windows, Linux,
+          macOS, Android arm64, armv7 and x86_64, and iOS) in the first of these ways that applies:
+        </p>
+        <ol>
+          <li><code>prebuilt</code> is set: it bundles that file.</li>
+          <li>The package is inside a checkout of the BioLang repository: it runs cargo.</li>
+          <li>
+            Otherwise, as when installed from pub.dev: it downloads the library the release lists,
+            checks its SHA-256, and keeps it so the download happens once. No Rust is needed. Until
+            releases carry the libraries, that list is empty.
+          </li>
+        </ol>
+        <p>Your app's <code>pubspec.yaml</code> can set:</p>
+        <pre><code class="language-yaml">hooks:
+  user_defines:
+    biolang:
+      profile: dev          # debug build of the engine: much faster to compile
+      jobs: 2               # how many compilers cargo runs at once
+      prebuilt: libbiolang.so   # bundle a library built elsewhere instead</code></pre>
+        <p>
+          The release library is about 31 MB per Android ABI once stripped (13 MB compressed in an APK
+          or app bundle download), because it is the whole runtime, with its file formats, databases and
+          network clients.
+        </p>
+
+        <h2>Versions and where it runs</h2>
+        <p>
+          The package's version is the engine's: <code>biolang</code> 1.8.0 runs engine 1.8.0. It needs
+          Dart 3.4 or later. The build hook compiles the engine for Android API 24 or later (arm64-v8a,
+          armeabi-v7a and x86_64; run on an emulator), Windows and Linux. macOS and iOS should build the
+          same way but have not yet been run. <code>BioLang.open()</code> fails if the library speaks a
+          different interface version.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          A BioLang script can read and write files and use the network, as <code>bl run</code> can,
+          and there is not yet a way to switch that off for one session. If your app runs scripts
+          written by its users, run them only where that is acceptable.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

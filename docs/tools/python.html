@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Python SDK &mdash; BioLang</title>
+  <meta name="description" content="Call BioLang's builtins from Python with Python values, or run BioLang code in a session. pandas, polars, Arrow and NumPy values cross directly.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/python"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Python SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Python SDK</h1>
+        <p>
+          The <code>biolang</code> package puts the BioLang engine in Python: call any BioLang builtin
+          with Python values, or run BioLang code in a session. It is one native module with no required
+          dependencies; pandas, polars, pyarrow and NumPy are used when you pass their values in or ask
+          for them back.
+        </p>
+
+        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not on
+            PyPI yet, so <code>pip install biolang</code> will not find it. Until it is, build it from a
+            checkout of the BioLang repository into your virtualenv: <code>pip install maturin</code>,
+            then <code>maturin develop</code> in <code>crates/bl-py</code>. That needs Rust. Everything
+            else on this page is current.
+          </p>
+        </div>
+
+        <h2>A first example</h2>
+        <p>
+          Every builtin is a function of the module. A sequence is a <code>bl.DNA</code>,
+          <code>bl.RNA</code> or <code>bl.Protein</code>, and any builtin is also a method of a sequence.
+        </p>
+        <pre><code class="language-python">import biolang as bl
+
+bl.gc_content(bl.DNA("ATGCGC"))        # 0.6666666666666666
+bl.DNA("ATGC").reverse_complement()    # DNA("GCAT")
+bl.mean([1.0, 2.0, 4.5])               # 2.5
+bl.eval('translate(dna"ATGGCCTAA")')   # Protein("MA")
+bl.version()                           # '1.8.0'</code></pre>
+        <p>
+          The module-level functions share one session. A builtin whose name the module uses itself
+          (<code>eval</code>, <code>call</code>, <code>session</code>, <code>version</code>) is reached
+          with <code>bl.call("name", ...)</code>.
+        </p>
+
+        <h2>Sessions</h2>
+        <p>
+          A <code>bl.Session</code> keeps its own variables and functions. Set a variable with
+          <code>s["name"] = value</code>, read it with <code>s["name"]</code>, run code with
+          <code>s.eval()</code>, and call a builtin or your own function with <code>s.call()</code>.
+          Use it in a <code>with</code> block, or call <code>s.close()</code>.
+        </p>
+        <pre><code class="language-python">import pandas as pd
+import biolang as bl
+
+counts = pd.DataFrame({"gene": ["TP53", "MYC", "EGFR"], "count": [120, 45, 300]})
+
+with bl.Session() as s:
+    s["counts"] = counts
+    s.eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }")
+    top = s.call("top", s["counts"], 100)
+    print(top.to_pandas())
+#    gene  count
+# 0  TP53    120
+# 1  EGFR    300</code></pre>
+
+        <h2>Values</h2>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">BioLang</th>
+                <th class="py-2 font-semibold text-white">Python</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">nil, Bool, Int, Float, Str</td>
+                <td class="py-2"><code>None</code>, <code>bool</code>, <code>int</code>, <code>float</code>, <code>str</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">List, Tuple, Set</td>
+                <td class="py-2"><code>list</code>, <code>tuple</code>, <code>set</code> (a list when a member cannot be hashed)</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Record, Map</td>
+                <td class="py-2"><code>dict</code> (a dict sent back becomes a Record)</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">DNA, RNA, Protein</td>
+                <td class="py-2"><code>bl.DNA</code>, <code>bl.RNA</code>, <code>bl.Protein</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Table</td>
+                <td class="py-2"><code>bl.Table</code>: <code>.to_pandas()</code>, <code>.to_polars()</code>, <code>.to_arrow()</code>, <code>.to_dicts()</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Matrix</td>
+                <td class="py-2"><code>bl.Matrix</code>: <code>.to_numpy()</code>, <code>.to_pandas()</code>, row and column names kept</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">anything else (streams, intervals, functions)</td>
+                <td class="py-2"><code>bl.Value</code>, which goes back to BioLang unchanged</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-python">import numpy as np
+import biolang as bl
+
+bl.eval('{gene: "TP53", score: 0.91}')     # {'gene': 'TP53', 'score': 0.91}
+bl.eval("6.0")                             # 6.0
+bl.len([1, None, 3])                       # 3
+
+m = bl.transpose(np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]))
+m.to_numpy()                               # array([[1., 3., 5.], [2., 4., 6.]])
+
+iv = bl.eval('interval("chr1", 100, 200)')
+iv                                         # &lt;biolang.Value Interval: chr1:100-200(.)&gt;
+iv.type                                    # 'Interval'
+bl.len(iv)                                 # 100</code></pre>
+        <p>
+          Going in, pandas, polars and Arrow tables become Tables. A pandas missing value (NaN, None,
+          NA) becomes nil. NumPy scalars become numbers, a 2-D array becomes a Matrix, and other arrays
+          and Series become lists. Sequences are checked as BioLang's <code>dna()</code> checks them.
+          An Int must fit in 64 bits, record keys must be strings, and a Python function cannot be
+          passed in yet: define the function in BioLang with <code>eval</code> and pass its name.
+        </p>
+
+        <h2>Errors, printing and interrupts</h2>
+        <pre><code class="language-python">import threading
+import biolang as bl
+
+try:
+    bl.gc_content(42)
+except bl.BioLangError as e:
+    print(e.kind)    # TypeError
+    print(e)         # gc_content() requires DNA or RNA, got Int
+
+bl.eval('println("reads checked: 3")')    # prints: reads checked: 3
+
+s = bl.Session()
+threading.Timer(0.5, s.interrupt).start()
+try:
+    s.eval("let n = 0\nwhile true { n = n + 1 }")
+except bl.BioLangError as e:
+    print(e.kind)    # Interrupted
+s.eval("1 + 1")      # 2
+s.close()</code></pre>
+        <ul>
+          <li>
+            <strong>Errors</strong> raise <code>bl.BioLangError</code>. <code>.kind</code> names it:
+            <code>NameError</code>, <code>TypeError</code>, <code>ArgumentError</code> for a Python
+            value BioLang cannot take, and so on.
+          </li>
+          <li>
+            <strong>Printing</strong> goes to <code>sys.stdout</code> as it happens, so it shows in
+            Jupyter. BioLang's warnings are Python warnings of category <code>bl.BioLangWarning</code>.
+          </li>
+          <li>
+            <strong>Ctrl-C</strong> stops a running call with <code>KeyboardInterrupt</code>, and the
+            session stays usable. Another thread can call <code>session.interrupt()</code>, as above.
+          </li>
+          <li>
+            <strong>Threads.</strong> A call releases the GIL. Each session runs on an engine thread of
+            its own with the stack <code>bl run</code> has, so calls to one session from several threads
+            take turns, and a deep recursion is an error, not a crash.
+          </li>
+        </ul>
+
+        <h2>Versions and where it runs</h2>
+        <p>
+          The package's version is the engine's: <code>biolang</code> 1.8.0 runs engine 1.8.0. One
+          wheel per platform serves Python 3.9 and later, for Linux x86_64 and arm64 (glibc 2.28 or
+          later), macOS on Intel and Apple Silicon, and Windows x86_64. Building from source needs Rust.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          A BioLang script can read and write files and use the network, as <code>bl run</code> can,
+          and there is not yet a way to switch that off for one session. If your program runs scripts
+          written by its users, run them only where that is acceptable, such as a container or a
+          sandboxed account.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

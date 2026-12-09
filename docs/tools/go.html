@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Go SDK &mdash; BioLang</title>
+  <meta name="description" content="Run BioLang code and call its builtins from Go with Go values, through BioLang's C library.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/go"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Go SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Go SDK</h1>
+        <p>
+          The Go package runs BioLang code and calls its builtins with Go values, through BioLang's
+          <a href="c.html">C interface</a>. It loads the C library at run time, so your program builds
+          without it, but it needs cgo (a C compiler) to call it.
+        </p>
+
+        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
+          <p class="text-sm text-slate-300 m-0">
+            <strong class="text-white">Pre-release.</strong> The module is not on pkg.go.dev yet, and
+            no <code>sdk/go/v1.8.0</code> tag exists, so <code>go get</code> will not find it. Until it
+            does, build the C library from a checkout of the BioLang repository with
+            <code>cargo build -p bl-ffi</code> (it is written to <code>target/debug</code>), and point
+            your module at the checkout in <code>go.mod</code>:
+            <code>require github.com/oriclabs/biolang/sdk/go v0.0.0</code> and
+            <code>replace github.com/oriclabs/biolang/sdk/go =&gt; ../biolang/sdk/go</code>. Everything
+            else on this page is current.
+          </p>
+        </div>
+
+        <h2>A first program</h2>
+        <p>
+          <code>biolang.Open</code> loads the library (<code>biolang.dll</code>,
+          <code>libbiolang.so</code> or <code>libbiolang.dylib</code>); load it once. The examples here
+          take its path from <code>BIOLANG_LIBRARY</code>, as the package's own tests do.
+        </p>
+        <pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	biolang "github.com/oriclabs/biolang/sdk/go"
+)
+
+func main() {
+	lib, err := biolang.Open(os.Getenv("BIOLANG_LIBRARY"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	s, err := lib.Session()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer s.Close()
+
+	gc, _ := s.Call("gc_content", biolang.DNA("ATGCGC"))
+	fmt.Println(gc) // 0.6666666666666666
+
+	rc, _ := s.Call("reverse_complement", biolang.DNA("ATGC"))
+	fmt.Printf("%T %v\n", rc, rc) // biolang.DNA GCAT
+
+	mean, _ := s.Call("mean", []float64{1, 2, 4.5})
+	fmt.Println(mean) // 2.5
+
+	fmt.Println(lib.Version()) // 1.8.0
+}</code></pre>
+        <pre><code class="language-bash">BIOLANG_LIBRARY=../biolang/target/debug/libbiolang.so go run .</code></pre>
+
+        <h2>Sessions</h2>
+        <p>
+          A session keeps its variables and functions from call to call. <code>Set</code> and
+          <code>Get</code> read and write variables, <code>Eval</code> runs code and returns the value
+          of its last expression, and <code>Call</code> calls a builtin or a function the session
+          defined. Close it when you are done.
+        </p>
+        <pre><code class="language-go">s.Set("counts", biolang.Table{
+	Columns: []string{"gene", "count"},
+	Rows:    [][]any{{"TP53", 120}, {"MYC", 45}, {"EGFR", 300}},
+})
+s.Eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }")
+
+counts, _ := s.Get("counts")
+top, err := s.Call("top", counts, 100)
+if err != nil {
+	log.Fatal(err)
+}
+for _, row := range top.(biolang.Table).Records() {
+	fmt.Println(row["gene"], row["count"])
+}
+// TP53 120
+// EGFR 300</code></pre>
+
+        <h2>Values</h2>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">BioLang</th>
+                <th class="py-2 pr-4 font-semibold text-white">Go, coming out</th>
+                <th class="py-2 font-semibold text-white">Go, going in</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">nil, Bool, Str</td>
+                <td class="py-2 pr-4"><code>nil</code>, <code>bool</code>, <code>string</code></td>
+                <td class="py-2">the same, and nil pointers</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Int</td>
+                <td class="py-2 pr-4"><code>int64</code></td>
+                <td class="py-2">any integer type (a <code>uint64</code> over 2<sup>63</sup> is refused)</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Float</td>
+                <td class="py-2 pr-4"><code>float64</code></td>
+                <td class="py-2"><code>float64</code>, <code>float32</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">List</td>
+                <td class="py-2 pr-4"><code>[]any</code></td>
+                <td class="py-2">any slice or array</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Record, Map</td>
+                <td class="py-2 pr-4"><code>map[string]any</code></td>
+                <td class="py-2">any map with string keys</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Set, Tuple</td>
+                <td class="py-2 pr-4"><code>biolang.Set</code>, <code>biolang.Tuple</code></td>
+                <td class="py-2">the same</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">DNA, RNA, Protein</td>
+                <td class="py-2 pr-4"><code>biolang.DNA</code>, <code>RNA</code>, <code>Protein</code></td>
+                <td class="py-2">the same</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Table, Matrix</td>
+                <td class="py-2 pr-4"><code>biolang.Table</code>, <code>biolang.Matrix</code></td>
+                <td class="py-2">the same</td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">anything else (streams, intervals, functions)</td>
+                <td class="py-2 pr-4"><code>biolang.Opaque</code> (type and text)</td>
+                <td class="py-2">refused</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <code>6.0</code> stays a Float and <code>6</code> an Int. NaN and the infinities cross intact.
+          Sequences are checked as BioLang's <code>dna()</code> checks them. Structs are refused; pass a
+          map. A <code>biolang.Table</code> has <code>Column(name)</code> and <code>Records()</code>,
+          and a <code>biolang.Matrix</code> has <code>At(row, column)</code>.
+        </p>
+
+        <h2>Errors, printing and interrupts</h2>
+        <pre><code class="language-go">var bioErr *biolang.Error
+if _, err := s.Call("gc_content", 42); errors.As(err, &amp;bioErr) {
+	fmt.Println(bioErr.Kind)    // TypeError
+	fmt.Println(bioErr.Message) // gc_content() requires DNA or RNA, got Int
+}
+
+s.Eval(`println("reads checked: 3")`) // reads checked: 3, written to s.Output
+
+ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
+defer cancel()
+_, err = s.EvalContext(ctx, "let n = 0\nwhile true { n = n + 1 }")
+if errors.As(err, &amp;bioErr) {
+	fmt.Println(bioErr.Kind) // Interrupted
+}
+two, _ := s.Eval("1 + 1")
+fmt.Println(two) // 2: the session is still usable</code></pre>
+        <ul>
+          <li>
+            <strong>Errors</strong> are <code>*biolang.Error</code> with <code>Kind</code>,
+            <code>Message</code>, and the <code>Output</code> printed before the error. A value BioLang
+            cannot take is an error of kind <code>ArgumentError</code>, and so is text containing a NUL
+            character.
+          </li>
+          <li>
+            <strong>Printing</strong> is written to <code>Session.Output</code> (by default
+            <code>os.Stdout</code>) when each call returns. Set it to another <code>io.Writer</code>, or
+            to nil to discard it.
+          </li>
+          <li>
+            <strong>Interrupts.</strong> <code>EvalContext</code> stops the call when its context ends,
+            and <code>Interrupt</code> stops the running call from another goroutine. The session stays
+            usable.
+          </li>
+          <li>
+            <strong>Goroutines.</strong> A session may be shared. Its calls take turns on its own engine
+            thread, which has a large stack, so a deep recursion is an error and not a crash.
+          </li>
+        </ul>
+
+        <h2>Versions and where it runs</h2>
+        <p>
+          The module lives in a subfolder of the repository, so its versions are tags with that prefix:
+          <code>sdk/go/v1.8.0</code> is what
+          <code>go get github.com/oriclabs/biolang/sdk/go@v1.8.0</code> will fetch, and it goes with
+          engine 1.8.0. <code>Open</code> checks that the library speaks the package's interface
+          version, so a mismatch fails there rather than later. The module needs Go 1.22 or later.
+        </p>
+        <p>
+          The C library is built for Linux x86_64 and arm64 (glibc 2.28 or later), macOS 10.12 or later
+          on Intel and 11 or later on Apple Silicon, and Windows x86_64. See the
+          <a href="c.html">C interface</a> for the full list.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          A BioLang script can read and write files and use the network, as <code>bl run</code> can,
+          and there is not yet a way to switch that off for one session. If your program runs scripts
+          written by its users, such as a web service, run them only where that is acceptable, such as
+          a container or a sandboxed account.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>
