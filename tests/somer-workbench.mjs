@@ -1,3 +1,9 @@
+// Runs a script from the Workbench on a real SOMER. Needs:
+// - the built site on port 3000 (npm run serve);
+// - SOMER in development mode, allowing this site's origin, from a somer
+//   checkout: SOMER_DEV_MODE=true SOMER_CORS_ORIGINS=http://127.0.0.1:3000
+//   cargo run -p somer-server
+// - SOMER_TOKEN set to the user token that SOMER logs when it starts.
 import { chromium } from "@playwright/test";
 
 const browser = await chromium.launch({
@@ -21,9 +27,11 @@ try {
   await page.locator('[data-tab="editor"]').click();
   await page.locator("#editor-code").fill('println("SOMER_STUDIO_OK")');
   await page.locator("#execution-target").selectOption("somer");
-  await page.locator("#somer-token").fill("dev-user");
+  // A development-mode SOMER makes a new token each run and logs it; pass it
+  // as SOMER_TOKEN.
+  await page.locator("#somer-token").fill(process.env.SOMER_TOKEN ?? "");
   await page.locator("#runtime-test").click();
-  await page.getByText("SOMER 0.1.0 as Developer").waitFor();
+  await page.getByText(/^SOMER \d+\.\d+\.\d+ as Developer$/).waitFor();
   await page.locator("#runtime-close").click();
   await page.locator("#editor-run").click();
   await page.waitForTimeout(3_000);
