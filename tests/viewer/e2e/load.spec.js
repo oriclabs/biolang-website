@@ -141,8 +141,9 @@ test.describe('File loading — format detection and parsing', () => {
     const format = await getFormatBadge(page);
     expect(format.toLowerCase()).toBe('csv');
 
+    // The chip groups thousands: "1,000 records".
     const count = await getRecordCount(page);
-    expect(count).toContain('1000');
+    expect(count.replace(/,/g, '')).toContain('1000');
 
     // With pageSize=100 default, should show 100 rows
     const rows = await getVisibleRowCount(page);
