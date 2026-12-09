@@ -36,15 +36,15 @@
           Convert between k-mer strings and their integer encodings. Each base is encoded
           as 2 bits (A=00, C=01, G=10, T=11), so a k-mer of length k requires 2k bits:
         </p>
-        <pre><code class="language-biolang"># Encode a k-mer to its integer representation
+        <pre><code class="language-biolang"># Encode a k-mer in packed 2-bit form (A=0, C=1, G=2, T=3)
 # kmer_encode(sequence, k)
-let code = kmer_encode(dna"ATCG", 4)     # => Kmer (encodes as 27)
-code = kmer_encode(dna"AAAA", 4)     # => 0
-code = kmer_encode(dna"TTTT", 4)     # => 255
+let code = kmer_encode(dna"ATCG", 4)     # =&gt; Kmer(ATCG), packed as 54
+code = kmer_encode(dna"AAAA", 4)     # =&gt; Kmer(AAAA), packed as 0
+code = kmer_encode(dna"TTTT", 4)     # =&gt; Kmer(TTTT), packed as 255
 
 # Decode back to a string
-let seq = kmer_decode(kmer_encode(dna"ATCG", 4))   # => "ATCG"
-seq = kmer_decode(kmer_encode(dna"AAAA", 4))    # => "AAAA"</code></pre>
+let seq = kmer_decode(kmer_encode(dna"ATCG", 4))   # =&gt; "ATCG"
+seq = kmer_decode(kmer_encode(dna"AAAA", 4))    # =&gt; "AAAA"</code></pre>
 
         <h2>kmer_count</h2>
         <p>
@@ -110,7 +110,10 @@ spectrum |> println()</code></pre>
           within each window of size w. They are used in minimap2, Kraken, and many other tools
           for efficient sequence comparison and indexing:
         </p>
-        <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCGATCGATCG"
+        <!-- block-equivalents: kmers-minimizers -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCGATCGATCG"
 
 # Extract minimizers: minimizers(seq, k, window)
 let mins = minimizers(seq, 7, 11)
@@ -121,15 +124,70 @@ mins |> each(|m| println(m.pos, m.kmer))
 # Minimizer density (minimizers per base)
 let density = float(len(mins)) / float(seq_len(seq))
 println("Minimizer density:", density)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import reverse_complement
+
+seq = &quot;ATCGATCGATCGATCGATCGATCG&quot;
+
+# Minimizers: in each window of 11 consecutive 7-mers, the smallest canonical
+# k-mer (the k-mer or its reverse complement, whichever sorts first); the first
+# one wins a tie, and a position is listed once while it stays the minimum.
+k, w = 7, 11
+canon = [min(seq[i:i + k], reverse_complement(seq[i:i + k])) for i in range(len(seq) - k + 1)]
+mins = []
+for start in range(len(canon) - w + 1):
+    window = canon[start:start + w]
+    pos = start + window.index(min(window))
+    if not mins or mins[-1][0] != pos:
+        mins.append((pos, canon[pos]))
+
+# BioLang shows a k-mer as Kmer(...)
+for pos, kmer in mins:
+    print(pos, f&quot;Kmer({kmer})&quot;)
+
+# Minimizer density (minimizers per base)
+density = len(mins) / len(seq)
+print(&quot;Minimizer density:&quot;, density)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATCGATCGATCGATCGATCGATCG&quot;)
+
+# Minimizers: in each window of 11 consecutive 7-mers, the smallest canonical
+# k-mer (the k-mer or its reverse complement, whichever sorts first); the first
+# one wins a tie, and a position is listed once while it stays the minimum.
+k &lt;- 7
+w &lt;- 11
+kmers &lt;- as.character(Views(seq, start = 1:(length(seq) - k + 1), width = k))
+rc &lt;- as.character(reverseComplement(DNAStringSet(kmers)))
+canon &lt;- ifelse(kmers &lt;= rc, kmers, rc)
+pos &lt;- integer(0)
+for (s in 1:(length(canon) - w + 1)) {
+  window &lt;- canon[s:(s + w - 1)]
+  p &lt;- s + match(min(window), window) - 1
+  if (length(pos) == 0 || pos[length(pos)] != p) pos &lt;- c(pos, p)
+}
+
+# BioLang shows a k-mer as Kmer(...); positions here start at 0 like BioLang's
+for (p in pos) cat(p - 1, sprintf(&quot;Kmer(%s)&quot;, canon[p]), &quot;\n&quot;)
+
+# Minimizer density (minimizers per base)
+density &lt;- length(pos) / length(seq)
+cat(&quot;Minimizer density:&quot;, format(density, digits = 17), &quot;\n&quot;)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>kmer_encode / kmer_decode</h2>
         <p>
           Convert between k-mer strings and their compact integer encodings, useful for
           efficient storage and comparison:
         </p>
-        <pre><code class="language-biolang"># Encode a k-mer to its 2-bit integer representation
+        <pre><code class="language-biolang"># Encode a k-mer in packed 2-bit form
 let code = kmer_encode(dna"ATCG", 4)
-println(code)   # integer encoding
+println(code)   # Kmer(ATCG)
 
 # Decode back to string
 let seq = kmer_decode(code)
@@ -204,7 +262,23 @@ println("Target k-mer at positions:", positions)</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>kmers</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(len(kmers(dna&quot;ACGTACGT&quot;, 3)))</code></pre>
+              <!-- block-equivalents: kmers-count-all -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(len(kmers(dna&quot;ACGTACGT&quot;, 3)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">seq = &quot;ACGTACGT&quot;
+print(len([seq[i:i + 3] for i in range(len(seq) - 3 + 1)]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ACGTACGT&quot;)
+print(length(Views(seq, start = 1:(length(seq) - 3 + 1), width = 3)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -223,7 +297,29 @@ bl.println(bl.len(bl.kmers(bl.dna(&quot;ACGTACGT&quot;), 3)));</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>kmer_distinct</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(kmer_distinct(dna&quot;AAAAAA&quot;, 3))</code></pre>
+              <!-- block-equivalents: kmers-distinct -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(kmer_distinct(dna&quot;AAAAAA&quot;, 3))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.Seq import reverse_complement
+
+# Distinct canonical 3-mers: a k-mer and its reverse complement count as one
+seq = &quot;AAAAAA&quot;
+print(len({min(seq[i:i + 3], reverse_complement(seq[i:i + 3])) for i in range(len(seq) - 3 + 1)}))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+# Distinct canonical 3-mers: a k-mer and its reverse complement count as one
+freq &lt;- oligonucleotideFrequency(DNAString(&quot;AAAAAA&quot;), 3)
+seen &lt;- names(freq)[freq &gt; 0]
+rc &lt;- as.character(reverseComplement(DNAStringSet(seen)))
+print(length(unique(ifelse(seen &lt;= rc, seen, rc))))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -242,7 +338,31 @@ bl.println(bl.kmerDistinct(bl.dna(&quot;AAAAAA&quot;), 3));</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>kmer_count</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(kmer_count(dna&quot;ACGTTGCA&quot;, 2) |&gt; filter(|r| r.kmer == &quot;AC&quot;) |&gt; col(&quot;count&quot;) |&gt; first())</code></pre>
+              <!-- block-equivalents: kmers-canonical-count -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(kmer_count(dna&quot;ACGTTGCA&quot;, 2) |&gt; filter(|r| r.kmer == &quot;AC&quot;) |&gt; col(&quot;count&quot;) |&gt; first())</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from collections import Counter
+from Bio.Seq import reverse_complement
+
+# Canonical 2-mer counts: AC and its reverse complement GT count together
+seq = &quot;ACGTTGCA&quot;
+counts = Counter(min(seq[i:i + 2], reverse_complement(seq[i:i + 2])) for i in range(len(seq) - 2 + 1))
+print(counts[&quot;AC&quot;])</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+# Canonical 2-mer counts: AC and its reverse complement GT count together
+freq &lt;- oligonucleotideFrequency(DNAString(&quot;ACGTTGCA&quot;), 2)
+rc &lt;- as.character(reverseComplement(DNAStringSet(names(freq))))
+canonical &lt;- tapply(freq, ifelse(names(freq) &lt;= rc, names(freq), rc), sum)
+print(canonical[[&quot;AC&quot;]])</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;

@@ -50,10 +50,30 @@
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">list</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Numeric values</td></tr></tbody>
           </table>
-          <pre><code class="language-biolang">mean([30, 28, 35, 22, 31])   # 29.2
+          <!-- block-equivalents: stats-mean-coverage -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">mean([30, 28, 35, 22, 31])   # 29.2
 
 let coverage = [12, 45, 89, 102, 67, 54]
 println("Mean coverage:", mean(coverage))   # Mean coverage: 61.5</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">import statistics
+
+statistics.mean([30, 28, 35, 22, 31])   # 29.2
+
+coverage = [12, 45, 89, 102, 67, 54]
+print(&quot;Mean coverage:&quot;, statistics.mean(coverage))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">typical &lt;- mean(c(30, 28, 35, 22, 31))   # 29.2
+
+coverage &lt;- c(12, 45, 89, 102, 67, 54)
+cat(&quot;Mean coverage:&quot;, mean(coverage), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
           <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mt-4">
             <p class="text-sm text-amber-300"><strong>Edge case:</strong> Empty list returns <code>NaN</code>. Filter out <code>nil</code> values before computing.</p>
           </div>
@@ -81,10 +101,28 @@ variance(data)   # 27.4285...</code></pre>
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">sum</span></h2>
           <p class="text-slate-400 mt-2">Sum all elements in a numeric list.</p>
           <pre><code class="language-text">sum(list) -> number</code></pre>
-          <pre><code class="language-biolang">sum([1, 2, 3, 4, 5])    # 15
+          <!-- block-equivalents: stats-sum-reads -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">sum([1, 2, 3, 4, 5])    # 15
 
 let reads_per_sample = [1200000, 980000, 1500000, 870000]
 println("Total reads:", sum(reads_per_sample))   # Total reads: 4550000</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">sum([1, 2, 3, 4, 5])    # 15
+
+reads_per_sample = [1200000, 980000, 1500000, 870000]
+print(&quot;Total reads:&quot;, sum(reads_per_sample))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">total &lt;- sum(c(1, 2, 3, 4, 5))    # 15
+
+reads_per_sample &lt;- c(1200000L, 980000L, 1500000L, 870000L)
+cat(&quot;Total reads:&quot;, sum(reads_per_sample), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section class="mb-12" id="quantile">
@@ -99,9 +137,9 @@ println("Total reads:", sum(reads_per_sample))   # Total reads: 4550000</code></
             </tbody>
           </table>
           <pre><code class="language-biolang">let data = [2, 4, 6, 8, 10, 12, 14, 16, 18, 20]
-quantile(data, 0.25)   # 5.5  (Q1)
+quantile(data, 0.25)   # 6.5  (Q1)
 quantile(data, 0.50)   # 11.0 (median)
-quantile(data, 0.75)   # 16.5 (Q3)
+quantile(data, 0.75)   # 15.5 (Q3)
 quantile(data, 0.95)   # 19.1</code></pre>
         </section>
 
@@ -197,9 +235,38 @@ println("F", round(rm.f, 1), "Mauchly p", round(rm.mauchly_p_value, 2), "GG-corr
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">rater1</td><td class="py-2 px-3">list</td><td class="py-2 px-3">First rater's category for each subject</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">rater2</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Second rater's, same order</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>weights</code> (none, linear or quadratic) and <code>conf_level</code></td></tr></tbody>
           </table>
-          <pre><code class="language-biolang">let k = cohen_kappa(["yes", "yes", "no", "no", "yes", "no", "yes", "yes"],
+          <!-- block-equivalents: stats-cohen-kappa -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">let k = cohen_kappa(["yes", "yes", "no", "no", "yes", "no", "yes", "yes"],
                     ["yes", "no", "no", "no", "yes", "no", "yes", "yes"])
 println("kappa", k.kappa, "observed agreement", k.observed_agreement)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">import numpy as np
+
+a = np.array([&quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;yes&quot;])
+b = np.array([&quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;yes&quot;])
+observed = np.mean(a == b)
+# Agreement expected by chance, from each rater's own category rates
+expected = sum(np.mean(a == c) * np.mean(b == c) for c in np.union1d(a, b))
+kappa = (observed - expected) / (1 - expected)
+print(&quot;kappa&quot;, kappa, &quot;observed agreement&quot;, observed)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">a &lt;- c(&quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;yes&quot;)
+b &lt;- c(&quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;yes&quot;)
+levels &lt;- union(a, b)
+counts &lt;- table(factor(a, levels), factor(b, levels))
+n &lt;- sum(counts)
+observed &lt;- sum(diag(counts)) / n
+# Agreement expected by chance, from each rater's own category rates
+expected &lt;- sum(rowSums(counts) * colSums(counts)) / n^2
+kappa &lt;- (observed - expected) / (1 - expected)
+cat(&quot;kappa&quot;, kappa, &quot;observed agreement&quot;, observed, &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section class="mb-12" id="icc">
@@ -210,8 +277,67 @@ println("kappa", k.kappa, "observed agreement", k.observed_agreement)</code></pr
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">matrix</td><td class="py-2 px-3">list&lt;list&lt;number&gt;&gt;</td><td class="py-2 px-3">One row per subject, one column per rater</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>model</code>, <code>type</code>, <code>unit</code> and <code>conf_level</code></td></tr></tbody>
           </table>
-          <pre><code class="language-biolang">let r = icc([[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8], [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]])
+          <!-- block-equivalents: stats-icc -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">let r = icc([[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8], [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]])
 println(r.name, round(r.icc, 3), "95% CI", round(r.ci_lower, 3), "to", round(r.ci_upper, 3))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="SciPy">
+              <pre><code class="language-python">import numpy as np
+from scipy import stats
+
+# Rows are subjects, columns are raters
+ratings = np.array([[9, 2, 5, 8], [6, 1, 3, 2], [8, 4, 6, 8], [7, 1, 2, 6], [10, 5, 6, 9], [6, 2, 4, 7]], dtype=float)
+n, k = ratings.shape
+grand = ratings.mean()
+# Two-way ANOVA mean squares: subjects (rows), raters (columns), residual
+ss_rows = k * ((ratings.mean(axis=1) - grand) ** 2).sum()
+ss_cols = n * ((ratings.mean(axis=0) - grand) ** 2).sum()
+ss_error = ((ratings - grand) ** 2).sum() - ss_rows - ss_cols
+msr = ss_rows / (n - 1)
+msc = ss_cols / (k - 1)
+mse = ss_error / ((n - 1) * (k - 1))
+
+# ICC(A,1): two-way, absolute agreement, single rater (McGraw and Wong 1996)
+icc = (msr - mse) / (msr + (k - 1) * mse + k * (msc - mse) / n)
+a = k * icc / (n * (1 - icc))
+b = 1 + k * icc * (n - 1) / (n * (1 - icc))
+v = (a * msc + b * mse) ** 2 / ((a * msc) ** 2 / (k - 1) + (b * mse) ** 2 / ((n - 1) * (k - 1)))
+f_lower = stats.f.ppf(0.975, n - 1, v)
+f_upper = stats.f.ppf(0.975, v, n - 1)
+lower = n * (msr - f_lower * mse) / (f_lower * (k * msc + (k * n - k - n) * mse) + n * msr)
+upper = n * (f_upper * msr - mse) / (k * msc + (k * n - k - n) * mse + n * f_upper * msr)
+print(&quot;ICC(A,1)&quot;, round(icc, 3), &quot;95% CI&quot;, round(lower, 3), &quot;to&quot;, round(upper, 3))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># Rows are subjects, columns are raters
+ratings &lt;- rbind(c(9, 2, 5, 8), c(6, 1, 3, 2), c(8, 4, 6, 8), c(7, 1, 2, 6), c(10, 5, 6, 9), c(6, 2, 4, 7))
+n &lt;- nrow(ratings)
+k &lt;- ncol(ratings)
+long &lt;- data.frame(value = as.vector(ratings),
+                   subject = factor(rep(seq_len(n), times = k)),
+                   rater = factor(rep(seq_len(k), each = n)))
+# Two-way ANOVA mean squares: subjects, raters, residual
+fit &lt;- anova(lm(value ~ subject + rater, data = long))
+msr &lt;- fit[&quot;subject&quot;, &quot;Mean Sq&quot;]
+msc &lt;- fit[&quot;rater&quot;, &quot;Mean Sq&quot;]
+mse &lt;- fit[&quot;Residuals&quot;, &quot;Mean Sq&quot;]
+
+# ICC(A,1): two-way, absolute agreement, single rater (McGraw and Wong 1996)
+icc &lt;- (msr - mse) / (msr + (k - 1) * mse + k * (msc - mse) / n)
+a &lt;- k * icc / (n * (1 - icc))
+b &lt;- 1 + k * icc * (n - 1) / (n * (1 - icc))
+v &lt;- (a * msc + b * mse)^2 / ((a * msc)^2 / (k - 1) + (b * mse)^2 / ((n - 1) * (k - 1)))
+f_lower &lt;- qf(0.975, n - 1, v)
+f_upper &lt;- qf(0.975, v, n - 1)
+lower &lt;- n * (msr - f_lower * mse) / (f_lower * (k * msc + (k * n - k - n) * mse) + n * msr)
+upper &lt;- n * (f_upper * msr - mse) / (k * msc + (k * n - k - n) * mse + n * f_upper * msr)
+cat(&quot;ICC(A,1)&quot;, round(icc, 3), &quot;95% CI&quot;, round(lower, 3), &quot;to&quot;, round(upper, 3), &quot;
+&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section class="mb-12" id="bland_altman">
@@ -222,8 +348,31 @@ println(r.name, round(r.icc, 3), "95% CI", round(r.ci_lower, 3), "to", round(r.c
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">First method's measurements</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">b</td><td class="py-2 px-3">list&lt;number&gt;</td><td class="py-2 px-3">Second method's, same subjects</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">options?</td><td class="py-2 px-3">record</td><td class="py-2 px-3"><code>conf_level</code></td></tr></tbody>
           </table>
-          <pre><code class="language-biolang">let ba = bland_altman([120, 135, 128, 142, 118, 150], [118, 138, 125, 145, 120, 147])
+          <!-- block-equivalents: stats-bland-altman -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">let ba = bland_altman([120, 135, 128, 142, 118, 150], [118, 138, 125, 145, 120, 147])
 println("bias", ba.bias, "limits", round(ba.loa_lower, 1), "to", round(ba.loa_upper, 1))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">import numpy as np
+
+a = np.array([120, 135, 128, 142, 118, 150])
+b = np.array([118, 138, 125, 145, 120, 147])
+diff = a - b
+bias = diff.mean()
+sd = diff.std(ddof=1)
+print(&quot;bias&quot;, bias, &quot;limits&quot;, round(bias - 1.96 * sd, 1), &quot;to&quot;, round(bias + 1.96 * sd, 1))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">a &lt;- c(120, 135, 128, 142, 118, 150)
+b &lt;- c(118, 138, 125, 145, 120, 147)
+diff &lt;- a - b
+bias &lt;- mean(diff)
+cat(&quot;bias&quot;, format(bias, nsmall = 1), &quot;limits&quot;, round(bias - 1.96 * sd(diff), 1), &quot;to&quot;, round(bias + 1.96 * sd(diff), 1), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section class="mb-12" id="chi_square">
@@ -252,8 +401,38 @@ println("odds ratio:", result.odds_ratio, "p:", result.p_value)</code></pre>
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">power_t_test</span></h2>
           <p class="text-slate-400 mt-2">Approximate required sample size per group for a two-sided, equal-size two-sample t-test. The effect size is standardized Cohen's d; defaults are alpha = 0.05 and power = 0.80.</p>
           <pre><code class="language-text">power_t_test(effect_size, alpha?, power?) -> record{n, effect_size, alpha, power}</code></pre>
-          <pre><code class="language-biolang">let plan = power_t_test(0.5, 0.05, 0.80)
+          <!-- block-equivalents: stats-power -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">let plan = power_t_test(0.5, 0.05, 0.80)
 println("Required per group:", plan.n)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="SciPy">
+              <pre><code class="language-python">import math
+from scipy import optimize, stats
+
+# Two-sample t-test: effect size d = 0.5, alpha = 0.05, power = 0.80
+d, alpha, power = 0.5, 0.05, 0.80
+
+# Power from the noncentral t, counting rejections in both tails
+def power_at(n):
+    df = 2 * (n - 1)
+    t_crit = stats.t.ppf(1 - alpha / 2, df)
+    ncp = d * math.sqrt(n / 2)
+    # the lower tail, P(T &lt; -t_crit), written as the upper tail of -T
+    return stats.nct.sf(t_crit, df, ncp) + stats.nct.sf(t_crit, df, -ncp)
+
+n = optimize.brentq(lambda n: power_at(n) - power, 2, 10_000)
+print(&quot;Required per group:&quot;, math.ceil(n))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># Two-sample t-test: effect size d = 0.5 (difference 0.5, sd 1), alpha = 0.05, power = 0.80
+# strict = TRUE counts rejections in both tails
+plan &lt;- power.t.test(delta = 0.5, sd = 1, sig.level = 0.05, power = 0.80, strict = TRUE)
+cat(&quot;Required per group:&quot;, ceiling(plan$n), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
           <p class="text-sm text-slate-500 mt-3">This uses a normal-quantile approximation. Inflate the result for expected dropout and revisit the assumptions when group sizes, variance, clustering, or the intended test differ.</p>
         </section>
 
@@ -265,7 +444,10 @@ println("Required per group:", plan.n)</code></pre>
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">formula</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Such as <code>"y ~ x1 + x2"</code></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">One row per observation</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">family_or_options?</td><td class="py-2 px-3">str | record</td><td class="py-2 px-3">A family name, or a record with <code>family</code>, <code>exposure</code>, <code>offset</code> and <code>reference</code></td></tr></tbody>
           </table>
-          <pre><code class="language-biolang"># A rate model: cases per person-year, with the follow-up as the exposure
+          <!-- block-equivalents: stats-glm-poisson -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># A rate model: cases per person-year, with the follow-up as the exposure
 let study = table({
   cases:        [12, 30, 8, 25, 5, 18, 9, 22],
   person_years: [1500.0, 1800.0, 1200.0, 1600.0, 900.0, 1100.0, 1300.0, 1400.0],
@@ -273,7 +455,41 @@ let study = table({
 })
 let rates = glm("cases ~ smoker", study, {family: "poisson", exposure: "person_years"})
 println(rates.terms, "rate ratio", round(rates.rate_ratios[1], 2))</code></pre>
-          <pre><code class="language-biolang"># Logistic regression with a category compared against a chosen reference
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">import numpy as np
+
+# A rate model: cases per person-year, with the follow-up as the exposure
+cases = np.array([12, 30, 8, 25, 5, 18, 9, 22])
+person_years = np.array([1500.0, 1800.0, 1200.0, 1600.0, 900.0, 1100.0, 1300.0, 1400.0])
+smoker = np.array([&quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;])
+
+# With one two-level factor, the Poisson fit gives each group its pooled rate,
+# so the rate ratio is (cases / person-years) in smokers over the same in the
+# reference level (&quot;no&quot;, the first in sorted order).
+levels = sorted(set(smoker))
+rate = {lvl: cases[smoker == lvl].sum() / person_years[smoker == lvl].sum() for lvl in levels}
+terms = [&quot;(Intercept)&quot;] + [f&quot;smoker{lvl}&quot; for lvl in levels[1:]]
+print(&quot;[&quot; + &quot;, &quot;.join(terms) + &quot;]&quot;, &quot;rate ratio&quot;, round(rate[&quot;yes&quot;] / rate[&quot;no&quot;], 2))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># A rate model: cases per person-year, with the follow-up as the exposure
+study &lt;- data.frame(
+  cases        = c(12, 30, 8, 25, 5, 18, 9, 22),
+  person_years = c(1500.0, 1800.0, 1200.0, 1600.0, 900.0, 1100.0, 1300.0, 1400.0),
+  smoker       = c(&quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;)
+)
+rates &lt;- glm(cases ~ smoker, data = study, family = poisson, offset = log(person_years))
+cat(paste0(&quot;[&quot;, paste(names(coef(rates)), collapse = &quot;, &quot;), &quot;]&quot;), &quot;rate ratio&quot;,
+    round(exp(coef(rates))[[2]], 2), &quot;
+&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
+          <!-- block-equivalents: stats-glm-logistic -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Logistic regression with a category compared against a chosen reference
 let cc = table({
   ill: [1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1],
   sex: ["male", "female", "male", "male", "female", "male", "female", "female", "male", "female", "male", "female"],
@@ -282,6 +498,46 @@ let cc = table({
 let fit = glm("ill ~ sex + age", cc, {family: "binomial", reference: {sex: "female"}})
 println(fit.terms)
 println(fit.odds_ratios |&gt; map(|x| round(x, 2)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">import numpy as np
+
+# Logistic regression with a category compared against a chosen reference
+ill = np.array([1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1])
+sex = np.array([&quot;male&quot;, &quot;female&quot;, &quot;male&quot;, &quot;male&quot;, &quot;female&quot;, &quot;male&quot;, &quot;female&quot;, &quot;female&quot;, &quot;male&quot;, &quot;female&quot;, &quot;male&quot;, &quot;female&quot;])
+age = np.array([34, 28, 51, 45, 30, 62, 41, 25, 57, 33, 48, 39])
+
+# Design matrix, with &quot;female&quot; as the reference level for sex
+columns = {&quot;(Intercept)&quot;: np.ones(len(ill)), &quot;sexmale&quot;: (sex == &quot;male&quot;) * 1.0, &quot;age&quot;: age * 1.0}
+X = np.column_stack(list(columns.values()))
+
+# Fit by iteratively reweighted least squares, as R's glm() does
+beta = np.zeros(X.shape[1])
+for _ in range(50):
+    mu = 1 / (1 + np.exp(-X @ beta))
+    weights = mu * (1 - mu)
+    step = np.linalg.solve(X.T @ (weights[:, None] * X), X.T @ (ill - mu))
+    beta += step
+    if np.abs(step).max() &lt; 1e-12:
+        break
+
+print(list(columns))
+print([round(x, 2) for x in np.exp(beta)])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># Logistic regression with a category compared against a chosen reference
+cc &lt;- data.frame(
+  ill = c(1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 1),
+  sex = c(&quot;male&quot;, &quot;female&quot;, &quot;male&quot;, &quot;male&quot;, &quot;female&quot;, &quot;male&quot;, &quot;female&quot;, &quot;female&quot;, &quot;male&quot;, &quot;female&quot;, &quot;male&quot;, &quot;female&quot;),
+  age = c(34, 28, 51, 45, 30, 62, 41, 25, 57, 33, 48, 39)
+)
+cc$sex &lt;- relevel(factor(cc$sex), ref = &quot;female&quot;)
+fit &lt;- glm(ill ~ sex + age, data = cc, family = binomial)
+print(names(coef(fit)))
+print(unname(round(exp(coef(fit)), 2)))</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
           <p class="text-sm text-slate-500 mt-3">Text columns, and coded columns declared <code>nominal</code> or <code>ordinal</code> with <code>set_measure</code>, enter as categories compared with the first level unless <code>reference</code> names another; terms are named as R names them (<code>sexmale</code>). <code>exposure</code> takes the follow-up column and logs it; <code>offset</code> takes a column that is already a log. When the counts are more spread out than Poisson allows, use <code>quasipoisson</code> or <code>negative_binomial</code>; the latter reports <code>theta</code> with its standard error. Check <code>converged</code> and <code>warnings</code>: a predictor that separates the outcomes completely is reported there.</p>
           <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4 mt-4">
             <p class="text-sm text-cyan-200 mb-0">For residual, dispersion, influence, calibration, and zero-count clues, prefer <a href="guided-statistics.html" class="text-cyan-300 underline"><code>stat.glm_diagnostics</code></a>.</p>
@@ -309,7 +565,7 @@ println(fit.std_errors.vmax, fit.std_errors.km)</code></pre>
           <pre><code class="language-text">cor(a, b) -> float</code></pre>
           <pre><code class="language-biolang">let expression = [2.1, 4.3, 3.8, 6.1, 5.5]
 let methylation = [0.8, 0.3, 0.4, 0.1, 0.2]
-cor(expression, methylation)   # -0.956 (strong negative)</code></pre>
+cor(expression, methylation)   # -0.977 (strong negative)</code></pre>
         </section>
 
         <!-- Math Functions -->
@@ -345,7 +601,7 @@ cor(expression, methylation)   # -0.956 (strong negative)</code></pre>
 let control_mean = mean([5.1, 4.9, 5.3])
 let treated_mean = mean([10.2, 9.8, 10.5])
 let log2fc = log2(treated_mean / control_mean)
-println("log2FC:", round(log2fc, 3))   # log2FC: 0.989
+println("log2FC:", round(log2fc, 3))   # log2FC: 0.995
 
 # -log10 p-value for volcano plots
 let pvals = [0.001, 0.05, 0.0001, 0.5]
@@ -356,11 +612,11 @@ let neg_log10 = map(pvals, |p| -log10(p))
 let error_rate = 0.001
 let phred = -10 * log10(error_rate)   # 30.0
 
-# Bootstrap confidence interval
+# Bootstrap confidence interval: resample with replacement
 let data = [23, 25, 28, 22, 30, 27]
 set_seed(42)
-let boots = range(0, 200) |> map(|_| {
-  let s = sample(data, len(data))
+let boots = range(0, 200) |&gt; map(|_| {
+  let s = range(0, len(data)) |&gt; map(|_| data[random_int(0, len(data))])
   mean(s)
 })
 println("95% CI:", quantile(boots, 0.025), "-", quantile(boots, 0.975))</code></pre>
@@ -371,7 +627,7 @@ println("95% CI:", quantile(boots, 0.025), "-", quantile(boots, 0.975))</code></
           <p class="text-slate-400 mb-4">Convert a value between types. Supports conversion to <code>"List"</code>, <code>"Set"</code>, <code>"Table"</code>, <code>"Str"</code>, <code>"Int"</code>, <code>"Float"</code>, and <code>"Record"</code>.</p>
           <pre><code class="language-text">into(value, type_str) -> value</code></pre>
           <pre><code class="language-biolang">into([1, 2, 3], "Set")        # {1, 2, 3}
-into({a: 1, b: 2}, "List")    # [["a", 1], ["b", 2]]
+into({a: 1, b: 2}, "List")    # [{a: 1, b: 2}]
 into(3.14, "Int")              # 3
 into(42, "Str")                # "42"
 into("3.14", "Float")          # 3.14</code></pre>
@@ -467,7 +723,21 @@ println("Slope:", model.slope, "Intercept:", model.intercept)</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>mean</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(mean([1.0, 2.0, 3.0, 4.0]))</code></pre>
+              <!-- block-equivalents: stats-mean -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(mean([1.0, 2.0, 3.0, 4.0]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">import statistics
+
+print(statistics.mean([1.0, 2.0, 3.0, 4.0]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">print(mean(c(1.0, 2.0, 3.0, 4.0)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -487,7 +757,21 @@ print(statistics.mean([1,2,3,4]))</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>median</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(median([3.0, 1.0, 2.0]))</code></pre>
+              <!-- block-equivalents: stats-median -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(median([3.0, 1.0, 2.0]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">import statistics
+
+print(statistics.median([3.0, 1.0, 2.0]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">print(median(c(3.0, 1.0, 2.0)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -507,7 +791,23 @@ print(statistics.median([3,1,2]))</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>stdev</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(round(stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+              <!-- block-equivalents: stats-stdev -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(round(stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">import statistics
+
+# Sample standard deviation (n - 1 in the denominator)
+print(round(statistics.stdev([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Sample standard deviation (n - 1 in the denominator)
+print(round(sd(c(2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0)), 9))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -527,7 +827,23 @@ print(round(statistics.stdev([2,4,4,4,5,5,7,9]), 9))</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>variance</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(round(variance([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+              <!-- block-equivalents: stats-variance -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(round(variance([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">import statistics
+
+# Sample variance (n - 1 in the denominator)
+print(round(statistics.variance([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]), 9))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Sample variance (n - 1 in the denominator)
+print(round(var(c(2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0)), 9))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -547,7 +863,22 @@ print(round(statistics.variance([2,4,4,4,5,5,7,9]), 9))</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>quantile</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(quantile([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], 0.25))</code></pre>
+              <!-- block-equivalents: stats-quantile -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(quantile([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], 0.25))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">import numpy as np
+
+# Linear interpolation between order statistics (R's type 7)
+print(np.quantile([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], 0.25))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">print(quantile(c(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0), 0.25, type = 7, names = FALSE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -567,7 +898,23 @@ print(statistics.quantiles([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0], 
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>ttest</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(ttest([5.1, 4.9, 5.6, 5.8, 6.0], [6.2, 6.8, 7.1, 6.9, 7.4]).p_value)</code></pre>
+              <!-- block-equivalents: stats-ttest-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(ttest([5.1, 4.9, 5.6, 5.8, 6.0], [6.2, 6.8, 7.1, 6.9, 7.4]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Welch's t-test: the variances are not assumed equal
+print(stats.ttest_ind([5.1, 4.9, 5.6, 5.8, 6.0], [6.2, 6.8, 7.1, 6.9, 7.4], equal_var=False).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Welch's t-test: the variances are not assumed equal
+print(t.test(c(5.1, 4.9, 5.6, 5.8, 6.0), c(6.2, 6.8, 7.1, 6.9, 7.4), var.equal = FALSE)$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -587,7 +934,23 @@ print(stats.ttest_ind([5.1, 4.9, 5.6, 5.8, 6.0], [6.2, 6.8, 7.1, 6.9, 7.4], equa
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>wilcoxon</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(wilcoxon([1.1, 2.2, 3.3, 4.4, 5.5], [6.1, 7.2, 8.3, 9.4, 10.5]).p_value)</code></pre>
+              <!-- block-equivalents: stats-wilcoxon-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(wilcoxon([1.1, 2.2, 3.3, 4.4, 5.5], [6.1, 7.2, 8.3, 9.4, 10.5]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Wilcoxon rank-sum (Mann-Whitney U), exact two-sided p-value
+print(stats.mannwhitneyu([1.1, 2.2, 3.3, 4.4, 5.5], [6.1, 7.2, 8.3, 9.4, 10.5], method=&quot;exact&quot;).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Wilcoxon rank-sum, exact two-sided p-value
+print(wilcox.test(c(1.1, 2.2, 3.3, 4.4, 5.5), c(6.1, 7.2, 8.3, 9.4, 10.5), exact = TRUE)$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -607,7 +970,22 @@ print(stats.mannwhitneyu([1.1, 2.2, 3.3, 4.4, 5.5], [6.1, 7.2, 8.3, 9.4, 10.5], 
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>chi_square</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(chi_square([20, 30, 50], [30, 30, 40]).p_value)</code></pre>
+              <!-- block-equivalents: stats-chi-square-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(chi_square([20, 30, 50], [30, 30, 40]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+print(stats.chisquare([20, 30, 50], [30, 30, 40]).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">expected &lt;- c(30, 30, 40)
+print(chisq.test(c(20, 30, 50), p = expected / sum(expected))$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -627,7 +1005,23 @@ print(stats.chisquare([20, 30, 50], [30, 30, 40]).pvalue)</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>fisher_exact</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(fisher_exact(8, 2, 1, 5).p_value)</code></pre>
+              <!-- block-equivalents: stats-fisher-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(fisher_exact(8, 2, 1, 5).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# The 2x2 table [[8, 2], [1, 5]], two-sided
+print(stats.fisher_exact([[8, 2], [1, 5]]).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># The 2x2 table [[8, 2], [1, 5]], two-sided
+print(fisher.test(matrix(c(8, 1, 2, 5), nrow = 2))$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -647,7 +1041,23 @@ print(stats.fisher_exact([[8, 2], [1, 5]]).pvalue)</code></pre>
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>cor</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(cor([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 4.1, 5.9, 8.2, 9.9]))</code></pre>
+              <!-- block-equivalents: stats-cor -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(cor([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 4.1, 5.9, 8.2, 9.9]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Pearson correlation
+print(stats.pearsonr([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 4.1, 5.9, 8.2, 9.9]).statistic)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Pearson correlation
+print(cor(c(1.0, 2.0, 3.0, 4.0, 5.0), c(2.0, 4.1, 5.9, 8.2, 9.9)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -667,7 +1077,21 @@ print(stats.pearsonr([1.0, 2.0, 3.0, 4.0, 5.0], [2.0, 4.1, 5.9, 8.2, 9.9]).stati
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>spearman</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(spearman([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).coefficient)</code></pre>
+              <!-- block-equivalents: stats-spearman-rho -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(spearman([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).coefficient)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+print(stats.spearmanr([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).statistic)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">print(cor(c(1.0, 2.0, 3.0, 4.0, 5.0), c(5.0, 6.0, 7.0, 8.0, 7.0), method = &quot;spearman&quot;))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -686,7 +1110,24 @@ print(stats.spearmanr([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).stat
           <p class="text-xs text-slate-500 mt-2">Returns <code>0.8207826816681233</code> in BioLang, <code>0.8207826816681233</code> in SciPy, <code>0.8207826816681</code> in R.</p>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(spearman([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).p_value)</code></pre>
+              <!-- block-equivalents: stats-spearman-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(spearman([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# The y values have a tie, so the p-value comes from the t approximation
+print(stats.spearmanr([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># The y values have a tie, so the p-value comes from the t approximation
+test &lt;- cor.test(c(1.0, 2.0, 3.0, 4.0, 5.0), c(5.0, 6.0, 7.0, 8.0, 7.0), method = &quot;spearman&quot;, exact = FALSE)
+print(test$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -706,7 +1147,23 @@ print(stats.spearmanr([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).pval
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>kendall</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(kendall([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).coefficient)</code></pre>
+              <!-- block-equivalents: stats-kendall-tau -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(kendall([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).coefficient)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Kendall's tau-b, which corrects for the tie in y
+print(stats.kendalltau([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).statistic)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Kendall's tau-b, which corrects for the tie in y
+print(cor(c(1.0, 2.0, 3.0, 4.0, 5.0), c(5.0, 6.0, 7.0, 8.0, 7.0), method = &quot;kendall&quot;))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -725,7 +1182,24 @@ print(stats.kendalltau([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).sta
           <p class="text-xs text-slate-500 mt-2">Returns <code>0.7378647873726218</code> in BioLang, <code>0.7378647873726218</code> in SciPy, <code>0.7378647873726</code> in R.</p>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(kendall([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).p_value)</code></pre>
+              <!-- block-equivalents: stats-kendall-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(kendall([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Normal approximation, with the variance corrected for the tie
+print(stats.kendalltau([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0], method=&quot;asymptotic&quot;).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Normal approximation, with the variance corrected for the tie
+test &lt;- cor.test(c(1.0, 2.0, 3.0, 4.0, 5.0), c(5.0, 6.0, 7.0, 8.0, 7.0), method = &quot;kendall&quot;, exact = FALSE)
+print(test$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -745,7 +1219,23 @@ print(stats.kendalltau([1.0, 2.0, 3.0, 4.0, 5.0], [5.0, 6.0, 7.0, 8.0, 7.0]).pva
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>p_adjust</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(p_adjust([0.01, 0.02, 0.03, 0.04, 0.05], &quot;BH&quot;))</code></pre>
+              <!-- block-equivalents: stats-p-adjust-bh -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(p_adjust([0.01, 0.02, 0.03, 0.04, 0.05], &quot;BH&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Benjamini-Hochberg
+print(stats.false_discovery_control([0.01, 0.02, 0.03, 0.04, 0.05], method=&quot;bh&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Benjamini-Hochberg
+print(p.adjust(c(0.01, 0.02, 0.03, 0.04, 0.05), method = &quot;BH&quot;))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -765,7 +1255,23 @@ print(list(stats.false_discovery_control([0.01, 0.02, 0.03, 0.04, 0.05])))</code
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>ks_test</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(ks_test([0.1, 0.4, 0.7, 0.2, 0.9], [0.3, 0.5, 0.6, 0.8, 1.2]).p_value)</code></pre>
+              <!-- block-equivalents: stats-ks-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(ks_test([0.1, 0.4, 0.7, 0.2, 0.9], [0.3, 0.5, 0.6, 0.8, 1.2]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# Two-sample Kolmogorov-Smirnov, exact p-value
+print(stats.ks_2samp([0.1, 0.4, 0.7, 0.2, 0.9], [0.3, 0.5, 0.6, 0.8, 1.2], method=&quot;exact&quot;).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># Two-sample Kolmogorov-Smirnov, exact p-value
+print(ks.test(c(0.1, 0.4, 0.7, 0.2, 0.9), c(0.3, 0.5, 0.6, 0.8, 1.2), exact = TRUE)$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -785,7 +1291,21 @@ print(stats.ks_2samp([0.1, 0.4, 0.7, 0.2, 0.9], [0.3, 0.5, 0.6, 0.8, 1.2]).pvalu
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>kruskal_wallis</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(kruskal_wallis([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]).p_value)</code></pre>
+              <!-- block-equivalents: stats-kruskal-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(kruskal_wallis([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+print(stats.kruskal([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">print(kruskal.test(list(c(1.0, 2.0, 3.0), c(4.0, 5.0, 6.0), c(7.0, 8.0, 9.0)))$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
@@ -805,7 +1325,24 @@ print(stats.kruskal([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]).pvalue)</
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>anova</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
             <div class="code-tab-pane" data-lang="BioLang">
-              <pre><code class="language-biolang">println(anova([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.5, 9.0]]).p_value)</code></pre>
+              <!-- block-equivalents: stats-anova-p -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(anova([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.5, 9.0]]).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="SciPy">
+                  <pre><code class="language-python">from scipy import stats
+
+# One-way ANOVA
+print(stats.f_oneway([1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.5, 9.0]).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r"># One-way ANOVA, equal variances assumed
+groups &lt;- stack(list(a = c(1.0, 2.0, 3.0), b = c(4.0, 5.0, 6.0), c = c(7.0, 8.5, 9.0)))
+print(oneway.test(values ~ ind, data = groups, var.equal = TRUE)$p.value)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
             </div>
             <div class="code-tab-pane" data-lang="JavaScript">
               <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;

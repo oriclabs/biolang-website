@@ -36,7 +36,10 @@
           <code>A</code>, <code>C</code>, <code>G</code>, <code>T</code> (case-insensitive). IUPAC
           ambiguity codes (<code>N</code>, <code>R</code>, <code>Y</code>, etc.) are also accepted.
         </p>
-        <pre><code class="language-biolang"># Create a DNA sequence
+        <!-- block-equivalents: sequences-dna -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Create a DNA sequence
 let seq = dna"ATCGATCGATCG"
 
 # Length
@@ -59,16 +62,99 @@ complement(seq)           # => dna"TAGCTAGCTAGC"
 transcribe(seq)           # => rna"AUCGAUCGAUCG"
 
 # Base counts
-base_counts(seq)          # => {A: 3, T: 3, C: 3, G: 3}</code></pre>
+base_counts(seq)          # => {A: 3, T: 3, G: 3, C: 3, N: 0, GC: 0.5, total: 12}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+
+# Create a DNA sequence
+seq = Seq(&quot;ATCGATCGATCG&quot;)
+
+# Length
+len(seq)                  # =&gt; 12
+
+# GC content over the known bases: BioPython's default removes ambiguous ones.
+gc_fraction(seq)          # =&gt; 0.5
+gc_fraction(&quot;GGNN&quot;)       # =&gt; 1.0
+# G and C over the full length
+gc_fraction(&quot;GGNN&quot;, ambiguous=&quot;ignore&quot;)   # =&gt; 0.5
+
+# Reverse complement
+seq.reverse_complement()  # =&gt; Seq('CGATCGATCGAT')
+
+# Complement (without reversing)
+seq.complement()          # =&gt; Seq('TAGCTAGCTAGC')
+
+# Transcribe DNA to RNA (T -&gt; U)
+seq.transcribe()          # =&gt; Seq('AUCGAUCGAUCG')
+
+# Base counts, with the same summary fields
+{base: seq.count(base) for base in &quot;ATGCN&quot;} | {&quot;GC&quot;: gc_fraction(seq), &quot;total&quot;: len(seq)}   # =&gt; {'A': 3, 'T': 3, 'G': 3, 'C': 3, 'N': 0, 'GC': 0.5, 'total': 12}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Create a DNA sequence
+seq &lt;- DNAString(&quot;ATCGATCGATCG&quot;)
+
+# Length
+length(seq)               # =&gt; [1] 12
+
+# GC content over the known bases
+as.numeric(letterFrequency(seq, &quot;GC&quot;) / letterFrequency(seq, &quot;ACGT&quot;))   # =&gt; [1] 0.5
+ggnn &lt;- DNAString(&quot;GGNN&quot;)
+as.numeric(letterFrequency(ggnn, &quot;GC&quot;) / letterFrequency(ggnn, &quot;ACGT&quot;))  # =&gt; [1] 1
+# G and C over the full length
+as.numeric(letterFrequency(ggnn, &quot;GC&quot;, as.prob = TRUE))   # =&gt; [1] 0.5
+
+# Reverse complement
+reverseComplement(seq)    # =&gt; &quot;CGATCGATCGAT&quot;
+
+# Complement (without reversing)
+complement(seq)           # =&gt; &quot;TAGCTAGCTAGC&quot;
+
+# Transcribe DNA to RNA (T -&gt; U)
+RNAString(seq)            # =&gt; &quot;AUCGAUCGAUCG&quot;
+
+# Base counts, with the same summary fields
+gc &lt;- as.numeric(letterFrequency(seq, &quot;GC&quot;, as.prob = TRUE))
+c(as.list(letterFrequency(seq, c(&quot;A&quot;, &quot;T&quot;, &quot;G&quot;, &quot;C&quot;, &quot;N&quot;))), GC = gc, total = length(seq))   # =&gt; list(A = 3, T = 3, G = 3, C = 3, N = 0, GC = 0.5, total = 12)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Subsequence Extraction</h3>
         <p>
           Use <code>subseq(seq, start, stop)</code> for zero-based, half-open substring extraction:
         </p>
-        <pre><code class="language-biolang">let seq = dna"ATCGATCGATCG"
+        <!-- block-equivalents: sequences-subseq -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATCGATCGATCG"
 
 subseq(seq, 0, 4)     # => dna"ATCG"
 subseq(seq, 4, 8)     # => dna"ATCG"</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+seq = Seq(&quot;ATCGATCGATCG&quot;)
+
+seq[0:4]     # =&gt; Seq('ATCG')
+seq[4:8]     # =&gt; Seq('ATCG')</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATCGATCGATCG&quot;)
+
+# R positions start at 1 and include the end
+subseq(seq, start = 1, end = 4)     # =&gt; &quot;ATCG&quot;
+subseq(seq, start = 5, end = 8)     # =&gt; &quot;ATCG&quot;</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Concatenation</h3>
         <p>
@@ -88,11 +174,14 @@ let combined = left ++ right   # => dna"ATCGGCTA"
           RNA literals use <code>rna"..."</code> syntax and accept <code>A</code>, <code>U</code>,
           <code>C</code>, <code>G</code>. The key RNA-specific operation is translation to protein:
         </p>
-        <pre><code class="language-biolang"># Create an RNA sequence
+        <!-- block-equivalents: sequences-rna -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Create an RNA sequence
 let mrna = rna"AUGAAACUGUUGGUCUUU"
 
 # Translate to protein (standard genetic code)
-let prot = translate(mrna)        # => protein"MKLVVF"
+let prot = translate(mrna)        # => protein"MKLLVF"
 
 # RNA also supports reverse complement
 reverse_complement(mrna)       # => rna"AAAGACCAACAGUUUCAU"
@@ -100,6 +189,41 @@ reverse_complement(mrna)       # => rna"AAAGACCAACAGUUUCAU"
 # Length and subsequence work identically to DNA
 seq_len(mrna)              # => 18
 subseq(mrna, 0, 3)        # => rna"AUG"</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+# Create an RNA sequence
+mrna = Seq(&quot;AUGAAACUGUUGGUCUUU&quot;)
+
+# Translate to protein (standard genetic code)
+prot = mrna.translate()
+
+# RNA also supports reverse complement
+mrna.reverse_complement_rna()  # =&gt; Seq('AAAGACCAACAGUUUCAU')
+
+# Length and subsequence work identically to DNA
+len(mrna)              # =&gt; 18
+mrna[0:3]              # =&gt; Seq('AUG')</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Create an RNA sequence
+mrna &lt;- RNAString(&quot;AUGAAACUGUUGGUCUUU&quot;)
+
+# Translate to protein (standard genetic code)
+prot &lt;- translate(mrna)
+
+# RNA also supports reverse complement
+reverseComplement(mrna)        # =&gt; &quot;AAAGACCAACAGUUUCAU&quot;
+
+# Length and subsequence work identically to DNA
+length(mrna)                   # =&gt; [1] 18
+subseq(mrna, start = 1, end = 3)   # =&gt; &quot;AUG&quot;</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Translation Details</h3>
         <p>
@@ -107,18 +231,45 @@ subseq(mrna, 0, 3)        # => rna"AUG"</code></pre>
           codons (<code>UAA</code>, <code>UAG</code>, <code>UGA</code> in the standard table)
           terminate translation. Incomplete trailing codons are ignored:
         </p>
-        <pre><code class="language-biolang"># Stop codon terminates translation
+        <!-- block-equivalents: sequences-stop-codon -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Stop codon terminates translation
 translate(rna"AUGAAAUAAGGGUUU")   # => protein"MK"
 
 # Trailing bases after last complete codon are ignored
 translate(rna"AUGAAAC")           # => protein"MK"  (trailing C ignored)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+# Stop codon terminates translation
+Seq(&quot;AUGAAAUAAGGGUUU&quot;).translate(to_stop=True)   # =&gt; Seq('MK')
+
+# Trailing bases after the last complete codon are left out
+Seq(&quot;AUGAAAC&quot;)[:6].translate()                   # =&gt; Seq('MK')</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Stop codon terminates translation
+sub(&quot;\\*.*&quot;, &quot;&quot;, as.character(translate(RNAString(&quot;AUGAAAUAAGGGUUU&quot;))))   # =&gt; [1] &quot;MK&quot;
+
+# Trailing bases after the last complete codon are left out
+translate(subseq(RNAString(&quot;AUGAAAC&quot;), 1, 6))   # =&gt; &quot;MK&quot;</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Protein Sequences</h2>
         <p>
           Protein literals use <code>protein"..."</code> syntax and accept the 20 standard amino
           acid one-letter codes plus <code>X</code> (unknown) and <code>*</code> (stop):
         </p>
-        <pre><code class="language-biolang"># Create a protein sequence
+        <!-- block-equivalents: sequences-protein -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Create a protein sequence
 let prot = protein"MKTLVFGADRHWYCNQEIPS"
 
 # Length
@@ -129,22 +280,84 @@ subseq(prot, 0, 5)           # => protein"MKTLV"
 
 # Convert to string
 prot |> str()           # => "MKTLVFGADRHWYCNQEIPS"</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+# Create a protein sequence
+prot = Seq(&quot;MKTLVFGADRHWYCNQEIPS&quot;)
+
+# Length
+len(prot)                 # =&gt; 20
+
+# Subsequence
+prot[0:5]                 # =&gt; Seq('MKTLV')
+
+# Convert to string
+str(prot)                 # =&gt; 'MKTLVFGADRHWYCNQEIPS'</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Create a protein sequence
+prot &lt;- AAString(&quot;MKTLVFGADRHWYCNQEIPS&quot;)
+
+# Length
+length(prot)              # =&gt; [1] 20
+
+# Subsequence
+subseq(prot, start = 1, end = 5)   # =&gt; &quot;MKTLV&quot;
+
+# Convert to string
+as.character(prot)        # =&gt; [1] &quot;MKTLVFGADRHWYCNQEIPS&quot;</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>The Central Dogma as a Pipeline</h2>
         <p>
           BioLang's pipe syntax makes it natural to express the central dogma of molecular
           biology as a data transformation pipeline:
         </p>
-        <pre><code class="language-biolang"># DNA → RNA → Protein in one pipeline
+        <!-- block-equivalents: sequences-pipeline -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># DNA → RNA → Protein in one pipeline
 let gene = dna"ATGAAACTGTTGGTCTTT"
 
 let peptide = gene
   |> transcribe()       # DNA → RNA
   |> translate()        # RNA → Protein
-  # => protein"MKLVVF"
+  # => protein"MKLLVF"
 
 # GC content check
-gc_content(gene) |> println()   # => 0.389</code></pre>
+gc_content(gene) |> println()   # => 0.3333333333333333</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+
+# DNA -&gt; RNA -&gt; Protein
+gene = Seq(&quot;ATGAAACTGTTGGTCTTT&quot;)
+
+peptide = gene.transcribe().translate()
+
+# GC content check
+print(gc_fraction(gene))   # =&gt; 0.3333333333333333</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# DNA -&gt; RNA -&gt; Protein
+gene &lt;- DNAString(&quot;ATGAAACTGTTGGTCTTT&quot;)
+
+peptide &lt;- translate(RNAString(gene))
+
+# GC content check
+print(as.numeric(letterFrequency(gene, &quot;GC&quot;, as.prob = TRUE)))   # =&gt; [1] 0.3333333</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Validation and Error Handling</h2>
         <p>
@@ -207,7 +420,10 @@ let rna_from_dna = transcribe(seq)</code></pre>
         <section id="quality" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">Quality Scores</h2>
           <p class="text-slate-400 mb-4">The <code class="text-violet-400">Quality</code> type represents Phred+33 encoded base quality scores, with a dedicated literal syntax.</p>
-          <pre><code class="language-biolang"># Quality literal (Phred+33 ASCII encoding)
+          <!-- block-equivalents: sequences-quality -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Quality literal (Phred+33 ASCII encoding)
 let q = qual"FFFFFFFF"
 
 # Quality analysis functions
@@ -215,9 +431,9 @@ println("Mean Phred:", mean_phred(q))
 println("Min Phred:", min_phred(q))
 println("Error rate:", error_rate(q))
 
-# Quality-value overload: return the trailing trim position for Q20
-let trim_pos = trim_quality(q, 20)
-println("Trim at:", trim_pos)
+# Quality-value overload: the scores up to the last one at Q20 or above
+let trimmed = trim_quality(q, 20)
+println("Trimmed:", trimmed)
 
 # FASTQ records include quality scores
 let reads = read_fastq("data/reads.fastq")
@@ -226,6 +442,69 @@ for read in reads {
     println("Low quality read:", read.id)
   }
 }</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+
+# Phred+33 quality letters as scores
+q = [ord(c) - 33 for c in &quot;FFFFFFFF&quot;]
+
+print(&quot;Mean Phred:&quot;, sum(q) / len(q))
+print(&quot;Min Phred:&quot;, min(q))
+print(&quot;Error rate:&quot;, sum(10 ** (-s / 10) for s in q) / len(q))
+
+# The scores up to the last one at Q20 or above
+keep = max((i + 1 for i, s in enumerate(q) if s &gt;= 20), default=0)
+trimmed = &quot;FFFFFFFF&quot;[:keep]
+print(&quot;Trimmed:&quot;, trimmed)
+
+# FASTQ records include quality scores
+for read in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;):
+    scores = read.letter_annotations[&quot;phred_quality&quot;]
+    if sum(scores) / len(scores) &lt; 25:
+        print(&quot;Low quality read:&quot;, read.id)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# Phred+33 quality letters as scores
+q &lt;- as.integer(PhredQuality(&quot;FFFFFFFF&quot;))
+
+cat(&quot;Mean Phred:&quot;, sprintf(&quot;%.1f&quot;, mean(q)), &quot;\n&quot;)
+cat(&quot;Min Phred:&quot;, min(q), &quot;\n&quot;)
+cat(&quot;Error rate:&quot;, format(mean(10^(-q / 10)), digits = 17), &quot;\n&quot;)
+
+# The scores up to the last one at Q20 or above
+keep &lt;- max(c(0, which(q &gt;= 20)))
+trimmed &lt;- substr(&quot;FFFFFFFF&quot;, 1, keep)
+cat(&quot;Trimmed:&quot;, trimmed, &quot;\n&quot;)
+
+# FASTQ records include quality scores
+reads &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)
+scores &lt;- as(quality(reads), &quot;IntegerList&quot;)
+for (i in seq_along(reads)) {
+  if (mean(scores[[i]]) &lt; 25) cat(&quot;Low quality read:&quot;, sub(&quot; .*&quot;, &quot;&quot;, names(reads)[i]), &quot;\n&quot;)
+}</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
           <table class="w-full text-sm mb-4 mt-4">
             <thead class="border-b border-slate-800 text-left">
               <tr>
