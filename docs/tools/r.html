@@ -31,18 +31,21 @@
           come back as the same.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not on
-            CRAN or R-universe yet, so <code>install.packages("biolang")</code> will not find it. Until
-            it is, install it from a checkout of the BioLang repository with
-            <code>R CMD INSTALL crates/bl-r</code>. That needs Rust (with Cargo); on Windows also Rtools
-            and Rust's <code>x86_64-pc-windows-gnu</code> target
-            (<code>rustup target add x86_64-pc-windows-gnu</code>). The release build is slow and happens
-            once; <code>BIOLANG_PROFILE=dev R CMD INSTALL crates/bl-r</code> makes a debug build that
-            compiles much faster. Everything else on this page is current.
-          </p>
-        </div>
+        <h2>Installing</h2>
+        <p>
+          The package is not on CRAN or R-universe yet. Until it is, download the binary package for
+          your system from the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and install the file:
+        </p>
+        <pre><code class="language-r">install.packages("biolang_&lt;version&gt;.zip", repos = NULL)    # Windows x64
+install.packages("biolang_&lt;version&gt;.tgz", repos = NULL)    # macOS, Apple silicon
+install.packages("biolang_&lt;version&gt;_R_x86_64-pc-linux-gnu.tar.gz", repos = NULL)  # Linux x86_64</code></pre>
+        <p>
+          The binaries are built for the R release that was current when BioLang's release was made
+          (4.5 for now). On anything else (an Intel Mac, Linux arm64, another version of R), install the
+          source package, which needs Rust, and Rtools on Windows; it installs offline:
+        </p>
+        <pre><code class="language-r">install.packages("biolang_&lt;version&gt;.tar.gz", repos = NULL, type = "source")</code></pre>
+        <p>The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.</p>
 
         <h2>A first example</h2>
         <p>

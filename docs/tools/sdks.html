@@ -31,13 +31,11 @@
           functions between calls.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> None of the Python, R, Go, .NET, Dart or C
-            packages is on a public registry yet. Each page below says how to build that SDK from a
-            checkout of the BioLang repository until it is.
-          </p>
-        </div>
+        <p>
+          The packages are not on PyPI, CRAN, NuGet or pub.dev yet. Until they are, each release
+          carries them as files to download from GitHub, and each page below says how to install
+          them. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
 
         <h2>One engine</h2>
         <p>
@@ -152,7 +150,7 @@
         <h2>Versions</h2>
         <p>
           Every SDK carries the engine's version: <code>biolang</code> 1.8.0 holds engine 1.8.0, and the
-          Go module's tag for it is <code>sdk/go/v1.8.0</code>. A minor release (1.9) may add builtins
+          Go module's tag for release <code>v1.x.y</code> is <code>sdk/go/v1.x.y</code>. A minor release (1.9) may add builtins
           and fix wrong results; a script that worked keeps working unless it relied on a result that
           was wrong. A major release (2.0) may change behaviour, and the changelog says how.
         </p>

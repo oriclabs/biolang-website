@@ -32,15 +32,18 @@
           for them back.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not on
-            PyPI yet, so <code>pip install biolang</code> will not find it. Until it is, build it from a
-            checkout of the BioLang repository into your virtualenv: <code>pip install maturin</code>,
-            then <code>maturin develop</code> in <code>crates/bl-py</code>. That needs Rust. Everything
-            else on this page is current.
-          </p>
-        </div>
+        <h2>Installing</h2>
+        <p>
+          The package is not on PyPI yet. Until it is, download the wheel for your platform from the
+          <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a>: the one whose name ends with <code>win_amd64</code>, <code>macosx_..._arm64</code>
+          (Apple silicon), <code>macosx_..._x86_64</code> (Intel Mac), <code>manylinux_..._x86_64</code>
+          or <code>manylinux_..._aarch64</code>. Then install the file:
+        </p>
+        <pre><code class="language-bash">pip install ./biolang-&lt;version&gt;-cp39-abi3-win_amd64.whl</code></pre>
+        <p>
+          On any other platform, <code>pip install ./biolang-&lt;version&gt;.tar.gz</code> builds it from source,
+          which needs Rust. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
 
         <h2>A first example</h2>
         <p>

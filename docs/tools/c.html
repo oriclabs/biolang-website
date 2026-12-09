@@ -32,17 +32,28 @@
           <a href="dotnet.html">.NET</a> and <a href="dart.html">Dart</a> SDKs are built on it.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> No release carries the library and header
-            yet. Until one does, build them from a checkout of the BioLang repository with
-            <code>cargo build -p bl-ffi</code> (add <code>--release</code> for an optimised build in
-            <code>target/release</code>). The header is <code>crates/bl-ffi/include/biolang.h</code>,
-            and the library is <code>target/debug/biolang.dll</code> (with
-            <code>biolang.dll.lib</code> to link against), <code>libbiolang.so</code> or
-            <code>libbiolang.dylib</code>. Everything else on this page is current.
-          </p>
-        </div>
+        <h2>Downloading</h2>
+        <p>Each release carries the library and header for every platform (the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a>):</p>
+        <ul>
+          <li><code>biolang-c-&lt;platform&gt;.tar.gz</code> (<code>.zip</code> for Windows):
+            <code>include/biolang.h</code> and <code>lib/</code>, for linux-x64, linux-arm64,
+            macos-x64, macos-arm64 and windows-x64 (with <code>biolang.lib</code> to link
+            against).</li>
+          <li><code>biolang-c-android.tar.gz</code>: <code>jniLibs/&lt;abi&gt;/libbiolang.so</code>
+            for arm64-v8a, armeabi-v7a and x86_64.</li>
+          <li><code>biolang-c-ios.tar.gz</code>: <code>Biolang.xcframework</code>, static, for
+            devices and the simulator.</li>
+        </ul>
+        <p>Building a program against it on Linux or macOS:</p>
+        <pre><code class="language-bash">cc app.c -Ibiolang-c-linux-x64/include -Lbiolang-c-linux-x64/lib -lbiolang \
+   -Wl,-rpath,"$PWD/biolang-c-linux-x64/lib" -o app</code></pre>
+        <p>
+          On Windows with MSVC, compile with <code>/I biolang-c-windows-x64/include</code>, link
+          <code>biolang-c-windows-x64/lib/biolang.lib</code>, and keep <code>biolang.dll</code> next to
+          the program. For Android, copy <code>jniLibs</code> into <code>app/src/main/</code>; for iOS,
+          add <code>Biolang.xcframework</code> to the target and link <code>libc++</code>. macOS will not load a library that a browser downloaded until you clear its quarantine flag (<code>xattr -dr com.apple.quarantine biolang-c-macos-arm64</code>); one downloaded with <code>curl</code> has no flag.
+          The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
 
         <h2>The functions</h2>
         <div class="not-prose overflow-x-auto">

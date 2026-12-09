@@ -31,18 +31,17 @@
           without it, but it needs cgo (a C compiler) to call it.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> The module is not on pkg.go.dev yet, and
-            no <code>sdk/go/v1.8.0</code> tag exists, so <code>go get</code> will not find it. Until it
-            does, build the C library from a checkout of the BioLang repository with
-            <code>cargo build -p bl-ffi</code> (it is written to <code>target/debug</code>), and point
-            your module at the checkout in <code>go.mod</code>:
-            <code>require github.com/oriclabs/biolang/sdk/go v0.0.0</code> and
-            <code>replace github.com/oriclabs/biolang/sdk/go =&gt; ../biolang/sdk/go</code>. Everything
-            else on this page is current.
-          </p>
-        </div>
+        <h2>Installing</h2>
+        <pre><code class="language-bash">go get github.com/oriclabs/biolang/sdk/go@v&lt;version&gt;</code></pre>
+        <p>
+          The module does not contain the engine. Download the C library for your platform from the
+          <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> (<code>biolang-c-linux-x64.tar.gz</code>, <code>biolang-c-linux-arm64.tar.gz</code>,
+          <code>biolang-c-macos-arm64.tar.gz</code>, <code>biolang-c-macos-x64.tar.gz</code> or
+          <code>biolang-c-windows-x64.zip</code>), unpack it, and give <code>biolang.Open</code> the
+          library in its <code>lib</code> folder: <code>libbiolang.so</code>,
+          <code>libbiolang.dylib</code> or <code>biolang.dll</code>. Calling it needs cgo (a C
+          compiler). macOS will not load a library that a browser downloaded until you clear its quarantine flag (<code>xattr -dr com.apple.quarantine biolang-c-macos-arm64</code>); one downloaded with <code>curl</code> has no flag. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
 
         <h2>A first program</h2>
         <p>
@@ -217,9 +216,9 @@ fmt.Println(two) // 2: the session is still usable</code></pre>
         <h2>Versions and where it runs</h2>
         <p>
           The module lives in a subfolder of the repository, so its versions are tags with that prefix:
-          <code>sdk/go/v1.8.0</code> is what
-          <code>go get github.com/oriclabs/biolang/sdk/go@v1.8.0</code> will fetch, and it goes with
-          engine 1.8.0. <code>Open</code> checks that the library speaks the package's interface
+          each release <code>v1.x.y</code> also tags
+          <code>sdk/go/v1.x.y</code>, which is what <code>go get github.com/oriclabs/biolang/sdk/go@v1.x.y</code>
+          fetches, and it goes with engine 1.x.y. <code>Open</code> checks that the library speaks the package's interface
           version, so a mismatch fails there rather than later. The module needs Go 1.22 or later.
         </p>
         <p>

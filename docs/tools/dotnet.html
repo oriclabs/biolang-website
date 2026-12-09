@@ -31,19 +31,16 @@
           as <code>System.Text.Json</code> nodes.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> The <code>BioLang</code> package is not on
-            NuGet yet, so <code>dotnet add package BioLang</code> will not find it. Until it is, build
-            the native library from a checkout of the BioLang repository with
-            <code>cargo build -p bl-ffi</code> (it is written to <code>target/debug</code>), add
-            <code>sdk/dotnet/BioLang/BioLang.csproj</code> to your project with
-            <code>dotnet add reference</code>, and tell .NET where the library is, as the first example
-            does. The repository's sample runs with
-            <code>dotnet run --project sdk/dotnet/samples/Hello -- target/debug/biolang.dll</code>.
-            Everything else on this page is current.
-          </p>
-        </div>
+        <h2>Installing</h2>
+        <p>
+          The package is not on NuGet yet. Until it is, download <code>BioLang.&lt;version&gt;.nupkg</code> from
+          the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> into a folder, and add the package from there:
+        </p>
+        <pre><code class="language-bash">dotnet add package BioLang --source path/to/that/folder</code></pre>
+        <p>
+          It carries the engine for Windows x64, Linux x64 and arm64, and macOS Intel and Apple
+          silicon. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
 
         <h2>A first example</h2>
         <p>

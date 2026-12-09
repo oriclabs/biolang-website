@@ -31,18 +31,30 @@
           your program or Flutter app.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not on
-            pub.dev yet, and its build hook has no prebuilt libraries to download. Until then, depend on
-            a checkout of the BioLang repository by path, with <code>biolang:</code> and
-            <code>path: ../biolang/sdk/dart</code> under <code>dependencies</code> in your
-            <code>pubspec.yaml</code>. The build hook then builds the library with cargo, which needs
-            Rust (and, for Android, the target's standard library, for example
-            <code>rustup target add aarch64-linux-android</code>). Everything else on this page is
-            current.
-          </p>
-        </div>
+        <h2>Installing</h2>
+        <p>
+          The package is not on pub.dev yet. Until it is, depend on the release's tag in Git, download
+          the C library for your platform from the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> (<code>biolang-c-windows-x64.zip</code>,
+          <code>biolang-c-linux-x64.tar.gz</code>, <code>biolang-c-macos-arm64.tar.gz</code>, ...),
+          unpack it next to your <code>pubspec.yaml</code>, and point the build hook at the library in
+          its <code>lib</code> folder:
+        </p>
+        <pre><code class="language-yaml">dependencies:
+  biolang:
+    git:
+      url: https://github.com/oriclabs/biolang
+      path: sdk/dart
+      ref: v&lt;version&gt;
+
+hooks:
+  user_defines:
+    biolang:
+      prebuilt: biolang-c-windows-x64/lib/biolang.dll   # relative to this pubspec.yaml</code></pre>
+        <p>
+          <code>prebuilt</code> names one library, so it serves one platform. Without it, the hook
+          builds the library from the Git checkout, which needs Rust; that is the way for a Flutter
+          app on Android and iOS for now. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
 
         <h2>A first example</h2>
         <p>
