@@ -61,14 +61,33 @@ println("Variants:", n_variants)</code></pre>
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">lines</span></h3>
           <p class="text-slate-400 mt-2">Split text into a list of lines. Handles <code>\n</code>, <code>\r\n</code>, and <code>\r</code> line endings.</p>
           <pre><code class="language-text">lines(text) -> list&lt;string&gt;</code></pre>
-          <pre><code class="language-biolang">let text = "chr1\t100\t200\nchr2\t300\t400\nchr3\t500\t600"
+          <!-- block-equivalents: textops-lines-count -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">let text = "chr1\t100\t200\nchr2\t300\t400\nchr3\t500\t600"
 let rows = lines(text)
 println("Rows:", len(rows))   # 3</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">text = &quot;chr1\t100\t200\nchr2\t300\t400\nchr3\t500\t600&quot;
+rows = text.splitlines()
+print(&quot;Rows:&quot;, len(rows))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">text &lt;- &quot;chr1\t100\t200\nchr2\t300\t400\nchr3\t500\t600&quot;
+rows &lt;- strsplit(text, &quot;\n&quot;, fixed = TRUE)[[1]]
+cat(&quot;Rows:&quot;, length(rows), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">cut</span></h3>
           <p class="text-slate-400 mt-2">Extract fields from text by delimiter, similar to Unix <code>cut</code>. The <code>fields</code> argument is a string like <code>"1"</code> or <code>"1,3"</code> (1-based).</p>
           <pre><code class="language-text">cut(text, delimiter, fields) -> string</code></pre>
-          <pre><code class="language-biolang"># Extract chrom and end columns from a BED line
+          <!-- block-equivalents: textops-cut-fields -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Extract chrom and end columns from a BED line
 let bed_line = "chr1\t1000\t2000\tpeak_1\t500"
 let result = cut(bed_line, "\t", [0, 2]) |> first() |> join("\t")
 println(result)   # "chr1\t2000"
@@ -77,6 +96,42 @@ println(result)   # "chr1\t2000"
 let header = "chrom,start,end,sample_A,sample_B"
 let samples = cut(header, ",", [3, 4]) |> first() |> join(",")
 println(samples)  # "sample_A,sample_B"</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">def cut(text, sep, fields):
+    &quot;&quot;&quot;The chosen fields (counted from 0) of each line, as BioLang's cut() gives them.&quot;&quot;&quot;
+    return [[line.split(sep)[i] for i in fields] for line in text.split(&quot;\n&quot;)]
+
+
+# Extract chrom and end columns from a BED line
+bed_line = &quot;chr1\t1000\t2000\tpeak_1\t500&quot;
+result = &quot;\t&quot;.join(cut(bed_line, &quot;\t&quot;, [0, 2])[0])
+print(result)
+
+# Extract sample names from a header
+header = &quot;chrom,start,end,sample_A,sample_B&quot;
+samples = &quot;,&quot;.join(cut(header, &quot;,&quot;, [3, 4])[0])
+print(samples)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">cut_fields &lt;- function(text, sep, fields) {
+  # The chosen fields of each line; BioLang counts them from 0, R from 1
+  lapply(strsplit(strsplit(text, &quot;\n&quot;, fixed = TRUE)[[1]], sep, fixed = TRUE),
+         function(f) f[fields + 1])
+}
+
+# Extract chrom and end columns from a BED line
+bed_line &lt;- &quot;chr1\t1000\t2000\tpeak_1\t500&quot;
+result &lt;- paste(cut_fields(bed_line, &quot;\t&quot;, c(0, 2))[[1]], collapse = &quot;\t&quot;)
+print(result)
+
+# Extract sample names from a header
+header &lt;- &quot;chrom,start,end,sample_A,sample_B&quot;
+samples &lt;- paste(cut_fields(header, &quot;,&quot;, c(3, 4))[[1]], collapse = &quot;,&quot;)
+print(samples)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">paste</span></h3>
           <p class="text-slate-400 mt-2">Join two lists column-by-column, like Unix <code>paste</code>. Default delimiter is tab.</p>
@@ -199,6 +254,7 @@ println("BWA-MEM2:", trim(ver.stdout))</code></pre>
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>
