@@ -1,0 +1,15 @@
+# Cloudflare Pages settings for biolang.dev (project "biolang"), read by
+# `wrangler pages deploy` in .github/workflows/pages.yml. Before this file the
+# project had no bindings or variables; the name and compatibility date are the
+# ones the dashboard held (wrangler pages download config biolang).
+name = "biolang"
+compatibility_date = "2026-12-03"
+pages_build_output_dir = "_core/website"
+
+# Daily tallies of bl's update check: date, version, OS, processor and a CI
+# flag, with a count. No addresses or identifiers. The table is created by
+# functions/api/bl/latest.js on first use.
+[[d1_databases]]
+binding = "USAGE"
+database_name = "biolang-usage"
+database_id = "d6435c46-4fda-4f17-be5a-7de04bea810f"

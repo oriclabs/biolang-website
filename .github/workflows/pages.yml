@@ -82,6 +82,12 @@ jobs:
       - name: Check API documentation coverage
         run: node tests/check_api_docs.mjs --biolang-source _core
 
+      # functions/ is deployed as Pages Functions (wrangler reads it, and
+      # wrangler.toml, from this folder); the staging below keeps both out of
+      # the static files.
+      - name: Test the bl update-check endpoint
+        run: node --test tests/bl-update-check.mjs
+
       - name: Stage authored website
         run: |
           rm -rf _core/website
@@ -93,6 +99,8 @@ jobs:
             --exclude '_workflows' \
             --exclude '_statistics' \
             --exclude 'node_modules' \
+            --exclude '/functions' \
+            --exclude '/wrangler.toml' \
             ./ _core/website/
 
       - name: Build website styles
