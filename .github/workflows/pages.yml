@@ -126,7 +126,11 @@ jobs:
           tool: wasm-pack@0.14.0
       - name: Build browser runtime
         working-directory: _core
-        run: node scripts/build-wasm.mjs
+        run: |
+          node scripts/build-wasm.mjs
+          # The slim core build, for embedding (docs/tools/embedding.html).
+          # Only a BioLang checkout with wasm-targets.json can build it.
+          if [ -f wasm-targets.json ]; then node scripts/build-wasm.mjs --target core; fi
 
       # The website receives a deployment copy of the module built above.
       - name: Stage browser runtime and catalog
@@ -134,6 +138,14 @@ jobs:
           mkdir -p _core/website/wasm
           cp _core/desktop/public/wasm/bl_wasm.js _core/website/wasm/
           cp _core/desktop/public/wasm/bl_wasm_bg.wasm _core/website/wasm/
+          if [ -f _core/desktop/public/wasm/build-info.json ]; then
+            cp _core/desktop/public/wasm/build-info.json _core/website/wasm/
+          fi
+          if [ -d _core/target/wasm-targets/core ]; then
+            mkdir -p _core/website/wasm/core
+            cp _core/target/wasm-targets/core/bl_wasm.js _core/target/wasm-targets/core/bl_wasm_bg.wasm \
+              _core/target/wasm-targets/core/build-info.json _core/website/wasm/core/
+          fi
           node _core/website/tests/write_wasm_builtins.mjs
 
       # statdata remains owned by biolang-statistics. It is copied beside the

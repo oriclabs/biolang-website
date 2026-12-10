@@ -219,7 +219,7 @@ println(f"GC values: {gc_values}")</code></pre>
 let raw = [1, 0, 2, 0, 3]
 let safe = raw
   |> filter(|x| x != 0)
-  |> map(|x| 100 / x)
+  |> map(|x| idiv(100, x))   # whole-number division; 100 / x gives 33.33...
 println(safe)   # [100, 50, 33]
 
 # Forking a pipeline
