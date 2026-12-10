@@ -21,7 +21,7 @@
   <h1>Privacy Policy</h1>
   <p class="date">Effective date: December 4, 2026</p>
 
-  <p>This policy covers all browser extensions and web tools built by <strong><a href="https://oriclabs.com">ORIC Labs</a></strong>, including BioGist, BioPeek, BioKhoj, and the web applications at <a href="https://biolang.dev">biolang.dev</a>.</p>
+  <p>This policy covers all browser extensions and web tools built by <strong><a href="https://oriclabs.com">ORIC Labs</a></strong>, including BioGist, BioPeek, BioKhoj, and the web applications at <a href="https://biolang.dev">biolang.dev</a> and its subdomains (<a href="https://peek.biolang.dev">peek.biolang.dev</a>, <a href="https://gist.biolang.dev">gist.biolang.dev</a> and <a href="https://khoj.biolang.dev">khoj.biolang.dev</a>).</p>
 
   <h2>Core Principle</h2>
   <p>All Oric Labs tools process data <strong>entirely in your browser</strong>. We do not operate servers that receive, store, or process your data. Your files, page content, and browsing activity never leave your device.</p>
@@ -67,8 +67,8 @@
     <p>BioPeek is a bioinformatics file viewer that parses FASTA, FASTQ, VCF, BED, GFF, and other formats entirely in your browser using JavaScript and WebAssembly.</p>
     <p><strong>Local storage used for:</strong></p>
     <ul>
-      <li>Theme preference (light or dark)</li>
-      <li>Recently opened file names (names only, not file contents)</li>
+      <li>Theme and display preferences, and saved views</li>
+      <li>Recently opened files (up to 50): name, format, size and summary statistics, and for files up to 5&nbsp;MB their contents, so they can be reopened without opening the file again. This stays in your browser; remove an entry from the recent list, or clear the site's data in your browser, to delete it.</li>
     </ul>
     <p>Your files never leave your device. No data is uploaded, cached on a server, or shared with any third party.</p>
   </div>
@@ -99,6 +99,11 @@
   <div class="product">
     <h3>biolang.dev — Website</h3>
     <p>The BioLang website at <a href="https://biolang.dev">biolang.dev</a> hosts documentation, a code playground, and web versions of the tools above. The playground runs BioLang code in WebAssembly entirely in your browser. No code or data is sent to a server for execution.</p>
+  </div>
+
+  <div class="product" id="moved">
+    <h3>Moving to the new addresses</h3>
+    <p>The web versions moved from biolang.dev to their own addresses: BioPeek to peek.biolang.dev, BioGist to gist.biolang.dev and BioKhoj to khoj.biolang.dev. Browsers keep saved data per address, so the first time BioPeek or BioKhoj opens at its new address, it copies its own saved data from biolang.dev into the new address and then deletes it at biolang.dev. This happens inside your browser, between two pages of this site (<code>biolang.dev/moved/</code> answers only these two apps, each with its own data); nothing is sent to a server. Data already saved at the new address is never overwritten.</p>
   </div>
 
   <h2>Third-Party Services</h2>

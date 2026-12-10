@@ -263,7 +263,7 @@
               <!-- Step 2: URL -->
               <rect x="150" y="30" width="200" height="60" rx="8" fill="#151b2b" stroke="#22d3ee" stroke-width="1"/>
               <text x="250" y="52" text-anchor="middle" fill="#67e8f9" font-family="system-ui" font-size="10" font-weight="600">Shareable URL</text>
-              <text x="250" y="72" text-anchor="middle" fill="#475569" font-family="monospace" font-size="8">biolang.dev/viewer?data=...</text>
+              <text x="250" y="72" text-anchor="middle" fill="#475569" font-family="monospace" font-size="8">peek.biolang.dev/?data=...</text>
               <!-- Arrow 2 -->
               <line x1="355" y1="60" x2="395" y2="60" stroke="#475569" stroke-width="1.5" marker-end="url(#arrowhead)"/>
               <text x="375" y="52" text-anchor="middle" fill="#475569" font-family="system-ui" font-size="8">open</text>
@@ -276,7 +276,7 @@
           </div>
 
           <div class="note-box">
-            <strong>Hosting matters:</strong> Share links only work when BioPeek is hosted on a public URL (e.g., <code>biolang.dev/viewer.html</code>).
+            <strong>Hosting matters:</strong> Share links only work when BioPeek is hosted on a public URL (e.g., <code>peek.biolang.dev</code>).
             If you run BioPeek locally (<code>file://</code> or <code>localhost</code>), the generated URL points to your local machine and <strong>cannot be opened by others</strong>.
             The Chrome extension also cannot generate working share links.
           </div>
@@ -291,7 +291,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-800">
-                <tr><td class="py-2 px-4 font-mono">biolang.dev/viewer</td><td class="py-2 px-4 text-green-400">Yes</td><td class="py-2 px-4">Public URL &mdash; anyone can open the link</td></tr>
+                <tr><td class="py-2 px-4 font-mono">peek.biolang.dev</td><td class="py-2 px-4 text-green-400">Yes</td><td class="py-2 px-4">Public URL &mdash; anyone can open the link</td></tr>
                 <tr><td class="py-2 px-4 font-mono">your-domain.com/viewer</td><td class="py-2 px-4 text-green-400">Yes</td><td class="py-2 px-4">Any public deployment works</td></tr>
                 <tr><td class="py-2 px-4 font-mono">localhost:8080</td><td class="py-2 px-4 text-red-400">No</td><td class="py-2 px-4">URL points to your machine only</td></tr>
                 <tr><td class="py-2 px-4 font-mono">file:///path/viewer.html</td><td class="py-2 px-4 text-red-400">No</td><td class="py-2 px-4">Local filesystem path</td></tr>
@@ -1095,8 +1095,8 @@
         <!-- ═══════════════════════════════════════════════════════════ -->
         <h2>URL Loading</h2>
         <p>Load a remote file by appending a <code>url</code> query parameter:</p>
-        <pre><code>https://biolang.dev/viewer.html?url=https://example.com/data.vcf</code></pre>
-        <p>The file is fetched client-side &mdash; the server never sees your data URL. If the remote server does not set CORS headers, BioPeek automatically retries through a CORS proxy fallback.</p>
+        <pre><code>https://peek.biolang.dev/?url=https://example.com/data.vcf</code></pre>
+        <p>The file is fetched client-side &mdash; the server never sees your data URL. If the remote server does not allow direct loading (no CORS headers), BioPeek says so and offers to load it through the AllOrigins proxy; it never uses the proxy unless you choose to.</p>
 
         <h3>Protocol Handler</h3>
         <p>BioPeek registers the <code>web+bioview:</code> protocol. Other tools and scripts can link to:</p>
@@ -1104,7 +1104,7 @@
 
         <h3>Share Link Format</h3>
         <p>Share links encode data directly in the URL:</p>
-        <pre><code>https://biolang.dev/viewer.html?name=sample.fa&amp;data=&lt;base64-encoded-content&gt;</code></pre>
+        <pre><code>https://peek.biolang.dev/?name=sample.fa&amp;data=&lt;base64-encoded-content&gt;</code></pre>
         <p>The <code>data</code> parameter contains the file content as base64. Maximum practical size: ~100 KB (limited by browser URL length).</p>
 
         <!-- ═══════════════════════════════════════════════════════════ -->
@@ -1227,7 +1227,7 @@ data |> filter(|r| r.gc > 0.5)</code></pre>
         </details>
 
         <p class="mt-8">
-          <a href="../../viewer.html" class="text-violet-400 hover:text-violet-300">Open BioPeek &rarr;</a>
+          <a href="https://peek.biolang.dev/" class="text-violet-400 hover:text-violet-300">Open BioPeek &rarr;</a>
         </p>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
