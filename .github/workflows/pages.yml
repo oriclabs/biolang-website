@@ -251,6 +251,23 @@ jobs:
           test -f _core/website/js/notebook-browser.js
           test -f _core/website/wasm/bl_wasm_bg.wasm
 
+      # bl's daily update check (functions/api/bl/latest.js) answers from this
+      # file instead of asking GitHub per request. If GitHub cannot be reached
+      # the file is left out and the endpoint asks GitHub itself.
+      - name: Record the latest bl release for the update check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p _core/website/api/bl
+          if gh api repos/oriclabs/biolang/releases/latest \
+               --jq '{tag_name, html_url, assets: [.assets[] | {name, browser_download_url}]}' \
+               > _core/website/api/bl/release.json; then
+            jq -e '.tag_name | startswith("v")' _core/website/api/bl/release.json
+          else
+            rm -f _core/website/api/bl/release.json
+            echo "::warning::Could not read the latest bl release; the update check will ask GitHub."
+          fi
+
       # Cloudflare Pages serves this site at biolang.dev.
       - name: Publish to Cloudflare Pages
         if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'

@@ -18,12 +18,12 @@ function fakeDb() {
     prepare(sql) { return { bind: (...args) => ({ run: async () => { runs.push({ sql, args }); } }) }; },
   };
 }
-function call(query, { db = fakeDb(), fetchImpl, cache = null } = {}) {
+function call(query, { db = fakeDb(), fetchImpl, cache = null, assets } = {}) {
   const pending = [];
   const fetched = [];
   const f = fetchImpl || (async (url) => { fetched.push(url); return new Response(JSON.stringify(RELEASE)); });
   return onRequestGet(
-    { request: new Request("https://biolang.dev/api/bl/latest" + (query ? "?" + query : "")), env: { USAGE: db }, waitUntil: (p) => pending.push(p) },
+    { request: new Request("https://biolang.dev/api/bl/latest" + (query ? "?" + query : "")), env: { USAGE: db, ASSETS: assets }, waitUntil: (p) => pending.push(p) },
     { fetch: f, cache, now: () => new Date("2026-12-10T23:30:00Z") }
   ).then(async (res) => { await Promise.all(pending); return { res, db, fetched }; });
 }
@@ -103,4 +103,23 @@ test("the first check creates the table, then counts", async () => {
   assert.equal(res.status, 200);
   assert.equal(runs[0], SCHEMA);
   assert.deepEqual(runs[1], ["2026-12-10", "bl", "1.9.0", "linux", "x86_64", 0]);
+});
+
+test("the release the publish job recorded is served without asking GitHub", async () => {
+  const recorded = { tag_name: "v1.9.1", html_url: "h", assets: [{ name: "a", browser_download_url: "b" }] };
+  const asked = [];
+  const assets = { fetch: async (url) => { asked.push(String(url)); return new Response(JSON.stringify(recorded)); } };
+  const { res, fetched } = await call("v=1.9.0&os=linux&arch=x86_64", { assets });
+  assert.deepEqual(asked, ["https://biolang.dev/api/bl/release.json"]);
+  assert.equal(fetched.length, 0);
+  assert.deepEqual(await res.json(), recorded);
+});
+
+test("without a recorded release, or with a broken one, GitHub is asked", async () => {
+  for (const body of [null, "{not json", JSON.stringify({ tag_name: 5 })]) {
+    const assets = { fetch: async () => (body === null ? new Response("missing", { status: 404 }) : new Response(body)) };
+    const { res, fetched } = await call("v=1.9.0&os=linux&arch=x86_64", { assets });
+    assert.equal(fetched.length, 1);
+    assert.equal((await res.json()).tag_name, "v1.9.0");
+  }
 });

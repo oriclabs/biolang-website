@@ -12,6 +12,11 @@
 // set. See privacy.html#bl.
 
 const RELEASE_API = "https://api.github.com/repos/oriclabs/biolang/releases/latest";
+// Written by the publish job (.github/workflows/pages.yml), which runs every
+// six hours with a GitHub token. Reading it avoids asking GitHub per request:
+// GitHub limits unsigned API calls per IP address, and Cloudflare's addresses
+// are shared with many other sites.
+const RELEASE_FILE = "/api/bl/release.json";
 const CACHE_KEY = "https://biolang.dev/__cache/bl-latest-release";
 const CACHE_SECONDS = 3600;
 
@@ -70,7 +75,16 @@ function countOne(db, day, t) {
     .run();
 }
 
-/** The latest release, trimmed to what bl reads; cached for an hour. */
+/** The release the publish job recorded, or null when this deploy has none. */
+export async function recordedRelease(assets, requestUrl) {
+  if (!assets) return null;
+  const res = await assets.fetch(new URL(RELEASE_FILE, requestUrl));
+  if (!res.ok) return null;
+  const r = await res.json();
+  return r && typeof r.tag_name === "string" && Array.isArray(r.assets) ? r : null;
+}
+
+/** The latest release from GitHub, trimmed to what bl reads; cached for an hour. */
 export async function latestRelease(fetchImpl, cache) {
   const hit = cache && (await cache.match(CACHE_KEY));
   if (hit) return hit.json();
@@ -107,6 +121,8 @@ export async function onRequestGet({ request, env, waitUntil }, deps = {}) {
       .catch((e) => console.error("bl update check: count not saved:", e && e.message)));
   }
   try {
+    const recorded = await recordedRelease(env.ASSETS, request.url).catch(() => null);
+    if (recorded) return json(recorded);
     const cache = deps.cache !== undefined ? deps.cache : typeof caches !== "undefined" ? caches.default : null;
     return json(await latestRelease(deps.fetch || fetch, cache));
   } catch {
