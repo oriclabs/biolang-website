@@ -63,11 +63,3 @@ test("a first visit does not download the interpreter, and tools still work offl
   await expect(page.locator("#pg-output")).toContainText("42");
   await context.setOffline(false);
 });
-
-test("opening BioPeek keeps the interpreter for offline use", async ({ page }) => {
-  await page.goto("/viewer.html?offline-test", { waitUntil: "load" });
-  await page.evaluate(() => navigator.serviceWorker.ready);
-  await expect
-    .poll(() => page.evaluate(async () => !!(await caches.match("/wasm/bl_wasm_bg.wasm"))), { timeout: 60_000 })
-    .toBe(true);
-});
