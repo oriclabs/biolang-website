@@ -55,16 +55,23 @@
         <p>
           Two files are needed, and they must come from the same build: the module loader
           <code>bl_wasm.js</code> and the binary <code>bl_wasm_bg.wasm</code>. Both are served from
-          this site, so the quickest way to get a matching pair is to copy them:
+          this site, so the quickest way to get a matching pair is to copy them. This is the full
+          build; the smaller core build (see <a href="#builds">Full and core builds</a>) is under
+          <code>/wasm/core/</code>:
         </p>
         <pre><code class="language-bash">curl -O https://biolang.dev/wasm/bl_wasm.js
-curl -O https://biolang.dev/wasm/bl_wasm_bg.wasm</code></pre>
+curl -O https://biolang.dev/wasm/bl_wasm_bg.wasm
+
+# or the core build
+curl -O https://biolang.dev/wasm/core/bl_wasm.js
+curl -O https://biolang.dev/wasm/core/bl_wasm_bg.wasm</code></pre>
         <p>
           To build them yourself from a checkout &mdash; which is what you want if you are pinning a
-          version or adding your own builtins:
+          version or adding your own builtins &mdash; use the build script. It needs
+          <code>wasm-pack</code> and Rust's <code>wasm32-unknown-unknown</code> target:
         </p>
-        <pre><code class="language-bash">wasm-pack build crates/bl-wasm --target web \
-  --out-dir ./wasm --no-typescript --release</code></pre>
+        <pre><code class="language-bash">node scripts/build-wasm.mjs                  # full, into desktop/public/wasm
+node scripts/build-wasm.mjs --target core    # core, into target/wasm-targets/core</code></pre>
         <p>
           Serve both files from the same directory. The loader fetches the <code>.wasm</code>
           alongside itself, and your server must send it as
@@ -81,9 +88,82 @@ curl -O https://biolang.dev/wasm/bl_wasm_bg.wasm</code></pre>
           <code>runtime_version()</code>. To pin a release, build from its tag:
         </p>
         <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang && cd biolang
-git checkout v1.8.0
-wasm-pack build crates/bl-wasm --target web \
-  --out-dir ./wasm --no-typescript --release</code></pre>
+git checkout v1.9.0
+node scripts/build-wasm.mjs --target core</code></pre>
+
+        <h2 id="builds">Full and core builds</h2>
+        <p>
+          There are two published builds. They run the same interpreter; they differ in which
+          builtins are compiled in, and so in size.
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">Build</th>
+                <th class="py-2 pr-4 font-semibold text-white">Has</th>
+                <th class="py-2 pr-4 font-semibold text-white">Size (gzipped)</th>
+                <th class="py-2 font-semibold text-white">Used by</th>
+              </tr>
+            </thead>
+            <tbody class="text-slate-400">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>full</code></td>
+                <td class="py-2 pr-4">Every browser builtin (1,041), plus notebook import, the formatter, QC metrics and editor services</td>
+                <td class="py-2 pr-4">4.45 MB</td>
+                <td class="py-2">This site's playground, books and notebooks</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>core</code></td>
+                <td class="py-2 pr-4">The language, tables, statistics and sequences (731 builtins), with <code>init</code>, <code>evaluate</code> and <code>reset</code></td>
+                <td class="py-2 pr-4">2.0 MB</td>
+                <td class="py-2">BioPeek's console; a tool that runs small queries</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The core build leaves out the single-cell, ATAC and other omics builtins, population
+          genetics, the clinical and epidemiology builtins, SVG plots, Excel, Markdown and graphs,
+          and NCBI lookups. A call to one of those fails with the same "undefined variable" error as
+          any unknown name.
+        </p>
+
+        <h3>Checking what a module has</h3>
+        <p>
+          Every module built by the script is labelled. The label is a custom section named
+          <code>biolang-build</code> inside the <code>.wasm</code> file, which you can read before
+          running anything &mdash; to pick a build, or to check you were given the one you expected:
+        </p>
+        <pre><code class="language-javascript">const bytes = await (await fetch("./bl_wasm_bg.wasm")).arrayBuffer();
+const [label] = WebAssembly.Module.customSections(new WebAssembly.Module(bytes), "biolang-build");
+console.log(JSON.parse(new TextDecoder().decode(label)));
+// { target: "core", version: "1.9.0", features: [], description: "...", builtAt: "..." }</code></pre>
+        <p>
+          The same label is written beside the module as <code>build-info.json</code>. Once the
+          module is running, <code>build_info()</code> reports what it was compiled with &mdash;
+          taken from the code itself, so it cannot disagree with what runs:
+        </p>
+        <pre><code class="language-javascript">JSON.parse(build_info());
+// { version: "1.9.0", groups: [], extras: [], builtins: 731 }</code></pre>
+
+        <h3>Building another set</h3>
+        <p>
+          The named builds are listed in <code>wasm-targets.json</code> at the top of the
+          repository (<code>node scripts/build-wasm.mjs --list</code>). To build a different set,
+          start from core and add builtin groups &mdash; <code>omics</code>, <code>genetics</code>,
+          <code>clinical</code>, <code>plots</code>, <code>excel</code>, <code>docs</code>,
+          <code>ncbi</code> &mdash; and extras &mdash; <code>import</code>, <code>format</code>,
+          <code>qc</code>, <code>language</code>:
+        </p>
+        <pre><code class="language-bash"># core plus SVG plots and population genetics
+node scripts/build-wasm.mjs --name viewer-plots --out ./wasm \
+  --features bl-runtime/builtins-plots,bl-runtime/builtins-genetics</code></pre>
+        <p>
+          Reading Excel needs both <code>bl-runtime/builtins-excel</code> and
+          <code>bl-runtime/excel-read</code>. A build you make yourself is labelled with the name you
+          give it. Only <code>full</code> and <code>core</code> are published and tested here.
+        </p>
 
         <h2>A complete page</h2>
         <p>
@@ -283,7 +363,12 @@ notebook.evaluate("mean(counts)");   // still succeeds</code></pre>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>list_builtins()</code></td>
                 <td class="py-2 pr-4"><code>[{ name, arity }]</code></td>
-                <td class="py-2">902 in the current build. Query it rather than hard-coding a catalog.</td>
+                <td class="py-2">1,041 in the full build, 731 in core. Query it rather than hard-coding a catalog.</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4"><code>build_info()</code></td>
+                <td class="py-2 pr-4"><code>{ version, groups, extras, builtins }</code></td>
+                <td class="py-2">What this module was compiled with. See <a href="#builds">Full and core builds</a>.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>tokenize(source)</code></td>
@@ -293,37 +378,37 @@ notebook.evaluate("mean(counts)");   // still succeeds</code></pre>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>language_diagnostics(source)</code></td>
                 <td class="py-2 pr-4">diagnostic array</td>
-                <td class="py-2">Parser errors with byte offsets and line/column ranges.</td>
+                <td class="py-2">Parser errors with byte offsets and line/column ranges. Full build only.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>language_completions(prefix)</code></td>
                 <td class="py-2 pr-4">completion array</td>
-                <td class="py-2">Browser-safe builtin and keyword completions with compact signatures.</td>
+                <td class="py-2">Browser-safe builtin and keyword completions with compact signatures. Full build only.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>language_signature(name)</code></td>
                 <td class="py-2 pr-4">signature or <code>null</code></td>
-                <td class="py-2">Looks up one builtin signature for call help.</td>
+                <td class="py-2">Looks up one builtin signature for call help. Full build only.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>format(source, indent)</code></td>
                 <td class="py-2 pr-4">source string</td>
-                <td class="py-2">The formatter behind <code>bl fmt</code>.</td>
+                <td class="py-2">The formatter behind <code>bl fmt</code>. Full build only.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>qc_metrics(kind, text)</code></td>
                 <td class="py-2 pr-4">metrics or <code>null</code></td>
-                <td class="py-2"><code>kind</code> is <code>"fastq"</code> or <code>"vcf"</code>; anything else is <code>null</code>.</td>
+                <td class="py-2"><code>kind</code> is <code>"fastq"</code> or <code>"vcf"</code>; anything else is <code>null</code>. Full build only.</td>
               </tr>
               <tr class="border-b border-slate-900">
                 <td class="py-2 pr-4"><code>import_source(source, format, filename)</code></td>
                 <td class="py-2 pr-4">converted source</td>
-                <td class="py-2">Translates Python, R or a notebook into BioLang.</td>
+                <td class="py-2">Translates Python, R or a notebook into BioLang. Full build only.</td>
               </tr>
               <tr>
                 <td class="py-2 pr-4"><code>validate_import(source, notebook)</code></td>
                 <td class="py-2 pr-4">report</td>
-                <td class="py-2">Checks a conversion without running it.</td>
+                <td class="py-2">Checks a conversion without running it. Full build only.</td>
               </tr>
             </tbody>
           </table>
@@ -355,7 +440,8 @@ bl.free();</code></pre>
 
         <h2>What is not in the browser build</h2>
         <p>
-          The WASM build ships a subset of the CLI's builtins &mdash; 902 in the current build. Anything that
+          The full WASM build ships a subset of the CLI's builtins &mdash; 1,041 of them; the core build
+          has 731. Anything that
           needs a real operating system is absent: writing files, spawning processes, opening
           sockets, and the API clients that would be blocked by CORS anyway. A call to a missing
           builtin fails at runtime with an ordinary "undefined variable" error.
@@ -369,9 +455,12 @@ bl.free();</code></pre>
 
         <h2>Size and startup</h2>
         <p>
-          The release module is a few megabytes and compiles once per page load. Two things worth
-          doing: serve it with <code>Content-Encoding: br</code> or <code>gzip</code>, which roughly
-          quarters the transfer, and start the load before the user needs it rather than on their
+          The full module is 13.0 MB (4.45 MB gzipped) and the core one 5.5 MB (2.0 MB); each
+          compiles once per page load. The full build is optimised for speed; the core build is
+          optimised for size, which makes it about a third slower on heavy work and is a fair trade
+          for small queries. Two things worth
+          doing: serve the module with <code>Content-Encoding: br</code> or <code>gzip</code>, which
+          cuts the transfer to about a third, and start the load before the user needs it rather than on their
           first click. The binary is loaded once; creating isolated sessions does not download a
           second copy. Once instantiated, <code>session.evaluate</code> is a direct call with no
           per-run process startup cost.
