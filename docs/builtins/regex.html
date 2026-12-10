@@ -40,18 +40,19 @@ regex_match(header, "^>\\w+\\|\\w+\\|\\w+$")   # true</code></pre>
 
         <section class="mb-12" id="regex_find">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">regex_find</span></h2>
-          <p class="text-slate-400 mt-2">Find the first match of a pattern in a string. Returns <code>nil</code> if no match.</p>
+          <p class="text-slate-400 mt-2">Find every non-overlapping match of a pattern. Returns a list of the matched text, empty when nothing matches. Accepts a string or a DNA, RNA or protein sequence. Same as <code>regex_find_all</code>.</p>
           <pre><code class="language-text">regex_find(s, pattern) -> string | nil</code></pre>
-          <pre><code class="language-biolang">regex_find("Gene: BRCA1, Variant: c.5266dupC", "\\bc\\.[\\w]+")
-# "c.5266dupC"
+          <pre><code class="language-biolang"># regex_find returns every non-overlapping match, as a list
+regex_find("Gene: BRCA1, Variant: c.5266dupC", "\\bc\\.[\\w]+")
+# ["c.5266dupC"]
 
-regex_find("chr1:12345-67890", "\\d+-\\d+")   # "12345-67890"
-regex_find("no numbers here", "\\d+")          # nil</code></pre>
+regex_find("chr1:12345-67890", "\\d+-\\d+")   # ["12345-67890"]
+regex_find("no numbers here", "\\d+")          # []</code></pre>
         </section>
 
         <section class="mb-12" id="regex_find_all">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">regex_find_all</span></h2>
-          <p class="text-slate-400 mt-2">Find all non-overlapping matches.</p>
+          <p class="text-slate-400 mt-2">Find all non-overlapping matches. Same as <code>regex_find</code>.</p>
           <pre><code class="language-text">regex_find_all(s, pattern) -> list</code></pre>
           <pre><code class="language-biolang">regex_find_all("ATG...TAA...ATG...TGA", "ATG")
 # ["ATG", "ATG"]
@@ -90,8 +91,9 @@ regex_replace(seq, "A{4,}", "NNNN")
           <pre><code class="language-biolang">regex_split("gene1  gene2\tgene3", "\\s+")
 # ["gene1", "gene2", "gene3"]
 
-# Split CIGAR string into operations
-regex_split("50M2I30M1D20M", "(?&lt;=[MIDNSHP=X])(?=\\d)")
+# Split a CIGAR string into operations. BioLang's regular expressions
+# have no look-around, so match each operation rather than splitting
+regex_find_all("50M2I30M1D20M", "\\d+[MIDNSHP=X]")
 # ["50M", "2I", "30M", "1D", "20M"]</code></pre>
         </section>
 
@@ -106,15 +108,17 @@ let chrom = caps[1]   # "chr7"
 let start = int(caps[2])   # 55249071
 
 # Named captures
-let header = ">sp|P38398|BRCA1_HUMAN DNA repair"
-caps = regex_captures(header, ">(?P&lt;db&gt;\\w+)\\|(?P&lt;id&gt;\\w+)\\|(?P&lt;name&gt;\\w+)")
+let header = "&gt;sp|P38398|BRCA1_HUMAN DNA repair"
+caps = regex_captures(header, "&gt;(?P&lt;db&gt;\\w+)\\|(?P&lt;id&gt;\\w+)\\|(?P&lt;name&gt;\\w+)")
 # Access by index: caps[1] = "sp", caps[2] = "P38398"
 
 # Parse VCF INFO field
 let info = "DP=45;AF=0.32;MQ=60"
-regex_find_all(info, "(\\w+)=(\\S+)")
-  |> map(|m| regex_captures(m, "(\\w+)=(\\S+)"))
-  |> map(|c| [c[1], c[2]])</code></pre>
+# [^;]+ stops each value at the next semicolon; \\S+ would run on to the end
+regex_find_all(info, "(\\w+)=([^;]+)")
+  |&gt; map(|m| regex_captures(m, "(\\w+)=([^;]+)"))
+  |&gt; map(|c| [c[1], c[2]])
+# [["DP", "45"], ["AF", "0.32"], ["MQ", "60"]]</code></pre>
         </section>
 
       </article>

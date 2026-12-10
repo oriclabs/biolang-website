@@ -56,7 +56,10 @@
 
         <h3>Global alignment — Needleman-Wunsch</h3>
         <p>Aligns two sequences end-to-end, penalizing all gaps including terminal ones.</p>
-        <pre><code class="language-biolang">let a = dna"ACGTACGT"
+        <!-- block-equivalents: alignment-global -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let a = dna"ACGTACGT"
 let b = dna"ACGTTACGT"
 
 let r = align(a, b)
@@ -65,10 +68,73 @@ println(r.aligned_a)   # "ACG-TACGT"
 println(r.aligned_b)   # "ACGTTACGT"
 println(r.identity)    # 0.888...
 println(r.cigar)       # "3M1I5M"</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from itertools import groupby
+from Bio.Align import PairwiseAligner
+
+a = &quot;ACGTACGT&quot;
+b = &quot;ACGTTACGT&quot;
+
+# BioLang's defaults: match 2, mismatch -1, each gap position -2
+aligner = PairwiseAligner(mode=&quot;global&quot;, match_score=2, mismatch_score=-1,
+                          open_gap_score=-2, extend_gap_score=-2)
+# Of equally good alignments BioLang keeps the one with its gaps furthest left
+# and BioPython lists the furthest right first, so align the reversed sequences.
+r = aligner.align(a[::-1], b[::-1])[0]
+aligned_a, aligned_b = r[0][::-1], r[1][::-1]
+identity = r.counts().identities / r.length
+
+# CIGAR as BioLang writes it: M same letter, X different, I gap in a, D gap in b
+ops = [&quot;I&quot; if x == &quot;-&quot; else &quot;D&quot; if y == &quot;-&quot; else &quot;M&quot; if x == y else &quot;X&quot;
+       for x, y in zip(aligned_a, aligned_b)]
+cigar = &quot;&quot;.join(f&quot;{len(list(run))}{op}&quot; for op, run in groupby(ops))
+
+print(r.score)       # alignment score
+print(aligned_a)
+print(aligned_b)
+print(identity)
+print(cigar)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+library(pwalign)
+
+a &lt;- DNAString(&quot;ACGTACGT&quot;)
+b &lt;- DNAString(&quot;ACGTTACGT&quot;)
+
+# BioLang's defaults: match 2, mismatch -1, each gap position -2.
+# pwalign charges gapOpening + gapExtension per gap, so opening stays 0.
+sm &lt;- nucleotideSubstitutionMatrix(match = 2, mismatch = -1, baseOnly = TRUE)
+# Of equally good alignments BioLang keeps the one with its gaps furthest left
+# and pwalign the furthest right, so align the reversed sequences.
+r &lt;- pairwiseAlignment(reverse(a), reverse(b), substitutionMatrix = sm,
+                       gapOpening = 0, gapExtension = 2, type = &quot;global&quot;)
+aligned_a &lt;- as.character(reverse(alignedPattern(r)))
+aligned_b &lt;- as.character(reverse(alignedSubject(r)))
+identity &lt;- nmatch(r) / nchar(aligned_a)
+
+# CIGAR as BioLang writes it: M same letter, X different, I gap in a, D gap in b
+x &lt;- strsplit(aligned_a, &quot;&quot;)[[1]]
+y &lt;- strsplit(aligned_b, &quot;&quot;)[[1]]
+runs &lt;- rle(ifelse(x == &quot;-&quot;, &quot;I&quot;, ifelse(y == &quot;-&quot;, &quot;D&quot;, ifelse(x == y, &quot;M&quot;, &quot;X&quot;))))
+cigar &lt;- paste0(runs$lengths, runs$values, collapse = &quot;&quot;)
+
+print(score(r))      # alignment score
+print(aligned_a)
+print(aligned_b)
+print(identity)
+print(cigar)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Local alignment — Smith-Waterman</h3>
         <p>Finds the highest-scoring subsequence alignment, ignoring flanking regions.</p>
-        <pre><code class="language-biolang">let genome = dna"AAACGTACGTGGGGG"
+        <!-- block-equivalents: alignment-local -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let genome = dna"AAACGTACGTGGGGG"
 let query  = dna"ACGTACGT"
 
 let hit = align(genome, query, "local")
@@ -76,14 +142,94 @@ println(hit.score)          # local best score
 println(hit.aligned_a)      # best local region of genome
 println(hit.aligned_b)      # corresponding query region
 println(hit.identity)       # identity fraction</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Align import PairwiseAligner
+
+genome = &quot;AAACGTACGTGGGGG&quot;
+query  = &quot;ACGTACGT&quot;
+
+aligner = PairwiseAligner(mode=&quot;local&quot;, match_score=2, mismatch_score=-1,
+                          open_gap_score=-2, extend_gap_score=-2)
+hit = aligner.align(genome, query)[0]
+print(hit.score)          # local best score
+print(hit[0])             # best local region of genome
+print(hit[1])             # corresponding query region
+print(hit.counts().identities / hit.length)   # identity fraction</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+library(pwalign)
+
+genome &lt;- DNAString(&quot;AAACGTACGTGGGGG&quot;)
+query  &lt;- DNAString(&quot;ACGTACGT&quot;)
+
+sm &lt;- nucleotideSubstitutionMatrix(match = 2, mismatch = -1, baseOnly = TRUE)
+hit &lt;- pairwiseAlignment(genome, query, substitutionMatrix = sm,
+                         gapOpening = 0, gapExtension = 2, type = &quot;local&quot;)
+print(score(hit))                             # local best score
+print(as.character(alignedPattern(hit)))      # best local region of genome
+print(as.character(alignedSubject(hit)))      # corresponding query region
+print(nmatch(hit) / nchar(as.character(alignedPattern(hit))))   # identity fraction</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Protein alignment</h3>
-        <pre><code class="language-biolang">let p1 = protein"MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAP"
+        <!-- block-equivalents: alignment-protein -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let p1 = protein"MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAP"
 let p2 = protein"MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQA"
 
 let aln = align(p1, p2, "global", 2, -1, -2)
 println("Identity:", aln.identity)
 println("CIGAR:   ", aln.cigar)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from itertools import groupby
+from Bio.Align import PairwiseAligner
+
+p1 = &quot;MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAP&quot;
+p2 = &quot;MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQA&quot;
+
+# match 2, mismatch -1, each gap position -2
+aligner = PairwiseAligner(mode=&quot;global&quot;, match_score=2, mismatch_score=-1,
+                          open_gap_score=-2, extend_gap_score=-2)
+aln = aligner.align(p1, p2)[0]
+
+# CIGAR as BioLang writes it: M same letter, X different, I gap in p1, D gap in p2
+ops = [&quot;I&quot; if x == &quot;-&quot; else &quot;D&quot; if y == &quot;-&quot; else &quot;M&quot; if x == y else &quot;X&quot;
+       for x, y in zip(aln[0], aln[1])]
+cigar = &quot;&quot;.join(f&quot;{len(list(run))}{op}&quot; for op, run in groupby(ops))
+
+print(&quot;Identity:&quot;, aln.counts().identities / aln.length)
+print(&quot;CIGAR:   &quot;, cigar)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+library(pwalign)
+
+p1 &lt;- AAString(&quot;MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAP&quot;)
+p2 &lt;- AAString(&quot;MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQA&quot;)
+
+# match 2, mismatch -1 over the 20 amino acids; each gap position -2
+scores &lt;- matrix(-1, 20, 20, dimnames = list(AA_STANDARD, AA_STANDARD))
+diag(scores) &lt;- 2
+aln &lt;- pairwiseAlignment(p1, p2, substitutionMatrix = scores,
+                         gapOpening = 0, gapExtension = 2, type = &quot;global&quot;)
+
+# CIGAR as BioLang writes it: M same letter, X different, I gap in p1, D gap in p2
+x &lt;- strsplit(as.character(alignedPattern(aln)), &quot;&quot;)[[1]]
+y &lt;- strsplit(as.character(alignedSubject(aln)), &quot;&quot;)[[1]]
+runs &lt;- rle(ifelse(x == &quot;-&quot;, &quot;I&quot;, ifelse(y == &quot;-&quot;, &quot;D&quot;, ifelse(x == y, &quot;M&quot;, &quot;X&quot;))))
+cigar &lt;- paste0(runs$lengths, runs$values, collapse = &quot;&quot;)
+
+cat(&quot;Identity:&quot;, format(nmatch(aln) / length(x), digits = 16), &quot;\n&quot;)
+cat(&quot;CIGAR:   &quot;, cigar, &quot;\n&quot;)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Batch pairwise alignment</h3>
         <pre><code class="language-biolang"># Align all FASTA records against a single reference
@@ -101,7 +247,10 @@ hits |> sort(|a, b| b.score - a.score) |> head(10) |> each(println)</code></pre>
         <p>
           Build a plurality-vote consensus string from a list of already-aligned sequences.
         </p>
-        <pre><code class="language-biolang">let aligned = [
+        <!-- block-equivalents: alignment-consensus -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let aligned = [
     "ACGT-ACGT",
     "ACGTTACGT",
     "ACGT-ACGG",
@@ -110,6 +259,39 @@ hits |> sort(|a, b| b.score - a.score) |> head(10) |> each(println)</code></pre>
 let result = consensus(aligned)
 println(result)                # "ACGTTACGT" (plurality vote)
 </code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Align import Alignment
+
+aligned = [
+    &quot;ACGT-ACGT&quot;,
+    &quot;ACGTTACGT&quot;,
+    &quot;ACGT-ACGG&quot;,
+]
+
+sequences, coordinates = Alignment.parse_printed_alignment([s.encode() for s in aligned])
+counts = Alignment(sequences, coordinates).frequencies
+# The most frequent base in each column; gaps do not vote
+result = &quot;&quot;.join(max(&quot;TGCA&quot;, key=lambda base: counts.get(base, [0] * len(aligned[0]))[i])
+                 for i in range(len(aligned[0])))
+print(result)                # plurality vote</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+aligned &lt;- DNAStringSet(c(
+  &quot;ACGT-ACGT&quot;,
+  &quot;ACGTTACGT&quot;,
+  &quot;ACGT-ACGG&quot;
+))
+
+# Counts of A, C, G, T in each column; gaps do not vote
+counts &lt;- consensusMatrix(aligned, baseOnly = TRUE)[c(&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;), ]
+result &lt;- paste(rownames(counts)[max.col(t(counts), ties.method = &quot;last&quot;)], collapse = &quot;&quot;)
+print(result)                # plurality vote</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>See also</h2>
         <ul>
@@ -117,12 +299,192 @@ println(result)                # "ACGTTACGT" (plurality vote)
           <li><a href="motifs.html">Motifs &amp; Pattern Finding</a> — IUPAC-aware search</li>
           <li><a href="advanced.html">Advanced Sequence Analysis</a> — GC skew, entropy, windows</li>
         </ul>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. The alignment scores use the same scoring in all three: match, mismatch and a linear gap penalty. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: align_global align_global_gapped hamming_three edit_distance_classic -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>align</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: alignment-score-gattaca -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(align(dna&quot;GATTACA&quot;, dna&quot;GCATGCT&quot;, &quot;global&quot;, 1, -1, -2).score)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.Align import PairwiseAligner
+
+# match 1, mismatch -1, each gap position -2
+aligner = PairwiseAligner(mode=&quot;global&quot;, match_score=1, mismatch_score=-1,
+                          open_gap_score=-2, extend_gap_score=-2)
+print(aligner.score(&quot;GATTACA&quot;, &quot;GCATGCT&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+library(pwalign)
+
+# match 1, mismatch -1, each gap position -2
+sm &lt;- nucleotideSubstitutionMatrix(match = 1, mismatch = -1, baseOnly = TRUE)
+print(pairwiseAlignment(DNAString(&quot;GATTACA&quot;), DNAString(&quot;GCATGCT&quot;), substitutionMatrix = sm, gapOpening = 0, gapExtension = 2, type = &quot;global&quot;, scoreOnly = TRUE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.align(bl.dna(&quot;GATTACA&quot;), bl.dna(&quot;GCATGCT&quot;), &quot;global&quot;, 1, (-1), (-2))).score);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Align import PairwiseAligner
+print(PairwiseAligner(mode=&quot;global&quot;, match_score=1, mismatch_score=-1, gap_score=-2).score(&quot;GATTACA&quot;, &quot;GCATGCT&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(pwalign::score(pwalign::pairwiseAlignment(DNAString(&quot;GATTACA&quot;), DNAString(&quot;GCATGCT&quot;), type = &quot;global&quot;, substitutionMatrix = pwalign::nucleotideSubstitutionMatrix(match = 1, mismatch = -1), gapOpening = 0, gapExtension = 2)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>-1</code> in BioLang, <code>-1</code> in BioPython, <code>-1</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: alignment-score-indel -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(align(dna&quot;GATTACAGATTACA&quot;, dna&quot;GATTTACAGTTACA&quot;, &quot;global&quot;, 2, -1, -2).score)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.Align import PairwiseAligner
+
+# match 2, mismatch -1, each gap position -2
+aligner = PairwiseAligner(mode=&quot;global&quot;, match_score=2, mismatch_score=-1,
+                          open_gap_score=-2, extend_gap_score=-2)
+print(aligner.score(&quot;GATTACAGATTACA&quot;, &quot;GATTTACAGTTACA&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+library(pwalign)
+
+# match 2, mismatch -1, each gap position -2
+sm &lt;- nucleotideSubstitutionMatrix(match = 2, mismatch = -1, baseOnly = TRUE)
+print(pairwiseAlignment(DNAString(&quot;GATTACAGATTACA&quot;), DNAString(&quot;GATTTACAGTTACA&quot;), substitutionMatrix = sm, gapOpening = 0, gapExtension = 2, type = &quot;global&quot;, scoreOnly = TRUE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.align(bl.dna(&quot;GATTACAGATTACA&quot;), bl.dna(&quot;GATTTACAGTTACA&quot;), &quot;global&quot;, 2, (-1), (-2))).score);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Align import PairwiseAligner
+print(PairwiseAligner(mode=&quot;global&quot;, match_score=2, mismatch_score=-1, gap_score=-2).score(&quot;GATTACAGATTACA&quot;, &quot;GATTTACAGTTACA&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(pwalign::score(pwalign::pairwiseAlignment(DNAString(&quot;GATTACAGATTACA&quot;), DNAString(&quot;GATTTACAGTTACA&quot;), type = &quot;global&quot;, substitutionMatrix = pwalign::nucleotideSubstitutionMatrix(match = 2, mismatch = -1), gapOpening = 0, gapExtension = 2)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>22</code> in BioLang, <code>22</code> in BioPython, <code>22</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>hamming_distance</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: alignment-hamming -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(hamming_distance(dna&quot;GAGCCTACTAACGGGAT&quot;, dna&quot;CATCGTAATGACGGCCT&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">a = &quot;GAGCCTACTAACGGGAT&quot;
+b = &quot;CATCGTAATGACGGCCT&quot;
+
+# Positions where the two equal-length sequences differ
+print(sum(x != y for x, y in zip(a, b)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+library(pwalign)
+
+print(as.vector(stringDist(DNAStringSet(c(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;)), method = &quot;hamming&quot;)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.hammingDistance(bl.dna(&quot;GAGCCTACTAACGGGAT&quot;), bl.dna(&quot;CATCGTAATGACGGCCT&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print(sum(a != b for a, b in zip(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(as.integer(pwalign::stringDist(c(&quot;GAGCCTACTAACGGGAT&quot;, &quot;CATCGTAATGACGGCCT&quot;), method = &quot;hamming&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>7</code> in BioLang, <code>7</code> in Python, <code>7</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>edit_distance</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: alignment-edit-distance -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(edit_distance(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.Align import PairwiseAligner
+
+# Levenshtein distance is a global alignment where a mismatch or a gap
+# position costs 1 and a match nothing
+aligner = PairwiseAligner(mode=&quot;global&quot;, match_score=0, mismatch_score=-1,
+                          open_gap_score=-1, extend_gap_score=-1)
+print(int(-aligner.score(&quot;kitten&quot;, &quot;sitting&quot;)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">library(pwalign)
+
+print(as.vector(stringDist(c(&quot;kitten&quot;, &quot;sitting&quot;), method = &quot;levenshtein&quot;)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.editDistance(&quot;kitten&quot;, &quot;sitting&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">def levenshtein(a, b):
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+print(levenshtein(&quot;kitten&quot;, &quot;sitting&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">print(as.integer(pwalign::stringDist(c(&quot;kitten&quot;, &quot;sitting&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>3</code> in BioLang, <code>3</code> in Python, <code>3</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
     </main>
   </div>
   <div data-component="footer" data-base-path="../.."></div>
   <script>document.addEventListener("DOMContentLoaded",()=>{hljs.highlightAll();})</script>
     <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
     <script src="../../js/main.js"></script>
     <script src="../../js/playground.js"></script>
   </body>

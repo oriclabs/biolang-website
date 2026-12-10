@@ -71,12 +71,52 @@
           literal creates a validated DNA sequence at parse time. Any invalid bases will cause
           a compile error, not a runtime error.
         </p>
-        <pre><code class="language-biolang"># hello.bl — your first BioLang program
+        <!-- block-equivalents: hello-genomics-first-program -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># hello.bl — your first BioLang program
 
 let seq = dna"ATGCGATCGATCGATCG"
 println(seq)               # ATGCGATCGATCGATCG
 println(len(seq))          # 17
 println(type(seq))         # DNA</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+
+# BioPython's Seq carries no alphabet, so tell the kind from the letters
+def molecule_type(s):
+    letters = set(str(s).upper())
+    if letters &lt;= set(&quot;ACGTN&quot;):
+        return &quot;DNA&quot;
+    if letters &lt;= set(&quot;ACGUN&quot;):
+        return &quot;RNA&quot;
+    return &quot;Protein&quot;
+
+
+# hello.py - a first BioPython program
+seq = Seq(&quot;ATGCGATCGATCGATCG&quot;)
+print(seq)
+print(len(seq))
+print(molecule_type(seq))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Biostrings keeps the kind in the class: DNAString, RNAString or AAString
+molecule_type &lt;- function(s) {
+  unname(c(DNAString = &quot;DNA&quot;, RNAString = &quot;RNA&quot;, AAString = &quot;Protein&quot;)[class(s)[1]])
+}
+
+# hello.R - a first Biostrings program
+seq &lt;- DNAString(&quot;ATGCGATCGATCGATCG&quot;)
+print(seq)
+print(length(seq))
+print(molecule_type(seq))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
         <p>Save the file as <code>hello.bl</code> and run it:</p>
         <pre><code class="language-bash">bl run hello.bl</code></pre>
         <p>
@@ -90,21 +130,75 @@ println(type(seq))         # DNA</code></pre>
           BioLang provides free functions for composition analysis.
           No imports needed.
         </p>
-        <pre><code class="language-biolang">let seq = dna"ATGCGATCGATCGATCG"
+        <!-- block-equivalents: hello-genomics-gc-content -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATGCGATCGATCGATCG"
 
 # Base counts
 let counts = base_counts(seq)
 println(counts)
-# {A: 4, T: 4, G: 5, C: 4}
+# {A: 4, C: 4, G: 5, GC: 0.5294117647058824, N: 0, T: 4, total: 17}
 
 # GC content as a fraction 0..1
 let gc = gc_content(seq)
-println(gc)          # 0.5294
-println(gc * 100.0)  # 52.94
+println(gc)          # 0.5294117647058824
+println(gc * 100.0)  # 52.94117647058824
 
 # AT content is the complement
 let at = 1.0 - gc
-println(f"AT content: {at * 100.0}%")  # AT content: 47.06%</code></pre>
+println(f"AT content: {at * 100.0}%")  # AT content: 47.05882352941176%</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+
+seq = Seq(&quot;ATGCGATCGATCGATCG&quot;)
+
+# Base counts, with the same summary fields as base_counts()
+counts = {base: seq.count(base) for base in &quot;ACGTN&quot;} | {&quot;GC&quot;: gc_fraction(seq), &quot;total&quot;: len(seq)}
+print(counts)
+
+# GC content as a fraction 0..1
+gc = gc_fraction(seq)
+print(gc)
+print(gc * 100.0)
+
+# AT content is the complement
+at = 1.0 - gc
+print(f&quot;AT content: {at * 100.0}%&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# A number written as BioLang and Python write it: the shortest digits that
+# read back as the same double
+num &lt;- function(x) {
+  if (x == trunc(x)) return(sprintf(&quot;%.1f&quot;, x))
+  for (d in 15:17) {
+    s &lt;- sprintf(&quot;%.*g&quot;, d, x)
+    if (as.numeric(s) == x) return(s)
+  }
+}
+
+seq &lt;- DNAString(&quot;ATGCGATCGATCGATCG&quot;)
+
+# GC content as a fraction 0..1, over the known bases
+gc &lt;- as.numeric(letterFrequency(seq, &quot;GC&quot;) / letterFrequency(seq, &quot;ACGT&quot;))
+
+# Base counts, with the same summary fields as base_counts()
+counts &lt;- c(as.list(letterFrequency(seq, c(&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;, &quot;N&quot;))), GC = gc, total = length(seq))
+print(counts)
+
+print(gc)
+print(gc * 100.0)
+
+# AT content is the complement
+at &lt;- 1.0 - gc
+print(paste0(&quot;AT content: &quot;, num(at * 100.0), &quot;%&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
         <p>
           The <code>gc_content()</code> function returns a <code>Float</code>. BioLang uses
           f-string interpolation with <code>f"...{expr}..."</code> syntax.
@@ -116,7 +210,10 @@ println(f"AT content: {at * 100.0}%")  # AT content: 47.06%</code></pre>
           The reverse complement is fundamental in molecular biology. BioLang makes it a
           single function call.
         </p>
-        <pre><code class="language-biolang">let forward = dna"ATGCGATCG"
+        <!-- block-equivalents: hello-genomics-revcomp -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let forward = dna"ATGCGATCG"
 let revcomp = reverse_complement(forward)
 
 println(forward)  # ATGCGATCG
@@ -124,6 +221,33 @@ println(revcomp)  # CGATCGCAT
 
 # Verify: reverse complement of reverse complement is the original
 assert reverse_complement(revcomp) == forward</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+forward = Seq(&quot;ATGCGATCG&quot;)
+revcomp = forward.reverse_complement()
+
+print(forward)
+print(revcomp)
+
+# Verify: reverse complement of reverse complement is the original
+assert revcomp.reverse_complement() == forward</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+forward &lt;- DNAString(&quot;ATGCGATCG&quot;)
+revcomp &lt;- reverseComplement(forward)
+
+print(forward)
+print(revcomp)
+
+# Verify: reverse complement of reverse complement is the original
+stopifnot(reverseComplement(revcomp) == forward)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
         <p>
           The <code>reverse_complement()</code> function handles IUPAC ambiguity codes
           correctly: R becomes Y, S stays S, and so on.
@@ -134,7 +258,10 @@ assert reverse_complement(revcomp) == forward</code></pre>
         <p>
           Transcription converts a DNA sequence to its RNA equivalent, replacing T with U.
         </p>
-        <pre><code class="language-biolang">let dna_seq = dna"ATGCGATCG"
+        <!-- block-equivalents: hello-genomics-transcribe -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let dna_seq = dna"ATGCGATCG"
 
 # Transcribe DNA -> RNA
 let rna_seq = transcribe(dna_seq)
@@ -144,6 +271,53 @@ println(type(rna_seq))    # RNA
 # You can also create RNA directly
 let direct_rna = rna"AUGCGAUCG"
 assert rna_seq == direct_rna</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+
+# BioPython's Seq carries no alphabet, so tell the kind from the letters
+def molecule_type(s):
+    letters = set(str(s).upper())
+    if letters &lt;= set(&quot;ACGTN&quot;):
+        return &quot;DNA&quot;
+    if letters &lt;= set(&quot;ACGUN&quot;):
+        return &quot;RNA&quot;
+    return &quot;Protein&quot;
+
+
+dna_seq = Seq(&quot;ATGCGATCG&quot;)
+
+# Transcribe DNA -&gt; RNA
+rna_seq = dna_seq.transcribe()
+print(rna_seq)
+print(molecule_type(rna_seq))
+
+# You can also create RNA directly
+direct_rna = Seq(&quot;AUGCGAUCG&quot;)
+assert rna_seq == direct_rna</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Biostrings keeps the kind in the class: DNAString, RNAString or AAString
+molecule_type &lt;- function(s) {
+  unname(c(DNAString = &quot;DNA&quot;, RNAString = &quot;RNA&quot;, AAString = &quot;Protein&quot;)[class(s)[1]])
+}
+
+dna_seq &lt;- DNAString(&quot;ATGCGATCG&quot;)
+
+# Transcribe DNA -&gt; RNA
+rna_seq &lt;- RNAString(dna_seq)
+print(rna_seq)
+print(molecule_type(rna_seq))
+
+# You can also create RNA directly
+direct_rna &lt;- RNAString(&quot;AUGCGAUCG&quot;)
+stopifnot(rna_seq == direct_rna)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
         <p>
           Notice how the return type changes from <code>Dna</code> to <code>Rna</code>.
           BioLang's type system tracks molecule types so you cannot accidentally mix them
@@ -157,7 +331,10 @@ assert rna_seq == direct_rna</code></pre>
           genetic code. BioLang reads codons (three bases at a time) and maps each to an
           amino acid.
         </p>
-        <pre><code class="language-biolang"># A classic ORF: ATG ... stop
+        <!-- block-equivalents: hello-genomics-translate -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># A classic ORF: ATG ... stop
 let gene = dna"ATGGCTAGCAAATGA"
 
 # Transcribe then translate
@@ -167,6 +344,52 @@ let protein = gene
 
 println(protein)          # MASK (translation ends at the TGA stop codon)
 println(type(protein))    # Protein</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+
+# BioPython's Seq carries no alphabet, so tell the kind from the letters
+def molecule_type(s):
+    letters = set(str(s).upper())
+    if letters &lt;= set(&quot;ACGTN&quot;):
+        return &quot;DNA&quot;
+    if letters &lt;= set(&quot;ACGUN&quot;):
+        return &quot;RNA&quot;
+    return &quot;Protein&quot;
+
+
+# A classic ORF: ATG ... stop
+gene = Seq(&quot;ATGGCTAGCAAATGA&quot;)
+
+# Transcribe then translate. BioLang stops at the first stop codon;
+# BioPython writes it as * unless to_stop=True.
+protein = gene.transcribe().translate(to_stop=True)
+
+print(protein)
+print(molecule_type(protein))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Biostrings keeps the kind in the class: DNAString, RNAString or AAString
+molecule_type &lt;- function(s) {
+  unname(c(DNAString = &quot;DNA&quot;, RNAString = &quot;RNA&quot;, AAString = &quot;Protein&quot;)[class(s)[1]])
+}
+
+# A classic ORF: ATG ... stop
+gene &lt;- DNAString(&quot;ATGGCTAGCAAATGA&quot;)
+
+# Transcribe then translate. BioLang stops at the first stop codon;
+# Biostrings writes it as *, so cut the protein there.
+aa &lt;- translate(RNAString(gene))
+protein &lt;- AAString(sub(&quot;[*].*$&quot;, &quot;&quot;, as.character(aa)))
+
+print(protein)
+print(molecule_type(protein))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
         <p>
           Here we introduced the <strong>pipe operator</strong> <code>|&gt;</code>.
           It takes the result of the left side and passes it as the first argument of the
@@ -179,7 +402,10 @@ println(type(protein))    # Protein</code></pre>
           Extract portions of a sequence with slice syntax. Indices are zero-based and
           the end is exclusive, matching most programming languages.
         </p>
-        <pre><code class="language-biolang">let seq = dna"ATGCGATCGATCGATCG"
+        <!-- block-equivalents: hello-genomics-slice -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATGCGATCGATCGATCG"
 
 # slice(sequence, start, end)
 let first_five = slice(seq, 0, 5)
@@ -194,6 +420,47 @@ let codon = slice(seq, 0, 3)
 println(codon)       # ATG
 
 println(f"Length: {seq_len(seq)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+seq = Seq(&quot;ATGCGATCGATCGATCG&quot;)
+
+# seq[start:end], 0-based and end-exclusive like BioLang's slice()
+first_five = seq[0:5]
+print(first_five)
+
+# From position 5 to the end
+rest = seq[5:len(seq)]
+print(rest)
+
+# First codon
+codon = seq[0:3]
+print(codon)
+
+print(f&quot;Length: {len(seq)}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATGCGATCGATCGATCG&quot;)
+
+# R positions start at 1 and include the end
+first_five &lt;- subseq(seq, start = 1, end = 5)
+print(first_five)
+
+# From position 6 (BioLang's 5) to the end
+rest &lt;- subseq(seq, start = 6, end = length(seq))
+print(rest)
+
+# First codon
+codon &lt;- subseq(seq, start = 1, end = 3)
+print(codon)
+
+print(paste0(&quot;Length: &quot;, length(seq)))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <!-- Step 7 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Pattern Matching on Sequences</h2>
@@ -201,7 +468,10 @@ println(f"Length: {seq_len(seq)}")</code></pre>
           BioLang's <code>match</code> expression works with sequence patterns, making it
           easy to classify sequences.
         </p>
-        <pre><code class="language-biolang">let seq = dna"ATGCGATCG"
+        <!-- block-equivalents: hello-genomics-classify -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATGCGATCG"
 
 # Classify by GC content
 let gc = gc_content(seq)
@@ -214,6 +484,40 @@ println(gc_class)  # medium GC
 let first_three = slice(seq, 0, 3)
 let has_start = first_three == dna"ATG"
 println(f"Starts with ATG: {has_start}")  # true</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+
+seq = Seq(&quot;ATGCGATCG&quot;)
+
+# Classify by GC content
+gc = gc_fraction(seq)
+gc_class = &quot;high GC&quot; if gc &gt; 0.6 else &quot;medium GC&quot; if gc &gt; 0.4 else &quot;low GC&quot;
+print(gc_class)
+
+# Check for a start codon (BioLang writes booleans in lower case)
+first_three = seq[0:3]
+has_start = first_three == Seq(&quot;ATG&quot;)
+print(f&quot;Starts with ATG: {str(has_start).lower()}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATGCGATCG&quot;)
+
+# Classify by GC content
+gc &lt;- as.numeric(letterFrequency(seq, &quot;GC&quot;) / letterFrequency(seq, &quot;ACGT&quot;))
+gc_class &lt;- if (gc &gt; 0.6) &quot;high GC&quot; else if (gc &gt; 0.4) &quot;medium GC&quot; else &quot;low GC&quot;
+print(gc_class)
+
+# Check for a start codon (BioLang writes booleans in lower case)
+first_three &lt;- subseq(seq, start = 1, end = 3)
+has_start &lt;- first_three == DNAString(&quot;ATG&quot;)
+print(paste0(&quot;Starts with ATG: &quot;, tolower(has_start)))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <!-- Step 8 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8 — Putting It All Together</h2>
@@ -221,7 +525,10 @@ println(f"Starts with ATG: {has_start}")  # true</code></pre>
           Let us write a small analysis script that takes a DNA sequence, computes several
           properties, and prints a summary report.
         </p>
-        <pre><code class="language-biolang"># analysis.bl — basic sequence analysis report
+        <!-- block-equivalents: hello-genomics-report -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># analysis.bl — basic sequence analysis report
 
 let seq = dna"ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA"
 
@@ -249,6 +556,72 @@ for base in ["A", "T", "G", "C"] {
   let bar = repeat("#", count)
   println(f"{base}: {bar} ({count})")
 }</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction, nt_search
+
+seq = Seq(&quot;ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA&quot;)
+
+gc = gc_fraction(seq)
+length = len(seq)
+# BioLang translates the whole codons and stops at the first stop codon
+protein = seq[: length // 3 * 3].transcribe().translate(to_stop=True)
+
+# Find all ATG positions (0-based; nt_search lists the pattern first)
+starts = nt_search(str(seq), &quot;ATG&quot;)[1:]
+
+# Print report
+print(&quot;=== Sequence Analysis Report ===&quot;)
+print(f&quot;Length:      {length} bp&quot;)
+print(f&quot;GC content:  {round(gc * 100.0, 2)}%&quot;)
+# BioLang's f-strings write a protein as Protein(...)
+print(f&quot;Protein:     Protein({protein})&quot;)
+print(f&quot;Protein len: {len(protein)} aa&quot;)
+print(f&quot;ATG sites:   {starts}&quot;)
+print(&quot;&quot;)
+
+# Base composition bar chart
+counts = {base: seq.count(base) for base in &quot;ATGC&quot;}
+for base in [&quot;A&quot;, &quot;T&quot;, &quot;G&quot;, &quot;C&quot;]:
+    count = counts[base]
+    bar = &quot;#&quot; * count
+    print(f&quot;{base}: {bar} ({count})&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA&quot;)
+
+gc &lt;- as.numeric(letterFrequency(seq, &quot;GC&quot;) / letterFrequency(seq, &quot;ACGT&quot;))
+seq_length &lt;- length(seq)
+# BioLang translates the whole codons and stops at the first stop codon
+codons &lt;- subseq(seq, start = 1, end = seq_length %/% 3 * 3)
+protein &lt;- AAString(sub(&quot;[*].*$&quot;, &quot;&quot;, as.character(translate(RNAString(codons)))))
+
+# Find all ATG positions, 0-based like BioLang
+starts &lt;- start(matchPattern(&quot;ATG&quot;, seq)) - 1
+
+# Print report
+print(&quot;=== Sequence Analysis Report ===&quot;)
+print(paste0(&quot;Length:      &quot;, seq_length, &quot; bp&quot;))
+print(paste0(&quot;GC content:  &quot;, round(gc * 100.0, 2), &quot;%&quot;))
+# BioLang's f-strings write a protein as Protein(...)
+print(paste0(&quot;Protein:     Protein(&quot;, as.character(protein), &quot;)&quot;))
+print(paste0(&quot;Protein len: &quot;, length(protein), &quot; aa&quot;))
+print(paste0(&quot;ATG sites:   [&quot;, paste(starts, collapse = &quot;, &quot;), &quot;]&quot;))
+print(&quot;&quot;)
+
+# Base composition bar chart
+counts &lt;- letterFrequency(seq, c(&quot;A&quot;, &quot;T&quot;, &quot;G&quot;, &quot;C&quot;))
+for (base in c(&quot;A&quot;, &quot;T&quot;, &quot;G&quot;, &quot;C&quot;)) {
+  count &lt;- counts[[base]]
+  bar &lt;- strrep(&quot;#&quot;, count)
+  cat(base, &quot;: &quot;, bar, &quot; (&quot;, count, &quot;)\n&quot;, sep = &quot;&quot;)
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
         <p>Run it:</p>
         <pre><code class="language-bash">bl run analysis.bl</code></pre>
         <p>Expected output:</p>
@@ -269,7 +642,10 @@ C: ######## (8)</code></pre>
         <p>
           Variables declared with <code>let</code> can be reassigned freely.
         </p>
-        <pre><code class="language-biolang">let seq = dna"ATG"
+        <!-- block-equivalents: hello-genomics-concat -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATG"
 println(seq)  # ATG
 
 seq = seq ++ dna"CCC"
@@ -283,13 +659,55 @@ let result = dna"ATG"
 result = result ++ dna"GCT"
 result = result ++ dna"TAA"
 println(result)  # ATGGCTTAA</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+
+seq = Seq(&quot;ATG&quot;)
+print(seq)
+
+seq = seq + Seq(&quot;CCC&quot;)
+print(seq)
+
+seq = seq + Seq(&quot;GGG&quot;)
+print(seq)
+
+# Build a sequence step by step
+result = Seq(&quot;ATG&quot;)
+result = result + Seq(&quot;GCT&quot;)
+result = result + Seq(&quot;TAA&quot;)
+print(result)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATG&quot;)
+print(seq)
+
+seq &lt;- xscat(seq, DNAString(&quot;CCC&quot;))
+print(seq)
+
+seq &lt;- xscat(seq, DNAString(&quot;GGG&quot;))
+print(seq)
+
+# Build a sequence step by step
+result &lt;- DNAString(&quot;ATG&quot;)
+result &lt;- xscat(result, DNAString(&quot;GCT&quot;))
+result &lt;- xscat(result, DNAString(&quot;TAA&quot;))
+print(result)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <!-- Step 10 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10 — Writing Functions</h2>
         <p>
           You can define reusable functions with the <code>fn</code> keyword.
         </p>
-        <pre><code class="language-biolang"># Define a function to classify GC content
+        <!-- block-equivalents: hello-genomics-functions -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Define a function to classify GC content
 fn classify_gc(seq: Dna) -> String {
   let gc = gc_content(seq)
   match gc {
@@ -320,6 +738,80 @@ for seq in sequences {
   let info = summarize(seq)
   println(f"len={info.length}, GC={info.gc_class}, start={info.has_start}")
 }</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+
+
+# Define a function to classify GC content
+def classify_gc(seq):
+    gc = gc_fraction(seq)
+    if gc &gt;= 0.6:
+        return &quot;high&quot;
+    if gc &gt;= 0.4:
+        return &quot;medium&quot;
+    return &quot;low&quot;
+
+
+# Define a function to summarize a sequence
+def summarize(seq):
+    return {
+        &quot;length&quot;: len(seq),
+        &quot;gc_content&quot;: gc_fraction(seq),
+        &quot;gc_class&quot;: classify_gc(seq),
+        &quot;has_start&quot;: seq[0:3] == Seq(&quot;ATG&quot;),
+    }
+
+
+# Use the functions
+sequences = [
+    Seq(&quot;ATGCCCGGGAAATTT&quot;),
+    Seq(&quot;GGCGCGCGCGCGCGC&quot;),
+    Seq(&quot;AAATTTAAATTTAAAT&quot;),
+]
+
+# BioLang writes booleans in lower case
+for seq in sequences:
+    info = summarize(seq)
+    print(f&quot;len={info['length']}, GC={info['gc_class']}, start={str(info['has_start']).lower()}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+gc_of &lt;- function(seq) as.numeric(letterFrequency(seq, &quot;GC&quot;) / letterFrequency(seq, &quot;ACGT&quot;))
+
+# Define a function to classify GC content
+classify_gc &lt;- function(seq) {
+  gc &lt;- gc_of(seq)
+  if (gc &gt;= 0.6) &quot;high&quot; else if (gc &gt;= 0.4) &quot;medium&quot; else &quot;low&quot;
+}
+
+# Define a function to summarize a sequence
+summarize &lt;- function(seq) {
+  list(
+    length     = length(seq),
+    gc_content = gc_of(seq),
+    gc_class   = classify_gc(seq),
+    has_start  = subseq(seq, start = 1, end = 3) == DNAString(&quot;ATG&quot;)
+  )
+}
+
+# Use the functions
+sequences &lt;- DNAStringSet(c(
+  &quot;ATGCCCGGGAAATTT&quot;,
+  &quot;GGCGCGCGCGCGCGC&quot;,
+  &quot;AAATTTAAATTTAAAT&quot;
+))
+
+# BioLang writes booleans in lower case
+for (i in seq_along(sequences)) {
+  info &lt;- summarize(sequences[[i]])
+  cat(sprintf(&quot;len=%d, GC=%s, start=%s\n&quot;, info$length, info$gc_class, tolower(info$has_start)))
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <!-- Next steps -->
         <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
@@ -341,6 +833,7 @@ for seq in sequences {
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

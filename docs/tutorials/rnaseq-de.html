@@ -177,12 +177,13 @@ let de_results = diff_expr(expressed, groups)
 
 println("DE results:")
 println(head(de_results, 5))
-# ┌────────┬──────────┬──────────┬──────────┬──────────┐
-# │ gene   │ log2fc   │ pvalue   │ fdr      │ mean_expr│
-# ├────────┼──────────┼──────────┼──────────┼──────────┤
-# │ MYC    │    3.42  │ 1.2e-08  │ 5.6e-06  │   412.5  │
-# │ TP53   │   -2.18  │ 3.4e-06  │ 8.1e-04  │   156.3  │
-# │ ...    │    ...   │    ...   │    ...   │     ...  │
+# Table: 5 rows x 6 cols   (numbers rounded here)
+#  gene  | log2fc | pvalue   | padj     | mean_a | mean_b
+#  ------+--------+----------+----------+--------+-------
+#  BRCA1 | 1.360  | 3.72e-05 | 6.19e-05 | 470.7  | 1210.0
+#  TP53  | 0.911  | 2.08e-05 | 5.20e-05 | 895.0  | 1683.3
+#  ...
+# mean_a and mean_b are the mean counts of group 0 and group 1.
 
 # Count significant genes
 de_results |> filter(|row| row["padj"] &lt; 0.05 and abs(row["log2fc"]) > 1.0) |> into sig

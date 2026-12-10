@@ -209,10 +209,49 @@ de |> arrange("pvalue")
               </tbody>
             </table>
           </div>
-          <pre><code class="language-biolang">let de = read_csv("data/expression.csv")
+          <!-- block-equivalents: tables-read-csv-shape -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">let de = read_csv("data/expression.csv")
 println("Rows:", nrow(de), "Cols:", ncol(de))
 println("Columns:", colnames(de))
 de |> head(5)   # preview first 5 rows</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;expression.csv&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+import csv
+
+with open(&quot;data/expression.csv&quot;, newline=&quot;&quot;) as fh:
+    de = list(csv.DictReader(fh))
+columns = list(de[0].keys())
+print(&quot;Rows:&quot;, len(de), &quot;Cols:&quot;, len(columns))
+print(&quot;Columns:&quot;, &quot;[&quot; + &quot;, &quot;.join(columns) + &quot;]&quot;)
+preview = de[:5]   # preview first 5 rows</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;expression.csv&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+de &lt;- read.csv(&quot;data/expression.csv&quot;)
+cat(&quot;Rows:&quot;, nrow(de), &quot;Cols:&quot;, ncol(de), &quot;\n&quot;)
+cat(&quot;Columns:&quot;, paste0(&quot;[&quot;, paste(colnames(de), collapse = &quot;, &quot;), &quot;]&quot;), &quot;\n&quot;)
+preview &lt;- head(de, 5)   # preview first 5 rows</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section id="where" class="mt-12">
@@ -279,6 +318,7 @@ patients |> mutate("risk", |r| case_when(
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

@@ -152,29 +152,25 @@ plot(aa_table, {
 
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — Motif Searching</h2>
-        <pre><code class="language-biolang"># find_motif(seq, pattern) returns a list of start positions (integers)
+        <pre><code class="language-biolang"># find_motif(seq, text) finds literal text and returns start positions.
+# For a pattern, regex_find_all(seq, pattern) returns each
+# non-overlapping match.
 
 # Nuclear localization signals: runs of 4+ basic residues (K or R)
-let nls_hits = find_motif(seq, "[KR]{4,}")
+let nls_hits = regex_find_all(seq, "[KR]{4,}")
 println(f"\n=== Nuclear Localization Signals ===")
-println(f"Found {len(nls_hits)} NLS-like regions at positions: {nls_hits}")
+println(f"Found {len(nls_hits)} NLS-like regions: {nls_hits}")
 
 # N-glycosylation sites: N-{P}-[ST]-{P}
-let nglyc = find_motif(seq, "N[^P][ST][^P]")
+let nglyc = regex_find_all(seq, "N[^P][ST][^P]")
 println(f"\nPotential N-glycosylation sites: {len(nglyc)}")
-for pos in nglyc {
-  # Extract the 4-residue motif at each position
-  let motif_seq = substr(seq, pos, 4)
-  println(f"  Position {pos}: {motif_seq}")
+for site in nglyc {
+  println(f"  {site}")
 }
 
 # Phosphorylation sites: S or T followed by P (minimal CDK motif)
-let phospho = find_motif(seq, "[ST]P")
+let phospho = regex_find_all(seq, "[ST]P")
 println(f"\nPotential phosphorylation sites (SP/TP): {len(phospho)}")
-for pos in phospho {
-  let motif_seq = substr(seq, pos, 2)
-  println(f"  Position {pos}: {motif_seq}")
-}
 
 # Cysteine residues (important for disulfide bonds)
 let cys_positions = find_motif(seq, "C")
@@ -225,23 +221,23 @@ for tc in type_counts {
 let go_terms = uniprot_go("P04637")
 println(f"GO terms: {len(go_terms)}")
 
-# Display by ontology category
-for term in go_terms {
-  println(f"  [{term.category}] {term.id}: {term.name}")
+# Each term has aspect (F function, P process, C component), id and term
+for term in go_terms |> take(10) {
+  println(f"  [{term.aspect}] {term.id}: {term.term}")
 }
 
 # Filter to just molecular function terms
 let mol_func = go_terms |> filter(|t| t.aspect == "F")
 println(f"\nMolecular functions ({len(mol_func)}):")
 for mf in mol_func {
-  println(f"  {mf.id}: {mf.name}")
+  println(f"  {mf.id}: {mf.term}")
 }
 
 # Biological process terms
 let bio_proc = go_terms |> filter(|t| t.aspect == "P")
 println(f"\nBiological processes ({len(bio_proc)}):")
 for bp in bio_proc {
-  println(f"  {bp.id}: {bp.name}")
+  println(f"  {bp.id}: {bp.term}")
 }</code></pre>
 
         <!-- Step 7 -->
@@ -255,18 +251,8 @@ println(f"ID:         {pdb.id}")
 println(f"Title:      {pdb.title}")
 println(f"Resolution: {pdb.resolution} A")
 println(f"Method:     {pdb.method}")
-
-# List entities (chains / molecules)
-println(f"\nEntities ({len(pdb.entities)}):")
-for entity in pdb.entities {
-  println(f"  {entity}")
-}
-
-# List ligands
-println(f"\nLigands ({len(pdb.ligands)}):")
-for lig in pdb.ligands {
-  println(f"  {lig}")
-}
+println(f"Organism:   {pdb.organism}")
+println(f"Released:   {pdb.release_date}")
 
 # Search PDB for more TP53 structures
 let tp53_structures = pdb_search("TP53")
@@ -323,9 +309,9 @@ let motif_comparison = proteins
     let seq = sequences[i]
     {
       gene:    p.gene_names,
-      nls:     len(find_motif(seq, "[KR]{4,}")),
-      phospho: len(find_motif(seq, "[ST]P")),
-      nglyc:   len(find_motif(seq, "N[^P][ST][^P]")),
+      nls:     len(regex_find_all(seq, "[KR]{4,}")),
+      phospho: len(regex_find_all(seq, "[ST]P")),
+      nglyc:   len(regex_find_all(seq, "N[^P][ST][^P]")),
       cys:     len(find_motif(seq, "C")),
     }
   })
@@ -415,19 +401,19 @@ fn analyze_protein(accession) {
   }
 
   # Motif analysis
-  let nls     = find_motif(seq, "[KR]{4,}")
-  let phospho = find_motif(seq, "[ST]P")
-  let nglyc   = find_motif(seq, "N[^P][ST][^P]")
+  let nls     = regex_find_all(seq, "[KR]{4,}")
+  let phospho = regex_find_all(seq, "[ST]P")
+  let nglyc   = regex_find_all(seq, "N[^P][ST][^P]")
 
   println(f"\nMotifs:")
   println(f"  NLS-like regions:       {len(nls)}")
   println(f"  Phosphorylation sites:  {len(phospho)}")
   println(f"  N-glycosylation sites:  {len(nglyc)}")
 
-  # Domain annotations
-  let domains = features |> filter(|f| f.type == "Domain")
-  println(f"\nDomains ({len(domains)}):")
-  for d in domains {
+  # Annotated regions (UniProt feature type "Region")
+  let domains = features |> filter(|f| f.type == "Region")
+  println(f"\nRegions ({nrow(domains)}):")
+  for d in domains |> to_records() |> take(8) {
     println(f"  {d.description}: {d.location}")
   }
 
@@ -448,12 +434,12 @@ fn analyze_protein(accession) {
       phospho: len(phospho),
       nglyc:   len(nglyc),
     },
-    domains:  domains |> map(|d| d.description),
+    regions:  col(domains, "description"),
     go_terms: len(go_terms),
   }
 
-  let filename = f"results/{accession}_report.json"
-  write_json(filename, report)
+  let filename = f"{accession}_report.json"
+  write_json(report, filename)
   println(f"\nReport saved to {filename}")
   report
 }

@@ -60,9 +60,25 @@ print("\n")                  # print adds no newline of its own</code></pre>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">nil</code></p>
-          <pre><code class="language-biolang">println("Hello, BioLang!")           # Hello, BioLang!
+          <!-- block-equivalents: core-println -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">println("Hello, BioLang!")           # Hello, BioLang!
 println("Reads:", 1_000_000)          # Reads: 1000000
 println([1, 2, 3])                    # [1, 2, 3]</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print(&quot;Hello, BioLang!&quot;)
+print(&quot;Reads:&quot;, 1_000_000)
+print([1, 2, 3])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">print(&quot;Hello, BioLang!&quot;)
+cat(&quot;Reads:&quot;, 1000000L, &quot;\n&quot;)   # an integer, so cat() does not write 1e+06
+print(c(1, 2, 3))</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <!-- len -->
@@ -148,13 +164,37 @@ range(0, 0)        # []</code></pre>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">number</code> (same type as input)</p>
-          <pre><code class="language-biolang">abs(-42)      # 42
+          <!-- block-equivalents: core-abs -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">abs(-42)      # 42
 abs(3.14)     # 3.14
 abs(-2.5)     # 2.5
 
 # Common use: fold-change magnitude
 let fc = -3.2
 println("Magnitude:", abs(fc))   # Magnitude: 3.2</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">abs(-42)
+abs(3.14)
+abs(-2.5)
+
+# Common use: fold-change magnitude
+fc = -3.2
+print(&quot;Magnitude:&quot;, abs(fc))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">int_abs &lt;- abs(-42)
+pos_abs &lt;- abs(3.14)
+neg_abs &lt;- abs(-2.5)
+
+# Common use: fold-change magnitude
+fc &lt;- -3.2
+cat(&quot;Magnitude:&quot;, abs(fc), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <!-- min -->
@@ -173,11 +213,31 @@ min(list) -> number</code></pre>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">number</code></p>
-          <pre><code class="language-biolang">min(3, 7)              # 3
+          <!-- block-equivalents: core-min -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">min(3, 7)              # 3
 min([28, 15, 42, 3])   # 3
 
 let quality_scores = [30, 28, 35, 22, 31]
 println("Min Q:", min(quality_scores))   # Min Q: 22</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">min(3, 7)
+min([28, 15, 42, 3])
+
+quality_scores = [30, 28, 35, 22, 31]
+print(&quot;Min Q:&quot;, min(quality_scores))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">smaller &lt;- min(3, 7)
+lowest &lt;- min(c(28, 15, 42, 3))
+
+quality_scores &lt;- c(30, 28, 35, 22, 31)
+cat(&quot;Min Q:&quot;, min(quality_scores), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <!-- max -->
@@ -196,11 +256,31 @@ max(list) -> number</code></pre>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">number</code></p>
-          <pre><code class="language-biolang">max(3, 7)              # 7
+          <!-- block-equivalents: core-max -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">max(3, 7)              # 7
 max([28, 15, 42, 3])   # 42
 
 let coverage = [12, 45, 89, 102, 67]
 println("Peak coverage:", max(coverage))   # Peak coverage: 102</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">max(3, 7)
+max([28, 15, 42, 3])
+
+coverage = [12, 45, 89, 102, 67]
+print(&quot;Peak coverage:&quot;, max(coverage))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">larger &lt;- max(3, 7)
+highest &lt;- max(c(28, 15, 42, 3))
+
+coverage &lt;- c(12, 45, 89, 102, 67)
+cat(&quot;Peak coverage:&quot;, max(coverage), &quot;\n&quot;)</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <!-- int -->
@@ -220,8 +300,7 @@ println("Peak coverage:", max(coverage))   # Peak coverage: 102</code></pre>
           <pre><code class="language-biolang">int(3.7)       # 3  (truncates, does not round)
 int("42")      # 42
 int(true)      # 1
-int(false)     # 0
-int("0xFF")    # 255 (hex literals supported)</code></pre>
+int(false)     # 0</code></pre>
           <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mt-4">
             <p class="text-sm text-amber-300"><strong>Edge case:</strong> <code>int("abc")</code> raises a parse error. Use <code>is_num()</code> to guard conversions from untrusted input.</p>
           </div>
@@ -361,7 +440,10 @@ println(typeof("ACGT"))   # Str</code></pre>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">bool</code></p>
-          <pre><code class="language-biolang">is_nil(nil)      # true
+          <!-- block-equivalents: core-is-nil -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">is_nil(nil)      # true
 is_nil(0)        # false
 is_nil("")       # false
 is_nil(false)    # false
@@ -370,6 +452,30 @@ let result = find([1, 2, 3], |x| x > 10)
 if is_nil(result) {
   println("Not found")
 }</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">None is None
+0 is None
+&quot;&quot; is None
+False is None
+
+result = next((x for x in [1, 2, 3] if x &gt; 10), None)
+if result is None:
+    print(&quot;Not found&quot;)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">nil_null &lt;- is.null(NULL)
+zero_null &lt;- is.null(0)
+empty_null &lt;- is.null(&quot;&quot;)
+false_null &lt;- is.null(FALSE)
+
+result &lt;- Find(function(x) x &gt; 10, c(1, 2, 3))   # NULL when nothing matches
+if (is.null(result)) {
+  cat(&quot;Not found\n&quot;)
+}</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <!-- to_string -->
@@ -386,7 +492,10 @@ to_string([1, 2, 3])   # "[1, 2, 3]"</code></pre>
         <section id="tap" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">tap</h2>
           <p class="text-slate-400 mb-4">Passes a value through a callback as a side effect, then returns the original value unchanged. Useful for logging or debugging inside pipelines.</p>
-          <pre><code class="language-biolang"># Debug a pipeline without breaking the chain
+          <!-- block-equivalents: core-tap -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Debug a pipeline without breaking the chain
 let reads = [
   {seq: dna"ATCG", quality: "IIII"},
   {seq: dna"GGCC", quality: "!!!!"}
@@ -402,6 +511,51 @@ let data = table({val: [1, 2, 3]})
 let result = data
   |> tap(|d| println("Input rows:", nrow(d)))
   |> mutate("score", |r| r.val * 2)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+
+reads = [
+    {&quot;seq&quot;: Seq(&quot;ATCG&quot;), &quot;quality&quot;: &quot;IIII&quot;},
+    {&quot;seq&quot;: Seq(&quot;GGCC&quot;), &quot;quality&quot;: &quot;!!!!&quot;},
+]
+
+
+def mean_phred(quality):
+    return sum(ord(c) - 33 for c in quality) / len(quality)   # Phred+33 letters
+
+
+passed = [r for r in reads if mean_phred(r[&quot;quality&quot;]) &gt; 20]
+print(&quot;After filter:&quot;, len(passed), &quot;reads&quot;)
+seqs = [r[&quot;seq&quot;] for r in passed]
+print(&quot;Sequences:&quot;, len(seqs))
+
+# Inspect intermediate value
+data = {&quot;val&quot;: [1, 2, 3]}
+print(&quot;Input rows:&quot;, len(data[&quot;val&quot;]))
+data[&quot;score&quot;] = [v * 2 for v in data[&quot;val&quot;]]</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">suppressPackageStartupMessages(library(Biostrings))
+
+reads &lt;- list(
+  list(seq = DNAString(&quot;ATCG&quot;), quality = PhredQuality(&quot;IIII&quot;)),
+  list(seq = DNAString(&quot;GGCC&quot;), quality = PhredQuality(&quot;!!!!&quot;))
+)
+mean_phred &lt;- function(q) mean(as.integer(q))   # Phred+33 letters to scores
+
+passed &lt;- Filter(function(r) mean_phred(r$quality) &gt; 20, reads)
+cat(&quot;After filter:&quot;, length(passed), &quot;reads\n&quot;)
+seqs &lt;- lapply(passed, function(r) r$seq)
+cat(&quot;Sequences:&quot;, length(seqs), &quot;\n&quot;)
+
+# Inspect intermediate value
+data &lt;- data.frame(val = c(1, 2, 3))
+cat(&quot;Input rows:&quot;, nrow(data), &quot;\n&quot;)
+data$score &lt;- data$val * 2</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section id="units" class="mt-12">
@@ -446,6 +600,7 @@ let stop = start + region_size    # 1100000</code></pre>
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

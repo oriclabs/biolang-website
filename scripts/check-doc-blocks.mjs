@@ -620,7 +620,6 @@ try {
   await mkdir(path.join(workspace, "results"), { recursive: true });
   await mkdir(path.join(workspace, "figures"), { recursive: true });
   const aliases = [
-    ["data/sample.fastq", "data/reads.fastq"],
     ["data/reads.fastq", "examples/sample-data/reads.fq"],
     ["data/variants.vcf", "examples/sample-data/calls.vcf"],
     ["data/sequences.fasta", "examples/sample-data/contigs.fa"],

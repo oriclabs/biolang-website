@@ -76,7 +76,10 @@
           </table>
 
           <h4>Basic example</h4>
-          <pre><code class="language-biolang"># Test HWE for rs1801133 (MTHFR C677T) in a cohort of 1000 individuals
+          <!-- block-equivalents: population-hwe -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Test HWE for rs1801133 (MTHFR C677T) in a cohort of 1000 individuals
 # Observed: CC=604, CT=319, TT=77
 let hwe = hardy_weinberg(604, 319, 77)
 
@@ -89,6 +92,55 @@ println(hwe.exp_bb)          # => 55.9 (77 observed: too many TT homozygotes)
 println(hwe.chi2)            # => 13.61
 println(hwe.p_value)         # => 0.00022
 println(hwe.in_equilibrium)  # => false (these counts depart from HWE)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">from scipy.stats import chisquare
+
+# Test HWE for rs1801133 (MTHFR C677T) in a cohort of 1000 individuals
+# Observed: CC=604, CT=319, TT=77
+observed = [604, 319, 77]
+n = sum(observed)
+p = (2 * observed[0] + observed[1]) / (2 * n)
+q = 1 - p
+expected = [n * p * p, n * 2 * p * q, n * q * q]
+# One degree of freedom: three classes, less one, less the estimated allele frequency
+chi2, p_value = chisquare(observed, expected, ddof=1)
+
+print(p)               # =&gt; 0.7635
+print(q)               # =&gt; 0.23650000000000004
+print(n)               # =&gt; 1000
+print(expected[0])     # =&gt; 582.93225
+print(expected[1])     # =&gt; 361.1355000000001
+print(expected[2])     # =&gt; 55.932250000000025
+print(chi2)            # =&gt; np.float64(13.61306566465629)
+print(p_value)         # =&gt; np.float64(0.00022461679778893926)
+print(p_value &gt; 0.05)  # =&gt; np.False_</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># Test HWE for rs1801133 (MTHFR C677T) in a cohort of 1000 individuals
+# Observed: CC=604, CT=319, TT=77
+observed &lt;- c(604, 319, 77)
+n &lt;- sum(observed)
+p &lt;- (2 * observed[1] + observed[2]) / (2 * n)
+q &lt;- 1 - p
+expected &lt;- n * c(p^2, 2 * p * q, q^2)
+# chisq.test gives the statistic; one degree of freedom, as one allele
+# frequency was estimated from the data
+chi2 &lt;- unname(chisq.test(observed, p = expected / n)$statistic)
+p_value &lt;- pchisq(chi2, df = 1, lower.tail = FALSE)
+
+print(p)               # =&gt; [1] 0.7635
+print(q)               # =&gt; [1] 0.2365
+print(n)               # =&gt; [1] 1000
+print(expected[1])     # =&gt; [1] 582.9322
+print(expected[2])     # =&gt; [1] 361.1355
+print(expected[3])     # =&gt; [1] 55.93225
+print(chi2)            # =&gt; [1] 13.61307
+print(p_value)         # =&gt; [1] 0.0002246168
+print(p_value &gt; 0.05)  # =&gt; [1] FALSE</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
 
           <h4>Batch HWE testing across a VCF</h4>
           <p>
@@ -194,7 +246,10 @@ println("Sites with excess heterozygosity:", len(excess_het))
           </table>
 
           <h4>Basic example</h4>
-          <pre><code class="language-biolang"># Compare allele frequencies between YRI (Yoruba) and CEU (European) populations
+          <!-- block-equivalents: population-fst -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Compare allele frequencies between YRI (Yoruba) and CEU (European) populations
 # for 8 well-known loci on chromosome 1
 let yri_freqs = [0.72, 0.18, 0.55, 0.91, 0.43, 0.67, 0.29, 0.84]
 let ceu_freqs = [0.41, 0.62, 0.53, 0.38, 0.45, 0.21, 0.77, 0.52]
@@ -212,6 +267,50 @@ let high_fst_indices = result.fst_per_locus
   |> filter(|item| item[1] > 0.2)
   |> map(|item| item[0])
 # => [1, 3, 5, 6]</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">import numpy as np
+
+# Compare allele frequencies between YRI (Yoruba) and CEU (European) populations
+# for 8 well-known loci on chromosome 1
+yri_freqs = np.array([0.72, 0.18, 0.55, 0.91, 0.43, 0.67, 0.29, 0.84])
+ceu_freqs = np.array([0.41, 0.62, 0.53, 0.38, 0.45, 0.21, 0.77, 0.52])
+
+# FST per locus as (HT - HS) / HT: total against mean within-population heterozygosity
+p_bar = (yri_freqs + ceu_freqs) / 2
+h_t = 2 * p_bar * (1 - p_bar)
+h_s = (2 * yri_freqs * (1 - yri_freqs) + 2 * ceu_freqs * (1 - ceu_freqs)) / 2
+fst_per_locus = np.maximum((h_t - h_s) / h_t, 0.0)
+
+print(fst_per_locus.mean())   # =&gt; np.float64(0.14631137758768598)
+print(len(fst_per_locus))     # =&gt; 8
+print(fst_per_locus)
+
+# High-FST loci are candidates for population-specific selection
+high_fst_indices = [i for i, f in enumerate(fst_per_locus) if f &gt; 0.2]</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r"># Compare allele frequencies between YRI (Yoruba) and CEU (European) populations
+# for 8 well-known loci on chromosome 1
+yri_freqs &lt;- c(0.72, 0.18, 0.55, 0.91, 0.43, 0.67, 0.29, 0.84)
+ceu_freqs &lt;- c(0.41, 0.62, 0.53, 0.38, 0.45, 0.21, 0.77, 0.52)
+
+# FST per locus as (HT - HS) / HT: total against mean within-population heterozygosity
+p_bar &lt;- (yri_freqs + ceu_freqs) / 2
+h_t &lt;- 2 * p_bar * (1 - p_bar)
+h_s &lt;- (2 * yri_freqs * (1 - yri_freqs) + 2 * ceu_freqs * (1 - ceu_freqs)) / 2
+fst_per_locus &lt;- pmax((h_t - h_s) / h_t, 0)
+
+print(mean(fst_per_locus))     # =&gt; [1] 0.1463114
+print(length(fst_per_locus))   # =&gt; [1] 8
+print(fst_per_locus)
+
+# High-FST loci are candidates for population-specific selection
+# (R counts from 1; subtract 1 for the positions BioLang gives)
+high_fst_indices &lt;- which(fst_per_locus &gt; 0.2) - 1</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
 
           <h4>Genome-wide FST scan between two population panels</h4>
           <pre><code class="language-biolang"># Load 1000 Genomes panel allele frequencies for AFR and EUR superpopulations
@@ -427,23 +526,23 @@ let counts     = [  84200,    63100,    1820,     940,    7350]   # raw read cou
 let lengths    = [   1364,     1798,    2629,    5592,    2354]   # transcript length (bp)
 
 let tpm_vals = tpm(counts, lengths)
-# => [30052.4, 17053.8, 336.7, 81.7, 1518.6]
+# =&gt; [612357.4, 348134.4, 6867.3, 1667.5, 30973.3]
 
 # All TPM values sum to 1,000,000
-tpm_vals |> sum() |> println()   # => 1000000.0 (within floating-point precision)
+tpm_vals |&gt; sum() |&gt; println()   # =&gt; 1000000.0 (within floating-point precision)
 
 # Annotate with gene names
 let expr = zip(gene_names, tpm_vals)
-  |> map(|pair| {gene: pair[0], tpm: pair[1]})
-  |> sort_by(|r| -r.tpm)
+  |&gt; map(|pair| {gene: pair[0], tpm: pair[1]})
+  |&gt; sort_by(|r| -r.tpm)
 
-expr |> println()
+expr |&gt; println()
 # gene   tpm
-# GAPDH  30052.4
-# ACTB   17053.8
-# MYC     1518.6
-# TP53     336.7
-# BRCA1     81.7</code></pre>
+# GAPDH  612357.4
+# ACTB   348134.4
+# MYC     30973.3
+# TP53     6867.3
+# BRCA1    1667.5</code></pre>
 
           <h4>Normalizing a full count matrix from CSV</h4>
           <pre><code class="language-biolang"># Count matrix: rows = genes, columns = sample_id + count columns
@@ -552,27 +651,27 @@ let lengths    = [   1364,     1798,    2629,    5592,    2354]
 
 # Default: total_mapped = sum(counts)
 let rpkm_vals = rpkm(counts, lengths)
-# => [27968.2, 15866.4, 313.2,  76.0,  1413.0]
+# =&gt; [392161.9, 222949.9, 4397.9, 1067.9, 19835.7]
 
 # With an externally supplied total (e.g. from STAR alignment log)
 # Useful when counts matrix is pre-filtered and total_mapped differs
 let total = 48_200_000   # total uniquely mapped reads from STAR log
 let rpkm_ext = rpkm(counts, lengths, total)
-# => [1280.7, 726.5, 14.3, 3.5, 64.7]
+# =&gt; [1280.7, 728.1, 14.4, 3.5, 64.8]
 
 # Annotate and compare RPKM vs TPM
 let tpm_vals = tpm(counts, lengths)
 let comparison = range(len(gene_names))
-  |> map(|i| {gene: gene_names[i], rpkm: rpkm_ext[i], tpm: tpm_vals[i]})
-  |> sort_by(|r| -r.tpm)
+  |&gt; map(|i| {gene: gene_names[i], rpkm: rpkm_ext[i], tpm: tpm_vals[i]})
+  |&gt; sort_by(|r| -r.tpm)
 
-comparison |> println()
+comparison |&gt; println()
 # gene   rpkm    tpm
-# GAPDH  1280.7  30052.4
-# ACTB    726.5  17053.8
-# MYC      64.7   1518.6
-# TP53     14.3    336.7
-# BRCA1     3.5     81.7</code></pre>
+# GAPDH  1280.7  612357.4
+# ACTB    728.1  348134.4
+# MYC      64.8   30973.3
+# TP53     14.4    6867.3
+# BRCA1     3.5    1667.5</code></pre>
 
           <h4>Comparing expression between samples with supplied totals</h4>
           <pre><code class="language-biolang"># RNA-seq experiment: tumor vs. adjacent normal tissue
@@ -592,31 +691,31 @@ let normal_fpkm = rpkm(normal_counts, lengths, normal_total)
 
 # Compute fold-change
 let comparison = range(len(genes))
-  |> map(|i| {
+  |&gt; map(|i| {
     gene:        genes[i],
     tumor_fpkm:  tumor_fpkm[i],
     normal_fpkm: normal_fpkm[i],
     log2_fc:     log2((tumor_fpkm[i] + 0.01) / (normal_fpkm[i] + 0.01))
   })
-  |> sort_by(|r| -r.log2_fc)
+  |&gt; sort_by(|r| -r.log2_fc)
 
-comparison |> println()
+comparison |&gt; println()
 # gene    tumor_fpkm  normal_fpkm  log2_fc
-# VEGFA   199.4         28.9        2.78    # hypoxia-driven upregulation
-# MDM2    216.6         51.0        2.09    # amplified in this tumor
-# EGFR    108.4         20.3        2.41
-# KRAS    117.4        119.6       -0.03    # not differentially expressed
-# PIK3CA   77.8         57.2        0.44
-# HIF1A    95.4         27.6        1.79
-# CDKN2A   14.2        107.9       -2.93   # tumor suppressor silenced
+# EGFR     43.1          9.1        2.24
+# MDM2     86.1         19.1        2.17    # amplified in this tumor
+# VEGFA    79.4         19.5        2.03    # hypoxia-driven upregulation
+# HIF1A    38.0         13.9        1.45
+# PIK3CA   30.9         22.0        0.49
+# KRAS     46.9         45.4        0.05    # not differentially expressed
+# CDKN2A    5.6         46.3       -3.04    # tumor suppressor silenced
 
 # Flag genes with large fold-changes
 let de_genes = comparison
-  |> filter(|r| abs(r.log2_fc) > 1.5)
-  |> collect()
+  |&gt; filter(|r| abs(r.log2_fc) &gt; 1.5)
+  |&gt; collect()
 
-println("Differentially expressed genes (|log2FC| > 1.5):", len(de_genes))
-# => Differentially expressed genes (|log2FC| > 1.5): 5</code></pre>
+println("Differentially expressed genes (|log2FC| &gt; 1.5):", len(de_genes))
+# =&gt; Differentially expressed genes (|log2FC| &gt; 1.5): 4</code></pre>
         </section>
 
         <!-- ═══════════════════════════════════════════════════════ -->
@@ -776,6 +875,96 @@ println("Pipeline complete — output written to output/population_expression_re
           </table>
         </section>
 
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in Python and R</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>SciPy</em> when it uses SciPy, and <em>Python</em> or <em>R</em> otherwise. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: hardy_weinberg tpm -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>hardy_weinberg</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: population-hwe-pvalue -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(hardy_weinberg(50, 40, 10).p_value)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">from scipy.stats import chisquare
+
+observed = [50, 40, 10]
+n = sum(observed)
+p = (2 * observed[0] + observed[1]) / (2 * n)
+expected = [n * p * p, n * 2 * p * (1 - p), n * (1 - p) ** 2]
+print(chisquare(observed, expected, ddof=1).pvalue)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">observed &lt;- c(50, 40, 10)
+n &lt;- sum(observed)
+p &lt;- (2 * observed[1] + observed[2]) / (2 * n)
+expected &lt;- n * c(p^2, 2 * p * (1 - p), (1 - p)^2)
+chi2 &lt;- unname(chisq.test(observed, p = expected / n)$statistic)
+print(pchisq(chi2, df = 1, lower.tail = FALSE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println((bl.hardyWeinberg(50, 40, 10)).p_value);</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="SciPy">
+              <pre><code class="language-python">from scipy import stats
+print(stats.chisquare([50, 40, 10], [49, 42, 9], ddof=1).pvalue)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">print(pchisq(sum((c(50, 40, 10) - c(49, 42, 9))^2 / c(49, 42, 9)), df = 1, lower.tail = FALSE))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>0.6339386838813608</code> in BioLang, <code>0.6339386838813456</code> in SciPy, <code>0.6339386838813</code> in R.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>tpm</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: population-tpm -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(tpm([10, 20, 30], [1000, 500, 2000]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python">import numpy as np
+
+counts = np.array([10, 20, 30])
+lengths = np.array([1000, 500, 2000])
+rate = counts / lengths
+print(rate / rate.sum() * 1e6)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="R">
+                  <pre><code class="language-r">counts &lt;- c(10, 20, 30)
+lengths &lt;- c(1000, 500, 2000)
+rate &lt;- counts / lengths
+print(rate / sum(rate) * 1e6)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.tpm([10, 20, 30], [1000, 500, 2000]));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">print([x / sum([10 / 1000, 20 / 500, 30 / 2000]) * 1e6 for x in [10 / 1000, 20 / 500, 30 / 2000]])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">print({rate &lt;- c(10, 20, 30) / c(1000, 500, 2000); rate / sum(rate) * 1e6})</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>[153846.15384615384,615384.6153846154,230769.23076923078]</code> in BioLang, <code>[153846.15384615384,615384.6153846154,230769.23076923075]</code> in Python, <code>[153846.15384615384,615384.6153846154,230769.23076923075]</code> in R.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="advanced.html" class="text-violet-400 hover:text-violet-300">&larr; Advanced Analytics</a>
@@ -786,6 +975,7 @@ println("Pipeline complete — output written to output/population_expression_re
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

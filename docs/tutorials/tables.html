@@ -72,14 +72,13 @@ let expr = read_csv("data/expression.csv")
 
 # Preview the table
 println(expr)
-# ┌──────────┬────────┬────────┬────────┬────────┐
-# │ gene     │ sample1│ sample2│ sample3│ condition │
-# ├──────────┼────────┼────────┼────────┼────────┤
-# │ BRCA1    │   12.5 │   11.8 │   13.2 │ treatment │
-# │ TP53     │    8.3 │    7.9 │    8.8 │ treatment │
-# │ KRAS     │    6.2 │    5.9 │    6.5 │ control   │
-# │ ...      │   ...  │   ...  │   ...  │ ...    │
-# └──────────┴────────┴────────┴────────┴────────┘
+# Table: 10 rows x 7 cols
+#  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc
+#  -------+---------+---------+---------+-----------+--------+-------
+#  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45
+#  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92
+#  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1
+#  ...
 
 # Basic info
 println(f"Rows: {nrow(expr)}, Cols: {ncol(expr)}")
@@ -164,12 +163,11 @@ let summary = summarize(groups, |key, g| {
 })
 
 println(summary)
-# ┌─────────┬───────┬────────┬────────┬────────┐
-# │ condition │ count │ mean_s1│ max_s1 │ std_s1 │
-# ├─────────┼───────┼────────┼────────┼────────┤
-# │ control   │     5 │   5.84 │    7.5 │   1.77 │
-# │ treatment │     5 │  13.12 │   22.1 │   5.42 │
-# └─────────┴───────┴────────┴────────┴────────┘
+# Table: 2 rows x 5 cols
+#  condition | count | mean_s1            | max_s1 | std_s1
+#  ----------+-------+--------------------+--------+-------------------
+#  control   | 4     | 5.25               | 7.5    | 1.9570385790780926
+#  treatment | 6     | 13.116666666666667 | 22.1   | 4.987350666101861
 
 # Add a flag column, then group and summarize
 let flagged = expr |> mutate("high_expr", |row| row.sample1 > 10.0)
@@ -211,14 +209,13 @@ let full = left_join(expr, annotations, "gene")
 let long = pivot_longer(expr, ["sample1", "sample2", "sample3"], "sample", "expression")
 
 println(long)
-# ┌──────┬─────────┬─────────┬────────────┐
-# │ gene │ condition │ sample  │ expression │
-# ├──────┼─────────┼─────────┼────────────┤
-# │ BRCA1 │ treatment │ sample1 │       12.5 │
-# │ BRCA1 │ treatment │ sample2 │       11.8 │
-# │ BRCA1 │ treatment │ sample3 │       13.2 │
-# │ ...  │ ...     │ ...     │        ... │
-# └──────┴─────────┴─────────┴────────────┘
+# Table: 30 rows x 6 cols
+#  gene  | condition | pvalue | log2fc | sample  | expression
+#  ------+-----------+--------+--------+---------+-----------
+#  BRCA1 | treatment | 0.002  | 1.45   | sample1 | 12.5
+#  BRCA1 | treatment | 0.002  | 1.45   | sample2 | 11.8
+#  BRCA1 | treatment | 0.002  | 1.45   | sample3 | 13.2
+#  ...
 
 # Pivot back from long to wide
 let wide = pivot_wider(long, "sample", "expression")</code></pre>
