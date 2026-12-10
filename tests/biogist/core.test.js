@@ -10,7 +10,7 @@ const vm = require('vm');
 
 // Load biogist-core.js in a sandbox with a mock window
 const coreSrc = fs.readFileSync(
-  path.join(__dirname, '..', '..', 'extension', 'biogist', 'shared', 'biogist-core.js'),
+  path.join(__dirname, '..', '..', 'js', 'biogist-core.js'),
   'utf8'
 );
 
