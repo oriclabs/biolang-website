@@ -58,36 +58,6 @@ test("the playground reports a file it cannot read instead of crashing", async (
   expect(errors).toEqual([]);
 });
 
-const FASTA = { name: "two.fa", mimeType: "text/plain", buffer: Buffer.from(">a\nACGT\n>b\nGGCC\n") };
-
-async function biopeekOpensAFile(page) {
-  await page.goto("/viewer.html");
-  await page.locator("#vw-file-input").setInputFiles(FASTA);
-  await expect(page.locator("#vw-count-chip")).toContainText("2");
-}
-
-test("BioPeek starts when its saved settings are damaged", async ({ page }) => {
-  await page.addInitScript(() => {
-    try { localStorage.setItem("vw-saved-views", "{not json"); } catch (e) { /* first load only */ }
-  });
-  await biopeekOpensAFile(page);
-});
-
-test("BioPeek starts when the browser refuses storage", async ({ page }) => {
-  await page.addInitScript(() => {
-    const refuse = () => { throw new DOMException("The operation is insecure.", "SecurityError"); };
-    Storage.prototype.getItem = refuse;
-    Storage.prototype.setItem = refuse;
-    Storage.prototype.removeItem = refuse;
-  });
-  await biopeekOpensAFile(page);
-  // Changing a setting, which is saved, must not throw either.
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(String(error)));
-  await page.locator("#vw-theme-toggle").click();
-  expect(errors).toEqual([]);
-});
-
 test("the playground draws a plot, printed or left as the last value", async ({ page }) => {
   await page.goto("/playground.html");
   await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });

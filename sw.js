@@ -1,5 +1,5 @@
-// BioLang Viewer Service Worker — offline support
-const CACHE_NAME = "biolang-site-v17";
+// biolang.dev site worker — offline support
+const CACHE_NAME = "biolang-site-v18";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 // Registering the worker as `sw.js?offline-test` switches the bypass off, so
@@ -16,14 +16,12 @@ const ASSETS = [
   "/design/tokens.css",
   "/design/base.css",
   "/js/app-shell.js",
-  "/viewer.html",
   "/browser.html",
   "/notebook/",
   "/manifest-notebook.json",
   "/workbench.html",
   "/playground.html",
   "/js/wasm-playground.js",
-  "/js/viewer.js",
   "/js/browser.js",
   "/js/main.js",
   "/js/safe-svg.js",
@@ -44,6 +42,7 @@ const ASSETS = [
 // that runs BioLang fetches it anyway, and that copy is kept like any other
 // file; a tool that only needs it later (BioPeek's expressions) asks for it
 // with a "cache-tools" message, so the tool still works offline afterwards.
+// (BioPeek now lives at peek.biolang.dev with its own worker.)
 const TOOL_ASSETS = [
   "/wasm-build-fingerprint.json",
   "/wasm/bl_wasm.js",

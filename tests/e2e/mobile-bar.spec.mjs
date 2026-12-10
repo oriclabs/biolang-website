@@ -38,12 +38,6 @@ test.describe("phone bar", () => {
     expect(manifest.display).toBe("standalone");
     await expect(page.getByRole("button", { name: "Show the documentation menu" })).toBeVisible();
   });
-
-  test("the viewer keeps its own app manifest", async ({ page }) => {
-    await page.goto("/viewer.html", { waitUntil: "domcontentloaded" });
-    await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
-    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "manifest.json");
-  });
 });
 
 test("wide screens do not get the phone bar", async ({ page }) => {
