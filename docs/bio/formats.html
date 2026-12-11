@@ -57,7 +57,7 @@ read_fasta("data/sequences.fasta")
   |> filter(|r| seq_len(r.seq) > 10000)
   |> write_fasta("long_contigs.fa")
 
-# Read gzipped FASTA (auto-detected by extension)
+# The same reader opens .gz and .bgz files (chosen by the file extension)
 read_fasta("data/sequences.fasta")
   |> map(|r| gc_content(r.seq))
   |> collect()</code></pre>
@@ -126,7 +126,8 @@ gc &lt;- as.numeric(letterFrequency(records, &quot;GC&quot;) / letterFrequency(r
         <h2>FASTQ</h2>
         <p>
           FASTQ extends FASTA with per-base quality scores. Records have <code>id</code>,
-          <code>seq</code>, and <code>quality</code> fields. Quality scores are Phred+33 encoded:
+          <code>description</code>, <code>seq</code>, <code>length</code> and <code>quality</code>
+          fields. Quality scores are Phred+33 encoded:
         </p>
         <pre><code class="language-biolang"># Table mode (eager, reusable)
 let reads = read_fastq("data/reads.fastq")
@@ -149,8 +150,11 @@ read_fastq("data/reads.fastq")
 
         <h2>BED</h2>
         <p>
-          BED files describe genomic regions. BioLang supports BED3 through BED12. Each record
-          maps to a table row with named columns:
+          BED files describe genomic regions. <code>read_bed</code> reads BED3 through BED12 files
+          and returns the first six columns (<code>chrom</code>, <code>start</code>, <code>end</code>,
+          <code>name</code>, <code>score</code>, <code>strand</code>), as many as the file has; the
+          BED12 columns after <code>strand</code> (thickStart through blockStarts) are not returned.
+          Coordinates are kept as written: 0-based start, end excluded:
         </p>
         <pre><code class="language-biolang"># Read a BED file into a table
 let regions = read_bed("data/regions.bed")
@@ -166,8 +170,11 @@ let intervals = read_bed("data/regions.bed")
   |&gt; map(|r| interval(r.chrom, r.start, r.end, r.strand))
   |&gt; collect()
 
-# Write intervals back to BED
-intervals |&gt; write_bed("output.bed")</code></pre>
+# Write rows back to BED. write_bed takes a table or a list of records
+# with chrom, start and end fields; it does not write Interval values.
+regions
+  |&gt; filter(|r| r.score &gt; 100)
+  |&gt; write_bed("output.bed")</code></pre>
 
         <h2>GFF / GTF</h2>
         <p>
@@ -233,7 +240,8 @@ read_vcf("data/variants.vcf")
         <h2>SAM / BAM</h2>
         <p>
           SAM and BAM files contain aligned reads. BAM files are the binary compressed form.
-          BioLang reads both transparently:
+          <code>read_bam</code> and <code>read_sam</code> return tables with the same columns, and
+          <code>pos</code> is 1-based as in SAM:
         </p>
         <pre><code class="language-biolang"># Read a BAM file (returns a table of alignments)
 let alignments = read_bam("sorted.bam")
@@ -249,16 +257,22 @@ alignments
 let sam_records = read_sam("alignments.sam")
 println(nrow(sam_records), "alignments")</code></pre>
 
-        <h2>MAF (Multiple Alignment Format)</h2>
+        <h2>MAF (Mutation Annotation Format)</h2>
         <p>
-          MAF files store multiple sequence alignments, commonly used in comparative genomics.
-          Each alignment block contains sequences from different species aligned to each other:
+          <code>read_maf</code> reads the Mutation Annotation Format used for somatic mutation
+          calls (TCGA, cBioPortal), not the multiple alignment format of the same name. The first
+          line that is not a <code>#</code> comment is the header, and each later line becomes a
+          table row with those column names. <code>maf()</code> returns the rows as a stream:
         </p>
-        <pre><code class="language-biolang"># Read a MAF file
-let records = read_maf("multiz30way.maf")
+        <pre><code class="language-biolang"># A two-row MAF, written here so the example runs
+write_lines("tumor.maf", [
+  "Hugo_Symbol\tChromosome\tStart_Position\tEnd_Position\tVariant_Classification\tTumor_Sample_Barcode",
+  "TP53\t17\t7675088\t7675088\tMissense_Mutation\tTUMOR-01",
+  "KRAS\t12\t25245350\t25245350\tMissense_Mutation\tTUMOR-02",
+])
 
-# MAF records are returned as a table
-records |> println()</code></pre>
+let mutations = read_maf("tumor.maf")
+mutations |> select("Hugo_Symbol", "Start_Position") |> println()</code></pre>
 
         <h2 id="bigwig">bigWig</h2>
         <p>
@@ -305,8 +319,8 @@ println(total / sum(col(covered, "bases")))</code></pre>
         <p>
           <code>read_bam</code>, <code>read_vcf</code>, <code>read_bed</code>, <code>read_gff</code> and
           <code>read_fasta</code> take a region as a second argument. With an index beside the file they read
-          only the part that overlaps it, so asking for one gene in a whole-genome file takes milliseconds
-          instead of a scan from the first byte.
+          only the part that overlaps it, so asking for one gene in a whole-genome file does not scan
+          the file from the first byte.
         </p>
         <pre><code class="language-biolang">let reads = read_bam("sample.bam", "chr17:7661779-7687538")
 let calls = read_vcf("cohort.vcf.gz", "chr17:7,661,779-7,687,538")
@@ -356,25 +370,26 @@ let sequences = read_fasta("data/sequences.fasta")</code></pre>
 
         <h2>Format Mismatch Detection</h2>
         <p>
-          All read functions check the file's content before parsing and return a clear error
-          if the format doesn't match. This catches common mistakes like passing a FASTA file
-          to <code>fastq()</code>:
+          The FASTA, FASTQ, BED, GFF, VCF, SAM and BAM readers look at the first character of the
+          file before parsing and stop with an error when it clearly belongs to another format, such
+          as a FASTA file passed to <code>fastq()</code>. The check is only that first character, so
+          not every mismatch is caught:
         </p>
         <pre><code class="language-biolang"># illustrative: each call below stops with the error shown under it
 # Wrong function for the file format
 read_fastq("data/sequences.fasta")
-# TypeError: read_fastq(): file appears to be FASTA format
-#   (starts with >), not FASTQ. Use read_fasta() instead
+# TypeError: fastq(): file appears to be FASTA format
+#   (starts with >), not FASTQ. Use fasta() instead
 
 # Works both ways
 read_fasta("data/reads.fastq")
 # TypeError: fasta(): file appears to be FASTQ format
 #   (starts with @), not FASTA. Use fastq() instead
 
-# Also detects binary vs text mismatches
-sam("aligned.bam")
-# TypeError: sam(): file appears to be BAM (binary) format,
-#   not SAM (text). Use bam() instead</code></pre>
+# A SAM file passed to the BAM reader
+bam("aligned.sam")
+# TypeError: bam(): file appears to be SAM (text) format,
+#   not BAM (binary). Use sam() instead</code></pre>
 
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 my-6">
           <h4 class="text-amber-400 font-semibold mb-2">Streams vs Tables</h4>
@@ -385,7 +400,7 @@ sam("aligned.bam")
           </p>
           <pre class="!mt-2"><code class="language-biolang"># Stream — consumed once (good for large files)
 let records = fasta("data/sequences.fasta")
-records |> map(|r| r.id) |> collect()   # ["seq1", "seq2"]
+records |> map(|r| r.id) |> collect()   # [BRCA1_exon10, TP53_exon7, EGFR_exon19, KRAS_exon2, MYC_exon2]
 
 # Table — reusable (good for small/medium files)
 records = read_fasta("data/sequences.fasta")
@@ -400,13 +415,16 @@ gff("data/annotations.gff")</code></pre>
 
         <h2>Writing Files</h2>
         <p>
-          Every reader has a corresponding writer. Writers accept streams, collections, or
-          tables and handle format-specific details like compression:
+          FASTA, FASTQ, BED, GFF and VCF have writers (SAM, BAM, MAF and bigWig do not). Each takes
+          the records first and the path second, returns the number of records written, and
+          compresses the output when the path ends in <code>.gz</code> (as BGZF). For records
+          without a <code>quality</code> field, <code>write_fastq</code> writes Q40 (<code>I</code>)
+          for every base:
         </p>
-        <pre><code class="language-biolang"># Write functions match read functions
+        <pre><code class="language-biolang"># Records first, then the path
 write_fasta(records, "output.fa")
-write_fastq(records, "output.fq.gz")    # .gz = auto-compress
-write_bed(intervals, "regions.bed")
+write_fastq(reads, "output.fq.gz")      # .gz = compressed
+write_bed(regions, "regions_out.bed")
 write_vcf(variants, "filtered.vcf.gz")
 
 # Pipe-friendly syntax (stream |> write)

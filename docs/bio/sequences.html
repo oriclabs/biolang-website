@@ -34,7 +34,8 @@
         <p>
           DNA literals use the <code>dna"..."</code> syntax and accept the characters
           <code>A</code>, <code>C</code>, <code>G</code>, <code>T</code> (case-insensitive). IUPAC
-          ambiguity codes (<code>N</code>, <code>R</code>, <code>Y</code>, etc.) are also accepted.
+          ambiguity codes (<code>N</code>, <code>R</code>, <code>Y</code>, etc.) are also accepted;
+          gap characters such as <code>-</code> are not.
         </p>
         <!-- block-equivalents: sequences-dna -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -172,7 +173,8 @@ let combined = left ++ right   # => dna"ATCGGCTA"
         <h2>RNA Sequences</h2>
         <p>
           RNA literals use <code>rna"..."</code> syntax and accept <code>A</code>, <code>U</code>,
-          <code>C</code>, <code>G</code>. The key RNA-specific operation is translation to protein:
+          <code>C</code>, <code>G</code> and the IUPAC ambiguity codes, but not <code>T</code>.
+          The key RNA-specific operation is translation to protein:
         </p>
         <!-- block-equivalents: sequences-rna -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -264,7 +266,9 @@ translate(subseq(RNAString(&quot;AUGAAAC&quot;), 1, 6))   # =&gt; &quot;MK&quot;
         <h2>Protein Sequences</h2>
         <p>
           Protein literals use <code>protein"..."</code> syntax and accept the 20 standard amino
-          acid one-letter codes plus <code>X</code> (unknown) and <code>*</code> (stop):
+          acid one-letter codes, the extended codes <code>B</code>, <code>Z</code>, <code>J</code>,
+          <code>U</code>, <code>O</code>, plus <code>X</code> (unknown) and <code>*</code> (stop),
+          in either case:
         </p>
         <!-- block-equivalents: sequences-protein -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -361,11 +365,11 @@ print(as.numeric(letterFrequency(gene, &quot;GC&quot;, as.prob = TRUE)))   # =&g
 
         <h2>Validation and Error Handling</h2>
         <p>
-          Sequence literals are validated at parse time for the basic alphabet. Invalid
-          characters produce a clear error pointing to the offending position:
+          Sequence literals are validated when the script is parsed, so nothing runs if one is
+          invalid. The error names the character and its position, counting from 1:
         </p>
         <pre><code class="language-biolang"># Parse-time validation catches invalid characters
-# let seq = dna"ATCGXYZ"   # Parse Error: invalid DNA character 'X' at position 4
+# let seq = dna"ATCGXYZ"   # SyntaxError: invalid character 'X' at position 5 in DNA literal
 
 # Runtime introspection
 let seq = dna"ATCGATCG"
@@ -402,12 +406,14 @@ let gc_rich = sequences
         <h2>Type Conversion</h2>
         <p>
           Explicit conversions between types are available where biologically meaningful.
-          Implicit conversions are never performed:
+          BioLang does not convert between sequences and strings on its own: <code>++</code> of DNA
+          and a string, or <code>gc_content("GGCC")</code>, is a type error. <code>translate()</code>
+          accepts DNA as well as RNA and translates it directly:
         </p>
         <pre><code class="language-biolang"># DNA literals are validated when the source is parsed
 let seq = dna"ATCGATCG"
 
-# Runtime conversion functions validate RNA and protein strings
+# rna() checks its string and reports an invalid base; protein() only uppercases it
 let rna_seq = rna("AUCGAUCG")
 let prot = protein("MKTLVF")
 
@@ -431,7 +437,7 @@ println("Mean Phred:", mean_phred(q))
 println("Min Phred:", min_phred(q))
 println("Error rate:", error_rate(q))
 
-# Quality-value overload: the scores up to the last one at Q20 or above
+# Trim the 3' end until a 5-base window averages Q20 or above
 let trimmed = trim_quality(q, 20)
 println("Trimmed:", trimmed)
 
@@ -516,7 +522,7 @@ for (i in seq_along(reads)) {
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">mean_phred(q)</code></td><td class="py-2 px-3">Average Phred score across all positions</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">min_phred(q)</code></td><td class="py-2 px-3">Minimum Phred score</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">error_rate(q)</code></td><td class="py-2 px-3">Mean per-base error probability</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">trim_quality(q, min)</code></td><td class="py-2 px-3">Return the trailing trim position for a Quality value</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">trim_quality(q, min)</code></td><td class="py-2 px-3">Trim the 3' end until a 5-base window averages at least <code>min</code>; returns the trimmed Quality (or string, for a quality string)</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">trim_quality(input, output, min)</code></td><td class="py-2 px-3">CLI-only overload that trims a FASTQ file and writes the result</td></tr>
             </tbody>
           </table>

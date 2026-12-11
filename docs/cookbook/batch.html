@@ -23,9 +23,9 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Batch Processing</h1>
-        <p>Processing multiple samples is the norm in bioinformatics. BioLang provides
-        glob patterns, sample sheet parsing, parallel execution, and progress tracking
-        to handle batch workflows elegantly.</p>
+        <p>Patterns for running the same steps over many samples: finding files with
+        <code>glob</code>, reading a sample sheet, running samples one after another or with
+        <code>par_map</code>, printing progress, and resuming from a checkpoint.</p>
 
         <h2>Finding Input Files</h2>
 
@@ -40,7 +40,7 @@ let r2_files = glob("data/*_R2.fq.gz") |> sort
 
 # Pair them up
 let pairs = zip(r1_files, r2_files) |> map(|pair| {
-  let sample = replace(pair[0], "_R1.fq.gz", "")
+  let sample = replace(basename(pair[0]), "_R1.fq.gz", "")
   { sample: sample, r1: pair[0], r2: pair[1] }
 })
 
@@ -51,13 +51,14 @@ for p in pairs {
         <h3>Sample sheet driven</h3>
         <pre><code class="language-biolang"># Load samples from a sample sheet
 # A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns
-let samples = read_csv("sample_sheet.csv")
+let samples = read_csv("data/sample_sheet.csv")
 
 # Validate all files exist before starting
 let missing = []
 for s in samples {
-  if !file_exists(s["fastq_r1"]) { push(missing, s["fastq_r1"]) }
-  if !file_exists(s["fastq_r2"]) { push(missing, s["fastq_r2"]) }
+  # push returns a new list, so assign it back
+  if !file_exists(s["fastq_r1"]) { missing = push(missing, s["fastq_r1"]) }
+  if !file_exists(s["fastq_r2"]) { missing = push(missing, s["fastq_r2"]) }
 }
 
 if len(missing) > 0 {
@@ -73,7 +74,7 @@ println(f"All {len(samples)} samples validated, {len(samples) * 2} files found")
         <h3>Processing samples one at a time</h3>
         <pre><code class="language-biolang"># Process each sample sequentially with progress tracking
 # A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns
-let samples = read_csv("sample_sheet.csv") |> collect
+let samples = read_csv("data/sample_sheet.csv") |> collect
 let total = len(samples)
 
 for [i, sample] in enumerate(samples) {
@@ -102,7 +103,7 @@ println(f"Batch complete: {total} samples processed")</code></pre>
         <pre><code class="language-biolang"># Process multiple samples concurrently
 # par_map takes a list, so turn the table into a list of records
 # A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns
-let samples = read_csv("sample_sheet.csv") |> to_records
+let samples = read_csv("data/sample_sheet.csv") |> to_records
 
 fn process_sample(sample) {
   let name = sample["sample_id"]
@@ -131,7 +132,7 @@ fn process_sample(sample) {
   }
 }
 
-# Run up to 4 samples in parallel
+# par_map splits the list across one thread per CPU core and keeps the input order
 let results = par_map(samples, process_sample)
 
 # Summary report
@@ -144,7 +145,7 @@ println(f"  Mean pass rate:    {round(mean(map(results, |r| r.pass_rate)), 1)}%"
         <h3>Parallel with error handling</h3>
         <pre><code class="language-biolang"># Handle failures gracefully in parallel processing
 # A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns
-let samples = read_csv("sample_sheet.csv") |> to_records
+let samples = read_csv("data/sample_sheet.csv") |> to_records
 
 let results = par_map(samples, |sample| {
   try {
@@ -171,8 +172,8 @@ if len(failed) > 0 {
 
         <h2>Progress Tracking</h2>
 
-        <h3>Progress bars</h3>
-        <pre><code class="language-biolang"># Process files and track progress manually
+        <h3>Printing progress</h3>
+        <pre><code class="language-biolang"># Process files and print progress as you go
 let files = glob("data/*.fq.gz")
 let total = len(files)
 
@@ -197,7 +198,7 @@ fn log(msg) {
 }
 
 # A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns
-let samples = read_csv("sample_sheet.csv") |> collect
+let samples = read_csv("data/sample_sheet.csv") |> collect
 log(f"Starting batch: {len(samples)} samples")
 
 for [i, sample] in enumerate(samples) {
@@ -218,7 +219,7 @@ log("Batch complete")</code></pre>
         <h3>Resume-safe batch processing</h3>
         <pre><code class="language-biolang"># Skip already-processed samples on resume
 # A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns
-let samples = read_csv("sample_sheet.csv") |> collect
+let samples = read_csv("data/sample_sheet.csv") |> collect
 let checkpoint_file = "batch_checkpoint.json"
 
 # Load checkpoint
@@ -251,7 +252,8 @@ println("Batch complete")</code></pre>
 
         <h3>MultiQC-style summary</h3>
         <pre><code class="language-biolang"># Aggregate statistics across all samples
-let result_dirs = list_dir("results")
+# list_dir returns records with name, size and is_dir
+let result_dirs = list_dir("results") |> filter(|e| e.is_dir) |> map(|e| e.name)
 
 let summary = map(result_dirs, |dir| {
   let sample = dir

@@ -45,10 +45,10 @@ let rna_seq = rna"AUCGAUCGAUCG"
 let prot = protein"MKTLVFGADRHWYCNQEIPS"</code></pre>
 
         <p>
-          Each literal is validated at parse time. Invalid characters produce a clear compile-time
-          error pointing to the offending position. At runtime, sequences carry their type
-          information, enabling type-safe operations &mdash; you cannot accidentally call
-          <code>translate()</code> on a DNA sequence without first transcribing it.
+          Each literal is validated when the script is parsed, before any of it runs. An invalid
+          character is a syntax error that names the character and its position. At runtime,
+          sequences carry their type, so <code>type(seq)</code> reports <code>DNA</code>,
+          <code>RNA</code> or <code>Protein</code>, and functions check what they are given.
         </p>
 
         <h2>What Each Type Offers</h2>
@@ -75,7 +75,7 @@ let prot = protein"MKTLVFGADRHWYCNQEIPS"</code></pre>
               <tr>
                 <td class="py-3 px-4 font-mono text-cyan-400">Protein</td>
                 <td class="py-3 px-4 font-mono">protein"MKTL"</td>
-                <td class="py-3 px-4">seq_len, subseq, to_string</td>
+                <td class="py-3 px-4">seq_len, subseq, str</td>
               </tr>
             </tbody>
           </table>
@@ -83,23 +83,25 @@ let prot = protein"MKTLVFGADRHWYCNQEIPS"</code></pre>
 
         <h2>Format Support</h2>
         <p>
-          BioLang has built-in readers and writers for the most common bioinformatics file formats.
+          BioLang has built-in readers for the most common bioinformatics file formats, and writers
+          for several of them (<code>write_fasta</code>, <code>write_fastq</code>, <code>write_bed</code>,
+          <code>write_gff</code>, <code>write_vcf</code>).
           Short readers such as <code>fasta()</code>, <code>fastq()</code>, and
           <code>vcf()</code> return lazy streams for files larger than memory. The
           corresponding <code>read_*</code> functions load reusable data:
         </p>
         <ul>
-          <li><strong class="text-violet-400">FASTA / FASTQ</strong> &mdash; Sequence data with quality scores</li>
+          <li><strong class="text-violet-400">FASTA / FASTQ</strong> &mdash; Sequences; FASTQ adds base quality scores</li>
           <li><strong class="text-violet-400">BED / GFF</strong> &mdash; Genomic interval annotations</li>
           <li><strong class="text-violet-400">VCF</strong> &mdash; Variant calls</li>
           <li><strong class="text-violet-400">SAM / BAM</strong> &mdash; Alignment data</li>
-          <li><strong class="text-violet-400">MAF</strong> &mdash; Multiple alignment format</li>
+          <li><strong class="text-violet-400">MAF</strong> &mdash; Mutation Annotation Format (somatic mutation tables)</li>
         </ul>
         <pre><code class="language-biolang"># Read as a table (reusable) — best for interactive use
 let records = read_fasta("data/sequences.fasta")
 
 # Read as a stream (lazy, one-time) — best for large files
-records = read_fasta("data/sequences.fasta")
+records = fasta("data/sequences.fasta")
 
 # Process with pipes
 records
@@ -111,8 +113,8 @@ records
         <h2>Genomic Intervals</h2>
         <p>
           Intervals are another first-class type with set-theoretic operations built in.
-          BioLang's interval engine uses an implicit interval tree for efficient overlap queries
-          on large datasets:
+          <code>interval_tree()</code> indexes intervals by chromosome, sorted by start, for repeated
+          overlap queries:
         </p>
         <pre><code class="language-biolang"># Create intervals (positional args: chrom, start, end, strand)
 let exon1 = interval("chr1", 1000, 2000, "+")
@@ -128,7 +130,9 @@ println("Overlapping:", hits)</code></pre>
         <h2>K-mer Analysis</h2>
         <p>
           K-mer counting and analysis is a fundamental primitive in sequence bioinformatics.
-          BioLang provides optimized k-mer functions that use bit-packed encoding for k &le; 32:
+          <code>kmer_count()</code> packs each k-mer into a 64-bit integer (2 bits per base), so it
+          handles k from 1 to 32, and it counts canonical k-mers (a k-mer and its reverse complement
+          are counted together):
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCG"
 
@@ -136,19 +140,19 @@ println("Overlapping:", hits)</code></pre>
 let counts = kmer_count(seq, 4)
 
 # Extract minimizers for sketching
-let mins = minimizers(seq, 21, 11)</code></pre>
+let mins = minimizers(seq, 5, 4)</code></pre>
 
         <h2>Alignment &amp; Motifs</h2>
         <p>
           Local and global sequence alignment with configurable scoring matrices, plus
           position weight matrix (PWM) scanning for motif discovery:
         </p>
-        <pre><code class="language-biolang"># Pairwise alignment (native only — requires bl CLI)
+        <pre><code class="language-biolang"># Pairwise alignment (global by default)
 let result = align(dna"ATCGATCG", dna"ATCAATCG")
 println(result.score)
 println(result.cigar)
 
-# Motif finding (works in WASM playground)
+# Motif finding
 let hits = motif_find(dna"ATCGATCGATCGATCG", "ATCG")
 println(hits)</code></pre>
 
@@ -187,14 +191,17 @@ println(result)</code></pre>
           <li><a href="kmers.html" class="text-violet-400 hover:text-violet-300">K-mers</a> &mdash; K-mer counting and analysis</li>
           <li><a href="alignment.html" class="text-violet-400 hover:text-violet-300">Alignment</a> &mdash; Pairwise sequence alignment</li>
           <li><a href="motifs.html" class="text-violet-400 hover:text-violet-300">Motifs</a> &mdash; Motif finding and PWM scanning</li>
-          <li><a href="advanced.html" class="text-violet-400 hover:text-violet-300">Advanced</a> &mdash; UMAP, clustering, enrichment, sketching</li>
+          <li><a href="advanced.html" class="text-violet-400 hover:text-violet-300">Advanced</a> &mdash; Pattern search, restriction sites, windows, GC skew, entropy</li>
+          <li><a href="population.html" class="text-violet-400 hover:text-violet-300">Population Genetics &amp; RNA-seq</a> &mdash; Hardy-Weinberg, FST, LD decay, TPM and RPKM</li>
+          <li><a href="oric.html" class="text-violet-400 hover:text-violet-300">oriC Prediction</a> &mdash; The oric package</li>
         </ul>
 
         <section id="gene-type" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">Gene Type</h2>
-          <p class="text-slate-400 mb-4">First-class gene representation with symbol, coordinates, and metadata.</p>
-          <pre><code class="language-biolang"># Look up a gene by symbol
-let brca1 = gene("BRCA1")
+          <p class="text-slate-400 mb-4">A gene value holding a symbol, coordinates and metadata. <code>gene()</code> builds
+          one from the fields you give it; it does not look anything up. <code>gene("BRCA1")</code> makes a gene with only a symbol.</p>
+          <pre><code class="language-biolang"># Build a gene from its fields (GRCh38 coordinates)
+let brca1 = gene({symbol: "BRCA1", chrom: "chr17", start: 43044295, end: 43125483, strand: "-"})
 
 # Field access
 println(brca1.symbol, "on", brca1.chrom, brca1.start, "-", brca1.end)

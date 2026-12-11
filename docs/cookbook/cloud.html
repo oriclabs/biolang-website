@@ -23,9 +23,13 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Cloud Data</h1>
-        <p>BioLang supports direct interaction with cloud storage services for
-        downloading reference data, uploading results, and working with remote
-        datasets without manual transfer steps.</p>
+        <p>BioLang has functions for copying files to and from cloud storage and web
+        servers. The S3 and GCS functions run the AWS CLI (<code>aws</code>) and
+        <code>gsutil</code>, so those must be installed and signed in; they return a record
+        with <code>path</code> and <code>size</code>, and fail with an error when the tool
+        exits with a non-zero code. <code>download()</code> and <code>ftp_download()</code> are
+        built in. There are no Azure functions; call the <code>az</code> CLI through
+        <code>shell()</code>.</p>
 
         <h2>AWS S3</h2>
 
@@ -33,7 +37,8 @@
         <pre><code class="language-biolang"># Download a file from S3 (uses s3:// URL syntax)
 s3_download("s3://my-genomics-bucket/references/GRCh38.fa", "refs/GRCh38.fa")
 
-# If dest is omitted, downloads to ~/.biolang/data/downloads/
+# If the local path is omitted, the file goes to ~/.biolang/downloads/
+# (or $BIOLANG_DATA_DIR/downloads/)
 s3_download("s3://my-genomics-bucket/data/large_file.bam", "data/sample.bam")
 println("Download complete")</code></pre>
 
@@ -44,7 +49,7 @@ s3_upload("results/analysis.tsv", "s3://my-results-bucket/project_001/analysis.t
 # Upload multiple files
 let files = glob("results/*.tsv")
 for f in files {
-  s3_upload(f"results/{f}", f"s3://my-results-bucket/project_001/{f}")
+  s3_upload(f, f"s3://my-results-bucket/project_001/{basename(f)}")
   println(f"Uploaded {f}")
 }</code></pre>
 
@@ -56,7 +61,7 @@ for obj in objects {
   println(f"{obj.name} ({obj.size} bytes)")
 }
 
-# Find all FASTQ files in a bucket
+# Find all FASTQ files under a prefix (name is relative to the prefix listed)
 let fastq_files = s3_list("s3://genomics-data/fastq/")
   |> filter(|obj| ends_with(obj.name, ".fq.gz"))
 
@@ -64,7 +69,7 @@ println(f"Found {len(fastq_files)} FASTQ files")
 
 # Download, then process locally
 s3_download("s3://my-bucket/data/counts.csv", "counts.csv")
-let data = read_csv("data/counts.csv")
+let data = read_csv("counts.csv")
   |> filter(|row| int(row["count"]) > 10)
 println(f"Filtered rows: {len(data)}")</code></pre>
 
@@ -131,7 +136,14 @@ println(result.stdout)</code></pre>
         <h2>HTTP/FTP Downloads</h2>
 
         <h3>Downloading reference data</h3>
-        <pre><code class="language-biolang"># Download reference genomes and databases
+        <p><code>download(url, path?)</code> fetches over HTTP or HTTPS. It honours the
+        <code>HTTPS_PROXY</code>, <code>HTTP_PROXY</code>, <code>ALL_PROXY</code> and
+        <code>NO_PROXY</code> variables and trusts the system's certificates plus any in
+        <code>SSL_CERT_FILE</code>. It does not create missing folders, so make the
+        destination folder first.</p>
+        <pre><code class="language-biolang"># illustrative: downloads about a gigabyte of reference data
+# Download reference genomes and databases
+mkdir("refs")
 download(
   "https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/dna/Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz",
   "refs/GRCh38.fa.gz"
@@ -167,17 +179,22 @@ println("All downloads complete")</code></pre>
 
         <h2>Remote File Access</h2>
 
-        <h3>Streaming from URLs</h3>
-        <pre><code class="language-biolang"># Read directly from a URL without downloading the full file
-let vcf_count = read_vcf("https://example.com/data/variants.vcf.gz")
-  |> filter(|v| v.chrom == "chr22" && v.filter == "PASS")
-  |> count
+        <h3>Reading remote files</h3>
+        <p><code>read_csv</code> accepts an <code>http://</code> or <code>https://</code> URL
+        and fetches the whole file (a URL ending in <code>.tsv</code> is read as tab-separated).
+        <code>read_tsv</code> and the sequence and genomics readers (<code>read_fasta</code>,
+        <code>read_vcf</code>, <code>read_bam</code> and the rest) take local paths only, so
+        download the file first.</p>
+        <pre><code class="language-biolang"># illustrative: downloads a large file from Ensembl
+# Download, then stream the local copy
+let cds = download(
+  "https://ftp.ensembl.org/pub/release-112/fasta/homo_sapiens/cds/Homo_sapiens.GRCh38.cds.all.fa.gz",
+  "GRCh38.cds.fa.gz"
+)
 
-println(f"PASS variants on chr22: {vcf_count}")
-
-# Stream FASTA from a URL
-let genes = read_fasta("https://ftp.ensembl.org/pub/current/fasta/homo_sapiens/cds/Homo_sapiens.GRCh38.cds.all.fa.gz")
-  |> filter(|r| contains(r.id, "BRCA1"))
+# Ensembl puts the gene symbol in the header description
+let genes = read_fasta(cds.path)
+  |> filter(|r| contains(r.description, "gene_symbol:BRCA1 "))
   |> collect
 
 println(f"BRCA1 transcripts: {len(genes)}")</code></pre>
@@ -195,10 +212,10 @@ download(signed_url, "downloaded_report.html")</code></pre>
         <h2>Cloud Configuration</h2>
 
         <h3>Credential management</h3>
-        <pre><code class="language-biolang"># BioLang's cloud builtins use standard CLI tools under the hood:
-# AWS: aws CLI reads ~/.aws/credentials, AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY
-# GCS: gsutil reads GOOGLE_APPLICATION_CREDENTIALS, gcloud auth
-# Azure: az CLI reads AZURE_STORAGE_ACCOUNT + AZURE_STORAGE_KEY
+        <pre><code class="language-biolang"># BioLang does not handle cloud credentials itself; the CLI tools do:
+# AWS (s3_*): the aws CLI reads ~/.aws/credentials or AWS_ACCESS_KEY_ID + AWS_SECRET_ACCESS_KEY
+# GCS (gcs_*): gsutil uses gcloud auth or GOOGLE_APPLICATION_CREDENTIALS
+# Azure (through shell): the az CLI reads AZURE_STORAGE_ACCOUNT + AZURE_STORAGE_KEY
 
 # Verify credentials are configured
 let aws_check = shell("aws sts get-caller-identity")

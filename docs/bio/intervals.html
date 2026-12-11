@@ -26,8 +26,9 @@
         <p>
           Genomic intervals are a fundamental abstraction in bioinformatics, representing
           regions on a chromosome or contig. BioLang provides the <code>Interval</code> type
-          as a first-class value with set-theoretic operations, an implicit interval tree for
-          efficient overlap queries, and windowing functions for sliding-window analyses.
+          as a first-class value, set operations on tables of intervals (BED-style tables with
+          <code>chrom</code>, <code>start</code> and <code>end</code> columns), an index for repeated
+          overlap queries, and windowing functions for sliding-window analyses.
         </p>
 
         <h2>Creating Intervals</h2>
@@ -98,8 +99,11 @@ width(region)      # =&gt; [1] 1000</code></pre>
 
         <h2>Intersect</h2>
         <p>
-          <code>intersect()</code> returns the overlapping portion of two intervals. If they do
-          not overlap, it returns <code>nil</code>:
+          <code>intersect(a, b)</code> takes two tables with <code>chrom</code>, <code>start</code>
+          and <code>end</code> columns and returns the rows of <code>a</code> that overlap any row
+          of <code>b</code>, each row once and not clipped. It does not accept
+          <code>Interval</code> values. For the overlapping part itself, use
+          <a href="#bed-intersect"><code>bed_intersect()</code></a>:
         </p>
         <!-- block-equivalents: intervals-intersect -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -163,8 +167,11 @@ cat(length(shared), &quot;overlapping regions\n&quot;)</code></pre>
 
         <h2>Merge</h2>
         <p>
-          <code>merge()</code> combines overlapping or book-ended intervals into a single
-          contiguous interval. On collections, it merges all overlapping intervals:
+          <code>merge_intervals(table)</code> sorts a table's rows and collapses overlapping or
+          book-ended ones into single intervals. The result has only <code>chrom</code>,
+          <code>start</code> and <code>end</code>; to keep the other columns, use
+          <a href="#bed-merge"><code>bed_merge()</code></a>. (<code>merge()</code> is a different
+          function: it combines two records.)
         </p>
         <!-- block-equivalents: intervals-merge -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -227,8 +234,10 @@ cat(length(merged), &quot;merged regions\n&quot;)</code></pre>
 
         <h2>Subtract</h2>
         <p>
-          <code>subtract()</code> removes the portion of one interval that overlaps with another.
-          The result may be zero, one, or two intervals:
+          <code>subtract(a, b)</code> returns the rows of table <code>a</code> that overlap no row
+          of <code>b</code>; a row that overlaps is dropped whole. To remove only the overlapping
+          bases, splitting a row where needed, use
+          <a href="#bed-subtract"><code>bed_subtract()</code></a>:
         </p>
         <!-- block-equivalents: intervals-subtract -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -292,8 +301,12 @@ cat(length(clean_exons), &quot;clean exon regions\n&quot;)</code></pre>
 
         <h2>Closest</h2>
         <p>
-          <code>closest()</code> finds the nearest interval in a collection to a query interval.
-          Returns both the interval and the distance, measured between the two intervals' midpoints, so intervals that overlap can still be some distance apart. For the distance bedtools reports, 0 when they overlap, use <code>bed_closest()</code>:
+          <code>closest(a, b)</code> returns every row of table <code>a</code> with a
+          <code>distance</code> column: the distance to the nearest row of <code>b</code> on the same
+          chromosome, measured between the two intervals' midpoints, so intervals that overlap can
+          still be some distance apart. It does not say which row of <code>b</code> was nearest. For
+          the matching row and the distance bedtools reports, 0 when they overlap, use
+          <a href="#bed-closest"><code>bed_closest()</code></a>:
         </p>
         <!-- block-equivalents: intervals-closest -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -367,8 +380,12 @@ print(result)</code></pre>
 
         <h2>Interval Tree</h2>
         <p>
-          For repeated overlap queries against a large collection, build an interval tree
-          for O(log n + k) query time instead of O(n):
+          For repeated overlap queries against one collection, build an index with
+          <code>interval_tree()</code>. It sorts the intervals of each chromosome by start, so a
+          query binary-searches past every interval that starts after the query ends and checks
+          only the ones before it. <code>query_overlaps(tree, chrom, start, end)</code> returns the
+          overlapping rows as a table, and <code>query_nearest(tree, chrom, pos, k)</code> the
+          <code>k</code> nearest:
         </p>
         <pre><code class="language-biolang"># Build an interval tree from a BED file
 let tree = read_bed("data/regions.bed") |&gt; interval_tree()
@@ -383,8 +400,9 @@ println(nearest)</code></pre>
 
         <h2>Sliding Window Analysis</h2>
         <p>
-          Use <code>windows()</code> to extract typed sliding windows of a given size for
-          genome-wide analyses:
+          <code>windows(seq, size, step)</code> returns sliding windows of a sequence as a table
+          with <code>pos</code> (0-based start), <code>end</code>, <code>length</code> and
+          <code>seq</code> columns:
         </p>
         <pre><code class="language-biolang"># Sliding-window GC content
 let seq = dna"ATCGATCGATCGATCGATCGATCG"
@@ -406,9 +424,10 @@ let genes = read_bed("data/regions.bed")
 let peaks = read_bed("data/regions.bed")
 let repeats = read_bed("data/regions.bed")
 
-# Use flank() to get upstream regions (2kb).
+# Use flank() to get the 2 kb upstream of each gene. "5'" follows the strand;
+# with no side argument flank() returns both flanks.
 # flank() works on records, so convert the table and back
-let promoters = genes |> to_records |> flank(2000) |> to_table
+let promoters = genes |> to_records |> flank(2000, "5'") |> to_table
 
 # Intersect with peaks, then subtract repeats, then merge
 let result = intersect(promoters, peaks)
@@ -469,7 +488,7 @@ print(length(hits))   # =&gt; [1] 1</code></pre>
         </div>
         <!-- /block-equivalents -->
 
-        <h3>bed_intersect(a, b)</h3>
+        <h3 id="bed-intersect">bed_intersect(a, b)</h3>
         <p>
           For each row in table <code>a</code>, finds every overlapping row in table <code>b</code>
           (same <code>chrom</code>, overlapping coordinates). Returns a table containing all
@@ -484,54 +503,50 @@ print(length(hits))   # =&gt; [1] 1</code></pre>
           Rows in <code>a</code> with no overlap in <code>b</code> are dropped. To keep them,
           use <code>bed_closest()</code> with a distance filter instead.
         </p>
-        <pre><code class="language-biolang"># Find CDS intervals that overlap a variant set
-let cds    = read_bed("annotation/cds.bed")
-let vcf    = read_bed("variants/snps.bed")   # bed3+ export from VCF
+        <pre><code class="language-biolang"># Which regions of interest overlap an exon, and by how much
+let exons   = read_bed("data/exons.bed")
+let regions = read_bed("data/regions.bed")
 
-let coding_variants = bed_intersect(cds, vcf)
+let overlaps = bed_intersect(regions, exons)
 
-# coding_variants now has all cds columns plus overlap_start, overlap_end, overlap_length
-println(nrow(coding_variants), "variants fall inside coding sequence")
+# overlaps has every regions column plus overlap_start, overlap_end, overlap_length
+println(nrow(overlaps), "region-exon overlaps")
 
-# Filter to only variants with at least 1 bp overlap (always true for bed_intersect,
-# but useful after a join that may produce zero-length artefacts)
-let confirmed = coding_variants |> filter(|r| r.overlap_length > 0)
-
-# Summarise per gene
-confirmed
-  |> group_by("gene_id")
-  |> summarize(|gene_id, rows| {
-       { gene_id: gene_id, variant_count: len(rows) }
+# Summarise per region (read_bed names the fourth column "name")
+overlaps
+  |&gt; group_by("name")
+  |&gt; summarize(|name, rows| {
+       { name: name, exon_count: len(rows), overlap_bp: rows |&gt; col("overlap_length") |&gt; sum() }
      })
-  |> sort_by(|row| -row.variant_count)
-  |> println()</code></pre>
+  |&gt; sort_by(|row| -row.overlap_bp)
+  |&gt; println()</code></pre>
 
-        <h3>bed_subtract(a, b)</h3>
+        <h3 id="bed-subtract">bed_subtract(a, b)</h3>
         <p>
           Removes all bases in <code>b</code> from the intervals in <code>a</code>. An interval
           in <code>a</code> that is only <em>partially</em> covered by <code>b</code> is split
           into one or two shorter intervals. The returned table has the same columns as <code>a</code>;
           extra columns from <code>b</code> are not included.
         </p>
-        <pre><code class="language-biolang"># Mask repeat regions from a gene annotation before peak analysis
-let genes   = read_bed("annotation/genes.bed")
-let repeats = read_bed("annotation/repeatmasker.bed")
+        <pre><code class="language-biolang"># Remove the exonic bases from the regions of interest
+let exons   = read_bed("data/exons.bed")
+let regions = read_bed("data/regions.bed")
 
-let clean_genes = bed_subtract(genes, repeats)
+let outside = bed_subtract(regions, exons)
 
-println(nrow(genes),       "input gene intervals")
-println(nrow(clean_genes), "intervals after repeat masking")
+println(nrow(regions), "input regions")
+println(nrow(outside), "pieces left outside exons")
 
 # Compare total coverage before and after
-let bp_before = genes       |> map(|r| r.end - r.start) |> sum()
-let bp_after  = clean_genes |> map(|r| r.end - r.start) |> sum()
+let bp_before = regions |&gt; map(|r| r.end - r.start) |&gt; sum()
+let bp_after  = outside |&gt; map(|r| r.end - r.start) |&gt; sum()
 
-println("Repeat content removed:", bp_before - bp_after, "bp")
+println("Exonic bases removed:", bp_before - bp_after, "bp")
 
-# Write masked annotation for downstream analysis
-write_bed(clean_genes, "annotation/genes_masked.bed")</code></pre>
+# Write the masked regions for downstream analysis
+write_bed(outside, "regions_outside_exons.bed")</code></pre>
 
-        <h3>bed_merge(a, gap?)</h3>
+        <h3 id="bed-merge">bed_merge(a, gap?)</h3>
         <p>
           Merges overlapping or adjacent intervals within <code>a</code>. The optional
           <code>gap</code> parameter (default <code>0</code>) allows intervals separated by at
@@ -541,71 +556,52 @@ write_bed(clean_genes, "annotation/genes_masked.bed")</code></pre>
           non-coordinate columns are taken from the <strong>first row</strong> of each merged
           group.
         </p>
-        <pre><code class="language-biolang"># Merge overlapping exons produced by an RNA-seq assembler
-let raw_exons = read_bed("rnaseq/assembled_exons.bed")
+        <pre><code class="language-biolang">let exons = read_bed("data/exons.bed")
 
 # Strict merge: only overlapping / book-ended intervals
-let merged_strict = bed_merge(raw_exons)
-println(nrow(merged_strict), "exons after strict merge")
+let merged_strict = bed_merge(exons)
+println(nrow(merged_strict), "blocks after strict merge")
 
-# Permissive merge: also join exons separated by &lt;= 50 bp (e.g. small introns)
-let merged_50 = bed_merge(raw_exons, 50)
-println(nrow(merged_50), "exons after 50 bp gap merge")
+# Permissive merge: also join exons separated by &lt;= 1000 bp
+let merged_1kb = bed_merge(exons, 1000)
+println(nrow(merged_1kb), "blocks after a 1 kb gap merge")
 
-# Typical ChIP-seq workflow: load peaks, merge, write
-read_bed("chipseq/peaks.bed")
-  |> bed_merge(0)
-  |> write_bed("chipseq/peaks_merged.bed")
+# Merge and write in one pipeline
+read_bed("data/exons.bed")
+  |&gt; bed_merge(1000)
+  |&gt; write_bed("exon_blocks.bed")
 
-# Count how many raw peaks collapsed into each merged region
-let with_counts =
-  bed_intersect(merged_strict, raw_exons)
-    |> group_by("chrom")
-    |> summarize(|chrom, rows| {
-         { chrom: chrom, source_count: len(rows) }
-       })
-println(with_counts)</code></pre>
+# How many exons went into each merged block
+bed_intersect(merged_1kb, exons)
+  |&gt; group_by("name")
+  |&gt; summarize(|name, rows| {
+       { block: name, exons: len(rows) }
+     })
+  |&gt; println()</code></pre>
 
-        <h3>bed_closest(a, b)</h3>
+        <h3 id="bed-closest">bed_closest(a, b)</h3>
         <p>
           For each row in <code>a</code>, finds the single nearest row in <code>b</code> on the
           same chromosome. The <code>distance</code> column is <code>0</code> when the intervals
           overlap; otherwise it is the number of bases between the nearest endpoints. Columns
           from <code>b</code> are prefixed with <code>b_</code> to avoid name collisions.
         </p>
-        <pre><code class="language-biolang"># Assign each ChIP-seq peak to its nearest annotated gene
-let peaks = read_bed("chipseq/peaks_merged.bed")
-let genes = read_bed("annotation/genes.bed")   # must have chrom, start, end, gene_name
+        <pre><code class="language-biolang"># Assign each region to its nearest exon
+let regions = read_bed("data/regions.bed")
+let exons   = read_bed("data/exons.bed")
 
-let peak_gene = bed_closest(peaks, genes)
+let nearest = bed_closest(regions, exons)
 
-# peak_gene columns: all peak cols + b_chrom, b_start, b_end, b_gene_name, distance
+# Columns: every regions column, then b_chrom, b_start, b_end, b_name,
+# b_score, b_strand, distance. A row with no exon on its chromosome gets nil.
 
-# Keep only peaks within 50 kb of a gene
-let proximal = peak_gene |> filter(|r| r.distance &lt;= 50000)
-println(nrow(proximal), "peaks within 50 kb of a gene")
+# Keep the regions within 1 kb of an exon
+let proximal = nearest |&gt; filter(|r| r.distance != nil &amp;&amp; r.distance &lt;= 1000)
+println(nrow(proximal), "regions within 1 kb of an exon")
 
-# Summarise: how many peaks per gene, and what is the median distance?
 proximal
-  |> group_by("b_gene_name")
-  |> summarize(|gene_name, rows| {
-       {
-         gene_name: gene_name,
-         peak_count: len(rows),
-         median_distance: rows |> col("distance") |> median()
-       }
-     })
-  |> sort_by(|row| -row.peak_count)
-  |> head(20)
-  |> println()
-
-# Full pipeline: load → merge peaks → assign genes → filter → export
-read_bed("chipseq/peaks.bed")
-  |> bed_merge(100)
-  |> bed_closest(genes)
-  |> filter(|r| r.distance &lt;= 10000)
-  |> select("chrom", "start", "end", "b_gene_name", "distance")
-  |> write_bed("chipseq/peak_gene_assignments.bed")</code></pre>
+  |&gt; select("name", "b_name", "distance")
+  |&gt; println()</code></pre>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
           <p class="text-slate-400 mb-4">

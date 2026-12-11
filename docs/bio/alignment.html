@@ -25,21 +25,24 @@
         <h1>Sequence Alignment</h1>
         <p>
           BioLang provides pairwise sequence alignment via <code>align()</code>, supporting
-          global (Needleman-Wunsch), local (Smith-Waterman), and semi-global modes.
-          The implementation uses a linear gap score and returns a structured result including
+          global (Needleman-Wunsch), local (Smith-Waterman), semi-global, overlap and fitting modes.
+          Gaps are scored linearly unless a gap-open score is given, and a substitution matrix
+          can replace the match and mismatch scores for proteins. The result is a record with
           the gapped sequences, identity fraction, alignment score, and a CIGAR string.
         </p>
 
-        <h2 id="align">align(seq1, seq2, mode?, match?, mismatch?, gap?)</h2>
+        <h2 id="align">align(seq1, seq2, mode?, match?, mismatch?, gap?, gap_open?, matrix?)</h2>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>seq1</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>First sequence</td></tr>
             <tr><td><code>seq2</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>Second sequence</td></tr>
-            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code>, or <code>"semi"</code></td></tr>
+            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code> (or <code>"sw"</code>), <code>"semiglobal"</code> (or <code>"sg"</code>; end gaps of both sequences are free), <code>"overlap"</code>, or <code>"fitting"</code> (all of <code>seq2</code> against a window of <code>seq1</code>). Any other string, <code>"semi"</code> included, runs a global alignment.</td></tr>
             <tr><td><code>match</code></td><td>Int</td><td><code>2</code></td><td>Score for a matching base or residue</td></tr>
             <tr><td><code>mismatch</code></td><td>Int</td><td><code>-1</code></td><td>Score for a mismatch</td></tr>
-            <tr><td><code>gap</code></td><td>Int</td><td><code>-2</code></td><td>Linear gap score</td></tr>
+            <tr><td><code>gap</code></td><td>Int</td><td><code>-2</code></td><td>Score for each gap position</td></tr>
+            <tr><td><code>gap_open</code></td><td>Int</td><td><code>0</code></td><td>Extra score for opening a gap; 0 keeps the scoring linear</td></tr>
+            <tr><td><code>matrix</code></td><td>Str</td><td><code>nil</code></td><td><code>"blosum62"</code>, <code>"blosum45"</code> or <code>"pam250"</code>, used instead of <code>match</code> and <code>mismatch</code></td></tr>
           </tbody>
         </table>
         <p>Returns a record:</p>
@@ -49,6 +52,8 @@
             <tr><td><code>score</code></td><td>Int</td><td>Alignment score</td></tr>
             <tr><td><code>aligned_a</code></td><td>Str</td><td>First sequence with gap characters (<code>-</code>)</td></tr>
             <tr><td><code>aligned_b</code></td><td>Str</td><td>Second sequence with gap characters</td></tr>
+            <tr><td><code>aligned1</code>, <code>aligned2</code></td><td>Str</td><td>The same two strings under their other names</td></tr>
+            <tr><td><code>gaps</code></td><td>Int</td><td>Number of gap columns</td></tr>
             <tr><td><code>identity</code></td><td>Float</td><td>Identical columns ÷ alignment length</td></tr>
             <tr><td><code>cigar</code></td><td>Str</td><td>CIGAR string: M=match, X=mismatch, I=insertion, D=deletion</td></tr>
           </tbody>
@@ -233,8 +238,8 @@ cat(&quot;CIGAR:   &quot;, cigar, &quot;\n&quot;)</code></pre>
 
         <h3>Batch pairwise alignment</h3>
         <pre><code class="language-biolang"># Align all FASTA records against a single reference
-let ref_seq  = dna"ATCGATCGATCGATCG"
-let queries  = fasta("queries.fa") |> map(|r| r.seq)
+let ref_seq  = dna"ATGGATTTCAAGCTAATATACC"
+let queries  = read_fasta("data/sequences.fasta") |> map(|r| r.seq)
 
 let hits = queries |> map(|q| {
     let r = align(ref_seq, q, "local")
@@ -245,7 +250,13 @@ hits |> sort(|a, b| b.score - a.score) |> head(10) |> each(println)</code></pre>
 
         <h2 id="consensus">consensus(seqs)</h2>
         <p>
-          Build a plurality-vote consensus string from a list of already-aligned sequences.
+          Build a plurality-vote consensus string from a list of already-aligned nucleotide
+          sequences. Each column counts <code>A</code>, <code>C</code>, <code>G</code> and
+          <code>T</code> (<code>U</code> counts as <code>T</code>); gaps and other characters are
+          not counted, and a tie goes to the first of A, C, G, T. A column with none of the four,
+          such as an all-gap column, comes out as <code>A</code>, so remove those columns first.
+          In the example below the fifth column has one <code>T</code> and two gaps, so it is
+          <code>T</code>.
         </p>
         <!-- block-equivalents: alignment-consensus -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
