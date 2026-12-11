@@ -77,16 +77,16 @@ func main() {
 	}
 	defer s.Close()
 
-	gc, _ := s.Call("gc_content", biolang.DNA("ATGCGC"))
+	gc, _ := s.GcContent(biolang.DNA("ATGCGC"))
 	fmt.Println(gc) // 0.6666666666666666
 
-	rc, _ := s.Call("reverse_complement", biolang.DNA("ATGC"))
+	rc, _ := s.ReverseComplement(biolang.DNA("ATGC"))
 	fmt.Printf("%T %v\n", rc, rc) // biolang.DNA GCAT
 
-	mean, _ := s.Call("mean", []float64{1, 2, 4.5})
+	mean, _ := s.Mean([]float64{1, 2, 4.5})
 	fmt.Println(mean) // 2.5
 
-	fmt.Println(lib.Version()) // 1.8.0
+	fmt.Println(lib.Version()) // 1.9.0
 }</code></pre>
         <p>
           Run it with the library you downloaded. It prints <code>0.6666666666666666</code> first, then
@@ -94,6 +94,13 @@ func main() {
         </p>
         <pre><code class="language-bash">BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .
 # PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; go run .</code></pre>
+        <p>
+          Every builtin is a method on the session, named in CamelCase (<code>gc_content</code> is
+          <code>GcContent</code>), with its signature and summary in its doc comment. Required
+          arguments come first; optional ones follow as trailing arguments. A method returns
+          <code>(any, error)</code>. <code>s.Call(name, args...)</code> does the same by name, and also
+          calls functions your BioLang code defined.
+        </p>
 
         <h2>Sessions</h2>
         <p>
@@ -187,7 +194,7 @@ for _, row := range top.(biolang.Table).Records() {
 
         <h2>Errors, printing and interrupts</h2>
         <pre><code class="language-go">var bioErr *biolang.Error
-if _, err := s.Call("gc_content", 42); errors.As(err, &amp;bioErr) {
+if _, err := s.GcContent(42); errors.As(err, &amp;bioErr) {
 	fmt.Println(bioErr.Kind)    // TypeError
 	fmt.Println(bioErr.Message) // gc_content() requires DNA or RNA, got Int
 }

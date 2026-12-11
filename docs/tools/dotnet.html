@@ -69,13 +69,20 @@ using BioLang;
 
 using var session = new Session();
 
-var gc = session.Call("gc_content", Wire.Dna("ATGCGC")).ValueOrThrow();
+var gc = session.GcContent(Wire.Dna("ATGCGC"));
 Console.WriteLine(gc);                            // 0.6666666666666666
 
-var rc = session.Call("reverse_complement", Wire.Dna("ATGC")).ValueOrThrow();
+var rc = session.ReverseComplement(Wire.Dna("ATGC"));
 Console.WriteLine(rc!.ToJsonString());            // {"$dna":"GCAT"}
 
-Console.WriteLine(Session.EngineVersion);         // 1.8.0</code></pre>
+Console.WriteLine(Session.EngineVersion);         // 1.9.0</code></pre>
+        <p>
+          Every builtin is a method on the session, named in PascalCase
+          (<code>gc_content</code> is <code>GcContent</code>), with its signature and summary in
+          IntelliSense. A method returns the value or throws <code>BioLangException</code>.
+          <code>Call</code> does the same by name, and also calls functions your BioLang code
+          defined.
+        </p>
 
         <h2>Sessions</h2>
         <p>
@@ -160,8 +167,8 @@ foreach (var row in top["$table"]!["rows"]!.AsArray())
           Int. When the type matters, send <code>6.0</code> as text:
         </p>
         <pre><code class="language-csharp">Console.WriteLine(Wire.From(new[] { 6.0, 2.5 })!.ToJsonString());   // [6,2.5]: 6 is an Int
-Console.WriteLine(session.Call("type", JsonNode.Parse("6.0")).ValueOrThrow());  // Float
-Console.WriteLine(session.Call("type", Wire.From(6.0)).ValueOrThrow());         // Int</code></pre>
+Console.WriteLine(session.Type(JsonNode.Parse("6.0")));  // Float
+Console.WriteLine(session.Type(Wire.From(6.0)));         // Int</code></pre>
         <p>
           Sequences are checked as BioLang's <code>dna()</code> checks them, and a misspelt
           <code>$</code> tag is an error, not a record.
@@ -174,7 +181,7 @@ Console.WriteLine(failed.ErrorMessage);                  // gc_content() require
 
 try
 {
-    session.Call("gc_content", 42).ValueOrThrow();
+    session.GcContent(42);
 }
 catch (BioLangException error)
 {
@@ -219,7 +226,7 @@ Console.WriteLine(session.Eval("1 + 1").ValueOrThrow()); // 2</code></pre>
 
         <h2>Versions and where it runs</h2>
         <p>
-          The package's version is the engine's: <code>BioLang</code> 1.8.0 runs engine 1.8.0. It needs
+          The package's version is the engine's: <code>BioLang</code> 1.9.0 runs engine 1.9.0. It needs
           .NET 8 or later, and carries the native library for Windows x64, Linux x64 and arm64 (glibc
           2.28 or later), and macOS on Intel and Apple Silicon. <code>new Session()</code> throws if the
           library it loads speaks a different interface version.

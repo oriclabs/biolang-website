@@ -89,15 +89,20 @@ Future&lt;void&gt; main() async {
   final bioLang = BioLang.open(Platform.environment['BIOLANG_LIBRARY']);
   final session = bioLang.session();
 
-  print(session.call('gc_content', [const Dna('ATGCGC')])); // 0.6666666666666666
-  print(session.call('reverse_complement', [const Dna('ATGC')])); // GCAT, a Dna
-  print(session.call('mean', [
-    [1.0, 2.0, 4.5]
-  ])); // 2.5
-  print(bioLang.version); // 1.8.0
+  print(session.gcContent(const Dna('ATGCGC'))); // 0.6666666666666666
+  print(session.reverseComplement(const Dna('ATGC'))); // GCAT, a Dna
+  print(session.mean([1.0, 2.0, 4.5])); // 2.5
+  print(bioLang.version); // 1.9.0
 
   session.close();
 }</code></pre>
+        <p>
+          Every builtin is a method on the session, named in lowerCamelCase
+          (<code>gc_content</code> is <code>gcContent</code>), with its signature and summary in the
+          editor. Optional arguments are optional positional parameters. A method returns the value
+          or throws <code>BioLangException</code>. <code>session.call(name, args)</code> does the
+          same by name, and also calls functions your BioLang code defined.
+        </p>
 
         <h2>Sessions</h2>
         <p>
@@ -169,7 +174,7 @@ print(session.eval('interval("chr1", 100, 200)')); // &lt;BioLang Interval&gt; c
 
         <h2>Errors, printing and interrupts</h2>
         <pre><code class="language-dart">try {
-  session.call('gc_content', [42]);
+  session.gcContent(42);
 } on BioLangException catch (e) {
   print(e.kind); // TypeError
   print(e.message); // gc_content() requires DNA or RNA, got Int
@@ -239,7 +244,7 @@ print(session.eval('1 + 1')); // 2</code></pre>
 
         <h2>Versions and where it runs</h2>
         <p>
-          The package's version is the engine's: <code>biolang</code> 1.8.0 runs engine 1.8.0. It needs
+          The package's version is the engine's: <code>biolang</code> 1.9.0 runs engine 1.9.0. It needs
           Dart 3.4 or later. The build hook compiles the engine for Android API 24 or later (arm64-v8a,
           armeabi-v7a and x86_64; run on an emulator), Windows and Linux. macOS and iOS should build the
           same way but have not yet been run. <code>BioLang.open()</code> fails if the library speaks a
