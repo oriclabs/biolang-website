@@ -128,6 +128,9 @@ go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the rele
           </table>
         </div>
         <p>
+          Each also has an API reference generated from its source, and a list of every builtin in that language's call form: Python (<a href="python-api.html">API</a>, <a href="python-builtins.html">builtins</a>), R (<a href="r-api.html">API</a>, <a href="r-builtins.html">builtins</a>), JavaScript (<a href="javascript-api.html">API</a>, <a href="javascript-builtins.html">builtins</a>), .NET (<a href="dotnet-api.html">API</a>, <a href="dotnet-builtins.html">builtins</a>), Go (<a href="go-api.html">API</a>, <a href="go-builtins.html">builtins</a>), Dart (<a href="dart-api.html">API</a>, <a href="dart-builtins.html">builtins</a>), C (<a href="c-api.html">API</a>, <a href="c-builtins.html">builtins</a>).
+        </p>
+        <p>
           A BioLang value with no form in your language (a stream, an interval, a function) comes back as
           an opaque value that shows its type and text. In Python and R you can pass it back to BioLang
           unchanged; in Go, .NET, Dart and C it cannot be sent back.
