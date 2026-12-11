@@ -169,7 +169,11 @@ jobs:
           # The CI job in the biolang repo builds without it, so every pack is
           # still bundled and checked there; this only limits what the site serves.
           node scripts/build-packs.mjs --out website/packs --public
-          node scripts/generate-pack-docs.mjs --out website/docs/examples
+          # The Rosalind pages are committed, and regenerated here from the
+          # pack.toml files of the BioLang being published, so their counts
+          # follow it. They carry no code: the solutions are kept private, at
+          # Rosalind's request.
+          (cd website && BIOLANG_SOURCE=.. node scripts/generate-rosalind-pages.mjs)
 
       - name: Build sample-data bundle
         run: node scripts/build-data-bundle.mjs --out ../_core/website/packs
