@@ -52,8 +52,9 @@
 <li><a href="#sessions">Sessions</a>: <a href="#bl-session-open"><code>bl_session_open</code></a>, <a href="#bl-session-close"><code>bl_session_close</code></a>, <a href="#bl-output-fn"><code>bl_output_fn</code></a>, <a href="#bl-session-set-output"><code>bl_session_set_output</code></a>, <a href="#bl-session-interrupt"><code>bl_session_interrupt</code></a></li>
 <li><a href="#calls">Running code, calls and variables</a>: <a href="#bl-eval"><code>bl_eval</code></a>, <a href="#bl-call"><code>bl_call</code></a>, <a href="#bl-get"><code>bl_get</code></a>, <a href="#bl-set"><code>bl_set</code></a></li>
 <li><a href="#memory">Memory</a>: <a href="#bl-string-free"><code>bl_string_free</code></a></li>
+<li><a href="#other">Other</a>: <a href="#bl-handle-release"><code>bl_handle_release</code></a></li>
 </ul>
-<p>12 names in all.</p>
+<p>13 names in all.</p>
 <h2 id="version">Version</h2>
 <section id="bl-version">
 <h3><code>bl_version</code></h3>
@@ -74,7 +75,7 @@
 <section id="bl-session-close">
 <h3><code>bl_session_close</code></h3>
 <pre><code class="language-c">int32_t bl_session_close(uint64_t session);</code></pre>
-<p>Closes a session: 0 when it was open, -1 when there was none.</p>
+<p>Closes a session: 0 when it was open, -1 when there was none. A call running on it from another thread is interrupted and returns an &quot;Interrupted&quot; error; this waits for it to return before closing.</p>
 </section>
 <section id="bl-output-fn">
 <h3><code>bl_output_fn</code></h3>
@@ -117,6 +118,12 @@
 <h3><code>bl_string_free</code></h3>
 <pre><code class="language-c">void bl_string_free(char *text);</code></pre>
 <p>Frees a string returned above. Null is ignored.</p>
+</section>
+<h2 id="other">Other</h2>
+<section id="bl-handle-release">
+<h3><code>bl_handle_release</code></h3>
+<pre><code class="language-c">int32_t bl_handle_release(uint64_t session, uint64_t handle);</code></pre>
+<p>A value with no plain wire form (a Variant, an Interval, a Stream, a function...) comes out as {&quot;$handle&quot;: n, &quot;type&quot;: ..., &quot;text&quot;: ..., &quot;fields&quot;: {...}}: the session keeps the value, and {&quot;$handle&quot;: n} sent back in a call or set is that value. Handles last until released here or until the session closes. 0, or -1 when there is no such session or handle.</p>
 </section>
       </article>
     </main>

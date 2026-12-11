@@ -53,95 +53,19 @@ session.close();</code></pre>
 <h2 id="contents">Contents</h2>
 <ul>
 <li><a href="#loading">Loading the library</a>: <a href="#biolang"><code>BioLang</code></a></li>
-<li><a href="#sessions">Sessions</a>: <a href="#session"><code>Session</code></a>, <a href="#sessionbuiltins"><code>SessionBuiltins</code></a></li>
+<li><a href="#sessions">Sessions</a>: <a href="#sessionbuiltins"><code>SessionBuiltins</code></a></li>
 <li><a href="#values">Values</a>: <a href="#dna"><code>Dna</code></a>, <a href="#rna"><code>Rna</code></a>, <a href="#protein"><code>Protein</code></a>, <a href="#sequence"><code>What Dna, Rna and Protein share</code></a>, <a href="#bltuple"><code>BlTuple</code></a>, <a href="#bltable"><code>BlTable</code></a>, <a href="#matrix"><code>Matrix</code></a>, <a href="#opaque"><code>Opaque</code></a></li>
 <li><a href="#wire-format">The wire format</a>: <a href="#wire"><code>Wire</code></a></li>
 <li><a href="#errors">Errors</a>: <a href="#biolangexception"><code>BioLangException</code></a></li>
 </ul>
-<p>57 names in all.</p>
+<p>44 names in all.</p>
 <h2 id="loading">Loading the library</h2>
 <section id="biolang">
 <h3><code>BioLang</code></h3>
 <pre><code class="language-dart">class BioLang</code></pre>
 <p>The BioLang library: open it once, then open sessions from it.</p>
-<section id="biolang-biolang-open">
-<h4><code>BioLang.open</code></h4>
-<pre><code class="language-dart">factory BioLang.open([String? path])</code></pre>
-<p>Opens the library the package's build hook built and bundled with the program or app, or, given a <code>path</code>, the library at that path.</p>
-</section>
-<section id="biolang-interfaceversionspoken">
-<h4><code>interfaceVersionSpoken</code></h4>
-<pre><code class="language-dart">static const interfaceVersionSpoken = 1</code></pre>
-<p>The C interface version this package speaks.</p>
-</section>
-<section id="biolang-path">
-<h4><code>path</code></h4>
-<pre><code class="language-dart">final String? path</code></pre>
-<p>Where the library was loaded from; null for the bundled one.</p>
-</section>
-<section id="biolang-version">
-<h4><code>version</code></h4>
-<pre><code class="language-dart">String get version</code></pre>
-<p>The engine's version.</p>
-</section>
-<section id="biolang-interfaceversion">
-<h4><code>interfaceVersion</code></h4>
-<pre><code class="language-dart">int get interfaceVersion</code></pre>
-<p>The C interface version the loaded library speaks. <code>BioLang.open</code> refuses a library whose version is not <code>interfaceVersionSpoken</code>.</p>
-</section>
-<section id="biolang-session">
-<h4><code>session</code></h4>
-<pre><code class="language-dart">Session session({void Function(String text)? onOutput})</code></pre>
-<p>Opens a session. What it prints goes to <code>onOutput</code> after each call, by default to stdout.</p>
-</section>
 </section>
 <h2 id="sessions">Sessions</h2>
-<section id="session">
-<h3><code>Session</code></h3>
-<pre><code class="language-dart">class Session</code></pre>
-<p>A BioLang session: variables and functions persist from call to call.</p>
-<p>A session is a number the library looks up, not a pointer, so it can be used from any isolate: <code>evalAsync</code> runs a call on a background isolate, and <code>interrupt</code> stops it from this one. Calls to one session take turns. <code>close</code> it when done. A session that is never closed is closed when the garbage collector frees it, but that can be much later.</p>
-<section id="session-eval">
-<h4><code>eval</code></h4>
-<pre><code class="language-dart">Object? eval(String source)</code></pre>
-<p>Runs BioLang source and returns the value of its last expression.</p>
-</section>
-<section id="session-call">
-<h4><code>call</code></h4>
-<pre><code class="language-dart">Object? call(String function, [List&lt;Object?&gt; arguments = const []])</code></pre>
-<p>Calls a builtin, or a function this session defined, with Dart values.</p>
-</section>
-<section id="session-minusoperator-index">
-<h4><code>operator []</code></h4>
-<pre><code class="language-dart">Object? operator [](String name)</code></pre>
-<p>A session variable.</p>
-</section>
-<section id="session-minusoperator-index-minusassign">
-<h4><code>operator []=</code></h4>
-<pre><code class="language-dart">void operator []=(String name, Object? value)</code></pre>
-<p>Defines a session variable from a Dart value.</p>
-</section>
-<section id="session-evalasync">
-<h4><code>evalAsync</code></h4>
-<pre><code class="language-dart">Future&lt;Object?&gt; evalAsync(String source)</code></pre>
-<p>Runs <code>source</code> on a background isolate, so a long run does not block this one (in Flutter, the UI). <code>interrupt</code> stops it.</p>
-</section>
-<section id="session-interrupt">
-<h4><code>interrupt</code></h4>
-<pre><code class="language-dart">void interrupt()</code></pre>
-<p>Asks the running call to stop; it throws a <code>BioLangException</code> of kind <code>Interrupted</code>, and the session stays usable.</p>
-</section>
-<section id="session-close">
-<h4><code>close</code></h4>
-<pre><code class="language-dart">void close()</code></pre>
-<p>Ends the session's engine thread. Closing again does nothing.</p>
-</section>
-<section id="session-isclosed">
-<h4><code>isClosed</code></h4>
-<pre><code class="language-dart">bool get isClosed</code></pre>
-<p>Whether <code>close</code> has been called. A closed session throws a <code>BioLangException</code> of kind <code>SessionError</code> from every call.</p>
-</section>
-</section>
 <section id="sessionbuiltins">
 <h3><code>SessionBuiltins</code></h3>
 <pre><code class="language-dart">extension SessionBuiltins on Session</code></pre>
@@ -296,11 +220,11 @@ session.close();</code></pre>
 <section id="opaque">
 <h3><code>Opaque</code></h3>
 <pre><code class="language-dart">class Opaque</code></pre>
-<p>A BioLang value with no Dart form (a stream, an interval, a function...): its type and how BioLang displays it. It cannot be sent back.</p>
+<p>A BioLang value with no Dart form (a variant, an interval, a stream, a function...): its type, how BioLang displays it, and its fields when it has them. The session keeps the value under <code>handle</code>, so passing an Opaque back to the same session (in a call or a set) gives BioLang the value itself. Handles last until <code>Session.release</code> or the session closes.</p>
 <section id="opaque-opaque">
 <h4><code>Opaque()</code></h4>
-<pre><code class="language-dart">const Opaque(this.type, this.text)</code></pre>
-<p>A value of BioLang <code>type</code> that BioLang displays as <code>text</code>. The package makes these from results; it cannot send one back.</p>
+<pre><code class="language-dart">const Opaque(this.type, this.text, {this.handle, this.fields})</code></pre>
+<p>A value of BioLang <code>type</code> that BioLang displays as <code>text</code>. The package makes these from results, with the session's <code>handle</code> for the value and its <code>fields</code> when it has them.</p>
 </section>
 <section id="opaque-type">
 <h4><code>type</code></h4>
@@ -311,6 +235,16 @@ session.close();</code></pre>
 <h4><code>text</code></h4>
 <pre><code class="language-dart">final String text</code></pre>
 <p>How BioLang displays the value: <code>1..4</code>.</p>
+</section>
+<section id="opaque-handle">
+<h4><code>handle</code></h4>
+<pre><code class="language-dart">final int? handle</code></pre>
+<p>The session's number for the value; null for one that cannot go back.</p>
+</section>
+<section id="opaque-fields">
+<h4><code>fields</code></h4>
+<pre><code class="language-dart">final Map&lt;String, Object?&gt;? fields</code></pre>
+<p>The value's fields, for reading, when it has them.</p>
 </section>
 </section>
 <h2 id="wire-format">The wire format</h2>

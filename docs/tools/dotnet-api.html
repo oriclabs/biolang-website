@@ -45,7 +45,7 @@
 <li><a href="#values">Values</a>: <a href="#dna"><code>Dna</code></a>, <a href="#rna"><code>Rna</code></a>, <a href="#protein"><code>Protein</code></a>, <a href="#table"><code>Table</code></a></li>
 <li><a href="#wire-values">Wire values</a>: <a href="#wire"><code>Wire</code></a></li>
 </ul>
-<p>46 names in all.</p>
+<p>49 names in all.</p>
 <h2 id="sessions">Sessions</h2>
 <section id="session">
 <h3><code>Session</code></h3>
@@ -92,10 +92,20 @@
 <pre><code class="language-csharp">public Result Set(string name, JsonNode? value)</code></pre>
 <p>Defines a session variable from a wire value.</p>
 </section>
+<section id="session-release">
+<h4><code>Release</code></h4>
+<pre><code class="language-csharp">public Result Release(ulong handle)</code></pre>
+<p>Lets the session forget a value it sent out as <code>{&quot;$handle&quot;: n, ...}</code>, so its memory can go before the session closes. Sending <code>{&quot;$handle&quot;: n}</code> afterwards fails, and so does releasing it again: the result is a failure of kind &quot;ArgumentError&quot;.</p>
+</section>
+<section id="session-release-2">
+<h4><code>Release</code></h4>
+<pre><code class="language-csharp">public Result Release(JsonNode? value)</code></pre>
+<p><code>Release(ulong)</code> for the value a call gave back: an object with a <code>$handle</code>.</p>
+</section>
 <section id="session-onoutput">
 <h4><code>OnOutput</code></h4>
 <pre><code class="language-csharp">public void OnOutput(Action&lt;string&gt;? onOutput)</code></pre>
-<p>Sends what the session prints to <code>onOutput</code> as it is printed. It runs on the session's engine thread while a call waits; null puts printing back in each result's Output. The handler must not call back into this session.</p>
+<p>Sends what the session prints to <code>onOutput</code> as it is printed. It runs on the session's engine thread while a call waits; null puts printing back in each result's Output. The handler must not call back into this session. An exception it throws is dropped, as it cannot pass through the engine.</p>
 </section>
 <section id="session-interrupt">
 <h4><code>Interrupt</code></h4>
@@ -298,6 +308,7 @@ foreach (var gene in table.Column(&quot;gene&quot;)) Console.WriteLine(gene);</c
 <h3><code>Wire</code></h3>
 <pre><code class="language-csharp">public static class Wire</code></pre>
 <p>Wire values for the BioLang types JSON has no word for.</p>
+<p>A .NET double or float is a BioLang Float even when it is whole: 1.0 goes as <code>1.0</code>, not <code>1</code>, and NaN and the infinities as <code>{&quot;$float&quot;: &quot;NaN&quot;}</code> and so on.</p>
 <section id="wire-dna">
 <h4><code>Dna</code></h4>
 <pre><code class="language-csharp">public static JsonNode Dna(string bases)</code></pre>
@@ -323,10 +334,15 @@ foreach (var gene in table.Column(&quot;gene&quot;)) Console.WriteLine(gene);</c
 <pre><code class="language-csharp">public static JsonNode Table(string[] columns, params JsonNode?[][] rows)</code></pre>
 <p>A table from column names and rows of values.</p>
 </section>
+<section id="wire-columns">
+<h4><code>Columns</code></h4>
+<pre><code class="language-csharp">public static JsonNode Columns(params (string Name, IEnumerable Values)[] columns)</code></pre>
+<p>A table from named columns of plain .NET values (a <code>double[]</code>, a <code>List&lt;string&gt;</code>...), all the same length. Like a list from <code>From{T}</code>, it is copied now and written to JSON in one pass when it is sent, with no node for each cell; it is a value to send, and reads as an array or object only through its JSON text.</p>
+</section>
 <section id="wire-public-static-jsonnode-from-t">
 <h4><code>public static JsonNode? From&lt;T&gt;</code></h4>
 <pre><code class="language-csharp">public static JsonNode? From&lt;T&gt;(T value)</code></pre>
-<p>Plain .NET data (numbers, strings, lists, dictionaries) as a wire value. A double, float or decimal stays a Float even when whole, and NaN and the infinities go tagged; a ulong above <code>long.MaxValue</code> throws <code>ArgumentException</code>, as a BioLang Int is 64-bit signed. A <code>BioLang.Dna</code>, <code>BioLang.Rna</code>, <code>BioLang.Protein</code> or <code>BioLang.Table</code>, there or inside a list or dictionary, becomes its tagged wire value.</p>
+<p>Plain .NET data (numbers, strings, lists, dictionaries) as a wire value. A double, float or decimal stays a Float even when whole, and NaN and the infinities go tagged; a ulong above <code>long.MaxValue</code> throws <code>ArgumentException</code>, as a BioLang Int is 64-bit signed. A <code>BioLang.Dna</code>, <code>BioLang.Rna</code>, <code>BioLang.Protein</code> or <code>BioLang.Table</code>, there or inside a list or dictionary, becomes its tagged wire value. An array or list of numbers, strings or booleans is copied and written to JSON in one pass when it is sent, with no node for each element.</p>
 <p><strong>Parameters</strong></p>
 <ul>
 <li><code>value</code>: The value to convert.</li>

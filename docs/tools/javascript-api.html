@@ -485,7 +485,7 @@ bl.run(&quot;1 + 2&quot;).value;   // &quot;3&quot;</code></pre>
 <section id="biolangerror-kind">
 <h4><code>kind</code></h4>
 <pre><code class="language-typescript">readonly kind: string | null</code></pre>
-<p>The error kind from the engine, such as &quot;TypeError&quot;, as the other SDKs give it. Null for now: the WebAssembly module passes on only the message.</p>
+<p>The error kind from the engine, such as &quot;TypeError&quot; or &quot;DivisionByZero&quot;, as the other SDKs give it; null for an error made without one.</p>
 </section>
 <section id="biolangerror-hint">
 <h4><code>hint</code></h4>
@@ -2115,7 +2115,7 @@ bl.run(deep.column(&quot;depth&quot;).mean());</code></pre>
 <p>A matrix made from a list of rows by the matrix builtin when the code runs.</p>
 </section>
 <h2 id="expressions">biolang/expressions</h2>
-<p>From <code>biolang/expressions</code>. Re-exports <code>biolang/dsl</code> and <code>biolang/objects</code>, and adds one source builder per WebAssembly builtin, 1,041 in all, named as in BioLang: <code>gc_content(seq)</code> builds the expression <code>gc_content(seq)</code>. Each is a <code>BioBuiltin</code>, <code>(...args: BioArgument[]) =&gt; BioExpression</code> (from <code>generated-builtins.d.ts</code>).</p>
+<p>From <code>biolang/expressions</code>. Re-exports <code>biolang/dsl</code> and <code>biolang/objects</code>, and adds one source builder per WebAssembly builtin, 1,043 in all, named as in BioLang: <code>gc_content(seq)</code> builds the expression <code>gc_content(seq)</code>. Each is a <code>BioBuiltin</code>, <code>(...args: BioArgument[]) =&gt; BioExpression</code> (from <code>generated-builtins.d.ts</code>).</p>
 <section id="expressions-reexport-0">
 <h3><code>dna, protein, range, rna, set, slice</code></h3>
 <pre><code class="language-typescript">export { dna, protein, range, rna, set, slice } from &quot;./generated-builtins.js&quot;;</code></pre>

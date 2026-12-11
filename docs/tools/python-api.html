@@ -63,7 +63,7 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
 <li><a href="#errors">Errors and warnings</a>: <a href="#biolangerror"><code>BioLangError</code></a>, <a href="#biolangwarning"><code>BioLangWarning</code></a></li>
 <li><a href="#mcp">MCP tools</a>: <a href="#mcp-tool-definitions"><code>TOOL_DEFINITIONS</code></a>, <a href="#mcp-toolresult"><code>ToolResult</code></a>, <a href="#mcp-tools"><code>Tools</code></a>, <a href="#mcp-fn-tools"><code>tools()</code></a>, <a href="#mcp-fn-serve"><code>serve()</code></a></li>
 </ul>
-<p>78 names in all.</p>
+<p>83 names in all.</p>
 <h2 id="module">Module functions</h2>
 <section id="bl-session">
 <h3><code>session()</code></h3>
@@ -103,7 +103,7 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
 <section id="session-new">
 <h4><code>Session()</code></h4>
 <pre><code class="language-python">bl.Session()</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p><code>Session()</code> starts a session: its own engine thread, with nothing defined yet beyond the builtins. What its code prints goes to Python's <code>sys.stdout</code>, and its warnings to <code>warnings.warn</code>. Raises <code>RuntimeError</code> if the engine cannot start.</p>
 </section>
 <section id="session-eval">
 <h4><code>eval</code></h4>
@@ -113,7 +113,7 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
 <section id="session-call">
 <h4><code>call</code></h4>
 <pre><code class="language-python">Session.call(function, *args) -&gt; Any</code></pre>
-<p>Calls a builtin, or a function this session defined, with Python values as its arguments.</p>
+<p>Calls a builtin, or a function this session defined, with Python values as its arguments. The function is a name, or a function value BioLang gave back (<code>s.eval(&quot;|x| x * 2&quot;)</code>).</p>
 </section>
 <section id="session-get">
 <h4><code>get</code></h4>
@@ -128,12 +128,12 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
 <section id="session-getitem">
 <h4><code>__getitem__</code></h4>
 <pre><code class="language-python">session[name] -&gt; Any</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p><code>s[&quot;name&quot;]</code>: a session variable, as <code>get</code> reads it. A name the session does not define raises <code>BioLangError</code>.</p>
 </section>
 <section id="session-setitem">
 <h4><code>__setitem__</code></h4>
 <pre><code class="language-python">session[name] = value</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p><code>s[&quot;name&quot;] = value</code>: defines a session variable from a Python value, as <code>set</code> does.</p>
 </section>
 <section id="session-interrupt">
 <h4><code>interrupt</code></h4>
@@ -148,17 +148,17 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
 <section id="session-closed">
 <h4><code>closed</code></h4>
 <pre><code class="language-python">Session.closed: bool</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>Whether <code>close</code> has been called (or the <code>with</code> block has ended).</p>
 </section>
 <section id="session-enter">
 <h4><code>__enter__</code></h4>
 <pre><code class="language-python">with bl.Session() as session: ...</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p><code>with Session() as s:</code> gives the session itself.</p>
 </section>
 <section id="session-exit">
 <h4><code>__exit__</code></h4>
 <pre><code class="language-python">Session.__exit__(*exc) -&gt; bool</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>Closes the session at the end of a <code>with</code> block. An exception raised in the block is not swallowed.</p>
 </section>
 </section>
 <h2 id="sequences">Sequences</h2>
@@ -366,11 +366,36 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
 <section id="value">
 <h3><code>Value</code></h3>
 <pre><code class="language-python">class bl.Value</code></pre>
-<p>A BioLang value with no Python equivalent (a stream, an interval, a function...), held as it is. Pass it back to BioLang and it arrives unchanged.</p>
+<p>A BioLang value with no Python equivalent (a variant, an interval, a stream, a function...), held as it is. Pass it back to BioLang and it arrives unchanged. Its fields read as attributes (<code>v.pos</code>) or all at once with <code>to_dict()</code>; a stream is a Python iterator; a function can be given to <code>Session.call</code>.</p>
 <section id="value-type">
 <h4><code>type</code></h4>
 <pre><code class="language-python">Value.type: str</code></pre>
 <p>The BioLang type name.</p>
+</section>
+<section id="value-getattr">
+<h4><code>__getattr__</code></h4>
+<pre><code class="language-python">Value.__getattr__(name: str) -&gt; Any</code></pre>
+<p>A field, for a value with fields: <code>variant.pos</code>, <code>read.is_reverse</code>.</p>
+</section>
+<section id="value-dir">
+<h4><code>__dir__</code></h4>
+<pre><code class="language-python">Value.__dir__() -&gt; list[str]</code></pre>
+<p>The names <code>dir()</code> lists: <code>type</code>, <code>to_dict</code> and the value's fields, so they complete in an editor or notebook.</p>
+</section>
+<section id="value-to-dict">
+<h4><code>to_dict</code></h4>
+<pre><code class="language-python">Value.to_dict() -&gt; Any</code></pre>
+<p>The value's fields as a dict, as BioLang's <code>to_record</code> gives them.</p>
+</section>
+<section id="value-iter">
+<h4><code>__iter__</code></h4>
+<pre><code class="language-python">Value.__iter__() -&gt; PyRef&lt;'_, Self&gt;</code></pre>
+<p><code>iter(v)</code> for a stream: the value is its own iterator. Any other value raises <code>TypeError</code>.</p>
+</section>
+<section id="value-next">
+<h4><code>__next__</code></h4>
+<pre><code class="language-python">Value.__next__() -&gt; Any</code></pre>
+<p>The stream's next item, pulled on its session's engine thread (where what the stream prints goes to Python); <code>StopIteration</code> at the end.</p>
 </section>
 </section>
 <h2 id="errors">Errors and warnings</h2>

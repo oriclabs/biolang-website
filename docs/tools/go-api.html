@@ -57,7 +57,7 @@ v, err := s.Call(&quot;double&quot;, 21)                           // int64(42)<
 <li><a href="#values">Values</a>: <a href="#dna"><code>DNA</code></a>, <a href="#rna"><code>RNA</code></a>, <a href="#protein"><code>Protein</code></a>, <a href="#set"><code>Set</code></a>, <a href="#tuple"><code>Tuple</code></a>, <a href="#table"><code>Table</code></a>, <a href="#matrix"><code>Matrix</code></a>, <a href="#opaque"><code>Opaque</code></a></li>
 <li><a href="#errors">Errors</a>: <a href="#error"><code>Error</code></a></li>
 </ul>
-<p>27 names in all.</p>
+<p>28 names in all.</p>
 <h2 id="loading">Loading the library</h2>
 <section id="interfaceversion">
 <h3><code>InterfaceVersion</code></h3>
@@ -126,6 +126,11 @@ v, err := s.Call(&quot;double&quot;, 21)                           // int64(42)<
 <pre><code class="language-go">func (s *Session) Interrupt()</code></pre>
 <p>Interrupt asks the running call to stop, from another goroutine; it returns an *Error of kind Interrupted, and the session stays usable.</p>
 </section>
+<section id="session-release">
+<h4><code>Release</code></h4>
+<pre><code class="language-go">func (s *Session) Release(value Opaque) error</code></pre>
+<p>Release lets the session forget a value it sent out as an Opaque, so its memory can go before the session closes. Sending that Opaque back afterwards is an error, as is releasing it twice (an *Error of kind ArgumentError).</p>
+</section>
 <section id="session-set">
 <h4><code>Set</code></h4>
 <pre><code class="language-go">func (s *Session) Set(name string, value any) error</code></pre>
@@ -192,8 +197,12 @@ v, err := s.Call(&quot;double&quot;, 21)                           // int64(42)<
 </section>
 <section id="opaque">
 <h3><code>Opaque</code></h3>
-<pre><code class="language-go">type Opaque struct{ Type, Text string }</code></pre>
-<p>Opaque is a BioLang value with no Go form (a stream, an interval, a function...): its type and how BioLang displays it. It cannot be sent back.</p>
+<pre><code class="language-go">type Opaque struct {
+	Handle     int64
+	Type, Text string
+	Fields     map[string]any
+}</code></pre>
+<p>Opaque is a BioLang value with no Go form (a variant, an interval, a stream, a function...): its type, how BioLang displays it, and its fields when it has them. The session keeps the value under Handle, so passing an Opaque back to the same session (in Call or Set) gives BioLang the value itself. Handles last until Session.Release or the session closes.</p>
 <section id="opaque-string">
 <h4><code>String</code></h4>
 <pre><code class="language-go">func (o Opaque) String() string</code></pre>

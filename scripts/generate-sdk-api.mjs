@@ -243,8 +243,10 @@ const REFERENCE = referenceIndex();
 const PLACEHOLDER = /^(BioLang \w+ builtin\.|Registered BioLang builtin accepting \d+ argument\(s\)\.)$/;
 function firstSentence(text) {
   if (!text || PLACEHOLDER.test(text.trim())) return "";
-  const m = text.match(/^([\s\S]*?[.!?])(\s+[A-Z(`{]|$)/);
-  return (m ? m[1] : text).trim();
+  // "e.g." and the like end no sentence: hide their dots while splitting.
+  const hidden = text.replace(/\b(e\.g|i\.e|etc|vs|cf)\./g, (a) => a.replace(/\./g, "\u0000"));
+  const m = hidden.match(/^([\s\S]*?[.!?])(\s+[A-Z(`{]|$)/);
+  return (m ? m[1] : hidden).replace(/\u0000/g, ".").trim();
 }
 
 /** Parameter names of a builtin, cleaned, as the SDK generators clean them. */
