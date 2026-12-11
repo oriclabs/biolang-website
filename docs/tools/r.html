@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R SDK &mdash; BioLang</title>
+  <meta name="description" content="Call BioLang's builtins from R with R values, or run BioLang code in a session. Vectors, lists, data frames and matrices go in and come back as the same.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/r"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>R SDK</h1>
+        <p>
+          The <code>biolang</code> package puts the BioLang engine in R: call any BioLang builtin with R
+          values, or run BioLang code in a session. Vectors, lists, data frames and matrices go in and
+          come back as the same.
+        </p>
+        <p>
+          API reference: <a href="r-api.html">every public type and function</a>, and <a href="r-builtins.html">every builtin as R calls it</a>, both generated from the source.
+        </p>
+
+        <h2>Installing</h2>
+        <h3>From R-universe</h3>
+        <pre><code class="language-r">install.packages("biolang", repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <h3>From the GitHub release</h3>
+        <p>
+          Download the binary package for
+          your system from the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and install the file:
+        </p>
+        <pre><code class="language-r">install.packages("biolang_&lt;version&gt;.zip", repos = NULL)    # Windows x64
+install.packages("biolang_&lt;version&gt;.tgz", repos = NULL)    # macOS, Apple silicon
+install.packages("biolang_&lt;version&gt;_R_x86_64-pc-linux-gnu.tar.gz", repos = NULL)  # Linux x86_64</code></pre>
+        <p>
+          The binaries are built for the R release that was current when BioLang's release was made
+          (4.6 for now). On anything else (an Intel Mac, Linux arm64, another version of R), install the
+          source package, which needs Rust, and Rtools on Windows; it installs offline:
+        </p>
+        <pre><code class="language-r">install.packages("biolang_&lt;version&gt;.tar.gz", repos = NULL, type = "source")</code></pre>
+        <p>The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.</p>
+
+        <h3>Check that it works</h3>
+        <p>
+          After either way, in R:
+        </p>
+        <pre><code class="language-r">library(biolang)
+bl$gc_content(bl_dna("ATGCGC"))</code></pre>
+        <p>
+          It prints <code>[1] 0.6666667</code>.
+        </p>
+
+        <h2>A first example</h2>
+        <p>
+          <code>bl$name(...)</code> calls a builtin, and <code>bl_call("name", ...)</code> does the
+          same with the name as a string. Sequences are made with <code>bl_dna()</code>,
+          <code>bl_rna()</code> and <code>bl_protein()</code>.
+        </p>
+        <pre><code class="language-r">library(biolang)
+
+bl$gc_content(bl_dna("ATGCGC"))            # 0.6666667
+bl$reverse_complement(bl_dna("ATGC"))      # DNA GCAT
+bl_call("mean", c(1, 2, 4.5))              # 2.5
+bl_eval('translate(dna"ATGGCCTAA")')       # Protein MA
+bl_version()                               # "1.8.0"</code></pre>
+
+        <h2>Sessions</h2>
+        <p>
+          <code>bl_eval()</code> runs BioLang code and returns the value of its last expression; its
+          <code>bindings</code> argument defines R values as variables first. Every function takes
+          <code>session = NULL</code>, which means the shared session that <code>bl$name(...)</code>
+          also uses. <code>bl_session()</code> opens one with variables and functions of its own.
+        </p>
+        <pre><code class="language-r">counts &lt;- data.frame(gene = c("TP53", "MYC", "EGFR"), count = c(120L, 45L, 300L))
+
+bl_eval("counts |&gt; filter(|r| r.count &gt; 100)", bindings = list(counts = counts))
+#   gene count
+# 1 TP53   120
+# 2 EGFR   300
+
+s &lt;- bl_session()
+bl_eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }", session = s)
+bl_call("top", counts, 100L, session = s)  # the same two rows
+bl_assign("threshold", 50L, session = s)
+bl_get("threshold", session = s)           # 50
+bl_close(s)</code></pre>
+        <p>
+          A session you do not close is closed when R's garbage collector frees it.
+        </p>
+
+        <h2>Values</h2>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">BioLang</th>
+                <th class="py-2 font-semibold text-white">R</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">nil</td>
+                <td class="py-2"><code>NULL</code>; inside a vector or data frame, <code>NA</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Bool, Int, Float, Str</td>
+                <td class="py-2">a logical, integer, double or character of length one</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">List</td>
+                <td class="py-2">a vector when every element is the same kind of scalar, otherwise a list</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Record, Map</td>
+                <td class="py-2">a named list</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Table</td>
+                <td class="py-2">a data frame</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Matrix</td>
+                <td class="py-2">a numeric matrix, with dimnames</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">DNA, RNA, Protein</td>
+                <td class="py-2"><code>bl_dna()</code>, <code>bl_rna()</code>, <code>bl_protein()</code>: a string with a class</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Set, Tuple</td>
+                <td class="py-2">a vector or list of class <code>bl_set</code> or <code>bl_tuple</code></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">anything else (streams, intervals, functions)</td>
+                <td class="py-2">a <code>bl_value</code>, which goes back to BioLang unchanged</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <pre><code class="language-r">bl_eval('{gene: "TP53", score: 0.91}')     # a named list: $gene "TP53", $score 0.91
+bl_eval("[1, 2, 3] |&gt; map(|x| x * 2)")    # 2 4 6
+bl_call("len", c(1, NA, 3))                # 3: NA is nil
+bl_call("len", I(list(5)))                 # 1: a list of one
+bl_call("type", 5L)                        # "Int"
+bl_call("type", 5)                         # "Float"
+
+m &lt;- matrix(c(1, 2, 3, 4, 5, 6), nrow = 3,
+            dimnames = list(c("a", "b", "c"), c("x", "y")))
+bl_call("transpose", m)
+#   a b c
+# x 1 2 3
+# y 4 5 6
+
+iv &lt;- bl_eval('interval("chr1", 100, 200)')
+iv                                         # &lt;BioLang Interval&gt; chr1:100-200(.)
+bl_call("len", iv)                         # 100</code></pre>
+        <p>
+          R has no scalars, so a vector of length one is sent as a single value; wrap it in
+          <code>I()</code> to send a list of one. An R integer (<code>5L</code>) is a BioLang Int and a
+          double (<code>5</code>) a Float. An Int outside R's 32-bit integers comes back as a double. A
+          factor is sent as its labels, and the names of an atomic vector are dropped (a named list is
+          a record). Sequences are checked as BioLang's <code>dna()</code> checks them. An R function
+          cannot be passed in yet: define the function in BioLang with <code>bl_eval()</code> and pass
+          its name.
+        </p>
+
+        <h2>Errors, printing and interrupts</h2>
+        <pre><code class="language-r">tryCatch(bl$gc_content(42L), biolang_error = function(e) e$kind)   # "TypeError"
+tryCatch(bl$gc_content(42L), biolang_error = conditionMessage)     # "gc_content() requires DNA or RNA, got Int"
+
+out &lt;- capture.output(bl_eval('println("reads checked: 3")'))
+out[1]                                     # "reads checked: 3"</code></pre>
+        <ul>
+          <li>
+            <strong>Errors</strong> are conditions of class <code>biolang_error</code>, with
+            <code>$kind</code>: <code>NameError</code>, <code>TypeError</code>,
+            <code>ArgumentError</code> for a value BioLang cannot take, and so on.
+          </li>
+          <li>
+            <strong>Printing</strong> goes to the R console as it happens, so <code>sink()</code> and
+            <code>capture.output()</code> see it. BioLang's warnings are R warnings.
+          </li>
+          <li>
+            <strong>Ctrl-C</strong> (Esc in RGui) stops a running call with a
+            <code>biolang_error</code> of kind <code>Interrupted</code>, and the session stays usable.
+          </li>
+          <li>
+            <strong>Threads.</strong> Each session runs on an engine thread of its own with the stack
+            <code>bl run</code> has, so a deep recursion is an error and not a crash of R. The engine
+            thread never calls R: what it prints is written from R's own thread.
+          </li>
+        </ul>
+
+        <h2>Versions and where it runs</h2>
+        <p>
+          The package's version is the engine's: <code>biolang</code> 1.8.0 runs engine 1.8.0. A binary
+          package (<code>.zip</code> for Windows, <code>.tgz</code> for macOS) is for the R minor
+          version it was built with, 4.5 today. The source package installs without network access
+          wherever Rust is, and has been tested on R 4.3 and 4.5.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          A BioLang script can read and write files and use the network, as <code>bl run</code> can,
+          and there is not yet a way to switch that off for one session. If your program runs scripts
+          written by its users, such as a Shiny app, run them only where that is acceptable, such as a
+          container or a sandboxed account.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

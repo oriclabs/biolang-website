@@ -23,37 +23,45 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Performance Tips</h1>
-        <p>BioLang is designed for performance on bioinformatics workloads. These tips
-        cover streaming, parallelism, memory management, and profiling to help you
-        get the most out of your scripts.</p>
+        <p>BioLang 1.9 is an interpreter: there is no JIT, and builtins (written in Rust) are
+        much faster than the same work written as a BioLang loop. These tips cover streaming,
+        parallelism, memory, and timing your scripts.</p>
+        <p>Two kinds of reader matter here. <code>read_fastq()</code>, <code>read_fasta()</code>,
+        <code>read_vcf()</code> and the other <code>read_*</code> functions load the whole file
+        into a table. <code>fastq()</code>, <code>fasta()</code>, <code>vcf()</code>,
+        <code>bed()</code> and the other short names return a lazy stream that reads records
+        only as they are used, and can be used once.</p>
 
         <h2>Streaming vs Loading</h2>
 
         <h3>Understand lazy evaluation</h3>
-        <pre><code class="language-biolang"># BioLang pipe chains are lazy -- nothing happens until consumption
-let read_stream = read_fastq("data/reads.fastq")
+        <pre><code class="language-biolang"># A chain on a stream is lazy: nothing is read until something consumes it
+let read_stream = fastq("data/reads.fastq")
   |> filter(|r| mean_phred(r.quality) >= 30.0)
   |> map(|r| len(r.seq))
-# No data has been read yet!
+# No data has been read yet
 
-# Consumption happens with terminal operations:
-let avg = read_stream |> mean        # Reads file, streams, computes
-# OR
-read_stream |> collect           # Materializes into a list</code></pre>
+# collect, count, each, take, kmer_count and similar steps consume it.
+# A stream can be consumed only once, so keep the result if you need it twice.
+let lengths = read_stream |> collect   # reads the file now
+println(mean(lengths))                 # => 60.0</code></pre>
 
         <h3>Avoid unnecessary collect</h3>
-        <pre><code class="language-biolang"># BAD: collects millions of records into memory
-let all_reads = read_fastq("data/reads.fastq") |> collect
+        <pre><code class="language-biolang"># Loads every read into memory, then filters
+let all_reads = read_fastq("data/reads.fastq")
 let filtered = all_reads |> filter(|r| mean_phred(r.quality) >= 30.0)
 write_fastq(filtered, "out.fq.gz")
 
-# GOOD: streams everything, constant memory
-read_fastq("data/reads.fastq")
+# Streams the file, so the reads that fail the filter are never held.
+# The writers take a list or table, not a stream, so the reads that pass
+# are collected before writing.
+fastq("data/reads.fastq")
   |> filter(|r| mean_phred(r.quality) >= 30.0)
+  |> collect
   |> write_fastq("out.fq.gz")
 
-# When you MUST collect, limit the data first
-let sample_reads = read_fastq("data/reads.fastq") |> take(100000) |> collect</code></pre>
+# When you only need a sample, take stops reading after n records
+let sample_reads = fastq("data/reads.fastq") |> take(100000)</code></pre>
 
         <h3>Streaming aggregations</h3>
         <!-- block-equivalents: performance-streaming-stats -->
@@ -160,8 +168,9 @@ let results_par = par_map(proteins, |p| len(p.seq))
 let fastq_files = glob("samples/*_R1.fq.gz")
 
 let stats = par_map(fastq_files, |fname| {
-  let sample = replace(fname, "_R1.fq.gz", "")
-  let reads = read_fastq(f"samples/{fname}")
+  # glob returns paths that already include samples/
+  let sample = replace(basename(fname), "_R1.fq.gz", "")
+  let reads = read_fastq(fname)
   let lengths = map(reads, |r| len(r.seq))
   {
     sample: sample,
@@ -175,7 +184,8 @@ write_tsv(from_records(stats), "sample_stats.tsv")
 println(f"Processed {len(stats)} samples")</code></pre>
 
         <h3>Chunked parallel processing</h3>
-        <pre><code class="language-biolang"># Process a large file in chunks for controlled parallelism
+        <pre><code class="language-biolang"># Split the reads into chunks and filter the chunks in parallel
+# (chunk takes a list or table, not a stream, so the file is loaded first)
 read_fastq("data/reads.fastq")
   |> chunk(10000)
   |> par_map(|ch| {
@@ -197,18 +207,18 @@ read_fastq("data/reads.fastq")
 # but be aware of the cost (~3 GB for human genome)
 
 # Option 1: Stream and process without full load
-read_fasta("data/sequences.fasta")
+fasta("data/sequences.fasta")
   |> each(|record| {
     let gc = gc_content(record.seq)
     println(f"{record.id}: GC={round(gc, 3)}")
   })
 
 # Option 2: Load only what you need
-let seqs = read_fasta("data/sequences.fasta")
+let seqs = fasta("data/sequences.fasta")
   |> filter(|r| r.id == "chr1")
   |> collect
 
-# Option 3: Process in chunks to limit memory
+# Option 3: Work in batches (chunk needs a table or list, so this loads the file)
 read_fasta("data/sequences.fasta")
   |> chunk(100)
   |> each(|batch| {
@@ -228,7 +238,8 @@ for name in [&quot;sequences.fasta&quot;]:
 from Bio import SeqIO
 from Bio.SeqUtils import gc_fraction
 
-# Option 1: Stream and process without full load
+# Option 1: Stream and process without full load (SeqIO.parse reads one
+# record at a time)
 for record in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
     gc = gc_fraction(record.seq)
     print(f&quot;{record.id}: GC={round(gc, 3)}&quot;)
@@ -236,7 +247,7 @@ for record in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
 # Option 2: Load only what you need
 seqs = [r for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;) if r.id == &quot;chr1&quot;]
 
-# Option 3: Process in chunks to limit memory
+# Option 3: Work in batches (list() loads every record first)
 records = list(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;))
 for start in range(0, len(records), 100):
     batch = records[start:start + 100]
@@ -253,16 +264,17 @@ for (name in c(&quot;sequences.fasta&quot;)) {
 
 library(Biostrings)
 
-# Option 1: Read the sequences and report each one's GC content
+# Option 1: Report each sequence's GC content. readDNAStringSet does not
+# stream: it loads every record (nrec and skip read part of a file)
 seqs &lt;- readDNAStringSet(&quot;data/sequences.fasta&quot;)
 ids &lt;- sub(&quot; .*&quot;, &quot;&quot;, names(seqs))   # the id is the first word of the header
 gc &lt;- letterFrequency(seqs, &quot;GC&quot;, as.prob = TRUE)[, 1]
 for (i in seq_along(seqs)) cat(sprintf(&quot;%s: GC=%s\n&quot;, ids[i], format(round(gc[i], 3))))
 
-# Option 2: Keep only what you need
+# Option 2: Keep only what you need, from the set already loaded
 chr1 &lt;- seqs[ids == &quot;chr1&quot;]
 
-# Option 3: Process in chunks to limit memory
+# Option 3: Work in batches of 100 records
 for (batch in split(seq_along(seqs), ceiling(seq_along(seqs) / 100))) {
   cat(sprintf(&quot;Processing batch of %d sequences\n&quot;, length(batch)))
 }</code></pre>
@@ -291,7 +303,7 @@ fastq("data/reads.fastq")
             keyed by a 64-bit integer, about 50 bytes per distinct k-mer at its peak, so 2 million distinct
             21-mers add roughly 100&nbsp;MB. Nothing is written to disk. Streaming with
             <code>fastq()</code> keeps the reads themselves out of memory. The result table is always
-            sorted by count descending — no <code>sort_by</code> needed.
+            sorted by count descending, ties in k-mer order — no <code>sort_by</code> needed.
           </p>
         </div>
 
@@ -346,9 +358,10 @@ let filter_time = timestamp_ms() - t2
 
 println(f"Read: {read_time}ms, Filter: {filter_time}ms")</code></pre>
 
-        <h3>Memory usage tracking</h3>
-        <pre><code class="language-biolang"># Track memory by monitoring data sizes
-let data = read_fasta("data/sequences.fasta") |> collect
+        <h3>Keeping memory down</h3>
+        <pre><code class="language-biolang"># BioLang has no memory profiler; what you load is what you hold.
+# read_fasta keeps every record in memory
+let data = read_fasta("data/sequences.fasta")
 println(f"Loaded {len(data)} sequences")
 
 # For large datasets, stream the records into kmer_count
@@ -358,11 +371,11 @@ let top_kmers = fasta("data/sequences.fasta")
 println("Top 50 21-mers:")
 println(top_kmers)</code></pre>
 
-        <h2>JIT Compilation</h2>
+        <h2>Custom Functions and Builtins</h2>
 
-        <pre><code class="language-biolang"># Write performance-critical functions as plain BioLang
-# A function like this runs in the interpreter; where a builtin
-# does the same job, the builtin is faster
+        <pre><code class="language-biolang"># BioLang 1.9 has no JIT: a function like this runs in the interpreter,
+# once per read. Where a builtin does the same job (mean_phred here,
+# for a plain mean), the builtin is faster
 
 fn custom_quality_score(qual_string) {
   let s = 0.0

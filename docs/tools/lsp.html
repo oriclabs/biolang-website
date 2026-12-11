@@ -24,73 +24,46 @@
       <article class="prose prose-invert max-w-none">
         <h1>Language Server (LSP)</h1>
         <p>
-          BioLang includes a Language Server Protocol implementation for diagnostics,
-          completion, and hover information. Start it with <code>bl lsp</code> from an
-          LSP-compatible editor.
+          BioLang includes a Language Server Protocol implementation, the <code>bl-lsp</code>
+          program. <code>bl lsp</code> starts it when it is installed beside <code>bl</code>, as
+          the installers and release archives do. It talks over standard input and output.
         </p>
 
         <h2>Features</h2>
         <ul>
-          <li>
-            <strong class="text-violet-400">Diagnostics</strong> &mdash; Real-time error
-            and warning underlines produced by the current parser and checker.
-          </li>
-          <li>
-            <strong class="text-violet-400">Completion</strong> &mdash; Context-aware
-            suggestions for language keywords, registered builtins, and symbols declared
-            in the current document.
-          </li>
-          <li>
-            <strong class="text-violet-400">Hover</strong> &mdash; Hover over any
-            builtin or current-document symbol to see the information available to the server.
-          </li>
+          <li><strong class="text-violet-400">Diagnostics</strong> &mdash; errors and warnings from the parser and checker as you type, the same as <code>bl check</code>.</li>
+          <li><strong class="text-violet-400">Completion</strong> &mdash; keywords, builtins, names in the current file and in imported modules, and fields after <code>.</code>. Completion goes by the letters typed.</li>
+          <li><strong class="text-violet-400">Hover</strong> &mdash; a builtin's signature, summary and example; for your own names, the definition and the type where the server can work it out.</li>
+          <li><strong class="text-violet-400">Signature help</strong> &mdash; the parameters of the function being called.</li>
+          <li><strong class="text-violet-400">Go to definition, find references, rename</strong> &mdash; for names defined in BioLang code.</li>
+          <li><strong class="text-violet-400">Formatting</strong> &mdash; the <code>bl fmt</code> layout.</li>
+          <li><strong class="text-violet-400">Document symbols and code actions</strong> &mdash; the file's outline, and quick fixes.</li>
         </ul>
+        <p>
+          Semantic tokens are not provided, and there is no tree-sitter grammar yet, so syntax
+          colouring has to come from the editor.
+        </p>
 
         <h2>VS Code Setup</h2>
         <p>
-          This repository does not currently ship a VS Code extension. BioLang Desktop already
-          integrates the language server. A third-party VS Code LSP client must launch
+          There is no VS Code extension yet. A generic VS Code LSP client can launch
           <code>bl lsp</code> and associate it with <code>.bl</code> files.
         </p>
 
         <h2>Neovim Setup</h2>
         <p>
-          Using <code>nvim-lspconfig</code>:
-        </p>
-        <pre><code class="language-lua">-- In your Neovim LSP configuration (e.g., init.lua)
-local lspconfig = require('lspconfig')
-local configs = require('lspconfig.configs')
-
--- Register the BioLang LSP
-if not configs.biolang then
-  configs.biolang = {
-    default_config = {
-      cmd = { 'bl', 'lsp' },
-      filetypes = { 'biolang' },
-      root_dir = lspconfig.util.root_pattern('biolang.toml', '.git'),
-      settings = {},
-    },
-  }
-end
-
-lspconfig.biolang.setup({
-  on_attach = function(client, bufnr)
-    -- Enable completion triggered by &lt;c-x>&lt;c-o>
-    vim.api.nvim_buf_set_option(bufnr, 'omnifunc', 'v:lua.vim.lsp.omnifunc')
-
-    -- Keybindings
-    local opts = { noremap = true, silent = true, buffer = bufnr }
-    vim.keymap.set('n', 'K', vim.lsp.buf.hover, opts)
-  end,
-})</code></pre>
-        <p>
-          For file type detection, add to <code>~/.config/nvim/ftdetect/biolang.lua</code>:
+          With Neovim 0.11 or later:
         </p>
         <pre><code class="language-lua">vim.filetype.add({
-  extension = {
-    bl = 'biolang',
-  },
-})</code></pre>
+  extension = { bl = "biolang" },
+})
+
+vim.lsp.config("biolang", {
+  cmd = { "bl", "lsp" },
+  filetypes = { "biolang" },
+  root_markers = { "biolang.toml", ".git" },
+})
+vim.lsp.enable("biolang")</code></pre>
 
         <h2>Emacs Setup</h2>
         <p>
@@ -114,8 +87,9 @@ lspconfig.biolang.setup({
 (add-hook 'biolang-mode-hook #'lsp)</code></pre>
 
         <h3>With eglot (Emacs 29+)</h3>
-        <pre><code class="language-lisp">(add-to-list 'eglot-server-programs
-             '(biolang-mode "bl" "lsp"))
+        <pre><code class="language-lisp">(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(biolang-mode "bl" "lsp")))
 (add-hook 'biolang-mode-hook #'eglot-ensure)</code></pre>
 
         <h2>Helix Setup</h2>
@@ -127,58 +101,12 @@ name = "biolang"
 scope = "source.biolang"
 file-types = ["bl"]
 language-servers = ["biolang-lsp"]
-indent = { tab-width = 2, unit = "  " }
+indent = { tab-width = 4, unit = "    " }
 comment-token = "#"
 
 [language-server.biolang-lsp]
 command = "bl"
 args = ["lsp"]</code></pre>
-
-        <h2>Completion Details</h2>
-        <p>
-          The LSP provides rich completion across several categories:
-        </p>
-        <pre><code class="language-text"># After typing "seq |> ", completions show:
-gc_content(seq)          Float — GC content as fraction 0.0-1.0
-reverse_complement(seq)  DNA — Reverse complement of sequence
-complement(seq)          DNA — Complement without reversing
-transcribe(seq)          RNA — Transcribe DNA to RNA
-len(seq)                 Int — Sequence length
-  slice(start, end)     DNA — Extract subsequence
-validate(path)        Record — Validate a supported data file
-kmer_count(seq, k)    Table — Count all k-mers
-
-# After typing "ncbi_", completions show:
-  ncbi_search(db, term)     — Search an NCBI database
-  ncbi_fetch(ids, db)       — Fetch records by ID list
-  ncbi_summary(db, id)      — Get document summary
-  ncbi_gene(term)           — Quick gene lookup
-  ncbi_sequence(id)         — Fetch sequence as FASTA text
-  ncbi_pubmed(term)         — Search PubMed</code></pre>
-
-        <h2>Hover Information</h2>
-        <p>
-          Hovering over identifiers shows contextual information:
-        </p>
-        <pre><code class="language-text"># Hovering over gc_content shows:
-┌──────────────────────────────────────────────┐
-│ gc_content(seq) -> Float                     │
-│                                              │
-│ Calculate the GC content (fraction of G+C    │
-│ bases) of a DNA or RNA sequence.             │
-│                                              │
-│ Returns: Float between 0.0 and 1.0           │
-│                                              │
-│ Example:                                     │
-│   dna"ATCGATCG" |> gc_content()  # => 0.5   │
-└──────────────────────────────────────────────┘
-
-# Hovering over a variable shows its inferred type:
-┌──────────────────────────────────────────────┐
-│ seq: DNA                                     │
-│ Defined at line 3                            │
-│ Value: dna"ATCGATCG"                         │
-└──────────────────────────────────────────────┘</code></pre>
 
         <h2>Diagnostics</h2>
         <p>

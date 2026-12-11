@@ -30,8 +30,8 @@
 
         <h1 class="text-4xl font-bold text-white mb-4">Visualization</h1>
         <p class="text-lg text-slate-400 mb-8">
-          BioLang has built-in plotting functions that produce SVG output for
-          publication-quality figures. This tutorial covers general-purpose plots,
+          BioLang has built-in plotting functions that return SVG. This tutorial
+          covers general-purpose plots,
           biology-specific visualizations like volcano plots, MA plots, and heatmaps,
           genome track rendering, and saving results to SVG files.
         </p>
@@ -68,8 +68,11 @@
         <!-- Step 1 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1 — General-Purpose Plotting with <code>plot()</code></h2>
         <p>
-          The <code>plot()</code> builtin is your go-to for scatter and line plots. Pass it a
-          data table and an options record to control axes, colors, and labels.
+          The <code>plot()</code> builtin draws scatter and line plots. Pass it a data
+          table and an options record naming the columns, the plot type, the title and the
+          axis labels. To colour points by a category, use <code>layered_plot()</code> with
+          <code>color_by</code>, as in the third example; it accepts the themes
+          <code>"grey"</code> and <code>"bw"</code>.
         </p>
         <pre><code class="language-biolang"># scatter.bl — scatter and line plots
 
@@ -103,18 +106,16 @@ let p2 = plot(time_data, {
   title:  "Expression Over Time",
   xlabel: "Time (hours)",
   ylabel: "Relative Expression",
-  color:  "#8b5cf6",
 })
 
-# Scatter with color grouping
+# Scatter coloured by treatment
 let expr = table({
   gene_a:    [3.2, 5.1, 7.0, 2.8, 6.4, 8.1, 4.5, 7.3],
   gene_b:    [4.1, 6.0, 8.2, 3.5, 7.1, 9.0, 5.2, 8.1],
   treatment: ["ctrl", "ctrl", "ctrl", "ctrl", "treat", "treat", "treat", "treat"],
 })
 
-let p3 = plot(expr, {
-  theme:    "publication",
+let p3 = layered_plot(expr, {
   x:        "gene_a",
   y:        "gene_b",
   color_by: "treatment",
@@ -132,7 +133,7 @@ p3</code></pre>
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Histograms with <code>histogram()</code></h2>
         <p>
           Use <code>histogram()</code> to visualize the distribution of a list of numeric values.
-          Control the number of bins and appearance through the options record.
+          Set the number of bins, the title and the axis labels in the options record.
         </p>
         <pre><code class="language-biolang"># histogram.bl — distribution plots
 
@@ -150,7 +151,6 @@ let h = histogram(gc_values, {
   title:  "GC Content Distribution",
   xlabel: "GC Content",
   ylabel: "Frequency",
-  color:  "#8b5cf6",
 })
 
 # Quality scores histogram
@@ -163,7 +163,6 @@ let h2 = histogram(quality_scores, {
   title:  "Read Quality Score Distribution",
   xlabel: "Phred Quality Score",
   ylabel: "Count",
-  color:  "#22d3ee",
 })
 
 println(h)
@@ -172,9 +171,12 @@ h2</code></pre>
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — Volcano Plots with <code>volcano()</code></h2>
         <p>
-          Volcano plots are essential for visualizing differential expression results. The
-          <code>volcano()</code> builtin takes a table of DE results and highlights significant
-          genes based on fold-change and p-value thresholds.
+          Volcano plots show differential expression results. <code>volcano()</code> takes a
+          table of DE results and colours each gene as up, down or not significant using a
+          fold-change and a p-value threshold. <code>fc</code> and <code>p</code> name the
+          columns (defaults <code>"log2fc"</code> and <code>"pvalue"</code>);
+          <code>fc_threshold</code> and <code>p_threshold</code> default to 1.0 and 0.05.
+          Point labels and custom colours are not options of <code>volcano()</code>.
         </p>
         <pre><code class="language-biolang"># volcano.bl — differential expression visualization
 
@@ -196,29 +198,21 @@ let v = volcano(de, {
   theme:         "publication",
   fc:            "log2fc",
   p:             "pvalue",
-  label:         "gene",
   fc_threshold:  1.0,
   p_threshold:   0.05,
   title:         "Treated vs Control",
   xlabel:        "log2 Fold Change",
   ylabel:        "-log10(p-value)",
-  colors: {
-    up:   "#22d3ee",
-    down: "#8b5cf6",
-    ns:   "#475569",
-  },
 })
 
-# Highlight specific genes of interest
+# Stricter thresholds
 let v2 = volcano(de, {
-  theme:       "publication",
-  fc:         "log2fc",
-  p:          "pvalue",
-  label:      "gene",
-  highlight:  ["TP53", "MYC", "VEGFA"],
+  theme:        "publication",
+  fc:           "log2fc",
+  p:            "pvalue",
   fc_threshold: 1.5,
   p_threshold:  1e-4,
-  title:      "Key Oncogenes Highlighted",
+  title:        "|log2FC| > 1.5 and p < 1e-4",
 })
 
 println(v)
@@ -229,6 +223,9 @@ v2</code></pre>
         <p>
           MA plots show the relationship between average expression (A) and log fold change (M).
           They are complementary to volcano plots for QC of differential expression analyses.
+          <code>a</code> and <code>m</code> name the columns; the defaults are
+          <code>"baseMean"</code> (the DESeq2 column name) and <code>"log2fc"</code>. Genes with
+          |M| above 1 are coloured; <code>ma_plot()</code> has no p-value option.
         </p>
         <pre><code class="language-biolang"># ma.bl — MA plot for differential expression
 
@@ -253,19 +250,11 @@ let m = ma_plot(de, {
   ylabel: "log2 Fold Change",
 })
 
-# MA plot with significance coloring
+# The same plot in BioLang's default theme
 let m2 = ma_plot(de, {
-  theme:      "publication",
-  a:           "mean_expr",
-  m:           "log2fc",
-  label:       "gene",
-  pvalue:      "pvalue",
-  p_threshold: 0.05,
-  title:       "MA Plot with Significance",
-  colors: {
-    sig: "#8b5cf6",
-    ns:  "#475569",
-  },
+  a:     "mean_expr",
+  m:     "log2fc",
+  title: "MA Plot (default theme)",
 })
 
 println(m)
@@ -274,8 +263,14 @@ m2</code></pre>
         <!-- Step 5 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Heatmaps with <code>heatmap()</code></h2>
         <p>
-          Heatmaps are ideal for visualizing expression matrices, correlation tables, and
-          any 2D numeric data. Pass a table and specify which columns to render.
+          Heatmaps show expression matrices, correlation tables and other 2D numeric data.
+          Pass a table of the numeric columns to draw. <code>colors</code> picks the scale:
+          <code>"viridis"</code> (the default), <code>"plasma"</code>, <code>"inferno"</code>,
+          <code>"rdbu"</code>, <code>"blues"</code>, <code>"reds"</code> or <code>"greens"</code>;
+          any other name falls back to viridis. <code>cluster: true</code> sorts the rows by
+          their mean value; it does not cluster or scale them. For hierarchical clustering use
+          <code>clustered_heatmap()</code>, shown in the
+          <a href="statistics.html" class="text-violet-400 hover:underline">Statistics</a> tutorial.
         </p>
         <pre><code class="language-biolang"># heatmap.bl — expression heatmap
 
@@ -298,18 +293,18 @@ let h = heatmap(expr_values, {
   theme:       "publication",
   row_labels:   col(expr, "gene"),
   col_labels:   sample_cols,
-  colors:       "blue_white_red",
+  colors:       "rdbu",
   title:        "Gene Expression Heatmap",
 })
 
-# Heatmap with clustering and z-score normalization
+# Rows sorted by mean expression
 let h2 = heatmap(expr_values, {
   theme:         "publication",
   row_labels:    col(expr, "gene"),
   col_labels:    sample_cols,
   cluster:       true,
-  colors:        "blue_white_red",
-  title:         "Top DE Genes (z-scored)",
+  colors:        "rdbu",
+  title:         "Genes Sorted by Mean Expression",
 })
 
 println(h)
@@ -318,8 +313,11 @@ h2</code></pre>
         <!-- Step 6 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — Genome Tracks with <code>genome_track()</code></h2>
         <p>
-          The <code>genome_track()</code> builtin visualizes genomic intervals such as gene
-          annotations, peaks, or coverage regions along a chromosome coordinate axis.
+          The <code>genome_track()</code> builtin draws genomic intervals such as gene
+          annotations or peaks along a chromosome axis. It reads the columns <code>start</code>
+          and <code>end</code>, plus <code>chrom</code> (or <code>chromosome</code>),
+          <code>name</code> and <code>strand</code> when they are present; <code>label</code>
+          picks a different column for the labels.
         </p>
         <pre><code class="language-biolang"># tracks.bl — genome track visualization
 
@@ -335,53 +333,33 @@ let peaks = table({
 # Basic genome track
 let t = genome_track(peaks, {
   theme: "publication",
-  chrom:  "chrom",
-  start:  "start",
-  end:    "end",
-  label:  "name",
   title:  "ChIP-seq Peaks — chr1",
 })
 
-# Genome track with score-based coloring
-let t2 = genome_track(peaks, {
-  theme:    "publication",
-  chrom:    "chrom",
-  start:    "start",
-  end:      "end",
-  label:    "name",
-  score:    "score",
-  color_by: "score",
-  title:    "ChIP-seq Peak Scores",
-})
+# Gene annotations (GRCh38 gene coordinates from Ensembl)
 
-# Gene annotations
 let genes = table({
-  chrom:  ["chr17", "chr17", "chr17"],
-  start:  [7661779, 7676594, 7687490],
-  end:    [7687538, 7687538, 7688012],
-  name:   ["TP53_exon1", "TP53_exon2", "TP53_exon3"],
-  strand: ["-", "-", "-"],
+  chrom:  ["chr17", "chr17"],
+  start:  [7661779, 43044292],
+  end:    [7687546, 43170245],
+  symbol: ["TP53", "BRCA1"],
+  strand: ["-", "-"],
 })
 
 let t3 = genome_track(genes, {
   theme:  "publication",
-  chrom:  "chrom",
-  start:  "start",
-  end:    "end",
-  label:  "name",
-  strand: "strand",
-  title:  "TP53 Gene Structure",
+  label:  "symbol",
+  title:  "TP53 and BRCA1 on chr17",
 })
 
 println(t)
-println(t2)
 t3</code></pre>
 
         <!-- Step 7 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Saving Plots with <code>save_svg()</code></h2>
         <p>
-          Every plot builtin returns a plot object. Use <code>save_svg()</code> to write any
-          plot to an SVG file on disk.
+          Every plot builtin returns the SVG as a string. Use <code>save_svg()</code> to write
+          it to a file.
         </p>
         <pre><code class="language-biolang"># save.bl — persisting plots to SVG files
 
@@ -406,7 +384,7 @@ let de = table({
   pvalue: [1e-12, 1e-15, 0.82],
 })
 
-volcano(de, {x: "log2fc", y: "pvalue", label: "gene", theme: "publication"})
+volcano(de, {fc: "log2fc", p: "pvalue", theme: "publication"})
   |> save_svg("results/volcano.svg")
 
 println("All plots saved to results/")</code></pre>
@@ -418,6 +396,8 @@ println("All plots saved to results/")</code></pre>
           them all to SVG files.
         </p>
         <pre><code class="language-biolang"># requires: results/de_results.csv and data/expression_matrix.csv in working directory
+# de_results.csv columns: gene, log2fc, pvalue, mean_expr, chrom, start, end
+# expression_matrix.csv columns: gene, ctrl_1..ctrl_3, treat_1..treat_3, ctrl_mean, treat_mean
 # workflow.bl — complete visualization pipeline
 
 # Load differential expression results
@@ -428,11 +408,9 @@ let v = volcano(de, {
   theme:         "publication",
   fc:            "log2fc",
   p:             "pvalue",
-  label:         "gene",
   fc_threshold:  1.0,
   p_threshold:   0.05,
   title:         "Differential Expression",
-  colors: { up: "#22d3ee", down: "#8b5cf6", ns: "#475569" },
 })
 save_svg(v, "figures/volcano.svg")
 
@@ -441,8 +419,6 @@ let m = ma_plot(de, {
   theme:       "publication",
   a:           "mean_expr",
   m:           "log2fc",
-  pvalue:      "pvalue",
-  p_threshold: 0.05,
   title:       "MA Plot",
 })
 save_svg(m, "figures/ma_plot.svg")
@@ -474,7 +450,7 @@ heatmap(heatmap_values, {
   row_labels:   col(expr_matrix, "gene"),
   col_labels:   samples,
   cluster:      true,
-  colors:       "blue_white_red",
+  colors:       "rdbu",
   title:        "Top 20 DE Genes",
 }) |> save_svg("figures/heatmap.svg")
 
@@ -484,11 +460,7 @@ let regions = de
 
 genome_track(regions, {
   theme: "publication",
-  chrom: "chrom",
-  start: "start",
-  end:   "end",
   label: "gene",
-  score: "log2fc",
   title: "Genome-wide Significant Loci",
 }) |> save_svg("figures/genome_track.svg")
 
@@ -501,7 +473,6 @@ plot(scatter_data, {
   title:  "Control vs Treatment Expression",
   xlabel: "Control (log2 CPM)",
   ylabel: "Treatment (log2 CPM)",
-  color:  "#8b5cf6",
 }) |> save_svg("figures/expression_scatter.svg")
 
 println("All 6 figures saved to figures/")</code></pre>

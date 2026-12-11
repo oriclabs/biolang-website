@@ -61,7 +61,7 @@
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Prerequisites</h2>
         <p>Make sure BioLang is installed. Open a terminal and check:</p>
         <pre><code class="language-bash">bl --version
-# bl 0.1.0</code></pre>
+# bl 1.9.0</code></pre>
         <p>If you do not have it yet, follow the <a href="../getting-started/index.html" class="text-violet-400 hover:underline">Installation Guide</a>.</p>
 
         <!-- Step 1 -->
@@ -319,9 +319,10 @@ stopifnot(rna_seq == direct_rna)</code></pre>
         </div>
         <!-- /block-equivalents -->
         <p>
-          Notice how the return type changes from <code>Dna</code> to <code>Rna</code>.
-          BioLang's type system tracks molecule types so you cannot accidentally mix them
-          in operations that only accept one kind.
+          Notice how the type changes from <code>DNA</code> to <code>RNA</code>.
+          Each value remembers its molecule type, so mixing kinds is an error:
+          <code>transcribe()</code> on RNA fails with &quot;transcribe() requires DNA, got RNA&quot;,
+          and <code>dna&quot;ATG&quot; ++ rna&quot;AUG&quot;</code> fails with &quot;cannot concatenate DNA and RNA&quot;.
         </p>
 
         <!-- Step 5 -->
@@ -399,8 +400,9 @@ print(molecule_type(protein))</code></pre>
         <!-- Step 6 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — Subsequences and Slicing</h2>
         <p>
-          Extract portions of a sequence with slice syntax. Indices are zero-based and
-          the end is exclusive, matching most programming languages.
+          Extract portions of a sequence with <code>slice(seq, start, end)</code> (or the
+          range index <code>seq[0..5]</code>). Indices are zero-based and the end is
+          exclusive, matching most programming languages.
         </p>
         <!-- block-equivalents: hello-genomics-slice -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -463,10 +465,10 @@ print(paste0(&quot;Length: &quot;, length(seq)))</code></pre>
         <!-- /block-equivalents -->
 
         <!-- Step 7 -->
-        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Pattern Matching on Sequences</h2>
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Classifying Sequences</h2>
         <p>
-          BioLang's <code>match</code> expression works with sequence patterns, making it
-          easy to classify sequences.
+          <code>if</code>/<code>else</code> is an expression, so it can pick a label directly,
+          and sequences compare with <code>==</code>.
         </p>
         <!-- block-equivalents: hello-genomics-classify -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -628,9 +630,9 @@ for (base in c(&quot;A&quot;, &quot;T&quot;, &quot;G&quot;, &quot;C&quot;)) {
         <pre><code class="language-bash">=== Sequence Analysis Report ===
 Length:      37 bp
 GC content:  48.65%
-Protein:     MASKFPGIDRSM*
-Protein len: 13 aa
-ATG sites:   [0]
+Protein:     Protein(MASKFPGIDRSM)
+Protein len: 12 aa
+ATG sites:   [0, 33]
 
 A: ########## (10)
 T: ######### (9)
@@ -654,7 +656,7 @@ println(seq)  # ATGCCC
 seq = seq ++ dna"GGG"
 println(seq)  # ATGCCCGGG
 
-# Build a sequence in a loop
+# Build a sequence step by step
 let result = dna"ATG"
 result = result ++ dna"GCT"
 result = result ++ dna"TAA"

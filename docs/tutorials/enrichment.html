@@ -145,7 +145,7 @@ ora_results |> each(|r| {
   println(f"  {r.term}: p={r.p_value}, overlap={r.overlap}")
 })</code></pre>
         <p>
-          The <code>enrich()</code> function returns a list of records, each containing:
+          The <code>enrich()</code> function returns a table with one row per gene set, sorted by p-value, with these columns:
         </p>
         <div class="not-prose overflow-x-auto mb-8">
           <table class="w-full text-sm text-left">
@@ -205,7 +205,8 @@ let ranked_genes = [
   {gene: "BCL2", score: -2.1},
 ]
 
-# Run GSEA with permutation testing
+# Run GSEA: 1000 permutations of the scores, with a fixed default seed
+# (pass a seed as the third argument to vary it)
 let gsea_results = gsea(table(ranked_genes), gene_sets)
 
 println("GSEA results:")
@@ -224,12 +225,12 @@ gsea_results |> each(|r| {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800">
-              <tr><td class="py-3 px-4 font-mono">term</td><td class="py-3 px-4">Gene set name</td></tr>
+              <tr><td class="py-3 px-4 font-mono">term</td><td class="py-3 px-4">Gene set name (rows are sorted by absolute NES)</td></tr>
               <tr><td class="py-3 px-4 font-mono">es</td><td class="py-3 px-4">Enrichment score</td></tr>
               <tr><td class="py-3 px-4 font-mono">nes</td><td class="py-3 px-4">Normalized enrichment score</td></tr>
               <tr><td class="py-3 px-4 font-mono">p_value</td><td class="py-3 px-4">Permutation p-value</td></tr>
               <tr><td class="py-3 px-4 font-mono">fdr</td><td class="py-3 px-4">BH-adjusted p-value</td></tr>
-              <tr><td class="py-3 px-4 font-mono">leading_edge</td><td class="py-3 px-4">Genes that drive the enrichment score</td></tr>
+              <tr><td class="py-3 px-4 font-mono">leading_edge</td><td class="py-3 px-4">Genes that drive the enrichment score, joined with commas</td></tr>
             </tbody>
           </table>
         </div>
@@ -362,7 +363,7 @@ println(f"Network: {node_count(g)} nodes, {edge_count(g)} edges")</code></pre>
         <ul>
           <li><a href="../builtins/pdb-enrichment.html" class="text-violet-400 hover:text-violet-300">PDB, PubMed & Enrichment reference</a> — full builtin documentation</li>
           <li><a href="knowledge-graphs.html" class="text-violet-400 hover:text-violet-300">Knowledge Graphs</a> — build interaction networks</li>
-          <li><a href="rnaseq-de.html" class="text-violet-400 hover:text-violet-300">RNA-seq DE</a> — run enrichment on real differential expression results</li>
+          <li><a href="rnaseq-de.html" class="text-violet-400 hover:text-violet-300">RNA-seq DE</a> — produce a differential expression gene list to run enrichment on</li>
         </ul>
 
       </article>

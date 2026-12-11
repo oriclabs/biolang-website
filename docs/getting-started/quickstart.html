@@ -39,10 +39,9 @@
         <pre><code class="language-bash">bl run hello.bl
 # Hello, BioLang!</code></pre>
         <p>
-          The <code>bl run</code> command executes a BioLang source file. You can also pass inline
-          expressions with <code>-e</code>:
+          The <code>bl run</code> command executes a BioLang source file. To try a single
+          expression without a file, start <code>bl repl</code> and type it there.
         </p>
-        <pre><code class="language-bash">bl -e 'print("Hello from the command line!")'</code></pre>
 
         <h2>Your First Pipe</h2>
         <p>
@@ -74,7 +73,7 @@ println(filter(map([1, 2, 3, 4, 5], |x| x * 2), |x| x > 4))</code></pre>
         <p>
           BioLang has first-class support for biological sequences. DNA, RNA, and protein literals
           are built into the language with the <code>dna"..."</code>, <code>rna"..."</code>, and
-          <code>aa"..."</code> prefixes.
+          <code>protein"..."</code> prefixes.
         </p>
         <pre><code class="language-biolang"># Create a DNA sequence
 let seq = dna"ATCGATCGATCG"
@@ -91,12 +90,12 @@ reverse_complement(seq) |> println()
 len(seq) |> println()
 # 12</code></pre>
         <p>
-          Sequence literals are validated at parse time. Invalid bases produce a compile error, not a
-          runtime crash:
+          Sequence literals are checked when the script is read. An invalid base is a syntax error,
+          reported before anything runs (and by <code>bl check</code>):
         </p>
-        <pre><code class="language-text"># This is a compile error — 'X' is not a valid DNA base
+        <pre><code class="language-text"># 'X' is not a valid DNA base
 let bad = dna"ATCXGATCG"
-# Error: invalid DNA base 'X' at position 4</code></pre>
+# SyntaxError: invalid character 'X' at position 4 in DNA literal</code></pre>
 
         <h2>Variables and Types</h2>
         <p>
@@ -145,7 +144,7 @@ samples
   |> filter(|s| s["reads"] >= 1_000_000)
   |> map(|s| s["id"])
   |> println()
-# ["S1", "S2"]</code></pre>
+# [S1, S2]</code></pre>
 
         <h2>Running from the REPL</h2>
         <p>
@@ -153,17 +152,18 @@ samples
         </p>
         <pre><code class="language-bash">bl repl</code></pre>
         <p>
-          The REPL provides syntax highlighting, tab completion, and multi-line input. Try pasting
+          The REPL provides tab completion, inline hints, coloured results, history and multi-line
+          input. Try pasting
           any of the examples above:
         </p>
         <pre><code class="language-text">bl&gt; dna"GATTACA" |> reverse_complement()
-TGTAATC
+DNA(TGTAATC)
 
 bl&gt; [10, 20, 30] |> sum()
 60
 
 bl&gt; :type dna"ATCG"
-Dna</code></pre>
+DNA</code></pre>
         <p>
           Type <code>:help</code> to see all available REPL commands, or <code>:quit</code> to exit.
           See the <a href="repl-tour.html" class="text-violet-400 hover:text-violet-300">REPL Tour</a>
@@ -183,11 +183,14 @@ bl check analysis.bl</code></pre>
 
         <h2>Sample Data</h2>
         <p>
-          BioLang ships with sample data files in <code>examples/sample-data/</code> so you can run
-          file-based examples immediately. The directory includes FASTA, FASTQ, VCF, BED, GFF, CSV,
-          TSV, and SAM files with realistic bioinformatics content.
+          The source repository includes sample data in <code>examples/sample-data/</code>: FASTA,
+          FASTQ, VCF, BED, GFF, CSV, TSV and SAM files. The release download and the install scripts
+          do not include them, so clone the repository to get them:
         </p>
-        <pre><code class="language-bash"># Run the quickstart script that exercises all sample data
+        <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang.git
+cd biolang
+
+# Run the quickstart script that exercises all sample data
 bl run examples/quickstart.bl</code></pre>
         <p>
           When documentation examples reference a bare filename like <code>read_fasta("contigs.fa")</code>,

@@ -32,9 +32,10 @@
 
         <h2>Inputs</h2>
         <p>
-          BioLang scripts are <code>.bl</code> files evaluated from top to bottom. The current
-          <code>bl run</code> command accepts a script path, so configure input values in the
-          script or read them from environment variables with <code>env()</code>.
+          BioLang scripts are <code>.bl</code> files evaluated from top to bottom. This one reads
+          its input path from an environment variable with <code>env()</code>. You can also pass
+          values on the command line with <code>bl run --param input=sample_R1.fastq</code> and
+          read them in the script with <code>run_param("input", "sample_R1.fastq")</code>.
         </p>
         <pre><code class="language-biolang"># qc_report.bl
 let input_path = env("FASTQ_INPUT") ?? "sample_R1.fastq"
@@ -148,6 +149,11 @@ bl run qc_report.bl
 
 # Bash
 FASTQ_INPUT=sample_R1.fastq bl run qc_report.bl</code></pre>
+        <p>
+          If the script reads its input with <code>run_param("input", "sample_R1.fastq")</code>
+          instead, pass it the same way on every system:
+        </p>
+        <pre><code class="language-bash">bl run --param input=sample_R1.fastq qc_report.bl</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="core-30.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">

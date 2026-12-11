@@ -239,7 +239,7 @@ for p in pathways {
   println(f"{p.id}: {p.description}")
 }
 
-# Get full pathway details (returns text record)
+# Get full pathway details (returns the KEGG flat-file entry as text)
 let p53_pathway = kegg_get("hsa04115")
 println(f"Pathway details:\n{p53_pathway[0..500]}...")
 
@@ -365,7 +365,6 @@ let annotations = gene_symbols |> map(|symbol| {
   # KEGG: pathway count
   let ncbi = ncbi_gene(symbol)
   let paths = kegg_link("pathway", f"hsa:{ncbi.id}")
-  sleep(500)  # ncbi_gene makes two NCBI requests; stay under 3 per second
 
   {
     symbol:     symbol,
@@ -393,8 +392,7 @@ println(annotations)</code></pre>
               10 requests/second with one. Set <code>NCBI_API_KEY</code> in your environment.
             </li>
             <li>
-              <strong class="text-white">Ensembl:</strong> 15 requests/second. BioLang
-              does not throttle requests to any service; pause between calls in a loop.
+              <strong class="text-white">Ensembl:</strong> 15 requests/second.
             </li>
             <li>
               <strong class="text-white">UniProt:</strong> No hard rate limit, but be
@@ -405,24 +403,30 @@ println(annotations)</code></pre>
               request rates are expected.
             </li>
           </ul>
+          <p class="text-slate-400 text-sm mt-3">
+            BioLang spaces requests to each of these hosts for you (NCBI 3 per second, or 10 with
+            <code>NCBI_API_KEY</code>; Ensembl 15; KEGG and UniProt about 3 and 10). When a service answers 429, 502, 503 or 504,
+            BioLang tries the request again, up to three attempts in all.
+          </p>
         </div>
 
         <pre><code class="language-biolang"># requires: internet connection (optional: NCBI_API_KEY for higher rate limits)
 # Set your NCBI API key for higher rate limits
 # In your shell: export NCBI_API_KEY="your-key-here"
 
-# For large batch queries, use sleep() between requests
+# BioLang already spaces NCBI requests; an extra sleep() between
+# batches is optional
 let gene_ids = ncbi_search("gene", "cancer human", 100)
 println(f"Found {len(gene_ids)} genes")
 
-# Process in chunks to be respectful of rate limits
+# Process in chunks of 10 IDs per summary request
 let chunk_size = 10
 let chunks = chunk(gene_ids, chunk_size)
 
 for [i, batch] in enumerate(chunks) {
   let summaries = ncbi_summary(batch, "gene")
   println(f"Batch {i + 1}: processed {len(summaries)} genes")
-  sleep(500)  # half-second pause between batches
+  sleep(500)  # optional half-second pause between batches
 }</code></pre>
 
         <div class="rounded-xl border border-slate-700 bg-slate-800/40 p-4 mt-6 mb-6">

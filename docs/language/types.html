@@ -24,8 +24,8 @@
       <article class="prose prose-invert max-w-none">
         <h1>Type System</h1>
         <p>
-          BioLang is dynamically typed. Every value carries its type at runtime, and you never
-          write type annotations. Use <code>type()</code> to inspect a value's type.
+          BioLang is dynamically typed. Every value carries its type at runtime. Type annotations
+          are optional and not checked. Use <code>type()</code> to inspect a value's type.
         </p>
 
         <h2>Primitive Types</h2>
@@ -40,7 +40,7 @@ println(f"count={count}, big={big}, negative={negative}")
 println(f"Type: {type(count)}")</code></pre>
 
         <h3>Float</h3>
-        <p>64-bit IEEE 754 floating-point numbers:</p>
+        <p>64-bit IEEE 754 floating-point numbers. Division by zero is an error, even for floats:</p>
         <pre><code class="language-biolang">let pi = 3.14159
 let tiny = 1.0e-10
 
@@ -49,7 +49,10 @@ println(f"tiny={tiny}")
 println(f"Type: {type(pi)}")</code></pre>
 
         <h3>Str</h3>
-        <p>UTF-8 strings with f-string interpolation:</p>
+        <p>
+          UTF-8 strings with f-string interpolation. <code>len()</code> counts bytes, so
+          <code>len("héllo")</code> is 6; use <code>len(chars(s))</code> to count characters:
+        </p>
         <pre><code class="language-biolang">let name = "BioLang"
 let greeting = f"Hello, {name}!"
 println(greeting)
@@ -85,7 +88,8 @@ println(f"Safe: {safe}")</code></pre>
 
         <h3>DNA</h3>
         <p>
-          DNA sequences with literal syntax. Valid nucleotides: A, T, C, G, N.
+          DNA sequences with literal syntax. Valid letters: A, C, G, T, N and the IUPAC ambiguity
+          codes (R, Y, W, S, M, K, B, D, H, V), in either case; they are stored in upper case.
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCG"
 println(f"Sequence: {seq}")
@@ -101,15 +105,15 @@ println(f"Base counts: {counts}")</code></pre>
 
         <h3>RNA</h3>
         <p>
-          RNA sequences (A, U, C, G, N). Created via <code>rna""</code> literals or by
+          RNA sequences: the same letters as DNA, with U in place of T. Created via <code>rna""</code> literals or by
           transcribing DNA:
         </p>
         <pre><code class="language-biolang">let mrna = rna"AUGCGAUUCGAA"
 println(f"RNA: {mrna}")
 println(f"Type: {type(mrna)}")
 
-let protein = translate(mrna)
-println(f"Protein: {protein}")
+let prot_seq = translate(mrna)
+println(f"Protein: {prot_seq}")
 
 # Transcribe DNA to RNA
 let dna_seq = dna"ATGCGATTCGAA"
@@ -118,7 +122,8 @@ println(f"Transcribed: {rna_from_dna}")</code></pre>
 
         <h3>Protein</h3>
         <p>
-          Amino acid sequences using standard one-letter codes:
+          Amino acid sequences using the 20 standard one-letter codes plus X, B, Z, J, U, O and
+          <code>*</code> (stop):
         </p>
         <pre><code class="language-biolang">let prot = protein"MKTLLILAVS"
 println(f"Protein: {prot}")
@@ -200,7 +205,8 @@ println(f"is_nil(nil): {is_nil(nil)}")</code></pre>
 
         <h2>Type Conversions</h2>
         <p>
-          BioLang provides explicit conversion functions. There is no implicit coercion:
+          Int and Float mix freely in arithmetic and comparisons (the result is a Float). Every
+          other conversion is explicit:
         </p>
         <pre><code class="language-biolang"># String to number
 let n = int("42")
@@ -220,14 +226,15 @@ println(f"int(3.7) = {as_int}")</code></pre>
 
         <h3>Bio Conversions</h3>
         <p>
-          Convert strings to biological sequence types with validation:
+          Literals are checked before the script runs. <code>dna()</code>, <code>rna()</code> and
+          <code>protein()</code> convert a string at run time and reject invalid letters:
         </p>
-        <pre><code class="language-biolang"># DNA literals are validated at parse time
+        <pre><code class="language-biolang"># Literals are checked before the script runs
 let seq = dna"ATCGATCG"
 
-# RNA and protein also support runtime conversion
-let rna_seq = rna"AUCGAUCG"
-let prot = protein"MKT"
+# Strings built at run time are converted and checked
+let rna_seq = rna("AUCGAUCG")
+let prot = protein("MKT")
 
 println(f"DNA: {seq} ({type(seq)})")
 println(f"RNA: {rna_seq} ({type(rna_seq)})")
@@ -241,8 +248,9 @@ println(f"{dna_seq} -> {as_rna} -> {as_protein}")</code></pre>
 
         <h2>No Static Typing</h2>
         <p>
-          BioLang has no static type system, no type annotations on variables or functions,
-          and no generics. Everything is determined at runtime:
+          BioLang has no static type checking and no generics. You may write annotations
+          (<code>let x: Int = 5</code>, <code>fn f(a: Int) -&gt; Int</code>), but they are not
+          checked; a wrong type shows up only when an operation fails at run time:
         </p>
         <pre><code class="language-biolang"># Variables can hold any type
 let x = 42

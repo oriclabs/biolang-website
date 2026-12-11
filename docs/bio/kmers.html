@@ -27,8 +27,8 @@
           K-mers are contiguous subsequences of length <em>k</em> extracted from a longer
           sequence. They are foundational to many bioinformatics algorithms including genome
           assembly, sequence comparison, metagenomic classification, and error correction.
-          BioLang provides optimized k-mer functions that use 2-bit encoding for k &le; 32,
-          enabling memory-efficient counting of billions of k-mers.
+          BioLang's k-mer functions pack each k-mer into a 64-bit integer, 2 bits per base, so
+          they work for k from 1 to 32.
         </p>
 
         <h2>kmer_encode / kmer_decode</h2>
@@ -49,13 +49,19 @@ seq = kmer_decode(kmer_encode(dna"AAAA", 4))    # =&gt; "AAAA"</code></pre>
         <h2>kmer_count</h2>
         <p>
           Count all k-mer occurrences in a sequence, list, table, or stream. Returns a Table
-          with <code>kmer</code> and <code>count</code> columns, <strong>sorted by count descending</strong>.
+          with <code>kmer</code> and <code>count</code> columns, <strong>sorted by count descending</strong>
+          (ties in k-mer order). K-mers are <strong>canonical</strong>: a k-mer and its reverse
+          complement are counted together, under whichever of the two sorts first. A k-mer that
+          contains a base other than A, C, G or T is skipped. When there are more than 50,000
+          distinct k-mers and no top-N is given, the result is a stream in the same order instead
+          of a table; take what you need with <code>head(n)</code> or <code>collect()</code>.
           Accepts DNA, RNA, strings, lists of sequences, records with a <code>seq</code> field,
           and FASTQ streams.
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCG"
 
-# Count all 4-mers — returns a Table sorted by count (descending)
+# Count all canonical 4-mers — returns a Table sorted by count (descending)
+# ATCG and its reverse complement CGAT are one row: ATCG, 7
 let counts = kmer_count(seq, 4)
 println(counts)   # Table: kmer | count
 
@@ -94,7 +100,7 @@ read_fastq("data/reads.fastq")
         <p>
           The k-mer spectrum (frequency-of-frequencies) shows how many k-mers appear exactly
           1 time, 2 times, etc. This is useful for genome size estimation and error rate
-          analysis. Pass a counts map from <code>kmer_count</code>:
+          analysis. Pass the table from <code>kmer_count</code>:
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCGATCG"
 
@@ -106,9 +112,11 @@ spectrum |> println()</code></pre>
 
         <h2>minimizers</h2>
         <p>
-          Minimizers are a subsampling scheme that selects the lexicographically smallest k-mer
-          within each window of size w. They are used in minimap2, Kraken, and many other tools
-          for efficient sequence comparison and indexing:
+          Minimizers are a subsampling scheme: from each run of <code>w</code> consecutive k-mers,
+          keep the smallest. <code>minimizers(seq, k, w)</code> compares the canonical k-mers in
+          lexicographic order, returns the canonical form, and reports a position once even when
+          several windows pick it. Schemes of this kind are used in minimap2, Kraken and other tools
+          for sequence comparison and indexing:
         </p>
         <!-- block-equivalents: kmers-minimizers -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -117,7 +125,7 @@ spectrum |> println()</code></pre>
 
 # Extract minimizers: minimizers(seq, k, window)
 let mins = minimizers(seq, 7, 11)
-# Returns a list of { kmer, pos } records
+# Returns a table with kmer and pos columns
 
 mins |> each(|m| println(m.pos, m.kmer))
 
@@ -193,9 +201,10 @@ println(code)   # Kmer(ATCG)
 let seq = kmer_decode(code)
 println(seq)</code></pre>
 
-        <h2>Practical Example: Metagenomic Classification</h2>
+        <h2>Practical Example: Top k-mers in a FASTQ File</h2>
         <p>
-          K-mer analysis enables fast taxonomic classification without alignment:
+          A third argument to <code>kmer_count</code> keeps only the N most frequent k-mers. Over a
+          stream, reads are counted one at a time:
         </p>
         <pre><code class="language-biolang"># Top 21-mers across all reads, streamed one read at a time
 fastq("data/reads.fastq")
@@ -221,10 +230,10 @@ fastq("data/reads.fastq")
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCG"
 let idx = kmer_index(seq, 3)
 
-# idx is {ATC: [0, 3, 6], TCG: [1, 4, 7], CGA: [2, 5], GAT: [3], ...}
+# idx is {ATC: [0, 4, 8], TCG: [1, 5, 9], CGA: [2, 6], GAT: [3, 7]}
 # Look up positions of a specific k-mer
-println(idx["ATC"])    # => [0, 3, 6]
-println(idx["TCG"])    # => [1, 4, 7]
+println(idx["ATC"])    # => [0, 4, 8]
+println(idx["TCG"])    # => [1, 5, 9]
 
 # Count occurrences
 println(len(idx["ATC"]))  # => 3
@@ -234,7 +243,7 @@ let repeats = keys(idx) |> filter(|kmer| len(idx[kmer]) > 1)
 println(len(repeats), "k-mers appear more than once")
 
 # Build a k-mer index for a FASTA file and detect shared k-mers
-let genome_record = fasta("genome.fa") |> first()
+let genome_record = fasta("data/genome.fasta") |> first()
 let genome = genome_record.seq
 let k = 21
 let genome_idx = kmer_index(genome, k)

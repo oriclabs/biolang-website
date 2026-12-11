@@ -86,8 +86,9 @@ println(cleaned)   # [BRCA1, TP53, EGFR]</code></pre>
 
         <h2>Pipe-Friendly Function Design</h2>
         <p>
-          BioLang functions are designed pipe-first: the primary data argument is always the
-          first parameter. This convention ensures every function works naturally with pipes:
+          Most BioLang builtins take the data argument first, so they work naturally with pipes.
+          A few take something else first, such as <code>write_text(path, text)</code>. Write
+          your own functions the same way:
         </p>
         <pre><code class="language-biolang"># Data argument comes first so pipes work naturally
 fn scale(values, factor) {
@@ -102,8 +103,8 @@ println(result)   # [30, 40, 50]</code></pre>
 
         <h2>Multiline Pipes</h2>
         <p>
-          BioLang suppresses newlines after the <code>|&gt;</code> operator, so pipe chains can
-          span multiple lines without any special continuation syntax:
+          A pipe chain continues onto the next line when a line ends with <code>|&gt;</code> or
+          the next line starts with <code>|&gt;</code>, so no continuation character is needed:
         </p>
         <pre><code class="language-biolang"># Each pipe stage on its own line for readability
 let genes = ["BRCA1", "TP53", "EGFR", "MYC", "KRAS"]
@@ -135,14 +136,18 @@ println(evens)   # [2, 4, 6]</code></pre>
 println(total)   # 15</code></pre>
 
         <h3>each</h3>
-        <p>Execute a side effect for every element (returns the original list):</p>
+        <p>
+          Run a side effect for every element. <code>each</code> returns <code>nil</code>, so it
+          ends a chain; to look at values part-way through and keep going, use
+          <code>tap()</code> or <code>|&gt;&gt;</code>:
+        </p>
         <pre><code class="language-biolang">[10, 20, 30] |> each(|x| println(f"Value: {x}"))
 # Value: 10
 # Value: 20
 # Value: 30</code></pre>
 
         <h3>sort_by</h3>
-        <p>Sort with a custom comparator:</p>
+        <p>Sort by a key function <code>|x| key</code>, or by a two-argument comparison <code>|a, b| a - b</code>:</p>
         <pre><code class="language-biolang"># Sort strings by length
 let sorted = ["BRCA1", "TP53", "EGFR", "A", "MYC"]
   |> sort_by(|s| len(s))
@@ -154,12 +159,12 @@ println(sorted)   # [A, MYC, TP53, EGFR, BRCA1]</code></pre>
   |> flat_map(|s| split(s, " "))
 println(result)   # [hello, world, foo, bar]</code></pre>
 
-        <h3>take and skip</h3>
-        <p>Slice from the front or skip initial elements:</p>
+        <h3>take and drop</h3>
+        <p>Keep the first elements, or drop them:</p>
         <pre><code class="language-biolang">let first_three = [10, 20, 30, 40, 50] |> take(3)
 println(first_three)   # [10, 20, 30]
 
-let rest = slice([10, 20, 30, 40, 50], 2, 5)
+let rest = [10, 20, 30, 40, 50] |> drop(2)
 println(rest)   # [30, 40, 50]</code></pre>
 
         <h3>zip</h3>
@@ -215,7 +220,7 @@ let gc_values = seqs |> map(|s| gc_content(s))
 println(f"GC values: {gc_values}")</code></pre>
 
         <h2>Common Patterns</h2>
-        <pre><code class="language-biolang"># Pipeline with error handling
+        <pre><code class="language-biolang"># Avoiding division by zero
 let raw = [1, 0, 2, 0, 3]
 let safe = raw
   |> filter(|x| x != 0)

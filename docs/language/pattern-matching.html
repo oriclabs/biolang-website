@@ -112,6 +112,24 @@ bases |> each(|b| {
 
         <h2>Enum Variant Patterns</h2>
         <p>
+          A pattern can name an enum variant and bind its fields. Variants are written without
+          the enum's name (<code>Circle(2.0)</code>):
+        </p>
+        <pre><code class="language-biolang">enum Shape { Circle(r), Square(s), Empty }
+
+let area = |sh| match sh {
+  Circle(r) => 3.14159 * r * r,
+  Square(s) => s * s,
+  Empty => 0.0
+}
+
+[Circle(2.0), Square(3.0), Empty] |> each(|sh| println(area(sh)))
+# 12.56636
+# 9.0
+# 0.0</code></pre>
+
+        <h2>Classifying Strings</h2>
+        <p>
           Match on string values for classification:
         </p>
         <pre><code class="language-biolang">let variant_type = "missense"
@@ -149,7 +167,7 @@ println(grades)</code></pre>
 let describe = |x| match type(x) {
   "Int" => f"integer: {x}",
   "Float" => f"float: {x}",
-  "String" => f"string: {x}",
+  "Str" => f"string: {x}",
   "List" => f"list with {len(x)} items",
   _ => f"other: {x}"
 }
@@ -161,8 +179,9 @@ println(describe([1, 2, 3]))</code></pre>
 
         <h2>Wildcard Pattern</h2>
         <p>
-          The underscore <code>_</code> matches any value without binding it.
-          Always include a <code>_</code> arm to handle unexpected cases:
+          The underscore <code>_</code> matches any value without binding it. If no arm
+          matches, <code>match</code> gives <code>nil</code> without an error, so include a
+          <code>_</code> arm to handle unexpected cases:
         </p>
         <pre><code class="language-biolang"># Catch-all for unrecognized input
 let enzyme = |site| match site {
@@ -174,9 +193,9 @@ let enzyme = |site| match site {
 
 ["GAATTC", "GGATCC", "AAAA"] |> each(|s| println(f"{s} => {enzyme(s)}"))</code></pre>
 
-        <h2>Nested Match</h2>
+        <h2>Match Inside a Pipeline</h2>
         <p>
-          Match expressions can be nested or used inside pipe chains for complex branching:
+          A match can be used inside a pipe chain, for example in <code>map</code>:
         </p>
         <pre><code class="language-biolang"># Classify and filter in a pipeline
 let data = [

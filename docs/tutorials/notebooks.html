@@ -182,8 +182,9 @@ let kmers = seqs |> map(|s| kmer_count(s.seq, 21))
 
         <h3><code># @hide-output</code> &mdash; quiet execution</h3>
         <p>
-          Show the code but suppress printed output. Good for assignments that produce
-          verbose intermediate results:
+          Run the cell but suppress its printed output (an error is still shown). The HTML
+          export still shows the code. Good for assignments that produce verbose
+          intermediate results:
         </p>
         <pre><code class="language-text">```biolang
 # @hide-output
@@ -203,7 +204,7 @@ let gc_table = seqs
         </p>
         <ul>
           <li>Rendered Markdown headings and prose</li>
-          <li>Syntax-highlighted code blocks (keywords in purple, strings in green, pipes in cyan)</li>
+          <li>Syntax-highlighted code blocks (keywords, strings, numbers, comments, function names and operators each in their own colour)</li>
           <li>Code output in a separate block</li>
           <li>A dark-themed design with no external dependencies</li>
         </ul>
@@ -229,8 +230,9 @@ bl notebook experiment.ipynb --from-ipynb > experiment.bln</code></pre>
 bl notebook gc_analysis.bln --to-ipynb > gc_analysis.ipynb</code></pre>
         <p>
           The resulting <code>.ipynb</code> uses nbformat v4 and opens in JupyterLab,
-          VS Code, or any notebook viewer. Code cells are tagged with
-          <code>"language": "biolang"</code>.
+          VS Code, or any notebook viewer. Its <code>kernelspec</code> and
+          <code>language_info</code> name the language <code>biolang</code>. Cell directives
+          such as <code># @hide</code> are not carried over.
         </p>
 
         <!-- Step 6 -->
@@ -242,7 +244,7 @@ bl notebook gc_analysis.bln --to-ipynb > gc_analysis.ipynb</code></pre>
         <pre><code class="language-text">## Load Data
 ---
 let seqs = read_fasta("contigs.fa")
-print(f"Loaded {len(seqs)} sequences")
+println(f"Loaded {len(seqs)} sequences")
 ---
 ## Results
 The output above shows the sequence count.</code></pre>

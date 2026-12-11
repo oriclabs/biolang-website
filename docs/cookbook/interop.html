@@ -23,9 +23,16 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Python/R Interop</h1>
-        <p>BioLang interoperates with Python and R through subprocess execution,
-        file-based data exchange, and JSON communication. This lets you leverage
-        existing libraries like scanpy, DESeq2, or ggplot2 from BioLang scripts.</p>
+        <p>This page covers calling Python and R from a BioLang script: run them with
+        <code>shell()</code> and pass data through files (TSV, CSV, JSON or Parquet). That
+        is how a script reaches libraries such as scanpy, DESeq2 or ggplot2. To go the other
+        way and run BioLang from Python or R, use BioLang's own packages, described in
+        <a href="../tools/sdks.html">BioLang from other languages</a>.</p>
+        <p><code>shell(cmd, stdin?)</code> runs the command through <code>sh</code> on Linux
+        and macOS and <code>cmd</code> on Windows, and returns <code>stdout</code>,
+        <code>stderr</code> and <code>exit_code</code>; a command that fails is not an error,
+        so check <code>exit_code</code>. On Windows the Python command is usually
+        <code>python</code> or <code>py</code> rather than <code>python3</code>.</p>
 
         <h2>Calling Python</h2>
 
@@ -36,7 +43,8 @@ println(f"Exit code: {result.exit_code}")
 println(f"Output: {result.stdout}")</code></pre>
 
         <h3>Inline Python with data exchange</h3>
-        <pre><code class="language-biolang"># Prepare data in BioLang, process in Python, read results back
+        <pre><code class="language-biolang"># illustrative: needs Python with pandas and pydeseq2, and your own counts and metadata
+# Prepare data in BioLang, process in Python, read results back
 let counts = read_csv("data/counts.csv")
 write_tsv(counts, "_temp_counts.tsv")
 
@@ -50,15 +58,15 @@ let py_script = join([
   "from pydeseq2.dds import DeseqDataSet",
   "from pydeseq2.ds import DeseqStats",
   "",
-  "counts = pd.read_csv('_temp_counts.tsv', sep='\\\\t', index_col=0)",
-  "metadata = pd.read_csv('_temp_metadata.tsv', sep='\\\\t', index_col=0)",
+  "counts = pd.read_csv('_temp_counts.tsv', sep='\\t', index_col=0)",
+  "metadata = pd.read_csv('_temp_metadata.tsv', sep='\\t', index_col=0)",
   "",
   "dds = DeseqDataSet(counts=counts, metadata=metadata, design_factors='condition')",
   "dds.deseq2()",
   "",
   "stat_res = DeseqStats(dds, contrast=['condition', 'treated', 'control'])",
   "stat_res.summary()",
-  "stat_res.results_df.to_csv('_temp_deseq_results.tsv', sep='\\\\t')"
+  "stat_res.results_df.to_csv('_temp_deseq_results.tsv', sep='\\t')"
 ], "\n")
 write_text("_temp_deseq.py", py_script)
 let result = shell("python3 _temp_deseq.py")
@@ -117,7 +125,8 @@ let output = read_csv("output.csv")
 println(f"R analysis produced {len(output)} results")</code></pre>
 
         <h3>Inline R for DESeq2</h3>
-        <pre><code class="language-biolang"># Prepare count matrix and run DESeq2 in R
+        <pre><code class="language-biolang"># illustrative: needs R with DESeq2, and a counts table with three control and three treated samples
+# Prepare count matrix and run DESeq2 in R
 let counts = read_csv("data/counts.csv")
 write_csv(counts, "_deseq_input.csv")
 
@@ -151,7 +160,7 @@ remove("_deseq_input.csv")
 remove("_deseq_output.csv")</code></pre>
 
         <h3>R for plotting</h3>
-        <pre><code class="language-biolang"># Generate publication-quality plots with ggplot2
+        <pre><code class="language-biolang"># Make a plot with ggplot2
 let data = read_tsv("pca_coordinates.tsv")
 write_tsv(data, "_plot_data.tsv")
 
@@ -175,10 +184,11 @@ println("PCA plot saved to pca_plot.png")
 remove("_plot.R")
 remove("_plot_data.tsv")</code></pre>
 
-        <h2>Bidirectional Pipes</h2>
+        <h2>Passing Data to Command-Line Tools</h2>
 
-        <h3>Streaming data to external tools</h3>
-        <pre><code class="language-biolang"># Write data then process with an external tool
+        <h3>Through a file or standard input</h3>
+        <pre><code class="language-biolang"># Write data to a file, then run the tool on it
+# (shell(cmd, text) sends text to the command's standard input instead)
 write_fastq(read_fastq("data/reads.fastq"), "_temp.fq")
 let result = shell("seqkit stats -T _temp.fq")
 println(result.stdout)
@@ -201,7 +211,7 @@ remove("_filtered.bed")</code></pre>
 
         <h3>AnnData exchange with Python</h3>
         <pre><code class="language-biolang"># Exchange data with scanpy via CSV/JSON
-# Export from scanpy: adata.obs.to_read_csv("obs.csv")
+# Export from scanpy: adata.obs.to_csv("obs.csv")
 let obs = read_csv("obs.csv")
 
 # Do something in BioLang
@@ -216,18 +226,18 @@ write_json(scores, "custom_scores.json")
 # Import back in scanpy: scores = json.load(open("custom_scores.json"))</code></pre>
 
         <h3>Parquet for large datasets</h3>
-        <pre><code class="language-biolang"># Use CSV/TSV for data exchange with Python/R
+        <pre><code class="language-biolang"># Parquet keeps column types and is compact; pandas, polars and R's arrow read it
 let data = read_csv("data/expression.csv")
+write_parquet(data, "expression.parquet")
 
-# Write as TSV for efficient exchange
-write_tsv(data, "data.tsv")
+# Python: pd.read_parquet("expression.parquet")
+# R:      arrow::read_parquet("expression.parquet")
 
-# Python can read it:
-# pd.read_csv("data.tsv", sep="\t")
+# Read it back
+let loaded = read_parquet("expression.parquet")
+println(f"Loaded {nrow(loaded)} rows from Parquet")   # => Loaded 10 rows from Parquet
 
-# Read TSV back
-let loaded = read_tsv("data.tsv")
-println(f"Loaded {len(loaded)} rows from TSV")</code></pre>
+# Plain TSV works too: write_tsv(data, "data.tsv"), then pd.read_csv("data.tsv", sep="\t")</code></pre>
 
         <h2>Best Practices</h2>
 

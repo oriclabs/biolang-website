@@ -32,7 +32,9 @@
         <h2>try / catch</h2>
         <p>
           Wrap fallible code in <code>try { ... } catch e { ... }</code>. The caught
-          value <code>e</code> is a string containing the error message:
+          value <code>e</code> is a string holding the error message only; the error kind
+          (TypeError, IndexOutOfBounds, …) is not included. <code>try</code> does not catch
+          <code>return</code>, <code>break</code> or <code>continue</code>:
         </p>
         <pre><code class="language-biolang"># Catch a division-by-zero error
 try {
@@ -80,9 +82,10 @@ let loaded = paths
 
         <h2>assert condition, message</h2>
         <p>
-          <code>assert</code> is a statement containing a boolean condition and an optional
-          error message. If the condition is false, the assertion throws an error that can be
-          caught with <code>try</code>/<code>catch</code>:
+          <code>assert</code> takes a condition and an optional error message. It fails when the
+          condition is falsy (<code>false</code>, <code>nil</code>, <code>0</code>, an empty
+          string or list), with an error that can be caught with
+          <code>try</code>/<code>catch</code>:
         </p>
         <pre><code class="language-biolang"># Assertions that pass do nothing
 assert 1 + 1 == 2, "math works"
@@ -160,8 +163,8 @@ try {
 }</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
-        <a href="streams.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
-          <span aria-hidden="true">&larr;</span> Streams
+        <a href="pipelines.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          <span aria-hidden="true">&larr;</span> Pipelines
         </a>
         <a href="modules.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
           Modules <span aria-hidden="true">&rarr;</span>

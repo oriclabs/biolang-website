@@ -25,17 +25,19 @@
         <h1>Pipeline Blocks</h1>
         <p>
           BioLang has a dedicated <code>pipeline</code> keyword for organizing multi-step
-          workflows. A pipeline block groups named <code>stage</code> steps, supports
-          parameters, and integrates <code>defer</code> for cleanup. Pipelines complement
+          workflows. A pipeline block groups named <code>stage</code> steps and supports
+          parameters. Pipelines complement
           the <code>|&gt;</code> pipe operator &mdash; pipes compose data transformations,
           while pipeline blocks organize entire workflows.
         </p>
 
         <h2>Basic Pipeline</h2>
         <p>
-          A <code>pipeline</code> block executes its body and binds the result to the
-          pipeline's name. Inside the block, <code>stage name -&gt; expression</code>
-          labels each step:
+          A <code>pipeline</code> block runs its body once, in order, and binds the value of
+          its last expression to the pipeline's name. Inside the block,
+          <code>stage name -&gt; expression</code> labels each step. Stage names are visible
+          only inside the block. Stages are not cached or run in parallel; a pipeline is a
+          named, structured block, not a workflow engine.
         </p>
         <pre><code class="language-biolang"># A simple pipeline with named stages
 pipeline analysis {
@@ -43,10 +45,11 @@ pipeline analysis {
   stage filtered -> data |> filter(|n| n >= 10)
   stage total -> filtered |> sum()
   println(f"Sum of values >= 10: {total}")
+  total
 }
 
-# The pipeline name 'analysis' is now bound to the result
-println(f"Pipeline result: {analysis}")</code></pre>
+# 'analysis' is bound to the block's last value
+println(f"Pipeline result: {analysis}")   # Pipeline result: 125</code></pre>
 
         <h2>Stages</h2>
         <p>
@@ -83,45 +86,48 @@ let r1 = classify([20, 55, 80, 10, 90, 45], 50)
 println("Classify by 75:")
 let r2 = classify([20, 55, 80, 10, 90, 45], 75)</code></pre>
 
-        <h2>defer for Cleanup</h2>
+        <h2>Cleanup</h2>
         <p>
-          The <code>defer</code> statement schedules an expression to run when the enclosing
-          scope exits, regardless of whether an error occurred. This is useful for cleanup
-          tasks like removing temporary files:
+          <code>defer expr</code> runs <code>expr</code> when the enclosing block exits: at its
+          end, on <code>return</code>, <code>break</code> or <code>continue</code>, or when an error
+          leaves the block. Several <code>defer</code>s run last first. At the top level of a script
+          they run when the script ends. If a deferred expression fails while the block is already
+          failing, the block's error is kept and the cleanup failure is added as a hint.
         </p>
-        <pre><code class="language-biolang"># defer runs the expression at scope exit
-fn process_with_cleanup() {
-  defer println("cleanup: step 3 (runs last)")
-  defer println("cleanup: step 2")
-  defer println("cleanup: step 1 (defers run in reverse order)")
-  println("doing work...")
-  let result = 42
-  println(f"work done, result = {result}")
-  result
+        <pre><code class="language-biolang">fn process() {
+    defer println("closing")
+    println("working")
+    error("step failed")
 }
 
-let r = process_with_cleanup()
-println(f"final result: {r}")</code></pre>
+println(try { process() } catch e { e })
+# working
+# closing
+# step failed</code></pre>
 
         <h2>Shell Integration</h2>
         <div class="bg-slate-900 border border-slate-700 rounded-lg p-4 my-4">
           <p class="text-sm text-slate-400">
             <strong class="text-violet-400">CLI only:</strong>
-            The <code>shell()</code> function executes external commands and is only available
-            when running scripts with <code>bl run</code>. It is not available in the
-            browser playground.
+            The <code>shell()</code> function executes external commands. It is available in
+            the native <code>bl</code> (<code>bl run</code> and <code>bl repl</code>), not in
+            the browser playground.
           </p>
         </div>
         <p>
-          Inside pipeline blocks, <code>shell("command")</code> calls external tools.
-          This is how BioLang integrates with BWA, samtools, GATK, and other CLI tools:
+          Inside pipeline blocks, <code>shell("command")</code> calls external tools such as
+          BWA, samtools and GATK. It runs the command through <code>sh -c</code>
+          (<code>cmd /C</code> on Windows) and returns a record with <code>stdout</code>,
+          <code>stderr</code> and <code>exit_code</code>. A failing command does not raise an
+          error, so check <code>exit_code</code> yourself:
         </p>
         <pre><code class="language-biolang"># CLI-only: external tool integration
 # pipeline align_and_call(sample_id, ref) {
 #   stage align -> shell(f"bwa-mem2 mem -t 8 {ref} {sample_id}_R1.fq.gz | samtools sort -o {sample_id}.bam")
 #   stage index -> shell(f"samtools index {sample_id}.bam")
 #   stage call  -> shell(f"gatk HaplotypeCaller -R {ref} -I {sample_id}.bam -O {sample_id}.vcf.gz")
-#   defer shell(f"rm -f {sample_id}.bam.tmp*")
+#   if call.exit_code != 0 { error(f"GATK failed: {call.stderr}") }
+#   shell(f"rm -f {sample_id}.bam.tmp*")
 #   println(f"Pipeline complete for {sample_id}")
 # }</code></pre>
 
@@ -190,7 +196,7 @@ pipeline student_analysis {
               <tr><td>Pipeline block</td><td><code>pipeline name { ... }</code></td><td>Named workflow block, result bound to name</td></tr>
               <tr><td>Parameterized</td><td><code>pipeline name(params) { ... }</code></td><td>Reusable pipeline, becomes a callable function</td></tr>
               <tr><td>Stage</td><td><code>stage name -&gt; expr</code></td><td>Named step, binds result for later stages</td></tr>
-              <tr><td>Defer</td><td><code>defer expr</code></td><td>Cleanup on scope exit (reverse order)</td></tr>
+              <tr><td>Defer</td><td><code>defer expr</code></td><td>Runs <code>expr</code> when the enclosing block exits, last deferred first</td></tr>
               <tr><td>Shell</td><td><code>shell("command")</code></td><td>Run external tools (CLI only)</td></tr>
               <tr><td>Pipe chain</td><td><code>a |&gt; f() |&gt; g()</code></td><td>Data transformation within stages</td></tr>
               <tr><td>Error handling</td><td><code>try { ... } catch e { ... }</code></td><td>Recover from errors within stages</td></tr>
@@ -199,6 +205,14 @@ pipeline student_analysis {
         </div>
 
       </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="streams.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          <span aria-hidden="true">&larr;</span> Streams
+        </a>
+        <a href="error-handling.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          Error Handling <span aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
     </main>
   </div>
   <div data-component="footer" data-base-path="../.."></div>
