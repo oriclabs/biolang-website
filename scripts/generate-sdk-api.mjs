@@ -19,16 +19,18 @@
  * repository. What is read, per SDK:
  *
  *   Python  crates/bl-py/python/biolang/*.py and __init__.pyi (Python's ast,
- *           through scripts/sdk-api/pyapi.py), and the pyo3 classes in
- *           crates/bl-py/src/lib.rs
+ *           through scripts/sdk-api/pyapi.py; mcp.py is biolang.mcp), and
+ *           the pyo3 classes in crates/bl-py/src/lib.rs
  *   R       crates/bl-r/R/*.R (roxygen comments) and NAMESPACE
- *   JS/TS   npm/*.d.ts (JSDoc), npm/package.json, npm/wasm-builtins.json
+ *   JS/TS   npm/*.d.ts (JSDoc; mcp.d.ts is biolang/mcp), npm/package.json,
+ *           npm/wasm-builtins.json
  *   .NET    sdk/dotnet/BioLang/*.cs (/// XML documentation comments)
  *   Go      sdk/go (go/doc, through scripts/sdk-api/godoc.go; needs Go)
  *   Dart    sdk/dart/lib (/// comments)
  *   C       crates/bl-ffi/include/biolang.h
  *   all     desktop/src/generated/builtin-metadata.json, for categories,
- *           summaries and return types
+ *           summaries and BioLang return types (the .NET, Go and Dart
+ *           builtin methods also show the type they are declared to return)
  *
  * Each builtin links to the page under docs/ that documents it: a section
  * whose id is its name, else a reference page that shows it being called,
@@ -89,8 +91,9 @@ const OPERATOR_WORDS = [["[]=", " index-assign"], ["[]", " index"], ["==", " equ
 const slug = (text) => (/\boperator\b/.test(text) ? OPERATOR_WORDS.reduce((t, [op, word]) => t.split(op).join(word), String(text)) : String(text)).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 /**
- * Splits a doc comment into blocks: paragraphs (joined lines) and code
- * (indented, or fenced with ```). `codeIndent` says what marks a code line.
+ * Splits a doc comment into blocks: paragraphs (joined lines), lists (lines
+ * starting "- " or "* ", continued by indented lines) and code (indented, or
+ * fenced with ```). `codeIndent` says what marks a code line.
  */
 function blocks(text, { codeIndent = /^(\t| {4})/, fence = true, lang = "" } = {}) {
   const out = [];
@@ -118,6 +121,20 @@ function blocks(text, { codeIndent = /^(\t| {4})/, fence = true, lang = "" } = {
       code.push(line);
       continue;
     }
+    if (!code && /^ {0,3}[-*] \S/.test(line)) {
+      // A list: its items, each continued by the indented lines under it.
+      flush();
+      const items = [];
+      for (; i < lines.length; i++) {
+        const l = lines[i];
+        if (/^ {0,3}[-*] \S/.test(l)) items.push(l.replace(/^ {0,3}[-*] /, "").trim());
+        else if (l.trim() && /^\s/.test(l)) items[items.length - 1] += " " + l.trim();
+        else break;
+      }
+      i--;
+      out.push({ type: "ul", items });
+      continue;
+    }
     if (code) {
       if (!line.trim()) {
         // A blank line inside a code block, when more code follows.
@@ -142,9 +159,10 @@ function dedent(lines) {
 }
 
 function renderBlocks(list, inlineFn = inline) {
-  return list.map((b) => b.type === "code"
+  return list.map((b) => (b.type === "code"
     ? `<pre><code${b.lang ? ` class="language-${b.lang}"` : ""}>${esc(b.text)}</code></pre>`
-    : `<p>${inlineFn(b.text)}</p>`).join("\n");
+    : b.type === "ul" ? `<ul>\n${b.items.map((x) => `<li>${inlineFn(x)}</li>`).join("\n")}\n</ul>`
+      : `<p>${inlineFn(b.text)}</p>`)).join("\n");
 }
 
 // ── Builtins and where each is documented ───────────────────────────────────
@@ -360,11 +378,12 @@ function pyo3(sdk, rust) {
 function python() {
   const sdk = "python";
   const pkg = src("crates", "bl-py", "python", "biolang");
-  const files = ["__init__.py", "_values.py", "__init__.pyi"].map((f) => path.join(pkg, f));
+  const files = ["__init__.py", "_values.py", "__init__.pyi", "mcp.py"].map((f) => path.join(pkg, f));
   const parsed = runPython(files);
   const init = parsed[files[0]];
   const values = parsed[files[1]];
   const stub = parsed[files[2]];
+  const mcp = parsed[files[3]];
   const native = pyo3(sdk, read(src("crates", "bl-py", "src", "lib.rs")));
   const pyproject = read(src("crates", "bl-py", "pyproject.toml"));
   const pkgName = pyproject.match(/^name\s*=\s*"([^"]+)"/m)[1];
@@ -383,10 +402,12 @@ function python() {
     moduleItems.push(item(sdk, { name: `${f.name}()`, qualified: `biolang.${f.name}`, id: `bl-${f.name}`, lang: "python",
       signature: `bl.${f.name}(${f.params.join(", ")}) -> ${f.returns}`, doc: pyBlocks(f.doc) }));
   }
-  const stubVersion = read(files[2]).match(/^__version__: (\w+)/m);
+  const stubVersion = stub.attributes.find((a) => a.name === "__version__");
   if (stubVersion) {
+    const initVersion = init.attributes.find((a) => a.name === "__version__");
     moduleItems.push(item(sdk, { name: "__version__", qualified: "biolang.__version__", id: "bl-version-attr", lang: "python",
-      signature: `bl.__version__: ${stubVersion[1]}`, doc: [] }));
+      signature: `bl.__version__${stubVersion.annotation ? `: ${stubVersion.annotation}` : ""}`,
+      doc: pyBlocks(stubVersion.doc || (initVersion && initVersion.doc)) }));
   }
   const getattr = stub.items.find((i) => i.name === "__getattr__");
   if (getattr) {
@@ -399,8 +420,12 @@ function python() {
   sections.push({ title: "Module functions", id: "module", items: moduleItems });
 
   // Classes from the extension (Session, Value) and from _values.py.
-  const classItem = (name, doc, members, extra = {}) => item(sdk, { name, qualified: `biolang.${name}`, id: slug(name), lang: "python",
-    signature: extra.signature || `class bl.${name}`, doc: pyBlocks(doc), members, ...extra });
+  // `mod` is where a name comes from: the package (written bl.Name, as
+  // `import biolang as bl` has it) or biolang.mcp (written as imported
+  // from it); its ids start with mod.id.
+  const BL = { prefix: "bl.", qualified: "biolang", id: "" };
+  const classItem = (name, doc, members, extra = {}, mod = BL) => item(sdk, { name, qualified: `${mod.qualified}.${name}`, id: slug(`${mod.id}${name}`), lang: "python",
+    signature: extra.signature || `class ${mod.prefix}${name}`, doc: pyBlocks(doc), members, ...extra });
   const nativeMember = (cls, m) => {
     let signature;
     if (m.kind === "constructor") signature = `bl.${cls}(${m.params.join(", ")})`;
@@ -417,40 +442,51 @@ function python() {
     const cls = native.classes.get(name);
     return classItem(name, cls.doc, cls.members.map((m) => nativeMember(name, m)));
   };
-  const pyMember = (cls, m) => {
+  const pyMember = (cls, m, mod = BL) => {
     const decorators = m.decorators;
     let signature;
     const args = m.args.replace(/^self(, )?|^cls(, )?/, "");
     if (decorators.includes("property")) signature = `${cls}.${m.name}${m.returns ? `: ${m.returns}` : ""}`;
-    else if (decorators.includes("classmethod")) signature = `bl.${cls}.${m.name}(${args})${m.returns ? ` -> ${m.returns.replace(/^'|'$|^"|"$/g, "")}` : ""}`;
-    else if (m.name === "__init__") signature = `bl.${cls}(${args})`;
+    else if (decorators.includes("classmethod")) signature = `${mod.prefix}${cls}.${m.name}(${args})${m.returns ? ` -> ${m.returns.replace(/^'|'$|^"|"$/g, "")}` : ""}`;
+    else if (m.name === "__init__") signature = `${mod.prefix}${cls}(${args})`;
     else if (m.name === "__len__") signature = `len(${cls.toLowerCase()}) -> int`;
     else if (m.name === "__iter__") signature = `iter(${cls.toLowerCase()})${m.returns ? ` -> ${m.returns}` : ""}`;
     else if (m.name === "__getitem__") signature = `${cls.toLowerCase()}[${args}]`;
     else signature = `${cls}.${m.name}(${args})${m.returns ? ` -> ${m.returns}` : ""}`;
-    return item(sdk, { name: m.name === "__init__" ? `${cls}()` : m.name, qualified: `biolang.${cls}.${m.name}`, id: slug(`${cls}-${m.name}`),
+    return item(sdk, { name: m.name === "__init__" ? `${cls}()` : m.name, qualified: `${mod.qualified}.${cls}.${m.name}`, id: slug(`${mod.id}${cls}-${m.name}`),
       lang: "python", signature, doc: pyBlocks(m.doc) });
   };
   // Dunder methods that are protocol plumbing, not API: equality, hashing,
   // display, and attribute lookup (documented on the class).
   const SKIP_DUNDER = new Set(["__eq__", "__hash__", "__repr__", "__str__", "__getattr__", "_repr_html_"]);
-  const valueClass = (name) => {
-    const cls = values.items.find((i) => i.name === name);
+  const valueClass = (name, source = values, mod = BL) => {
+    const cls = source.items.find((i) => i.name === name);
     const members = [];
-    // Attributes: __slots__, in order, then any other that __init__ sets.
-    const annotations = new Map(cls.attributes.map((a) => [a.name, a.annotation]));
+    // Attributes: __slots__, in order, then any other the class body declares
+    // or __init__ sets; each with the docstring under it, if any.
+    const attributes = new Map(cls.attributes.map((a) => [a.name, a]));
     const names = [...cls.slots, ...cls.attributes.map((a) => a.name).filter((a) => !cls.slots.includes(a))];
     for (const attr of names.filter((a) => !a.startsWith("_"))) {
-      const annotation = annotations.get(attr);
-      members.push(item(sdk, { name: attr, qualified: `biolang.${name}.${attr}`, id: slug(`${name}-${attr}`), lang: "python",
-        signature: `${name}.${attr}${annotation ? `: ${annotation}` : ""}`, doc: [] }));
+      const a = attributes.get(attr) || {};
+      members.push(item(sdk, { name: attr, qualified: `${mod.qualified}.${name}.${attr}`, id: slug(`${mod.id}${name}-${attr}`), lang: "python",
+        signature: `${name}.${attr}${a.annotation ? `: ${a.annotation}` : ""}`, doc: pyBlocks(a.doc) }));
     }
     for (const m of cls.members) {
       if (SKIP_DUNDER.has(m.name) || (m.name.startsWith("_") && !m.name.startsWith("__"))) continue;
-      members.push(pyMember(name, m));
+      members.push(pyMember(name, m, mod));
     }
     const bases = cls.bases.filter((b) => !b.startsWith("_"));
-    return classItem(name, cls.doc, members, { signature: `class bl.${name}${bases.length ? `(${bases.join(", ")})` : ""}` });
+    // A dataclass is made from its fields: show them as its parameters.
+    const dataclass = cls.decorators.find((d) => /^(dataclasses\.)?dataclass\b/.test(d));
+    let signature = `class ${mod.prefix}${name}${bases.length ? `(${bases.join(", ")})` : ""}`;
+    if (dataclass) {
+      const fields = cls.attributes.filter((a) => a.annotation).map((a) => {
+        const dflt = a.default && (a.default.match(/^field\(default=(.*)\)$/) || [, a.default])[1];
+        return `${a.name}: ${a.annotation}${dflt ? ` = ${dflt}` : ""}`;
+      });
+      signature = `@${dataclass}\nclass ${mod.prefix}${name}(${fields.join(", ")})`;
+    }
+    return classItem(name, cls.doc, members, { signature }, mod);
   };
 
   sections.push({ title: "Sessions", id: "sessions", items: [nativeClass("Session")] });
@@ -462,7 +498,10 @@ function python() {
     return classItem(n, cls.doc, [], { signature: `class bl.${n}(seq)` });
   });
   const shared = [];
-  for (const slot of base.slots) shared.push(item(sdk, { name: slot, qualified: `biolang.DNA.${slot}`, id: `sequence-${slot}`, lang: "python", signature: `DNA.${slot}: str`, doc: [] }));
+  for (const slot of base.slots) {
+    const a = base.attributes.find((x) => x.name === slot) || {};
+    shared.push(item(sdk, { name: slot, qualified: `biolang.DNA.${slot}`, id: `sequence-${slot}`, lang: "python", signature: `DNA.${slot}: ${a.annotation || "str"}`, doc: pyBlocks(a.doc) }));
+  }
   for (const m of base.members) {
     if (SKIP_DUNDER.has(m.name) || (m.name.startsWith("_") && !m.name.startsWith("__"))) continue;
     if (m.name === "__init__") continue;
@@ -484,6 +523,21 @@ function python() {
   }
   if (others.length) sections.push({ title: "Other", id: "other", items: others });
 
+  // biolang.mcp: what its __all__ exports, in that order.
+  const MCP = { prefix: "", qualified: "biolang.mcp", id: "mcp-" };
+  const mcpItems = mcp.all.map((name) => {
+    const found = mcp.items.find((i) => i.name === name);
+    if (found && found.kind === "class") return valueClass(name, mcp, MCP);
+    if (found) return item(sdk, { name: `${name}()`, qualified: `biolang.mcp.${name}`, id: slug(`mcp-fn-${name}`), lang: "python", signature: fnSig("", found), doc: pyBlocks(found.doc) });
+    const attr = mcp.attributes.find((a) => a.name === name);
+    if (!attr) throw new Error(`python: biolang.mcp exports ${name}, which mcp.py does not define`);
+    return item(sdk, { name, qualified: `biolang.mcp.${name}`, id: slug(`mcp-${name}`), lang: "python",
+      signature: `${name}${attr.annotation ? `: ${attr.annotation}` : ""}`, doc: pyBlocks(attr.doc) });
+  });
+  sections.push({ title: "MCP tools", id: "mcp", module: "biolang.mcp", items: mcpItems,
+    intro: "Import its names from it: <code>from biolang.mcp import tools, serve</code>. The module's docstring:",
+    blocks: pyBlocks(mcp.doc) });
+
   // Builtins: one per stub function; the rest by name through bl.call.
   const MODULE = new Set(["session", "eval", "call", "__getattr__"]);
   const rows = [];
@@ -502,7 +556,7 @@ function python() {
   return {
     sdk, title: "Python", guide: "python.html", lang: "python",
     sources: ["crates/bl-py/python/biolang/__init__.py", "crates/bl-py/python/biolang/_values.py",
-      "crates/bl-py/python/biolang/__init__.pyi", "crates/bl-py/src/lib.rs"],
+      "crates/bl-py/python/biolang/__init__.pyi", "crates/bl-py/python/biolang/mcp.py", "crates/bl-py/src/lib.rs"],
     install: { lang: "bash", code: `pip install ${pkgName}` },
     packageDoc: { title: "The module's docstring", blocks: pyBlocks(init.doc), inline: pyInline },
     inline: pyInline,
@@ -652,6 +706,10 @@ function tsStatements(text) {
     for (; j < n; j++) {
       const ch = text[j];
       if (quote) { if (ch === "\\") j++; else if (ch === quote) quote = null; continue; }
+      // A comment inside the statement (a member's JSDoc): its quotes and
+      // brackets are prose, not code.
+      if (ch === "/" && text[j + 1] === "*") { const end = text.indexOf("*/", j + 2); j = end < 0 ? n : end + 1; continue; }
+      if (ch === "/" && text[j + 1] === "/") { const end = text.indexOf("\n", j); j = end < 0 ? n : end - 1; continue; }
       if (ch === '"' || ch === "'" || ch === "`") { quote = ch; continue; }
       if ("([{".includes(ch)) depth++;
       else if (")]}".includes(ch)) {
@@ -719,6 +777,8 @@ function javascript() {
     { file: "dsl.d.ts", title: "Building BioLang source", id: "dsl", module: "biolang/dsl", intro: "Also exported from <code>biolang/expressions</code>." },
     { file: "objects.d.ts", title: "Lazy objects", id: "objects", module: "biolang/objects", intro: "Also exported from <code>biolang/expressions</code>." },
     { file: "expressions.d.ts", title: "biolang/expressions", id: "expressions", module: "biolang/expressions" },
+    { file: "mcp.d.ts", title: "MCP tools", id: "mcp", module: "biolang/mcp",
+      intro: "The tools of <code>bl mcp</code> over a session your program already has. Not exported from <code>biolang</code>: import it from <code>biolang/mcp</code>." },
   ];
   const seen = new Set();
   for (const f of FILES) {
@@ -792,7 +852,7 @@ function javascript() {
   return {
     sdk, title: "JavaScript and TypeScript", short: "JavaScript", guide: "javascript.html", lang: "typescript",
     sources: ["npm/index.d.ts", "npm/browser.d.ts", "npm/session.d.ts", "npm/values.d.ts", "npm/somer.d.ts", "npm/dsl.d.ts",
-      "npm/objects.d.ts", "npm/expressions.d.ts", "npm/generated-session-builtins.d.ts", "npm/package.json"],
+      "npm/objects.d.ts", "npm/expressions.d.ts", "npm/mcp.d.ts", "npm/generated-session-builtins.d.ts", "npm/package.json"],
     install: { lang: "bash", code: `npm install ${pkg.name}` },
     entryPoints: exportsTable,
     sections,
@@ -1043,6 +1103,8 @@ function dotnet() {
   const sections = [
     { title: "Sessions", id: "sessions", items: ["Session"].filter((n) => byName.has(n)).map((n) => byName.get(n)) },
     { title: "Results and errors", id: "results", items: ["Result", "BioLangException"].filter((n) => byName.has(n)).map((n) => byName.get(n)) },
+    { title: "Values", id: "values", intro: "What the builtin methods typed to return a sequence or a table give back.",
+      items: ["Dna", "Rna", "Protein", "Table"].filter((n) => byName.has(n)).map((n) => byName.get(n)) },
     { title: "Wire values", id: "wire-values", items: ["Wire"].filter((n) => byName.has(n)).map((n) => byName.get(n)) },
   ];
   const placed = new Set(sections.flatMap((s) => s.items.map((i) => i.name)));
@@ -1052,12 +1114,14 @@ function dotnet() {
   const gen = read(path.join(dir, "Builtins.g.cs"));
   const header = gen.match(/^\/\/ <auto-generated>\n([\s\S]*?)\/\/ <\/auto-generated>/m)[1].replace(/^\/\/ ?/gm, "");
   const rows = [];
-  for (const m of gen.matchAll(/public JsonNode\? (\w+)\(([^)]*)\) =>\s*Invoke(?:Builtin|Variadic)\("([^"]+)"/g)) {
-    const params = m[2].split(",").map((p) => p.trim()).filter(Boolean).map((p) => {
+  // A method returns JsonNode? (the value as Call gives it) or, where the
+  // builtin has one type, that type through ReturnType.
+  for (const m of gen.matchAll(/^ {4}public (\S+(?: \S+)*?) (\w+)\(([^)]*)\) =>\s*(?:ReturnType\.\w+\(\s*"[^"]+",\s*)?Invoke(?:Builtin|Variadic)\("([^"]+)"/gm)) {
+    const params = m[3].split(",").map((p) => p.trim()).filter(Boolean).map((p) => {
       const pm = p.match(/^(params\s+)?\S+\s+(\w+)(\s*=\s*null)?$/);
       return pm[1] ? `params ${pm[2]}` : pm[3] ? `${pm[2]} = null` : pm[2];
     });
-    rows.push({ name: m[3], call: `session.${m[1]}(${params.join(", ")})`, method: m[1] });
+    rows.push({ name: m[4], call: `session.${m[2]}(${params.join(", ")})`, method: m[2], returns: m[1], typed: m[1] !== "JsonNode?" });
   }
   for (const row of rows) {
     const plain = row.name.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("");
@@ -1070,7 +1134,7 @@ function dotnet() {
     sections,
     builtins: rows,
     builtinsIntro: [
-      "Every builtin is a method of <code>Session</code>, from <code>Builtins.g.cs</code>; each returns the value as a <code>JsonNode?</code> in the wire format, or throws <code>BioLangException</code>. Every parameter is a <code>JsonNode?</code>; <code>= null</code> marks an optional one.",
+      `Every builtin is a method of <code>Session</code>, from <code>Builtins.g.cs</code>. Where the builtin's metadata and signature agree on one type, ${nf(rows.filter((r) => r.typed).length)} of the ${nf(rows.length)}, the method returns that type (<code>double</code>, <code>long</code>, <code>bool</code>, <code>string</code>, <code>Dna</code>, <code>Table</code>...) and throws <code>BioLangException</code> of kind <code>ReturnTypeError</code> for a value of another type; the rest return the value as a <code>JsonNode?</code> in the wire format. A failed call throws <code>BioLangException</code>. Every parameter is a <code>JsonNode?</code>; <code>= null</code> marks an optional one.`,
     ],
     namingRules: header.trim(),
   };
@@ -1122,12 +1186,14 @@ function go() {
   const gen = read(path.join(dir, GEN));
   const header = gen.match(/^\/\/ Regenerate with:[^\n]*\n((?:\/\/.*\n)+)/m);
   const rows = [];
-  for (const m of gen.matchAll(/func \(s \*Session\) (\w+)\(([^)]*)\) \(any, error\) \{\s*return s\.Call\("([^"]+)"/g)) {
+  // A method returns (any, error), the value as Call gives it, or, where the
+  // builtin has one type, (that type, error) through a converter (asStr...).
+  for (const m of gen.matchAll(/^func \(s \*Session\) (\w+)\(([^)]*)\) \(([^()]+), error\) \{\s*return (?:\w+\("[^"]+"\)\()?s\.Call\("([^"]+)"/gm)) {
     const params = m[2].split(",").map((p) => p.trim()).filter(Boolean).map((p) => {
       const [name, type] = p.split(/\s+/);
       return type && type.startsWith("...") ? `${name}...` : name;
     });
-    rows.push({ name: m[3], call: `s.${m[1]}(${params.join(", ")})`, method: m[1] });
+    rows.push({ name: m[4], call: `s.${m[1]}(${params.join(", ")})`, method: m[1], returns: `(${m[3]}, error)`, typed: m[3] !== "any" });
   }
   for (const row of rows) {
     const plain = row.name.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("");
@@ -1135,14 +1201,14 @@ function go() {
   }
   return {
     sdk, title: "Go", guide: "go.html", lang: "go",
-    sources: ["sdk/go/biolang.go", "sdk/go/values.go", "sdk/go/native.go", "sdk/go/builtins_gen.go", "sdk/go/go.mod"],
+    sources: ["sdk/go/biolang.go", "sdk/go/values.go", "sdk/go/native.go", "sdk/go/returns.go", "sdk/go/builtins_gen.go", "sdk/go/go.mod"].filter((f) => fs.existsSync(src(...f.split("/")))),
     install: { lang: "bash", code: `go get ${mod}` },
     registry: `After the 1.9.0 release, pkg.go.dev will show the same documentation, at <code>https://pkg.go.dev/${esc(mod)}</code>.`,
     packageDoc: { title: "The package comment", blocks: goDoc(json.doc) },
     sections,
     builtins: rows,
     builtinsIntro: [
-      "Every builtin is a method of <code>*Session</code>, from <code>builtins_gen.go</code>; each returns <code>(any, error)</code>, the value as a Go value or an <code>*Error</code>. Optional parameters, and the rest of a builtin that takes any number, are a final <code>...any</code>.",
+      `Every builtin is a method of <code>*Session</code>, from <code>builtins_gen.go</code>. Where the builtin's metadata and signature agree on one type, ${nf(rows.filter((r) => r.typed).length)} of the ${nf(rows.length)}, the method returns that type (<code>float64</code>, <code>int64</code>, <code>bool</code>, <code>string</code>, <code>DNA</code>, <code>Table</code>...), and a value of another type is an <code>*Error</code> of kind <code>ReturnTypeError</code>; the rest return <code>(any, error)</code>, the value as a Go value. A failed call is an <code>*Error</code>. Optional parameters, and the rest of a builtin that takes any number, are a final <code>...any</code>.`,
     ],
     namingRules: header ? header[1].replace(/^\/\/ ?/gm, "").trim() : "",
   };
@@ -1240,19 +1306,18 @@ function dart() {
   const gen = read(path.join(dir, "lib", "src", "builtins.g.dart"));
   const header = gen.match(/^\/\/ Regenerate with:[^\n]*\n((?:\/\/.*\n)+)/m);
   const rows = [];
-  for (const m of gen.matchAll(/Object\? (\w+)\(([^)]*)\)\s*=>\s*_invoke(?:Rest)?\(\s*this,\s*'([^']+)'/g)) {
-    const params = [];
-    const optional = [];
-    let inOptional = false;
-    for (const raw of m[2].replace(/\s+/g, " ").split(",").map((p) => p.trim()).filter(Boolean)) {
-      if (raw.startsWith("[")) inOptional = true;
-      const name = raw.replace(/[[\]]/g, "").trim().split(/\s+/).pop().replace(/=.*/, "");
-      (inOptional ? optional : params).push(name);
-      if (raw.endsWith("]")) inOptional = false;
-    }
+  // A method returns Object?, the value as call gives it, or, where the
+  // builtin has one type, that type through a converter (_str, _float...).
+  for (const m of gen.matchAll(/^ {2}([A-Za-z][\w<>?, ]*?) (\w+)\(([^)]*)\)\s*=>\s*_\w+\(\s*this,\s*'([^']+)'/gm)) {
+    // Required parameters, then optional positional ones in [ ]; a long
+    // list is formatted over several lines, with trailing commas.
+    const names = (list) => splitTop(list.replace(/\s+/g, " ")).map((p) => p.replace(/\s*=.*$/, "").trim().split(/\s+/).pop()).filter(Boolean);
+    const open = m[3].indexOf("[");
+    const params = names(open < 0 ? m[3] : m[3].slice(0, open));
+    const optional = open < 0 ? [] : names(m[3].slice(open + 1, m[3].lastIndexOf("]")));
     const shown = [...params];
     if (optional.length) shown.push(`[${optional.join(", ")}]`);
-    rows.push({ name: m[3], call: `session.${m[1]}(${shown.join(", ")})`, method: m[1] });
+    rows.push({ name: m[4], call: `session.${m[2]}(${shown.join(", ")})`, method: m[2], returns: m[1], typed: m[1] !== "Object?" });
   }
   for (const row of rows) {
     const plain = row.name.replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
@@ -1267,7 +1332,7 @@ function dart() {
     sections,
     builtins: rows,
     builtinsIntro: [
-      "Every builtin is a method of <code>Session</code>, through the <code>SessionBuiltins</code> extension in <code>builtins.g.dart</code>; each returns the value as a Dart value (<code>Object?</code>) or throws <code>BioLangException</code>. Optional parameters are optional positional ones, in <code>[ ]</code>.",
+      `Every builtin is a method of <code>Session</code>, through the <code>SessionBuiltins</code> extension in <code>builtins.g.dart</code>. Where the builtin's metadata and signature agree on one type, ${nf(rows.filter((r) => r.typed).length)} of the ${nf(rows.length)}, the method returns that type (<code>double</code>, <code>int</code>, <code>bool</code>, <code>String</code>, <code>Dna</code>, <code>BlTable</code>...) and throws a <code>BioLangException</code> of kind <code>ReturnTypeError</code> for a value of another type; the rest return the value as a Dart value (<code>Object?</code>). A failed call throws <code>BioLangException</code>. Optional parameters are optional positional ones, in <code>[ ]</code>.`,
     ],
     namingRules: header ? header[1].replace(/^\/\/ ?/gm, "").trim() : "",
   };
@@ -1433,6 +1498,7 @@ ${s.entryPoints.map((e) => `<tr class="border-b border-slate-900"><td class="py-
     body.push(`<h2 id="${sec.id}">${esc(sec.title)}</h2>`);
     if (sec.module && sec.module !== "biolang") body.push(`<p>From <code>${esc(sec.module)}</code>.${sec.intro ? " " + sec.intro : ""}</p>`);
     else if (sec.intro) body.push(`<p>${sec.intro}</p>`);
+    if (sec.blocks && sec.blocks.length) body.push(`<blockquote>\n${renderBlocks(sec.blocks, s.inline || inline)}\n</blockquote>`);
     for (const it of sec.items) body.push(renderItem(s, it, 3));
   }
   return frame({
@@ -1483,11 +1549,14 @@ function builtinsPage(s) {
   }
   const cats = CATEGORY_ORDER.filter((c) => groups.has(c));
   const renamed = rows.filter((r) => r.note);
+  // SDKs whose builtin methods declare a return type show it; the type
+  // BioLang's metadata gives follows it.
+  const methodTypes = rows.some((r) => r.returns);
   const body = [];
   body.push(`<h1>${esc(s.short || s.title)} builtins</h1>`);
   body.push(...s.builtinsIntro.map((p) => `<p>${p}</p>`));
   body.push(`<p>
-  ${nf(rows.length)} builtins, in ${cats.length} groups. Each row gives the call, the type BioLang returns, the first
+  ${nf(rows.length)} builtins, in ${cats.length} groups. Each row gives the call, ${methodTypes ? "the type the method returns (with the type BioLang's metadata gives, where it gives one)" : "the type BioLang returns"}, the first
   sentence of the builtin's description where it has one, and where the site documents it. Generated from the BioLang
   ${esc(VERSION)} source (${[...s.sources.filter((f) => /gen|\.g\.|pyi|session-builtins/.test(f)), "desktop/src/generated/builtin-metadata.json"].map(sourceLink).join(", ")}).
   The <a href="${s.sdk}-api.html">${esc(s.short || s.title)} API reference</a> has everything else.
@@ -1516,7 +1585,10 @@ function builtinsPage(s) {
         ? `<a href="${ref.href}" class="text-violet-400 hover:text-violet-300"><code>${esc(row.name)}</code></a>${ref.how === "category" ? ` <span class="text-slate-500">(${esc(REFERENCE.titles.get(ref.href) || "group")} page)</span>` : ""}`
         : `<code>${esc(row.name)}</code>`;
       const summary = firstSentence(row.b.summary);
-      body.push(`<tr data-builtin class="border-b border-slate-900"><td class="py-1.5 pr-4"><code>${esc(row.call)}</code>${row.note ? `<br><span class="text-slate-500">${esc(row.note)}</span>` : ""}</td><td class="py-1.5 pr-4">${row.b.returnType ? `<code>${esc(row.b.returnType)}</code>` : ""}</td><td class="py-1.5 pr-4">${inline(summary)}</td><td class="py-1.5">${refCell}</td></tr>`);
+      const returns = row.returns
+        ? `<code>${esc(row.returns)}</code>${row.b.returnType ? `<br><span class="text-slate-500">BioLang <code>${esc(row.b.returnType)}</code></span>` : ""}`
+        : row.b.returnType ? `<code>${esc(row.b.returnType)}</code>` : "";
+      body.push(`<tr data-builtin class="border-b border-slate-900"><td class="py-1.5 pr-4"><code>${esc(row.call)}</code>${row.note ? `<br><span class="text-slate-500">${esc(row.note)}</span>` : ""}</td><td class="py-1.5 pr-4">${returns}</td><td class="py-1.5 pr-4">${inline(summary)}</td><td class="py-1.5">${refCell}</td></tr>`);
     }
     body.push(`</tbody></table></div>\n</section>`);
   }

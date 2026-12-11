@@ -58,7 +58,7 @@ session.close();</code></pre>
 <li><a href="#wire-format">The wire format</a>: <a href="#wire"><code>Wire</code></a></li>
 <li><a href="#errors">Errors</a>: <a href="#biolangexception"><code>BioLangException</code></a></li>
 </ul>
-<p>56 names in all.</p>
+<p>57 names in all.</p>
 <h2 id="loading">Loading the library</h2>
 <section id="biolang">
 <h3><code>BioLang</code></h3>
@@ -87,7 +87,7 @@ session.close();</code></pre>
 <section id="biolang-interfaceversion">
 <h4><code>interfaceVersion</code></h4>
 <pre><code class="language-dart">int get interfaceVersion</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The C interface version the loaded library speaks. <code>BioLang.open</code> refuses a library whose version is not <code>interfaceVersionSpoken</code>.</p>
 </section>
 <section id="biolang-session">
 <h4><code>session</code></h4>
@@ -100,7 +100,7 @@ session.close();</code></pre>
 <h3><code>Session</code></h3>
 <pre><code class="language-dart">class Session</code></pre>
 <p>A BioLang session: variables and functions persist from call to call.</p>
-<p>A session is a number the library looks up, not a pointer, so it can be used from any isolate: <code>evalAsync</code> runs a call on a background isolate, and <code>interrupt</code> stops it from this one. Calls to one session take turns. <code>close</code> it when done.</p>
+<p>A session is a number the library looks up, not a pointer, so it can be used from any isolate: <code>evalAsync</code> runs a call on a background isolate, and <code>interrupt</code> stops it from this one. Calls to one session take turns. <code>close</code> it when done. A session that is never closed is closed when the garbage collector frees it, but that can be much later.</p>
 <section id="session-eval">
 <h4><code>eval</code></h4>
 <pre><code class="language-dart">Object? eval(String source)</code></pre>
@@ -139,7 +139,7 @@ session.close();</code></pre>
 <section id="session-isclosed">
 <h4><code>isClosed</code></h4>
 <pre><code class="language-dart">bool get isClosed</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>Whether <code>close</code> has been called. A closed session throws a <code>BioLangException</code> of kind <code>SessionError</code> from every call.</p>
 </section>
 </section>
 <section id="sessionbuiltins">
@@ -155,7 +155,7 @@ session.close();</code></pre>
 <section id="dna-dna">
 <h4><code>Dna()</code></h4>
 <pre><code class="language-dart">const Dna(super.seq)</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>A DNA sequence of <code>seq</code>'s bases: <code>const Dna('ATGC')</code>.</p>
 </section>
 </section>
 <section id="rna">
@@ -165,7 +165,7 @@ session.close();</code></pre>
 <section id="rna-rna">
 <h4><code>Rna()</code></h4>
 <pre><code class="language-dart">const Rna(super.seq)</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>An RNA sequence of <code>seq</code>'s bases: <code>const Rna('AUGC')</code>.</p>
 </section>
 </section>
 <section id="protein">
@@ -175,7 +175,7 @@ session.close();</code></pre>
 <section id="protein-protein">
 <h4><code>Protein()</code></h4>
 <pre><code class="language-dart">const Protein(super.seq)</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>A protein sequence of <code>seq</code>'s residues, one letter each: <code>const Protein('MKV')</code>.</p>
 </section>
 </section>
 <section id="sequence">
@@ -185,12 +185,12 @@ session.close();</code></pre>
 <section id="sequence-seq">
 <h4><code>seq</code></h4>
 <pre><code class="language-dart">final String seq</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The letters, as given or, in a value from BioLang, upper case.</p>
 </section>
 <section id="sequence-length">
 <h4><code>length</code></h4>
 <pre><code class="language-dart">int get length</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The number of bases or residues.</p>
 </section>
 </section>
 <section id="bltuple">
@@ -200,12 +200,12 @@ session.close();</code></pre>
 <section id="bltuple-bltuple">
 <h4><code>BlTuple()</code></h4>
 <pre><code class="language-dart">BlTuple(List&lt;Object?&gt; items)</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>A tuple of <code>items</code>, in order; the list is copied.</p>
 </section>
 <section id="bltuple-items">
 <h4><code>items</code></h4>
 <pre><code class="language-dart">final List&lt;Object?&gt; items</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The values, in order; the list cannot be changed.</p>
 </section>
 </section>
 <section id="bltable">
@@ -215,7 +215,9 @@ session.close();</code></pre>
 <section id="bltable-bltable">
 <h4><code>BlTable()</code></h4>
 <pre><code class="language-dart">BlTable(List&lt;String&gt; columns, [List&lt;List&lt;Object?&gt;&gt; rows = const []])</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>A table with <code>columns</code>, and <code>rows</code> each holding one value per column (the rows are copied):</p>
+<pre><code class="language-dart">BlTable(['gene', 'count'], [['TP53', 120], ['MYC', 45]]);</code></pre>
+<p>Throws an <code>ArgumentError</code> if a row has more or fewer values than there are columns.</p>
 </section>
 <section id="bltable-bltable-fromrecords">
 <h4><code>BlTable.fromRecords</code></h4>
@@ -225,17 +227,18 @@ session.close();</code></pre>
 <section id="bltable-columns">
 <h4><code>columns</code></h4>
 <pre><code class="language-dart">final List&lt;String&gt; columns</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The column names, in order; the list cannot be changed.</p>
 </section>
 <section id="bltable-rows">
 <h4><code>rows</code></h4>
 <pre><code class="language-dart">final List&lt;List&lt;Object?&gt;&gt; rows</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The rows, each one value per column, in column order.</p>
 </section>
 <section id="bltable-column">
 <h4><code>column</code></h4>
 <pre><code class="language-dart">List&lt;Object?&gt; column(String name)</code></pre>
 <p>The values of one column.</p>
+<p>Throws an <code>ArgumentError</code> if the table has no column <code>name</code>.</p>
 </section>
 <section id="bltable-torecords">
 <h4><code>toRecords</code></h4>
@@ -245,7 +248,7 @@ session.close();</code></pre>
 <section id="bltable-length">
 <h4><code>length</code></h4>
 <pre><code class="language-dart">int get length</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The number of rows.</p>
 </section>
 </section>
 <section id="matrix">
@@ -255,37 +258,39 @@ session.close();</code></pre>
 <section id="matrix-matrix">
 <h4><code>Matrix()</code></h4>
 <pre><code class="language-dart">Matrix(this.nrow, this.ncol, List&lt;double&gt; data, {this.rowNames, this.colNames})</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>A matrix of <code>nrow</code> rows and <code>ncol</code> columns from <code>data</code>, row by row, with optional row and column names:</p>
+<pre><code class="language-dart">Matrix(2, 2, [1, 2, 3, 4], colNames: ['a', 'b']);</code></pre>
+<p>Throws an <code>ArgumentError</code> if <code>data</code> does not hold <code>nrow * ncol</code> values.</p>
 </section>
 <section id="matrix-nrow">
 <h4><code>nrow</code></h4>
 <pre><code class="language-dart">final int nrow</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The number of rows.</p>
 </section>
 <section id="matrix-ncol">
 <h4><code>ncol</code></h4>
 <pre><code class="language-dart">final int ncol</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The number of columns.</p>
 </section>
 <section id="matrix-data">
 <h4><code>data</code></h4>
 <pre><code class="language-dart">final List&lt;double&gt; data</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The values, row by row: <code>nrow * ncol</code> of them. The list cannot be changed.</p>
 </section>
 <section id="matrix-rownames">
 <h4><code>rowNames</code></h4>
 <pre><code class="language-dart">final List&lt;String&gt;? rowNames</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The row names, or null when the rows have none.</p>
 </section>
 <section id="matrix-colnames">
 <h4><code>colNames</code></h4>
 <pre><code class="language-dart">final List&lt;String&gt;? colNames</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The column names, or null when the columns have none.</p>
 </section>
 <section id="matrix-at">
 <h4><code>at</code></h4>
 <pre><code class="language-dart">double at(int row, int column)</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The value at <code>row</code> and <code>column</code>, both counted from 0.</p>
 </section>
 </section>
 <section id="opaque">
@@ -295,17 +300,17 @@ session.close();</code></pre>
 <section id="opaque-opaque">
 <h4><code>Opaque()</code></h4>
 <pre><code class="language-dart">const Opaque(this.type, this.text)</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>A value of BioLang <code>type</code> that BioLang displays as <code>text</code>. The package makes these from results; it cannot send one back.</p>
 </section>
 <section id="opaque-type">
 <h4><code>type</code></h4>
 <pre><code class="language-dart">final String type</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The value's BioLang type: <code>Range</code>, <code>Stream</code>, <code>Function</code>...</p>
 </section>
 <section id="opaque-text">
 <h4><code>text</code></h4>
 <pre><code class="language-dart">final String text</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>How BioLang displays the value: <code>1..4</code>.</p>
 </section>
 </section>
 <h2 id="wire-format">The wire format</h2>
@@ -317,6 +322,11 @@ session.close();</code></pre>
 <h4><code>encode</code></h4>
 <pre><code class="language-dart">static String encode(Object? value)</code></pre>
 <p>A Dart value as wire JSON text.</p>
+</section>
+<section id="wire-checktext">
+<h4><code>checkText</code></h4>
+<pre><code class="language-dart">static String checkText(String text, String what)</code></pre>
+<p><code>text</code>, or an <code>ArgumentError</code> if it holds a lone surrogate (half of a UTF-16 pair). That has no UTF-8 form, and BioLang strings are UTF-8.</p>
 </section>
 <section id="wire-decode">
 <h4><code>decode</code></h4>
@@ -332,17 +342,17 @@ session.close();</code></pre>
 <section id="biolangexception-biolangexception">
 <h4><code>BioLangException()</code></h4>
 <pre><code class="language-dart">BioLangException(this.kind, this.message, [this.output = ''])</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>An error of <code>kind</code> with <code>message</code>, and what the call printed before it (<code>output</code>). The package throws these; a program rarely makes one.</p>
 </section>
 <section id="biolangexception-kind">
 <h4><code>kind</code></h4>
 <pre><code class="language-dart">final String kind</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The error's kind: <code>NameError</code>, <code>TypeError</code>, <code>Interrupted</code>, <code>ArgumentError</code>, <code>SessionError</code> for a closed session, or <code>ReturnTypeError</code> when a typed builtin method got a value of another type.</p>
 </section>
 <section id="biolangexception-message">
 <h4><code>message</code></h4>
 <pre><code class="language-dart">final String message</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>BioLang's message. One from <code>Session.eval</code> starts with the kind and points into the source, with the line and column.</p>
 </section>
 <section id="biolangexception-output">
 <h4><code>output</code></h4>

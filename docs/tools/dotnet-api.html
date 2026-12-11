@@ -29,7 +29,7 @@
 <h1>.NET API reference</h1>
 <p>
   Every public name of the .NET SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Native.cs"><code>sdk/dotnet/BioLang/Native.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Session.cs"><code>sdk/dotnet/BioLang/Session.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Builtins.g.cs"><code>sdk/dotnet/BioLang/Builtins.g.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/BioLang.csproj"><code>sdk/dotnet/BioLang/BioLang.csproj</code></a>),
+  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Native.cs"><code>sdk/dotnet/BioLang/Native.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/ReturnType.cs"><code>sdk/dotnet/BioLang/ReturnType.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Session.cs"><code>sdk/dotnet/BioLang/Session.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Values.cs"><code>sdk/dotnet/BioLang/Values.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Builtins.g.cs"><code>sdk/dotnet/BioLang/Builtins.g.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/BioLang.csproj"><code>sdk/dotnet/BioLang/BioLang.csproj</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -42,9 +42,10 @@
 <ul>
 <li><a href="#sessions">Sessions</a>: <a href="#session"><code>Session</code></a></li>
 <li><a href="#results">Results and errors</a>: <a href="#result"><code>Result</code></a>, <a href="#biolangexception"><code>BioLangException</code></a></li>
+<li><a href="#values">Values</a>: <a href="#dna"><code>Dna</code></a>, <a href="#rna"><code>Rna</code></a>, <a href="#protein"><code>Protein</code></a>, <a href="#table"><code>Table</code></a></li>
 <li><a href="#wire-values">Wire values</a>: <a href="#wire"><code>Wire</code></a></li>
 </ul>
-<p>30 names in all.</p>
+<p>46 names in all.</p>
 <h2 id="sessions">Sessions</h2>
 <section id="session">
 <h3><code>Session</code></h3>
@@ -117,30 +118,46 @@
 <h3><code>Result</code></h3>
 <pre><code class="language-csharp">public sealed record Result(bool Ok, JsonNode? Value, string Output, string? ErrorKind, string? ErrorMessage)</code></pre>
 <p>What a call gave back: whether it worked, its value in the wire format, what it printed, and the error if it failed.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>Ok</code>: True when the call worked; false when it raised an error.</li>
+<li><code>Value</code>: The value in BioLang's JSON wire format: the last
+expression's for <code>Session.Eval</code>, the function's for
+<code>Session.Call</code>. Null for nil, and when the call failed.</li>
+<li><code>Output</code>: What the call printed, or &quot;&quot; when an
+<code>Session.OnOutput</code> handler took it.</li>
+<li><code>ErrorKind</code>: The error's kind (NameError, TypeError, Interrupted,
+ArgumentError...), or null when the call worked.</li>
+<li><code>ErrorMessage</code>: The error's message, or null when the call worked.</li>
+</ul>
 <section id="result-ok">
 <h4><code>Ok</code></h4>
 <pre><code class="language-csharp">public bool Ok { get; }</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>True when the call worked; false when it raised an error.</p>
 </section>
 <section id="result-value">
 <h4><code>Value</code></h4>
 <pre><code class="language-csharp">public JsonNode? Value { get; }</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The value in BioLang's JSON wire format: the last
+expression's for <code>Session.Eval</code>, the function's for
+<code>Session.Call</code>. Null for nil, and when the call failed.</p>
 </section>
 <section id="result-output">
 <h4><code>Output</code></h4>
 <pre><code class="language-csharp">public string Output { get; }</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>What the call printed, or &quot;&quot; when an
+<code>Session.OnOutput</code> handler took it.</p>
 </section>
 <section id="result-errorkind">
 <h4><code>ErrorKind</code></h4>
 <pre><code class="language-csharp">public string? ErrorKind { get; }</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The error's kind (NameError, TypeError, Interrupted,
+ArgumentError...), or null when the call worked.</p>
 </section>
 <section id="result-errormessage">
 <h4><code>ErrorMessage</code></h4>
 <pre><code class="language-csharp">public string? ErrorMessage { get; }</code></pre>
-<p class="text-slate-500"><em>(no description in the source)</em></p>
+<p>The error's message, or null when the call worked.</p>
 </section>
 <section id="result-valueorthrow">
 <h4><code>ValueOrThrow</code></h4>
@@ -161,6 +178,119 @@
 <h4><code>public string Output { get; }</code></h4>
 <pre><code class="language-csharp">public string Output { get; }</code></pre>
 <p>What the call printed before the error.</p>
+</section>
+</section>
+<h2 id="values">Values</h2>
+<p>What the builtin methods typed to return a sequence or a table give back.</p>
+<section id="dna">
+<h3><code>Dna</code></h3>
+<pre><code class="language-csharp">public sealed record Dna(string Seq)</code></pre>
+<p>A DNA sequence, as a builtin method typed to return DNA gives it. It converts to its wire value on its own, so it can be passed straight back to another method or to <code>Session.Call</code>.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>Seq</code>: The bases, as BioLang holds them (upper case).</li>
+</ul>
+<section id="dna-seq">
+<h4><code>Seq</code></h4>
+<pre><code class="language-csharp">public string Seq { get; }</code></pre>
+<p>The bases, as BioLang holds them (upper case).</p>
+</section>
+<section id="dna-minusoperator-jsonnode">
+<h4><code>operator JsonNode</code></h4>
+<pre><code class="language-csharp">public static implicit operator JsonNode(Dna value)</code></pre>
+<p>The sequence as a wire value: <code>{&quot;$dna&quot;: &quot;ACGT&quot;}</code>.</p>
+</section>
+</section>
+<section id="rna">
+<h3><code>Rna</code></h3>
+<pre><code class="language-csharp">public sealed record Rna(string Seq)</code></pre>
+<p>An RNA sequence, as a builtin method returns it (<code>session.Transcribe(...)</code>). It converts to its wire value on its own.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>Seq</code>: The bases, as BioLang holds them (upper case).</li>
+</ul>
+<section id="rna-seq">
+<h4><code>Seq</code></h4>
+<pre><code class="language-csharp">public string Seq { get; }</code></pre>
+<p>The bases, as BioLang holds them (upper case).</p>
+</section>
+<section id="rna-minusoperator-jsonnode">
+<h4><code>operator JsonNode</code></h4>
+<pre><code class="language-csharp">public static implicit operator JsonNode(Rna value)</code></pre>
+<p>The sequence as a wire value: <code>{&quot;$rna&quot;: &quot;ACGU&quot;}</code>.</p>
+</section>
+</section>
+<section id="protein">
+<h3><code>Protein</code></h3>
+<pre><code class="language-csharp">public sealed record Protein(string Seq)</code></pre>
+<p>A protein sequence, as a builtin method returns it (<code>session.Translate(...)</code>). It converts to its wire value on its own.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>Seq</code>: The residues, one letter each.</li>
+</ul>
+<section id="protein-seq">
+<h4><code>Seq</code></h4>
+<pre><code class="language-csharp">public string Seq { get; }</code></pre>
+<p>The residues, one letter each.</p>
+</section>
+<section id="protein-minusoperator-jsonnode">
+<h4><code>operator JsonNode</code></h4>
+<pre><code class="language-csharp">public static implicit operator JsonNode(Protein value)</code></pre>
+<p>The sequence as a wire value: <code>{&quot;$protein&quot;: &quot;MKV&quot;}</code>.</p>
+</section>
+</section>
+<section id="table">
+<h3><code>Table</code></h3>
+<pre><code class="language-csharp">public sealed class Table</code></pre>
+<p>A BioLang table, as a builtin method returns it (<code>session.ToTable(...)</code>): column names and rows of wire values. It converts to its wire value on its own, so it can be passed straight back to another method.</p>
+<pre><code class="language-csharp">var table = session.ToTable(rows);
+foreach (var gene in table.Column(&quot;gene&quot;)) Console.WriteLine(gene);</code></pre>
+<section id="table-table">
+<h4><code>Table()</code></h4>
+<pre><code class="language-csharp">public Table(IReadOnlyList&lt;string&gt; columns, IEnumerable&lt;JsonNode?[]&gt; rows)</code></pre>
+<p>A table from column names and rows; each row has a value per column.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>columns</code>: The column names, in order.</li>
+<li><code>rows</code>: The rows, each one value per column, as wire values.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+<li><code>ArgumentException</code>: A row has more or fewer values than there are columns.</li>
+</ul>
+</section>
+<section id="table-public-ireadonlylist-string-columns-get">
+<h4><code>public IReadOnlyList&lt;string&gt; Columns { get; }</code></h4>
+<pre><code class="language-csharp">public IReadOnlyList&lt;string&gt; Columns { get; }</code></pre>
+<p>The column names, in order.</p>
+</section>
+<section id="table-public-ireadonlylist-ireadonlylist-jsonnode-rows-get">
+<h4><code>public IReadOnlyList&lt;IReadOnlyList&lt;JsonNode?&gt;&gt; Rows { get; }</code></h4>
+<pre><code class="language-csharp">public IReadOnlyList&lt;IReadOnlyList&lt;JsonNode?&gt;&gt; Rows { get; }</code></pre>
+<p>The rows, each one wire value per column.</p>
+</section>
+<section id="table-public-int-rowcount-get">
+<h4><code>public int RowCount { get; }</code></h4>
+<pre><code class="language-csharp">public int RowCount { get; }</code></pre>
+<p>The number of rows.</p>
+</section>
+<section id="table-column">
+<h4><code>Column</code></h4>
+<pre><code class="language-csharp">public IReadOnlyList&lt;JsonNode?&gt; Column(string name)</code></pre>
+<p>One column's values, top to bottom.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>name</code>: The column's name.</li>
+</ul>
+<p><strong>Throws</strong></p>
+<ul>
+<li><code>KeyNotFoundException</code>: The table has no column of that name.</li>
+</ul>
+</section>
+<section id="table-minusoperator-jsonnode">
+<h4><code>operator JsonNode</code></h4>
+<pre><code class="language-csharp">public static implicit operator JsonNode(Table value)</code></pre>
+<p>The table as a wire value, <code>{&quot;$table&quot;: {&quot;columns&quot;: [...], &quot;rows&quot;: [...]}}</code>.</p>
 </section>
 </section>
 <h2 id="wire-values">Wire values</h2>
@@ -196,7 +326,12 @@
 <section id="wire-public-static-jsonnode-from-t">
 <h4><code>public static JsonNode? From&lt;T&gt;</code></h4>
 <pre><code class="language-csharp">public static JsonNode? From&lt;T&gt;(T value)</code></pre>
-<p>Plain .NET data (numbers, strings, lists, dictionaries) as a wire value.</p>
+<p>Plain .NET data (numbers, strings, lists, dictionaries) as a wire value. A double, float or decimal stays a Float even when whole, and NaN and the infinities go tagged; a ulong above <code>long.MaxValue</code> throws <code>ArgumentException</code>, as a BioLang Int is 64-bit signed. A <code>BioLang.Dna</code>, <code>BioLang.Rna</code>, <code>BioLang.Protein</code> or <code>BioLang.Table</code>, there or inside a list or dictionary, becomes its tagged wire value.</p>
+<p><strong>Parameters</strong></p>
+<ul>
+<li><code>value</code>: The value to convert.</li>
+</ul>
+<p><strong>Returns</strong>: The wire value, or null for null.</p>
 </section>
 </section>
       </article>
