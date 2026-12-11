@@ -56,7 +56,10 @@ read_fastq("data/reads.fastq")
 let sample_reads = read_fastq("data/reads.fastq") |> take(100000) |> collect</code></pre>
 
         <h3>Streaming aggregations</h3>
-        <pre><code class="language-biolang"># Compute stats in a single streaming pass using reduce
+        <!-- block-equivalents: performance-streaming-stats -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Compute stats in a single streaming pass using reduce
 let lengths = read_fastq("data/reads.fastq")
   |> map(|r| len(r.seq))
   |> collect
@@ -78,6 +81,65 @@ let result = read_fastq("data/reads.fastq")
 
 println(f"Total bases: {result.total}")
 println(f"Mean GC: {round(result.gc_sum / result.n, 3)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+lengths = [len(r.seq) for r in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;)]
+
+print(f&quot;Read count: {len(lengths)}&quot;)
+print(f&quot;Mean length: {round(sum(lengths) / len(lengths), 1)}&quot;)
+print(f&quot;Min: {min(lengths)}, Max: {max(lengths)}&quot;)
+
+# Several totals in one pass over the reads
+total = gc_sum = n = 0
+for r in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;):
+    total += len(r.seq)
+    gc_sum += gc_fraction(r.seq)
+    n += 1
+
+print(f&quot;Total bases: {total}&quot;)
+print(f&quot;Mean GC: {round(gc_sum / n, 3)}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# Numbers written the way BioLang prints them (a whole float keeps &quot;.0&quot;)
+num &lt;- function(x) if (x == trunc(x)) sprintf(&quot;%.1f&quot;, x) else format(x, digits = 15)
+
+reads &lt;- readDNAStringSet(&quot;data/reads.fastq&quot;, format = &quot;fastq&quot;)
+lengths &lt;- width(reads)
+
+print(sprintf(&quot;Read count: %d&quot;, length(lengths)))
+print(sprintf(&quot;Mean length: %s&quot;, num(round(mean(lengths), 1))))
+print(sprintf(&quot;Min: %d, Max: %d&quot;, min(lengths), max(lengths)))
+
+total &lt;- sum(lengths)
+gc &lt;- letterFrequency(reads, &quot;GC&quot;, as.prob = TRUE)[, 1]
+
+print(sprintf(&quot;Total bases: %d&quot;, total))
+print(sprintf(&quot;Mean GC: %s&quot;, num(round(mean(gc), 3))))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Parallel Processing</h2>
 
@@ -91,9 +153,7 @@ let results_seq = map(proteins, |p| len(p.seq))
 
 # Parallel (uses all available cores)
 let results_par = par_map(proteins, |p| len(p.seq))
-
-# Control parallelism
-let results_4 = par_map(proteins, |p| len(p.seq))</code></pre>
+# par_map starts one thread per CPU core; there is no setting to change it</code></pre>
 
         <h3>Parallel file processing</h3>
         <pre><code class="language-biolang"># Process multiple files in parallel
@@ -130,7 +190,10 @@ read_fastq("data/reads.fastq")
         <h2>Memory Management</h2>
 
         <h3>Working with large genomes</h3>
-        <pre><code class="language-biolang"># Reading a whole genome into memory is sometimes necessary
+        <!-- block-equivalents: performance-genome-memory -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Reading a whole genome into memory is sometimes necessary
 # but be aware of the cost (~3 GB for human genome)
 
 # Option 1: Stream and process without full load
@@ -151,45 +214,101 @@ read_fasta("data/sequences.fasta")
   |> each(|batch| {
     println(f"Processing batch of {len(batch)} sequences")
   })</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# Option 1: Stream and process without full load
+for record in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
+    gc = gc_fraction(record.seq)
+    print(f&quot;{record.id}: GC={round(gc, 3)}&quot;)
+
+# Option 2: Load only what you need
+seqs = [r for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;) if r.id == &quot;chr1&quot;]
+
+# Option 3: Process in chunks to limit memory
+records = list(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;))
+for start in range(0, len(records), 100):
+    batch = records[start:start + 100]
+    print(f&quot;Processing batch of {len(batch)} sequences&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# Option 1: Read the sequences and report each one's GC content
+seqs &lt;- readDNAStringSet(&quot;data/sequences.fasta&quot;)
+ids &lt;- sub(&quot; .*&quot;, &quot;&quot;, names(seqs))   # the id is the first word of the header
+gc &lt;- letterFrequency(seqs, &quot;GC&quot;, as.prob = TRUE)[, 1]
+for (i in seq_along(seqs)) cat(sprintf(&quot;%s: GC=%s\n&quot;, ids[i], format(round(gc[i], 3))))
+
+# Option 2: Keep only what you need
+chr1 &lt;- seqs[ids == &quot;chr1&quot;]
+
+# Option 3: Process in chunks to limit memory
+for (batch in split(seq_along(seqs), ceiling(seq_along(seqs) / 100))) {
+  cat(sprintf(&quot;Processing batch of %d sequences\n&quot;, length(batch)))
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>K-mer counting at scale</h3>
-        <p><code>kmer_count</code> has three memory strategies depending on data size:</p>
+        <p><code>kmer_count</code> keeps one count per distinct k-mer, so memory depends on how many distinct k-mers there are:</p>
         <pre><code class="language-biolang"># Small datasets — entirely in-memory (fast)
 let counts = kmer_count(dna"ATCGATCGATCG", 4)
 
-# Large FASTQ — stream reads, auto-spill to disk if > 2M unique k-mers
-read_fastq("data/reads.fastq")
+# Large FASTQ — stream the reads instead of loading them all
+fastq("data/reads.fastq")
   |> kmer_count(21)
   |> head(20)
   |> println()
 
-# Bounded memory — only track top N k-mers (periodic pruning)
-read_fastq("data/reads.fastq")
+# Only the most frequent: a small result, the same counting memory
+fastq("data/reads.fastq")
   |> kmer_count(21, 100)        # top 100 only
   |> bar_chart("Top 21-mers")</code></pre>
         <div class="rounded-xl border border-slate-700 bg-slate-900/40 p-4 my-4">
           <p class="text-sm text-slate-400">
-            <strong class="text-white">How auto-spill works:</strong> k-mers are counted in a HashMap.
-            When unique entries exceed ~2M (~300 MB), BioLang transparently spills to a temporary
-            SQLite database on disk. Counting continues at disk speed. The temp file is cleaned up
-            automatically. The result table is always sorted by count descending — no <code>sort_by</code> needed.
+            <strong class="text-white">How the memory adds up:</strong> k-mers are counted in a hash map
+            keyed by a 64-bit integer, about 50 bytes per distinct k-mer at its peak, so 2 million distinct
+            21-mers add roughly 100&nbsp;MB. Nothing is written to disk. Streaming with
+            <code>fastq()</code> keeps the reads themselves out of memory. The result table is always
+            sorted by count descending — no <code>sort_by</code> needed.
           </p>
         </div>
 
         <h2>I/O Optimization</h2>
 
         <h3>Compressed I/O</h3>
-        <pre><code class="language-biolang"># BioLang auto-detects compression from file extension
-# .gz files are handled transparently
-read_fastq("data/reads.fastq")      # Auto-decompresses
-  |> write_fastq("out.fq.gz")  # Auto-compresses
+        <pre><code class="language-biolang"># BioLang picks compression from the file name: a .gz file is
+# decompressed when read and compressed (BGZF) when written
+read_fastq("data/reads.fastq")
+  |> write_fastq("out.fq.gz")         # compressed
+println(len(read_fastq("out.fq.gz")))  # read back transparently
 
-# For explicit compression, use the compress functions
+# Without .gz the output stays plain text
 read_fastq("data/reads.fastq")
   |> write_fastq("out.fq")
 
-# Then compress the output separately if needed
-# zstd is typically faster with better ratios than gzip</code></pre>
+# gzip(input, output) and bgzip(input, output) compress an existing file</code></pre>
 
         <h3>Buffered output</h3>
         <pre><code class="language-biolang"># Collect results then write in one operation for efficiency
@@ -232,9 +351,9 @@ println(f"Read: {read_time}ms, Filter: {filter_time}ms")</code></pre>
 let data = read_fasta("data/sequences.fasta") |> collect
 println(f"Loaded {len(data)} sequences")
 
-# For large datasets, use streaming kmer_count (auto-spills to disk)
-let top_kmers = read_fasta("data/sequences.fasta")
-  |> kmer_count(21, 50)     # top 50 k-mers, bounded memory
+# For large datasets, stream the records into kmer_count
+let top_kmers = fasta("data/sequences.fasta")
+  |> kmer_count(21, 50)     # top 50 k-mers
 
 println("Top 50 21-mers:")
 println(top_kmers)</code></pre>
@@ -272,6 +391,7 @@ let scores = read_fastq("data/reads.fastq")
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

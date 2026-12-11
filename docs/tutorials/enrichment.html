@@ -69,13 +69,37 @@
           Start with a set of differentially expressed genes. In a real workflow these
           come from your DE analysis; here we'll use a curated list:
         </p>
-        <pre><code class="language-biolang"># Upregulated genes from a differential expression analysis
+        <!-- block-equivalents: enrichment-de-genes -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Upregulated genes from a differential expression analysis
 let de_genes = [
   "TP53", "CDKN1A", "BAX", "GADD45A", "MDM2",
   "CCND1", "CDK4", "RB1", "E2F1", "BRCA1",
   "CHEK2", "ATM", "ATR", "RAD51", "XRCC5"
 ]
 println(f"DE genes: {len(de_genes)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python"># Upregulated genes from a differential expression analysis
+de_genes = [
+    &quot;TP53&quot;, &quot;CDKN1A&quot;, &quot;BAX&quot;, &quot;GADD45A&quot;, &quot;MDM2&quot;,
+    &quot;CCND1&quot;, &quot;CDK4&quot;, &quot;RB1&quot;, &quot;E2F1&quot;, &quot;BRCA1&quot;,
+    &quot;CHEK2&quot;, &quot;ATM&quot;, &quot;ATR&quot;, &quot;RAD51&quot;, &quot;XRCC5&quot;,
+]
+print(f&quot;DE genes: {len(de_genes)}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r"># Upregulated genes from a differential expression analysis
+de_genes &lt;- c(
+  &quot;TP53&quot;, &quot;CDKN1A&quot;, &quot;BAX&quot;, &quot;GADD45A&quot;, &quot;MDM2&quot;,
+  &quot;CCND1&quot;, &quot;CDK4&quot;, &quot;RB1&quot;, &quot;E2F1&quot;, &quot;BRCA1&quot;,
+  &quot;CHEK2&quot;, &quot;ATM&quot;, &quot;ATR&quot;, &quot;RAD51&quot;, &quot;XRCC5&quot;
+)
+print(paste0(&quot;DE genes: &quot;, length(de_genes)))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <!-- Step 2 -->
         <h2>Step 2: Load gene sets</h2>
@@ -137,7 +161,7 @@ ora_results |> each(|r| {
               <tr><td class="py-3 px-4 font-mono">fdr</td><td class="py-3 px-4">BH-adjusted p-value</td></tr>
               <tr><td class="py-3 px-4 font-mono">overlap</td><td class="py-3 px-4">Number of DE genes in this set</td></tr>
               
-              <tr><td class="py-3 px-4 font-mono">genes</td><td class="py-3 px-4">List of overlapping genes</td></tr>
+              <tr><td class="py-3 px-4 font-mono">genes</td><td class="py-3 px-4">Overlapping genes joined with commas; <code>split(r.genes, ",")</code> gives a list</td></tr>
             </tbody>
           </table>
         </div>
@@ -205,7 +229,7 @@ gsea_results |> each(|r| {
               <tr><td class="py-3 px-4 font-mono">nes</td><td class="py-3 px-4">Normalized enrichment score</td></tr>
               <tr><td class="py-3 px-4 font-mono">p_value</td><td class="py-3 px-4">Permutation p-value</td></tr>
               <tr><td class="py-3 px-4 font-mono">fdr</td><td class="py-3 px-4">BH-adjusted p-value</td></tr>
-              <tr><td class="py-3 px-4 font-mono">size</td><td class="py-3 px-4">Genes in set found in ranked list</td></tr>
+              <tr><td class="py-3 px-4 font-mono">leading_edge</td><td class="py-3 px-4">Genes that drive the enrichment score</td></tr>
             </tbody>
           </table>
         </div>
@@ -216,13 +240,47 @@ gsea_results |> each(|r| {
           Both <code>enrich()</code> and <code>gsea()</code> apply BH correction
           automatically. You can also apply it manually to any list of p-values:
         </p>
-        <pre><code class="language-biolang"># Manual BH correction
+        <!-- block-equivalents: enrichment-bh-correction -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Manual BH correction
 let raw_pvalues = [0.001, 0.013, 0.039, 0.052, 0.11, 0.23, 0.45]
 let adjusted = p_adjust(raw_pvalues, "bh")
 println("Raw → Adjusted:")
 range(0, len(raw_pvalues)) |> each(|i| {
   println(f"  {raw_pvalues[i]} → {adjusted[i]}")
 })</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python">from scipy.stats import false_discovery_control
+
+# Manual BH correction (false_discovery_control is Benjamini-Hochberg by default)
+raw_pvalues = [0.001, 0.013, 0.039, 0.052, 0.11, 0.23, 0.45]
+adjusted = false_discovery_control(raw_pvalues).tolist()
+print(&quot;Raw → Adjusted:&quot;)
+for raw, adj in zip(raw_pvalues, adjusted):
+    print(f&quot;  {raw} → {adj}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r"># Manual BH correction
+raw_pvalues &lt;- c(0.001, 0.013, 0.039, 0.052, 0.11, 0.23, 0.45)
+adjusted &lt;- p.adjust(raw_pvalues, method = &quot;BH&quot;)
+
+# The shortest decimal that reads back as the same number, as BioLang prints it
+shortest &lt;- function(x) {
+  for (d in 1:17) {
+    s &lt;- sprintf(&quot;%.*g&quot;, d, x)
+    if (as.numeric(s) == x) return(s)
+  }
+  sprintf(&quot;%.17g&quot;, x)
+}
+print(&quot;Raw \u2192 Adjusted:&quot;)
+for (i in seq_along(raw_pvalues)) {
+  cat(&quot;  &quot;, shortest(raw_pvalues[i]), &quot; \u2192 &quot;, shortest(adjusted[i]), &quot;\n&quot;, sep = &quot;&quot;)
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <!-- Step 7 -->
         <h2>Step 7: Combine with knowledge graphs</h2>
@@ -321,6 +379,7 @@ println(f"Network: {node_count(g)} nodes, {edge_count(g)} edges")</code></pre>
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

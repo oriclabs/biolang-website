@@ -35,7 +35,10 @@
           Use the <code>interval()</code> constructor to create individual intervals. Coordinates
           are zero-based, half-open (matching BED convention):
         </p>
-        <pre><code class="language-biolang"># Basic interval: chromosome, start, end
+        <!-- block-equivalents: intervals-basic -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Basic interval: chromosome, start, end
 let region = interval("chr1", 1000, 2000)
 
 # With strand information (4th positional argument)
@@ -50,56 +53,317 @@ println(exon.strand)     # => "+"
 
 # Width/length
 region |> len()        # => 1000</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.SeqFeature import SimpleLocation
+
+# Basic interval: chromosome, start, end (0-based, end excluded, as in BioLang)
+region = SimpleLocation(1000, 2000, ref=&quot;chr1&quot;)
+
+# With strand information: +1 or -1
+exon = SimpleLocation(1000, 2000, strand=1, ref=&quot;chr1&quot;)
+antisense = SimpleLocation(1000, 2000, strand=-1, ref=&quot;chr1&quot;)
+
+# Access fields
+print(region.ref)
+print(int(region.start))
+print(int(region.end))
+print({1: &quot;+&quot;, -1: &quot;-&quot;}[exon.strand])
+
+# Width/length
+len(region)        # =&gt; 1000</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(GenomicRanges)
+
+# Basic interval: GRanges count from 1 and include the end,
+# so BioLang's 0-based start 1000 is position 1001
+region &lt;- GRanges(&quot;chr1&quot;, IRanges(start = 1001, end = 2000))
+
+# With strand information
+exon &lt;- GRanges(&quot;chr1&quot;, IRanges(start = 1001, end = 2000), strand = &quot;+&quot;)
+antisense &lt;- GRanges(&quot;chr1&quot;, IRanges(start = 1001, end = 2000), strand = &quot;-&quot;)
+
+# Access fields, the start back in BioLang's 0-based form
+print(as.character(seqnames(region)))
+print(start(region) - 1)
+print(end(region))
+print(as.character(strand(exon)))
+
+# Width/length
+width(region)      # =&gt; [1] 1000</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Intersect</h2>
         <p>
           <code>intersect()</code> returns the overlapping portion of two intervals. If they do
           not overlap, it returns <code>nil</code>:
         </p>
-        <pre><code class="language-biolang"># Intersect two BED tables (tables with chrom, start, end columns)
+        <!-- block-equivalents: intervals-intersect -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Intersect two BED tables (tables with chrom, start, end columns)
 let exons = read_bed("data/regions.bed")
 let peaks = read_bed("data/regions.bed")
 
-# Find all pairwise intersections
+# Keep the exons that overlap any peak: each exon once, not clipped
 let shared = intersect(exons, peaks)
 println(nrow(shared), "overlapping regions")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+def read_bed(path):
+    &quot;&quot;&quot;chrom, start, end of each BED line (0-based start, end excluded).&quot;&quot;&quot;
+    with open(path) as f:
+        return [(chrom, int(start), int(end))
+                for chrom, start, end, *_ in (line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in f if line.strip())]
+
+
+def overlaps(a, b):
+    return a[0] == b[0] and a[1] &lt; b[2] and b[1] &lt; a[2]
+
+
+exons = read_bed(&quot;data/regions.bed&quot;)
+peaks = read_bed(&quot;data/regions.bed&quot;)
+
+# The exons that overlap any peak, each once
+shared = [e for e in exons if any(overlaps(e, p) for p in peaks)]
+print(len(shared), &quot;overlapping regions&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+exons &lt;- import(&quot;data/regions.bed&quot;)
+peaks &lt;- import(&quot;data/regions.bed&quot;)
+
+# The exons that overlap any peak, each once, on either strand
+shared &lt;- subsetByOverlaps(exons, peaks, ignore.strand = TRUE)
+cat(length(shared), &quot;overlapping regions\n&quot;)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Merge</h2>
         <p>
           <code>merge()</code> combines overlapping or book-ended intervals into a single
           contiguous interval. On collections, it merges all overlapping intervals:
         </p>
-        <pre><code class="language-biolang"># Merge overlapping intervals in a table (collapses overlapping rows)
+        <!-- block-equivalents: intervals-merge -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Merge overlapping intervals in a table (collapses overlapping rows)
 # The table must have chrom, start, end columns
 let regions = read_bed("data/regions.bed")
 let merged = merge_intervals(regions)
 println(nrow(merged), "merged regions")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+def read_bed(path):
+    &quot;&quot;&quot;chrom, start, end of each BED line (0-based start, end excluded).&quot;&quot;&quot;
+    with open(path) as f:
+        return [(chrom, int(start), int(end))
+                for chrom, start, end, *_ in (line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in f if line.strip())]
+
+
+def overlaps(a, b):
+    return a[0] == b[0] and a[1] &lt; b[2] and b[1] &lt; a[2]
+
+
+regions = read_bed(&quot;data/regions.bed&quot;)
+
+# Sort, then join each interval that overlaps or touches the one before it
+merged = []
+for chrom, start, end in sorted(regions):
+    if merged and merged[-1][0] == chrom and start &lt;= merged[-1][2]:
+        merged[-1][2] = max(merged[-1][2], end)
+    else:
+        merged.append([chrom, start, end])
+print(len(merged), &quot;merged regions&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+regions &lt;- import(&quot;data/regions.bed&quot;)
+merged &lt;- reduce(regions, ignore.strand = TRUE)
+cat(length(merged), &quot;merged regions\n&quot;)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Subtract</h2>
         <p>
           <code>subtract()</code> removes the portion of one interval that overlaps with another.
           The result may be zero, one, or two intervals:
         </p>
-        <pre><code class="language-biolang"># Subtract one table's intervals from another
+        <!-- block-equivalents: intervals-subtract -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Subtract one table's intervals from another
 let exons = read_bed("data/regions.bed")
 let repeats = read_bed("data/regions.bed")
 
-# Remove repeat-overlapping portions from exons
+# Drop the exons that overlap any repeat: whole rows, not clipped
 let clean_exons = subtract(exons, repeats)
 println(nrow(clean_exons), "clean exon regions")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+def read_bed(path):
+    &quot;&quot;&quot;chrom, start, end of each BED line (0-based start, end excluded).&quot;&quot;&quot;
+    with open(path) as f:
+        return [(chrom, int(start), int(end))
+                for chrom, start, end, *_ in (line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in f if line.strip())]
+
+
+def overlaps(a, b):
+    return a[0] == b[0] and a[1] &lt; b[2] and b[1] &lt; a[2]
+
+
+exons = read_bed(&quot;data/regions.bed&quot;)
+repeats = read_bed(&quot;data/regions.bed&quot;)
+
+# BioLang's subtract keeps the exons that overlap no repeat
+clean_exons = [e for e in exons if not any(overlaps(e, r) for r in repeats)]
+print(len(clean_exons), &quot;clean exon regions&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+exons &lt;- import(&quot;data/regions.bed&quot;)
+repeats &lt;- import(&quot;data/regions.bed&quot;)
+
+# BioLang's subtract keeps the exons that overlap no repeat
+clean_exons &lt;- subsetByOverlaps(exons, repeats, invert = TRUE, ignore.strand = TRUE)
+cat(length(clean_exons), &quot;clean exon regions\n&quot;)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Closest</h2>
         <p>
           <code>closest()</code> finds the nearest interval in a collection to a query interval.
-          Returns both the interval and the distance:
+          Returns both the interval and the distance, measured between the two intervals' midpoints, so intervals that overlap can still be some distance apart. For the distance bedtools reports, 0 when they overlap, use <code>bed_closest()</code>:
         </p>
-        <pre><code class="language-biolang"># Find closest intervals between two tables
+        <!-- block-equivalents: intervals-closest -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Find closest intervals between two tables
 # Returns a table with the closest match for each row in the first table
 let queries = read_bed("data/regions.bed")
 let genes = read_bed("data/regions.bed")
 
 let result = closest(queries, genes)
 println(result)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+import pandas as pd
+
+columns = [&quot;chrom&quot;, &quot;start&quot;, &quot;end&quot;, &quot;name&quot;, &quot;score&quot;, &quot;strand&quot;]
+queries = pd.read_csv(&quot;data/regions.bed&quot;, sep=&quot;\t&quot;, header=None, names=columns)
+genes = pd.read_csv(&quot;data/regions.bed&quot;, sep=&quot;\t&quot;, header=None, names=columns)
+
+# BioLang's distance: between interval midpoints, to the nearest gene on the
+# same chromosome
+def midpoint(t):
+    return (t[&quot;start&quot;] + t[&quot;end&quot;]) // 2
+
+gene_mid = midpoint(genes)
+result = queries.copy()
+result[&quot;distance&quot;] = [
+    (gene_mid[genes[&quot;chrom&quot;] == chrom] - mid).abs().min()
+    for chrom, mid in zip(queries[&quot;chrom&quot;], midpoint(queries))
+]
+print(result.to_dict(&quot;records&quot;))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+queries &lt;- import(&quot;data/regions.bed&quot;)
+genes &lt;- import(&quot;data/regions.bed&quot;)
+
+# BioLang's distance: between interval midpoints (0-based start), to the
+# nearest gene on the same chromosome
+midpoint &lt;- function(g) (start(g) - 1 + end(g)) %/% 2
+gene_mid &lt;- midpoint(genes)
+gene_chrom &lt;- as.character(seqnames(genes))
+distance &lt;- mapply(function(chrom, mid) min(abs(gene_mid[gene_chrom == chrom] - mid)),
+                   as.character(seqnames(queries)), midpoint(queries))
+
+result &lt;- data.frame(chrom = as.character(seqnames(queries)), start = start(queries) - 1,
+                     end = end(queries), name = queries$name, score = queries$score,
+                     strand = as.character(strand(queries)), distance = unname(distance))
+print(result)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Interval Tree</h2>
         <p>
@@ -107,14 +371,14 @@ println(result)</code></pre>
           for O(log n + k) query time instead of O(n):
         </p>
         <pre><code class="language-biolang"># Build an interval tree from a BED file
-let tree = read_bed("data/regions.bed") |> interval_tree()
+let tree = read_bed("data/regions.bed") |&gt; interval_tree()
 
 # Query the tree for overlapping intervals
 let hits = query_overlaps(tree, "chr1", 50000, 51000)
 println(nrow(hits), "annotations overlap the query region")
 
-# Find nearest interval to a region
-let nearest = query_nearest(tree, "chr1", 50000, 51000)
+# The 2 intervals nearest position 50000 on chr1
+let nearest = query_nearest(tree, "chr1", 50000, 2)
 println(nearest)</code></pre>
 
         <h2>Sliding Window Analysis</h2>
@@ -172,10 +436,38 @@ write_bed(result, "clean_promoter_peaks.bed")</code></pre>
           and return a copy with its <code>chrom</code>, <code>chr</code> or <code>seqid</code> column
           renamed, so one call makes the two sides agree:
         </p>
-        <pre><code class="language-biolang">let peaks = table({chrom: ["chr1"], start: [100], end: [200]})
+        <!-- block-equivalents: intervals-strip-chr -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let peaks = table({chrom: ["chr1"], start: [100], end: [200]})
 let genes = table({chrom: ["1"], start: [150], end: [400]})
 let hits = intersect(strip_chr(peaks), genes)
 println(nrow(hits))    # => 1</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Python">
+            <pre><code class="language-python">peaks = [{&quot;chrom&quot;: &quot;chr1&quot;, &quot;start&quot;: 100, &quot;end&quot;: 200}]
+genes = [{&quot;chrom&quot;: &quot;1&quot;, &quot;start&quot;: 150, &quot;end&quot;: 400}]
+
+# Drop the &quot;chr&quot; prefix so both tables name chromosome 1 the same way
+peaks = [dict(p, chrom=p[&quot;chrom&quot;].removeprefix(&quot;chr&quot;)) for p in peaks]
+hits = [p for p in peaks
+        if any(p[&quot;chrom&quot;] == g[&quot;chrom&quot;] and p[&quot;start&quot;] &lt; g[&quot;end&quot;] and g[&quot;start&quot;] &lt; p[&quot;end&quot;] for g in genes)]
+print(len(hits))   # =&gt; 1</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(GenomicRanges)
+
+# 1-based, end included: BioLang's 100-200 is 101-200
+peaks &lt;- GRanges(&quot;chr1&quot;, IRanges(start = 101, end = 200))
+genes &lt;- GRanges(&quot;1&quot;, IRanges(start = 151, end = 400))
+
+# Drop the &quot;chr&quot; prefix so both name chromosome 1 the same way
+seqlevels(peaks) &lt;- sub(&quot;^chr&quot;, &quot;&quot;, seqlevels(peaks))
+hits &lt;- subsetByOverlaps(peaks, genes)
+print(length(hits))   # =&gt; [1] 1</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>bed_intersect(a, b)</h3>
         <p>
@@ -314,6 +606,166 @@ read_bed("chipseq/peaks.bed")
   |> filter(|r| r.distance &lt;= 10000)
   |> select("chrom", "start", "end", "b_gene_name", "distance")
   |> write_bed("chipseq/peak_gene_assignments.bed")</code></pre>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. The files are the ones these guides use, served at <a href="https://biolang.dev/books/data/" class="text-violet-400 hover:text-violet-300">biolang.dev/books/data</a>; the Python and R tabs start by downloading any they need into a <code>data</code> folder, so they run as pasted. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: bed_total_width bed_overlapping -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_bed</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: intervals-total-bp -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(read_bed(&quot;data/regions.bed&quot;) |&gt; map(|r| r.end - r.start) |&gt; sum())</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+def read_bed(path):
+    &quot;&quot;&quot;chrom, start, end of each BED line (0-based start, end excluded).&quot;&quot;&quot;
+    with open(path) as f:
+        return [(chrom, int(start), int(end))
+                for chrom, start, end, *_ in (line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in f if line.strip())]
+
+
+def overlaps(a, b):
+    return a[0] == b[0] and a[1] &lt; b[2] and b[1] &lt; a[2]
+
+
+print(sum(end - start for _, start, end in read_bed(&quot;data/regions.bed&quot;)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+print(sum(width(import(&quot;data/regions.bed&quot;))))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.map(bl.readBed(&quot;data/regions.bed&quot;), (r) =&gt; (bl.subtractValues((r).end, (r).start)))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+print(sum(int(f[2]) - int(f[1]) for f in (line.split(&quot;\t&quot;) for line in open(&quot;data/regions.bed&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+print(sum(width(rtracklayer::import(&quot;data/regions.bed&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>1200</code> in BioLang, <code>1200</code> in Python, <code>1200</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>intersect</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: intervals-intersect-count -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(len(intersect(read_bed(&quot;data/regions.bed&quot;), read_bed(&quot;data/exons.bed&quot;))))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;exons.bed&quot;, &quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+def read_bed(path):
+    &quot;&quot;&quot;chrom, start, end of each BED line (0-based start, end excluded).&quot;&quot;&quot;
+    with open(path) as f:
+        return [(chrom, int(start), int(end))
+                for chrom, start, end, *_ in (line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in f if line.strip())]
+
+
+def overlaps(a, b):
+    return a[0] == b[0] and a[1] &lt; b[2] and b[1] &lt; a[2]
+
+
+exons = read_bed(&quot;data/exons.bed&quot;)
+print(len([r for r in read_bed(&quot;data/regions.bed&quot;) if any(overlaps(r, e) for e in exons)]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;, &quot;exons.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+print(length(subsetByOverlaps(import(&quot;data/regions.bed&quot;), import(&quot;data/exons.bed&quot;), ignore.strand = TRUE)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;exons.bed&quot;, &quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+print(sum(any(p[0] == q[0] and int(p[1]) &lt; int(q[2]) and int(q[1]) &lt; int(p[2]) for q in (line.split(&quot;\t&quot;) for line in open(&quot;data/exons.bed&quot;))) for p in (line.split(&quot;\t&quot;) for line in open(&quot;data/regions.bed&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;regions.bed&quot;, &quot;exons.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(GenomicRanges)
+print(length(subsetByOverlaps(rtracklayer::import(&quot;data/regions.bed&quot;), rtracklayer::import(&quot;data/exons.bed&quot;), ignore.strand = TRUE)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>4</code> in BioLang, <code>4</code> in Python, <code>4</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="formats.html" class="text-violet-400 hover:text-violet-300">&larr; Formats</a>
@@ -324,6 +776,7 @@ read_bed("chipseq/peaks.bed")
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

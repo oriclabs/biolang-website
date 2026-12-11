@@ -64,7 +64,10 @@ trim(header)   # ">NM_001256799.3  Homo sapiens BRCA1"</code></pre>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">delimiter</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Delimiter (empty string splits into characters)</td></tr>
             </tbody>
           </table>
-          <pre><code class="language-biolang">split("A,T,C,G", ",")     # ["A", "T", "C", "G"]
+          <!-- block-equivalents: string-split-sam-fields -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">split("A,T,C,G", ",")     # ["A", "T", "C", "G"]
 split("ATCG", "")          # ["A", "T", "C", "G"]
 split("chr1:1000-2000", ":") # ["chr1", "1000-2000"]
 
@@ -72,6 +75,29 @@ split("chr1:1000-2000", ":") # ["chr1", "1000-2000"]
 let sam_line = "read1\t0\tchr1\t100\t60\t50M\t*\t0\t0\tATCG\tFFFF"
 let fields = split(sam_line, "\t")
 println("RNAME:", fields[2])   # RNAME: chr1</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">&quot;A,T,C,G&quot;.split(&quot;,&quot;)
+list(&quot;ATCG&quot;)   # Python's split() refuses an empty separator; list() splits into letters
+&quot;chr1:1000-2000&quot;.split(&quot;:&quot;)
+
+# Parse SAM fields
+sam_line = &quot;read1\t0\tchr1\t100\t60\t50M\t*\t0\t0\tATCG\tFFFF&quot;
+fields = sam_line.split(&quot;\t&quot;)
+print(&quot;RNAME:&quot;, fields[2])   # counted from 0, as in BioLang</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">bases &lt;- strsplit(&quot;A,T,C,G&quot;, &quot;,&quot;, fixed = TRUE)[[1]]
+letters_split &lt;- strsplit(&quot;ATCG&quot;, &quot;&quot;)[[1]]
+parts &lt;- strsplit(&quot;chr1:1000-2000&quot;, &quot;:&quot;, fixed = TRUE)[[1]]
+
+# Parse SAM fields
+sam_line &lt;- &quot;read1\t0\tchr1\t100\t60\t50M\t*\t0\t0\tATCG\tFFFF&quot;
+fields &lt;- strsplit(sam_line, &quot;\t&quot;, fixed = TRUE)[[1]]
+cat(&quot;RNAME:&quot;, fields[3], &quot;\n&quot;)   # R counts from 1, so BioLang's fields[2] is fields[3]</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
         </section>
 
         <section class="mb-12" id="join">
@@ -120,7 +146,10 @@ repeat("-", 40)    # "----------------------------------------"</code></pre>
           <p class="text-slate-400 mt-2">Pad a string to a target length with a fill character.</p>
           <pre><code class="language-text">pad_left(s, width, fill) -> string
 pad_right(s, width, fill) -> string</code></pre>
-          <pre><code class="language-biolang">pad_left("42", 5, "0")    # "00042"
+          <!-- block-equivalents: string-pad-columns -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang">pad_left("42", 5, "0")    # "00042"
 pad_right("BRCA1", 10, " ")    # "BRCA1     "
 
 # Align output columns
@@ -130,6 +159,31 @@ let lines = zip(genes, pvals) |> map(|pair| {
   pad_right(pair[0], 8, " ") + str(pair[1])
 })
 println(join(lines, "\n"))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python">&quot;42&quot;.rjust(5, &quot;0&quot;)
+&quot;BRCA1&quot;.ljust(10, &quot; &quot;)
+
+# Align output columns
+genes = [&quot;TP53&quot;, &quot;BRCA1&quot;, &quot;EGFR&quot;]
+pvals = [0.001, 0.05, 0.003]
+lines = [gene.ljust(8, &quot; &quot;) + str(p) for gene, p in zip(genes, pvals)]
+print(&quot;\n&quot;.join(lines))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="R">
+              <pre><code class="language-r">pad_left &lt;- function(s, width, fill) paste0(strrep(fill, max(0, width - nchar(s))), s)
+pad_right &lt;- function(s, width, fill) paste0(s, strrep(fill, pmax(0, width - nchar(s))))
+zeros &lt;- pad_left(&quot;42&quot;, 5, &quot;0&quot;)
+spaced &lt;- pad_right(&quot;BRCA1&quot;, 10, &quot; &quot;)
+
+# Align output columns
+genes &lt;- c(&quot;TP53&quot;, &quot;BRCA1&quot;, &quot;EGFR&quot;)
+pvals &lt;- c(0.001, 0.05, 0.003)
+lines &lt;- paste0(pad_right(genes, 8, &quot; &quot;), as.character(pvals))
+print(paste(lines, collapse = &quot;\n&quot;))</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
           <p class="text-sm text-slate-500 mt-3"><code>println()</code> returns <code>nil</code>. Mapping it over three rows would therefore print the rows and also leave <code>[nil, nil, nil]</code> as the cell result. Joining first avoids that meaningless return list.</p>
         </section>
 
@@ -143,7 +197,7 @@ index_of(s, substr) -> int | nil</code></pre>
 substr("ATCGATCG", 2, 4)    # "CGAT"
 substr("ATCGATCG", 4)       # "ATCG"  (to end)
 index_of("ATCGATCG", "GAT")  # 3
-index_of("ATCGATCG", "XYZ")  # nil
+index_of("ATCGATCG", "XYZ")  # -1  (not found)
 
 # Extract codon
 let seq = "ATGCGATCGTAA"
@@ -159,11 +213,7 @@ let codon = substr(seq, codon_start, 3)   # "CGA"</code></pre>
 # "chr1:1000-2000"
 
 format("{} has {} reads ({}% mapped)", "sample1", 1500000, 95.3)
-# "sample1 has 1500000 reads (95.3% mapped)"
-
-# Named placeholders with maps
-format("Gene: {name}, p-value: {pval}", {"name": "BRCA1", "pval": 0.001})
-# "Gene: BRCA1, p-value: 0.001"</code></pre>
+# "sample1 has 1500000 reads (95.3% mapped)"</code></pre>
         </section>
 
       </article>
@@ -180,6 +230,7 @@ format("Gene: {name}, p-value: {pval}", {"name": "BRCA1", "pval": 0.001})
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

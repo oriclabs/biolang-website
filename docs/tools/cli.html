@@ -330,7 +330,10 @@ time_it(bench_gc_content)</code></pre>
           BioLang also checks for updates automatically in the background when you run
           <code>bl run</code> or <code>bl repl</code>. This check runs at most once per 24 hours,
           never blocks startup, and prints a one-line notice to stderr if a newer version is
-          available. Disable with <code>BIOLANG_NO_UPDATE_CHECK=1</code>.
+          available. It sends biolang.dev only the <code>bl</code> version, operating system, processor
+          type and a CI flag, kept as daily totals (<a href="/privacy.html#bl">privacy policy</a>).
+          Set <code>DO_NOT_TRACK=1</code> to ask GitHub instead; disable with
+          <code>BIOLANG_NO_UPDATE_CHECK=1</code>.
         </p>
 
         <h2>Global Options</h2>
@@ -368,6 +371,7 @@ time_it(bench_gc_content)</code></pre>
               <tr><td class="py-3 px-4 font-mono">NCBI_API_KEY</td><td class="py-3 px-4">NCBI API key for higher rate limits</td></tr>
               <tr><td class="py-3 px-4 font-mono">COSMIC_API_KEY</td><td class="py-3 px-4">COSMIC database API key</td></tr>
               <tr><td class="py-3 px-4 font-mono">BIOLANG_NO_UPDATE_CHECK</td><td class="py-3 px-4">Set to <code>1</code> to disable automatic update checking</td></tr>
+              <tr><td class="py-3 px-4 font-mono">DO_NOT_TRACK</td><td class="py-3 px-4">Set to <code>1</code> to make the update check ask GitHub, so it is not counted on biolang.dev</td></tr>
             </tbody>
           </table>
         </div>

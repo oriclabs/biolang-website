@@ -36,7 +36,10 @@
           FASTA files contain one or more sequences, each preceded by a header line starting
           with <code>&gt;</code>. BioLang provides two ways to read FASTA:
         </p>
-        <pre><code class="language-biolang"># Table mode (eager, reusable) — best for small/medium files
+        <!-- block-equivalents: formats-fasta -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Table mode (eager, reusable) — best for small/medium files
 let records = read_fasta("data/sequences.fasta")
 records |> filter(|r| r.length > 100)    # works
 records |> map(|r| r.id)                 # still works — it's a Table
@@ -58,6 +61,67 @@ read_fasta("data/sequences.fasta")
 read_fasta("data/sequences.fasta")
   |> map(|r| gc_content(r.seq))
   |> collect()</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# A list of records (eager, reusable)
+records = list(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;))
+long_records = [r for r in records if len(r.seq) &gt; 100]
+ids = [r.id for r in records]
+
+# SeqIO.parse on its own is an iterator (lazy, one pass)
+records = SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)
+ids = [r.id for r in records]
+
+# Each record has: id, description, seq
+for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
+    print(r.id, len(r.seq))
+
+# Filter and write to a new file
+long_contigs = (r for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;) if len(r.seq) &gt; 10000)
+SeqIO.write(long_contigs, &quot;long_contigs.fa&quot;, &quot;fasta&quot;)
+
+# GC content of each record
+gc = [gc_fraction(r.seq) for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)]</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# Read every record (eager, reusable)
+records &lt;- readDNAStringSet(&quot;data/sequences.fasta&quot;)
+long_records &lt;- records[width(records) &gt; 100]
+ids &lt;- sub(&quot; .*&quot;, &quot;&quot;, names(records))
+
+# Each record has a name (id and description) and a sequence
+cat(sprintf(&quot;%s %d\n&quot;, ids, width(records)), sep = &quot;&quot;)
+
+# Filter and write to a new file
+writeXStringSet(records[width(records) &gt; 10000], &quot;long_contigs.fa&quot;)
+
+# GC content of each record, over the known bases
+gc &lt;- as.numeric(letterFrequency(records, &quot;GC&quot;) / letterFrequency(records, &quot;ACGT&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>FASTQ</h2>
         <p>
@@ -93,17 +157,17 @@ let regions = read_bed("data/regions.bed")
 
 # Columns: chrom, start, end, name, score, strand (BED6)
 regions
-  |> filter(|r| r.score > 500)
-  |> mutate("width", |r| r.end - r.start)
-  |> println()
+  |&gt; filter(|r| r.score &gt; 100)
+  |&gt; mutate("width", |r| r.end - r.start)
+  |&gt; println()
 
 # Convert BED records to intervals for set operations
 let intervals = read_bed("data/regions.bed")
-  |> map(|r| interval(r.chrom, r.start, r.end, r.strand))
-  |> collect()
+  |&gt; map(|r| interval(r.chrom, r.start, r.end, r.strand))
+  |&gt; collect()
 
 # Write intervals back to BED
-intervals |> write_bed("output.bed")</code></pre>
+intervals |&gt; write_bed("output.bed")</code></pre>
 
         <h2>GFF / GTF</h2>
         <p>
@@ -116,24 +180,24 @@ let annotations = read_gff("data/annotations.gff")
 
 # Fields: seqid, source, type, start, end, score, strand, phase, attributes
 annotations
-  |> filter(|r| r.type == "gene")
-  |> map(|r| {
+  |&gt; filter(|r| r.type == "gene")
+  |&gt; map(|r| {
     gene_id: parse_attr(r.attributes, "ID"),
     name: parse_attr(r.attributes, "Name"),
     chrom: r.seqid,
     start: r.start,
     end: r.end
   })
-  |> table()
-  |> println()
+  |&gt; table()
+  |&gt; println()
 
-# Read GTF
+# How many genes the exons belong to
 read_gff("data/annotations.gff")
-  |> filter(|r| r.type == "exon")
-  |> map(|r| parse_attr(r.attributes, "gene_name"))
-  |> unique()
-  |> len()
-  |> println()</code></pre>
+  |&gt; filter(|r| r.type == "exon")
+  |&gt; map(|r| parse_attr(r.attributes, "Parent"))
+  |&gt; unique()
+  |&gt; len()
+  |&gt; println()</code></pre>
 
         <h2>VCF</h2>
         <p>
@@ -353,7 +417,10 @@ read_fasta("data/sequences.fasta")
         <section id="variant-type" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">Variant Type</h2>
           <p class="text-slate-400 mb-4">The <code class="text-violet-400">Variant</code> type provides structured access to VCF-style variant data.</p>
-          <pre><code class="language-biolang"># Construct a variant: variant(chrom, pos, ref, alt)
+          <!-- block-equivalents: formats-variant -->
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <pre><code class="language-biolang"># Construct a variant: variant(chrom, pos, ref, alt)
 let v = variant("chr17", 7674220, "G", "A")
 
 # Access variant fields
@@ -371,6 +438,755 @@ for v in variants {
 println(type(v))            # "Variant"
 println(is_snp(v))          # true
 println(variant_type(v))    # "Snp"</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;variants.vcf&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from dataclasses import dataclass
+
+
+@dataclass
+class Variant:
+    chrom: str
+    pos: int
+    ref: str
+    alt: str
+    qual: float | None = None
+    filter: str | None = None
+
+
+# Construct a variant
+v = Variant(&quot;chr17&quot;, 7674220, &quot;G&quot;, &quot;A&quot;)
+
+# Access variant fields
+print(v.chrom, &quot;:&quot;, v.pos, v.ref, &quot;&gt;&quot;, v.alt)
+
+# BioPython has no VCF reader: read the data lines as text
+variants = []
+with open(&quot;data/variants.vcf&quot;) as fh:
+    for line in fh:
+        if line.startswith(&quot;#&quot;):
+            continue
+        f = line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;)
+        qual = None if f[5] == &quot;.&quot; else float(f[5])
+        variants.append(Variant(f[0], int(f[1]), f[3], f[4], qual, f[6]))
+for row in variants:
+    if row.filter == &quot;PASS&quot; and row.qual &gt; 30:
+        print(row.chrom, row.pos, row.ref, &quot;&gt;&quot;, row.alt)
+
+
+def variant_type(v):
+    alt = v.alt.split(&quot;,&quot;)[0]
+    if alt in (&quot;*&quot;, &quot;.&quot;):
+        return &quot;Other&quot;
+    if len(v.ref) == 1 and len(alt) == 1:
+        return &quot;Snp&quot;
+    if len(v.ref) == len(alt):
+        return &quot;Mnp&quot;
+    return &quot;Indel&quot;
+
+
+def is_snp(v):
+    return variant_type(v) == &quot;Snp&quot;
+
+
+# Type checking
+print(type(v).__name__)
+print(is_snp(v))
+print(variant_type(v))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;variants.vcf&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(VariantAnnotation)
+
+# Construct a variant: a record with class &quot;Variant&quot;
+v &lt;- structure(list(chrom = &quot;chr17&quot;, pos = 7674220L, ref = &quot;G&quot;, alt = &quot;A&quot;), class = &quot;Variant&quot;)
+
+# Access variant fields
+cat(v$chrom, &quot;:&quot;, v$pos, v$ref, &quot;&gt;&quot;, v$alt, &quot;\n&quot;)
+
+# Read the VCF
+vcf &lt;- readVcf(&quot;data/variants.vcf&quot;)
+rr &lt;- rowRanges(vcf)
+chrom &lt;- as.character(seqnames(rr))
+pos &lt;- start(rr)
+ref &lt;- as.character(ref(vcf))
+alt &lt;- unstrsplit(CharacterList(alt(vcf)), &quot;,&quot;)
+keep &lt;- which(filt(vcf) == &quot;PASS&quot; &amp; qual(vcf) &gt; 30)
+for (i in keep) cat(chrom[i], pos[i], ref[i], &quot;&gt;&quot;, alt[i], &quot;\n&quot;)
+
+variant_type &lt;- function(v) {
+  alt &lt;- strsplit(v$alt, &quot;,&quot;)[[1]][1]
+  if (alt %in% c(&quot;*&quot;, &quot;.&quot;)) return(&quot;Other&quot;)
+  if (nchar(v$ref) == 1 &amp;&amp; nchar(alt) == 1) return(&quot;Snp&quot;)
+  if (nchar(v$ref) == nchar(alt)) return(&quot;Mnp&quot;)
+  &quot;Indel&quot;
+}
+is_snp &lt;- function(v) variant_type(v) == &quot;Snp&quot;
+
+# Type checking
+print(class(v))
+print(is_snp(v))
+print(variant_type(v))</code></pre>
+            </div>
+          </div>
+          <!-- /block-equivalents -->
+        </section>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. The files are the ones these guides use, served at <a href="https://biolang.dev/books/data/" class="text-violet-400 hover:text-violet-300">biolang.dev/books/data</a>; the Python and R tabs start by downloading any they need into a <code>data</code> folder, so they run as pasted. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: fasta_records fasta_total_length fasta_first_gc fastq_records fastq_first_mean_phred vcf_records vcf_snps gff_genes gff_exon_length -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_fasta</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-fasta-count -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(len(read_fasta(&quot;data/sequences.fasta&quot;)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+
+print(len(list(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;))))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+print(length(readDNAStringSet(&quot;data/sequences.fasta&quot;)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readFasta(&quot;data/sequences.fasta&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+print(len(list(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+print(length(readDNAStringSet(&quot;data/sequences.fasta&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>5</code> in BioLang, <code>5</code> in BioPython, <code>5</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-fasta-total -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(read_fasta(&quot;data/sequences.fasta&quot;) |&gt; col(&quot;length&quot;) |&gt; sum())</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+
+print(sum(len(r.seq) for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+print(sum(width(readDNAStringSet(&quot;data/sequences.fasta&quot;))))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.col(bl.readFasta(&quot;data/sequences.fasta&quot;), &quot;length&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+print(sum(len(r) for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+print(sum(width(readDNAStringSet(&quot;data/sequences.fasta&quot;))))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>426</code> in BioLang, <code>426</code> in BioPython, <code>426</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>gc_content</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-fasta-gc -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(gc_content((read_fasta(&quot;data/sequences.fasta&quot;) |&gt; first()).seq))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+print(gc_fraction(next(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)).seq))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+first &lt;- readDNAStringSet(&quot;data/sequences.fasta&quot;)[[1]]
+print(as.numeric(letterFrequency(first, &quot;GC&quot;) / letterFrequency(first, &quot;ACGT&quot;)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.gcContent((bl.first(bl.readFasta(&quot;data/sequences.fasta&quot;))).seq));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;sequences.fasta&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+print(gc_fraction(next(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)).seq))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;sequences.fasta&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+print(as.numeric(letterFrequency(readDNAStringSet(&quot;data/sequences.fasta&quot;)[[1]], &quot;GC&quot;, as.prob = TRUE)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>0.3023255813953488</code> in BioLang, <code>0.3023255813953488</code> in BioPython, <code>0.3023255813953</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_fastq</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-fastq-count -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(len(read_fastq(&quot;data/reads.fastq&quot;)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+
+print(len(list(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;))))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+print(length(readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readFastq(&quot;data/reads.fastq&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+print(len(list(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+print(length(readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>40</code> in BioLang, <code>40</code> in BioPython, <code>40</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>mean_phred</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-fastq-phred -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(mean_phred((read_fastq(&quot;data/reads.fastq&quot;) |&gt; first()).quality))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+
+scores = next(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;)).letter_annotations[&quot;phred_quality&quot;]
+print(sum(scores) / len(scores))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+reads &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)
+print(mean(as(quality(reads), &quot;IntegerList&quot;)[[1]]))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.meanPhred((bl.first(bl.readFastq(&quot;data/reads.fastq&quot;))).quality));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+import statistics
+from Bio import SeqIO
+print(statistics.mean(next(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;)).letter_annotations[&quot;phred_quality&quot;]))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+print(mean(as.integer(quality(readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;))[1])))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>33.083333333333336</code> in BioLang, <code>33.083333333333336</code> in BioPython, <code>33.083333333333</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_vcf</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-vcf-count -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(len(read_vcf(&quot;data/variants.vcf&quot;)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;variants.vcf&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+# BioPython has no VCF reader: count the data lines
+with open(&quot;data/variants.vcf&quot;) as fh:
+    records = [line for line in fh if not line.startswith(&quot;#&quot;)]
+print(len(records))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;variants.vcf&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(VariantAnnotation)
+
+print(length(readVcf(&quot;data/variants.vcf&quot;)))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.readVcf(&quot;data/variants.vcf&quot;)));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;variants.vcf&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+print(sum(not line.startswith(&quot;#&quot;) for line in open(&quot;data/variants.vcf&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;variants.vcf&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+print(length(VariantAnnotation::readVcf(&quot;data/variants.vcf&quot;)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>6</code> in BioLang, <code>6</code> in Python, <code>6</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-vcf-snps -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(read_vcf(&quot;data/variants.vcf&quot;) |&gt; filter(|v| is_snp(v)) |&gt; len())</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;variants.vcf&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+# BioPython has no VCF reader: REF and the first ALT are columns 4 and 5
+with open(&quot;data/variants.vcf&quot;) as fh:
+    rows = [line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in fh if not line.startswith(&quot;#&quot;)]
+print(sum(1 for f in rows if len(f[3]) == 1 and len(f[4].split(&quot;,&quot;)[0]) == 1))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;variants.vcf&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(VariantAnnotation)
+
+print(sum(isSNV(readVcf(&quot;data/variants.vcf&quot;))))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;variants.vcf&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+print(sum(len(f[3]) == 1 and all(len(a) == 1 for a in f[4].split(&quot;,&quot;)) for f in (line.split(&quot;\t&quot;) for line in open(&quot;data/variants.vcf&quot;) if not line.startswith(&quot;#&quot;))))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;variants.vcf&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+print(sum(VariantAnnotation::isSNV(VariantAnnotation::readVcf(&quot;data/variants.vcf&quot;), singleAltOnly = FALSE)))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>6</code> in BioLang, <code>6</code> in Python, <code>6</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_gff</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-gff-genes -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(read_gff(&quot;data/annotations.gff&quot;) |&gt; filter(|r| r.type == &quot;gene&quot;) |&gt; len())</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;annotations.gff&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+# BioPython has no GFF reader: the feature type is column 3
+with open(&quot;data/annotations.gff&quot;) as fh:
+    rows = [line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in fh if line.strip() and not line.startswith(&quot;#&quot;)]
+print(sum(1 for f in rows if f[2] == &quot;gene&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;annotations.gff&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+gff &lt;- import(&quot;data/annotations.gff&quot;, format = &quot;gff3&quot;)
+print(sum(gff$type == &quot;gene&quot;))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.len(bl.filter(bl.readGff(&quot;data/annotations.gff&quot;), (r) =&gt; (bl.equalValues((r).type, &quot;gene&quot;)))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;annotations.gff&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+print(sum(line.split(&quot;\t&quot;)[2] == &quot;gene&quot; for line in open(&quot;data/annotations.gff&quot;) if not line.startswith(&quot;#&quot;)))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;annotations.gff&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+print(sum(rtracklayer::import(&quot;data/annotations.gff&quot;)$type == &quot;gene&quot;))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>4</code> in BioLang, <code>4</code> in Python, <code>4</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: formats-gff-exon-bp -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(read_gff(&quot;data/annotations.gff&quot;) |&gt; filter(|r| r.type == &quot;exon&quot;) |&gt; map(|r| r.end - r.start + 1) |&gt; sum())</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Python">
+                  <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;annotations.gff&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+# BioPython has no GFF reader: GFF start and end are 1-based and inclusive
+with open(&quot;data/annotations.gff&quot;) as fh:
+    rows = [line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;) for line in fh if line.strip() and not line.startswith(&quot;#&quot;)]
+print(sum(int(f[4]) - int(f[3]) + 1 for f in rows if f[2] == &quot;exon&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;annotations.gff&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(rtracklayer)
+
+gff &lt;- import(&quot;data/annotations.gff&quot;, format = &quot;gff3&quot;)
+print(sum(width(gff[gff$type == &quot;exon&quot;])))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.sum(bl.map(bl.filter(bl.readGff(&quot;data/annotations.gff&quot;), (r) =&gt; (bl.equalValues((r).type, &quot;exon&quot;))), (r) =&gt; (bl.addValues(bl.subtractValues((r).end, (r).start), 1)))));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Python">
+              <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;annotations.gff&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+print(sum(int(f[4]) - int(f[3]) + 1 for f in (line.split(&quot;\t&quot;) for line in open(&quot;data/annotations.gff&quot;) if not line.startswith(&quot;#&quot;)) if f[2] == &quot;exon&quot;))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;annotations.gff&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+print({gff &lt;- rtracklayer::import(&quot;data/annotations.gff&quot;); sum(width(gff[gff$type == &quot;exon&quot;]))})</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>804</code> in BioLang, <code>804</code> in Python, <code>804</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
         </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
@@ -382,6 +1198,7 @@ println(variant_type(v))    # "Snp"</code></pre>
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>

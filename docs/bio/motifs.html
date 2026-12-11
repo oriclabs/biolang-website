@@ -35,7 +35,10 @@
           Search for exact or degenerate motif patterns in a sequence. Uses IUPAC ambiguity
           codes for flexible matching:
         </p>
-        <pre><code class="language-biolang"># Exact motif search
+        <!-- block-equivalents: motifs-find-count -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Exact motif search
 let seq = dna"ATCGATCGAAATCGATCG"
 let hits = motif_find(seq, "ATCG")
 # Returns a list of match records with start, end positions
@@ -49,6 +52,44 @@ hits = motif_find(seq, "RTCG")   # Matches ATCG or GTCG
 # Count occurrences of a motif pattern
 let n = motif_count(seq, "ATCG")
 println(n, "occurrences")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import nt_search
+
+# Exact motif search: nt_search returns the pattern, then each 0-based start
+seq = Seq(&quot;ATCGATCGAAATCGATCG&quot;)
+hits = nt_search(str(seq), &quot;ATCG&quot;)[1:]
+
+print(len(hits), &quot;matches found&quot;)
+
+# IUPAC degenerate motif
+# R = A|G, Y = C|T, N = any, W = A|T, S = C|G
+hits = nt_search(str(seq), &quot;RTCG&quot;)[1:]   # Matches ATCG or GTCG
+
+# Count occurrences of a motif pattern
+n = len(nt_search(str(seq), &quot;ATCG&quot;)) - 1
+print(n, &quot;occurrences&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Exact motif search
+seq &lt;- DNAString(&quot;ATCGATCGAAATCGATCG&quot;)
+hits &lt;- matchPattern(&quot;ATCG&quot;, seq)
+
+cat(length(hits), &quot;matches found\n&quot;)
+
+# IUPAC degenerate motif
+# R = A|G, Y = C|T, N = any, W = A|T, S = C|G
+hits &lt;- matchPattern(&quot;RTCG&quot;, seq, fixed = FALSE)   # Matches ATCG or GTCG
+
+# Count occurrences of a motif pattern
+n &lt;- countPattern(&quot;ATCG&quot;, seq)
+cat(n, &quot;occurrences\n&quot;)</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>motif_count</h2>
         <p>
@@ -79,7 +120,10 @@ read_fasta("data/sequences.fasta")
           Derive a consensus sequence from a collection of aligned sequences. Each position
           uses the most frequent base:
         </p>
-        <pre><code class="language-biolang"># Build consensus from aligned sequences
+        <!-- block-equivalents: motifs-consensus -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Build consensus from aligned sequences
 let aligned = [
   dna"ATCGATCG",
   dna"ATCAATCG",
@@ -90,13 +134,52 @@ let aligned = [
 
 let cons = consensus(aligned)
 println(cons)   # => consensus sequence string</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio import motifs
+from Bio.Seq import Seq
+
+# Build consensus from aligned sequences
+aligned = [
+    Seq(&quot;ATCGATCG&quot;),
+    Seq(&quot;ATCAATCG&quot;),
+    Seq(&quot;ATCGATCG&quot;),
+    Seq(&quot;ATCGATCA&quot;),
+    Seq(&quot;ATCGATCG&quot;),
+]
+
+cons = motifs.create(aligned).consensus
+print(cons)   # =&gt; Seq('ATCGATCG')</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Build consensus from aligned sequences
+aligned &lt;- DNAStringSet(c(
+  &quot;ATCGATCG&quot;,
+  &quot;ATCAATCG&quot;,
+  &quot;ATCGATCG&quot;,
+  &quot;ATCGATCA&quot;,
+  &quot;ATCGATCG&quot;
+))
+
+# The most common base at each position
+counts &lt;- consensusMatrix(aligned, baseOnly = TRUE)[c(&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;), ]
+cons &lt;- paste(rownames(counts)[apply(counts, 2, which.max)], collapse = &quot;&quot;)
+print(cons)   # =&gt; [1] &quot;ATCGATCG&quot;</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>pwm (Position Weight Matrix)</h2>
         <p>
           Build a position weight matrix from a set of aligned sequences. The PWM captures
           the position-specific base preferences of a motif:
         </p>
-        <pre><code class="language-biolang"># Build a PWM from binding site sequences
+        <!-- block-equivalents: motifs-pwm -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Build a PWM from binding site sequences
 let sites = [
   dna"ATCGATCG",
   dna"ATCAATCG",
@@ -110,6 +193,49 @@ let matrix = pwm(sites)
 # The PWM is a list of per-position frequency records {A, C, G, T}
 matrix |> each(|pos| println(pos))
 # Each entry shows base frequencies at that position</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio import motifs
+from Bio.Seq import Seq
+
+# Build a PWM from binding site sequences
+sites = [
+    Seq(&quot;ATCGATCG&quot;),
+    Seq(&quot;ATCAATCG&quot;),
+    Seq(&quot;ATCGATCG&quot;),
+    Seq(&quot;ATCGATCA&quot;),
+    Seq(&quot;ATCGATCG&quot;),
+]
+
+matrix = motifs.create(sites).counts.normalize()
+
+# Base frequencies at each position, written the way BioLang shows a record
+for i in range(matrix.length):
+    print(&quot;{&quot; + &quot;, &quot;.join(f&quot;{base}: {matrix[base][i]}&quot; for base in &quot;ACGT&quot;) + &quot;}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Build a PWM from binding site sequences
+sites &lt;- DNAStringSet(c(
+  &quot;ATCGATCG&quot;,
+  &quot;ATCAATCG&quot;,
+  &quot;ATCGATCG&quot;,
+  &quot;ATCGATCA&quot;,
+  &quot;ATCGATCG&quot;
+))
+
+matrix &lt;- consensusMatrix(sites, as.prob = TRUE, baseOnly = TRUE)[c(&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;), ]
+
+# Base frequencies at each position, written the way BioLang shows a record
+num &lt;- function(x) ifelse(x == trunc(x), sprintf(&quot;%.1f&quot;, x), as.character(x))
+for (i in seq_len(ncol(matrix))) {
+  cat(sprintf(&quot;{A: %s, C: %s, G: %s, T: %s}&quot;, num(matrix[&quot;A&quot;, i]), num(matrix[&quot;C&quot;, i]),
+              num(matrix[&quot;G&quot;, i]), num(matrix[&quot;T&quot;, i])), &quot;\n&quot;)
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>pwm_scan</h2>
         <p>
@@ -152,7 +278,10 @@ read_fasta("data/sequences.fasta")
         <p>
           The motif functions compose naturally to build analysis workflows:
         </p>
-        <pre><code class="language-biolang"># Find motifs, build a PWM, then scan other sequences
+        <!-- block-equivalents: motifs-scan -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Find motifs, build a PWM, then scan other sequences
 let sites = [
   dna"TATAAATA",
   dna"TATAATTA",
@@ -168,6 +297,67 @@ println("Consensus:", cons)
 let target = dna"AAAAATATAAATAGGGGTATAAATACCCC"
 let hits = pwm_scan(target, matrix, 0.7)
 hits |> each(|h| println("Hit at", h.pos, "score:", h.score))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">import math
+from Bio import motifs
+from Bio.Seq import Seq
+
+# Find motifs, build a PWM, then scan other sequences
+sites = [
+    Seq(&quot;TATAAATA&quot;),
+    Seq(&quot;TATAATTA&quot;),
+    Seq(&quot;TATAAATA&quot;),
+    Seq(&quot;TATAAGTA&quot;),
+]
+
+m = motifs.create(sites)
+matrix = m.counts.normalize()
+cons = m.consensus
+print(&quot;Consensus:&quot;, cons)
+
+# Scan a new sequence: log2(frequency / 0.25) summed over the window, with a
+# frequency of 0 taken as 0.001 as BioLang does
+target = &quot;AAAAATATAAATAGGGGTATAAATACCCC&quot;
+hits = []
+for i in range(len(target) - matrix.length + 1):
+    score = sum(math.log2(max(matrix[base][j], 0.001) / 0.25)
+                for j, base in enumerate(target[i:i + matrix.length]))
+    if score &gt;= 0.7:
+        hits.append((i, score))
+for pos, score in hits:
+    print(&quot;Hit at&quot;, pos, &quot;score:&quot;, score)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+# Find motifs, build a PWM, then scan other sequences
+sites &lt;- DNAStringSet(c(
+  &quot;TATAAATA&quot;,
+  &quot;TATAATTA&quot;,
+  &quot;TATAAATA&quot;,
+  &quot;TATAAGTA&quot;
+))
+
+matrix &lt;- consensusMatrix(sites, as.prob = TRUE, baseOnly = TRUE)[c(&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;), ]
+cons &lt;- paste(rownames(matrix)[apply(matrix, 2, which.max)], collapse = &quot;&quot;)
+cat(&quot;Consensus:&quot;, cons, &quot;\n&quot;)
+
+# Scan a new sequence: log2(frequency / 0.25) summed over the window, with a
+# frequency of 0 taken as 0.001 as BioLang does
+num &lt;- function(x) ifelse(x == trunc(x), sprintf(&quot;%.1f&quot;, x), format(x, digits = 17))
+target &lt;- strsplit(&quot;AAAAATATAAATAGGGGTATAAATACCCC&quot;, &quot;&quot;)[[1]]
+width &lt;- ncol(matrix)
+for (i in 1:(length(target) - width + 1)) {
+  bases &lt;- target[i:(i + width - 1)]
+  freqs &lt;- matrix[cbind(match(bases, rownames(matrix)), seq_len(width))]
+  score &lt;- sum(log2(pmax(freqs, 0.001) / 0.25))
+  # positions start at 0, like BioLang's
+  if (score &gt;= 0.7) cat(&quot;Hit at&quot;, i - 1, &quot;score:&quot;, num(score), &quot;\n&quot;)
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h2>Practical Example: Transcription Factor Binding Analysis</h2>
         <pre><code class="language-biolang"># Analyze motif enrichment in sequences
@@ -208,16 +398,59 @@ println(len(hits), "PWM hits found")</code></pre>
         </ul>
 
         <h3>Simple exact search</h3>
-        <pre><code class="language-biolang">let seq = dna"ATCGATCGTTCGATCG"
+        <!-- block-equivalents: motifs-find-pattern -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang">let seq = dna"ATCGATCGTTCGATCG"
 
 # Exact match on both strands, max_mismatches defaults to 0
 let hits = find_pattern(seq, "ATCG")
 
-hits |> each(|h| println(h.pos, h.strand, h.matched))
-# 0  +  ATCG
-# 4  -  ATCG   (reverse-complement hit)
-# 8  +  ATCG
-# ...</code></pre>
+hits |&gt; each(|h| println(h.pos, h.strand, h.matched))
+# 0 + ATCG
+# 2 - CGAT   (a hit on the reverse strand; matched is the forward-strand text)
+# 4 + ATCG
+# 10 - CGAT
+# 12 + ATCG</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python">from Bio.Seq import Seq, reverse_complement
+from Bio.SeqUtils import nt_search
+
+seq = Seq(&quot;ATCGATCGTTCGATCG&quot;)
+pattern = &quot;ATCG&quot;
+
+# Exact matches on both strands: the pattern, then its reverse complement
+hits = [(pos, &quot;+&quot;) for pos in nt_search(str(seq), pattern)[1:]]
+if reverse_complement(pattern) != pattern:
+    hits += [(pos, &quot;-&quot;) for pos in nt_search(str(seq), reverse_complement(pattern))[1:]]
+hits.sort(key=lambda h: h[0])
+
+for pos, strand in hits:
+    print(pos, strand, seq[pos:pos + len(pattern)])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATCGATCGTTCGATCG&quot;)
+pattern &lt;- DNAString(&quot;ATCG&quot;)
+
+# Exact matches on both strands: the pattern, then its reverse complement
+hits &lt;- data.frame(pos = start(matchPattern(pattern, seq)), strand = &quot;+&quot;)
+if (reverseComplement(pattern) != pattern) {
+  rev &lt;- start(matchPattern(reverseComplement(pattern), seq))
+  hits &lt;- rbind(hits, data.frame(pos = rev, strand = rep(&quot;-&quot;, length(rev))))
+}
+hits &lt;- hits[order(hits$pos, hits$strand == &quot;-&quot;), ]
+
+# positions start at 0, like BioLang's
+for (i in seq_len(nrow(hits))) {
+  p &lt;- hits$pos[i]
+  cat(p - 1, hits$strand[i], as.character(subseq(seq, p, p + length(pattern) - 1)), &quot;\n&quot;)
+}</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
 
         <h3>Mismatch-tolerant search</h3>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGTTCGATCG"
@@ -272,6 +505,208 @@ let records = find_pattern(seq, "ATCG")
 # [{pos:0, strand:"+", matched:"ATCG", mismatches:0},
 #  {pos:4, strand:"-", matched:"ATCG", mismatches:0},
 #  ...]</code></pre>
+        <section id="compared" class="mt-12">
+          <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
+          <p class="text-slate-400 mb-4">
+            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
+          </p>
+          <!-- verified-equivalents: consensus iupac_match iupac_mismatch motif_count_iupac find_motif -->
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>consensus</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: motifs-consensus-short -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(consensus([dna&quot;ACGT&quot;, dna&quot;ACGA&quot;, dna&quot;ACTT&quot;]))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio import motifs
+from Bio.Seq import Seq
+
+print(motifs.create([Seq(&quot;ACGT&quot;), Seq(&quot;ACGA&quot;), Seq(&quot;ACTT&quot;)]).consensus)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+counts &lt;- consensusMatrix(DNAStringSet(c(&quot;ACGT&quot;, &quot;ACGA&quot;, &quot;ACTT&quot;)), baseOnly = TRUE)[c(&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;), ]
+print(paste(rownames(counts)[apply(counts, 2, which.max)], collapse = &quot;&quot;))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.consensus([bl.dna(&quot;ACGT&quot;), bl.dna(&quot;ACGA&quot;), bl.dna(&quot;ACTT&quot;)]));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.Seq import Seq
+from Bio import motifs
+print(str(motifs.create([Seq(&quot;ACGT&quot;), Seq(&quot;ACGA&quot;), Seq(&quot;ACTT&quot;)]).consensus))</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(consensusString(DNAStringSet(c(&quot;ACGT&quot;, &quot;ACGA&quot;, &quot;ACTT&quot;)), ambiguityMap = &quot;?&quot;, threshold = 0.5))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>&quot;ACGT&quot;</code> in BioLang, <code>&quot;ACGT&quot;</code> in BioPython, <code>&quot;ACGT&quot;</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>iupac_match</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: motifs-iupac-match -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(iupac_match(dna&quot;ATGCGT&quot;, &quot;ATGNGT&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.Data.IUPACData import ambiguous_dna_values
+
+seq, pattern = &quot;ATGCGT&quot;, &quot;ATGNGT&quot;
+print(len(seq) == len(pattern) and all(s in ambiguous_dna_values[p] for s, p in zip(seq, pattern)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATGCGT&quot;)
+print(length(seq) == nchar(&quot;ATGNGT&quot;) &amp;&amp; isMatchingAt(&quot;ATGNGT&quot;, seq, at = 1, fixed = FALSE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.iupacMatch(bl.dna(&quot;ATGCGT&quot;), &quot;ATGNGT&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGCGT&quot;, &quot;ATGNGT&quot;)[1:] == [0])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(countPattern(&quot;ATGNGT&quot;, DNAString(&quot;ATGCGT&quot;), fixed = FALSE) == 1)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>true</code> in BioLang, <code>true</code> in BioPython, <code>true</code> in Bioconductor.</p>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: motifs-iupac-mismatch -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(iupac_match(dna&quot;ATGCGA&quot;, &quot;ATGNGT&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.Data.IUPACData import ambiguous_dna_values
+
+seq, pattern = &quot;ATGCGA&quot;, &quot;ATGNGT&quot;
+print(len(seq) == len(pattern) and all(s in ambiguous_dna_values[p] for s, p in zip(seq, pattern)))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString(&quot;ATGCGA&quot;)
+print(length(seq) == nchar(&quot;ATGNGT&quot;) &amp;&amp; isMatchingAt(&quot;ATGNGT&quot;, seq, at = 1, fixed = FALSE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.iupacMatch(bl.dna(&quot;ATGCGA&quot;), &quot;ATGNGT&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGCGA&quot;, &quot;ATGNGT&quot;)[1:] == [0])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(countPattern(&quot;ATGNGT&quot;, DNAString(&quot;ATGCGA&quot;), fixed = FALSE) == 1)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>false</code> in BioLang, <code>false</code> in BioPython, <code>false</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>motif_count</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: motifs-count-iupac -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(motif_count(dna&quot;ATGCATGGATGT&quot;, &quot;ATGN&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.SeqUtils import nt_search
+
+# nt_search returns the pattern, then each start
+print(len(nt_search(&quot;ATGCATGGATGT&quot;, &quot;ATGN&quot;)) - 1)</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+print(countPattern(&quot;ATGN&quot;, DNAString(&quot;ATGCATGGATGT&quot;), fixed = FALSE))</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.motifCount(bl.dna(&quot;ATGCATGGATGT&quot;), &quot;ATGN&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(len(nt_search(&quot;ATGCATGGATGT&quot;, &quot;ATGN&quot;)) - 1)</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(countPattern(&quot;ATGN&quot;, DNAString(&quot;ATGCATGGATGT&quot;), fixed = FALSE))</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>3</code> in BioLang, <code>3</code> in BioPython, <code>3</code> in Bioconductor.</p>
+          <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>find_motif</code></h3>
+          <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
+            <div class="code-tab-pane" data-lang="BioLang">
+              <!-- block-equivalents: motifs-find-motif -->
+              <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+                <div class="code-tab-pane" data-lang="BioLang">
+                  <pre><code class="language-biolang">println(find_motif(dna&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;))</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="BioPython">
+                  <pre><code class="language-python">from Bio.SeqUtils import nt_search
+
+# nt_search returns the pattern, then each 0-based start
+print(nt_search(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;)[1:])</code></pre>
+                </div>
+                <div class="code-tab-pane" data-lang="Bioconductor">
+                  <pre><code class="language-r">library(Biostrings)
+
+# R positions start at 1; take 1 away for BioLang's 0-based starts
+print(start(matchPattern(&quot;ATG&quot;, DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))) - 1)</code></pre>
+                </div>
+              </div>
+              <!-- /block-equivalents -->
+            </div>
+            <div class="code-tab-pane" data-lang="JavaScript">
+              <pre><code class="language-javascript">import { BioLang } from &quot;biolang&quot;;
+const bl = await BioLang.create();
+
+bl.println(bl.findMotif(bl.dna(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;), &quot;ATG&quot;));</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="BioPython">
+              <pre><code class="language-python">from Bio.SeqUtils import nt_search
+print(nt_search(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;, &quot;ATG&quot;)[1:])</code></pre>
+            </div>
+            <div class="code-tab-pane" data-lang="Bioconductor">
+              <pre><code class="language-r">library(Biostrings)
+print(start(matchPattern(&quot;ATG&quot;, DNAString(&quot;ATGGCCATTGTAATGGGCCGCTGA&quot;))) - 1L)</code></pre>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Returns <code>[0,12]</code> in BioLang, <code>[0,12]</code> in BioPython, <code>[0,12]</code> in Bioconductor.</p>
+          <!-- /verified-equivalents -->
+        </section>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="alignment.html" class="text-violet-400 hover:text-violet-300">&larr; Alignment</a>
@@ -282,6 +717,7 @@ let records = find_pattern(seq, "ATCG")
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
   <script src="../../js/playground.js"></script>
 </body>
 </html>
