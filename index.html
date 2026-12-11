@@ -382,43 +382,42 @@ bl_eval("counts |&gt; filter(|r| r.count &gt; 100)",
       <h2 class="text-3xl font-bold text-white text-center mb-4">278 Rosalind problems, 276 answers checked in CI</h2>
       <p class="text-slate-400 text-center mb-2 max-w-3xl mx-auto">
         <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">Rosalind</a> is the bioinformatics
-        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark: each
-        solution is asserted against the official answer, and every one is re-run on each commit &mdash; natively, and
-        again through the same WebAssembly build this site serves.
+        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark:
+        276 solutions carry a test of their answer, and CI runs every one of the 278 on each commit.
       </p>
-      <p class="text-slate-500 text-center mb-8 text-sm">All four tracks are complete. Every problem has a solution, and 276 of the 278 are asserted against their published answer.</p>
+      <p class="text-slate-500 text-center mb-8 text-sm">277 are solved. One, MEME, is partial, and its test checks its own result rather than Rosalind&rsquo;s. GBK and FRMT read live NCBI records that change, so they have no fixed answer to assert; CI checks that they run.</p>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <a href="/docs/examples/rosalind-armory.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">15 / 15</div>
+          <div class="text-2xl font-bold text-green-400">15 problems</div>
           <div class="text-sm text-slate-300 mt-1">Armory</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">14 solved, 1 partial</div>
         </a>
         <a href="/docs/examples/rosalind-algorithmic-heights.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">34 / 34</div>
+          <div class="text-2xl font-bold text-green-400">34 problems</div>
           <div class="text-sm text-slate-300 mt-1">Algorithmic Heights</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">34 solved</div>
         </a>
         <a href="/docs/examples/rosalind-stronghold.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">105 / 105</div>
+          <div class="text-2xl font-bold text-green-400">105 problems</div>
           <div class="text-sm text-slate-300 mt-1">Stronghold</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">105 solved</div>
         </a>
         <a href="/docs/examples/rosalind-textbook.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">124 / 124</div>
+          <div class="text-2xl font-bold text-green-400">124 problems</div>
           <div class="text-sm text-slate-300 mt-1">Textbook Track</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">124 solved</div>
         </a>
       </div>
 
       <p class="text-center">
-        <a href="/docs/examples/rosalind-stronghold/sequence.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
+        <a href="/docs/examples/rosalind.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
       </p>
       <p class="text-slate-500 text-xs text-center mt-6">
-        Solutions are MIT, and are verified on every commit rather than published here &mdash;
+        The solutions are kept in a private repository and run in public CI rather than published here &mdash;
         <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">rosalind.info</a> asks that
-        solutions not be posted outside their site. The problems and their answers are theirs; each entry
-        paraphrases Given/Return in a line or two and links to the original rather than reproducing it.
+        solutions not be posted outside their site. <a href="/docs/examples/rosalind.html" class="text-violet-400 hover:text-violet-300">Why, and how to ask for one</a>.
+        The problems and their answers are theirs; each entry links to the original.
       </p>
     </div>
   </section>
