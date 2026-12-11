@@ -124,7 +124,72 @@
           unchanged; in Go, .NET, Dart and C it cannot be sent back.
         </p>
 
-        <h2>What they have in common</h2>
+        <h2>What each one can do</h2>
+<p>
+All of them keep variables and functions in a session and return errors with a kind and a message.
+Where they differ:
+</p>
+<div class="not-prose overflow-x-auto">
+<table class="w-full text-sm border-collapse">
+<thead>
+<tr class="border-b border-slate-800 text-left">
+<th class="py-2 pr-4 font-semibold text-white">SDK</th>
+<th class="py-2 pr-4 font-semibold text-white">Runs on</th>
+<th class="py-2 pr-4 font-semibold text-white">Engine</th>
+<th class="py-2 pr-4 font-semibold text-white">Stop a running call</th>
+<th class="py-2 pr-4 font-semibold text-white">Files and network</th>
+<th class="py-2 font-semibold text-white">Checked by</th>
+</tr>
+</thead>
+<tbody class="align-top">
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">Compiled in</td><td class="py-2 pr-4">Yes: Ctrl-C, or another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">Windows x64; Linux x64; macOS Apple silicon</td><td class="py-2 pr-4">Compiled in</td><td class="py-2 pr-4">Yes: Ctrl-C</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">Where the C library runs: Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library</td><td class="py-2 pr-4">Yes, from another goroutine</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">.NET</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library, in the package</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">Desktop with the C library; Flutter on Android and iOS by building from source (needs Rust)</td><td class="py-2 pr-4">C library</td><td class="py-2 pr-4">Yes, for a call on a background isolate</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon; Android arm64, armv7, x86_64; iOS</td><td class="py-2 pr-4">The library</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">Node, and browsers (in a Worker)</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No: a call runs to the end; run it in a Worker to keep a page responsive</td><td class="py-2 pr-4">Node: yes. Browser: files you hand it; no file system</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
+<tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">Browsers and Node, or your own app</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No</td><td class="py-2 pr-4">Files you hand it</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+<em>Shared cases</em> are the 18 conformance cases every SDK built on the engine runs
+(<code>sdk/conformance/cases.json</code>); <em>the 14 tasks</em> are the bioinformatics tasks
+compared with BioPython, Bioconductor, or plain Python and R, described above.
+</p>
+
+<h3>What you can use, and what comes back</h3>
+<p>
+The SDKs on the native engine run every builtin and package that <code>bl run</code> has, including
+reading and writing files and the bio APIs. The WebAssembly ones run a subset that needs no operating system.
+</p>
+<div class="not-prose overflow-x-auto">
+<table class="w-full text-sm border-collapse">
+<thead>
+<tr class="border-b border-slate-800 text-left">
+<th class="py-2 pr-4 font-semibold text-white">SDK</th>
+<th class="py-2 pr-4 font-semibold text-white">BioLang builtins</th>
+<th class="py-2 pr-4 font-semibold text-white">Results come back as</th>
+<th class="py-2 font-semibold text-white">How you call BioLang</th>
+</tr>
+</thead>
+<tbody class="align-top">
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4">All of them, as in <code>bl run</code></td><td class="py-2 pr-4">pandas, polars or Arrow tables; NumPy matrices; <code>bl.DNA</code> and the other sequence types; lists and dicts</td><td class="py-2 pr-4">Every builtin as <code>bl.&lt;name&gt;</code>; <code>bl.eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Data frames, matrices, vectors and named lists; <code>bl_dna()</code> and the other sequence types</td><td class="py-2 pr-4">Every builtin as <code>bl$&lt;name&gt;</code> or <code>bl_call</code>; <code>bl_eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Go values: slices, maps, <code>biolang.DNA</code>, a table with columns and rows</td><td class="py-2 pr-4"><code>Call</code> and <code>Eval</code> on a session</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">.NET</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">JSON nodes in the wire format, such as <code>{"$table": …}</code></td><td class="py-2 pr-4"><code>Call</code> and <code>Eval</code> on a session</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Dart values: lists, maps, <code>Dna</code>, <code>BlTable</code> (with <code>toRecords()</code>)</td><td class="py-2 pr-4"><code>call</code> and <code>eval</code> on a session</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">JSON text in the wire format</td><td class="py-2 pr-4">Call and evaluate functions in <code>biolang.h</code></td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">The 1,041 in the WebAssembly build: no writing files, starting programs or bio API clients</td><td class="py-2 pr-4">JavaScript values and tables; a large value stays in the engine and is paged</td><td class="py-2 pr-4">Every builtin as a camelCase method, such as <code>bl.gcContent</code>; JavaScript functions BioLang can call; <code>biolang/expressions</code> to build code</td></tr>
+<tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">1,041 in the full build, 731 in the core build</td><td class="py-2 pr-4">JSON from <code>evaluate</code></td><td class="py-2 pr-4">Your own loader; <code>list_builtins()</code> says what a build has</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+Each guide has the full list of conversions under <em>Values</em>.
+</p>
+<h2>What they have in common</h2>
         <p>The Python, R, Go, .NET, Dart and C SDKs share these behaviours:</p>
         <ul>
           <li>

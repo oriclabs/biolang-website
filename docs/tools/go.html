@@ -32,7 +32,14 @@
         </p>
 
         <h2>Installing</h2>
+        <h3>From the Go module proxy</h3>
         <pre><code class="language-bash">go get github.com/oriclabs/biolang/sdk/go@v&lt;version&gt;</code></pre>
+        <p>
+          Go fetches the module from the release's tag, so there is no separate package to publish.
+          By hand, you can instead point a <code>replace</code> line in <code>go.mod</code> at
+          <code>sdk/go</code> in a clone of the repository.
+        </p>
+        <h3>The C library</h3>
         <p>
           The module does not contain the engine. Download the C library for your platform from the
           <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> (<code>biolang-c-linux-x64.tar.gz</code>, <code>biolang-c-linux-arm64.tar.gz</code>,
@@ -81,7 +88,12 @@ func main() {
 
 	fmt.Println(lib.Version()) // 1.8.0
 }</code></pre>
-        <pre><code class="language-bash">BIOLANG_LIBRARY=../biolang/target/debug/libbiolang.so go run .</code></pre>
+        <p>
+          Run it with the library you downloaded. It prints <code>0.6666666666666666</code> first, then
+          <code>biolang.DNA GCAT</code>.
+        </p>
+        <pre><code class="language-bash">BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .
+# PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; go run .</code></pre>
 
         <h2>Sessions</h2>
         <p>

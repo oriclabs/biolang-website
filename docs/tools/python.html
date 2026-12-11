@@ -33,8 +33,14 @@
         </p>
 
         <h2>Installing</h2>
+        <h3>From PyPI</h3>
         <p>
-          The package is not on PyPI yet. Until it is, download the wheel for your platform from the
+          Not published yet. Once it is, this is all you need:
+        </p>
+        <pre><code class="language-bash">pip install biolang</code></pre>
+        <h3>By hand, from the GitHub release</h3>
+        <p>
+          Download the wheel for your platform from the
           <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a>: the one whose name ends with <code>win_amd64</code>, <code>macosx_..._arm64</code>
           (Apple silicon), <code>macosx_..._x86_64</code> (Intel Mac), <code>manylinux_..._x86_64</code>
           or <code>manylinux_..._aarch64</code>. Then install the file:
@@ -43,6 +49,15 @@
         <p>
           On any other platform, <code>pip install ./biolang-&lt;version&gt;.tar.gz</code> builds it from source,
           which needs Rust. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
+
+        <h3>Check that it works</h3>
+        <p>
+          After either way:
+        </p>
+        <pre><code class="language-bash">python -c "import biolang as bl; print(bl.gc_content(bl.DNA('ATGCGC')))"</code></pre>
+        <p>
+          It prints <code>0.6666666666666666</code>.
         </p>
 
         <h2>A first example</h2>

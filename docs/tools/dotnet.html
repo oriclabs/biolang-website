@@ -32,8 +32,14 @@
         </p>
 
         <h2>Installing</h2>
+        <h3>From NuGet</h3>
         <p>
-          The package is not on NuGet yet. Until it is, download <code>BioLang.&lt;version&gt;.nupkg</code> from
+          Not published yet. Once it is, this is all you need:
+        </p>
+        <pre><code class="language-bash">dotnet add package BioLang</code></pre>
+        <h3>By hand, from the GitHub release</h3>
+        <p>
+          Download <code>BioLang.&lt;version&gt;.nupkg</code> from
           the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> into a folder, and add the package from there:
         </p>
         <pre><code class="language-bash">dotnet add package BioLang --source path/to/that/folder</code></pre>
@@ -42,20 +48,27 @@
           silicon. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
         </p>
 
+        <h3>Check that it works</h3>
+        <p>
+          After either way, in a new console project:
+        </p>
+        <pre><code class="language-bash">dotnet new console -o try-biolang
+cd try-biolang
+dotnet add package BioLang      # add --source path/to/that/folder for the downloaded file
+# put the first example below in Program.cs, then:
+dotnet run</code></pre>
+        <p>
+          It prints <code>0.6666666666666666</code> first, then <code>{&quot;$dna&quot;:&quot;GCAT&quot;}</code>.
+        </p>
+
         <h2>A first example</h2>
         <p>
           A <code>Session</code> runs BioLang code. Each call returns a <code>Result</code>: its value
           in the wire format, what it printed, and the error if it failed.
           <code>ValueOrThrow()</code> gives the value or throws.
         </p>
-        <pre><code class="language-csharp">using System.Runtime.InteropServices;
-using System.Text.Json.Nodes;
+        <pre><code class="language-csharp">using System.Text.Json.Nodes;
 using BioLang;
-
-// Until the package carries the library, say where it is.
-var library = Path.GetFullPath(Environment.GetEnvironmentVariable("BIOLANG_LIBRARY")!);
-NativeLibrary.SetDllImportResolver(typeof(Session).Assembly, (name, _, _) =&gt;
-    name == "biolang" ? NativeLibrary.Load(library) : IntPtr.Zero);
 
 using var session = new Session();
 

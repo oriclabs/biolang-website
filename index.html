@@ -28,7 +28,7 @@
             A domain-specific language for bioinformatics
           </h1>
           <p class="text-lg text-slate-400 mb-8 leading-relaxed max-w-lg">
-            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1000+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R and other languages</a>.
+            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1000+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, Go, C#, F#, Dart, C, JavaScript or TypeScript</a>, or build it into any app as WebAssembly.
           </p>
           <div class="flex flex-wrap gap-3">
             <a href="docs/getting-started/index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">
@@ -228,10 +228,11 @@ report</code></pre>
   <!-- The SDKs: BioLang from the language people already use -->
   <section class="py-16 bg-slate-900/30 border-b border-slate-800/50">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from Python and R</h2>
+      <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
         You don&rsquo;t have to leave the language you already work in. Call any BioLang function, or run
         BioLang code, and get ordinary values back: a pandas data frame in Python, a data frame in R.
+        Python and R below; Go, C#, F#, Dart, C, JavaScript, TypeScript and WebAssembly in the table after.
       </p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
@@ -284,8 +285,29 @@ bl_eval("counts |&gt; filter(|r| r.count &gt; 100)",
           </div>
         </div>
       </div>
+      <div class="not-prose overflow-x-auto mt-10 max-w-4xl mx-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-left">
+              <th class="py-2 pr-4 font-semibold text-white">Language</th>
+              <th class="py-2 pr-4 font-semibold text-white">What you install</th>
+              <th class="py-2 font-semibold text-white">Guide</th>
+            </tr>
+          </thead>
+          <tbody class="align-top text-slate-300">
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4">A wheel from the release (Windows, Linux, macOS)</td><td class="py-2 pr-4"><a href="docs/tools/python.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Python guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">A binary package from the release (Windows, Linux, macOS)</td><td class="py-2 pr-4"><a href="docs/tools/r.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">R guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">The Go module and the C library</td><td class="py-2 pr-4"><a href="docs/tools/go.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Go guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">C#, F#</td><td class="py-2 pr-4">The NuGet package from the release</td><td class="py-2 pr-4"><a href="docs/tools/dotnet.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">.NET guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">The Dart package and the C library</td><td class="py-2 pr-4"><a href="docs/tools/dart.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Dart guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">C, and anything that calls C</td><td class="py-2 pr-4"><code>biolang.h</code> and the library, also for Android and iOS</td><td class="py-2 pr-4"><a href="docs/tools/c.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">C guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">The npm package, built from a checkout for now</td><td class="py-2 pr-4"><a href="docs/tools/javascript.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">JavaScript guide</a></td></tr>
+          <tr><td class="py-2 pr-4">WebAssembly, in any app</td><td class="py-2 pr-4">The module itself from <code>biolang.dev/wasm/</code>, full or core</td><td class="py-2 pr-4"><a href="docs/tools/embedding.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">WebAssembly guide</a></td></tr>
+          </tbody>
+        </table>
+      </div>
       <p class="text-slate-400 text-center mt-8 max-w-3xl mx-auto">
-        Go, .NET, Dart and C programs can call the same engine, and JavaScript runs it in the browser.
+        Every one runs the same engine, so a script gives the same answer from any of them.
         The Python, R, Go, .NET and Dart SDKs each run the 14 tasks of the comparison below, and all 70 runs give the same answers as
         BioPython, Bioconductor, or plain Python and R.
       </p>

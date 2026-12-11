@@ -45,6 +45,30 @@
           </p>
         </div>
 
+        <h2>Installing</h2>
+        <h3>From npm</h3>
+        <p>
+          Not published yet. Once it is, this is all you need:
+        </p>
+        <pre><code class="language-bash">npm install biolang</code></pre>
+        <h3>By hand, from a checkout</h3>
+        <p>
+          Building it needs Rust, <code>wasm-pack</code> and the <code>wasm32-unknown-unknown</code> target.
+        </p>
+        <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang
+cd biolang
+node scripts/build-npm.mjs
+cd ../your-project
+npm install ../biolang/npm</code></pre>
+        <h3>Check that it works</h3>
+        <p>
+          After either way:
+        </p>
+        <pre><code class="language-bash">node -e "import('biolang').then(async ({ BioLang }) =&gt; { const bl = await BioLang.create(); console.log(bl.gcContent(bl.dna('ATGCGC'))); })"</code></pre>
+        <p>
+          It prints <code>0.6666666666666666</code>.
+        </p>
+
         <h2>A first session</h2>
         <p>
           <code>BioLang.create()</code> loads the WebAssembly module and returns a session that owns
