@@ -24,305 +24,321 @@
       <article class="prose prose-invert max-w-none">
         <h1>Plugin System</h1>
         <p>
-          BioLang's plugin system lets you extend the language with custom functions written
-          in Python, Deno (TypeScript/JavaScript), R, or as native executables. Plugins
-          communicate with BioLang over a JSON subprocess protocol, making them language-agnostic
-          and sandboxed by default. A plugin can register one or more functions that become
-          available as BioLang builtins.
+          A plugin adds functions to BioLang that are written in another language: Python,
+          Deno or TypeScript, R, or a compiled executable. Each call runs the plugin as a
+          separate process and exchanges one JSON request and one JSON response with it. A
+          plugin is not sandboxed: it runs with your user's rights, like any program you start.
+        </p>
+        <p>
+          For a step-by-step walk-through, with tests, see the
+          <a href="../tutorials/plugins.html">Building Custom Plugins</a> tutorial.
         </p>
 
         <h2>Plugin Structure</h2>
         <p>
-          A plugin is a directory in <code>~/.biolang/plugins/&lt;name&gt;/</code> containing
-          a manifest file and the plugin source code:
+          A plugin is a directory with a <code>plugin.json</code> manifest and an entry point.
+          <code>bl add</code> copies it into <code>~/.biolang/plugins/&lt;name&gt;/</code>
+          (<code>%USERPROFILE%\.biolang\plugins\&lt;name&gt;\</code> on Windows). The three
+          plugins on this page are laid out like this:
         </p>
-        <pre><code class="language-text">~/.biolang/plugins/my-stats/
-  plugin.json          # Plugin manifest
-  main.py              # Plugin implementation (Python)
+        <pre><code class="language-text">~/.biolang/plugins/seq-tools/      # Python
+  plugin.json
+  main.py
 
-# Or for a Deno/TypeScript plugin:
-~/.biolang/plugins/my-viz/
+~/.biolang/plugins/fasta-fmt/      # Deno (TypeScript)
   plugin.json
   main.ts
 
-# Or for an R plugin:
-~/.biolang/plugins/deseq2-wrapper/
+~/.biolang/plugins/r-stats/        # R
   plugin.json
   main.R</code></pre>
 
         <h2>plugin.json Manifest</h2>
-        <p>
-          The manifest declares the plugin's metadata, runtime, and exported functions:
-        </p>
         <pre><code class="language-json">{
-  "plugin": {
-    "name": "my-stats",
-    "version": "0.1.0",
-    "description": "Custom statistical functions for BioLang",
-    "author": "Your Name",
-    "license": "MIT"
-  },
-  "runtime": {
-    "kind": "python",
-    "command": "python3",
-    "entry": "main.py",
-    "dependencies": ["scipy", "numpy"]
-  },
-  "functions": [
-    {
-      "name": "welch_ttest",
-      "description": "Two-sample Welch's t-test",
-      "params": [
-        { "name": "group1", "type": "list", "description": "First group of values" },
-        { "name": "group2", "type": "list", "description": "Second group of values" },
-        { "name": "alpha", "type": "float", "default": 0.05, "description": "Significance level" }
-      ],
-      "returns": "map"
-    },
-    {
-      "name": "mann_whitney",
-      "description": "Mann-Whitney U test",
-      "params": [
-        { "name": "group1", "type": "list" },
-        { "name": "group2", "type": "list" }
-      ],
-      "returns": "map"
-    }
-  ]
+  "spec_version": "1",
+  "name": "seq-tools",
+  "version": "0.1.0",
+  "description": "GC fraction and k-mer counts",
+  "kind": "python",
+  "entrypoint": "main.py",
+  "operations": ["gc_fraction", "kmer_table"]
 }</code></pre>
+        <p>
+          All seven fields are required. <code>spec_version</code> must be <code>"1"</code>, and
+          the <code>entrypoint</code> file must exist in the plugin directory; otherwise the plugin
+          is skipped and <code>import</code> fails with
+          <code>module or plugin 'seq-tools' not found</code>. <code>operations</code> lists the
+          function names the plugin exports. Parameters and return types are not declared, so
+          checking arguments is up to the plugin. <code>kind</code> picks the program that runs
+          the entry point:
+        </p>
+        <ul>
+          <li><code>python</code>: <code>python3</code>, or <code>python</code> when <code>python3</code> cannot be started</li>
+          <li><code>deno</code>: <code>deno run --allow-all</code></li>
+          <li><code>typescript</code>: <code>npx tsx</code></li>
+          <li><code>r</code>: <code>Rscript</code></li>
+          <li><code>native</code>: the entry point itself</li>
+        </ul>
+        <p>
+          The program must be on <code>PATH</code>. On Windows, if a Python plugin fails with
+          <code>exited with code 9009: Python was not found</code>, the <code>python3</code> app
+          execution alias is answering instead of Python; turn it off under Settings &gt; Apps &gt;
+          Advanced app settings &gt; App execution aliases.
+        </p>
 
         <h2>Writing a Python Plugin</h2>
         <p>
-          Python plugins read JSON requests from stdin and write JSON responses to stdout.
-          BioLang provides a helper module, or you can implement the protocol directly:
+          The entry point reads the whole request from standard input, calls the operation, and
+          prints one response. Positional arguments arrive as <code>arg0</code>, <code>arg1</code>
+          and so on (see <a href="#json-protocol">JSON Protocol</a>).
         </p>
-        <pre><code class="language-python"># main.py — Python plugin implementation
-import sys
+        <pre><code class="language-python"># main.py: one request on stdin, one response on stdout
 import json
-from scipy import stats
+import sys
+from collections import Counter
 
-def handle_request(request):
-    """Dispatch to the correct function."""
-    fn = request["function"]
+
+def gc_fraction(seq):
+    seq = seq.upper()
+    return (seq.count("G") + seq.count("C")) / len(seq) if seq else 0.0
+
+
+def kmer_table(seqs, k):
+    """k-mer counts over all sequences, as a list of rows."""
+    counts = Counter(s[i:i + k] for s in seqs for i in range(len(s) - k + 1))
+    return [{"kmer": km, "count": n} for km, n in counts.most_common()]
+
+
+OPERATIONS = {"gc_fraction": gc_fraction, "kmer_table": kmer_table}
+
+
+def main():
+    request = json.loads(sys.stdin.read())
     params = request["params"]
+    args = [params[f"arg{i}"] for i in range(len(params)) if f"arg{i}" in params]
+    try:
+        outputs = OPERATIONS[request["op"]](*args)
+        print(json.dumps({"exit_code": 0, "outputs": outputs}))
+    except Exception as e:
+        print(json.dumps({"exit_code": 1, "error": str(e)}))
 
-    if fn == "welch_ttest":
-        return welch_ttest(params)
-    elif fn == "mann_whitney":
-        return mann_whitney(params)
-    else:
-        return {"error": f"Unknown function: {fn}"}
 
-def welch_ttest(params):
-    """Perform Welch's t-test."""
-    group1 = params["group1"]
-    group2 = params["group2"]
-    alpha = params.get("alpha", 0.05)
+main()</code></pre>
 
-    stat, pvalue = stats.ttest_ind(group1, group2, equal_var=False)
+        <h3>Using Plugins in BioLang</h3>
+        <p>
+          <code>import "&lt;name&gt;"</code> binds every operation of the plugin, and
+          <code>from "&lt;name&gt;" import op</code> binds one. Install the three plugins on this
+          page with <code>bl add</code> first (see
+          <a href="#loading-and-managing-plugins">Loading and Managing Plugins</a>).
+        </p>
+        <pre><code class="language-biolang"># requires: the seq-tools, fasta-fmt and r-stats plugins from this page
+import "seq-tools"
+import "fasta-fmt"
+import "r-stats"
 
-    return {
-        "statistic": float(stat),
-        "pvalue": float(pvalue),
-        "significant": pvalue < alpha,
-        "alpha": alpha
-    }
+println(gc_fraction(dna"ATGCGC"))
 
-def mann_whitney(params):
-    """Perform Mann-Whitney U test."""
-    group1 = params["group1"]
-    group2 = params["group2"]
+let kmers = kmer_table(["ATATGC", "ATAT"], 2) |&gt; table()
+println(kmers)
 
-    stat, pvalue = stats.mannwhitneyu(group1, group2, alternative='two-sided')
+let records = table({id: ["s1", "s2"], seq: ["ATGCGTACGTTAGC", "GGCCAATT"]})
+print(to_fasta(records, 10))
 
-    return {
-        "statistic": float(stat),
-        "pvalue": float(pvalue)
-    }
+let result = wilcox([1.2, 2.3, 3.1, 4.8], [5.5, 6.1, 7.4, 8.0])
+println(result)</code></pre>
+        <p>Output:</p>
+        <pre><code class="language-text">0.6666666666666666
+Table: 4 rows x 2 cols
+ kmer  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ AT    | 4
+ TA    | 2
+ TG    | 1
+ GC    | 1
 
-# Main loop: read requests, write responses
-for line in sys.stdin:
-    request = json.loads(line.strip())
-    result = handle_request(request)
-    print(json.dumps(result), flush=True)</code></pre>
-
-        <h3>Using the Python Plugin in BioLang</h3>
-        <pre><code class="language-biolang"># illustrative: welch_ttest comes from a plugin, so this runs once it is installed
-# The plugin functions are available as builtins
-let result = welch_ttest([1.2, 3.4, 5.6], [2.1, 4.3, 6.5])
-println(result.statistic)
-println(result.pvalue)
-println(result.significant)
-
-# In a pipeline
-expr_data
-  |> group_by("gene")
-  |> summarize(|key, rows| {
-    gene: key,
-    ttest: welch_ttest(col(rows, "tumor_expr"), col(rows, "normal_expr"))
-  })
-  |> filter(|r| r.ttest.significant)
-  |> println()</code></pre>
+&gt;s1
+ATGCGTACGT
+TAGC
+&gt;s2
+GGCCAATT
+{p_value: 0.0285714285714286, statistic: 0}</code></pre>
+        <p>
+          In BioLang 1.9.0, <code>import "seq-tools" as st</code> binds <code>st</code>, but
+          calling <code>st.gc_fraction(...)</code> fails with
+          <code>cannot call field 'gc_fraction' on Record</code>; use the plain import. An
+          operation with the same name as a builtin replaces that builtin for the rest of the
+          script, so avoid builtin names.
+        </p>
 
         <h2>Writing a Deno/TypeScript Plugin</h2>
         <pre><code class="language-json">{
-  "plugin": { "name": "my-viz", "version": "0.1.0", "description": "Visualization helpers" },
-  "runtime": { "kind": "deno", "entry": "main.ts" }
+  "spec_version": "1",
+  "name": "fasta-fmt",
+  "version": "0.1.0",
+  "description": "Format records as wrapped FASTA",
+  "kind": "deno",
+  "entrypoint": "main.ts",
+  "operations": ["to_fasta"]
 }</code></pre>
-        <pre><code class="language-typescript">// main.ts — Deno plugin implementation
-import { readLines } from "https://deno.land/std/io/mod.ts";
+        <pre><code class="language-typescript">// main.ts: one request on stdin, one response on stdout
+type Row = { id: string; seq: string };
 
-interface Request {
-  function: string;
-  params: Record&lt;string, any&gt;;
+function toFasta(rows: Row[], width = 60): string {
+  return rows
+    .map((r) =&gt; {
+      const lines = r.seq.match(new RegExp(`.{1,${width}}`, "g")) ?? [];
+      return `&gt;${r.id}\n${lines.join("\n")}`;
+    })
+    .join("\n") + "\n";
 }
 
-function handleRequest(request: Request): Record&lt;string, any&gt; {
-  switch (request.function) {
-    case "svg_heatmap":
-      return svgHeatmap(request.params);
-    default:
-      return { error: `Unknown function: ${request.function}` };
-  }
+const request = JSON.parse(await new Response(Deno.stdin.readable).text());
+const p = request.params;
+let response;
+if (request.op === "to_fasta") {
+  response = { exit_code: 0, outputs: toFasta(p.arg0, p.arg1 ?? 60) };
+} else {
+  response = { exit_code: 1, error: `unknown operation: ${request.op}` };
 }
-
-function svgHeatmap(params: Record&lt;string, any&gt;): Record&lt;string, any&gt; {
-  const { matrix, labels, width = 800, height = 600 } = params;
-  // Generate SVG...
-  const svg = `&lt;svg width="${width}" height="${height}"&gt;...&lt;/svg&gt;`;
-  return { svg, width, height };
-}
-
-// Main loop
-for await (const line of readLines(Deno.stdin)) {
-  const request: Request = JSON.parse(line);
-  const result = handleRequest(request);
-  console.log(JSON.stringify(result));
-}</code></pre>
+console.log(JSON.stringify(response));</code></pre>
+        <p>
+          The table passed to <code>to_fasta</code> arrives as an array of row objects. With
+          <code>"kind": "typescript"</code> the entry point runs under <code>npx tsx</code>
+          (Node) instead, so it reads standard input with Node APIs rather than <code>Deno.stdin</code>.
+        </p>
 
         <h2>Writing an R Plugin</h2>
         <pre><code class="language-json">{
-  "plugin": { "name": "deseq2-wrapper", "version": "0.1.0", "description": "DESeq2 differential expression from BioLang" },
-  "runtime": { "kind": "r", "command": "Rscript", "entry": "main.R", "dependencies": ["DESeq2", "jsonlite"] },
-  "functions": [
-    {
-      "name": "deseq2_de",
-      "description": "Run DESeq2 differential expression analysis",
-      "params": [
-        { "name": "counts", "type": "table", "description": "Count matrix" },
-        { "name": "conditions", "type": "list", "description": "Sample conditions" }
-      ],
-      "returns": "table"
-    }
-  ]
+  "spec_version": "1",
+  "name": "r-stats",
+  "version": "0.1.0",
+  "description": "Wilcoxon rank-sum test from base R",
+  "kind": "r",
+  "entrypoint": "main.R",
+  "operations": ["wilcox"]
 }</code></pre>
-        <pre><code class="language-r"># main.R
+        <pre><code class="language-r"># main.R: one request on stdin, one response on stdout
 library(jsonlite)
-library(DESeq2)
 
-handle_request &lt;- function(request) {
-  fn &lt;- request$function
-  params &lt;- request$params
+request &lt;- fromJSON(file("stdin"), simplifyVector = TRUE)
+p &lt;- request$params
 
-  if (fn == "deseq2_de") {
-    return(run_deseq2(params))
-  }
-  return(list(error = paste("Unknown function:", fn)))
-}
+response &lt;- tryCatch({
+  if (request$op != "wilcox") stop(paste("unknown operation:", request$op))
+  test &lt;- wilcox.test(as.numeric(p$arg0), as.numeric(p$arg1))
+  list(exit_code = 0,
+       outputs = list(statistic = unname(test$statistic), p_value = test$p.value))
+}, error = function(e) list(exit_code = 1, error = conditionMessage(e)))
 
-run_deseq2 &lt;- function(params) {
-  counts &lt;- as.matrix(as.data.frame(params$counts))
-  conditions &lt;- factor(params$conditions)
+cat(toJSON(response, auto_unbox = TRUE, digits = NA), "\n")</code></pre>
+        <p>
+          The plugin needs the <code>jsonlite</code> package. An error inside
+          <code>tryCatch</code> comes back as a BioLang error:
+          <code>plugin 'r-stats.wilcox' returned error: not enough (non-missing) 'x' observations</code>.
+        </p>
 
-  col_data &lt;- data.frame(condition = conditions)
-  dds &lt;- DESeqDataSetFromMatrix(countData = counts,
-                                 colData = col_data,
-                                 design = ~ condition)
-  dds &lt;- DESeq(dds)
-  res &lt;- results(dds)
-
-  data.frame(
-    gene = rownames(res),
-    log2fc = res$log2FoldChange,
-    pvalue = res$pvalue,
-    padj = res$padj,
-    baseMean = res$baseMean
-  )
-}
-
-# Main loop
-con &lt;- file("stdin", "r")
-while (TRUE) {
-  line &lt;- readLines(con, n = 1)
-  if (length(line) == 0) break
-  request &lt;- fromJSON(line)
-  result &lt;- handle_request(request)
-  cat(toJSON(result, auto_unbox = TRUE), "\n")
-}</code></pre>
-
-        <h2>Loading and Managing Plugins</h2>
-        <pre><code class="language-bash"># Install a plugin from a local directory
-bl add my-stats --path ./my-plugin
+        <h2 id="loading-and-managing-plugins">Loading and Managing Plugins</h2>
+        <pre><code class="language-bash"># Install a plugin from a local directory (copies it to ~/.biolang/plugins/seq-tools/)
+bl add seq-tools --path ./seq-tools
+# Installed plugin 'seq-tools' to /home/me/.biolang/plugins/seq-tools
 
 # List installed plugins
 bl plugins
-# Name             Version  Kind    Functions
-# my-stats         0.1.0    python  welch_ttest, mann_whitney
-# deseq2-wrapper   0.1.0    r       deseq2_de
+# NAME                 VERSION    KIND         DESCRIPTION
+# ----------------------------------------------------------------------
+# fasta-fmt            0.1.0      deno         Format records as wrapped FASTA
+# r-stats              0.1.0      r            Wilcoxon rank-sum test from base R
+# seq-tools            0.1.0      python       GC fraction and k-mer counts
+#
+# 3 plugin(s) installed.
 
 # Remove a plugin
-bl remove my-stats</code></pre>
-
-        <h2>JSON Protocol</h2>
+bl remove seq-tools
+# Removed plugin 'seq-tools'</code></pre>
         <p>
-          The subprocess protocol is simple JSON-lines. BioLang sends one JSON object per
-          line to the plugin's stdin and reads one JSON object per line from stdout:
+          <code>bl add</code> needs <code>--path</code>; installing from a registry or URL is not
+          supported yet. It checks that <code>plugin.json</code> is valid JSON and replaces an
+          earlier copy, so run it again after changing a plugin. In an import path, dots become
+          hyphens: <code>import "seq.tools"</code> finds the <code>seq-tools</code> directory.
         </p>
-        <pre><code class="language-text">// Request (BioLang → Plugin)
-{"function": "welch_ttest", "params": {"group1": [1.2, 3.4], "group2": [2.1, 4.3]}}
 
-// Success response (Plugin → BioLang)
-{"statistic": -0.577, "pvalue": 0.624, "significant": false}
+        <h2 id="json-protocol">JSON Protocol</h2>
+        <p>
+          For every call BioLang starts the entry point, writes one JSON object to its standard
+          input, closes it, and reads one JSON object from standard output. The process then
+          exits, so a plugin keeps no state between calls.
+        </p>
+        <pre><code class="language-text">// Request (BioLang -&gt; plugin), for gc_fraction(dna"ATGC"):
+{"protocol_version": "1", "op": "gc_fraction", "params": {"arg0": "ATGC"},
+ "work_dir": "/home/me/project", "plugin_dir": "/home/me/.biolang/plugins/seq-tools"}
 
-// Error response (Plugin → BioLang)
-{"error": "group1 must not be empty"}</code></pre>
+// A single record argument, f({group1: [1.2, 3.4], alpha: 0.05}), sends its fields:
+"params": {"group1": [1.2, 3.4], "alpha": 0.05}
+
+// Success response (plugin -&gt; BioLang)
+{"exit_code": 0, "outputs": 0.5}
+
+// Error response (plugin -&gt; BioLang)
+{"exit_code": 1, "error": "not enough (non-missing) 'x' observations"}</code></pre>
+        <ul>
+          <li><code>params</code> holds the arguments as <code>arg0</code>, <code>arg1</code>, ...; a call with one record argument sends that record's fields instead.</li>
+          <li><code>work_dir</code> is the directory the script runs in; <code>plugin_dir</code> is the installed plugin directory, where the plugin can keep data or a config file.</li>
+          <li><code>outputs</code> becomes the return value; without it the call returns <code>nil</code>.</li>
+          <li>A non-zero <code>exit_code</code> raises <code>plugin '&lt;name&gt;.&lt;op&gt;' returned error: &lt;error&gt;</code>, which <code>try</code>/<code>catch</code> can handle.</li>
+          <li>If the process exits with a non-zero status, the error includes what it wrote to standard error. Output that is not valid JSON raises <code>invalid JSON from plugin</code>. Write logs to standard error, never to standard output.</li>
+        </ul>
+        <p>Values are converted like this:</p>
+        <pre><code class="language-text">BioLang value          JSON sent to the plugin
+Int, Float             number
+Str                    string
+Bool                   true / false
+nil                    null
+DNA / RNA / Protein    string ("ATGC")
+List                   array
+Record / Map           object
+Table                  array of row objects: [{"gene": "TP53", "p": 0.01}]
+anything else          its printed form, as a string
+
+JSON returned          BioLang value
+whole number           Int
+other number           Float
+string                 Str
+array                  List
+object                 Record
+null                   nil</code></pre>
 
         <h2>Plugin Discovery</h2>
         <p>
-          Plugins are discovered from these locations, in order:
-        </p>
-        <ol>
-          <li>Project-local: <code>./plugins/</code> directory</li>
-          <li>User-global: <code>~/.biolang/plugins/</code> directory</li>
-          <li>Path entries from <code>BIOLANG_PATH</code> environment variable</li>
-        </ol>
-        <p>
-          Project-local plugins take precedence over global ones with the same name.
+          <code>import "name"</code> first looks for a BioLang module of that name. If there is
+          none, it looks for <code>~/.biolang/plugins/&lt;name&gt;/plugin.json</code>, where the
+          home directory is <code>USERPROFILE</code>, or <code>HOME</code> when that is not set.
+          No other directory is searched for plugins. A script run from an <code>https://</code>
+          URL may not load plugins unless you pass <code>--allow plugin</code> to
+          <code>bl run</code>.
         </p>
 
         <h2>Native Plugins</h2>
         <p>
-          For maximum performance, plugins can be compiled native executables that implement
-          the same JSON-lines protocol:
+          With <code>"kind": "native"</code> BioLang runs the entry point directly, so it must be a
+          compiled executable inside the plugin directory (on Windows include <code>.exe</code>).
+          It uses the same request and response. The
+          <a href="../tutorials/plugins.html">tutorial</a> has a complete Rust example.
         </p>
         <pre><code class="language-json">{
-  "plugin": { "name": "fast-kmers", "version": "0.1.0" },
-  "runtime": { "kind": "native", "command": "./fast-kmers" },
-  "functions": [
-    {
-      "name": "super_kmer_count",
-      "description": "Optimized k-mer counting using minimal perfect hashing",
-      "params": [
-        { "name": "sequence", "type": "dna" },
-        { "name": "k", "type": "int" }
-      ],
-      "returns": "map"
-    }
-  ]
+  "spec_version": "1",
+  "name": "fast-kmers",
+  "version": "0.1.0",
+  "description": "k-mer counting in a compiled binary",
+  "kind": "native",
+  "entrypoint": "fast-kmers.exe",
+  "operations": ["fast_kmer_count"]
 }</code></pre>
         <p>
-          Native plugins are ideal for computationally intensive operations where the
-          subprocess overhead is negligible compared to the computation time.
+          Every call starts a new process, so a native plugin pays off when each call does
+          enough work to outweigh that start-up time; pass whole lists rather than one item
+          per call.
         </p>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
