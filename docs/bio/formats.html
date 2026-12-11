@@ -92,7 +92,8 @@ for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
 long_contigs = (r for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;) if len(r.seq) &gt; 10000)
 SeqIO.write(long_contigs, &quot;long_contigs.fa&quot;, &quot;fasta&quot;)
 
-# GC content of each record
+# GC content of each record (SeqIO.parse reads plain text: open a .gz file
+# with gzip.open(path, &quot;rt&quot;) and parse the handle)
 gc = [gc_fraction(r.seq) for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)]</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Bioconductor">
@@ -117,7 +118,8 @@ cat(sprintf(&quot;%s %d\n&quot;, ids, width(records)), sep = &quot;&quot;)
 # Filter and write to a new file
 writeXStringSet(records[width(records) &gt; 10000], &quot;long_contigs.fa&quot;)
 
-# GC content of each record, over the known bases
+# GC content of each record, over the known bases (readDNAStringSet also
+# opens gzip-compressed files)
 gc &lt;- as.numeric(letterFrequency(records, &quot;GC&quot;) / letterFrequency(records, &quot;ACGT&quot;))</code></pre>
           </div>
         </div>

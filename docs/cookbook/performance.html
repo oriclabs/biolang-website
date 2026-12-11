@@ -238,7 +238,8 @@ for name in [&quot;sequences.fasta&quot;]:
 from Bio import SeqIO
 from Bio.SeqUtils import gc_fraction
 
-# Option 1: Stream and process without full load
+# Option 1: Stream and process without full load (SeqIO.parse reads one
+# record at a time)
 for record in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
     gc = gc_fraction(record.seq)
     print(f&quot;{record.id}: GC={round(gc, 3)}&quot;)
@@ -246,7 +247,7 @@ for record in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;):
 # Option 2: Load only what you need
 seqs = [r for r in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;) if r.id == &quot;chr1&quot;]
 
-# Option 3: Process in chunks to limit memory
+# Option 3: Work in batches (list() loads every record first)
 records = list(SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;))
 for start in range(0, len(records), 100):
     batch = records[start:start + 100]
@@ -263,16 +264,17 @@ for (name in c(&quot;sequences.fasta&quot;)) {
 
 library(Biostrings)
 
-# Option 1: Read the sequences and report each one's GC content
+# Option 1: Report each sequence's GC content. readDNAStringSet does not
+# stream: it loads every record (nrec and skip read part of a file)
 seqs &lt;- readDNAStringSet(&quot;data/sequences.fasta&quot;)
 ids &lt;- sub(&quot; .*&quot;, &quot;&quot;, names(seqs))   # the id is the first word of the header
 gc &lt;- letterFrequency(seqs, &quot;GC&quot;, as.prob = TRUE)[, 1]
 for (i in seq_along(seqs)) cat(sprintf(&quot;%s: GC=%s\n&quot;, ids[i], format(round(gc[i], 3))))
 
-# Option 2: Keep only what you need
+# Option 2: Keep only what you need, from the set already loaded
 chr1 &lt;- seqs[ids == &quot;chr1&quot;]
 
-# Option 3: Process in chunks to limit memory
+# Option 3: Work in batches of 100 records
 for (batch in split(seq_along(seqs), ceiling(seq_along(seqs) / 100))) {
   cat(sprintf(&quot;Processing batch of %d sequences\n&quot;, length(batch)))
 }</code></pre>

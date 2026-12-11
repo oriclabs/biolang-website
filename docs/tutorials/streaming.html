@@ -537,18 +537,15 @@ from itertools import batched
 from Bio import SeqIO
 from Bio.SeqUtils import gc_fraction
 
-# Process in chunks of 10,000 records
-chunks = list(batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 10_000))
-
-for chunk in chunks:
+# Process in chunks of 10,000 records; each chunk is a tuple, and batched
+# reads the next one only when the loop asks, so one chunk is held at a time
+for chunk in batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 10_000):
     gc_vals = [gc_fraction(r.seq) for r in chunk]
     print(f&quot;Chunk: {len(chunk)} reads, mean GC {round(sum(gc_vals) / len(gc_vals), 3)}&quot;)
 
 # Count with periodic progress
 total = 0
-chunks = list(batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 50_000))
-
-for chunk in chunks:
+for chunk in batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 50_000):
     total = total + len(chunk)
     print(f&quot;Processed {total} reads...&quot;)
 print(f&quot;Done. Total: {total} reads&quot;)</code></pre>
@@ -567,33 +564,30 @@ library(Biostrings)
 # GC over the known bases, as gc_content() and gc_fraction() count it
 gc_of &lt;- function(reads) as.numeric(letterFrequency(reads, &quot;GC&quot;) / letterFrequency(reads, &quot;ACGT&quot;))
 
-# Read a FASTQ file a chunk of records at a time
-read_chunks &lt;- function(path, size) {
-  chunks &lt;- list()
+# Call f on each chunk of a FASTQ file, holding one chunk at a time; each
+# read skips the records already seen, so the file is rescanned from the start
+for_each_chunk &lt;- function(path, size, f) {
+  done &lt;- 0
   repeat {
-    chunk &lt;- readQualityScaledDNAStringSet(path, nrec = size, skip = size * length(chunks))
+    chunk &lt;- readQualityScaledDNAStringSet(path, nrec = size, skip = done)
     if (length(chunk) == 0) break
-    chunks[[length(chunks) + 1]] &lt;- chunk
+    f(chunk)
+    done &lt;- done + length(chunk)
   }
-  chunks
 }
 
 # Process in chunks of 10,000 records
-chunks &lt;- read_chunks(&quot;data/reads.fastq&quot;, 10000)
-
-for (chunk in chunks) {
+for_each_chunk(&quot;data/reads.fastq&quot;, 10000, function(chunk) {
   gc_vals &lt;- gc_of(chunk)
   cat(paste0(&quot;Chunk: &quot;, length(chunk), &quot; reads, mean GC &quot;, round(mean(gc_vals), 3)), &quot;\n&quot;, sep = &quot;&quot;)
-}
+})
 
 # Count with periodic progress
 total &lt;- 0
-chunks &lt;- read_chunks(&quot;data/reads.fastq&quot;, 50000)
-
-for (chunk in chunks) {
-  total &lt;- total + length(chunk)
+for_each_chunk(&quot;data/reads.fastq&quot;, 50000, function(chunk) {
+  total &lt;&lt;- total + length(chunk)
   cat(paste0(&quot;Processed &quot;, total, &quot; reads...&quot;), &quot;\n&quot;, sep = &quot;&quot;)
-}
+})
 print(paste0(&quot;Done. Total: &quot;, total, &quot; reads&quot;))</code></pre>
           </div>
         </div>

@@ -468,8 +468,9 @@ print(&quot;Mean Phred:&quot;, sum(q) / len(q))
 print(&quot;Min Phred:&quot;, min(q))
 print(&quot;Error rate:&quot;, sum(10 ** (-s / 10) for s in q) / len(q))
 
-# The scores up to the last one at Q20 or above
-keep = max((i + 1 for i, s in enumerate(q) if s &gt;= 20), default=0)
+# Trim the 3' end until a 5-base window averages Q20 or above
+w = min(5, len(q))
+keep = next((end for end in range(len(q), w - 1, -1) if sum(q[end - w:end]) / w &gt;= 20), 0)
 trimmed = &quot;FFFFFFFF&quot;[:keep]
 print(&quot;Trimmed:&quot;, trimmed)
 
@@ -497,8 +498,11 @@ cat(&quot;Mean Phred:&quot;, sprintf(&quot;%.1f&quot;, mean(q)), &quot;\n&quot;)
 cat(&quot;Min Phred:&quot;, min(q), &quot;\n&quot;)
 cat(&quot;Error rate:&quot;, format(mean(10^(-q / 10)), digits = 17), &quot;\n&quot;)
 
-# The scores up to the last one at Q20 or above
-keep &lt;- max(c(0, which(q &gt;= 20)))
+# Trim the 3' end until a 5-base window averages Q20 or above
+w &lt;- min(5, length(q))
+ends &lt;- rev(seq(w, length(q)))
+passing &lt;- ends[vapply(ends, function(end) mean(q[(end - w + 1):end]) &gt;= 20, logical(1))]
+keep &lt;- if (length(passing)) passing[1] else 0
 trimmed &lt;- substr(&quot;FFFFFFFF&quot;, 1, keep)
 cat(&quot;Trimmed:&quot;, trimmed, &quot;\n&quot;)
 
