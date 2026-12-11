@@ -328,13 +328,13 @@ NEWLINE        = "\n" | "\r\n" ;</code></pre>
           </thead>
           <tbody>
             <tr><td>1 (lowest)</td><td><code>|&gt;</code> <code>|&gt;&gt;</code></td><td>Left</td><td>Pipe, tap pipe</td></tr>
-            <tr><td>2</td><td><code>??</code></td><td>Left</td><td>Nil coalescing</td></tr>
+            <tr><td>2</td><td><code>??</code></td><td>Right</td><td>Nil coalescing; a field or key missing from the value on its left counts as nil</td></tr>
             <tr><td>3</td><td><code>||</code> <code>or</code></td><td>Left</td><td>Logical OR</td></tr>
             <tr><td>4</td><td><code>&amp;&amp;</code> <code>and</code></td><td>Left</td><td>Logical AND</td></tr>
-            <tr><td>5</td><td><code>^</code></td><td>Left</td><td>Bitwise XOR</td></tr>
-            <tr><td>6</td><td><code>&amp;</code></td><td>Left</td><td>Bitwise AND</td></tr>
-            <tr><td>7</td><td><code>==</code> <code>!=</code> <code>in</code> <code>not in</code></td><td>Chained</td><td>Equality, membership</td></tr>
-            <tr><td>8</td><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>Chained</td><td>Comparison</td></tr>
+            <tr><td>5</td><td><code>==</code> <code>!=</code> <code>in</code> <code>not in</code></td><td>Chained</td><td>Equality, membership</td></tr>
+            <tr><td>6</td><td><code>&lt;</code> <code>&lt;=</code> <code>&gt;</code> <code>&gt;=</code></td><td>Chained</td><td>Comparison</td></tr>
+            <tr><td>7</td><td><code>^</code></td><td>Left</td><td>Bitwise XOR</td></tr>
+            <tr><td>8</td><td><code>&amp;</code></td><td>Left</td><td>Bitwise AND</td></tr>
             <tr><td>9</td><td><code>&lt;&lt;</code> <code>&gt;&gt;</code></td><td>Left</td><td>Shift</td></tr>
             <tr><td>10</td><td><code>as</code></td><td>Left</td><td>Conversion (<code>3.7 as Int</code> is 3)</td></tr>
             <tr><td>11</td><td><code>..</code> <code>..=</code></td><td>Do not chain</td><td>Range</td></tr>
@@ -345,6 +345,11 @@ NEWLINE        = "\n" | "\r\n" ;</code></pre>
             <tr><td>16 (highest)</td><td><code>()</code> <code>[]</code> <code>.</code> <code>?.</code></td><td>Left</td><td>Postfix</td></tr>
           </tbody>
         </table>
+        <p>
+          Bitwise operators bind tighter than comparisons, as in Python and Rust:
+          <code>flags &amp; 4 == 0</code> is <code>(flags &amp; 4) == 0</code>. Before BioLang 1.9 it was
+          read as <code>flags &amp; (4 == 0)</code>.
+        </p>
         <p>
           Comparisons chain: <code>a &lt; b &lt; c</code> means <code>a &lt; b and b &lt; c</code>.
           <code>not x</code> covers everything up to the next <code>and</code> or <code>or</code>,
