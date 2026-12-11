@@ -99,14 +99,16 @@ field_decl        = IDENT [ ":" type_expr ] [ "=" expression ] ;
 enum_decl         = "enum" IDENT "{" { variant [ "," ] } "}" ;
 variant           = IDENT [ "(" ident_list ")" ] ;
 trait_decl        = "trait" IDENT "{" { trait_method } "}" ;
-trait_method      = "fn" IDENT "(" [ param_list ] ")" ;
-impl_block        = "impl" IDENT "{" { fn_decl } "}" ;
+trait_method      = "fn" IDENT "(" [ param_list ] ")" [ "-&gt;" type_expr ] [ block ] ;
+impl_block        = "impl" IDENT [ "for" IDENT ] "{" { fn_decl } "}" ;
 type_alias        = "type" IDENT "=" type_expr ;
 type_expr         = IDENT [ "&lt;" type_expr { "," type_expr } "&gt;" ] ;</code></pre>
         <p>
           Type annotations are accepted but not checked. Enum variants are used by their bare
-          name (<code>Plus</code>, not <code>Strand.Plus</code>). <code>impl Trait for Type</code>
-          does not parse in the current release; <code>impl Type { ... }</code> does.
+          name (<code>Plus</code>, not <code>Strand.Plus</code>). A trait method with a body is a
+          default: <code>impl Trait for Type</code> gets it unless the impl defines the method, and
+          leaving out a method without a body is a TypeError. Struct fields with
+          <code>= expression</code> are filled in when a literal leaves them out.
         </p>
 
         <h2>Pipelines &amp; Stages</h2>
@@ -115,8 +117,10 @@ stage_stmt        = "stage" ( IDENT | STRING ) "->" expression ;
 defer_stmt        = "defer" expression ;
 parallel_for_stmt = "parallel" "for" IDENT "in" expression block ;</code></pre>
         <p>
-          In the current release <code>defer</code> runs its expression at once, not when the
-          scope ends, and <code>parallel for</code> runs one item at a time.
+          <code>defer</code> runs its expression when the enclosing block exits, last deferred
+          first. In the current release <code>parallel for</code> runs one item at a time.
+          <code>return</code> outside a function and <code>break</code> or <code>continue</code>
+          outside a loop are SyntaxErrors; use <code>exit()</code> to stop a script.
         </p>
 
         <h2>Expressions</h2>

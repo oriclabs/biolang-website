@@ -54,9 +54,8 @@ println(f"Passed: {len(passed)}")</code></pre>
         <h2>from &ldquo;path&rdquo; import names</h2>
         <p>
           To pull specific names into scope without an alias, use the
-          <code>from ... import</code> form. Each listed name must exist in the module. In the
-          current release the module's other top-level names are brought in as well, so don't
-          rely on <code>from</code> to keep them out:
+          <code>from ... import</code> form. Only the listed names are brought in, and each one
+          must exist in the module:
         </p>
         <pre><code class="language-biolang">from "lib/qc.bl" import check_quality, check_contamination
 

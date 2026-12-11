@@ -220,11 +220,21 @@ export HTTPS_PROXY="http://proxy.example.com:8080"
 export HTTP_PROXY="http://username:password@proxy.example.com:8080"
 export HTTPS_PROXY="http://username:password@proxy.example.com:8080"
 
+# Hosts to reach directly
+export NO_PROXY="localhost,.internal.example.org,10.0.0.0/8"
 </code></pre>
         <p>
-          BioLang does not read <code>NO_PROXY</code>. <code>bl run</code> of a URL,
-          <code>bl data</code>, <code>bl upgrade</code> and <code>read_csv</code> of a URL do not use
-          a proxy yet.
+          Every network request BioLang makes uses these: the bio API builtins, the http builtins,
+          <code>bl run</code> of a URL, <code>bl data</code>, the update check and
+          <code>read_csv</code> of a URL. HTTPS requests use <code>HTTPS_PROXY</code>, then
+          <code>ALL_PROXY</code>, then <code>HTTP_PROXY</code>; plain HTTP uses
+          <code>HTTP_PROXY</code>, then <code>ALL_PROXY</code>. Lower-case names are read too.
+          <code>NO_PROXY</code> takes host suffixes (<code>.example.org</code> or
+          <code>example.org</code>, which also covers its subdomains), <code>*</code>, an optional
+          <code>:port</code>, IP addresses and CIDR blocks. <code>localhost</code> and loopback
+          addresses are always reached directly. Only <code>http://</code> proxies are supported: a
+          <code>socks5://</code> or <code>https://</code> proxy address gets one warning and is
+          skipped.
         </p>
         <p>
           Add these to your <code>~/.bashrc</code>, <code>~/.zshrc</code>, or
@@ -245,12 +255,11 @@ export HTTPS_PROXY="http://username:password@proxy.example.com:8080"
             URL-encoding, so if you share the variable with them, check both.
           </li>
           <li>
-            <strong>SSL certificate errors behind a proxy</strong> — BioLang trusts only its
-            built-in Mozilla root list. It does not read the system trust store or
-            <code>SSL_CERT_FILE</code>, so a proxy that re-signs HTTPS traffic with an institutional
-            certificate fails the check, and adding that certificate to the system does not help.
-            Ask IT to exempt the API hosts (<code>eutils.ncbi.nlm.nih.gov</code>,
-            <code>rest.ensembl.org</code>, <code>rest.uniprot.org</code>, …) from TLS inspection.
+            <strong>SSL certificate errors behind a proxy</strong> — BioLang trusts its built-in
+            Mozilla root list and the system's trust store, so a proxy that re-signs HTTPS traffic
+            works once IT's certificate is installed on the machine. If it isn't, point
+            <code>SSL_CERT_FILE</code> at a PEM file (or <code>SSL_CERT_DIR</code> at a folder) that
+            holds it; these replace the system store, and the built-in list still applies.
           </li>
           <li>
             <strong>Proxy blocks certain ports</strong> — some proxies only allow ports 80 and
@@ -654,9 +663,9 @@ bl repl</code></pre>
         <h3>Headless terminal / no color support</h3>
         <p>
           Some HPC login nodes and <code>screen</code>/<code>tmux</code> sessions don't
-          advertise color support. <code>bl --color never run script.bl</code> turns off colour
-          in BioLang's own messages. The REPL's banner and prompts are always coloured, so use a
-          terminal that shows ANSI colours for it.
+          advertise color support. <code>bl --color never run script.bl</code> and
+          <code>bl --color never repl</code> turn colour off, as does setting <code>NO_COLOR</code>.
+          Colour is also off when output goes to a pipe or a file.
         </p>
 
         <!-- Containers -->
@@ -719,7 +728,12 @@ docker --version   # or podman, singularity, apptainer</code></pre>
             </tr>
             <tr>
               <td><code>NO_PROXY</code></td>
-              <td>Not read by BioLang (used by curl, wget and other tools)</td>
+              <td>Hosts to reach without the proxy: suffixes, <code>*</code>, IPs and CIDR blocks</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td><code>SSL_CERT_FILE</code> / <code>SSL_CERT_DIR</code></td>
+              <td>Certificates to trust instead of the system store (the built-in roots still apply)</td>
               <td>No</td>
             </tr>
             <tr>
