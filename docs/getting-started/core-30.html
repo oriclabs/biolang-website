@@ -105,7 +105,7 @@ println(round(mean(genes |&gt; map(|r| r.log2fc)), 2))   # 1.3</code></pre>
             <tr><td><code>gc_content(seq)</code></td><td>The fraction of bases that are G or C, from 0.0 to 1.0.</td></tr>
             <tr><td><code>reverse_complement(seq)</code></td><td>The opposite strand, read 5&prime; to 3&prime;.</td></tr>
             <tr><td><code>translate(seq)</code></td><td>Protein from a coding sequence, three bases per amino acid, stopping at the first stop codon.</td></tr>
-            <tr><td><code>kmer_count(seq, k)</code></td><td>Every k-mer of length <code>k</code> with its count, as a table.</td></tr>
+            <tr><td><code>kmer_count(seq, k)</code></td><td>Every k-mer of length <code>k</code> with its count, as a table. A k-mer and its reverse complement are counted together (canonical k-mers).</td></tr>
             <tr><td><code>mean_phred(quality)</code></td><td>The mean Phred score of a read&rsquo;s quality string.</td></tr>
           </tbody>
         </table>

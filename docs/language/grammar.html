@@ -90,7 +90,8 @@ destructure       = "[" IDENT { "," IDENT } [ "," "..." IDENT ] "]"
 const_stmt        = "const" IDENT [ ":" type_expr ] "=" expression ;
 assign_stmt       = target ( "=" | "+=" | "-=" | "*=" | "/=" | "?=" ) expression ;
 target            = IDENT | postfix_expr "[" expression "]" ;
-fn_decl           = { DOC_COMMENT } "fn" IDENT "(" [ param_list ] ")" [ "->" type_expr ] block ;
+fn_decl           = { DOC_COMMENT } "fn" IDENT "(" [ param_list ] ")" [ "->" type_expr ]
+                    [ "where" expression ] block ;
 param_list        = param { "," param } ;
 param             = IDENT [ ":" type_expr ] [ "=" expression ]
                   | "..." IDENT ;
@@ -104,7 +105,9 @@ impl_block        = "impl" IDENT [ "for" IDENT ] "{" { fn_decl } "}" ;
 type_alias        = "type" IDENT "=" type_expr ;
 type_expr         = IDENT [ "&lt;" type_expr { "," type_expr } "&gt;" ] ;</code></pre>
         <p>
-          Type annotations are accepted but not checked. Enum variants are used by their bare
+          Type annotations are accepted but not checked. A <code>where</code> clause on a function
+          is checked on every call: <code>fn pos(x) where x &gt; 0 { x }</code> makes
+          <code>pos(-1)</code> fail with &ldquo;where clause failed: precondition not met&rdquo;. Enum variants are used by their bare
           name (<code>Plus</code>, not <code>Strand.Plus</code>). A trait method with a body is a
           default: <code>impl Trait for Type</code> gets it unless the impl defines the method, and
           leaving out a method without a body is a TypeError. Struct fields with
