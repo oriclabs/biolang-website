@@ -33,10 +33,12 @@
 
         <h2>Installing</h2>
         <h3>From pub.dev</h3>
+        <pre><code class="language-bash">dart pub add biolang        # or: flutter pub add biolang</code></pre>
         <p>
-          Not published yet. Once it is, this is all you need (the C library and the build hook below still apply):
+          On Windows, Linux, macOS and Android the build hook downloads the engine library from the
+          matching release and checks its SHA-256, so no Rust is needed. A Flutter app for iOS builds
+          the library from a checkout of BioLang instead, as below.
         </p>
-        <pre><code class="language-bash">dart pub add biolang</code></pre>
         <h3>By hand, from the GitHub release</h3>
         <p>
           Depend on the release's tag in Git, download

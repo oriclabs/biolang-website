@@ -32,9 +32,18 @@
         </p>
 
         <p>
-          The packages are not on PyPI, CRAN, NuGet or pub.dev yet. Until they are, each release
-          carries them as files to download from GitHub, and each page below says how to install
-          them. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+          Each one installs from its language's package registry:
+        </p>
+        <pre><code class="language-bash">pip install biolang                       # Python
+dotnet add package BioLang                # C#, F#
+dart pub add biolang                      # Dart, Flutter
+npm install biolang                       # JavaScript, TypeScript
+go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the release</code></pre>
+        <pre><code class="language-r">install.packages("biolang", repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>
+          Every <a href="https://github.com/oriclabs/biolang/releases/latest">release</a> also carries the
+          same packages as files, for installing without a registry; its
+          <code>sdk-checksums.sha256</code> lists each file's SHA-256.
         </p>
 
         <h2>One engine</h2>
@@ -146,7 +155,7 @@ Where they differ:
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">Windows x64; Linux x64; macOS Apple silicon</td><td class="py-2 pr-4">Compiled in</td><td class="py-2 pr-4">Yes: Ctrl-C</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">Where the C library runs: Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library</td><td class="py-2 pr-4">Yes, from another goroutine</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">.NET</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library, in the package</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
-<tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">Desktop with the C library; Flutter on Android and iOS by building from source (needs Rust)</td><td class="py-2 pr-4">C library</td><td class="py-2 pr-4">Yes, for a call on a background isolate</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">Windows, Linux, macOS and Android, with the engine fetched at build time; iOS by building from source (needs Rust)</td><td class="py-2 pr-4">C library, fetched by the package</td><td class="py-2 pr-4">Yes, for a call on a background isolate</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon; Android arm64, armv7, x86_64; iOS</td><td class="py-2 pr-4">The library</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">Node, and browsers (in a Worker)</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No: a call runs to the end; run it in a Worker to keep a page responsive</td><td class="py-2 pr-4">Node: yes. Browser: files you hand it; no file system</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
 <tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">Browsers and Node, or your own app</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No</td><td class="py-2 pr-4">Files you hand it</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
