@@ -37,9 +37,9 @@
         <p>
           On Windows, Linux, macOS and Android the build hook downloads the engine library from the
           matching release and checks its SHA-256, so no Rust is needed. A Flutter app for iOS builds
-          the library from a checkout of BioLang instead, as below.
+          the library from source instead (needs Rust), as below.
         </p>
-        <h3>By hand, from the GitHub release</h3>
+        <h3>From the GitHub release</h3>
         <p>
           Depend on the release's tag in Git, download
           the C library for your platform from the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> (<code>biolang-c-windows-x64.zip</code>,
@@ -221,8 +221,7 @@ print(session.eval('1 + 1')); // 2</code></pre>
           <li>The package is inside a checkout of the BioLang repository: it runs cargo.</li>
           <li>
             Otherwise, as when installed from pub.dev: it downloads the library the release lists,
-            checks its SHA-256, and keeps it so the download happens once. No Rust is needed. Until
-            releases carry the libraries, that list is empty.
+            checks its SHA-256, and keeps it so the download happens once. No Rust is needed. The list is filled in when the package is published to pub.dev.
           </li>
         </ol>
         <p>Your app's <code>pubspec.yaml</code> can set:</p>

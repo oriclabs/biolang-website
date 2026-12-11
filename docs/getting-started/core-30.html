@@ -51,7 +51,7 @@
         </p>
 
         <h2>All of it in one script</h2>
-        <p>Run this in the <a href="../../playground.html">Playground</a> or with <code>bl run</code>:</p>
+        <p>Run this with <code>bl run</code>, pointing <code>read_fastq</code> at a FASTQ file of yours. The <a href="../../playground.html">Playground</a> has no files to read, so remove the <code>read_fastq</code> lines to run the rest there:</p>
         <pre><code class="language-biolang">let seq = dna"ATGGCTAGCAAATGA"
 println(len(seq))                       # 15
 println(round(gc_content(seq), 2))      # 0.4
@@ -176,7 +176,7 @@ println(samples)                        # [S1, S2, S3]</code></pre>
         </ul>
         <p>
           For every builtin, see the <a href="../builtins/index.html">builtin reference</a>, or type
-          <code>help("name")</code> in the REPL.
+          <code>?name</code> (one line) or <code>:help name</code> (with an example) in the REPL.
         </p>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">

@@ -48,19 +48,20 @@ import "helpers.bl"
 # With an alias — access bindings as qc.check_quality(), qc.VERSION, etc.
 import "lib/qc.bl" as qc
 
-let result = qc.check_quality(reads)
-println(f"Pass rate: {result.pass_rate}")</code></pre>
+let passed = qc.check_quality(reads, 20)
+println(f"Passed: {len(passed)}")</code></pre>
 
         <h2>from &ldquo;path&rdquo; import names</h2>
         <p>
           To pull specific names into scope without an alias, use the
-          <code>from ... import</code> form:
+          <code>from ... import</code> form. Each listed name must exist in the module. In the
+          current release the module's other top-level names are brought in as well, so don't
+          rely on <code>from</code> to keep them out:
         </p>
-        <pre><code class="language-biolang"># Import only the bindings you need
-from "lib/qc.bl" import check_quality, check_contamination
+        <pre><code class="language-biolang">from "lib/qc.bl" import check_quality, check_contamination
 
-let qc = check_quality(reads)
-println(f"Fail rate: {qc.fail_rate}")</code></pre>
+let passed = check_quality(reads, 20)
+println(f"Passed: {len(passed)}")</code></pre>
 
         <h2>Module Caching</h2>
         <p>
@@ -78,8 +79,9 @@ import "shared.bl"           # reuses the cached module — not re-executed
 
         <h2>What Gets Exported</h2>
         <p>
-          All top-level <code>let</code> and <code>fn</code> bindings in a file are
-          visible to importers. There is no <code>pub</code> / private distinction.
+          Every top-level name in a file is visible to importers, including names starting with
+          <code>_</code> and names the module itself imported without an alias. There is no
+          <code>pub</code> / private distinction.
           To keep something internal, put it inside a function rather than at the top level:
         </p>
         <pre><code class="language-biolang"># File: qc.bl
@@ -96,12 +98,17 @@ fn check_quality(reads, min_q) {
 
         <h2>Plugin System</h2>
         <p>
-          When a path does not resolve to a file, BioLang looks for a matching plugin
+          An import path is looked up in this order: the importing file's folder, then the working
+          directory; a <code>packages/</code> folder at or above them; <code>BIOLANG_PATH</code>;
+          <code>~/.biolang/stdlib</code>, <code>~/.biolang/packages</code> and
+          <code>~/.biolang/bundled-packages</code>; a <code>packages/</code> folder beside
+          <code>bl</code>. The <code>.bl</code> extension is optional, and a folder resolves to its
+          <code>main.bl</code>. When nothing matches, BioLang looks for a plugin
           in <code>~/.biolang/plugins/</code>. Plugins follow a subprocess JSON protocol
           and can be written in Python, R, TypeScript, or as native binaries:
         </p>
         <pre><code class="language-biolang"># Install a plugin from the CLI:
-#   $ bl add blast
+#   $ bl add blast --path ./blast-plugin
 
 # Then import it like a regular module:
 import "blast" as blast
@@ -117,7 +124,7 @@ let hits = blast.blastn(query, db, evalue: 1e-10)</code></pre>
     alignment.bl       # Alignment helpers
     variant.bl         # Variant calling utilities
   data/
-    samples.csv
+    sample_sheet.csv
   results/</code></pre>
         <pre><code class="language-biolang"># main.bl
 import "lib/qc.bl" as qc

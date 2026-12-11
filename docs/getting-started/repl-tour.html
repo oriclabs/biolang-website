@@ -27,32 +27,33 @@
         <h1>REPL Tour</h1>
         <p>
           The BioLang REPL (Read-Eval-Print Loop) is an interactive environment for exploring
-          data, testing ideas, and prototyping analyses. It features syntax highlighting,
-          tab completion, persistent history, and built-in commands.
+          data, testing ideas, and prototyping analyses. It has tab completion, inline hints,
+          coloured results, persistent history, and built-in commands.
         </p>
 
         <h2>Starting the REPL</h2>
         <p>Launch the REPL from your terminal:</p>
         <pre><code class="language-bash">bl repl</code></pre>
-        <p>You will see the BioLang prompt:</p>
-        <pre><code class="language-text">BioLang v0.1.0 — Type :help for commands, :quit to exit
-bl&gt;</code></pre>
         <p>
-          Type any expression and press Enter to evaluate it. The result is automatically printed:
+          You will see a banner with the version and the number of builtins, then the
+          <code>bl&gt;</code> prompt.
+        </p>
+        <p>
+          Type any expression and press Enter to evaluate it. The result is printed automatically:
         </p>
         <pre><code class="language-text">bl&gt; 2 + 2
 4
-
 bl&gt; "hello" |> upper()
 "HELLO"
-
 bl&gt; dna"GATTACA" |> len()
-7</code></pre>
+7
+bl&gt; dna"GATTACA" |> reverse_complement()
+DNA(TGTAATC)</code></pre>
 
         <h2>REPL Commands</h2>
         <p>
           Commands start with a colon (<code>:</code>) and are not BioLang expressions. They
-          control the REPL itself.
+          control the REPL itself. <code>:help</code> lists them all.
         </p>
         <table>
           <thead>
@@ -64,9 +65,14 @@ bl&gt; dna"GATTACA" |> len()
           </thead>
           <tbody>
             <tr>
-              <td><code>:help</code></td>
+              <td><code>:help [name]</code></td>
               <td><code>:h</code></td>
-              <td>Show available commands and usage</td>
+              <td>Show the commands, or the signature, category and an example for a builtin</td>
+            </tr>
+            <tr>
+              <td><code>?name</code></td>
+              <td></td>
+              <td>Show a builtin's signature on one line</td>
             </tr>
             <tr>
               <td><code>:quit</code></td>
@@ -75,191 +81,187 @@ bl&gt; dna"GATTACA" |> len()
             </tr>
             <tr>
               <td><code>:clear</code></td>
-              <td><code>:c</code></td>
+              <td><code>:cls</code></td>
               <td>Clear the screen</td>
             </tr>
             <tr>
               <td><code>:type &lt;expr&gt;</code></td>
-              <td><code>:t</code></td>
-              <td>Show the type of an expression without evaluating</td>
+              <td></td>
+              <td>Evaluate an expression and show the type of its value (variables defined inside it are not kept)</td>
+            </tr>
+            <tr>
+              <td><code>:builtins [category]</code></td>
+              <td><code>:fns</code></td>
+              <td>List builtins, or those in one category</td>
             </tr>
             <tr>
               <td><code>:load &lt;file&gt;</code></td>
-              <td><code>:l</code></td>
-              <td>Load and execute a <code>.bl</code> file in the current session</td>
+              <td></td>
+              <td>Run a <code>.bl</code> file in the current session</td>
             </tr>
             <tr>
               <td><code>:save &lt;file&gt;</code></td>
-              <td><code>:s</code></td>
-              <td>Save the current session's expressions to a file</td>
+              <td></td>
+              <td>Save this session's inputs to a <code>.bl</code> file, or the last result to <code>.csv</code>, <code>.tsv</code>, <code>.json</code> or <code>.fasta</code></td>
+            </tr>
+            <tr>
+              <td><code>:workspace [file]</code> / <code>:restore [file]</code></td>
+              <td></td>
+              <td>Save variable values, and load them back later</td>
             </tr>
             <tr>
               <td><code>:time &lt;expr&gt;</code></td>
               <td></td>
-              <td>Evaluate an expression and show elapsed time</td>
+              <td>Evaluate an expression and show the elapsed time</td>
+            </tr>
+            <tr>
+              <td><code>:profile &lt;expr&gt;</code></td>
+              <td></td>
+              <td>Show the time spent in each function the expression calls</td>
             </tr>
             <tr>
               <td><code>:env</code></td>
               <td></td>
-              <td>List all variables and their types in the current scope</td>
+              <td>List the variables you have defined, with their types</td>
+            </tr>
+            <tr>
+              <td><code>:history [n|text]</code></td>
+              <td></td>
+              <td>Show the last <em>n</em> inputs, or search them</td>
             </tr>
             <tr>
               <td><code>:reset</code></td>
               <td></td>
-              <td>Reset the session, clearing all variables and imports</td>
+              <td>Clear everything you have defined</td>
             </tr>
           </tbody>
         </table>
 
         <h3>Type Inspection</h3>
         <p>
-          The <code>:type</code> command is invaluable for understanding what types flow through
-          your pipe chains:
+          <code>:type</code> shows what kind of value an expression gives. It runs the expression,
+          so anything it writes or prints still happens.
         </p>
         <pre><code class="language-text">bl&gt; :type dna"ATCG"
-Dna
-
+DNA
 bl&gt; :type [1, 2, 3] |> map(|x| x * 2.0)
-List&lt;Float&gt;
-
-bl&gt; :type { "name": "sample", "reads": 1000 }
-Map&lt;String, Any&gt;
-
-bl&gt; :type |x: Int| x + 1
-Fn(Int) -> Int</code></pre>
+List
+bl&gt; :type {name: "sample", reads: 1000}
+Record
+bl&gt; :type |x| x + 1
+Function</code></pre>
 
         <h3>Timing Expressions</h3>
         <p>
-          Use <code>:time</code> to benchmark operations directly in the REPL:
+          Use <code>:time</code> to time an operation. The time shown will differ on your machine:
         </p>
-        <pre><code class="language-text">bl&gt; :time range(1, 1_000_000) |> map(|x| x * x) |> sum()
+        <pre><code class="language-text">bl&gt; :time range(1, 1000001) |> map(|x| x * x) |> sum()
 333333833333500000
-Elapsed: 42ms
-
-bl&gt; :time dna"ATCGATCG" * 1000 |> gc_content()
+(elapsed: 1.397s)
+bl&gt; :time dna(repeat("ATCGATCG", 1000)) |> gc_content()
 0.5
-Elapsed: 0.3ms</code></pre>
+(elapsed: 224.800µs)</code></pre>
+        <p>
+          <code>range(1, 1000001)</code> stops before its end, so this sums the squares of 1 to
+          1,000,000.
+        </p>
 
         <h3>Session Management</h3>
         <p>
-          Load external files to bring their functions and variables into the current session:
+          Load a file to bring its functions and variables into the current session:
         </p>
         <pre><code class="language-text">bl&gt; :load utils.bl
-Loaded 3 functions, 2 variables from utils.bl
-
-bl&gt; my_custom_function("test")
-"TEST_processed"
-
+Loaded 'utils.bl'.
+bl&gt; tag("test")
+"TEST_PROCESSED"
 bl&gt; :env
-  seq       : Dna
-  threshold : Float = 30.0
-  samples   : List&lt;Map&lt;String, Any&gt;&gt;
-  my_custom_function : Fn(String) -> String</code></pre>
+User-defined variables:
+  seq              DNA          4bp
+  tag              Function     fn(s)
+  threshold        Float        30</code></pre>
         <p>
-          Save your current session to a file for later reuse:
+          Save what you have typed to a script, to run later with <code>bl run</code>:
         </p>
         <pre><code class="language-text">bl&gt; let data = [10, 20, 30, 40, 50]
 bl&gt; let filtered = data |> filter(|x| x > 25)
 bl&gt; :save session.bl
-Saved 2 expressions to session.bl</code></pre>
+Saved 2 inputs to 'session.bl'.</code></pre>
 
         <h2>Tab Completion</h2>
         <p>
-          Press <kbd>Tab</kbd> at any time to see contextual completions. The REPL completes:
+          Press <kbd>Tab</kbd> after the start of a name to complete it. The REPL completes:
         </p>
         <ul>
-          <li><strong>Built-in functions</strong> &mdash; <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>print</code>, etc.</li>
-          <li><strong>Sequence functions</strong> &mdash; type <code>dna"ATCG" |&gt;</code> then <kbd>Tab</kbd></li>
+          <li><strong>Built-in functions</strong> &mdash; <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>gc_content</code>, etc.</li>
           <li><strong>Variable names</strong> &mdash; any variable defined in the current session</li>
-          <li><strong>REPL commands</strong> &mdash; type <code>:</code> then <kbd>Tab</kbd></li>
+          <li><strong>REPL commands</strong> &mdash; type <code>:</code> and the start of a command</li>
         </ul>
-        <pre><code class="language-text">bl&gt; dna"ATCG" |> [Tab]
-gc_content    reverse_complement    complement    transcribe    len
-translate     subseq                find_motif    kmers         kmer_count
-
-bl&gt; mea[Tab]
-mean    mean_phred    median</code></pre>
+        <pre><code class="language-text">bl&gt; mea[Tab]
+mean    mean_phred</code></pre>
+        <p>
+          Completion goes by the letters typed, not by the type of value in a pipe, so type the
+          start of the name after <code>|&gt;</code>: <code>dna"ATCG" |&gt; rev[Tab]</code>.
+        </p>
 
         <h2>Multi-line Input</h2>
         <p>
-          The REPL automatically detects incomplete expressions. When you open a brace, bracket,
-          or parenthesis without closing it, the prompt changes to <code>...</code> to indicate
-          continuation:
+          The REPL detects incomplete input. When you open a brace, bracket or parenthesis
+          without closing it, or end a line with <code>|&gt;</code>, the prompt changes to
+          <code>+</code> and the REPL waits for the rest:
         </p>
-        <pre><code class="language-text">bl&gt; let samples = [
-...   { "id": "S1", "reads": 1_000_000 },
-...   { "id": "S2", "reads": 2_500_000 },
-...   { "id": "S3", "reads": 800_000 }
-... ]
-
-bl&gt; fn greet(name: String) -> String {
-...   "Hello, {name}!"
-... }
-
+        <pre><code class="language-text">bl&gt; fn greet(name) {
++     f"Hello, {name}!"
++   }
 bl&gt; greet("BioLang")
-"Hello, BioLang!"</code></pre>
-        <p>
-          You can also force multi-line mode by ending a line with a backslash:
-        </p>
-        <pre><code class="language-text">bl&gt; [1, 2, 3, 4, 5] \
-...   |> map(|x| x * 10) \
-...   |> filter(|x| x > 20) \
-...   |> sum()
+"Hello, BioLang!"
+bl&gt; [1, 2, 3, 4, 5] |>
++     map(|x| x * 10) |>
++     filter(|x| x > 20) |>
++     sum()
 120</code></pre>
 
         <h2>History</h2>
         <p>
-          The REPL maintains a persistent history across sessions, stored in
-          <code>~/.biolang/history</code>. Navigate with:
+          The REPL keeps a history across sessions, stored in <code>~/.biolang/history</code>.
+          Navigate with:
         </p>
         <ul>
           <li><kbd>Up</kbd> / <kbd>Down</kbd> &mdash; previous and next entries</li>
-          <li><kbd>Ctrl+R</kbd> &mdash; reverse search through history</li>
+          <li><kbd>Ctrl+R</kbd> &mdash; search back through history as you type</li>
           <li><kbd>Ctrl+P</kbd> / <kbd>Ctrl+N</kbd> &mdash; same as Up/Down</li>
+          <li><code>:history text</code> &mdash; list earlier inputs that match <em>text</em></li>
         </ul>
-        <p>
-          History search is prefix-aware. Type the beginning of a previous command and press
-          <kbd>Up</kbd> to find matching entries:
-        </p>
-        <pre><code class="language-text">bl&gt; dna[Up]
-# Cycles through previous commands starting with "dna"
-bl&gt; dna"GATTACA" |> reverse_complement()</code></pre>
 
         <h2>Working with Genomic Data</h2>
         <p>
-          The REPL is especially useful for exploring genomic data interactively:
+          The REPL is useful for exploring a file before writing a script:
         </p>
-        <pre><code class="language-text">bl&gt; let reads = read_fastq("sample.fastq")
-
-bl&gt; reads |> take(5) |> map(|r| r.id)
-["read_001", "read_002", "read_003", "read_004", "read_005"]
-
-bl&gt; reads |> map(|r| r.length) |> mean()
-151.4
-
+        <pre><code class="language-text">bl&gt; let reads = read_fastq("reads.fastq")
+bl&gt; reads |> map(|r| r.id)
+["read_001", "read_002"]
 bl&gt; gc_content(reads[0].seq)
-0.4172
-
+0.45
 bl&gt; kmers(reads[0].seq, 3) |> take(5)
-[dna"ATG", dna"TGC", dna"GCA", dna"CAT", dna"ATT"]</code></pre>
+["ATG", "TGC", "GCA", "CAT", "ATT"]</code></pre>
 
-        <h2>Configuration</h2>
+        <h2>Reusing Your Helpers</h2>
         <p>
-          Customize the REPL by creating a <code>~/.biolang/replrc.bl</code> file. It runs
-          automatically when the REPL starts:
+          The REPL does not run a startup file. Keep functions you use often in a file and load
+          it when you start:
         </p>
-        <pre><code class="language-biolang"># ~/.biolang/replrc.bl
-# Define handy shortcuts
-
-fn qc(path: String) {
-  let reads = read_fastq(path)
-  reads
+        <pre><code class="language-biolang"># helpers.bl
+fn qc(path) {
+  read_fastq(path)
     |> mutate("mean_quality", |r| mean_phred(r.quality))
     |> select("mean_quality")
     |> describe()
-}
-
-println("REPL ready.")</code></pre>
+}</code></pre>
+        <pre><code class="language-text">bl&gt; :load helpers.bl
+Loaded 'helpers.bl'.</code></pre>
+        <p>
+          <code>:workspace</code> saves the values of your variables, and <code>:restore</code>
+          brings them back in a later session.
+        </p>
 
         <h2>Keyboard Shortcuts</h2>
         <table>

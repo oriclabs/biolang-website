@@ -26,8 +26,16 @@
       <article class="prose prose-invert max-w-none">
         <h1>Installation</h1>
         <p>
-          BioLang is distributed as a single binary with no external runtime dependencies. You can install it
-          via Cargo, download a pre-built binary, or build from source.
+          The <code>bl</code> command line comes as a release archive holding <code>bl</code>, the
+          language server <code>bl-lsp</code>, the <code>bl-convert</code> tool and a folder of
+          bundled packages. Install it with the one-line installer, from the archive by hand, with
+          Cargo, or by building from source.
+        </p>
+        <p>
+          Using BioLang from Python, R, Go, .NET, Dart, C or JavaScript? Install that language's
+          package instead (<a href="../tools/sdks.html">SDKs</a>); it does not need
+          <code>bl</code>. To try BioLang without installing anything, use the
+          <a href="../../playground.html">Playground</a>.
         </p>
 
         <h2>System Requirements</h2>
@@ -42,13 +50,13 @@
           <tbody>
             <tr>
               <td>Operating System</td>
-              <td>Linux (glibc 2.17+), macOS 12+, Windows 10+</td>
+              <td>Linux (glibc 2.28+), macOS 12+, Windows 10+</td>
               <td>Latest stable release</td>
             </tr>
             <tr>
               <td>Architecture</td>
-              <td>x86_64, aarch64</td>
-              <td>x86_64 for best performance</td>
+              <td>x86_64 and aarch64 on Linux and macOS; x86_64 on Windows (runs under emulation on Windows on Arm)</td>
+              <td>&mdash;</td>
             </tr>
             <tr>
               <td>Memory</td>
@@ -57,12 +65,12 @@
             </tr>
             <tr>
               <td>Disk Space</td>
-              <td>50 MB (binary)</td>
-              <td>200 MB+ with standard library cache</td>
+              <td>About 100 MB (<code>bl</code>, <code>bl-lsp</code>, <code>bl-convert</code> and the bundled packages)</td>
+              <td>More for downloaded reference data</td>
             </tr>
             <tr>
               <td>Rust (build only)</td>
-              <td>1.75+</td>
+              <td>1.90+, and a C compiler</td>
               <td>Latest stable</td>
             </tr>
           </tbody>
@@ -73,9 +81,11 @@
         <pre><code class="language-bash">curl -fsSL https://biolang.dev/install.sh | sh</code></pre>
         <p>
           This detects your platform and architecture, downloads the correct binary from
-          GitHub Releases, and installs <code>bl</code> and <code>bl-lsp</code> to
-          <code>/usr/local/bin</code>. Set <code>BIOLANG_INSTALL_DIR</code> to change the
-          install location.
+          GitHub Releases, checks it against the published <code>checksums.sha256</code>, installs
+          <code>bl</code>, <code>bl-lsp</code> and <code>bl-convert</code> to
+          <code>/usr/local/bin</code> (using sudo if needed), and puts the bundled packages in
+          <code>~/.biolang/bundled-packages</code>. Set <code>BIOLANG_INSTALL_DIR</code> to change
+          the install location.
         </p>
 
         <h2>Quick Install (Windows)</h2>
@@ -83,8 +93,8 @@
         <pre><code class="language-powershell">iwr -useb https://biolang.dev/install.ps1 | iex</code></pre>
         <p>
           This downloads the latest release, checks it against the published
-          <code>checksums.sha256</code>, and installs <code>bl.exe</code> and
-          <code>bl-lsp.exe</code> to
+          <code>checksums.sha256</code>, installs <code>bl.exe</code>, <code>bl-lsp.exe</code> and
+          <code>bl-convert.exe</code> (and the bundled packages) to
           <code>%LOCALAPPDATA%\Programs\BioLang\bin</code>, adding that directory to your
           user <code>PATH</code>. No administrator rights are needed. Set
           <code>BIOLANG_INSTALL_DIR</code> to install elsewhere, or
@@ -93,10 +103,13 @@
 
         <h2>Install via Cargo</h2>
         <p>
-          The fastest way to install BioLang if you already have a Rust toolchain. This installs the
-          <code>bl</code> binary to your Cargo bin directory.
+          If you have a Rust toolchain, Cargo can build and install <code>bl</code> from source.
+          This installs <code>bl</code> only; add <code>bl-lsp</code> for editor support. The
+          bundled packages (<code>import "statistics"</code> and the like) come with the
+          installer and the release archives, not with Cargo.
         </p>
-        <pre><code class="language-bash">cargo install --git https://github.com/oriclabs/biolang bl-cli</code></pre>
+        <pre><code class="language-bash">cargo install --git https://github.com/oriclabs/biolang bl-cli
+cargo install --git https://github.com/oriclabs/biolang bl-lsp   # optional, for editors</code></pre>
         <p>Verify the installation:</p>
         <pre><code class="language-bash">bl --version</code></pre>
         <p>
@@ -112,21 +125,25 @@ $env:PATH = "$env:USERPROFILE\.cargo\bin;$env:PATH"</code></pre>
         <h2>Pre-built Binaries</h2>
         <p>
           Pre-built binaries are available for every tagged release on GitHub. Download the archive for
-          your platform, extract it, and place the <code>bl</code> binary somewhere on your PATH.
+          your platform and extract it. Put <code>bl</code>, <code>bl-lsp</code> and
+          <code>bl-convert</code> on your PATH, and the <code>packages</code> folder in
+          <code>~/.biolang/bundled-packages</code> (the installer does both).
         </p>
 
         <h3>Linux (x86_64)</h3>
         <pre><code class="language-bash">curl -Lo biolang.tar.gz \
   https://github.com/oriclabs/biolang/releases/latest/download/biolang-linux-x86_64.tar.gz
 tar xzf biolang.tar.gz
-sudo mv bl /usr/local/bin/
+sudo mv bl bl-lsp bl-convert /usr/local/bin/
+mkdir -p ~/.biolang && rm -rf ~/.biolang/bundled-packages && mv packages ~/.biolang/bundled-packages
 bl --version</code></pre>
 
         <h3>Linux (aarch64)</h3>
         <pre><code class="language-bash">curl -Lo biolang.tar.gz \
   https://github.com/oriclabs/biolang/releases/latest/download/biolang-linux-aarch64.tar.gz
 tar xzf biolang.tar.gz
-sudo mv bl /usr/local/bin/
+sudo mv bl bl-lsp bl-convert /usr/local/bin/
+mkdir -p ~/.biolang && rm -rf ~/.biolang/bundled-packages && mv packages ~/.biolang/bundled-packages
 bl --version</code></pre>
 
         <h3>macOS (Apple Silicon &amp; Intel)</h3>
@@ -139,31 +156,34 @@ curl -Lo biolang.tar.gz \
   https://github.com/oriclabs/biolang/releases/latest/download/biolang-macos-x86_64.tar.gz
 
 tar xzf biolang.tar.gz
-sudo mv bl /usr/local/bin/
+sudo mv bl bl-lsp bl-convert /usr/local/bin/
+mkdir -p ~/.biolang && rm -rf ~/.biolang/bundled-packages && mv packages ~/.biolang/bundled-packages
 bl --version</code></pre>
         <p>
-          There is no Homebrew tap yet, so <code>brew install biolang/tap/biolang</code>
-          does not work &mdash; nor do <code>scoop install</code>, <code>choco install</code> or
-          <code>cargo install biolang</code>, since BioLang is not published to those
-          registries. The one-line installer above, or a build from source, are the
-          routes that exist today.
+          The <code>bl</code> command line is not on Homebrew, Scoop, Chocolatey or crates.io, so
+          <code>brew install</code>, <code>scoop install</code>, <code>choco install</code> and
+          <code>cargo install biolang</code> do not work. Use the installer, a release archive,
+          or Cargo with <code>--git</code>.
         </p>
 
         <h3>Windows</h3>
         <p>
           Download <code>biolang-windows-x86_64.zip</code> from the
           <a href="https://github.com/oriclabs/biolang/releases" class="text-violet-400 hover:text-violet-300">releases page</a>,
-          extract it, and add the folder to your <code>PATH</code>.
+          extract it, and add the folder to your <code>PATH</code>. The last line below adds it for
+          this session only; the next one makes it permanent for your user.
         </p>
         <pre><code class="language-bash"># PowerShell
 Invoke-WebRequest -Uri "https://github.com/oriclabs/biolang/releases/latest/download/biolang-windows-x86_64.zip" -OutFile biolang.zip
 Expand-Archive biolang.zip -DestinationPath "$env:LOCALAPPDATA\biolang"
 $env:PATH += ";$env:LOCALAPPDATA\biolang"
+[Environment]::SetEnvironmentVariable("PATH", [Environment]::GetEnvironmentVariable("PATH", "User") + ";$env:LOCALAPPDATA\biolang", "User")
 bl --version</code></pre>
 
         <h2>Building from Source</h2>
         <p>
-          Clone the repository and build with Cargo. This requires Rust 1.75 or later.
+          Clone the repository and build with Cargo. This requires Rust 1.90 or later and a C
+          compiler (some bundled libraries are written in C).
         </p>
         <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang.git
 cd biolang
@@ -188,8 +208,9 @@ cargo build --release
         <p>Upgrade to the latest release with a single command:</p>
         <pre><code class="language-bash">bl upgrade</code></pre>
         <p>
-          This downloads the correct binary for your platform from GitHub Releases and replaces
-          the current <code>bl</code> executable automatically.
+          This downloads the release for your platform from GitHub Releases, checks its checksum,
+          and replaces <code>bl</code>, along with <code>bl-lsp</code>, <code>bl-convert</code> and
+          the bundled packages installed with it.
         </p>
         <p>
           BioLang also checks for updates in the background when you run <code>bl run</code> or
@@ -207,12 +228,14 @@ cargo build --release
 
         <h2>Uninstalling</h2>
         <pre><code class="language-bash"># Installed with the one-line installer
-rm /usr/local/bin/bl /usr/local/bin/bl-lsp
+rm /usr/local/bin/bl /usr/local/bin/bl-lsp /usr/local/bin/bl-convert
+rm -rf ~/.biolang/bundled-packages
 
 # Installed with Cargo
 cargo uninstall bl-cli
 
-# Windows: delete %LOCALAPPDATA%\Programs\BioLangin and remove it from PATH</code></pre>
+# Windows: delete %LOCALAPPDATA%\Programs\BioLang\bin and
+# %USERPROFILE%\.biolang\bundled-packages, and remove the folder from PATH</code></pre>
 
         <h2>Next Steps</h2>
         <p>

@@ -144,7 +144,7 @@ println(f"Sum 0..9 = {total}")   # Sum 0..9 = 45
 let n = 27
 let steps = 0
 while n != 1 {
-  if n % 2 == 0 then n = n / 2
+  if n % 2 == 0 then n = idiv(n, 2)
   else n = n * 3 + 1
   steps = steps + 1
 }
