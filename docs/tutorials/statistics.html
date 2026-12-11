@@ -30,7 +30,7 @@
 
         <h1 class="text-4xl font-bold text-white mb-4">Statistical Analysis</h1>
         <p class="text-lg text-slate-400 mb-8">
-          BioLang includes a comprehensive statistics library designed for biological data.
+          BioLang includes statistics builtins and a <code>statistics</code> package.
           This tutorial covers hypothesis testing, correlation, dimensionality reduction,
           and clustering -- all the tools you need to analyze experimental results.
         </p>
@@ -79,7 +79,7 @@ let data = table({
   dosage: [0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0, 5.5],
 })
 
-# Extract a column as a list (table field access returns column)
+# Extract a column as a list (data.expression does the same)
 let values = col(data, "expression")
 
 println("=== Descriptive Statistics ===")
@@ -132,6 +132,7 @@ println(f"Treated — mean: {round(mean(treated), 3)}, stdev: {round(stdev(treat
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — t-Tests and Non-Parametric Alternatives</h2>
         <p>State the design and method rather than asking software to diagnose them from the values. These are independent groups, so Welch's test is a useful default when a difference in means answers the question.</p>
+        <p>This step imports the <code>statistics</code> package. Release archives include it; if <code>bl</code> was installed with Cargo or copied without its <code>packages</code> directory, run <code>bl install statistics</code> once first.</p>
         <pre><code class="language-biolang">import "statistics" as stat
 
 # Independent groups; unequal variances are allowed.
@@ -158,11 +159,7 @@ println(f"p-value:     {round(w.analysis.p_value, 6)}")</code></pre>
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — ANOVA</h2>
         <pre><code class="language-biolang"># One-way ANOVA for multiple groups
-# group_by returns a Map of group_name -> Table
-let groups = group_by(data, "treatment")
-
-# Extract expression columns from each group into a list of lists
-let group_names = colnames(data) |> filter(|c| c == "treatment")
+# Extract the expression values of each treatment into a list of lists
 let treatment_names = col(data, "treatment") |> unique()
 
 let group_lists = treatment_names |> map(|name| {
@@ -243,7 +240,7 @@ println(f"Slope:      {round(model.slope, 3)}")
 println(f"R-squared:  {round(model.r_squared, 4)}")
 println(f"p-value:    {round(model.p_value, 6)}")
 
-# Visualize the fit
+# Plot the data
 plot(data, {
   theme:  "publication",
   x:      "dosage",
@@ -268,12 +265,13 @@ pca_plot(expr, {
 
         <!-- Step 8 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8 — Clustering and Heatmaps</h2>
-        <pre><code class="language-biolang"># Clustered heatmap with hierarchical clustering built in
+        <pre><code class="language-biolang"># Clustered heatmap. The default row order is nearest-neighbour;
+# order: "hierarchical" clusters (complete linkage, Euclidean distance by default)
 let all_cols = colnames(expr)
 let heatmap_cols = all_cols |> filter(|c| c != "sample" and c != "group")
 let matrix = select(expr, ...heatmap_cols)
 
-clustered_heatmap(matrix, {theme: "publication"})</code></pre>
+clustered_heatmap(matrix, {theme: "publication", order: "hierarchical"})</code></pre>
 
         <!-- Step 9 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9 — Multiple Testing and FDR</h2>
@@ -362,6 +360,9 @@ fn statistical_analysis(data_file, output_dir) {
   println(f"\nAnalysis complete. Results in {output_dir}/")
 }
 
+# Save the Step 1 table so the workflow can read it back from a file
+mkdir("data")
+write_csv(data, "data/experiment.csv")
 statistical_analysis("data/experiment.csv", "results")</code></pre>
 
         <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">

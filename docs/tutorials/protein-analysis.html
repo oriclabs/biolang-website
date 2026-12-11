@@ -127,28 +127,30 @@ println(f"Hydrophobic: {hydro} ({round(hydro * 100.0 / total, 1)}%)")</code></pr
 let aa_table = sorted |> table()
 println(aa_table)
 
+# Plot functions return SVG text; save_svg writes it to a file
+mkdir("results")
+
 # Visualize with a histogram
-histogram(col(aa_table, "count"), {
+let aa_hist = histogram(col(aa_table, "count"), {
   theme:  "publication",
   title:  "Amino Acid Frequency — TP53",
   xlabel: "Count",
   ylabel: "Number of amino acid types",
   bins:   10,
-  color:  "#8b5cf6",
-  output: "results/aa_histogram.svg",
 })
+save_svg(aa_hist, "results/aa_histogram.svg")
 
-# Bar-style plot of composition
-plot(aa_table, {
+# Bar chart of composition
+let aa_bars = plot(aa_table, {
   theme:  "publication",
+  type:   "bar",
   x:      "amino_acid",
   y:      "pct",
   title:  "TP53 Amino Acid Composition (%)",
   xlabel: "Amino Acid",
   ylabel: "Percentage",
-  color:  "#06b6d4",
-  output: "results/aa_composition.svg",
-})</code></pre>
+})
+save_svg(aa_bars, "results/aa_composition.svg")</code></pre>
 
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — Motif Searching</h2>
@@ -183,9 +185,10 @@ println(f"\nCysteine residues: {len(cys_positions)} at positions {cys_positions}
 let features = uniprot_features("P04637")
 println(f"Total features: {len(features)}")
 
-# Filter for domains
-let domains = features |> filter(|f| f.type == "Domain")
-println("\n=== Annotated Domains ===")
+# Filter for domains and regions (UniProt types TP53's DNA-binding
+# domain as "DNA binding"; its other annotated stretches are "Region")
+let domains = features |> filter(|f| f.type == "DNA binding" or f.type == "Region")
+println("\n=== Domains and Regions ===")
 for d in domains {
   println(f"  {d.description}: {d.location}")
 }
@@ -353,15 +356,14 @@ for item in tp_counts |> take(10) {
 
 # Visualize dipeptide frequency distribution
 let dp_table = dp_counts |> table()
-histogram(col(dp_table, "count"), {
+let dp_hist = histogram(col(dp_table, "count"), {
   theme:  "publication",
   title:  "Dipeptide Frequency Distribution — TP53",
   xlabel: "Occurrences",
   ylabel: "Number of dipeptides",
   bins:   15,
-  color:  "#8b5cf6",
-  output: "results/dipeptide_dist.svg",
-})</code></pre>
+})
+save_svg(dp_hist, "results/dipeptide_dist.svg")</code></pre>
 
         <!-- Step 10 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10 — Complete Protein Report</h2>
@@ -412,8 +414,8 @@ fn analyze_protein(accession) {
 
   # Annotated regions (UniProt feature type "Region")
   let domains = features |> filter(|f| f.type == "Region")
-  println(f"\nRegions ({nrow(domains)}):")
-  for d in domains |> to_records() |> take(8) {
+  println(f"\nRegions ({len(domains)}):")
+  for d in domains |> take(8) {
     println(f"  {d.description}: {d.location}")
   }
 
@@ -434,7 +436,7 @@ fn analyze_protein(accession) {
       phospho: len(phospho),
       nglyc:   len(nglyc),
     },
-    regions:  col(domains, "description"),
+    regions:  domains |> map(|d| d.description),
     go_terms: len(go_terms),
   }
 

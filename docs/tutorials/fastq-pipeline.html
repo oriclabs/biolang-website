@@ -97,11 +97,11 @@ println(f"Sequence: {first.seq}")
 println(f"Quality:  {first.quality}")
 println(f"Length:   {first.length}")</code></pre>
         <pre><code class="language-bash">bl run qc.bl
-# Total reads: 100
-# Header:   @SRR001/1
-# Sequence: ATCGATCGATCG...
-# Quality:  IIIIIIHHGGFF...
-# Length:   150</code></pre>
+# Total reads: 8
+# ID:       SEQ001
+# Sequence: DNA(ATCGATCGATCGTAGC...)
+# Quality:  IIIIIIIIIIIHHHHH...
+# Length:   104</code></pre>
 
         <!-- Step 2 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Computing Read Statistics</h2>
@@ -150,6 +150,9 @@ println(f"GC range: {min(gc_values)} - {max(gc_values)}")</code></pre>
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — Filtering Reads by Quality</h2>
         <p>
           Low-quality reads introduce errors in downstream analysis. Let us filter them out.
+          Steps 4 to 6 use <code>data/reads.fastq</code>, a 40-read sample file you can download from
+          <a href="https://biolang.dev/books/data/reads.fastq" class="text-violet-400 hover:underline">biolang.dev/books/data/reads.fastq</a>.
+          <code>filter_reads</code> and <code>trim_quality</code> read one file and write another.
         </p>
         <!-- block-equivalents: fastq-pipeline-filter-reads -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -508,6 +511,8 @@ print(paste0(&quot;After window trimming: &quot;, window_result$passed_reads, &q
         <p>
           K-mer profiles help detect contamination, adapter sequences, and biased composition.
           <code>kmer_count</code> accepts lists, tables, and streams directly — no need to extract sequences manually.
+          It counts canonical k-mers: a k-mer and its reverse complement are counted together, under
+          whichever sorts first.
         </p>
         <pre><code class="language-biolang"># Count k-mers across all trimmed reads
 # kmer_count returns a Table sorted by count (descending)
@@ -545,7 +550,7 @@ println(detected)</code></pre>
         <p>
           Now let us combine everything into a single pipeline using the pipe operator.
         </p>
-        <pre><code class="language-biolang"># requires: examples/sample.fastq in working directory
+        <pre><code class="language-biolang"># requires: examples/sample-data/reads.fq in working directory
 # fastq_qc.bl — complete FASTQ QC pipeline
 
 fn run_qc(input_path, output_path) {
@@ -577,20 +582,17 @@ fn run_qc(input_path, output_path) {
 }
 
 # Run the pipeline
-run_qc("examples/sample.fastq", "examples/sample_clean.fastq")</code></pre>
+run_qc("examples/sample-data/reads.fq", "examples/sample-data/reads_clean.fq")</code></pre>
 
         <!-- Step 8 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8 — Generating a Summary Report</h2>
         <p>
           Build a comparison table of raw vs clean statistics and export it as CSV.
         </p>
-        <pre><code class="language-biolang"># requires: examples/sample.fastq and examples/sample_clean.fastq in working directory
+        <pre><code class="language-biolang"># requires: examples/sample-data/reads.fq, and reads_clean.fq from Step 7
 # Generate a summary table comparing raw vs clean reads
-let raw = read_fastq("examples/sample.fastq")
-let clean = read_fastq("examples/sample_clean.fastq")
-
-let raw_stats = read_stats("examples/sample.fastq")
-let clean_stats = read_stats("examples/sample_clean.fastq")
+let raw_stats = read_stats("examples/sample-data/reads.fq")
+let clean_stats = read_stats("examples/sample-data/reads_clean.fq")
 
 # Build a comparison table
 let labels = ["count", "mean_length", "mean_quality", "gc_content", "q20_pct", "q30_pct"]
@@ -610,10 +612,14 @@ println(summary)
 write_csv(summary, "examples/qc_summary.csv")
 println("Summary saved to examples/qc_summary.csv")</code></pre>
         <pre><code class="language-bash">bl run fastq_qc.bl
-# Reading examples/sample.fastq...
+# Reading examples/sample-data/reads.fq...
+#
 # === QC Report ===
+#                   Raw        Clean
+# Reads:        8     8
+# Mean length:  104.5  95.0
 # ...
-# Summary saved to examples/qc_summary.csv</code></pre>
+# Wrote 8 clean reads to examples/sample-data/reads_clean.fq</code></pre>
 
         <!-- Tips -->
         <div class="rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-6 mt-10">
