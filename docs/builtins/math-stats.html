@@ -442,7 +442,7 @@ cat(&quot;Required per group:&quot;, ceiling(plan$n), &quot;\n&quot;)</code></pr
           <pre><code class="language-text">glm(formula, table, family_or_options?) -&gt; record{terms, coefficients, standard_errors, p_values, odds_ratios | rate_ratios, ...}</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
-            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">formula</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Such as <code>"y ~ x1 + x2"</code></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">One row per observation</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">family_or_options?</td><td class="py-2 px-3">str | record</td><td class="py-2 px-3">A family name, or a record with <code>family</code>, <code>exposure</code>, <code>offset</code> and <code>reference</code></td></tr></tbody>
+            <tbody><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">formula</td><td class="py-2 px-3">str</td><td class="py-2 px-3">Such as <code>"y ~ x1 + x2"</code>. See <a href="#formula-lm">formula terms</a></td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">table</td><td class="py-2 px-3">table</td><td class="py-2 px-3">One row per observation</td></tr><tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">family_or_options?</td><td class="py-2 px-3">str | record</td><td class="py-2 px-3">A family name, or a record with <code>family</code>, <code>exposure</code>, <code>offset</code> and <code>reference</code></td></tr></tbody>
           </table>
           <!-- block-equivalents: stats-glm-poisson -->
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -712,6 +712,66 @@ let model = lm(dosage, expression)
 # Returns: {slope, intercept, r_squared, p_value, std_error}
 println("R²:", model.r_squared)
 println("Slope:", model.slope, "Intercept:", model.intercept)</code></pre>
+
+          <h3 class="text-xl font-semibold text-white mt-8 mb-2">Formula Terms</h3>
+          <p class="text-slate-400 mb-4"><code>lm</code>, <code>glm</code> and <code>model_matrix</code> read a formula the way R does, as text (<code>"y ~ x + group"</code>) or as a literal (<code>~y ~ x + group</code>). The two forms take the same things.</p>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Term</th><th class="text-left py-2 px-3 text-slate-400">Meaning</th></tr></thead>
+              <tbody>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">x</td><td class="py-2 px-3">A numeric column as it is. A text column, or one declared with <code>set_measure(t, col, "nominal")</code>, is categories</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">factor(x)</td><td class="py-2 px-3">A column of number codes as categories</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a:b</td><td class="py-2 px-3">The interaction of two columns</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a * b</td><td class="py-2 px-3"><code>a + b + a:b</code></td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">a / b</td><td class="py-2 px-3"><code>a + a:b</code></td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">- 1 &nbsp;or&nbsp; 0 +</td><td class="py-2 px-3">No intercept</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">.</td><td class="py-2 px-3">Every column but the outcome (text form only)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-slate-400 mt-4 mb-4">Each category but the first gets a coefficient. The first is the one the others are compared with, unless <code>{reference: {column: "category"}}</code> names another. <code>terms</code> names the coefficients and <code>references</code> says what each was compared with.</p>
+          <pre><code class="language-biolang">let plants = table({
+  height: [20.1, 22.4, 25.3, 27.9, 19.2, 24.8],
+  light: ["low", "low", "high", "high", "low", "high"],
+  water: [1, 2, 1, 2, 1, 2]
+})
+let by_light = lm("height ~ light + factor(water)", plants, {reference: {light: "low"}})
+println(by_light.terms)
+println(by_light.references)
+println(by_light.coefficients |> map(|x| round(x, 3)))
+println(lm(~height ~ light * water, plants).terms)</code></pre>
+          <pre><code class="language-text">[(Intercept), lighthigh, factor(water)2]
+{factor(water): 1, light: low}
+[19.933, 4.8, 1.9]
+[(Intercept), lightlow, water, lightlow:water]</code></pre>
+          <p class="text-slate-400 mt-4 mb-4">A term that cannot be fitted is an error. It is never left out of the model:</p>
+          <pre><code class="language-biolang">println(try { lm("height ~ log(water)", plants) } catch e { e })</code></pre>
+          <pre><code class="language-text">lm(): log(water) inside a formula is not supported; add the transformed values as a column first</code></pre>
+          <p class="text-slate-400 mt-4">Up to version 1.8.0 a formula literal dropped such terms without a word, so <code>lm(~y ~ x + factor(c), t)</code> fitted <code>y ~ x</code>. Results from literals with anything but names and <code>+</code> need to be run again.</p>
+        </section>
+
+        <section class="mb-12 mt-12" id="model_matrix">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">model_matrix</span></h2>
+          <p class="text-slate-400 mt-2">The design matrix of the predictors in a formula, with a row for each row of the table. The columns are named and coded as R's <code>model.matrix</code> does it. <code>{rows: "sample"}</code> names the rows from a column, and <code>{reference: ...}</code> works as for <code>lm</code>. A missing value in a column that is used is an error.</p>
+          <pre><code class="language-text">model_matrix(table, formula, options?) -> matrix</code></pre>
+          <pre><code class="language-biolang">let samples = table({
+  sample: ["s1", "s2", "s3", "s4"],
+  batch: ["a", "b", "a", "b"],
+  group: ["control", "control", "treated", "treated"]
+})
+println(table(model_matrix(samples, "~ batch + group", {rows: "sample"})))
+println(model_matrix(samples, "~ 0 + group").col_names)</code></pre>
+          <pre><code class="language-text">Table: 4 rows x 4 cols
+ name  | (Intercept) | batchb | grouptreated
+ &lt;str> | &lt;dbl>       | &lt;dbl>  | &lt;dbl>
+ ------+-------------+--------+-------------
+ s1    | 1.0         | 0.0    | 0.0
+ s2    | 1.0         | 1.0    | 0.0
+ s3    | 1.0         | 0.0    | 1.0
+ s4    | 1.0         | 1.0    | 1.0
+
+[groupcontrol, grouptreated]</code></pre>
+          <p class="text-slate-400 mt-2">It is the first step of the <a href="rnaseq-models.html">RNA-seq models</a>. The three functions are checked against R's <code>lm</code>, <code>glm</code> and <code>model.matrix</code> on 24 models.</p>
         </section>
 
         <section id="compared" class="mt-12">

@@ -263,6 +263,18 @@ translate(subseq(RNAString(&quot;AUGAAAC&quot;), 1, 6))   # =&gt; &quot;MK&quot;
         </div>
         <!-- /block-equivalents -->
 
+        <h3 id="translate-options">Other genetic codes</h3>
+        <p>
+          <code>translate()</code> takes an NCBI table by number, can read through stops, and can check
+          a whole coding sequence:
+        </p>
+        <pre><code class="language-biolang">println(translate(dna"ATGAGATGA", {table: 2}))            # vertebrate mitochondrial code, where AGA is a stop
+println(translate(dna"ATGAAATAAGGG", {to_stop: false}))   # a stop is *
+println(try { translate(dna"ATGAAA", {cds: true}) } catch e { e })</code></pre>
+        <pre><code class="language-text">M
+MK*G
+translate(): final codon 'AAA' is not a stop codon in table 1 (Standard)</code></pre>
+
         <h2>Protein Sequences</h2>
         <p>
           Protein literals use <code>protein"..."</code> syntax and accept the 20 standard amino
@@ -317,6 +329,60 @@ as.character(prot)        # =&gt; [1] &quot;MKTLVFGADRHWYCNQEIPS&quot;</code></p
           </div>
         </div>
         <!-- /block-equivalents -->
+
+        <h3 id="protein_properties">protein_properties(seq, options?)</h3>
+        <p>
+          What ExPASy's ProtParam reports for a protein. Only the twenty standard amino acids have
+          values, so any other letter is an error. A final <code>*</code> is left out.
+        </p>
+        <pre><code class="language-biolang">let p = protein_properties(protein"MVHLTPEEKSAVTALWGKV")
+println(round(p.molecular_weight, 2), round(p.isoelectric_point, 2), round(p.gravy, 3))
+println(try { protein_properties("MXV") } catch e { e })</code></pre>
+        <pre><code class="language-text">2096.45 6.51 0.137
+protein_properties(): 'X' at position 2 is not one of the twenty amino acids</code></pre>
+        <table>
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>length</code>, <code>molecular_weight</code></td><td>Residues, and the average mass in daltons</td></tr>
+            <tr><td><code>isoelectric_point</code>, <code>charge</code></td><td>The charge is at pH 7, or at <code>{ph: ...}</code></td></tr>
+            <tr><td><code>gravy</code>, <code>aromaticity</code></td><td>Mean hydropathy, and the fraction of aromatic residues</td></tr>
+            <tr><td><code>instability_index</code></td><td>Above 40 suggests an unstable protein</td></tr>
+            <tr><td><code>extinction_reduced</code>, <code>extinction_cystines</code></td><td>Per M per cm at 280 nm, without and with disulfide bonds</td></tr>
+            <tr><td><code>helix</code>, <code>turn</code>, <code>sheet</code></td><td>Fractions of residues that favour each</td></tr>
+            <tr><td><code>flexibility</code></td><td>With <code>{flexibility: true}</code>: one value for each window of nine</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="tm">Melting Temperature</h2>
+        <p>
+          <code>tm(seq)</code> with no options is the quick formula: 2(A+T) + 4(G+C) below 14 bases, and
+          one with length and GC content from there. Options choose a better method. <code>"nn"</code>
+          is the nearest-neighbour model, with strands in nM and salts in mM:
+        </p>
+        <pre><code class="language-biolang">let primer = dna"CGTTCCAAAGATGTGGGCATGAGCTTAC"
+println(round(tm(primer), 2))
+println(round(tm(primer, {method: "nn"}), 2))
+println(round(tm(primer, {method: "nn", na: 50, mg: 1.5, dntps: 0.2, salt_correction: "owczarzy_2008"}), 2))</code></pre>
+        <pre><code class="language-text">58.97
+60.32
+66.5</code></pre>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>method</code></td><td>"nn"</td><td>Also <code>"gc"</code> (length and GC content) and <code>"wallace"</code> (2(A+T) + 4(G+C) at any length)</td></tr>
+            <tr><td><code>table</code></td><td>"allawi_1997"</td><td>DNA: also <code>santalucia_2004</code>, <code>sugimoto_1996</code>, <code>breslauer_1986</code>. RNA: <code>xia_1998</code> (its default), <code>chen_2012</code>, <code>freier_1986</code>. RNA with DNA: <code>sugimoto_1995</code></td></tr>
+            <tr><td><code>conc</code>, <code>template_conc</code></td><td>25, 25</td><td>The two strands</td></tr>
+            <tr><td><code>na</code>, <code>k</code>, <code>tris</code>, <code>mg</code>, <code>dntps</code></td><td>50, then 0</td><td>The salts</td></tr>
+            <tr><td><code>salt_correction</code></td><td>"santalucia_1998"</td><td>One of seven, or <code>"none"</code></td></tr>
+            <tr><td><code>complement</code>, <code>shift</code></td><td></td><td>The other strand, written 3' to 5', for mismatches and unpaired ends</td></tr>
+            <tr><td><code>self_complementary</code></td><td>false</td><td>For a strand that pairs with itself</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The results agree with Biopython's <code>MeltingTemp</code> for the cases compared, except
+          that the end of a helix is scored by its last pair and not by an unpaired base beyond it, that
+          RNA never gets DNA values, and that one misprinted value is put right.
+        </p>
 
         <h2>The Central Dogma as a Pipeline</h2>
         <p>

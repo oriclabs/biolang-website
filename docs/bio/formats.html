@@ -306,6 +306,104 @@ println(total / sum(col(covered, "bases")))</code></pre>
           track made from <code>0.06792</code> reads back as <code>0.06792</code>.
         </p>
 
+        <h2 id="genbank">GenBank and EMBL</h2>
+        <p>
+          <code>read_genbank</code> reads both formats, plain or gzipped, and returns a list of
+          records with the header fields, the references, the sequence and the features. A feature's
+          qualifiers are lists, since a file may repeat one. Positions are 1-based with the end
+          included, as in the file. The example reads phage phiX174, saved from NCBI:
+        </p>
+        <pre><code class="language-biolang">let phage = read_genbank("J02482.gb")[0]
+println(phage.id, phage.organism, phage.topology, phage.length)
+
+for f in phage.features |> filter(|f| f.type == "CDS") |> take(4) {
+  let protein = feature_translate(phage, f)
+  println(f.qualifiers.product[0], f.location, len(protein))
+}
+
+# Any location can be cut out, not only a feature's
+println(len(feature_seq(phage, "complement(join(5300..5386,1..20))")))</code></pre>
+        <pre><code class="language-text">J02482.1 Escherichia phage phiX174 circular 5386
+A join(3981..5386,1..136) 513
+A* join(4497..5386,1..136) 341
+B join(5075..5386,1..51) 120
+K 51..221 56
+107</code></pre>
+        <p>
+          <code>feature_translate</code> uses the feature's own genetic code
+          (<code>/transl_table</code>), reading frame (<code>/codon_start</code>) and exceptions
+          (<code>/transl_except</code>). <code>{table: 2}</code> or <code>{codon_start: 3}</code>
+          overrides them. A location with a part on another sequence needs that sequence in
+          <code>{references: {"J00194.1": sequence}}</code>.
+        </p>
+        <p>
+          <code>genbank(path)</code> streams a large file one record at a time, and
+          <code>parse_genbank(text)</code> takes text. <code>write_genbank</code> writes records from
+          a file or made by hand. A name ending in <code>.embl</code>, or
+          <code>{format: "embl"}</code>, writes EMBL. <code>genbank_text</code> returns the text:
+        </p>
+        <pre><code class="language-biolang">let mine = {
+  id: "MINE.1", seq: dna"ATGAAATAG",
+  features: [{type: "CDS", start: 1, end: 9, strand: "+", qualifiers: {gene: "abc"}}]
+}
+write_genbank([mine], "mine.gb")
+println(genbank_text(mine, {format: "embl"}))</code></pre>
+        <pre><code class="language-text">ID   MINE; SV 1; linear; DNA; STD; UNC; 9 BP.
+XX
+AC   MINE;
+XX
+DE   .
+XX
+KW   .
+XX
+OS   .
+OC   .
+XX
+FH   Key             Location/Qualifiers
+FH
+FT   CDS             1..9
+FT                   /gene="abc"
+XX
+SQ   Sequence 9 BP; 5 A; 0 C; 2 G; 2 T; 0 other;
+     atgaaatag                                                                 9
+//</code></pre>
+
+        <h2 id="blast">BLAST and HMMER Results</h2>
+        <p>
+          <code>read_blast</code> reads BLAST's tables (<code>-outfmt 6</code> and <code>7</code>) and
+          XML (<code>5</code>, <code>14</code> and <code>16</code>), and finds out which it has been
+          given. Each alignment is a row, under BLAST's own column names and with BLAST's positions.
+          <code>parse_blast</code> takes text:
+        </p>
+        <pre><code class="language-biolang">let hits = parse_blast("q1\tP1\t98.2\t56\t1\t0\t3\t58\t11\t66\t2e-30\t104\nq1\tP2\t41.0\t39\t20\t3\t5\t43\t60\t98\t0.8\t22.3")
+println(hits |> filter(|h| h.evalue &lt; 1e-10) |> select("qseqid", "sseqid", "pident", "length", "bitscore"))</code></pre>
+        <pre><code class="language-text">Table: 1 rows x 5 cols
+ qseqid | sseqid | pident | length | bitscore
+ &lt;str>  | &lt;str>  | &lt;dbl>  | &lt;int>  | &lt;dbl>
+ -------+--------+--------+--------+---------
+ q1     | P1     | 98.2   | 56     | 104.0</code></pre>
+        <p>
+          A table written with other columns needs them named as they were to BLAST, as in
+          <code>read_blast("hits.tsv", {columns: "std qlen slen"})</code>. Queries without hits are
+          left out, unless <code>{no_hits: true}</code> asks for a row for each. On the minus strand
+          <code>sstart</code> comes after <code>send</code>, as BLAST writes it.
+        </p>
+        <p>
+          <code>read_hmmer</code> reads the <code>--tblout</code> and <code>--domtblout</code> tables
+          of HMMER3, a row for each target or each domain. <code>parse_hmmer</code> takes text:
+        </p>
+        <pre><code class="language-biolang">read_hmmer("pfam.domtblout")
+  |> filter(|d| d.i_evalue &lt; 0.001)
+  |> select("query", "target", "env_start", "env_end")</code></pre>
+
+        <h2 id="alignment-files">Alignment Files and Structures</h2>
+        <p>
+          Clustal, Stockholm, PHYLIP and aligned FASTA files are read by
+          <a href="alignment.html#read_alignment"><code>read_alignment</code></a>, trees in Newick and
+          Nexus by the functions on the <a href="trees.html">Trees</a> page, and PDB and mmCIF files by
+          <a href="structures.html#read_structure"><code>read_structure</code></a>.
+        </p>
+
         <h2>Format-Specific Readers</h2>
         <p>
           <code>read_fasta</code>, <code>read_fastq</code>, <code>read_bed</code>, <code>read_gff</code> and
@@ -417,7 +515,7 @@ gff("data/annotations.gff")</code></pre>
 
         <h2>Writing Files</h2>
         <p>
-          FASTA, FASTQ, BED, GFF and VCF have writers (SAM, BAM, MAF and bigWig do not). Each takes
+          FASTA, FASTQ, BED, GFF, VCF, <a href="#genbank">GenBank and EMBL</a> have writers (SAM, BAM, MAF and bigWig do not). Each takes
           the records first and the path second, returns the number of records written, and
           compresses the output when the path ends in <code>.gz</code> (as BGZF). For records
           without a <code>quality</code> field, <code>write_fastq</code> writes Q40 (<code>I</code>)

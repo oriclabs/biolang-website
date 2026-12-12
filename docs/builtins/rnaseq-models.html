@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RNA-seq Models — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="builtins/rnaseq-models"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Builtins</a><span class="mx-2">/</span>
+        <span class="text-slate-300">RNA-seq Models</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1 class="text-4xl font-bold text-white mb-2">RNA-seq Models</h1>
+        <p class="text-lg text-slate-400 mb-8">8 functions for differential expression with any design: negative binomial models for counts, moderated linear models for log values, and the transformations and scaling factors that go with them.</p>
+
+        <section class="mb-12" id="overview">
+          <h2 class="text-2xl font-bold text-white">How the Functions Fit Together</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">You have</th><th class="text-left py-2 px-3 text-slate-400">Use</th></tr></thead>
+              <tbody>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3">Raw counts</td><td class="py-2 px-3"><code>model_matrix</code>, then <code>nb_fit</code> and <code>nb_test</code></td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3">Log values: microarrays, log counts per million, protein intensities</td><td class="py-2 px-3"><code>model_matrix</code>, then <code>gene_lm_fit</code> and <code>gene_lm_test</code></td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3">A fit, and want to rank or plot the changes</td><td class="py-2 px-3"><code>nb_shrink</code></td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3">Counts for a PCA, a clustering or a heatmap</td><td class="py-2 px-3"><code>vst</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-slate-400 mt-4">The counts are a table with one column of gene names and one column for each sample, or a Matrix. The blocks on this page run in order and use these two tables:</p>
+          <pre><code class="language-biolang">let samples = table({
+  sample: ["s1", "s2", "s3", "s4", "s5", "s6"],
+  batch:  ["a", "b", "a", "b", "a", "b"],
+  group:  ["control", "control", "control", "treated", "treated", "treated"]
+})
+let counts = table({
+  gene: ["A", "B", "C", "D", "E", "F"],
+  s1: [52, 110, 300, 18, 75, 940],
+  s2: [47, 98, 341, 25, 66, 1010],
+  s3: [61, 121, 288, 12, 81, 890],
+  s4: [210, 105, 310, 20, 70, 1005],
+  s5: [188, 117, 295, 15, 88, 930],
+  s6: [240, 99, 322, 27, 69, 980]
+})</code></pre>
+        </section>
+
+        <section class="mb-12" id="design">
+          <h2 class="text-2xl font-bold text-white">The Design</h2>
+          <p class="text-slate-400 mt-2"><code>model_matrix</code> writes the design matrix of a formula. <code>{rows: "sample"}</code> names its rows, so the samples are matched to the columns of the counts by name. The terms a formula takes are listed under <a href="math-stats.html#formula-lm">model formulas</a>.</p>
+          <pre><code class="language-biolang">let design = model_matrix(samples, "~ batch + group", {rows: "sample"})
+println(table(design))</code></pre>
+          <pre><code class="language-text">Table: 6 rows x 4 cols
+ name  | (Intercept) | batchb | grouptreated
+ &lt;str> | &lt;dbl>       | &lt;dbl>  | &lt;dbl>
+ ------+-------------+--------+-------------
+ s1    | 1.0         | 0.0    | 0.0
+ s2    | 1.0         | 1.0    | 0.0
+ s3    | 1.0         | 0.0    | 0.0
+ s4    | 1.0         | 1.0    | 1.0
+ s5    | 1.0         | 0.0    | 1.0
+ s6    | 1.0         | 1.0    | 1.0</code></pre>
+        </section>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">Counts</h2>
+
+        <section class="mb-12" id="nb_fit">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">nb_fit</span></h2>
+          <p class="text-slate-400 mt-2">Fits a negative binomial model to the raw counts of each gene. Information about the spread is shared between genes, as Love, Huber and Anders (2014) describe. Give it raw counts, not normalised ones.</p>
+          <pre><code class="language-text">nb_fit(counts, design, options?) -> record{genes, coefficients, standard_errors, size_factors, trend, notes, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Default</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">size_factors</td><td class="py-2 px-3">median of ratios</td><td class="py-2 px-3">One number for each sample</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">trend</td><td class="py-2 px-3">"parametric"</td><td class="py-2 px-3">How the dispersion changes with the mean. <code>"mean"</code> uses one value for all genes</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">dispersions</td><td class="py-2 px-3">estimated</td><td class="py-2 px-3">Dispersions to use as given, one for each gene</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">replace_outliers</td><td class="py-2 px-3">from 7 replicates</td><td class="py-2 px-3">Whether outlying counts are replaced before the fit</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">gene_col</td><td class="py-2 px-3">the text column</td><td class="py-2 px-3">The column of genes, needed when it holds numbers</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-biolang">let fit = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample"}))
+println(fit.genes |> select("gene", "base_mean", "dispersion"))
+println(fit.notes)</code></pre>
+          <pre><code class="language-text">Table: 6 rows x 3 cols
+ gene  | base_mean          | dispersion
+ &lt;str> | &lt;dbl>              | &lt;dbl>
+ ------+--------------------+----------------------
+ A     | 131.2129963431919  | 0.009424571921666534
+ B     | 109.19908081084607 | 0.006270818402974064
+ C     | 311.17478260467834 | 0.0028266230655745943
+ D     | 19.526715138275183 | 0.01964992569396954
+ E     | 75.36675713267549  | 0.0076344912304288715
+ F     | 964.5500951720511  | 0.0018338668664310438
+
+[the dispersions do not follow the curve a/mean + b, so one dispersion, their mean, is the trend]</code></pre>
+          <p class="text-slate-400 mt-2">The note is there because six genes are too few for a curve. Read <code>notes</code> before you use a fit.</p>
+        </section>
+
+        <section class="mb-12" id="nb_test">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">nb_test</span></h2>
+          <p class="text-slate-400 mt-2">Tests one contrast of a fit with a Wald test. <code>results</code> has <code>base_mean</code>, <code>log2fc</code>, <code>se</code>, <code>stat</code>, <code>pvalue</code>, <code>padj</code> and <code>status</code> for each gene, and <code>summary</code> counts them.</p>
+          <pre><code class="language-text">nb_test(fit, contrast, options?) -> record{results, summary, contrast, filter_threshold, ...}</code></pre>
+          <table class="w-full text-sm mt-4">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Default</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">threshold</td><td class="py-2 px-3">0</td><td class="py-2 px-3">Test against a log2 fold change of this size, not against no change</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">alternative</td><td class="py-2 px-3">"two_sided"</td><td class="py-2 px-3">Also <code>"greater"</code>, <code>"less"</code> or <code>"within"</code></td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">alpha</td><td class="py-2 px-3">0.1</td><td class="py-2 px-3">The false discovery rate the filter and the summary are for</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">filter</td><td class="py-2 px-3">true</td><td class="py-2 px-3">Leave genes with a low mean out of the adjustment where that finds more</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">cooks</td><td class="py-2 px-3">true</td><td class="py-2 px-3">Give no p-value to a gene with a count far off the fit</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-biolang">let test = nb_test(fit, {factor: "group", level: "treated", versus: "control"})
+println(test.contrast)
+println(test.results |> mutate("log2fc", |r| round(r.log2fc, 3)) |> mutate("found", |r| r.padj &lt; 0.05) |> select("gene", "log2fc", "found", "status"))
+println(test.summary)</code></pre>
+          <pre><code class="language-text">group: treated versus control
+Table: 6 rows x 4 cols
+ gene  | log2fc | found  | status
+ &lt;str> | &lt;dbl>  | &lt;bool> | &lt;str>
+ ------+--------+--------+-------
+ A     | 1.897  | true   | tested
+ B     | -0.133 | false  | tested
+ C     | -0.099 | false  | tested
+ D     | 0.078  | false  | tested
+ E     | -0.065 | false  | tested
+ F     | -0.058 | false  | tested
+
+{down: 0, low_mean: 0, no_counts: 0, outliers: 0, significant: 1, up: 1}</code></pre>
+          <p class="text-slate-400 mt-2">With a <code>threshold</code> the test asks whether the change is larger than that:</p>
+          <pre><code class="language-biolang">let large = nb_test(fit, "grouptreated", {threshold: 1.0})
+println(large.summary.significant)</code></pre>
+          <pre><code class="language-text">1</code></pre>
+          <p class="text-slate-400 mt-2">The table goes on to the plots and to <a href="pdb-enrichment.html#gsea_multilevel">GSEA</a>. <code>ma_plot</code> looks for a column <code>baseMean</code>, so name the one that is there:</p>
+          <pre><code class="language-biolang">volcano(test.results, {p: "padj", title: "Treated and control"}) |> save_svg("volcano.svg")
+ma_plot(test.results, {a: "base_mean"}) |> save_svg("ma.svg")</code></pre>
+        </section>
+
+        <section class="mb-12" id="contrasts">
+          <h2 class="text-2xl font-bold text-white">Contrasts</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Contrast</th><th class="text-left py-2 px-3 text-slate-400">Meaning</th></tr></thead>
+              <tbody>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-xs text-cyan-400">"grouptreated"</td><td class="py-2 px-3">One coefficient, by its name</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-xs text-cyan-400">{factor: "group", level: "b", versus: "a"}</td><td class="py-2 px-3">One category against another, or against the reference when <code>versus</code> is left out</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-xs text-cyan-400">{groupb: 1.0, groupc: -1.0}</td><td class="py-2 px-3">Weights for the coefficients</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-xs text-cyan-400">[0, 1, -1]</td><td class="py-2 px-3">The same as a list, one weight for each coefficient</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-slate-400 mt-2"><code>"~ group"</code> and <code>"~ 0 + group"</code> give the same comparison. When the factor interacts with another variable, the comparison holds where that variable is at its reference, or 0. The result's <code>contrast</code> says so.</p>
+        </section>
+
+        <section class="mb-12" id="nb_shrink">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">nb_shrink</span></h2>
+          <p class="text-slate-400 mt-2">Shrinks the log2 fold changes of one coefficient, for ranking and plotting. Changes that the data say little about move towards 0. The default prior is the one of Zhu, Ibrahim and Love (2018). <code>{prior: "normal"}</code> is the prior of the 2014 paper, and <code>{scale: ...}</code> sets its width.</p>
+          <pre><code class="language-text">nb_shrink(fit, coefficient, options?) -> record{results, prior_scale, ...}</code></pre>
+          <pre><code class="language-biolang">let shrunk = nb_shrink(fit, "grouptreated").results
+println(shrunk |> select("gene", "unshrunk", "log2fc", "posterior_sd"))</code></pre>
+          <pre><code class="language-text">Table: 6 rows x 4 cols
+ gene  | unshrunk             | log2fc               | posterior_sd
+ &lt;str> | &lt;dbl>                | &lt;dbl>                | &lt;dbl>
+ ------+----------------------+----------------------+--------------------
+ A     | 1.897466755269088    | 1.870698974439424    | 0.17191461931828186
+ B     | -0.13306813851283156 | -0.1240131185412019  | 0.14188025797472745
+ C     | -0.09908165956184668 | -0.09629240293518747 | 0.09045314755956152
+ D     | 0.0781715301676236   | 0.05854364407911236  | 0.27183517144628594
+ E     | -0.06518602504321248 | -0.05917056600630314 | 0.16284253431150267
+ F     | -0.05833089136157407 | -0.05752187770756563 | 0.06275633963346078</code></pre>
+          <p class="text-slate-400 mt-2"><code>lfsr</code> is the chance that the sign is wrong, and <code>svalue</code> is its adjusted form. The design needs an intercept, since only then is a coefficient a difference from the reference.</p>
+        </section>
+
+        <section class="mb-12" id="vst">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">vst</span></h2>
+          <p class="text-slate-400 mt-2">Variance-stabilised log2 counts, for PCA, clustering and heatmaps. Give it raw counts, or a fit to use its trend. Do not test these values with <code>nb_fit</code>, which needs the counts.</p>
+          <pre><code class="language-text">vst(counts_or_fit, options?) -> matrix</code></pre>
+          <pre><code class="language-biolang">println(vst(counts))</code></pre>
+          <pre><code class="language-text">Matrix: 6x6
+ [5.8899, 5.7568, 6.1619, 7.7198, 7.5659, 7.8982]
+ [6.8923, 6.7321, 7.0889, 6.7607, 6.9094, 6.6720]
+ [8.2922, 8.4710, 8.3020, 8.2681, 8.1989, 8.3128]
+ [4.5991, 4.9750, 4.2149, 4.6614, 4.3469, 5.0018]
+ [6.3734, 6.2006, 6.5410, 6.2150, 6.5221, 6.1874]
+ [9.9205, 10.0208, 9.9106, 9.9449, 9.8347, 9.8996]</code></pre>
+        </section>
+
+        <section class="mb-12" id="tmm_factors">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">tmm_factors</span></h2>
+          <p class="text-slate-400 mt-2">Trimmed mean of M values scaling factors (Robinson and Oshlack 2010). <code>factors</code> multiply the library sizes. <code>size_factors</code> are ready for <code>nb_fit</code>. Options are <code>reference</code> (a sample), <code>trim_m</code> (0.3), <code>trim_a</code> (0.05) and <code>gene_col</code>.</p>
+          <pre><code class="language-text">tmm_factors(counts, options?) -> record{factors, size_factors, library_sizes, reference, ...}</code></pre>
+          <pre><code class="language-biolang">let tmm = tmm_factors(counts)
+println(tmm.reference, tmm.size_factors |> map(|x| round(x, 3)))
+let by_tmm = nb_fit(counts, model_matrix(samples, "~ group", {rows: "sample"}), {size_factors: tmm.size_factors})
+println(round(nb_test(by_tmm, "grouptreated").results.log2fc[0], 3))</code></pre>
+          <pre><code class="language-text">s3 [0.977, 1.045, 0.936, 1.041, 0.977, 1.029]
+1.948</code></pre>
+        </section>
+
+        <section class="mb-12" id="gene_col">
+          <h2 class="text-2xl font-bold text-white">Genes Named by Numbers</h2>
+          <p class="text-slate-400 mt-2">The genes of a table are named by its one column of text. When they are numbers, such as Entrez identifiers, name the column with <code>gene_col</code>. Without it, a column of whole numbers with a name like an identifier's is an error, as it would be taken for a sample:</p>
+          <pre><code class="language-biolang">let by_entrez = table({entrez: [7157, 672, 1956], s1: [10, 20, 30], s2: [12, 22, 28]})
+println(try { tmm_factors(by_entrez) } catch e { e })
+println(tmm_factors(by_entrez, {gene_col: "entrez"}).factors |> map(|x| round(x, 3)))</code></pre>
+          <pre><code class="language-text">tmm_factors(): column 'entrez' looks like identifiers and not a sample's values; name the column of genes, as in {gene_col: "entrez"}, and leave out other columns that are not samples (if it is a sample, rename it)
+[1.008, 0.992]</code></pre>
+        </section>
+
+        <h2 class="text-2xl font-bold text-white mt-10 mb-6">Log Values</h2>
+
+        <section class="mb-12" id="gene_lm_fit">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">gene_lm_fit</span></h2>
+          <p class="text-slate-400 mt-2">Fits a linear model to the log values of each gene, and moves each gene's variance towards a common value (Smyth 2004, the method of limma's <code>eBayes</code>). The option is <code>gene_col</code>.</p>
+          <pre><code class="language-text">gene_lm_fit(log_expr, design, options?) -> record{coefficients, prior_df, prior_variance, ...}</code></pre>
+          <pre><code class="language-biolang">let arrays = table({sample: ["a1", "a2", "b1", "b2", "c1", "c2"], group: ["a", "a", "b", "b", "c", "c"]})
+let log_expr = table({
+  gene: ["G1", "G2", "G3", "G4"],
+  a1: [5.1, 8.0, 6.2, 3.1], a2: [5.3, 8.2, 6.0, 3.4],
+  b1: [7.0, 8.1, 6.3, 3.0], b2: [7.4, 7.9, 6.1, 3.3],
+  c1: [5.2, 8.0, 4.1, 3.2], c2: [5.0, 8.3, 4.4, 3.0]
+})
+let lm_fit = gene_lm_fit(log_expr, model_matrix(arrays, "~ group", {rows: "sample"}))
+println(round(lm_fit.prior_variance, 4))</code></pre>
+          <pre><code class="language-text">0.0476</code></pre>
+        </section>
+
+        <section class="mb-12" id="gene_lm_test">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">gene_lm_test</span></h2>
+          <p class="text-slate-400 mt-2">A moderated t test of a contrast, written as for <code>nb_test</code>. A list of contrasts gives a moderated F test of all of them together.</p>
+          <pre><code class="language-text">gene_lm_test(fit, contrast) -> record{results, ...}</code></pre>
+          <pre><code class="language-biolang">let b_c = gene_lm_test(lm_fit, {factor: "group", level: "b", versus: "c"})
+println(b_c.results |> mutate("log2fc", |r| round(r.log2fc, 3)) |> mutate("found", |r| r.padj &lt; 0.05) |> select("gene", "log2fc", "found"))
+
+let any_group = gene_lm_test(lm_fit, ["groupb", "groupc"])
+println(any_group.results |> mutate("stat", |r| round(r.stat, 2)) |> mutate("found", |r| r.padj &lt; 0.05) |> select("gene", "stat", "found"))</code></pre>
+          <pre><code class="language-text">Table: 4 rows x 3 cols
+ gene  | log2fc | found
+ &lt;str> | &lt;dbl>  | &lt;bool>
+ ------+--------+-------
+ G1    | 2.1    | true
+ G2    | -0.15  | false
+ G3    | 1.95   | true
+ G4    | 0.05   | false
+
+Table: 4 rows x 3 cols
+ gene  | stat  | found
+ &lt;str> | &lt;dbl> | &lt;bool>
+ ------+-------+-------
+ G1    | 58.91 | true
+ G2    | 0.24  | false
+ G3    | 50.62 | true
+ G4    | 0.24  | false</code></pre>
+        </section>
+
+        <section class="mb-12" id="differential-package">
+          <h2 class="text-2xl font-bold text-white">In One Call</h2>
+          <p class="text-slate-400 mt-2">The <code>differential</code> package puts the steps together. <code>rnaseq_de</code> goes from counts, a sample table and a formula to results, and <code>moderated_de</code> does the same for log values. In the same package <code>de_welch</code> is the new name of <code>de_wald</code>, which runs Welch's t-test on log counts. The old name still works and is deprecated.</p>
+          <pre><code class="language-biolang">import "differential" as de
+let out = de.rnaseq_de(counts, samples, "~ batch + group", {factor: "group", level: "treated"}, {shrink: true})
+println(out.summary)</code></pre>
+          <pre><code class="language-text">{down: 0, low_mean: 0, no_counts: 0, outliers: 0, significant: 1, up: 1}</code></pre>
+        </section>
+
+        <section class="mb-12" id="limits">
+          <h2 class="text-2xl font-bold text-white">Limits and Differences</h2>
+          <p class="text-slate-400 mt-2">These functions are checked against DESeq2, apeglm, edgeR and limma on the engine's test data. That covers the cases compared, not every dataset.</p>
+          <ul>
+            <li>With two or three samples a group, the share of false discoveries runs above the one asked for, as it does with DESeq2. There is little to judge a gene's spread by. Use more samples where you can, or a <code>threshold</code> on the fold change.</li>
+            <li>Dispersions are the peak of the published likelihood. DESeq2's own search stops earlier for many genes, so its dispersions, trend and p-values differ a little from these. Given the same dispersions, the fold changes, standard errors and p-values are the same.</li>
+            <li>The genes marked as outliers are nearly always the ones DESeq2 marks, but not in every case. Outliers are looked for in groups of three or more samples with the same row of the design, so never with a numeric covariate that differs between all samples.</li>
+            <li>In a design with more terms than the compared factor, a gene with no counts in either compared group can show a small fold change with a very large standard error. DESeq2 gives 0 and p = 1.</li>
+            <li>The regularised log, likelihood-ratio tests and <code>voom</code> weights are not here.</li>
+          </ul>
+        </section>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="math-stats.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1"><span>&larr;</span> Math &amp; Statistics</a>
+        <a href="pdb-enrichment.html#gsea_multilevel" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">Enrichment <span>&rarr;</span></a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

@@ -67,14 +67,13 @@
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">pos</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Position column name</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">pvalue</td><td class="py-2 px-3">string</td><td class="py-2 px-3">P-value column name</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">threshold</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Significance threshold (default: 5e-8)</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">suggestive</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Suggestive threshold (default: 1e-5)</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">label_top</td><td class="py-2 px-3">int</td><td class="py-2 px-3">Label top N hits</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">label</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Column with the names to write on the plot</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">highlight</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Names of the variants to mark</td></tr>
             </tbody>
           </table>
           <pre><code class="language-biolang">let gwas = read_csv("data/gwas.csv")
 manhattan(gwas, {
   chrom: "chr", pos: "pos", pvalue: "pvalue",
-  label_top: 5,
   title: "GWAS Manhattan Plot"
 }) |> save_svg("manhattan.svg")</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
@@ -195,10 +194,10 @@ manhattan(gwas, {
 
         <section class="mb-12" id="qq_plot">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">qq_plot</span></h2>
-          <p class="text-slate-400 mt-2">Quantile-quantile plot for p-value distribution assessment. Includes genomic inflation factor (lambda).</p>
+          <p class="text-slate-400 mt-2">Quantile-quantile plot for p-value distribution assessment. Includes genomic inflation factor (lambda). <code>envelope: true</code> adds a confidence band.</p>
           <pre><code class="language-text">qq_plot(pvalues, opts?) -> svg</code></pre>
           <pre><code class="language-biolang">let pvals = gwas |> select("pvalue") |> to_records |> map(|r| r.pvalue)
-qq_plot(pvals, {title: "QQ Plot", show_lambda: true})</code></pre>
+qq_plot(pvals, {title: "QQ Plot", envelope: true})</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <div class="p-4 bg-slate-900/50 flex justify-center">
@@ -257,23 +256,28 @@ qq_plot(pvals, {title: "QQ Plot", show_lambda: true})</code></pre>
 
         <section class="mb-12" id="ideogram">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">ideogram</span></h2>
-          <p class="text-slate-400 mt-2">Chromosome ideogram with banding patterns and highlighted regions.</p>
+          <p class="text-slate-400 mt-2">Chromosome ideogram with banding patterns, from a table of bands.</p>
           <pre><code class="language-text">ideogram(chromosome_bands, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">ideogram("hg38", [
-  {chrom: "chr17", start: 43044295, end: 43170245, label: "BRCA1", color: "red"},
-  {chrom: "chr13", start: 32315474, end: 32400266, label: "BRCA2", color: "blue"}
-])</code></pre>
+          <pre><code class="language-biolang"># A table of bands. These three are a simplified chromosome 17
+ideogram(table({
+  chrom: ["chr17", "chr17", "chr17"],
+  start: [0, 10800000, 25100000],
+  end: [10800000, 25100000, 83257441],
+  stain: ["gneg", "gpos75", "gneg"]
+}), {title: "Chromosome 17"})</code></pre>
         </section>
 
         <section class="mb-12" id="circos">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">circos</span></h2>
-          <p class="text-slate-400 mt-2">Circular genome plot with multiple data tracks (links, scatter, histogram, heatmap).</p>
-          <pre><code class="language-text">circos(tracks, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">circos([
-  {type: "ideogram", genome: "hg38"},
-  {type: "scatter", data: gwas_hits, r_inner: 0.7, r_outer: 0.9},
-  {type: "links", data: translocations, color: "red"}
-], {title: "Structural Variants"})</code></pre>
+          <p class="text-slate-400 mt-2">Circular genome plot. The data is a record with <code>segments</code> and, if wanted, <code>links</code> and <code>tracks</code> (bar, line, point or heatmap).</p>
+          <pre><code class="language-text">circos(data, opts?) -> svg</code></pre>
+          <pre><code class="language-biolang">circos({
+  segments: table({chrom: ["chr1", "chr2"], end: [248956422, 242193529]}),
+  links: table({
+    source_chrom: ["chr1"], source_start: [1000000], source_end: [5000000],
+    target_chrom: ["chr2"], target_start: [9000000], target_end: [12000000]
+  })
+}, {title: "Structural Variants"})</code></pre>
         </section>
 
         <section class="mb-12" id="hic_map">
@@ -352,9 +356,9 @@ oncoprint(muts, {
 
         <section class="mb-12" id="violin">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">violin</span></h2>
-          <p class="text-slate-400 mt-2">Violin plot showing distribution shape. Data is a record of <code>{group_name: [values]}</code> or a table.</p>
+          <p class="text-slate-400 mt-2">Violin plot showing distribution shape. Data is a table with a column for each group, or a list of numbers.</p>
           <pre><code class="language-text">violin(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">violin({"WT": [30,32,28,35], "KO": [22,25,20,18]}, {title: "Expression"})</code></pre>
+          <pre><code class="language-biolang">violin(table({WT: [30, 32, 28, 35], KO: [22, 25, 20, 18]}), {ylab: "Expression"})</code></pre>
         </section>
 
         <section class="mb-12" id="density">

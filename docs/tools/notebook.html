@@ -201,6 +201,38 @@ let reference = "GRCh38"
           format for compatibility with the Jupyter ecosystem.
         </p>
 
+        <h3 id="jupyter-cells">BioLang cells in a Python notebook</h3>
+        <p>
+          With the <a href="python.html">Python package</a> installed, <code>%load_ext biolang</code>
+          lets a cell of a Jupyter, Colab or VS Code notebook hold BioLang.
+        </p>
+        <pre><code class="language-python"># First cell
+%load_ext biolang
+counts = [
+    {"gene": "TP53", "control": 120, "treated": 310},
+    {"gene": "MYC", "control": 45, "treated": 50},
+    {"gene": "EGFR", "control": 300, "treated": 90},
+]</code></pre>
+        <pre><code class="language-text">%%biolang -i counts -o changed
+let changed = table(counts)
+  |&gt; mutate("fold", |r| r.treated / r.control)
+  |&gt; filter(|r| r.fold &gt;= 2.0 or r.fold &lt;= 0.5)
+changed</code></pre>
+        <pre><code class="language-text">Table 2 x 4
+gene  control  treated  fold
+TP53  120      310      2.5833333333333335
+EGFR  300      90       0.3</code></pre>
+        <pre><code class="language-python"># A later cell: changed is now a Python variable
+n = %biolang nrow(changed)
+print(n)    # 2</code></pre>
+        <ul>
+          <li><code>-i name</code> gives a Python variable to the cell, and <code>-i genes=adata.var</code> gives it under another name.</li>
+          <li><code>-o name</code> brings a BioLang variable back to Python.</li>
+          <li>The cells and <code>bl.eval()</code> share one session, so a variable of one cell is there in the next. <code>--reset</code> starts a new session.</li>
+          <li>The last value of a cell is shown, a table as a table and a plot as a figure. An error stops &ldquo;Run All&rdquo;, as a Python error does.</li>
+          <li>The notebook colours the cells as Python.</li>
+        </ul>
+
         <h3>Import from Jupyter</h3>
         <pre><code class="language-bash"># Convert .ipynb to .bln (prints to stdout)
 bl notebook experiment.ipynb --from-ipynb > experiment.bln</code></pre>

@@ -24,7 +24,7 @@
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">PDB, PubMed &amp; Enrichment</h1>
         <p class="text-lg text-slate-400 mb-8">
-          11 builtins for querying protein structures from the RCSB PDB, searching
+          15 builtins for querying protein structures from the RCSB PDB, searching
           biomedical literature via PubMed, and running gene set enrichment analysis.
           All functions return structured records or tables ready for piping.
         </p>
@@ -297,42 +297,54 @@ println(gene_sets["GO:0006915"])  # ["BAX", "BCL2", "CASP3", "CASP9", "TP53"]</c
           </div>
         </section>
 
+        <!-- parse_gmt -->
+        <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="parse_gmt">
+          <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
+            <code class="text-violet-400 font-semibold">parse_gmt(text)</code>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String &rarr; Map</span>
+          </div>
+          <div class="p-4">
+            <p class="text-sm text-slate-400 mb-3">
+              Reads gene sets from GMT text you already have, as <code>read_gmt</code> does
+              from a file.
+            </p>
+            <pre><code class="language-biolang">println(parse_gmt("SET_A\tnote\tTP53\tMYC\nSET_B\tnote\tEGFR\tKRAS\n"))</code></pre>
+            <pre><code class="language-text">{SET_A: [TP53, MYC], SET_B: [EGFR, KRAS]}</code></pre>
+          </div>
+        </section>
+
         <!-- enrich (ORA) -->
         <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="enrich">
           <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
             <code class="text-violet-400 font-semibold">enrich(genes, gene_sets, background)</code>
-            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">List, Record, List &rarr; Table</span>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">List, Map, Int &rarr; Table</span>
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
               Performs over-representation analysis (ORA) using the hypergeometric test.
-              Tests whether each gene set is enriched in your gene list relative to the
-              background. Returns a table with columns: <code>term</code>,
-              <code>overlap</code>, <code>set_size</code>, <code>p_value</code>,
+              Tests whether each gene set is enriched in your gene list relative to a
+              background of so many genes, such as all the genes measured. Returns a table with
+              columns: <code>term</code>, <code>overlap</code>, <code>p_value</code>,
               <code>fdr</code> (Benjamini-Hochberg adjusted), and <code>genes</code>
               (the overlapping gene symbols). Rows are sorted by p-value ascending.
             </p>
             <pre><code class="language-biolang">let de_genes = ["TP53", "BRCA1", "CDK2", "CASP3", "BAX", "BCL2", "MYC"]
 let gene_sets = read_gmt("c5.go.bp.v2024.1.symbols.gmt")
-let background = read_lines("all_expressed_genes.txt")
+let background = len(read_lines("all_expressed_genes.txt"))    # a number
 
 let ora = enrich(de_genes, gene_sets, background)
 ora
   |> filter(|r| r.fdr &lt; 0.05)
   |> println()
 
-#  term           | overlap | set_size | p_value  | fdr     | genes
-# ----------------+---------+----------+----------+---------+-----------------------
-#  GO:0006915     | 4       | 312      | 1.2e-06  | 3.4e-04 | TP53,BAX,BCL2,CASP3
-#  GO:0008219     | 3       | 198      | 8.7e-05  | 0.012   | TP53,BAX,CASP3
-#  ...</code></pre>
+# One row for each gene set: term, overlap, p_value, fdr, genes</code></pre>
           </div>
         </section>
 
         <!-- gsea -->
         <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="gsea">
           <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
-            <code class="text-violet-400 font-semibold">gsea(ranked_genes, gene_sets)</code>
+            <code class="text-violet-400 font-semibold">gsea(ranked_genes, gene_sets, seed?)</code>
             <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, Record &rarr; Table</span>
           </div>
           <div class="p-4">
@@ -344,7 +356,8 @@ ora
               compute enrichment scores and significance. Returns a table with:
               <code>term</code>, <code>es</code> (enrichment score), <code>nes</code>
               (normalized ES), <code>p_value</code>, <code>fdr</code>, and
-              <code>leading_edge</code> (the core enrichment genes).
+              <code>leading_edge</code> (the core enrichment genes). No p-value is below 1/1001;
+              <a href="#gsea_multilevel"><code>gsea_multilevel</code></a> estimates smaller ones.
             </p>
             <pre><code class="language-biolang"># Prepare ranked gene list (e.g., from differential expression)
 let de_results = read_tsv("de_results.tsv")
@@ -358,13 +371,127 @@ let gene_sets = read_gmt("h.all.v2024.1.symbols.gmt")
 let gsea_results = gsea(ranked, gene_sets)
 gsea_results
   |> filter(|r| r.fdr &lt; 0.25)
-  |> println()
+  |> println()</code></pre>
+          </div>
+        </section>
 
-#  term                      | es    | nes   | p_value | fdr   | leading_edge
-# ---------------------------+-------+-------+---------+-------+-------------------
-#  HALLMARK_APOPTOSIS        | 0.62  | 2.14  | 0.0     | 0.002 | BAX,CASP3,TP53...
-#  HALLMARK_P53_PATHWAY      | 0.58  | 2.01  | 0.001   | 0.008 | CDKN1A,MDM2,BAX...
-#  HALLMARK_MYC_TARGETS_V1   | -0.45 | -1.87 | 0.002   | 0.015 | NOP56,RRP1,NPM1...</code></pre>
+        <!-- gsea_multilevel -->
+        <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="gsea_multilevel">
+          <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
+            <code class="text-violet-400 font-semibold">gsea_multilevel(ranked, sets, options?)</code>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, Map &rarr; Record</span>
+          </div>
+          <div class="p-4">
+            <p class="text-sm text-slate-400 mb-3">
+              <code>gsea</code> counts among 1000 random sets, so none of its p-values is below
+              1/1001. <code>gsea_multilevel</code> estimates small p-values with the adaptive
+              multilevel split of fgsea, and gives their error. <code>results</code> has
+              <code>term</code>, <code>size</code>, <code>es</code>, <code>nes</code>,
+              <code>p_value</code>, <code>fdr</code>, <code>log2_error</code> and
+              <code>leading_edge</code>. <code>left_out</code> lists the sets that were too small or
+              too large, and <code>notes</code> says what else to know about the run.
+            </p>
+            <div class="overflow-x-auto">
+              <table>
+                <thead>
+                  <tr><th>Option</th><th>Default</th><th>Description</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>min_size</code>, <code>max_size</code></td><td>15, 500</td><td>Limits for the genes of a set that are in the ranking</td></tr>
+                  <tr><td><code>gene_col</code>, <code>score_col</code></td><td>"gene", "score"</td><td>The columns to read, such as <code>score_col: "stat"</code> for a result of <code>nb_test</code></td></tr>
+                  <tr><td><code>weight</code></td><td>1</td><td>Power of the score in the walk; 0 gives every gene the same weight</td></tr>
+                  <tr><td><code>ties</code></td><td>"together"</td><td>Genes of equal score are one step, so their order does not matter. <code>"in_order"</code> keeps the order of the table, as fgsea does</td></tr>
+                  <tr><td><code>permutations</code></td><td>1000</td><td>Random sets in the first step</td></tr>
+                  <tr><td><code>sample_size</code></td><td>101</td><td>Higher gives a smaller error and takes longer</td></tr>
+                  <tr><td><code>smallest_p</code></td><td>1e-50</td><td>Where the search for a smaller p-value stops</td></tr>
+                  <tr><td><code>seed</code></td><td>fixed</td><td>Seed of the random numbers</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <pre><code class="language-biolang">let genes = range(1, 201) |> map(|i| "G" + str(i))
+let ranked = table({gene: genes, score: range(1, 201) |> map(|i| (100.5 - i) / 25)})
+let sets = {
+  UP: range(1, 21) |> map(|i| "G" + str(i * 2)),
+  MIXED: range(1, 21) |> map(|i| "G" + str(i * 10)),
+  SMALL: ["G1", "G5", "G9"]
+}
+let out = gsea_multilevel(ranked, sets)
+println(out.results |> mutate("log10_p", |r| round(log10(r.p_value), 1)) |> mutate("nes", |r| round(r.nes, 2)) |> select("term", "size", "nes", "log10_p"))
+println(out.left_out)
+println(gsea(ranked, sets) |> select("term", "p_value"))</code></pre>
+            <pre><code class="language-text">Table: 2 rows x 4 cols
+ term  | size  | nes   | log10_p
+ &lt;str> | &lt;int> | &lt;dbl> | &lt;dbl>
+ ------+-------+-------+--------
+ UP    | 20    | 3.1   | -12.1
+ MIXED | 20    | -0.69 | -0.1
+
+Table: 1 rows x 3 cols
+ term  | size  | reason
+ &lt;str> | &lt;int> | &lt;str>
+ ------+-------+-----------------------------------
+ SMALL | 3     | fewer than 15 genes in the ranking
+
+Table: 3 rows x 2 cols
+ term  | p_value
+ &lt;str> | &lt;dbl>
+ ------+---------------------
+ UP    | 0.000999000999000999
+ SMALL | 0.000999000999000999
+ MIXED | 0.44255744255744256</code></pre>
+            <p class="text-sm text-slate-400 mt-3">
+              <code>log2_error</code> is the standard error of the base-2 logarithm of the p-value.
+              The scores and p-values are checked against fgsea on a simulated ranking of 2000
+              genes and 40 sets. The numbers are random estimates, so two programs, or two seeds,
+              give p-values that differ a little.
+            </p>
+          </div>
+        </section>
+
+        <!-- running_enrichment -->
+        <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="running_enrichment">
+          <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
+            <code class="text-violet-400 font-semibold">running_enrichment(ranked, genes, options?)</code>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, List &rarr; Record</span>
+          </div>
+          <div class="p-4">
+            <p class="text-sm text-slate-400 mb-3">
+              The running sum of one gene set, as numbers: <code>es</code>, <code>at</code> (the
+              genes passed at its furthest point), <code>size</code>, <code>leading_edge</code>,
+              <code>ranks</code> and <code>curve</code>, a table to plot. It takes
+              <code>weight</code>, <code>ties</code>, <code>gene_col</code> and
+              <code>score_col</code>, as above.
+            </p>
+            <pre><code class="language-biolang">let walk = running_enrichment(ranked, sets.UP)
+println(round(walk.es, 3), walk.at, walk.leading_edge |> take(4))
+println(walk.curve |> head(4))</code></pre>
+            <pre><code class="language-text">0.889 40 [G2, G4, G6, G8]
+Table: 4 rows x 2 cols
+ genes_passed | running_sum
+ &lt;int>        | &lt;dbl>
+ -------------+----------------------
+ 0            | 0.0
+ 1            | -0.005555555555555556
+ 2            | 0.056394129979035645
+ 3            | 0.05083857442348009</code></pre>
+          </div>
+        </section>
+
+        <!-- gsea_plot -->
+        <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="gsea_plot">
+          <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
+            <code class="text-violet-400 font-semibold">gsea_plot(ranked, genes, options?)</code>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, List &rarr; SVG</span>
+          </div>
+          <div class="p-4">
+            <p class="text-sm text-slate-400 mb-3">
+              Draws the running sum of one gene set, with the places of its genes and the scores
+              of the ranking below it. The options are those of <code>running_enrichment</code>
+              and <code>title</code>, <code>subtitle</code>, <code>caption</code>,
+              <code>width</code>, <code>height</code>, <code>theme</code> and
+              <code>format</code> (<code>svg</code>, <code>html</code> or <code>ascii</code>).
+            </p>
+            <pre><code class="language-biolang">gsea_plot(ranked, sets.UP, {title: "UP"}) |> save_svg("gsea_up.svg")</code></pre>
           </div>
         </section>
 
@@ -409,8 +536,8 @@ let sig_genes = de
   |> filter(|r| r.padj &lt; 0.05 and abs(r.log2fc) > 1.0)
   |> map(|r| r.gene)
 
-# All tested genes as background
-let background = de |> map(|r| r.gene)
+# The number of tested genes is the background
+let background = nrow(de)
 
 # Load GO Biological Process gene sets
 let go_bp = read_gmt("c5.go.bp.v2024.1.symbols.gmt")
@@ -496,6 +623,10 @@ sig_gsea |> write_tsv("gsea_significant.tsv")</code></pre>
             <tbody>
               <tr><td><code>read_gmt(path)</code></td><td>Record</td><td>Load GMT file as {set_name: [genes]} record</td></tr>
               <tr><td><code>enrich(genes, sets, bg)</code></td><td>Table</td><td>Over-representation analysis (hypergeometric + BH FDR)</td></tr>
+              <tr><td><code>gsea_multilevel(ranked, sets, options?)</code></td><td>Record</td><td>GSEA with estimates of small p-values and set size limits</td></tr>
+              <tr><td><code>running_enrichment(ranked, genes, options?)</code></td><td>Record</td><td>The running sum of one set, as numbers</td></tr>
+              <tr><td><code>gsea_plot(ranked, genes, options?)</code></td><td>SVG</td><td>Figure of the running sum</td></tr>
+              <tr><td><code>parse_gmt(text)</code></td><td>Map</td><td><code>read_gmt</code> for text</td></tr>
               <tr><td><code>gsea(ranked, sets)</code></td><td>Table</td><td>Gene Set Enrichment Analysis (permutation test, 1000 perms)</td></tr>
             </tbody>
           </table>

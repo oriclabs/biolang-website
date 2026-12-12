@@ -53,6 +53,7 @@ bl.mean([1.0, 2.0, 4.5])                   # 2.5</code></pre>
     top = s.eval(&quot;counts |&gt; filter(|r| r.count &gt; 100)&quot;)
     top.to_pandas()</code></pre>
 <p>Errors raise <code>BioLangError</code>; <code>.kind</code> names the error. Ctrl-C stops a running call. What BioLang prints goes to <code>sys.stdout</code> as it is printed.</p>
+<p>In Jupyter, <code>%load_ext biolang</code> adds <code>%%biolang</code> cells; see <code>biolang.jupyter</code>.</p>
 <h2 id="contents">Contents</h2>
 <ul>
 <li><a href="#module">Module functions</a>: <a href="#bl-session"><code>session()</code></a>, <a href="#bl-eval"><code>eval()</code></a>, <a href="#bl-call"><code>call()</code></a>, <a href="#bl-version"><code>version()</code></a>, <a href="#bl-version-attr"><code>__version__</code></a>, <a href="#bl-getattr"><code>Any builtin</code></a></li>

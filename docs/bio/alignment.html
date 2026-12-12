@@ -250,11 +250,10 @@ hits |> sort(|a, b| b.score - a.score) |> head(10) |> each(println)</code></pre>
 
         <h2 id="consensus">consensus(seqs)</h2>
         <p>
-          Build a plurality-vote consensus string from a list of already-aligned nucleotide
-          sequences. Each column counts <code>A</code>, <code>C</code>, <code>G</code> and
-          <code>T</code> (<code>U</code> counts as <code>T</code>); gaps and other characters are
-          not counted, and a tie goes to the first of A, C, G, T. A column with none of the four,
-          such as an all-gap column, comes out as <code>A</code>, so remove those columns first.
+          The most common letter in each column of aligned sequences: DNA, RNA, protein or text, in a
+          list or in an alignment from <code>read_alignment()</code>. Gaps (<code>-</code> and
+          <code>.</code>) are not counted, a column of gaps gives <code>-</code>, and a tie goes to
+          the letter that sorts first.
           In the example below the fifth column has one <code>T</code> and two gaps, so it is
           <code>T</code>.
         </p>
@@ -304,8 +303,77 @@ print(result)                # plurality vote</code></pre>
         </div>
         <!-- /block-equivalents -->
 
+        <h2 id="read_alignment">read_alignment(path, options?)</h2>
+        <p>
+          Reads the one alignment of a Clustal, Stockholm, PHYLIP or aligned FASTA file, plain or
+          gzipped, and finds out which it is. The result is the record <code>msa()</code> gives:
+          <code>names</code>, <code>sequences</code>, <code>n_seqs</code> and <code>length</code>,
+          with the <code>format</code> that was found.
+        </p>
+        <pre><code class="language-biolang">write_text("family.afa", ">human\nACGT-ACGT\n>mouse\nACGTTACGT\n>rat\nACGT-ACGG\n")
+let aln = read_alignment("family.afa")
+println(aln)
+println(consensus(aln))</code></pre>
+        <pre><code class="language-text">{format: fasta, length: 9, n_seqs: 3, names: [human, mouse, rat], sequences: [ACGT-ACGT, ACGTTACGT, ACGT-ACGG]}
+ACGTTACGT</code></pre>
+        <p>
+          The sequences of an aligned FASTA file must all have the same length. Their name is the
+          first word of the header. The error names a sequence that does not fit:
+        </p>
+        <pre><code class="language-biolang">println(try { parse_alignment(">a\nACGT\n>b\nACG\n") } catch e { e })</code></pre>
+        <pre><code class="language-text">parse_alignment(): line 3: "b" has 3 letters and "a" has 4, so these sequences are not aligned; msa() aligns them</code></pre>
+        <ul>
+          <li><code>parse_alignment(text)</code> reads text you already have.</li>
+          <li><code>alignments(path)</code> streams a file of many alignments, such as Pfam.</li>
+          <li><code>{format: "stockholm"}</code> insists on one format.</li>
+          <li>A Stockholm file also has <code>annotations</code>, <code>sequence_annotations</code>, <code>residue_annotations</code> and <code>column_annotations</code>. A Clustal file has <code>conservation</code>.</li>
+          <li>A PHYLIP file does not say how it is laid out. If it can be read in two ways, that is an error, which <code>{names: "strict"}</code> or <code>"relaxed"</code> and <code>{layout: "interleaved"}</code> or <code>"sequential"</code> settle.</li>
+        </ul>
+
+        <h2 id="write_alignment">write_alignment(alignment, path, options?)</h2>
+        <p>
+          Writes the same four formats. The extension chooses one: <code>.aln</code>,
+          <code>.sto</code>, <code>.phy</code>, <code>.fa</code>, <code>.fasta</code> or
+          <code>.afa</code>, or <code>{format: ...}</code> names it. A name ending in
+          <code>.gz</code> is compressed. <code>alignment_text()</code> returns the text instead.
+        </p>
+        <pre><code class="language-biolang">write_alignment(aln, "family.phy")
+println(read_text("family.phy"))
+println(alignment_text(aln, {format: "stockholm"}))</code></pre>
+        <pre><code class="language-text"> 3 9
+human     ACGT-ACGT
+mouse     ACGTTACGT
+rat       ACGT-ACGG
+
+# STOCKHOLM 1.0
+human ACGT-ACGT
+mouse ACGTTACGT
+rat   ACGT-ACGG
+//</code></pre>
+
+        <h2 id="conservation_scores">conservation_scores(alignment)</h2>
+        <p>
+          One score for each column: 1 when all letters are the same, and near 0 when the letters in
+          it are about equally common.
+          Gaps are left out, and a column of gaps scores 0. Like <code>distance_matrix()</code> and
+          <code>neighbor_joining()</code> it also takes the table of <code>read_fasta()</code>:
+        </p>
+        <pre><code class="language-biolang">let reads = read_fasta("family.afa")
+println(conservation_scores(reads) |> map(|x| round(x, 2)))
+println(distance_matrix(reads))</code></pre>
+        <pre><code class="language-text">[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.08]
+Matrix: 3x3
+ [0.0000, 0.0000, 0.1250]
+ [0.0000, 0.0000, 0.1250]
+ [0.1250, 0.1250, 0.0000]</code></pre>
+        <p>
+          The distance models and the trees built from them are on the
+          <a href="trees.html">Trees</a> page.
+        </p>
+
         <h2>See also</h2>
         <ul>
+          <li><a href="trees.html">Trees</a> — distances, neighbour joining and rooting</li>
           <li><a href="sequences.html">Sequences</a> — sequence types and basic operations</li>
           <li><a href="motifs.html">Motifs &amp; Pattern Finding</a> — IUPAC-aware search</li>
           <li><a href="advanced.html">Advanced Sequence Analysis</a> — GC skew, entropy, windows</li>
