@@ -27,7 +27,9 @@
           Tables are a first-class data type in BioLang, designed for the tabular data that
           dominates bioinformatics workflows. BioLang provides dplyr-inspired verbs &mdash;
           <code>select</code>, <code>filter</code>, <code>mutate</code>, <code>group_by</code>,
-          <code>summarize</code>, <code>sort_by</code>, and <code>join</code>
+          <code>summarize</code>, <code>sort_by</code>/<code>arrange</code>, and the joins
+          (<code>inner_join</code>, <code>left_join</code>, <code>right_join</code>,
+          <code>outer_join</code>, <code>semi_join</code>, <code>anti_join</code>)
           &mdash; that compose naturally with pipes.
         </p>
 
@@ -104,7 +106,8 @@ println(enriched)</code></pre>
 
         <h2>Sorting</h2>
         <p>
-          Use <code>sort_by</code> to sort rows with a comparison closure, or
+          Use <code>sort_by</code> to sort rows with a key closure (one parameter) or a comparison
+          closure (two parameters), or
           <code>arrange</code> to sort by column names:
         </p>
         <pre><code class="language-biolang">let data = from_records([
@@ -145,8 +148,8 @@ println(summary)</code></pre>
 
         <h2>Count By</h2>
         <p>
-          <code>count_by</code> counts the number of rows for each distinct value
-          in a column:
+          <code>count_by</code> counts the number of rows for each distinct value in a column. It
+          returns a list of <code>{key, count}</code> records, most frequent first:
         </p>
         <pre><code class="language-biolang">let data = from_records([
   {gene: "BRCA1", impact: "HIGH"},
@@ -171,7 +174,7 @@ println(counts)</code></pre>
 
 let scores = col(data, "score")
 println(scores)        # [0.95, 0.88, 0.91]
-println(mean(scores))  # 0.9133...</code></pre>
+println(mean(scores))  # 0.9133333333333333</code></pre>
 
         <h2>Joins</h2>
         <p>
@@ -200,8 +203,10 @@ println(enriched)</code></pre>
 
         <h3>bio_join for Multi-Omics</h3>
         <p>
-          <code>bio_join</code> auto-detects common biological key columns (gene, chrom,
-          transcript_id, etc.) so you don't need to specify the key:
+          <code>bio_join</code> finds a shared key column among gene, gene_id, gene_name, symbol,
+          ensembl_id, uniprot_id, accession, id and name (ignoring case and Ensembl version
+          suffixes), so you don't need to name it. An optional third argument names the key, and
+          a fourth chooses inner (the default), left, right or outer:
         </p>
         <pre><code class="language-biolang">let rnaseq = from_records([
   {gene: "BRCA1", fpkm: 12.5},
@@ -233,7 +238,7 @@ data
   {gene: "TP53", log2fc: -1.8, pvalue: 0.005}
 ])
 
-# Write to CSV (table first, path second)
+# Write to CSV (table first, path second). The folder must already exist.
 write_csv(data, "output/results.csv")
 
 # Or with pipe syntax

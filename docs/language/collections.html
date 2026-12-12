@@ -24,7 +24,7 @@
       <article class="prose prose-invert max-w-none">
         <h1>Collections</h1>
         <p>
-          BioLang provides two core collection types: <strong>Lists</strong> (ordered sequences)
+          The main collection types are <strong>Lists</strong> (ordered sequences)
           and <strong>Records</strong> (named field collections). Both support functional
           operations via pipes and are used throughout bioinformatics workflows.
         </p>
@@ -120,10 +120,10 @@ let result = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
   |> map(|x| x * x)
 println(result)   # [4, 16, 36, 64, 100]</code></pre>
 
-        <h3>Comprehension-like Patterns</h3>
+        <h3>Comprehensions</h3>
         <p>
-          BioLang uses <code>range()</code> with <code>map</code> and <code>filter</code>
-          to achieve comprehension-like patterns:
+          List comprehensions work, <code>[x * x for x in range(10) if x % 2 == 0]</code>, and so
+          does <code>range()</code> piped into <code>map</code> and <code>filter</code>:
         </p>
         <pre><code class="language-biolang"># Generate squares of 0..9
 let squares = range(10) |> map(|i| i * i)
@@ -205,7 +205,7 @@ println(descending)   # [5, 4, 3, 1, 1]</code></pre>
 # Length
 println(len(data))   # 5
 
-# take / skip
+# take / drop
 let first_three = take(data, 3)
 println(first_three)   # [10, 20, 30]
 

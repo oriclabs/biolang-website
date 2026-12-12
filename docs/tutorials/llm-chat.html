@@ -95,8 +95,8 @@ export OPENAI_MODEL="gpt-4o"</code></pre>
         <h2>Step 2: Ask a question with <code>chat()</code></h2>
         <p>
           The <code>chat()</code> function sends a message to the LLM and returns the
-          response as a string. It uses a bioinformatics-aware system prompt, so it
-          understands BioLang syntax and genomics concepts.
+          response as a string. Its system prompt describes BioLang's pipe syntax and main
+          builtins and asks for concise, practical answers.
         </p>
         <pre><code class="language-biolang"># requires: LLM API key (ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL)
 # Simple question
@@ -110,8 +110,8 @@ println(advice)</code></pre>
         <!-- Step 3 -->
         <h2>Step 3: Pass context to the LLM</h2>
         <p>
-          The real power of <code>chat()</code> is the optional second argument — you can
-          pass any BioLang value as context. The LLM sees it alongside your question.
+          <code>chat()</code> takes an optional second argument: any BioLang value, sent
+          as context after your question (see <a href="#context-types" class="text-violet-400 hover:underline">Context types</a> below).
         </p>
         <pre><code class="language-biolang"># requires: LLM API key (ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL)
 # Pass a data summary as context
@@ -145,17 +145,18 @@ println(fix)</code></pre>
         <!-- Step 4 -->
         <h2>Step 4: Generate code with <code>chat_code()</code></h2>
         <p>
-          <code>chat_code()</code> returns pure BioLang code — no explanations, no markdown
-          fences. It's designed for code generation that you can evaluate or save.
+          <code>chat_code()</code> asks the model for BioLang code only, with no explanations
+          or markdown fences. The reply is returned as the model wrote it, so read it, and
+          run it, before you rely on it.
         </p>
         <pre><code class="language-biolang"># requires: LLM API key (ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL)
 # Generate a script from a description
 let code = chat_code("Read a FASTQ file, filter reads with mean Phred > 30, and print the count")
 println(code)
-# Output (pure BioLang code):
+# A reply might look like this (replies vary):
 # let reads = read_fastq("input.fastq")
 #   |> filter(|r| mean_phred(r.quality) > 30)
-# print(f"Passing reads: {len(reads)}")</code></pre>
+# println(f"Passing reads: {len(reads)}")</code></pre>
         <pre><code class="language-biolang"># requires: LLM API key (ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL)
 # Generate code with context about your data
 let schema = {
@@ -178,7 +179,9 @@ println(pipeline_code)</code></pre>
         <pre><code class="language-biolang"># requires: LLM API key (ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL)
 let models = llm_models()
 println(models)
-# {provider: "anthropic", model: "claude-sonnet-4-20250514"}</code></pre>
+# With ANTHROPIC_API_KEY set:
+# {base_url: ..., configured: true, env_vars: [...], model: claude-sonnet-4-20250514, provider: anthropic}
+# With no provider set: configured is false and provider and model are nil</code></pre>
 
         <!-- Step 6 -->
         <h2>Step 6: Real-world patterns</h2>
@@ -197,8 +200,8 @@ println(summary)</code></pre>
 
         <h3>Explain a variant</h3>
         <pre><code class="language-biolang"># requires: internet connection, LLM API key (ANTHROPIC_API_KEY, OPENAI_API_KEY, or OLLAMA_MODEL)
-let v = variant("chr17", 7674220, "G", "A")
-let vep = ensembl_vep("17:7674220:G:A")
+# ensembl_vep takes HGVS notation
+let vep = ensembl_vep("17:g.7674220C>T")
 
 let explanation = chat("What is the clinical significance of this TP53 variant?", vep)
 println(explanation)</code></pre>
@@ -238,7 +241,7 @@ if result == nil {
 }</code></pre>
 
         <!-- Supported context types -->
-        <h2>Context types</h2>
+        <h2 id="context-types">Context types</h2>
         <p>
           The second argument to <code>chat()</code> and <code>chat_code()</code> accepts
           any BioLang value. Here's how each type is formatted for the LLM:
@@ -273,8 +276,8 @@ if result == nil {
             </thead>
             <tbody class="divide-y divide-slate-800">
               <tr><td class="py-3 px-4 font-mono">chat(message, context?)</td><td class="py-3 px-4">Send a question to the LLM, get a natural language response</td></tr>
-              <tr><td class="py-3 px-4 font-mono">chat_code(message, context?)</td><td class="py-3 px-4">Generate pure BioLang code from a description</td></tr>
-              <tr><td class="py-3 px-4 font-mono">llm_models()</td><td class="py-3 px-4">Show configured provider and model</td></tr>
+              <tr><td class="py-3 px-4 font-mono">chat_code(message, context?)</td><td class="py-3 px-4">Ask for BioLang code only, from a description</td></tr>
+              <tr><td class="py-3 px-4 font-mono">llm_models()</td><td class="py-3 px-4">Record with <code>configured</code>, <code>provider</code>, <code>model</code>, <code>base_url</code> and <code>env_vars</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -295,7 +298,9 @@ if result == nil {
               <tr><td class="py-3 px-4 font-mono">ANTHROPIC_MODEL</td><td class="py-3 px-4">Anthropic</td><td class="py-3 px-4">Model override (default: claude-sonnet-4-20250514)</td></tr>
               <tr><td class="py-3 px-4 font-mono">OPENAI_API_KEY</td><td class="py-3 px-4">OpenAI</td><td class="py-3 px-4">API key</td></tr>
               <tr><td class="py-3 px-4 font-mono">OPENAI_MODEL</td><td class="py-3 px-4">OpenAI</td><td class="py-3 px-4">Model override (default: gpt-4o)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">OPENAI_BASE_URL</td><td class="py-3 px-4">OpenAI</td><td class="py-3 px-4">Custom OpenAI endpoint</td></tr>
               <tr><td class="py-3 px-4 font-mono">OLLAMA_MODEL</td><td class="py-3 px-4">Ollama</td><td class="py-3 px-4">Model name (e.g. llama3, mistral)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">OLLAMA_BASE_URL</td><td class="py-3 px-4">Ollama</td><td class="py-3 px-4">Server address (default: http://localhost:11434)</td></tr>
               <tr><td class="py-3 px-4 font-mono">LLM_BASE_URL</td><td class="py-3 px-4">OpenAI-compatible</td><td class="py-3 px-4">API base URL for any compatible provider</td></tr>
               <tr><td class="py-3 px-4 font-mono">LLM_MODEL</td><td class="py-3 px-4">OpenAI-compatible</td><td class="py-3 px-4">Model name</td></tr>
               <tr><td class="py-3 px-4 font-mono">LLM_API_KEY</td><td class="py-3 px-4">OpenAI-compatible</td><td class="py-3 px-4">API key (optional for local servers)</td></tr>

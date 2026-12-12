@@ -62,7 +62,9 @@
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1 — Reading a CSV File</h2>
         <p>
           The <code>read_csv()</code> function loads a CSV file into a <code>Table</code>.
-          Column types are automatically inferred.
+          Column types are automatically inferred. The examples use
+          <code>data/expression.csv</code>, a 10-gene sample file you can download from
+          <a href="https://biolang.dev/books/data/expression.csv" class="text-violet-400 hover:underline">biolang.dev/books/data/expression.csv</a>.
         </p>
         <pre><code class="language-biolang"># requires: data/expression.csv in working directory
 # tables.bl — working with tabular data
@@ -74,6 +76,7 @@ let expr = read_csv("data/expression.csv")
 println(expr)
 # Table: 10 rows x 7 cols
 #  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc
+#  <str>  | <dbl>   | <dbl>   | <dbl>   | <str>     | <dbl>  | <dbl>
 #  -------+---------+---------+---------+-----------+--------+-------
 #  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45
 #  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92
@@ -84,7 +87,7 @@ println(expr)
 println(f"Rows: {nrow(expr)}, Cols: {ncol(expr)}")
 println(f"Columns: {colnames(expr)}")</code></pre>
         <p>For tab-separated files, use <code>read_tsv()</code>:</p>
-        <pre><code class="language-biolang">let tsv_data = read_tsv("data/results.tsv")</code></pre>
+        <pre><code class="language-biolang">let tsv_data = read_tsv("data/gene_info.tsv")</code></pre>
 
         <!-- Step 2 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Selecting Columns</h2>
@@ -165,6 +168,7 @@ let summary = summarize(groups, |key, g| {
 println(summary)
 # Table: 2 rows x 5 cols
 #  condition | count | mean_s1            | max_s1 | std_s1
+#  <str>     | <int> | <dbl>              | <dbl>  | <dbl>
 #  ----------+-------+--------------------+--------+-------------------
 #  control   | 4     | 5.25               | 7.5    | 1.9570385790780926
 #  treatment | 6     | 13.116666666666667 | 22.1   | 4.987350666101861
@@ -182,8 +186,7 @@ let flag_summary = summarize(flag_groups, |key, g| {
         <p>
           Combine tables using SQL-style joins.
         </p>
-        <pre><code class="language-biolang"># requires: data/gene_annotations.csv in working directory
-# Load a gene annotation table
+        <pre><code class="language-biolang"># Build a small gene annotation table
 let annotations = from_records([
   {gene: "BRCA1", chromosome: "chr17", start: 43044295, end: 43170245},
   {gene: "TP53", chromosome: "chr17", start: 7661779, end: 7687550},
@@ -211,6 +214,7 @@ let long = pivot_longer(expr, ["sample1", "sample2", "sample3"], "sample", "expr
 println(long)
 # Table: 30 rows x 6 cols
 #  gene  | condition | pvalue | log2fc | sample  | expression
+#  <str> | <str>     | <dbl>  | <dbl>  | <str>   | <dbl>
 #  ------+-----------+--------+--------+---------+-----------
 #  BRCA1 | treatment | 0.002  | 1.45   | sample1 | 12.5
 #  BRCA1 | treatment | 0.002  | 1.45   | sample2 | 11.8
@@ -252,14 +256,14 @@ let data = from_records([
 ])
 
 println(data)
-# ┌───────┬───────┬────────┐
-# │ gene  │ expr  │ pvalue │
-# ├───────┼───────┼────────┤
-# │ TP53  │ 142.5 │  0.001 │
-# │ BRCA1 │  87.3 │  0.023 │
-# │ MYC   │ 512.4 │ 0.0001 │
-# │ EGFR  │ 245.1 │  0.045 │
-# └───────┴───────┴────────┘</code></pre>
+# Table: 4 rows x 3 cols
+#  gene  | expr  | pvalue
+#  <str> | <dbl> | <dbl>
+#  ------+-------+-------
+#  TP53  | 142.5 | 0.001
+#  BRCA1 | 87.3  | 0.023
+#  MYC   | 512.4 | 0.0001
+#  EGFR  | 245.1 | 0.045</code></pre>
 
         <!-- Step 10 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10 — Writing Output</h2>

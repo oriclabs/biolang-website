@@ -77,7 +77,8 @@
           <code>ensembl_symbol()</code>, which queries the Ensembl REST API.
         </p>
         <pre><code class="language-biolang"># multispecies.bl — cross-species comparative analysis
-# requires: NCBI_API_KEY (optional, increases rate limit)
+# requires: internet connection (Ensembl REST API)
+mkdir("results")
 
 # Define species and their gene symbols for TP53
 # (gene symbols differ by species naming conventions)
@@ -120,7 +121,6 @@ let proteins = orthologs |> map(|o| {
 
 # Build a comparison table of protein properties
 let protein_table = proteins |> map(|p| {
-  let counts = base_counts(p.sequence)
   {
     species:  p.species,
     symbol:   p.symbol,
@@ -130,12 +130,14 @@ let protein_table = proteins |> map(|p| {
 
 println("\n=== Protein Sequence Lengths ===")
 println(protein_table)
-# species              symbol  length
-# homo_sapiens         TP53    393
-# mus_musculus         Trp53   387
-# rattus_norvegicus    Tp53    391
-# gallus_gallus        TP53    367
-# danio_rerio          tp53    373</code></pre>
+# Lengths of the canonical translations in the Ensembl release
+# queried (December 2026); a later release can change them:
+#  species           | symbol | length
+#  homo_sapiens      | TP53   | 393
+#  mus_musculus      | Trp53  | 390
+#  rattus_norvegicus | Tp53   | 391
+#  gallus_gallus     | TP53   | 195
+#  danio_rerio       | tp53   | 369</code></pre>
 
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — CDS Comparison and GC Content</h2>
@@ -146,7 +148,7 @@ println(protein_table)
         </p>
         <pre><code class="language-biolang"># Fetch CDS (coding DNA) sequences
 let cds_data = orthologs |> map(|o| {
-  let seq_data = ensembl_sequence(o.transcript, "cdna")
+  let seq_data = ensembl_sequence(o.transcript, "cds")
   let seq = dna(seq_data.seq)
   { species: o.species, symbol: o.symbol, sequence: seq }
 })
@@ -168,25 +170,28 @@ let cds_table = cds_data |> map(|c| {
 println("\n=== CDS Properties ===")
 println(cds_table)
 
-# Visualize GC content across species
-bar_chart(cds_table, {
+# Visualize GC content across species (plot returns SVG; save_svg writes it)
+let gc_chart = plot(cds_table, {
+  type:   "bar",
   x:      "species",
   y:      "gc_content",
-  color:  "#8b5cf6",
   title:  "TP53 GC Content Across Species",
   ylabel: "GC Content",
-  output: "results/gc_content_comparison.svg",
-})</code></pre>
+})
+save_svg(gc_chart, "results/gc_content_comparison.svg")</code></pre>
 
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — K-mer Analysis for Sequence Similarity</h2>
         <p>
           K-mer frequency profiles provide a quick, alignment-free way to estimate
           how similar two sequences are. Sequences from closely related species will
-          share more k-mers than distantly related ones.
+          share more k-mers than distantly related ones. The k-mer length matters: with
+          k = 4 nearly all 256 possible 4-mers occur in any 1 kb sequence, so the index
+          is close to 1 for every species; k = 8 separates them (about 0.15 for mouse
+          and rat, 0.03 for chicken and zebrafish).
         </p>
         <pre><code class="language-biolang"># Generate k-mer profiles for each CDS
-let k = 4
+let k = 8
 let kmer_profiles = cds_data |> map(|c| {
   let kmer_list = kmers(c.sequence, k)
   let freqs = frequencies(kmer_list)
@@ -198,7 +203,7 @@ let human_profile = kmer_profiles[0]
 let human_kmers = keys(human_profile.freqs)
 
 let kmer_similarity = kmer_profiles |> map(|p| {
-  let shared = human_kmers |> filter(|km| p.freqs[km] != nil) |> len()
+  let shared = human_kmers |> filter(|km| has_key(p.freqs, km)) |> len()
   {
     species:          p.species,
     total_kmers:      p.total,
@@ -212,14 +217,14 @@ println("\n=== K-mer Similarity to Human ===")
 println(kmer_similarity)
 
 # Visualize k-mer similarity
-bar_chart(kmer_similarity, {
+let kmer_chart = plot(kmer_similarity, {
+  type:   "bar",
   x:      "species",
   y:      "jaccard",
-  color:  "#22d3ee",
   title:  f"TP53 {k}-mer Jaccard Similarity to Human",
   ylabel: "Jaccard Index",
-  output: "results/kmer_similarity.svg",
-})</code></pre>
+})
+save_svg(kmer_chart, "results/kmer_similarity.svg")</code></pre>
 
         <!-- Step 5 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Pairwise Dotplot Comparison</h2>
@@ -227,27 +232,24 @@ bar_chart(kmer_similarity, {
           Dotplots visually reveal regions of similarity (and divergence) between
           two sequences. Diagonal lines indicate conserved regions; gaps in the
           diagonal suggest insertions, deletions, or rearrangements.
+          <code>dotplot()</code> marks each pair of positions where at least
+          <code>threshold</code> of <code>window</code> residues match (defaults 3 of 5).
+          It prints a text dot-matrix, or returns SVG with <code>format: "svg"</code>.
         </p>
         <pre><code class="language-biolang"># Compare human TP53 protein with each other species using dotplots
 let human_protein = proteins[0].sequence
 
-# Human vs Mouse
-dotplot(human_protein, proteins[1].sequence, {
-  title:   "TP53 Dotplot: Human vs Mouse",
-  xlabel:  "Human TP53",
-  ylabel:  "Mouse Trp53",
-  word:    3,
-  output:  "results/dotplot_human_mouse.svg",
+# Human vs Mouse: exact 3-residue matches
+let dp_mouse = dotplot(human_protein, proteins[1].sequence, {
+  window: 3, threshold: 3, format: "svg",
 })
+save_svg(dp_mouse, "results/dotplot_human_mouse.svg")
 
 # Human vs Zebrafish (more divergent)
-dotplot(human_protein, proteins[4].sequence, {
-  title:   "TP53 Dotplot: Human vs Zebrafish",
-  xlabel:  "Human TP53",
-  ylabel:  "Zebrafish tp53",
-  word:    3,
-  output:  "results/dotplot_human_zebrafish.svg",
+let dp_fish = dotplot(human_protein, proteins[4].sequence, {
+  window: 3, threshold: 3, format: "svg",
 })
+save_svg(dp_fish, "results/dotplot_human_zebrafish.svg")
 
 println("\nDotplots saved — compare the diagonals to see")
 println("how human-mouse conservation differs from human-zebrafish")</code></pre>
@@ -284,7 +286,7 @@ let family_data = family_queries |> map(|entry| {
 
 println("\n=== p53 Family Presence ===")
 let family_wide = family_data
-  |> pivot_wider(names_from: "gene", values_from: "present")
+  |> pivot_wider("gene", "present")
 println(family_wide)</code></pre>
 
         <!-- Step 7 -->
@@ -313,14 +315,14 @@ let n = len(sorted_by_size) - 1
 println(f"Smallest locus: {sorted_by_size[n].species} ({sorted_by_size[n].locus_size} bp)")
 
 # Visualize locus sizes
-bar_chart(locus_table, {
+let locus_chart = plot(locus_table, {
+  type:   "bar",
   x:      "species",
   y:      "locus_size",
-  color:  "#f59e0b",
   title:  "TP53 Genomic Locus Size by Species",
   ylabel: "Locus Size (bp)",
-  output: "results/locus_sizes.svg",
-})</code></pre>
+})
+save_svg(locus_chart, "results/locus_sizes.svg")</code></pre>
 
         <!-- Step 8 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8 — Motif Search Across Species</h2>
@@ -329,8 +331,9 @@ bar_chart(locus_table, {
           reveal which motifs are conserved and which have been lost or gained
           during evolution.
         </p>
-        <pre><code class="language-biolang"># Search for the p53 DNA-binding domain core motif
-# The RCATG motif is part of the p53 response element
+        <pre><code class="language-biolang"># Count a short DNA motif in each CDS. CATG is the core of many p53
+# response elements; those sit in the genes p53 regulates, so this is
+# a motif-counting exercise rather than a functional search
 let motif_pattern = "CATG"
 
 let motif_results = cds_data |> map(|c| {
@@ -342,7 +345,8 @@ let motif_results = cds_data |> map(|c| {
 println("\n=== CATG Motif Density in TP53 CDS ===")
 println(motif_results)
 
-# Look for start codon context (Kozak-like sequence)
+# First 12 bases of each CDS (the CDS starts at the start codon,
+# so the upstream Kozak context is not included)
 println("\n=== Start Codon Context ===")
 for c in cds_data {
   let context = substr(str(c.sequence), 0, 12)
@@ -362,12 +366,9 @@ for c in cds_data {
 # with approximate divergence-based branch lengths
 let newick = "((homo_sapiens:0.01,(mus_musculus:0.09,rattus_norvegicus:0.09):0.04):0.1,gallus_gallus:0.2,danio_rerio:0.4);"
 
-# Render the tree
-phylo_tree(newick, {
-  title:     "TP53 Species Phylogeny",
-  scale_bar: true,
-  output:    "results/tp53_phylogeny.svg",
-})
+# Render the tree (phylo_tree returns SVG by default)
+let tree_svg = phylo_tree(newick, {title: "TP53 Species Phylogeny"})
+save_svg(tree_svg, "results/tp53_phylogeny.svg")
 
 println("\nPhylogenetic tree saved to results/tp53_phylogeny.svg")</code></pre>
 
@@ -430,19 +431,24 @@ println("Summary written to results/tp53_summary.json")</code></pre>
           Let's wrap everything into a reusable function that compares a gene
           across species and produces a comprehensive report.
         </p>
-        <pre><code class="language-biolang"># requires: NCBI_API_KEY (optional, increases rate limit)
+        <pre><code class="language-biolang"># requires: internet connection (Ensembl REST API)
 
 fn compare_gene_across_species(gene_symbols, gene_label, output_dir) {
   println(f"\n=== Comparing {gene_label} ===")
+  mkdir(output_dir)
 
-  # 1. Look up genes
+  # 1. Look up genes; a symbol Ensembl does not know raises an error,
+  # so record it as missing and carry on
   let species_list = keys(gene_symbols)
-  let genes = species_list |> map(|sp| {
-    let info = ensembl_symbol(sp, gene_symbols[sp])
-    { species: sp, gene_id: info.id, transcript: info.canonical_transcript,
-      symbol: info.symbol }
+  let lookups = species_list |> map(|sp| {
+    let info = try { ensembl_symbol(sp, gene_symbols[sp]) } catch e { nil }
+    { species: sp, info: info }
+  }) |> filter(|l| l.info != nil)
+  let genes = lookups |> map(|l| {
+    { species: l.species, gene_id: l.info.id,
+      transcript: l.info.canonical_transcript, symbol: l.info.symbol }
   })
-  println(f"  Found in {len(genes)} species")
+  println(f"  Found in {len(genes)} of {len(species_list)} species")
 
   # 2. Fetch protein sequences
   let prots = genes |> map(|g| {
@@ -452,7 +458,7 @@ fn compare_gene_across_species(gene_symbols, gene_label, output_dir) {
 
   # 3. Fetch CDS and compute GC content
   let cds = genes |> map(|g| {
-    let seq = ensembl_sequence(g.transcript, "cdna")
+    let seq = ensembl_sequence(g.transcript, "cds")
     let s = dna(seq.seq)
     { species: g.species, gc: round(gc_content(s), 3), cds_len: len(s) }
   })
@@ -471,14 +477,11 @@ fn compare_gene_across_species(gene_symbols, gene_label, output_dir) {
   })
   write_fasta(records, f"{output_dir}/{gene_label}_proteins.fasta")
 
-  # 6. Pairwise dotplot: first species vs last (most divergent)
-  dotplot(prots[0].sequence, prots[len(prots) - 1].sequence, {
-    title:  f"{gene_label}: {prots[0].species} vs {prots[len(prots) - 1].species}",
-    xlabel: prots[0].species,
-    ylabel: prots[len(prots) - 1].species,
-    word:   3,
-    output: f"{output_dir}/{gene_label}_dotplot.svg",
+  # 6. Pairwise dotplot: the first species against the last
+  let dp = dotplot(prots[0].sequence, prots[len(prots) - 1].sequence, {
+    window: 3, threshold: 3, format: "svg",
   })
+  save_svg(dp, f"{output_dir}/{gene_label}_dotplot.svg")
 
   write_csv(comparison, f"{output_dir}/{gene_label}_comparison.csv")
   println(f"  Results saved to {output_dir}/")
@@ -501,11 +504,8 @@ for gene in genes_to_compare {
 # Visualize the known species tree for context
 let species_tree = "((homo_sapiens:0.01,(mus_musculus:0.09,rattus_norvegicus:0.09):0.04):0.1,gallus_gallus:0.2,danio_rerio:0.4);"
 
-phylo_tree(species_tree, {
-  title:     "Species Phylogeny (3-gene comparison)",
-  scale_bar: true,
-  output:    "results/comparative/species_tree.svg",
-})
+let tree = phylo_tree(species_tree, {title: "Species Phylogeny (3-gene comparison)"})
+save_svg(tree, "results/comparative/species_tree.svg")
 
 println("\n=== All comparisons complete ===")</code></pre>
 

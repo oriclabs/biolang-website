@@ -26,8 +26,9 @@
         <p>
           Motifs are short, recurring sequence patterns that often correspond to functional
           elements such as transcription factor binding sites, splice signals, or regulatory
-          elements. BioLang provides tools for motif discovery, position weight matrix (PWM)
-          construction, and genome-wide motif scanning.
+          elements. BioLang provides exact and IUPAC pattern search, position weight matrix (PWM)
+          construction from aligned sites, and PWM scanning. It does not discover new motifs
+          de novo.
         </p>
 
         <h2>motif_find</h2>
@@ -117,8 +118,10 @@ read_fasta("data/sequences.fasta")
 
         <h2>consensus</h2>
         <p>
-          Derive a consensus sequence from a collection of aligned sequences. Each position
-          uses the most frequent base:
+          Derive a consensus sequence from a collection of aligned nucleotide sequences. Each
+          position uses the most frequent of A, C, G and T; gaps are not counted, and a tie goes
+          to the first of A, C, G, T (see <a href="alignment.html#consensus">alignment</a> for
+          the details):
         </p>
         <!-- block-equivalents: motifs-consensus -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -239,40 +242,47 @@ for (i in seq_len(ncol(matrix))) {
 
         <h2>pwm_scan</h2>
         <p>
-          Scan a sequence with a PWM to find high-scoring matches. Returns positions where
-          the PWM score exceeds a threshold:
+          Scan a sequence with a PWM to find high-scoring matches. Each window is scored as the sum,
+          over its positions, of log2(frequency / 0.25), with a frequency of 0 counted as 0.001, so
+          a base never seen at a position costs about 8 bits. <code>pwm_scan</code> returns a list
+          of <code>{pos, score}</code> records for the windows scoring at least the threshold. The
+          threshold is in bits, not a fraction of the best score, and defaults to <code>0</code>.
+          The PWM should be built from sites of equal length:
         </p>
-        <pre><code class="language-biolang"># Build a PWM from known binding sites
-let binding_sites = read_fasta("data/sequences.fasta")
-  |> map(|r| r.seq)
-  |> collect()
-
-let matrix = pwm(binding_sites)
+        <pre><code class="language-biolang"># Build a PWM from known binding sites (aligned, all the same length)
+let sites = [
+  dna"TATAAT",
+  dna"TATAAT",
+  dna"TAAAAT",
+  dna"TATACT",
+  dna"TATGAT",
+]
+let matrix = pwm(sites)
 
 # Scan a promoter sequence — pwm_scan(seq, pwm, threshold?)
-let promoter = dna"ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCG"
+let promoter = dna"GGCTTGACAGCGCTATAATGCGC"
 
-# With default threshold
+# With the default threshold, 0
 let hits = pwm_scan(promoter, matrix)
 
-# With custom threshold (third argument)
-hits = pwm_scan(promoter, matrix, 0.8)
+# With a custom threshold (third argument), in bits
+hits = pwm_scan(promoter, matrix, 8.0)
 
-hits |> each(|h| println(h.pos, h.score))
+hits |&gt; each(|h| println(h.pos, h.score))
 
-# Genome-wide scan
-read_fasta("data/sequences.fasta")
-  |> map(|chr| {
+# Scan every record of a FASTA file
+read_fasta("data/promoter_candidates.fasta")
+  |&gt; map(|chr| {
     chrom: chr.id,
-    sites: pwm_scan(chr.seq, matrix, 0.85)
+    sites: pwm_scan(chr.seq, matrix, 8.0)
   })
-  |> filter(|r| len(r.sites) > 0)
-  |> map(|r| r.sites |> map(|s| {
+  |&gt; filter(|r| len(r.sites) &gt; 0)
+  |&gt; map(|r| r.sites |&gt; map(|s| {
     chrom: r.chrom, pos: s.pos, score: s.score
   }))
-  |> flatten()
-  |> table()
-  |> println()</code></pre>
+  |&gt; flatten()
+  |&gt; table()
+  |&gt; println()</code></pre>
 
         <h2>Combining Motif Functions</h2>
         <p>
@@ -360,26 +370,30 @@ for (i in 1:(length(target) - width + 1)) {
         <!-- /block-equivalents -->
 
         <h2>Practical Example: Transcription Factor Binding Analysis</h2>
-        <pre><code class="language-biolang"># Analyze motif enrichment in sequences
-let seqs = read_fasta("data/sequences.fasta") |> collect()
+        <pre><code class="language-biolang"># Analyze motif occurrences in promoter sequences
+let seqs = read_fasta("data/promoter_candidates.fasta")
 
-# Count occurrences of a known motif across sequences
+# Count a known motif (the -10 box, TATAAT) in each sequence
 seqs
-  |> map(|r| {
+  |&gt; map(|r| {
     id: r.id,
-    hits: motif_count(r.seq, "TATAWAW")
+    hits: motif_count(r.seq, "TATAAT")
   })
-  |> table()
-  |> filter(|r| r.hits > 0)
-  |> println()
+  |&gt; table()
+  |&gt; filter(|r| r.hits &gt; 0)
+  |&gt; println()
 
-# Build a PWM from the sequences and scan for matches
-let matrix = seqs |> map(|r| r.seq) |> pwm()
-println("PWM built from", len(seqs), "sequences")
+# Build a PWM from the 10 bases starting at each sequence's first hit
+let sites = seqs
+  |&gt; map(|r| { rec: r, hit: motif_find(r.seq, "TATAAT") })
+  |&gt; filter(|x| len(x.hit) &gt; 0)
+  |&gt; map(|x| subseq(x.rec.seq, x.hit[0].start, x.hit[0].start + 10))
+let matrix = pwm(sites)
+println("PWM built from", len(sites), "sites")
 
-# Scan a target sequence
-let target_seq = read_fasta("data/sequences.fasta") |> first()
-let hits = pwm_scan(target_seq.seq, matrix, 0.8)
+# Scan another sequence with it
+let target = dna"GCGCTTGACAATTAATCATCGGCTCGTATAATGTGTGGAATTG"
+let hits = pwm_scan(target, matrix, 4.0)
 println(len(hits), "PWM hits found")</code></pre>
 
         <h2>find_pattern</h2>
@@ -393,7 +407,7 @@ println(len(hits), "PWM hits found")</code></pre>
         <ul>
           <li><code>pos</code> — 0-based start position on the forward strand</li>
           <li><code>strand</code> — <code>"+"</code> or <code>"-"</code></li>
-          <li><code>matched</code> — the actual substring that matched (reverse-complemented for <code>"-"</code> hits)</li>
+          <li><code>matched</code> — the forward-strand bases at <code>pos</code>; for a <code>"-"</code> hit these are the reverse complement of the bases that match the pattern</li>
           <li><code>mismatches</code> — number of mismatches relative to the pattern (0 for exact matches)</li>
         </ul>
 
@@ -503,8 +517,8 @@ let positions = find_motif(seq, "ATCG")
 # find_pattern: both strands, returns List&lt;{pos, strand, matched, mismatches}&gt;
 let records = find_pattern(seq, "ATCG")
 # [{pos:0, strand:"+", matched:"ATCG", mismatches:0},
-#  {pos:4, strand:"-", matched:"ATCG", mismatches:0},
-#  ...]</code></pre>
+#  {pos:2, strand:"-", matched:"CGAT", mismatches:0},
+#  {pos:4, strand:"+", matched:"ATCG", mismatches:0}, ...]</code></pre>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
           <p class="text-slate-400 mb-4">

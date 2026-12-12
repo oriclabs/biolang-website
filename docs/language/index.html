@@ -26,8 +26,8 @@
         <p>
           BioLang is a pipe-first programming language for bioinformatics. Data flows left to right
           through transformation chains, biological sequences are first-class values with literal
-          syntax, and tables have built-in dplyr-style verbs. BioLang uses dynamic typing &mdash; no
-          type annotations are needed or supported.
+          syntax, and tables have built-in dplyr-style verbs. BioLang uses dynamic typing; type
+          annotations are optional and not checked.
         </p>
 
         <h2>A Quick Taste</h2>
@@ -115,7 +115,7 @@ println(top)</code></pre>
           </li>
           <li>
             <strong class="text-violet-400">Dynamic typing</strong> &mdash; Types are always inferred
-            from values. No type annotations are needed or supported.
+            from values. Type annotations are optional and not checked.
           </li>
           <li>
             <strong class="text-violet-400">Streaming</strong> &mdash; Lazy streams for
@@ -183,7 +183,7 @@ println(f"Result: {result}")</code></pre>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <div></div>
         <a href="variables.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
-          Variables &amp; Types <span aria-hidden="true">&rarr;</span>
+          Variables &amp; Assignment <span aria-hidden="true">&rarr;</span>
         </a>
       </nav>
     </main>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Variables &amp; Types — BioLang</title>
+  <title>Variables &amp; Assignment — BioLang</title>
   <link rel="icon" href="../../assets/favicon.svg">
   <link rel="stylesheet" href="../../assets/styles.css">
   <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
@@ -24,9 +24,10 @@
       <article class="prose prose-invert max-w-none">
         <h1>Variables &amp; Assignment</h1>
         <p>
-          BioLang uses <code>let</code> to declare variables. All variables are dynamically typed
-          &mdash; there are no type annotations. Variables can be reassigned freely after
-          declaration.
+          BioLang uses <code>let</code> to declare variables. Variables are dynamically typed.
+          A <code>let</code> variable can be reassigned without <code>let</code>; a
+          <code>const</code> cannot (that is a TypeError), and assigning to a name that was never
+          declared is a NameError.
         </p>
 
         <h2>Declaring Variables</h2>
@@ -171,25 +172,29 @@ println(greeting)</code></pre>
 
         <h2>Destructuring</h2>
         <p>
-          BioLang does <strong>not</strong> support destructuring assignment. To extract values
-          from a record or list, access fields or indices directly:
+          <code>let</code> can bind several names at once from a record or a list. The same forms
+          work in <code>for</code> loops (<code>for [i, x] in enumerate(xs)</code>):
         </p>
         <pre><code class="language-biolang">let info = {gene: "BRCA1", pos: 43044295, score: 0.99}
 
-# Access fields individually
-let gene = info.gene
-let pos = info.pos
-println(f"{gene} at {pos}")
+# Fields by name
+let {gene, pos} = info
+println(f"{gene} at {pos}")   # BRCA1 at 43044295
 
-# Access list elements by index
-let items = ["first", "second", "third"]
-let first = items[0]
-println(f"First item: {first}")</code></pre>
+# List elements by position, and the rest
+let [first, ...rest] = ["first", "second", "third"]
+println(first)   # first
+println(rest)    # [second, third]
 
-        <h2>No Type Annotations</h2>
+# Or access a field or index directly
+println(info.score)   # 0.99</code></pre>
+
+        <h2>Type Annotations Are Optional and Not Checked</h2>
         <p>
-          BioLang is dynamically typed. There are no type annotations on variables, function
-          parameters, or return types. Use <code>type()</code> to inspect types at runtime:
+          BioLang is dynamically typed. You may write annotations
+          (<code>let x: Int = 5</code>, <code>fn f(a: Int) -&gt; Int</code>) to document intent,
+          but they are not checked: <code>let y: Int = "hello"</code> runs without an error. Use
+          <code>type()</code> to inspect types at runtime:
         </p>
         <pre><code class="language-biolang">let x = 42
 let s = "hello"

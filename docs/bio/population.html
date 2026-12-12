@@ -24,7 +24,7 @@
       <article class="prose prose-invert max-w-none">
         <h1>Population Genetics &amp; RNA-seq</h1>
         <p>
-          BioLang provides built-in functions for two computationally intensive domains:
+          BioLang provides built-in functions for two areas:
           population genetics (Hardy-Weinberg equilibrium, FST, linkage disequilibrium) and
           RNA-seq expression normalization (TPM, RPKM/FPKM). All functions operate on standard
           BioLang lists and records and compose naturally with the pipe operator.
@@ -66,11 +66,11 @@
             <tbody>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">p</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Frequency of the reference allele (A)</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">q</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Frequency of the alternate allele (B); equals 1 &minus; p</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">n</code></td><td class="py-2 px-3">Int</td><td class="py-2 px-3">Total number of individuals</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">obs_aa</code>, <code class="text-cyan-400">obs_ab</code>, <code class="text-cyan-400">obs_bb</code></td><td class="py-2 px-3">Int</td><td class="py-2 px-3">Observed genotype counts</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">n</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Total number of individuals</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">obs_aa</code>, <code class="text-cyan-400">obs_ab</code>, <code class="text-cyan-400">obs_bb</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Observed genotype counts</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">exp_aa</code>, <code class="text-cyan-400">exp_ab</code>, <code class="text-cyan-400">exp_bb</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Expected genotype counts under HWE</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">chi2</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Chi-square test statistic (1 df)</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">p_value</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Two-tailed p-value</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">p_value</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Upper-tail chi-square p-value (1 df)</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">in_equilibrium</code></td><td class="py-2 px-3">Bool</td><td class="py-2 px-3">True when p_value &ge; 0.05</td></tr>
             </tbody>
           </table>
@@ -85,7 +85,7 @@ let hwe = hardy_weinberg(604, 319, 77)
 
 println(hwe.p)               # => 0.7635  (C allele frequency)
 println(hwe.q)               # => 0.2365  (T allele frequency)
-println(hwe.n)               # => 1000
+println(hwe.n)               # => 1000.0
 println(hwe.exp_aa)          # => 582.9
 println(hwe.exp_ab)          # => 361.1
 println(hwe.exp_bb)          # => 55.9 (77 observed: too many TT homozygotes)
@@ -150,7 +150,8 @@ print(p_value &gt; 0.05)  # =&gt; [1] FALSE</code></pre>
           <pre><code class="language-biolang"># Genotype counts can be prepared from a VCF sample matrix
 let variants = [
   {chrom: "chr22", pos: 17054720, ref: "G", alt: "A", aa: 44, ab: 12, bb: 7},
-  {chrom: "chr22", pos: 18121455, ref: "C", alt: "T", aa: 50, ab: 21, bb: 4}
+  {chrom: "chr22", pos: 18121455, ref: "C", alt: "T", aa: 50, ab: 21, bb: 4},
+  {chrom: "chr22", pos: 19960118, ref: "A", alt: "G", aa: 5, ab: 80, bb: 5}
 ]
 
 # Run HWE on every site
@@ -180,10 +181,9 @@ println("Total sites tested:", len(variants))
 println("Sites failing HWE (p &lt; 0.001):", len(hwe_failures))
 
 hwe_failures |> head(10) |> println()
-# chrom  pos        ref  alt  p       q       chi2   p_value
-# chr22  17054720   G    A    0.312   0.688   18.41  0.00002
-# chr22  18121455   C    T    0.891   0.109   12.77  0.00035
-# ...
+# chrom  pos       ref  alt  p      q      chi2   p_value         in_equilibrium
+# chr22  19960118  A    G    0.5    0.5    54.44  1.6e-13         false
+# chr22  17054720  G    A    0.794  0.206  11.03  0.0009          false
 
 # Cache the HWE test to avoid recomputing per field
 let hwe_cached = variants
@@ -191,7 +191,7 @@ let hwe_cached = variants
   |> filter(|r| !r.hwe.in_equilibrium)
   |> map(|r| {chrom: r.chrom, pos: r.pos, p_value: r.hwe.p_value})
   |> table()
-  |> write_csv("output/hwe_failures.csv")</code></pre>
+  |> write_csv("hwe_failures.csv")</code></pre>
 
           <h4>Heterozygosity excess detection</h4>
           <pre><code class="language-biolang"># GWAS QC: flag sites with excess heterozygosity (possible strand flips)
@@ -208,7 +208,7 @@ let excess_het = variants
   |> collect()
 
 println("Sites with excess heterozygosity:", len(excess_het))
-# => Sites with excess heterozygosity: 23</code></pre>
+# => Sites with excess heterozygosity: 1</code></pre>
         </section>
 
         <!-- ── fst ── -->
@@ -216,8 +216,8 @@ println("Sites with excess heterozygosity:", len(excess_het))
           <h3><code>fst(pop_a_freqs, pop_b_freqs)</code></h3>
           <p>
             Computes Wright's F<sub>ST</sub> from allele frequencies at N loci across two
-            populations. For each locus the calculation follows the Weir &amp; Cockerham
-            approach expressed in terms of total and within-population heterozygosity:
+            populations. For each locus it uses total and within-population heterozygosity
+            (Nei's G<sub>ST</sub> form; this is not the Weir &amp; Cockerham estimator):
           </p>
           <ul>
             <li><strong>Ht</strong> = 2 &times; p&#772; &times; (1 &minus; p&#772;) where p&#772; = mean frequency across both populations</li>
@@ -225,8 +225,9 @@ println("Sites with excess heterozygosity:", len(excess_het))
             <li><strong>FST</strong> = (Ht &minus; Hs) / Ht</li>
           </ul>
           <p>
-            Loci where Ht = 0 (monomorphic in both populations) are excluded from the mean.
-            The global <code>fst_mean</code> is the weighted average across all informative loci.
+            A locus where Ht = 0 (monomorphic in both populations) gets FST 0, and a negative value
+            is set to 0. <code>fst_mean</code> is the plain mean of the per-locus values over all
+            loci, monomorphic ones included.
           </p>
 
           <h4>Return type</h4>
@@ -241,7 +242,7 @@ println("Sites with excess heterozygosity:", len(excess_het))
             <tbody>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">fst_mean</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Mean FST across all informative loci</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">fst_per_locus</code></td><td class="py-2 px-3">List&lt;Float&gt;</td><td class="py-2 px-3">Per-locus FST values (same order as input)</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">n_loci</code></td><td class="py-2 px-3">Int</td><td class="py-2 px-3">Number of loci included (after excluding monomorphic sites)</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">n_loci</code></td><td class="py-2 px-3">Int</td><td class="py-2 px-3">Number of loci (all of them, monomorphic ones included)</td></tr>
             </tbody>
           </table>
 
@@ -329,7 +330,7 @@ let global = fst(
   per_snp |> map(|r| r.afr_freq) |> collect(),
   per_snp |> map(|r| r.eur_freq) |> collect()
 )
-println("Global AFR-EUR FST (chr1):", global.fst_mean)  # => 0.112
+println("Global AFR-EUR FST (chr1):", global.fst_mean)
 
 # Find the top 1% of differentiated SNPs (selection candidates)
 let fst_99th = per_snp
@@ -340,15 +341,10 @@ let outliers = per_snp
   |> filter(|r| r.fst_value >= fst_99th)
   |> sort_by(|r| -r.fst_value)
 
-println("FST outlier SNPs:", len(outliers))  # => 142
-outliers |> head(5) |> println()
-# chrom  pos        rsid         afr_freq  eur_freq  fst
-# chr1   196811935  rs1426654    0.998     0.299     0.832  # SLC24A5
-# chr1   72879761   rs11804171   0.041     0.891     0.714
-# chr1   159175354  rs16891982   0.009     0.672     0.581
-# ...
+println("FST outlier SNPs:", len(outliers))
+outliers |> head(5) |> println()   # chrom, pos, rsid, afr_freq, eur_freq, fst_value
 
-outliers |> write_csv("output/chr1_fst_outliers.csv")</code></pre>
+outliers |> table() |> write_csv("chr1_fst_outliers.csv")</code></pre>
 
           <h4>Multi-population pairwise FST matrix</h4>
           <pre><code class="language-biolang"># Compute pairwise FST between four 1000 Genomes superpopulations
@@ -360,7 +356,7 @@ let freqs = pops
     name:  pop,
     freqs: read_csv(f"data/1kg_{pop}_freqs.csv")
              |> col("freq")
-             |> map(to_float)
+             |> map(float)
              |> collect()
   })
   |> collect()
@@ -374,30 +370,27 @@ let pairs = range(len(freqs))
   }))
   |> collect()
 
-pairs |> println()
-# pop_a  pop_b  fst
-# AFR    AMR    0.088
-# AFR    EAS    0.160
-# AFR    EUR    0.112
-# AMR    EAS    0.083
-# AMR    EUR    0.041
-# EAS    EUR    0.107</code></pre>
+pairs |> println()   # one row per pair: pop_a, pop_b, fst</code></pre>
         </section>
 
         <!-- ── ld_decay ── -->
         <section id="ld-decay" class="mt-12">
           <h3><code>ld_decay(variants, window_bp=1_000_000)</code></h3>
           <p>
-            Estimates linkage disequilibrium (LD) decay across a chromosomal region by
-            computing pairwise r&sup2; for all variant pairs within <code>window_bp</code>
-            base pairs of each other, then binning the results into 10 equal-width distance
-            bins. The r&sup2; between two SNPs is approximated from their allele frequencies
-            using the composite haplotype estimator.
+            Takes every pair of variants within <code>window_bp</code> base pairs of each other,
+            gives each pair an r&sup2; value, and averages those values in 10 equal-width distance
+            bins. It reads only positions and allele frequencies, never genotypes or haplotypes,
+            so the r&sup2; of a pair is the <strong>largest value its two allele frequencies
+            allow</strong>: D<sub>max</sub>&sup2; / (p<sub>1</sub>q<sub>1</sub>p<sub>2</sub>q<sub>2</sub>),
+            capped at 1. The result shows how that frequency-based upper bound is spread over
+            distance, not the LD actually present in a sample. For r&sup2; measured from phased
+            data, use <code>ld_r2(hap_a, hap_b)</code>, which takes two 0/1 haplotype vectors.
           </p>
           <p>
             Input is a <code>List&lt;{pos: Int, freq: Float}&gt;</code> — one record per SNP
-            containing its chromosomal position and the reference allele frequency. SNPs are
-            assumed to be from a single chromosome and already filtered for MAF &gt; 0.
+            containing its chromosomal position and an allele frequency. SNPs are assumed to be
+            from a single chromosome; a pair where either frequency is 0 or 1 gets r&sup2; 0.
+            <code>window_bp</code> is positional and defaults to 1,000,000.
           </p>
 
           <h4>Return type</h4>
@@ -433,14 +426,14 @@ let mhc_snps = [
 let decay = ld_decay(mhc_snps, 100_000)
 
 decay |> println()
-# distance  r2_mean  n_pairs
-# 5000.0    0.742    4
-# 15000.0   0.681    5
-# 25000.0   0.603    6
-# 35000.0   0.521    4
+# distance  n_pairs  r2_mean
+# 5000.0    4        0.291
+# 15000.0   6        0.424
+# 25000.0   5        0.433
+# 35000.0   2        0.502
 # ...
 
-# The half-decay point (r2 = 0.5) indicates the effective LD block size
+# The last bin whose mean is still 0.5 or more
 let half_decay = decay |> filter(|b| b.r2_mean >= 0.5) |> last()
 if half_decay != nil {
   println("LD half-decay distance:", half_decay.distance, "bp")
@@ -449,29 +442,18 @@ if half_decay != nil {
 }</code></pre>
 
           <h4>Genome-wide LD decay from a VCF</h4>
-          <pre><code class="language-biolang"># Load SNPs from a phased VCF and compute LD decay per chromosome arm
+          <pre><code class="language-biolang"># Load SNPs from a VCF of one chromosome and bin the frequency-based r2 bound
 let all_snps = read_vcf("data/hg38_1kg_phased_chr6.vcf.gz")
-  |> filter(|v| v.filter == "PASS" and v.info.maf > 0.05)
-  |> map(|v| {pos: v.pos, freq: v.info.af})
+  |> filter(|v| v.filter == "PASS" and v.info.AF > 0.05 and v.info.AF &lt; 0.95)
+  |> map(|v| {pos: v.pos, freq: v.info.AF})
   |> collect()
 
-println("SNPs loaded:", len(all_snps))  # => 48,312
+println("SNPs loaded:", len(all_snps))
 
 # LD decay with a 500 kb window
-let decay = ld_decay(all_snps, window_bp: 500_000)
+let decay = ld_decay(all_snps, 500_000)
 
-decay |> println()
-# distance   r2_mean  n_pairs
-# 25000.0    0.589    182441
-# 75000.0    0.421    153820
-# 125000.0   0.312    138904
-# 175000.0   0.241    121332
-# 225000.0   0.189     98741
-# 275000.0   0.151     84203
-# 325000.0   0.120     71560
-# 375000.0   0.094     59821
-# 425000.0   0.073     49302
-# 475000.0   0.058     39874
+decay |> println()   # 10 bins of 50 kb: distance, n_pairs, r2_mean
 
 # Plot the decay curve
 plot({
@@ -513,7 +495,8 @@ plot({
           <p>
             Both <code>counts</code> and <code>lengths</code> accept <code>List&lt;Int&gt;</code>
             or <code>List&lt;Float&gt;</code>. Genes with a count of 0 yield TPM = 0.
-            A length of 0 raises a runtime error.
+            A gene with length 0 is not an error: it gets TPM 0, and the other genes are scaled as
+            if it were absent, so check lengths before calling.
           </p>
 
           <h4>Return type</h4>
@@ -529,7 +512,7 @@ let tpm_vals = tpm(counts, lengths)
 # =&gt; [612357.4, 348134.4, 6867.3, 1667.5, 30973.3]
 
 # All TPM values sum to 1,000,000
-tpm_vals |&gt; sum() |&gt; println()   # =&gt; 1000000.0 (within floating-point precision)
+tpm_vals |&gt; sum() |&gt; println()   # =&gt; 999999.9999999999 (10^6 up to floating-point rounding)
 
 # Annotate with gene names
 let expr = zip(gene_names, tpm_vals)
@@ -557,14 +540,14 @@ let count_matrix = read_csv("data/star_gene_counts.csv")
 # ... (25,000 genes total)
 
 let samples = ["Sample_A", "Sample_B", "Sample_C", "Sample_D"]
-let lengths = count_matrix |> col("length") |> map(to_int) |> collect()
+let lengths = count_matrix |> col("length") |> map(int) |> collect()
 
 # Normalize each sample column to TPM
 let tpm_matrix = samples
   |> map(|s| {
     name: s,
     values: tpm(
-      count_matrix |> col(s) |> map(to_int) |> collect(),
+      count_matrix |> col(s) |> map(int) |> collect(),
       lengths
     )
   })
@@ -584,18 +567,18 @@ let tpm_table = gene_ids
   })
   |> table()
 
-tpm_table |> write_csv("output/tpm_normalized.csv")
-println("Genes normalized:", len(gene_ids))  # => 25000</code></pre>
+tpm_table |> write_csv("tpm_normalized.csv")
+println("Genes normalized:", len(gene_ids))</code></pre>
 
           <h4>Filtering low-expression genes before downstream analysis</h4>
           <pre><code class="language-biolang"># Remove genes with TPM &lt; 1 in all samples (unexpressed or very lowly expressed)
 let gene_names = count_matrix |> col("gene_id") |> collect()
-let lengths    = count_matrix |> col("length")   |> map(to_int) |> collect()
+let lengths    = count_matrix |> col("length")   |> map(int) |> collect()
 
-let tpm_a = tpm(count_matrix |> col("Sample_A") |> map(to_int) |> collect(), lengths)
-let tpm_b = tpm(count_matrix |> col("Sample_B") |> map(to_int) |> collect(), lengths)
-let tpm_c = tpm(count_matrix |> col("Sample_C") |> map(to_int) |> collect(), lengths)
-let tpm_d = tpm(count_matrix |> col("Sample_D") |> map(to_int) |> collect(), lengths)
+let tpm_a = tpm(count_matrix |> col("Sample_A") |> map(int) |> collect(), lengths)
+let tpm_b = tpm(count_matrix |> col("Sample_B") |> map(int) |> collect(), lengths)
+let tpm_c = tpm(count_matrix |> col("Sample_C") |> map(int) |> collect(), lengths)
+let tpm_d = tpm(count_matrix |> col("Sample_D") |> map(int) |> collect(), lengths)
 
 let expressed_genes = range(len(gene_names))
   |> filter(|i| max([tpm_a[i], tpm_b[i], tpm_c[i], tpm_d[i]]) >= 1.0)
@@ -603,7 +586,7 @@ let expressed_genes = range(len(gene_names))
   |> collect()
 
 println("Expressed genes (TPM >= 1 in at least one sample):", len(expressed_genes))
-# => Expressed genes (TPM >= 1 in at least one sample): 16843</code></pre>
+</code></pre>
         </section>
 
         <!-- ── rpkm ── -->
@@ -733,15 +716,12 @@ println("Differentially expressed genes (|log2FC| &gt; 1.5):", len(de_genes))
           <pre><code class="language-biolang"># ── Step 1: Load data ──────────────────────────────────────────────────────
 # Genotype counts per SNP, split by cohort
 let snp_table = read_csv("data/cohort_genotypes.csv")
-# rsid       chrom  pos        afr_aa  afr_ab  afr_bb  eur_aa  eur_ab  eur_bb
-# rs4988235  chr2   136608646  412     171      17       48     189     263
-# rs1426654  chr15  48388191   591     7         2       29     138     333
-# ...
+# columns: rsid, chrom, pos, afr_aa, afr_ab, afr_bb, eur_aa, eur_ab, eur_bb
 
 # RNA-seq count matrix (same individuals)
 let counts_csv = read_csv("data/rnaseq_counts.csv")    # gene_id, length, AFR_*, EUR_*
 let gene_ids   = counts_csv |> col("gene_id") |> collect()
-let lengths    = counts_csv |> col("length")  |> map(to_int) |> collect()
+let lengths    = counts_csv |> col("length")  |> map(int) |> collect()
 
 # ── Step 2: HWE testing in each cohort ─────────────────────────────────────
 let hwe_report = snp_table
@@ -768,14 +748,14 @@ let hwe_report = snp_table
   |> collect()
 
 let hwe_pass = hwe_report |> filter(|r| r.afr_hwe_ok and r.eur_hwe_ok) |> collect()
-println("SNPs passing HWE in both cohorts:", len(hwe_pass))  # => 1,847 of 2,000
+println("SNPs passing HWE in both cohorts:", len(hwe_pass), "of", len(hwe_report))
 
 # ── Step 3: Population differentiation (FST) ───────────────────────────────
 let afr_freqs = hwe_pass |> map(|r| r.afr_p) |> collect()
 let eur_freqs = hwe_pass |> map(|r| r.eur_p) |> collect()
 
 let pop_diff = fst(afr_freqs, eur_freqs)
-println("Mean FST (AFR vs EUR, HWE-filtered):", pop_diff.fst_mean)  # => 0.098
+println("Mean FST (AFR vs EUR, HWE-filtered):", pop_diff.fst_mean)
 
 # Tag HWE-passing SNPs with their per-locus FST
 let snps_with_fst = hwe_pass
@@ -785,7 +765,7 @@ let snps_with_fst = hwe_pass
   |> collect()
 
 let high_fst_snps = snps_with_fst |> filter(|r| r.fst_value > 0.3) |> collect()
-println("High-FST SNPs (> 0.3):", len(high_fst_snps))  # => 34
+println("High-FST SNPs (> 0.3):", len(high_fst_snps))
 
 # ── Step 4: TPM normalization for each cohort ──────────────────────────────
 # Identify AFR and EUR sample columns
@@ -794,14 +774,14 @@ let eur_samples = counts_csv |> columns() |> filter(|c| c |> starts_with("EUR_")
 
 let tpm_afr = afr_samples
   |> map(|s| tpm(
-      counts_csv |> col(s) |> map(to_int) |> collect(),
+      counts_csv |> col(s) |> map(int) |> collect(),
       lengths
     ))
   |> collect()   # List of per-sample TPM vectors
 
 let tpm_eur = eur_samples
   |> map(|s| tpm(
-      counts_csv |> col(s) |> map(to_int) |> collect(),
+      counts_csv |> col(s) |> map(int) |> collect(),
       lengths
     ))
   |> collect()
@@ -828,8 +808,8 @@ let final_table = range(len(gene_ids))
   |> sort_by(|r| -r.log2_fc_afr_eur)
   |> table()
 
-final_table |> write_csv("output/population_expression_report.csv")
-println("Pipeline complete — output written to output/population_expression_report.csv")</code></pre>
+final_table |> write_csv("population_expression_report.csv")
+println("Pipeline complete — output written to population_expression_report.csv")</code></pre>
         </section>
 
         <!-- ═══════════════════════════════════════════════════════ -->
@@ -859,7 +839,7 @@ println("Pipeline complete — output written to output/population_expression_re
               <tr class="border-b border-slate-800/50">
                 <td class="py-2 px-3"><code class="text-cyan-400">ld_decay(variants, window_bp?)</code></td>
                 <td class="py-2 px-3">List&lt;Record&gt;</td>
-                <td class="py-2 px-3">LD block characterization; fine-mapping window selection</td>
+                <td class="py-2 px-3">Allele-frequency upper bound on r&sup2;, binned by distance (not measured LD)</td>
               </tr>
               <tr class="border-b border-slate-800/50">
                 <td class="py-2 px-3"><code class="text-cyan-400">tpm(counts, lengths)</code></td>

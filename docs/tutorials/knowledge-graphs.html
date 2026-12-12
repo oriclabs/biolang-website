@@ -130,7 +130,7 @@ println(f"BCL2 → MDM2: {path}")
 
 # No path between disconnected components returns nil
 let g2 = add_node(g, "ISOLATED_GENE", {})
-let path2 = shortest_path(g, "ISOLATED_GENE", "TP53")
+let path2 = shortest_path(g2, "ISOLATED_GENE", "TP53")
 println(path2)  # nil</code></pre>
 
         <!-- Step 5 -->
@@ -149,7 +149,9 @@ println(f"All nodes: {all_nodes}")
 
 let edge_table = edges(g)
 println(edge_table)
-# Table with columns: source, target, and any edge attributes</code></pre>
+# Table with columns from, to and weight. weight is the edge's weight
+# attribute, or 1.0 when it has none; other attributes (score, type) are
+# not included.</code></pre>
 
         <!-- Step 6 -->
         <h2>Step 6: Extract subgraphs</h2>
@@ -177,12 +179,11 @@ let edges_data = from_records([
   {gene_a: "BRCA1", gene_b: "RAD51", score: 0.92},
 ])
 
-let g = graph()
-let g = edges_data |> to_records() |> reduce(g, |g, row| {
-  add_edge(g, row.gene_a, row.gene_b, {score: row.score})
+let g_csv = edges_data |> to_records() |> reduce(graph(), |acc, row| {
+  add_edge(acc, row.gene_a, row.gene_b, {score: row.score})
 })
 
-println(f"Built graph: {node_count(g)} genes, {edge_count(g)} interactions")</code></pre>
+println(f"Built graph: {node_count(g_csv)} genes, {edge_count(g_csv)} interactions")</code></pre>
 
         <!-- Step 8 -->
         <h2>Step 8: Combine with STRING API</h2>
@@ -194,18 +195,17 @@ println(f"Built graph: {node_count(g)} genes, {edge_count(g)} interactions")</co
 let network = string_network(["TP53"], 9606)
 
 # Build a graph from the API results — each record has {protein_a, protein_b, score}
-let g = graph()
-let g = network |> reduce(g, |g, row| {
-  add_edge(g, row.protein_a, row.protein_b, {
+let sg = network |> reduce(graph(), |acc, row| {
+  add_edge(acc, row.protein_a, row.protein_b, {
     score: row.score
   })
 })
 
-println(f"STRING network: {node_count(g)} proteins, {edge_count(g)} interactions")
+println(f"STRING network: {node_count(sg)} proteins, {edge_count(sg)} interactions")
 
 # Find hub genes (highest degree)
-let hub_genes = nodes(g)
-  |> map(|n| {gene: n, degree: degree(g, n)})
+let hub_genes = nodes(sg)
+  |> map(|n| {gene: n, degree: degree(sg, n)})
   |> sort_by(|r| -r.degree)
   |> take(5)
 
@@ -307,10 +307,10 @@ ko_comp |> each(|c| println(f"  {c}"))</code></pre>
               <tr><td class="py-3 px-4 font-mono">degree(g, id)</td><td class="py-3 px-4">Number of connections</td></tr>
               <tr><td class="py-3 px-4 font-mono">has_edge(g, src, tgt)</td><td class="py-3 px-4">Check if edge exists</td></tr>
               <tr><td class="py-3 px-4 font-mono">nodes(g)</td><td class="py-3 px-4">List of all node IDs</td></tr>
-              <tr><td class="py-3 px-4 font-mono">edges(g)</td><td class="py-3 px-4">Table of all edges</td></tr>
+              <tr><td class="py-3 px-4 font-mono">edges(g)</td><td class="py-3 px-4">Table of all edges: from, to, weight</td></tr>
               <tr><td class="py-3 px-4 font-mono">node_count(g)</td><td class="py-3 px-4">Number of nodes</td></tr>
               <tr><td class="py-3 px-4 font-mono">edge_count(g)</td><td class="py-3 px-4">Number of edges</td></tr>
-              <tr><td class="py-3 px-4 font-mono">shortest_path(g, src, tgt)</td><td class="py-3 px-4">BFS shortest path (list or nil)</td></tr>
+              <tr><td class="py-3 px-4 font-mono">shortest_path(g, src, tgt)</td><td class="py-3 px-4">Shortest path by edge count, ignoring weights (BFS; list or nil)</td></tr>
               <tr><td class="py-3 px-4 font-mono">connected_components(g)</td><td class="py-3 px-4">List of component node lists</td></tr>
               <tr><td class="py-3 px-4 font-mono">subgraph(g, node_list)</td><td class="py-3 px-4">Extract induced subgraph</td></tr>
             </tbody>

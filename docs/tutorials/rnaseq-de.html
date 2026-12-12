@@ -32,7 +32,7 @@
         <p class="text-lg text-slate-400 mb-8">
           Analyze RNA-seq count data to identify differentially expressed genes between
           conditions. This tutorial covers normalization, statistical testing, visualization
-          with volcano plots, and pathway enrichment analysis.
+          with volcano plots, and pathway lookups for the significant genes.
         </p>
 
         <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-6 mb-8">
@@ -43,7 +43,7 @@
             <li>Running differential expression analysis</li>
             <li>Multiple testing correction (FDR)</li>
             <li>Creating volcano and MA plots</li>
-            <li>Gene set and pathway enrichment</li>
+            <li>Looking up pathways and GO terms for significant genes</li>
           </ul>
         </div>
 
@@ -84,7 +84,10 @@ let design = from_records([
 ])
 
 println("Design:")
-println(design)</code></pre>
+println(design)
+
+# Save the design; Step 10 reads it back
+write_csv(design, "data/design.csv")</code></pre>
 
         <!-- Step 2 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Exploratory Data Analysis</h2>
@@ -117,6 +120,11 @@ println(f"Genes after filtering: {nrow(expressed)}")</code></pre>
 
         <!-- Step 3 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — Normalization</h2>
+        <p>
+          TPM needs a length for each gene. <code>data/gene_lengths.csv</code> is a two-column CSV,
+          <code>gene,length</code>, with lengths in base pairs (use transcript or exon-union lengths
+          for real data).
+        </p>
         <pre><code class="language-biolang"># requires: data/gene_lengths.csv in working directory
 # CPM normalization (Counts Per Million)
 # Apply CPM to each sample column
@@ -169,6 +177,14 @@ for s in sample_cols {
 
         <!-- Step 4 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — Differential Expression Testing</h2>
+        <p>
+          <code>diff_expr</code> runs Welch's t-test on each gene's values as given, computes
+          log2 fold change from the group means with a pseudocount of 1, and adds
+          Benjamini-Hochberg adjusted p-values in <code>padj</code>. It does not normalize for
+          library size or model count dispersion. Here the treated libraries are about twice the
+          size of the controls (Step 2), so part of each fold change below is library size. For
+          real data, pass normalized values or use a count model such as DESeq2 or edgeR.
+        </p>
         <pre><code class="language-biolang"># Run differential expression analysis
 # diff_expr takes the count table and a group label per sample column,
 # in the order the columns appear: 0 for control, 1 for treated.
@@ -197,29 +213,23 @@ println(f"  Downregulated: {nrow(down)}")</code></pre>
 
         <!-- Step 5 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Multiple Testing Correction</h2>
-        <pre><code class="language-biolang"># BioLang supports multiple correction methods
-let bh = de_results  # Already has FDR via Benjamini-Hochberg (default)
-
-# Apply Bonferroni for comparison
-let n_genes = nrow(de_results)
+        <pre><code class="language-biolang"># diff_expr's padj column is already Benjamini-Hochberg adjusted.
+# p_adjust applies other corrections: bh, by, bonferroni, holm, hochberg, hommel
 let pvals = col(de_results, "pvalue")
-let bonf = mutate(de_results, "bonf_pvalue", |row| min(row.pvalue * n_genes, 1.0))
+let bh   = p_adjust(pvals, "bh")
+let holm = p_adjust(pvals, "holm")
+let bonf = p_adjust(pvals, "bonferroni")
 
-# Compare methods
-let n_bh = nrow(filter(bh, |row| row["padj"] &lt; 0.05))
-let n_bonf = nrow(filter(bonf, |row| row["bonf_pvalue"] &lt; 0.05))
-
-println("Significant genes (FDR&lt;0.05):")
-println(f"  Benjamini-Hochberg: {n_bh}")
-println(f"  Bonferroni:         {n_bonf}")
-
-# Q-value approach (same as BH FDR)
-let de_with_q = mutate(de_results, "qvalue", |row| row.padj)
-</code></pre>
+let n_sig = |ps| len(filter(ps, |p| p &lt; 0.05))
+println("Genes with adjusted p &lt; 0.05:")
+println(f"  Benjamini-Hochberg: {n_sig(bh)}")
+println(f"  Holm:               {n_sig(holm)}")
+println(f"  Bonferroni:         {n_sig(bonf)}")</code></pre>
 
         <!-- Step 6 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — Volcano Plot</h2>
-        <pre><code class="language-biolang"># Create a volcano plot
+        <pre><code class="language-biolang"># Create a volcano plot (by default: log2fc against the raw pvalue column,
+# with thresholds |log2fc| &gt; 1 and p &lt; 0.05)
 let vp = volcano(de_results, {
   theme: "publication",
   title: "Treated vs Control",
@@ -228,12 +238,13 @@ let vp = volcano(de_results, {
 save_svg(vp, "results/volcano.svg")
 println("Volcano plot saved")
 
-# Volcano plot with custom options
+# Plot adjusted p-values instead, with explicit thresholds
 let vp2 = volcano(de_results, {
   theme:  "publication",
-  title:  "Treated vs Control (custom)",
+  title:  "Treated vs Control (padj)",
+  p: "padj",
   fc_threshold: 1.0,
-  fdr_threshold: 0.05,
+  p_threshold: 0.05,
 })</code></pre>
 
         <!-- Step 7 -->
@@ -282,37 +293,32 @@ save_svg(hm, "results/heatmap.svg")
 println("Heatmap saved to results/heatmap.svg")</code></pre>
 
         <!-- Step 9 -->
-        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9 — Pathway Enrichment</h2>
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9 — Pathway Lookups</h2>
+        <p>
+          <code>reactome_pathways(gene)</code> lists the Reactome pathways a human gene is in, and
+          <code>go_annotations(gene, limit)</code> returns its GO annotations (25 by default).
+          These are lookups, not an enrichment test: to test whether a pathway is over-represented
+          among the significant genes, use <code>enrich()</code> or <code>gsea()</code> as in the
+          <a href="enrichment.html" class="text-violet-400 hover:underline">Enrichment Analysis</a> tutorial.
+        </p>
         <pre><code class="language-biolang"># requires: internet connection
-# Pathway enrichment using KEGG
+# Look up Reactome pathways and GO terms for the significant genes
 let sig_genes = col(sig, "gene")
 
-# Look up KEGG pathways for significant genes
-let kegg_hits = map(sig_genes, |g| kegg_find("genes", g))
+let pathway_table = sig_genes |> map(|g| {
+  let reactome = reactome_pathways(g)
+  let go = go_annotations(g, 10)
+  {
+    gene: g,
+    reactome_pathways: len(reactome),
+    first_pathway: if len(reactome) &gt; 0 then (reactome |> first()).name else "",
+    go_terms: len(go),
+  }
+}) |> from_records()
 
-# GO annotations for significant genes
-let go_hits = map(sig_genes, |g| go_annotations(g))
-
-# Reactome pathways
-let pathway_hits = map(sig_genes, |g| reactome_pathways(g))
-
-println("\n=== Pathway Results ===")
-println(f"Genes queried: {len(sig_genes)}")
-
-# Collect results into a summary table
-let kegg_summary = from_records(map(sig_genes, |g| {
-  gene: g,
-  kegg: kegg_find("genes", g),
-}))
-
-println(head(kegg_summary, 10))
-
-# Visualize with a plot
-let p = plot(kegg_summary, {
-  theme: "publication",
-  title: "KEGG Pathway Enrichment",
-})
-save_svg(p, "results/enrichment.svg")</code></pre>
+println("\n=== Pathway Lookups ===")
+println(pathway_table)
+write_csv(pathway_table, "results/pathway_lookups.csv")</code></pre>
 
         <!-- Step 10 -->
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10 — Complete Pipeline</h2>

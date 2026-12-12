@@ -28,7 +28,7 @@
             A domain-specific language for bioinformatics
           </h1>
           <p class="text-lg text-slate-400 mb-8 leading-relaxed max-w-lg">
-            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1000+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax.
+            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1000+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, Go, C#, F#, Dart, C, JavaScript or TypeScript</a>, or build it into any app as WebAssembly.
           </p>
           <div class="flex flex-wrap gap-3">
             <a href="docs/getting-started/index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">
@@ -220,7 +220,99 @@ report</code></pre>
         </div>
       </div>
       <p class="text-slate-500 text-sm mt-8 text-center max-w-2xl mx-auto">
-        BioLang isn't here to replace your existing tools &mdash; it's the fastest path from raw data to first result. Start here, then grow into Python or R when your analysis demands it.
+        BioLang isn't here to replace your existing tools. Start here for a first result, and when your analysis lives in Python or R, call BioLang from there.
+      </p>
+    </div>
+  </section>
+
+  <!-- The SDKs: BioLang from the language people already use -->
+  <section class="py-16 bg-slate-900/30 border-b border-slate-800/50">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
+      <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
+        You don&rsquo;t have to leave the language you already work in. Call any BioLang function, or run
+        BioLang code, and get ordinary values back: a pandas data frame in Python, a data frame in R.
+        Python and R below; Go, C#, F#, Dart, C, JavaScript, TypeScript and WebAssembly in the table after.
+      </p>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-sm font-medium text-slate-300">Python</span>
+            <a href="docs/tools/python.html" class="text-xs text-violet-300 hover:text-violet-200">Python SDK</a>
+          </div>
+          <div class="p-4">
+<pre class="!m-0 text-sm"><code class="language-python">import biolang as bl
+import pandas as pd
+
+seq = bl.DNA("ATGCGA")
+bl.gc_content(seq)    # 0.5
+seq.translate()       # Protein("MR")
+
+counts = pd.DataFrame({
+    "gene": ["TP53", "MYC", "EGFR"],
+    "count": [120, 45, 300],
+})
+with bl.Session() as s:
+    s["counts"] = counts
+    t = s.eval("counts |&gt; filter(|r| r.count &gt; 100)")
+    print(t.to_pandas())
+#    gene  count
+# 0  TP53    120
+# 1  EGFR    300</code></pre>
+          </div>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-sm font-medium text-slate-300">R</span>
+            <a href="docs/tools/r.html" class="text-xs text-violet-300 hover:text-violet-200">R SDK</a>
+          </div>
+          <div class="p-4">
+<pre class="!m-0 text-sm"><code class="language-r">library(biolang)
+
+seq &lt;- bl_dna("ATGCGA")
+bl$gc_content(seq)    # 0.5
+bl$translate(seq)     # Protein MR
+
+counts &lt;- data.frame(
+  gene = c("TP53", "MYC", "EGFR"),
+  count = c(120L, 45L, 300L)
+)
+bl_eval("counts |&gt; filter(|r| r.count &gt; 100)",
+        bindings = list(counts = counts))
+#   gene count
+# 1 TP53   120
+# 2 EGFR   300</code></pre>
+          </div>
+        </div>
+      </div>
+      <div class="not-prose overflow-x-auto mt-10 max-w-4xl mx-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-left">
+              <th class="py-2 pr-4 font-semibold text-white">Language</th>
+              <th class="py-2 pr-4 font-semibold text-white">What you install</th>
+              <th class="py-2 font-semibold text-white">Guide</th>
+            </tr>
+          </thead>
+          <tbody class="align-top text-slate-300">
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4"><code>pip install biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/python.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Python guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4"><code>install.packages("biolang")</code> from R-universe</td><td class="py-2 pr-4"><a href="docs/tools/r.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">R guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4"><code>go get</code> the module, plus the C library</td><td class="py-2 pr-4"><a href="docs/tools/go.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Go guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">C#, F#</td><td class="py-2 pr-4"><code>dotnet add package BioLang</code></td><td class="py-2 pr-4"><a href="docs/tools/dotnet.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">.NET guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4"><code>dart pub add biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/dart.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Dart guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">C, and anything that calls C</td><td class="py-2 pr-4"><code>biolang.h</code> and the library, also for Android and iOS</td><td class="py-2 pr-4"><a href="docs/tools/c.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">C guide</a></td></tr>
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4"><code>npm install biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/javascript.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">JavaScript guide</a></td></tr>
+          <tr><td class="py-2 pr-4">WebAssembly, in any app</td><td class="py-2 pr-4">The module itself from <code>biolang.dev/wasm/</code>, full or core</td><td class="py-2 pr-4"><a href="docs/tools/embedding.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">WebAssembly guide</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="text-slate-400 text-center mt-8 max-w-3xl mx-auto">
+        Every one runs the same engine, so a script gives the same answer from any of them.
+        The Python, R, Go, .NET and Dart SDKs each run the 14 tasks of the comparison below, and all 70 runs give the same answers as
+        BioPython, Bioconductor, or plain Python and R.
+      </p>
+      <p class="text-center mt-6">
+        <a href="docs/tools/sdks.html" class="inline-block px-6 py-3 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-medium transition-colors">BioLang from other languages</a>
       </p>
     </div>
   </section>
@@ -290,43 +382,42 @@ report</code></pre>
       <h2 class="text-3xl font-bold text-white text-center mb-4">278 Rosalind problems, 276 answers checked in CI</h2>
       <p class="text-slate-400 text-center mb-2 max-w-3xl mx-auto">
         <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">Rosalind</a> is the bioinformatics
-        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark: each
-        solution is asserted against the official answer, and every one is re-run on each commit &mdash; natively, and
-        again through the same WebAssembly build this site serves.
+        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark:
+        276 solutions carry a test of their answer, and CI runs every one of the 278 on each commit.
       </p>
-      <p class="text-slate-500 text-center mb-8 text-sm">All four tracks are complete. Every problem has a solution, and 276 of the 278 are asserted against their published answer.</p>
+      <p class="text-slate-500 text-center mb-8 text-sm">277 are solved. One, MEME, is partial, and its test checks its own result rather than Rosalind&rsquo;s. GBK and FRMT read live NCBI records that change, so they have no fixed answer to assert; CI checks that they run.</p>
 
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
         <a href="/docs/examples/rosalind-armory.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">15 / 15</div>
+          <div class="text-2xl font-bold text-green-400">15 problems</div>
           <div class="text-sm text-slate-300 mt-1">Armory</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">14 solved, 1 partial</div>
         </a>
         <a href="/docs/examples/rosalind-algorithmic-heights.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">34 / 34</div>
+          <div class="text-2xl font-bold text-green-400">34 problems</div>
           <div class="text-sm text-slate-300 mt-1">Algorithmic Heights</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">34 solved</div>
         </a>
         <a href="/docs/examples/rosalind-stronghold.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">105 / 105</div>
+          <div class="text-2xl font-bold text-green-400">105 problems</div>
           <div class="text-sm text-slate-300 mt-1">Stronghold</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">105 solved</div>
         </a>
         <a href="/docs/examples/rosalind-textbook.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">124 / 124</div>
+          <div class="text-2xl font-bold text-green-400">124 problems</div>
           <div class="text-sm text-slate-300 mt-1">Textbook Track</div>
-          <div class="text-xs text-slate-500">complete</div>
+          <div class="text-xs text-slate-500">124 solved</div>
         </a>
       </div>
 
       <p class="text-center">
-        <a href="/docs/examples/rosalind-stronghold/sequence.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
+        <a href="/docs/examples/rosalind.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
       </p>
       <p class="text-slate-500 text-xs text-center mt-6">
-        Solutions are MIT, and are verified on every commit rather than published here &mdash;
+        The solutions are kept in a private repository and run in public CI rather than published here &mdash;
         <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">rosalind.info</a> asks that
-        solutions not be posted outside their site. The problems and their answers are theirs; each entry
-        paraphrases Given/Return in a line or two and links to the original rather than reproducing it.
+        solutions not be posted outside their site. <a href="/docs/examples/rosalind.html" class="text-violet-400 hover:text-violet-300">Why, and how to ask for one</a>.
+        The problems and their answers are theirs; each entry links to the original.
       </p>
     </div>
   </section>
@@ -346,7 +437,7 @@ report</code></pre>
         output, so &ldquo;identical&rdquo; is something you can check rather than something we assert.
       </p>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         <a href="/docs/examples/equivalents.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
           <div class="text-2xl font-bold text-green-400">94</div>
           <div class="text-sm text-slate-300 mt-1">One-liners</div>
@@ -362,6 +453,13 @@ report</code></pre>
           <div class="text-sm text-slate-300 mt-1">Tasks, real data</div>
           <div class="text-xs text-slate-500">E. coli, yeast, ClinVar</div>
         </a>
+        <!-- validation:start (generated by scripts/generate-validation-report.mjs) -->
+        <a href="/docs/examples/sdk-validation.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">26</div>
+          <div class="text-sm text-slate-300 mt-1">Samples, bl and every SDK</div>
+          <div class="text-xs text-slate-500">207 of 207 runs match</div>
+        </a>
+        <!-- validation:end -->
       </div>
 
       <p class="text-center">

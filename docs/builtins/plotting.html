@@ -23,7 +23,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">SVG Plots</h1>
-        <p class="text-lg text-slate-400 mb-8">14 functions for publication-quality SVG and PNG plots. All return an <code>svg</code> value that can be saved, displayed inline, or embedded in HTML reports.</p>
+        <p class="text-lg text-slate-400 mb-8">16 functions for SVG, PNG and PDF plots. The plots return an <code>svg</code> value that can be saved, displayed inline, or embedded in HTML reports.</p>
 
         <section class="mb-12" id="common-opts">
           <h2 class="text-2xl font-bold text-white">Common Options</h2>
@@ -33,21 +33,59 @@
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">width</td><td class="py-2 px-3">int</td><td class="py-2 px-3">800</td><td class="py-2 px-3">Plot width in pixels</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">height</td><td class="py-2 px-3">int</td><td class="py-2 px-3">600</td><td class="py-2 px-3">Plot height in pixels</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">title</td><td class="py-2 px-3">string</td><td class="py-2 px-3">""</td><td class="py-2 px-3">Plot title</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">x_label</td><td class="py-2 px-3">string</td><td class="py-2 px-3">""</td><td class="py-2 px-3">X-axis label</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">y_label</td><td class="py-2 px-3">string</td><td class="py-2 px-3">""</td><td class="py-2 px-3">Y-axis label</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">color</td><td class="py-2 px-3">string</td><td class="py-2 px-3">"#8b5cf6"</td><td class="py-2 px-3">Primary color (hex or named)</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">palette</td><td class="py-2 px-3">string</td><td class="py-2 px-3">"viridis"</td><td class="py-2 px-3">Color palette name</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">theme</td><td class="py-2 px-3">string</td><td class="py-2 px-3">"dark"</td><td class="py-2 px-3">"dark" or "light"</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">xlabel</td><td class="py-2 px-3">string</td><td class="py-2 px-3">""</td><td class="py-2 px-3">X-axis label</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">ylabel</td><td class="py-2 px-3">string</td><td class="py-2 px-3">""</td><td class="py-2 px-3">Y-axis label</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">palette</td><td class="py-2 px-3">string</td><td class="py-2 px-3">the plot's own</td><td class="py-2 px-3">"okabe_ito", "viridis" or "cividis"; see <a href="#themes">themes and palettes</a></td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">theme</td><td class="py-2 px-3">string</td><td class="py-2 px-3">a light page</td><td class="py-2 px-3">Such as "dark" or "publication"</td></tr>
             </tbody>
           </table>
+          <p class="text-slate-400 mt-2">Not every plot reads every option. One that a plot does not read is named in a warning.</p>
+        </section>
+
+        <section class="mb-12" id="themes">
+          <h2 class="text-2xl font-bold text-white">Themes and Palettes</h2>
+          <p class="text-slate-400 mt-2"><code>theme</code> is <code>"publication"</code>, <code>"minimal"</code>, <code>"ggplot"</code>, <code>"classic"</code> or <code>"dark"</code>. <code>"dark"</code> works on every plot and suits a dark page or slide. The others apply to the plots that list <code>theme</code> in their signature. On the dark theme the marks stand out at least 3 to 1 from the page. Colours that would not, such as the usual blue, are drawn lighter, also when you name one yourself.</p>
+          <p class="text-slate-400 mt-2"><code>palette</code> colours the groups or values of the plots that list it:</p>
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Palette</th><th class="text-left py-2 px-3 text-slate-400">For</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">"okabe_ito"</td><td class="py-2 px-3">Up to eight groups. Values drawn under it take viridis</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">"viridis"</td><td class="py-2 px-3">Ordered groups, and values from low to high</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">"cividis"</td><td class="py-2 px-3">The same; it looks much alike with and without red-green colour blindness</td></tr>
+            </tbody>
+          </table>
+          <p class="text-slate-400 mt-2">All three can be told apart with the common forms of colour blindness.</p>
+          <pre><code class="language-biolang">let cells = table({
+  UMAP1: [1.0, 1.6, 2.1, 5.0, 5.7, 6.2],
+  UMAP2: [1.0, 1.9, 1.2, 4.0, 4.8, 4.1],
+  cluster: ["T cell", "T cell", "T cell", "B cell", "B cell", "B cell"]
+})
+umap_plot(cells, {color: "cluster", palette: "okabe_ito", theme: "dark"}) |> save_svg("umap.svg")</code></pre>
+        </section>
+
+        <section class="mb-12" id="options">
+          <h2 class="text-2xl font-bold text-white">Options Are a Record</h2>
+          <p class="text-slate-400 mt-2">Anything else in the place of the options is an error that shows what to write. This holds for the plots, the builtins that save them, and others that take options, such as <code>distance_matrix</code>, <code>primer_design</code> and the window functions on a table.</p>
+          <pre><code class="language-biolang">println(try { umap_plot(cells, "dark") } catch e { e })
+println(try { distance_matrix(["ACGT", "ACGA"], "k80") } catch e { e })</code></pre>
+          <pre><code class="language-text">umap_plot(): options must be a Record such as {title: "..."}, got Str
+distance_matrix(): options must be a Record such as {model: "k80"}, got Str</code></pre>
+          <p class="text-slate-400 mt-2">An option a function does not know is ignored with a warning, which <code>bl</code> writes to stderr. So is a palette name that is not known:</p>
+          <pre><code class="language-text">umap_plot(cells, {titel: "Cells"})
+Warning: umap_plot(): unknown option 'titel' is ignored; did you mean 'title'?</code></pre>
+        </section>
+
+        <section class="mb-12" id="marks">
+          <h2 class="text-2xl font-bold text-white">Names on the Marks</h2>
+          <p class="text-slate-400 mt-2">Rest the pointer on a point, a cell or a step and it shows the gene, sample or variant and its values. They are in the SVG as a <code>&lt;title&gt;</code> and as <code>data-label</code> and <code>data-value</code>. The volcano, MA, Manhattan, PCA, UMAP and scatter plots, the heatmaps, <code>forest_plot</code> and <code>kaplan_meier</code> have them. A plot names up to 1,000 marks. <code>{names: 200}</code> sets another number, <code>true</code> names all and <code>false</code> none. <code>{name_col: "symbol"}</code> chooses the column.</p>
         </section>
 
         <section class="mb-12" id="plot">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">plot</span></h2>
-          <p class="text-slate-400 mt-2">Generic plot dispatcher. Accepts data and a <code>type</code> option to select the chart kind.</p>
-          <pre><code class="language-text">plot(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">plot([1, 4, 9, 16, 25], {type: "line", title: "Squares"})
-plot({"A": 30, "T": 25, "C": 28, "G": 27}, {type: "bar"})</code></pre>
+          <p class="text-slate-400 mt-2">Generic plot dispatcher. Accepts a table and a <code>type</code> option to select the chart kind.</p>
+          <pre><code class="language-text">plot(table, opts?) -> svg</code></pre>
+          <pre><code class="language-biolang">plot(table({n: [1, 2, 3, 4, 5], square: [1, 4, 9, 16, 25]}), {type: "line", title: "Squares"})
+plot(table({base: ["A", "T", "C", "G"], count: [30, 25, 28, 27]}), {type: "bar", x: "base", y: "count"})</code></pre>
         </section>
 
         <section class="mb-12" id="scatter">
@@ -64,7 +102,7 @@ plot(expr, {
   type: "scatter",
   x: "sample1",
   y: "sample2",
-  color: "condition",
+  colour: "condition",
   title: "Sample 1 vs Sample 2"
 }) |> save_svg("scatter_by_condition.svg")</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
@@ -129,7 +167,7 @@ plot(expr, {
 
         <section class="mb-12" id="heatmap">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">heatmap</span></h2>
-          <p class="text-slate-400 mt-2">Heatmap from matrix or table data. Supports clustering and dendrograms.</p>
+          <p class="text-slate-400 mt-2">Heatmap from matrix or table data. <a href="bio-plots.html#clustered_heatmap"><code>clustered_heatmap</code></a> orders the rows and columns by likeness.</p>
           <pre><code class="language-text">heatmap(mat, opts?) -> svg</code></pre>
           <pre><code class="language-biolang">let expr_matrix = matrix([
   [10.2, 8.5, 12.1, 9.8],
@@ -139,9 +177,7 @@ plot(expr, {
 heatmap(expr_matrix, {
   row_labels: ["BRCA1", "TP53", "EGFR"],
   col_labels: ["S1", "S2", "S3", "S4"],
-  palette: "viridis",
-  cluster_rows: true,
-  cluster_cols: true,
+  colors: "viridis",
   title: "Gene Expression Heatmap"
 }) |> save_svg("heatmap.svg")</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
@@ -200,7 +236,8 @@ heatmap(expr_matrix, {
         <section class="mb-12" id="histogram">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">histogram</span></h2>
           <pre><code class="language-text">histogram(data, opts?) -> svg     # continuous data, binned</code></pre>
-          <pre><code class="language-biolang">histogram(quality_scores, {bins: 30, title: "Quality Score Distribution"})</code></pre>
+          <pre><code class="language-biolang">let quality_scores = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40]
+histogram(quality_scores, {bins: 5, title: "Quality Score Distribution"})</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <div class="p-4 bg-slate-900/50 flex justify-center">
@@ -259,11 +296,10 @@ violin(groups, {title: "Expression Distribution"})</code></pre>
 ma_plot(tbl, opts?) -> svg</code></pre>
           <pre><code class="language-biolang">let de = read_csv("data/expression.csv")
 volcano(de, {
-  x: "log2FoldChange",
-  y: "padj",
+  fc: "log2fc",
+  p: "pvalue",
   fc_threshold: 1.0,
   p_threshold: 0.05,
-  label_top: 10,
   title: "Differential Expression"
 }) |> save_svg("volcano.svg")</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
@@ -323,12 +359,45 @@ volcano(de, {
     </svg>
   </div>
 </div>
-          <pre><code class="language-biolang">ma_plot(de, {
-  x: "baseMean",
-  y: "log2FoldChange",
-  color: "padj",
+          <pre><code class="language-biolang">ma_plot(de |> mutate("mean", |r| (r.sample1 + r.sample2 + r.sample3) / 3), {
+  a: "mean",
+  m: "log2fc",
   title: "MA Plot"
 })</code></pre>
+        </section>
+
+        <section class="mb-12" id="plot_grid">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">plot_grid</span></h2>
+          <p class="text-slate-400 mt-2">Puts plots together in one figure, with a letter on each. The panels are SVG text or specifications (<code>format: "spec"</code>). A specification is drawn to the shape of its cell, so text has the same size in every panel.</p>
+          <pre><code class="language-text">plot_grid(plots, opts?) -> svg</code></pre>
+          <table class="w-full text-sm">
+            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">columns</td><td class="py-2 px-3">Panels in a row</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">widths, heights</td><td class="py-2 px-3">Weights for the columns and the rows: <code>widths: [2, 1]</code> makes the first twice as wide</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">layout</td><td class="py-2 px-3">The cells each panel takes, one text for each row: A is the first panel, B the second, <code>.</code> an empty cell</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">legend</td><td class="py-2 px-3"><code>"shared"</code> draws the legend of groups once, at the right. The panels that have one must have the same groups, order and colours. Or a table with <code>label</code> and <code>color</code></td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">panel_labels</td><td class="py-2 px-3">Labels in place of A, B, C</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">shared_xlabel, shared_ylabel</td><td class="py-2 px-3">One axis label for all panels</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">panel_width, panel_height, gap</td><td class="py-2 px-3">The mean size of a cell, and the space between two</td></tr>
+            </tbody>
+          </table>
+          <pre><code class="language-biolang">let found = table({
+  gene: ["A", "B", "C", "D"], baseMean: [100.0, 50.0, 20.0, 10.0],
+  log2fc: [2.1, -1.8, 0.2, 0.4], pvalue: [1e-8, 1e-5, 0.4, 0.3]
+})
+let panels = [
+  volcano(found, {format: "spec"}),
+  ma_plot(found, {format: "spec"}),
+  umap_plot(cells, {color: "cluster", format: "spec"})
+]
+let figure = plot_grid(panels, {layout: ["AAB", "AAC"]})
+
+# The same groups in both panels, so one legend is enough
+let by_cluster = {color: "cluster", palette: "okabe_ito", format: "spec"}
+let early = umap_plot(cells, by_cluster)
+let late = umap_plot(cells |> mutate("UMAP2", |r| 6.0 - r.UMAP2), by_cluster)
+plot_grid([early, late], {columns: 2, widths: [2, 1], legend: "shared"}) |> save_svg("two.svg")</code></pre>
         </section>
 
         <section class="mb-12" id="save">
@@ -343,6 +412,17 @@ let data = table([
 ])
 let svg = plot(data, {title: "My Plot"})
 save_svg(svg, "plot.svg")</code></pre>
+        </section>
+
+        <section class="mb-12" id="save_pdf">
+          <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">save_pdf</span> / <span class="text-violet-400 font-mono">save_png</span></h2>
+          <pre><code class="language-text">save_pdf(svg_or_spec, path, opts?) -> string     # width_mm, height_mm
+save_png(svg_or_spec, path, opts?) -> string     # scale or dpi</code></pre>
+          <p class="text-slate-400 mt-2"><code>save_pdf</code> writes a PDF of one page. Lines stay lines and text stays text, so it can be searched and edited. The points of a large scatter that the plot drew as one image stay an image. <code>width_mm</code> alone keeps the shape of the figure; with both sides the figure is fitted inside the page. The PDF and the PNG are not available in the browser.</p>
+          <pre><code class="language-biolang">println(save_pdf(figure, "figure.pdf", {width_mm: 170}))
+println(save_png(figure, "figure.png", {dpi: 150}))</code></pre>
+          <pre><code class="language-text">figure.pdf
+figure.png</code></pre>
         </section>
 
         <section class="mb-12" id="more">

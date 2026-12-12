@@ -27,7 +27,7 @@
       <article class="prose prose-invert max-w-none">
         <h1>From JavaScript</h1>
         <p>
-          You have two ways in, and they run the same engine. You can write BioLang, which is
+          You have two ways in, and both run BioLang's Rust engine. You can write BioLang, which is
           shorter for pipelines and is what the rest of this documentation uses. Or you can stay in
           JavaScript entirely and call the runtime through the
           <a href="../tools/javascript.html">JavaScript SDK</a> &mdash; your loops, your objects,
@@ -35,10 +35,20 @@
           in Rust either way.
         </p>
         <p>
-          This page shows the same computation both ways so you can decide per task. Every
-          JavaScript snippet below was generated from the BioLang beside it and then executed and
-          compared against it, so these are checked translations rather than plausible ones.
+          The SDK runs the engine as WebAssembly, in Node, Bun, Deno or a browser. That build has
+          1,041 of the builtins: it leaves out file writing, running processes and the bio
+          database clients, which the <code>bl</code> command line has.
         </p>
+        <p>
+          This page shows the same computation both ways so you can decide per task. Every
+          JavaScript snippet below was run against the SDK and gives the same result as the
+          BioLang beside it. The snippets use a session created like this:
+        </p>
+        <pre><code class="language-javascript">import { BioLang } from "biolang";   // npm install biolang
+
+const bl = await BioLang.create();
+// ... the examples below ...
+bl.dispose();</code></pre>
 
         <h2>Key Differences at a Glance</h2>
         <table>
@@ -53,7 +63,7 @@
             <tr>
               <td>Bindings</td>
               <td><code>const</code> / <code>let</code></td>
-              <td><code>let</code> (immutable by default)</td>
+              <td><code>let</code> (can be reassigned) / <code>const</code> (cannot)</td>
             </tr>
             <tr>
               <td>Chaining</td>
@@ -87,8 +97,8 @@
             </tr>
             <tr>
               <td>Equality</td>
-              <td><code>===</code> with coercion rules to remember</td>
-              <td><code>==</code>, no coercion</td>
+              <td><code>===</code> (strict) and <code>==</code> (converts types)</td>
+              <td><code>==</code> only. <code>1 == 1.0</code> is true; values of other different types are never equal (<code>"1" == 1</code> is false)</td>
             </tr>
           </tbody>
         </table>
@@ -102,7 +112,7 @@
 // 0.5</code></pre>
         <p>
           Builtin names are available in both spellings, so <code>bl.gc_content(...)</code> works
-          too. Use whichever reads better in the surrounding code.
+          too. The TypeScript declarations cover the camelCase names only.
         </p>
 
         <h2>Filtering and transforming</h2>
@@ -118,9 +128,8 @@ bl.sum(bl.map(bl.filter(xs, (x) =&gt; x &gt; 10), (x) =&gt; x * 2));
           This is the one place the mapping is genuinely worse in JavaScript. A pipe reads left to
           right in the order the data flows; nested calls read inside out, so the first step is
           buried deepest. Ordinary JavaScript array methods are an option when the data is already
-          in JavaScript &mdash; and for scalar loops they are also faster, because V8 beats a
-          tree-walking interpreter. Reach for the BioLang builtins when the operation is one you
-          would not want to reimplement.
+          in JavaScript, and for simple arithmetic they avoid a call into the engine. Reach for
+          the BioLang builtins when the operation is one you would not want to reimplement.
         </p>
 
         <h2>Tables</h2>
@@ -169,8 +178,8 @@ f"mean={mean(counts)}"</code></pre>
         <p>
           Write <strong>BioLang</strong> when the work is a pipeline &mdash; several stages of
           filter, map and summarise over sequences, reads or tables. That is what the pipe operator
-          and the built-in biological types exist for, and the BioLang version is usually half the
-          length.
+          and the built-in biological types exist for, and the BioLang version reads in the order
+          the data flows.
         </p>
         <p>
           Write <strong>JavaScript</strong> when BioLang is one step inside a larger program you
@@ -179,8 +188,10 @@ f"mean={mean(counts)}"</code></pre>
           bioinformatics.
         </p>
         <p>
-          You are not choosing once. <code>bl.run(source)</code> takes BioLang source from inside
-          JavaScript, and <code>bl.transpileJavaScript(source)</code> converts an existing
+          You are not choosing once. <code>bl.evalValue(source)</code> runs BioLang source from
+          inside JavaScript and returns the value, throwing on an error;
+          <code>bl.run(source)</code> returns a result object with <code>ok</code> and
+          <code>error</code> instead. <code>bl.transpileJavaScript(source)</code> converts an existing
           <code>.bl</code> file into the direct JavaScript API. Mixing the two in one program is
           normal.
         </p>

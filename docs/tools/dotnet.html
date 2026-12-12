@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.NET SDK &mdash; BioLang</title>
+  <meta name="description" content="Run BioLang code and call its builtins from C# and F#, through BioLang's C library.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/dotnet"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">.NET SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>.NET SDK</h1>
+        <p>
+          The <code>BioLang</code> package runs BioLang code and calls its builtins from C# and F#,
+          through BioLang's <a href="c.html">C interface</a>. Values cross in BioLang's JSON wire format,
+          as <code>System.Text.Json</code> nodes.
+        </p>
+        <p>
+          API reference: <a href="dotnet-api.html">every public type and function</a>, and <a href="dotnet-builtins.html">every builtin as .NET calls it</a>, both generated from the source.
+        </p>
+
+        <h2>Installing</h2>
+        <h3>From NuGet</h3>
+        <pre><code class="language-bash">dotnet add package BioLang</code></pre>
+        <h3>From the GitHub release</h3>
+        <p>
+          Download <code>BioLang.&lt;version&gt;.nupkg</code> from
+          the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> into a folder, and add the package from there:
+        </p>
+        <pre><code class="language-bash">dotnet add package BioLang --source path/to/that/folder</code></pre>
+        <p>
+          It carries the engine for Windows x64, Linux x64 and arm64, and macOS Intel and Apple
+          silicon. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
+
+        <h3>Check that it works</h3>
+        <p>
+          After either way, in a new console project:
+        </p>
+        <pre><code class="language-bash">dotnet new console -o try-biolang
+cd try-biolang
+dotnet add package BioLang      # add --source path/to/that/folder for the downloaded file
+# put the first example below in Program.cs, then:
+dotnet run</code></pre>
+        <p>
+          It prints <code>0.6666666666666666</code> first, then <code>{&quot;$dna&quot;:&quot;GCAT&quot;}</code>.
+        </p>
+
+        <h2>A first example</h2>
+        <p>
+          A <code>Session</code> runs BioLang code. Each call returns a <code>Result</code>: its value
+          in the wire format, what it printed, and the error if it failed.
+          <code>ValueOrThrow()</code> gives the value or throws.
+        </p>
+        <pre><code class="language-csharp">using System.Text.Json.Nodes;
+using BioLang;
+
+using var session = new Session();
+
+var gc = session.GcContent(Wire.Dna("ATGCGC"));
+Console.WriteLine(gc);                            // 0.6666666666666666
+
+var rc = session.ReverseComplement(Wire.Dna("ATGC"));
+Console.WriteLine(rc!.ToJsonString());            // {"$dna":"GCAT"}
+
+Console.WriteLine(Session.EngineVersion);         // 1.9.0</code></pre>
+        <p>
+          Every builtin is a method on the session, named in PascalCase
+          (<code>gc_content</code> is <code>GcContent</code>), with its signature and summary in
+          IntelliSense. A method returns the value or throws <code>BioLangException</code>.
+          <code>Call</code> does the same by name, and also calls functions your BioLang code
+          defined.
+        </p>
+
+        <h2>Sessions</h2>
+        <p>
+          A session keeps its variables and functions from call to call. <code>Set</code> and
+          <code>Get</code> read and write variables, <code>Eval</code> runs code and returns the value
+          of its last expression, and <code>Call</code> calls a builtin or a function the session
+          defined. Dispose it when you are done.
+        </p>
+        <pre><code class="language-csharp">session.Set("counts", Wire.Table(["gene", "count"], ["TP53", 120], ["MYC", 45], ["EGFR", 300]));
+session.Eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }");
+
+var top = session.Call("top", session.Get("counts").ValueOrThrow(), 100).ValueOrThrow()!;
+foreach (var row in top["$table"]!["rows"]!.AsArray())
+{
+    Console.WriteLine($"{row![0]}: {row[1]}");
+}
+// TP53: 120
+// EGFR: 300</code></pre>
+
+        <h2>Values</h2>
+        <p>
+          Values are <code>JsonNode</code>s in the wire format. Plain JSON carries the plain types; the
+          rest are one-key objects tagged with <code>$</code>. <code>Wire</code> builds the tagged ones,
+          and <code>Wire.From(value)</code> turns plain .NET data (numbers, strings, arrays, lists,
+          dictionaries) into a node.
+        </p>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">BioLang</th>
+                <th class="py-2 pr-4 font-semibold text-white">Wire format</th>
+                <th class="py-2 font-semibold text-white">To build it</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">nil, Bool, Str</td>
+                <td class="py-2 pr-4"><code>null</code>, <code>true</code>, <code>"text"</code></td>
+                <td class="py-2"><code>Wire.From(...)</code>, or a plain argument</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Int, Float</td>
+                <td class="py-2 pr-4"><code>3</code>, <code>3.0</code> (a number with a fraction is a Float)</td>
+                <td class="py-2"><code>Wire.From(...)</code>, or a plain argument</td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">List, Record</td>
+                <td class="py-2 pr-4"><code>[...]</code>, <code>{...}</code></td>
+                <td class="py-2"><code>Wire.From(...)</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">DNA, RNA, Protein</td>
+                <td class="py-2 pr-4"><code>{"$dna": "ACGT"}</code>, <code>$rna</code>, <code>$protein</code></td>
+                <td class="py-2"><code>Wire.Dna</code>, <code>Wire.Rna</code>, <code>Wire.Protein</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Set</td>
+                <td class="py-2 pr-4"><code>{"$set": [...]}</code></td>
+                <td class="py-2"><code>Wire.Set</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Table</td>
+                <td class="py-2 pr-4"><code>{"$table": {"columns": [...], "rows": [[...]]}}</code></td>
+                <td class="py-2"><code>Wire.Table</code></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Matrix</td>
+                <td class="py-2 pr-4"><code>{"$matrix": {"nrow", "ncol", "data", "row_names"?, "col_names"?}}</code></td>
+                <td class="py-2">a <code>JsonObject</code></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">anything else (streams, intervals, functions)</td>
+                <td class="py-2 pr-4"><code>{"$opaque": {"type": ..., "text": ...}}</code></td>
+                <td class="py-2">cannot be sent back</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <code>System.Text.Json</code> writes a whole double as <code>6</code>, which BioLang reads as an
+          Int. When the type matters, send <code>6.0</code> as text:
+        </p>
+        <pre><code class="language-csharp">Console.WriteLine(Wire.From(new[] { 6.0, 2.5 })!.ToJsonString());   // [6,2.5]: 6 is an Int
+Console.WriteLine(session.Type(JsonNode.Parse("6.0")));  // Float
+Console.WriteLine(session.Type(Wire.From(6.0)));         // Int</code></pre>
+        <p>
+          Sequences are checked as BioLang's <code>dna()</code> checks them, and a misspelt
+          <code>$</code> tag is an error, not a record.
+        </p>
+
+        <h2>Errors, printing and interrupts</h2>
+        <pre><code class="language-csharp">var failed = session.Call("gc_content", 42);
+Console.WriteLine($"{failed.Ok} {failed.ErrorKind}");   // False TypeError
+Console.WriteLine(failed.ErrorMessage);                  // gc_content() requires DNA or RNA, got Int
+
+try
+{
+    session.GcContent(42);
+}
+catch (BioLangException error)
+{
+    Console.WriteLine(error.Kind);                       // TypeError
+}
+
+var printed = session.Eval("println(\"reads checked: 3\")");
+Console.Write(printed.Output);                           // reads checked: 3
+
+session.OnOutput(text =&gt; Console.Write($"[biolang] {text}"));
+session.Eval("println(\"reads checked: 3\")");           // [biolang] reads checked: 3
+session.OnOutput(null);
+
+using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
+var stopped = await session.EvalAsync("let n = 0\nwhile true { n = n + 1 }", cancel.Token);
+Console.WriteLine(stopped.ErrorKind);                    // Interrupted
+Console.WriteLine(session.Eval("1 + 1").ValueOrThrow()); // 2</code></pre>
+        <ul>
+          <li>
+            <strong>Errors</strong> come back in the <code>Result</code>: <code>Ok</code>,
+            <code>ErrorKind</code> and <code>ErrorMessage</code>. <code>ValueOrThrow()</code> throws a
+            <code>BioLangException</code> with <code>Kind</code>, and the <code>Output</code> printed
+            before the error.
+          </li>
+          <li>
+            <strong>Printing</strong> is in each result's <code>Output</code>. <code>OnOutput</code>
+            streams it as it is printed instead; the handler runs on the session's engine thread and
+            must not call back into the session. <code>OnOutput(null)</code> puts it back in
+            <code>Output</code>.
+          </li>
+          <li>
+            <strong>Interrupts.</strong> <code>EvalAsync</code> runs on a worker thread, and cancelling
+            its token stops the call with a result of kind <code>Interrupted</code>.
+            <code>Interrupt()</code> stops the running call from any thread. The session stays usable.
+          </li>
+          <li>
+            <strong>Threads.</strong> Calls to one session from several threads take turns. Each session
+            runs on an engine thread with a large stack, so a deep recursion is an error, not a crash of
+            your process.
+          </li>
+        </ul>
+
+        <h2>Versions and where it runs</h2>
+        <p>
+          The package's version is the engine's: <code>BioLang</code> 1.9.0 runs engine 1.9.0. It needs
+          .NET 8 or later, and carries the native library for Windows x64, Linux x64 and arm64 (glibc
+          2.28 or later), and macOS on Intel and Apple Silicon. <code>new Session()</code> throws if the
+          library it loads speaks a different interface version.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          A BioLang script can read and write files and use the network, as <code>bl run</code> can,
+          and there is not yet a way to switch that off for one session. If your program runs scripts
+          written by its users, such as a web service, run them only where that is acceptable, such as
+          a container or a sandboxed account.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

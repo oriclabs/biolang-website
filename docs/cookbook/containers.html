@@ -23,14 +23,23 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>BioContainers</h1>
-        <p>BioLang integrates with BioContainers to run any bioinformatics tool
-        in an isolated container environment. This provides reproducibility,
-        avoids installation headaches, and ensures version-pinned tool execution.</p>
+        <p><code>container_run(image, command, options?)</code> runs a command inside a
+        container image, such as one from BioContainers. It uses the first runtime it finds,
+        trying Docker, then Podman, then Singularity, then Apptainer. A pinned image tag pins
+        the tool version.</p>
+        <p>The folder given as <code>mount</code> (the current folder when omitted) is mounted
+        at <code>/data</code>, which is also the working directory (change it with
+        <code>workdir</code>); <code>env</code> sets environment variables. The command runs
+        through <code>sh -c</code>, so redirection such as <code>&gt; out.sam</code> works.
+        The result is a record with <code>stdout</code>, <code>stderr</code> and
+        <code>exit_code</code>. A command that fails is not an error in BioLang: check
+        <code>exit_code</code>.</p>
 
         <h2>Running Tools in Containers</h2>
 
         <h3>Basic container execution</h3>
-        <pre><code class="language-biolang"># Run a tool from a BioContainers image
+        <pre><code class="language-biolang"># illustrative: needs a container runtime and pulls the image
+# Run a tool from a BioContainers image
 # container_run(image, command, options?)
 let result = container_run(
   "quay.io/biocontainers/samtools:1.19--h50ea8bc_0",
@@ -41,7 +50,8 @@ let result = container_run(
 println(result.stdout)</code></pre>
 
         <h3>Common bioinformatics tools in containers</h3>
-        <pre><code class="language-biolang"># Run samtools in a container
+        <pre><code class="language-biolang"># illustrative: needs a container runtime and pulls the images
+# Run samtools in a container
 let stats = container_run(
   "quay.io/biocontainers/samtools:1.19--h50ea8bc_0",
   "samtools flagstat /data/aligned.bam"
@@ -56,24 +66,26 @@ container_run(
 
 # GATK variant calling
 container_run(
-  "quay.io/biocontainers/gatk:4.4.0.0--py36hdfd78af_0",
+  "quay.io/biocontainers/gatk4:4.4.0.0--py36hdfd78af_0",
   "gatk HaplotypeCaller -R /data/GRCh38.fa -I /data/aligned.bam -O /data/variants.g.vcf.gz --emit-ref-confidence GVCF"
 )</code></pre>
 
         <h2>Managing Container Images</h2>
 
         <h3>Pulling and caching images</h3>
-        <pre><code class="language-biolang"># Pull an image before use (cached locally)
+        <pre><code class="language-biolang"># illustrative: needs a container runtime and pulls the image
+# Pull an image before use (cached locally)
 container_pull("quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0")
 
 # Check if a container runtime is available
 if container_available() {
   println("Container runtime is ready")
 } else {
-  println("No container runtime found (Docker/Podman/Singularity)")
+  println("No container runtime found (Docker, Podman, Singularity or Apptainer)")
 }
 
-# List cached tool images
+# List the images the runtime has locally (with Docker or Podman, all of them,
+# not only BioContainers images)
 let images = tool_list()
 for img in images {
   println(f"{img}")
@@ -94,7 +106,8 @@ println(f"Image: {((info.versions |> first()).images |> first()).image}")</code>
         <h2>Multi-Tool Pipelines</h2>
 
         <h3>Chaining container tools</h3>
-        <pre><code class="language-biolang"># Run a full alignment pipeline using containers
+        <pre><code class="language-biolang"># illustrative: needs a container runtime, the images and your own data
+# Run a full alignment pipeline using containers
 let sample = "sample_001"
 let ref = "refs/GRCh38.fa"
 let r1 = f"fastq/{sample}_R1.fq.gz"
@@ -142,27 +155,31 @@ println(f"Pipeline complete for {sample}")</code></pre>
         <h2>Custom Containers</h2>
 
         <h3>Using custom Docker images</h3>
-        <pre><code class="language-biolang"># Use any Docker/OCI image, not just BioContainers
+        <pre><code class="language-biolang"># illustrative: the images and scripts are placeholders
+# Use any Docker/OCI image, not just BioContainers
 container_run(
   "my-registry.com/custom-pipeline:v2.1",
   "run_analysis.sh /data/input /data/output",
   { mount: "./data", env: { "THREADS": "8", "REFERENCE": "/data/refs/genome.fa" } }
 )
 
-# container_run auto-detects runtime (Docker, Podman, Singularity, Apptainer)
+# A library:// image works only when Singularity or Apptainer is the runtime found;
+# Docker and Podman are tried first
 container_run(
   "library://user/collection/tool:1.0",
   "tool --input /data/file.bam"
 )</code></pre>
 
         <h3>Building a container from BioLang</h3>
-        <pre><code class="language-biolang"># Generate a Dockerfile for a custom tool set
+        <pre><code class="language-biolang"># illustrative: builds an image with Docker
+# Generate a Dockerfile for a custom tool set
+# Ubuntu's packages are used, so the versions are the ones in that release
 let dockerfile = join([
   "FROM ubuntu:22.04",
   "RUN apt-get update && apt-get install -y \\",
-  "    samtools=1.19-1 \\",
-  "    bcftools=1.19-1 \\",
-  "    bedtools=2.31.0",
+  "    samtools \\",
+  "    bcftools \\",
+  "    bedtools",
   "WORKDIR /data"
 ], "\n")
 
@@ -175,17 +192,20 @@ if build.exit_code == 0 {
         <h2>Resource Management</h2>
 
         <h3>Container resource limits</h3>
-        <pre><code class="language-biolang"># For resource limits, use shell with docker flags directly
-shell("docker run --rm --memory=16g --cpus=4 -v $(pwd):/data -w /data quay.io/biocontainers/gatk:4.4.0.0--py36hdfd78af_0 gatk HaplotypeCaller -R /data/ref.fa -I /data/in.bam -O /data/out.vcf")
+        <pre><code class="language-biolang"># illustrative: needs Docker and pulls the GATK image
+# container_run has no resource options; for limits, call docker through shell()
+# (shell() uses sh on Linux and macOS and cmd on Windows, where $(pwd) is %cd%)
+shell("docker run --rm --memory=16g --cpus=4 -v $(pwd):/data -w /data quay.io/biocontainers/gatk4:4.4.0.0--py36hdfd78af_0 gatk HaplotypeCaller -R /data/ref.fa -I /data/in.bam -O /data/out.vcf")
 
-# Or use container_run for simpler cases
+# Or use container_run when no limits are needed
 container_run(
-  "quay.io/biocontainers/gatk:4.4.0.0--py36hdfd78af_0",
+  "quay.io/biocontainers/gatk4:4.4.0.0--py36hdfd78af_0",
   "gatk HaplotypeCaller -R /data/ref.fa -I /data/in.bam -O /data/out.vcf"
 )</code></pre>
 
         <h3>Cleaning up</h3>
-        <pre><code class="language-biolang"># List cached tool images
+        <pre><code class="language-biolang"># illustrative: removes Docker images
+# List the images the runtime has locally
 let cached = tool_list()
 println(f"Cached images: {len(cached)}")
 

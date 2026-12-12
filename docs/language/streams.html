@@ -44,18 +44,21 @@ let features = gff("data/annotations.gff")</code></pre>
 
         <h2>Lazy Evaluation</h2>
         <p>
-          Stream operations are lazy &mdash; they describe a pipeline of transformations
-          but do not execute until a terminal operation (like <code>collect()</code>) is called:
+          <code>map</code>, <code>filter</code>, <code>stream_skip</code>,
+          <code>stream_concat</code> and <code>stream_chunks</code> are lazy: they return a new
+          stream and do no work until something consumes it. <code>collect</code>,
+          <code>each</code>, <code>reduce</code>, <code>count</code> and <code>take</code>
+          consume it. <code>take(n)</code> reads <em>n</em> records straight away and returns
+          them as a list.
         </p>
-        <pre><code class="language-biolang"># Build a pipeline -- nothing is read from disk yet
+        <pre><code class="language-biolang"># Build a pipeline -- no reads are filtered or mapped yet
 let read_stream = fastq("data/reads.fastq")
   |> filter(|r| mean_phred(r.quality) >= 20)
   |> map(|r| r.seq)
   |> filter(|s| len(s) >= 50)
-  |> take(1000)
 
-# Only now are reads actually processed:
-let results = read_stream |> collect()
+# The reads are processed here, up to the first 1000 that pass:
+let results = read_stream |> take(1000)
 println(f"Got {len(results)} sequences")</code></pre>
 
         <h2>Stream Operations</h2>
@@ -74,19 +77,21 @@ println(f"High quality reads: {len(hq)}")</code></pre>
   |> collect()
 println(f"Read lengths: {lengths}")</code></pre>
 
-        <h3>take and skip</h3>
-        <p>Limit or skip elements in the stream:</p>
+        <h3>take and stream_skip</h3>
+        <p>
+          <code>take(n)</code> reads the first <em>n</em> records and returns them as a list;
+          the rest stay in the stream. <code>stream_skip(n)</code> returns a stream without the
+          first <em>n</em> records.
+        </p>
         <pre><code class="language-biolang"># Take the first 100 reads
 let first_100 = fastq("data/reads.fastq")
   |> take(100)
-  |> collect()
 println(f"First 100: {len(first_100)} reads")
 
 # Skip the first 50, then take 10
 let sample = fastq("data/reads.fastq")
   |> stream_skip(50)
   |> take(10)
-  |> collect()
 println(f"Sample: {len(sample)} reads")</code></pre>
 
         <h2>Consuming Streams</h2>
@@ -116,8 +121,9 @@ println(f"Total bases: {total_bases}")</code></pre>
 
         <h2>One-Time Use</h2>
         <p>
-          Streams can only be consumed once. After a terminal operation, the stream
-          is exhausted and cannot be reused:
+          Streams can only be consumed once. Using a stream again after it has been read to the
+          end raises <code>stream already consumed</code>; <code>len()</code> of a stream is an
+          error too, so count with <code>count()</code>:
         </p>
         <pre><code class="language-biolang">let s = fastq("data/reads.fastq")
 
@@ -131,17 +137,10 @@ let count = s2 |> map(|r| 1) |> reduce(|a, b| a + b)
 println(f"Count: {count}")</code></pre>
 
         <h2>Combining Multiple Streams</h2>
-        <pre><code class="language-biolang"># Process multiple files and combine results
-let lane1 = fastq("data/lane1.fastq")
+        <p><code>stream_concat</code> joins two streams into one, still lazily:</p>
+        <pre><code class="language-biolang">let all_hq = stream_concat(fastq("data/lane1.fastq"), fastq("data/lane2.fastq"))
   |> filter(|r| mean_phred(r.quality) >= 30)
   |> collect()
-
-let lane2 = fastq("data/lane2.fastq")
-  |> filter(|r| mean_phred(r.quality) >= 30)
-  |> collect()
-
-# Concatenate the materialized lists
-let all_hq = lane1 ++ lane2
 println(f"Total HQ reads: {len(all_hq)}")</code></pre>
 
         <h2>Real-World Example</h2>
@@ -177,8 +176,8 @@ println(f"Max quality: {max(qualities)}")</code></pre>
         <a href="tables.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
           <span aria-hidden="true">&larr;</span> Tables
         </a>
-        <a href="error-handling.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
-          Error Handling <span aria-hidden="true">&rarr;</span>
+        <a href="pipelines.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">
+          Pipelines <span aria-hidden="true">&rarr;</span>
         </a>
       </nav>
     </main>

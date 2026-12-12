@@ -24,23 +24,23 @@
       <article class="prose prose-invert max-w-none">
         <h1>Origin of Replication (<code>oric</code> package)</h1>
         <p>
-          The <code>oric</code> package predicts candidate bacterial origins of replication (oriC)
-          by combining two complementary signals: the <strong>GC skew reversal</strong> — the
-          well-known asymmetry between leading and lagging strands that peaks near the origin — and
-          the density of <strong>DnaA boxes</strong>, the conserved 9-mer motifs to which the DnaA
-          initiator protein binds to unwind duplex DNA and nucleate replisome assembly.
-        </p>
-        <p>
-          Together these two signals produce a confidence score (0–5) for each candidate window.
-          The package is designed for circular bacterial chromosomes but also works on linear
-          replicons with reduced accuracy.
+          The <code>oric</code> package (version 0.1.0) looks for a candidate bacterial origin of
+          replication (oriC) from two signals: the <strong>cumulative GC skew</strong>, which changes
+          direction at the origin and at the terminus of a circular chromosome, and
+          <strong>DnaA boxes</strong>, the 9-base sites the DnaA initiator protein binds. It adds the
+          AT content of the candidate region and gives a confidence score from 0 to 5. It is a
+          candidate finder written in BioLang on top of core builtins, not a definitive origin caller.
         </p>
 
         <h2>Installation</h2>
-        <pre><code class="language-biolang"># Listed in biolang.toml dependencies — no separate install step needed
-# biolang.toml:
-# [dependencies]
-# oric = "*"</code></pre>
+        <p>
+          <code>oric</code> is one of the packages in the <code>packages</code> folder of the BioLang
+          repository. The release archives ship that folder beside <code>bl</code>, so with a release
+          install the import below works without installing anything. When running a <code>bl</code>
+          built from source, run from inside a checkout (any <code>packages/</code> directory at or
+          above the script or the working directory is searched) or add that <code>packages</code>
+          folder to <code>BIOLANG_PATH</code>.
+        </p>
 
         <h2>Import</h2>
         <pre><code class="language-biolang">import "oric" as oric</code></pre>
@@ -49,262 +49,207 @@
 
         <h3>predict_oric</h3>
         <p>
-          The top-level prediction function. Scans the genome with a sliding window and returns
-          a table of candidate oriC regions ranked by confidence score.
-        </p>
-        <p>
           <strong>Signature:</strong>
-          <code>oric.predict_oric(seq, window_size?, step?) &rarr; Table</code>
+          <code>oric.predict_oric(seq, window_size = 1000, search_radius = 500, dnaa_pattern = "TTATCCACA", max_mismatches = 1) &rarr; Record</code>
         </p>
         <p>
-          The result table has columns: <code>start</code>, <code>end</code>,
-          <code>confidence</code>, <code>skew_peak</code>, <code>dnaa_count</code>,
-          <code>gc_skew_delta</code>. Default window size is <code>500</code> bp; default
-          step is <code>10</code> bp.
+          Computes the GC skew profile in <code>window_size</code> windows, takes the window with
+          the highest cumulative skew as the candidate, counts DnaA box matches within
+          <code>search_radius</code> bases of it, and measures the AT fraction of that region. It
+          returns one record with <code>candidate_pos</code>, <code>candidate_end</code>,
+          <code>skew_max</code> and <code>skew_min</code> (the extreme windows),
+          <code>dnaa_boxes</code> (the matches near the candidate), <code>dnaa_box_count</code>,
+          <code>at_fraction</code>, <code>search_radius</code>, <code>confidence</code> (0&ndash;5)
+          and <code>note</code>.
         </p>
+        <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 my-6">
+          <h4 class="text-amber-400 font-semibold mb-2">Which extreme is the origin</h4>
+          <p class="text-slate-400 text-sm">
+            The skew here is (G&nbsp;&minus;&nbsp;C)&nbsp;/&nbsp;(G&nbsp;+&nbsp;C), summed window by
+            window along the sequence. In the usual reading of that cumulative skew, its minimum
+            falls at the origin and its maximum at the terminus. <code>predict_oric</code> 0.1.0
+            takes the maximum as the candidate, so compare <code>candidate_pos</code> with
+            <code>skew_min.pos</code> before relying on it.
+          </p>
+        </div>
 
         <h3>find_dnaa_boxes</h3>
         <p>
-          Search a sequence for DnaA box occurrences using the consensus motif
-          <code>TTATCCACA</code> (or species-specific variant) with configurable mismatch
-          tolerance. Returns a list of <code>{ start, end, strand, mismatches, match }</code>
-          records.
+          <strong>Signature:</strong>
+          <code>oric.find_dnaa_boxes(seq, pattern = "TTATCCACA", max_mismatches = 1) &rarr; List</code>
         </p>
         <p>
-          <strong>Signature:</strong>
-          <code>oric.find_dnaa_boxes(seq, max_mismatches?) &rarr; List&lt;Record&gt;</code>
+          Calls <code>find_pattern</code>, so it searches both strands, accepts IUPAC codes in the
+          pattern, and returns <code>{pos, strand, matched, mismatches}</code> records. The package
+          also defines <code>DNAA_BOX_IUPAC</code> (<code>"TTATNCANA"</code>), a degenerate pattern
+          you can pass instead of the <em>E. coli</em> consensus.
         </p>
 
         <h3>gc_skew_profile</h3>
         <p>
-          Compute the cumulative GC skew <em>(G&nbsp;&minus;&nbsp;C)&nbsp;/&nbsp;(G&nbsp;+&nbsp;C)</em>
-          across the full sequence in non-overlapping windows. Returns a table with columns
-          <code>position</code> and <code>skew</code>.
+          <strong>Signature:</strong>
+          <code>oric.gc_skew_profile(seq, window_size = 1000) &rarr; List</code>
         </p>
         <p>
-          <strong>Signature:</strong>
-          <code>oric.gc_skew_profile(seq, window_size?) &rarr; Table</code>
+          Calls <code>gc_skew(seq, window_size)</code>: one record per non-overlapping window, with
+          <code>pos</code>, <code>end</code>, <code>g</code>, <code>c</code>, <code>skew</code>
+          (G&nbsp;&minus;&nbsp;C)&nbsp;/&nbsp;(G&nbsp;+&nbsp;C) and <code>cumulative_skew</code>, the
+          running sum of <code>skew</code>. The last window is shorter when the length is not a
+          multiple of <code>window_size</code>.
         </p>
 
-        <h3>find_skew_maximum</h3>
+        <h3>find_skew_minimum / find_skew_maximum</h3>
         <p>
-          Return the position of the global GC skew maximum, which corresponds to the
-          <strong>terminus of replication</strong> (terC) in circular chromosomes.
+          <strong>Signatures:</strong>
+          <code>oric.find_skew_minimum(profile) &rarr; Record</code>,
+          <code>oric.find_skew_maximum(profile) &rarr; Record</code>
         </p>
         <p>
-          <strong>Signature:</strong>
-          <code>oric.find_skew_maximum(skew_table) &rarr; Int</code>
+          Return the profile window (the whole record) with the lowest or highest
+          <code>cumulative_skew</code>.
         </p>
 
-        <h3>find_skew_minimum</h3>
+        <h3>at_content</h3>
         <p>
-          Return the position of the global GC skew minimum, which corresponds to the
-          <strong>origin of replication</strong> (oriC) in circular chromosomes.
-        </p>
-        <p>
-          <strong>Signature:</strong>
-          <code>oric.find_skew_minimum(skew_table) &rarr; Int</code>
+          <strong>Signature:</strong> <code>oric.at_content(seq) &rarr; Float</code> &mdash; the
+          fraction of A and T among all bases.
         </p>
 
         <h3>scan_oric_table</h3>
         <p>
-          Lower-level function that returns the full sliding-window scan table without
-          filtering or ranking. Useful when you want to apply custom scoring criteria or
-          visualize the raw signal across the entire chromosome.
+          <strong>Signature:</strong>
+          <code>oric.scan_oric_table(seq, window_size = 1000, step = 500) &rarr; List</code>
         </p>
         <p>
-          <strong>Signature:</strong>
-          <code>oric.scan_oric_table(seq, window_size?, step?) &rarr; Table</code>
+          The skew profile renamed for export: <code>chrom</code> (always <code>"genome"</code>),
+          <code>pos</code>, <code>end</code>, <code>gc_skew</code>, <code>cumulative_gc_skew</code>,
+          <code>g_count</code>, <code>c_count</code>. The <code>step</code> argument is accepted but
+          not used; windows do not overlap.
         </p>
 
         <h3>plot_skew</h3>
         <p>
-          Render a GC skew chart from the output of <code>gc_skew_profile</code>. Overlays
-          predicted oriC candidates as vertical bands. Returns a chart value that can be
-          saved or displayed inline.
+          <strong>Signature:</strong> <code>oric.plot_skew(seq, window_size = 1000)</code>
         </p>
         <p>
-          <strong>Signature:</strong>
-          <code>oric.plot_skew(skew_table, candidates?) &rarr; Chart</code>
+          Prints an ASCII chart of the cumulative skew, one line per window, followed by the
+          positions of the maximum (labelled oriC) and the minimum (labelled ter). It returns
+          <code>nil</code>, not a chart value.
         </p>
 
         <h2>Example 1: Quick oriC Prediction</h2>
         <p>
-          Load an <em>E. coli</em> K-12 chromosome from a FASTA file, run the prediction,
-          and print the top candidate:
+          Run the prediction on a FASTA record and print the result. <code>data/ecoli_K12.fasta</code>
+          is a 1,212-base fragment from the site's example data, so the numbers only show the shape
+          of the output; a whole chromosome is what the method is meant for:
         </p>
         <pre><code class="language-biolang">import "oric" as oric
 
-# Load the genome
-let genome_record = fasta("ecoli_k12.fa") |> first()
-let genome = genome_record.seq
-println("Genome length:", seq_len(genome))
+# Load the genome (the first FASTA record)
+let genome = (read_fasta("data/ecoli_K12.fasta") |&gt; first()).seq
+println("Genome length:", seq_len(genome), "bp")
 
-# Predict oriC — default 500 bp window, 10 bp step
-let candidates = oric.predict_oric(genome)
+# Predict oriC: 1 kb skew windows, DnaA boxes within 500 bp of the candidate
+let result = oric.predict_oric(genome)
 
-# Top result
-let top = candidates |> head(1)
-println("Predicted oriC:")
-println("  Start:      ", top.start)
-println("  End:        ", top.end)
-println("  Confidence: ", top.confidence, "/ 5")
-println("  DnaA boxes: ", top.dnaa_count)
-println("  Skew delta: ", top.gc_skew_delta)</code></pre>
+println("Candidate position:", result.candidate_pos, "bp")
+println("Confidence:", result.confidence, "/ 5 -", result.note)
+println("DnaA boxes near it:", result.dnaa_box_count)
+println("AT fraction there:", round(result.at_fraction, 3))
+println("Skew maximum at", result.skew_max.pos, "and minimum at", result.skew_min.pos)</code></pre>
 
-        <h2>Example 2: Full E. coli K-12 Pipeline</h2>
+        <h2>Example 2: The Steps One at a Time</h2>
         <p>
-          A complete analysis pipeline that computes the GC skew profile, locates the skew
-          minimum as an independent oriC estimate, finds DnaA boxes genome-wide, cross-checks
-          the two signals, and plots the result:
+          The skew profile, its extremes, the DnaA box search, a CSV export and the ASCII chart:
         </p>
         <pre><code class="language-biolang">import "oric" as oric
 
-let genome_record = fasta("ecoli_k12.fa") |> first()
-let genome = genome_record.seq
+let genome = (read_fasta("data/ecoli_K12.fasta") |&gt; first()).seq
 
-# Step 1 — GC skew profile in 1 kb windows
-let skew = oric.gc_skew_profile(genome, 1000)
+# Step 1: per-window and cumulative GC skew, 200 bp windows
+let skew = oric.gc_skew_profile(genome, 200)
+skew |&gt; table() |&gt; select("pos", "skew", "cumulative_skew") |&gt; println()
 
-# Step 2 — locate oriC and terC from skew extrema
-let oric_pos = oric.find_skew_minimum(skew)
-let terc_pos = oric.find_skew_maximum(skew)
-println("Skew-based oriC estimate: position", oric_pos)
-println("Skew-based terC estimate: position", terc_pos)
+# Step 2: the two extremes of the cumulative skew
+let low  = oric.find_skew_minimum(skew)
+let high = oric.find_skew_maximum(skew)
+println("Cumulative skew minimum at", low.pos, "maximum at", high.pos)
 
-# Step 3 — DnaA box search in a 2 kb window around the skew minimum
-let window_start = oric_pos - 1000
-let window_end   = oric_pos + 1000
-let region = subseq(genome, window_start, window_end)
-let boxes  = oric.find_dnaa_boxes(region, 1)   # allow 1 mismatch
-println("DnaA boxes found:", len(boxes))
-for box in boxes {
-  println("  pos", window_start + box.start, box.strand, "mismatches:", box.mismatches, box.match)
-}
+# Step 3: DnaA boxes on both strands, up to 2 mismatches
+let boxes = oric.find_dnaa_boxes(genome, "TTATCCACA", 2)
+println(len(boxes), "DnaA box matches")
 
-# Step 4 — full sliding-window scan for confidence scores
-let candidates = oric.predict_oric(genome, 500, 10)
-  |> filter(|r| r.confidence >= 3)
-  |> sort_by(|candidate| -candidate.confidence)
+# Step 4: the skew profile as rows for a CSV
+oric.scan_oric_table(genome, 200) |&gt; table() |&gt; write_csv("gc_skew.csv")
 
-println("High-confidence candidates:")
-candidates |> println()
+# Step 5: an ASCII chart of the cumulative skew
+oric.plot_skew(genome, 200)</code></pre>
 
-# Step 5 — plot the skew with oriC bands
-oric.plot_skew(skew, candidates) |> save_svg("ecoli_skew.svg")</code></pre>
-
-        <h2>Example 3: Comparing Multiple Replicons</h2>
+        <h2>Example 3: Comparing Several Sequences</h2>
         <p>
-          Screen every sequence in a multi-FASTA file (e.g., a plasmid collection) for
-          potential oriC signatures:
+          Screen every record of a multi-FASTA file, such as a plasmid collection:
         </p>
         <pre><code class="language-biolang">import "oric" as oric
 
-# Stream all records from a multi-FASTA
-let results = fasta("plasmids.fa")
-  |> map(|rec| {
-      let candidates = oric.predict_oric(rec.seq, 300, 5)
-      let best = candidates |> head(1)
+# One row per record of a multi-FASTA
+let results = read_fasta("data/bacteria_genomes.fasta")
+  |&gt; map(|rec| {
+      let r = oric.predict_oric(rec.seq, 100, 200)
       {
         name:       rec.id,
         length:     seq_len(rec.seq),
-        oric_start: best.start,
-        confidence: best.confidence,
-        dnaa_count: best.dnaa_count,
+        candidate:  r.candidate_pos,
+        confidence: r.confidence,
+        dnaa_boxes: r.dnaa_box_count,
       }
     })
-  |> table()
+  |&gt; table()
 
-results |> println()
+results |&gt; println()
 
-# Flag plasmids with a high-confidence oriC
+# Records with a strong signal
 results
-  |> filter(|r| r.confidence >= 4)
-  |> each(|r| println(r.name, "— strong oriC signal at", r.oric_start))</code></pre>
+  |&gt; filter(|r| r.confidence &gt;= 4)
+  |&gt; each(|r| println(r.name, "- strong oriC signal at", r.candidate))</code></pre>
 
-        <h2>Confidence Score Interpretation</h2>
+        <h2>Confidence Score</h2>
         <p>
-          Each candidate window is assigned a confidence score from 0 to 5 based on how
-          strongly both the GC skew and DnaA box signals agree:
+          <code>predict_oric</code> adds up points; the <code>note</code> field reads
+          &ldquo;Strong oriC signal&rdquo; at 4 or more, &ldquo;Moderate&rdquo; at 2&ndash;3 and
+          &ldquo;Weak&rdquo; below 2:
         </p>
         <table class="w-full text-sm mb-4 mt-4">
           <thead class="border-b border-slate-800 text-left">
             <tr>
-              <th class="py-2 px-3">Score</th>
-              <th class="py-2 px-3">Interpretation</th>
-              <th class="py-2 px-3">Typical use</th>
+              <th class="py-2 px-3">Points</th>
+              <th class="py-2 px-3">Condition</th>
             </tr>
           </thead>
           <tbody>
             <tr class="border-b border-slate-800/50">
-              <td class="py-2 px-3 font-mono text-slate-400">5</td>
-              <td class="py-2 px-3">Strong skew minimum <em>and</em> &ge;3 DnaA boxes within the window</td>
-              <td class="py-2 px-3">High confidence; likely the true oriC</td>
+              <td class="py-2 px-3"><span class="font-mono">+2</span></td>
+              <td class="py-2 px-3">3 or more DnaA box matches within <code>search_radius</code> of the candidate (1 point for 1 or 2)</td>
             </tr>
             <tr class="border-b border-slate-800/50">
-              <td class="py-2 px-3 font-mono text-slate-400">4</td>
-              <td class="py-2 px-3">Clear skew minimum and 1&ndash;2 DnaA boxes, or strong DnaA cluster near skew minimum</td>
-              <td class="py-2 px-3">Good candidate for experimental follow-up</td>
+              <td class="py-2 px-3"><span class="font-mono">+1</span></td>
+              <td class="py-2 px-3">AT fraction of the candidate region at least 0.60</td>
             </tr>
             <tr class="border-b border-slate-800/50">
-              <td class="py-2 px-3 font-mono text-slate-400">3</td>
-              <td class="py-2 px-3">Moderate skew signal or DnaA boxes present but signals only partially overlap</td>
-              <td class="py-2 px-3">Worth investigating; validate with additional evidence</td>
-            </tr>
-            <tr class="border-b border-slate-800/50">
-              <td class="py-2 px-3 font-mono text-slate-400">2</td>
-              <td class="py-2 px-3">Weak skew or DnaA boxes at 1 mismatch only; signals disagree</td>
-              <td class="py-2 px-3">Low confidence; may be noise or secondary site</td>
-            </tr>
-            <tr class="border-b border-slate-800/50">
-              <td class="py-2 px-3 font-mono text-slate-400">1</td>
-              <td class="py-2 px-3">Minimal skew contribution, no exact DnaA boxes</td>
-              <td class="py-2 px-3">Very unlikely to be a functional oriC</td>
+              <td class="py-2 px-3"><span class="font-mono">+1</span></td>
+              <td class="py-2 px-3">Cumulative skew maximum above 0 and minimum below 0</td>
             </tr>
             <tr>
-              <td class="py-2 px-3 font-mono text-slate-400">0</td>
-              <td class="py-2 px-3">No significant signal from either method</td>
-              <td class="py-2 px-3">Discard</td>
+              <td class="py-2 px-3"><span class="font-mono">+1</span></td>
+              <td class="py-2 px-3">Difference between the cumulative skew maximum and minimum greater than 2.0</td>
             </tr>
           </tbody>
         </table>
-
-        <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 my-6">
-          <h4 class="text-amber-400 font-semibold mb-2">DnaA Box Variants Across Species</h4>
-          <p class="text-slate-400 text-sm mb-3">
-            The canonical DnaA box consensus <code class="text-violet-400">TTATCCACA</code> was
-            defined in <em>E. coli</em>. Many other bacterial species use divergent consensus
-            sequences. Notable examples:
-          </p>
-          <table class="text-sm text-slate-400 w-full">
-            <tr class="border-b border-slate-800">
-              <td class="py-2 pr-4 font-semibold text-slate-300">Organism</td>
-              <td class="py-2 font-semibold text-slate-300">DnaA box consensus</td>
-            </tr>
-            <tr class="border-b border-slate-800">
-              <td class="py-2 pr-4"><em>E. coli</em> / Enterobacteriaceae</td>
-              <td class="py-2 font-mono text-violet-400">TTATCCACA</td>
-            </tr>
-            <tr class="border-b border-slate-800">
-              <td class="py-2 pr-4"><em>Bacillus subtilis</em></td>
-              <td class="py-2 font-mono text-violet-400">TTATCCACA</td>
-            </tr>
-            <tr class="border-b border-slate-800">
-              <td class="py-2 pr-4"><em>Caulobacter crescentus</em></td>
-              <td class="py-2 font-mono text-violet-400">TTAACCCGA</td>
-            </tr>
-            <tr>
-              <td class="py-2 pr-4"><em>Helicobacter pylori</em></td>
-              <td class="py-2 font-mono text-violet-400">TTTTCCACA</td>
-            </tr>
-          </table>
-          <p class="text-slate-500 text-xs mt-3">
-            Pass <code>max_mismatches: 1</code> or <code>max_mismatches: 2</code> to
-            <code>find_dnaa_boxes</code> when working with organisms whose consensus diverges
-            from the <em>E. coli</em> reference. For fully custom motifs, use the core
-            <code>find_pattern</code> builtin directly.
-          </p>
-        </div>
+        <p>
+          DnaA box consensus sequences differ between species. For a genome far from
+          <em>E. coli</em>, pass a different <code>pattern</code> (for example
+          <code>DNAA_BOX_IUPAC</code>) or a higher <code>max_mismatches</code>, or call
+          <code>find_pattern</code> directly.
+        </p>
 
         <h2>Relation to Core Builtins</h2>
         <p>
@@ -325,15 +270,15 @@ results
             </tr>
             <tr class="border-b border-slate-800/50">
               <td class="py-2 px-3"><code class="text-cyan-400">gc_skew(seq, window)</code></td>
-              <td class="py-2 px-3">Per-window (G&minus;C)/(G+C) values used to build the cumulative skew profile</td>
+              <td class="py-2 px-3">Per-window (G&minus;C)/(G+C) values and their running sum, the cumulative skew profile</td>
             </tr>
             <tr class="border-b border-slate-800/50">
               <td class="py-2 px-3"><code class="text-cyan-400">base_counts(seq)</code></td>
-              <td class="py-2 px-3">G and C counts for exact skew arithmetic within each candidate window</td>
+              <td class="py-2 px-3">A and T counts for the AT fraction of the candidate region</td>
             </tr>
             <tr>
               <td class="py-2 px-3"><code class="text-cyan-400">subseq(seq, start, end)</code></td>
-              <td class="py-2 px-3">Extracting candidate windows for focused DnaA box search and subsequence scoring</td>
+              <td class="py-2 px-3">Extracting the region around the candidate for the AT fraction</td>
             </tr>
           </tbody>
         </table>

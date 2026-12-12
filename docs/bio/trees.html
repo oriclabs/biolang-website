@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trees — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="bio/trees"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Bio Reference</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Trees</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Trees</h1>
+        <p>
+          These functions read, build, change, compare and write phylogenetic trees. A tree is the
+          table that <code>nw_parse()</code> gives. The functions below also take Newick text or the
+          result of <code>neighbor_joining()</code>, except <code>tree_leaves()</code> and
+          <code>tree_mrca()</code>, which take the table.
+        </p>
+
+        <h2 id="nw_parse">nw_parse(newick)</h2>
+        <p>
+          Reads Newick text into a table with a row for each node: <code>node</code> (0 is the root),
+          <code>parent</code> (-1 for the root), <code>label</code> and <code>branch_length</code>.
+          A quote doubled inside a quoted name is read as one.
+        </p>
+        <pre><code class="language-biolang">println(nw_parse("((human:0.1,'O''Brien':0.2)95:0.3,mouse:1);"))</code></pre>
+        <pre><code class="language-text">Table: 5 rows x 4 cols
+ node  | parent | label   | branch_length
+ &lt;int> | &lt;int>  | &lt;str>   | &lt;dbl>
+ ------+--------+---------+--------------
+ 0     | -1     |         | 0.0
+ 1     | 0      | 95      | 0.3
+ 2     | 1      | human   | 0.1
+ 3     | 1      | O'Brien | 0.2
+ 4     | 0      | mouse   | 1.0</code></pre>
+
+        <h2 id="distance_matrix">distance_matrix(alignment, options?)</h2>
+        <p>
+          Distances between aligned sequences, as a Matrix named by sequence. The alignment is a
+          result of <a href="alignment.html#read_alignment"><code>read_alignment()</code></a> or
+          <code>msa()</code>, the table of <code>read_fasta()</code>, or a list of sequences. Columns
+          where either sequence has a gap are left out. <code>model</code> is one of:
+        </p>
+        <table>
+          <thead><tr><th>Model</th><th>For</th><th>Distance</th></tr></thead>
+          <tbody>
+            <tr><td><code>"p_distance"</code></td><td>Any</td><td>Share of columns that differ (the default)</td></tr>
+            <tr><td><code>"hamming"</code></td><td>Any</td><td>Number of columns that differ</td></tr>
+            <tr><td><code>"jc"</code></td><td>DNA</td><td>Jukes-Cantor</td></tr>
+            <tr><td><code>"k80"</code></td><td>DNA</td><td>Kimura, two parameters</td></tr>
+            <tr><td><code>"tn93"</code></td><td>DNA</td><td>Tamura-Nei, with the base frequencies of all the sequences</td></tr>
+            <tr><td><code>"poisson"</code></td><td>Protein</td><td>Poisson correction</td></tr>
+            <tr><td><code>"kimura_protein"</code></td><td>Protein</td><td>Kimura's protein distance</td></tr>
+          </tbody>
+        </table>
+        <pre><code class="language-biolang">let alignment = {
+  names: ["human", "chimp", "gorilla", "mouse"],
+  sequences: ["ACGTACGTACGTACGTACGT", "ACGTACGTACGTACGTACGA",
+              "ACGTACGTACGAACGTACCA", "TCGAACGTTCGAACTTACCA"]
+}
+let distances = distance_matrix(alignment, {model: "k80"})
+println(distances)
+table(distances) |> write_csv("distances.csv")    # names in the first column</code></pre>
+        <pre><code class="language-text">Matrix: 4x4
+ [0.0000, 0.0520, 0.1704, 0.5164]
+ [0.0520, 0.0000, 0.1085, 0.4074]
+ [0.1704, 0.1085, 0.0000, 0.2393]
+ [0.5164, 0.4074, 0.2393, 0.0000]</code></pre>
+        <p>
+          The options are a record. <code>distance_matrix(a, "k80")</code> is an error; before 1.9.0
+          it gave p-distances without a word. Sequences too different for the model are at distance
+          infinity.
+        </p>
+
+        <h2 id="neighbor_joining">neighbor_joining(alignment_or_distances, options?)</h2>
+        <p>
+          Builds a neighbour-joining tree from an alignment, with the <code>model</code> of
+          <code>distance_matrix()</code>, or from a distance matrix. The place of its root means
+          nothing. A branch that comes out negative is set to 0.
+        </p>
+        <pre><code class="language-biolang">let tree = neighbor_joining(alignment, {model: "k80"}) |> tree_reroot("mouse") |> tree_ladderize()
+println(tree |> mutate("branch_length", |r| round(r.branch_length, 4)))</code></pre>
+        <pre><code class="language-text">Table: 7 rows x 4 cols
+ node  | parent | label   | branch_length
+ &lt;int> | &lt;int>  | &lt;str>   | &lt;dbl>
+ ------+--------+---------+--------------
+ 0     | -1     |         | 0.0
+ 1     | 0      | mouse   | 0.1404
+ 2     | 0      |         | 0.1404
+ 3     | 2      | gorilla | 0.0
+ 4     | 2      |         | 0.155
+ 5     | 4      | human   | 0.0687
+ 6     | 4      | chimp   | 0.0</code></pre>
+
+        <h2 id="to_newick">to_newick(tree)</h2>
+        <p>
+          Newick text of a tree. A name with spaces or punctuation is written in quotes, and branch
+          lengths are left out when all are 0.
+        </p>
+        <pre><code class="language-biolang">println(to_newick(tree |> mutate("branch_length", |r| round(r.branch_length, 4))))</code></pre>
+        <pre><code class="language-text">(mouse:0.1404,(gorilla:0,(human:0.0687,chimp:0):0.155):0.1404);</code></pre>
+
+        <h2 id="tree_reroot">tree_reroot(tree, outgroup, options?)</h2>
+        <p>
+          Puts the root on the branch between an outgroup and the other tips. The outgroup is a tip
+          name, or a list of tips that one branch separates from the rest. <code>position</code> is
+          the outgroup's share of that branch (0.5). Inner names that are all numbers are taken for
+          support values. They belong to branches, so they stay with the groups they support:
+        </p>
+        <pre><code class="language-biolang">println(tree_reroot("((a:1,b:1)95:1,(c:1,d:1)80:1);", "c") |> to_newick())
+println(tree_reroot("((a:1,b:1):1,(c:1,d:1):1);", ["a", "b"], {position: 0.25}) |> to_newick())</code></pre>
+        <pre><code class="language-text">(c:0.5,(d:1,(a:1,b:1)95:2):0.5);
+((a:1,b:1):0.5,(c:1,d:1):1.5);</code></pre>
+
+        <h2 id="tree_midpoint_root">tree_midpoint_root(tree)</h2>
+        <p>
+          Puts the root half way between the two tips that are furthest apart. It needs branch
+          lengths, none of them negative.
+        </p>
+        <pre><code class="language-biolang">println(tree_midpoint_root("(a:1,b:2,(c:1,d:6):1);") |> to_newick())</code></pre>
+        <pre><code class="language-text">(d:4.5,(c:1,(a:1,b:2):1):1.5);</code></pre>
+
+        <h2 id="tree_prune">tree_prune(tree, tips, options?)</h2>
+        <p>
+          Removes tips, or with <code>{keep: true}</code> all tips but those. A node left with one
+          child goes, and the branch lengths on either side are added.
+        </p>
+        <pre><code class="language-biolang">println(tree_prune("((a:1,b:1):1,c:2);", "b") |> to_newick())
+println(tree_prune("((a:1,b:1):1,(c:2,d:1):1);", ["a", "c", "d"], {keep: true}) |> to_newick())</code></pre>
+        <pre><code class="language-text">(a:2,c:2);
+(a:2,(c:2,d:1):1);</code></pre>
+
+        <h2 id="tree_ladderize">tree_ladderize(tree, options?)</h2>
+        <p>
+          Orders the branches at each node by the number of tips below them, fewest first.
+          <code>{largest_first: true}</code> is the other way.
+        </p>
+        <pre><code class="language-biolang">println(tree_ladderize("(((a,b),c),d);") |> to_newick())
+println(tree_ladderize("(d,(c,(a,b)));", {largest_first: true}) |> to_newick())</code></pre>
+        <pre><code class="language-text">(d,(c,(a,b)));
+(((a,b),c),d);</code></pre>
+
+        <h2 id="robinson_foulds">robinson_foulds(tree_a, tree_b, options?)</h2>
+        <p>
+          Compares two trees with the same tips. <code>distance</code> is the number of groups that
+          one tree has and the other has not, and <code>normalized</code> puts it between 0 and 1.
+          <code>only_first</code> and <code>only_second</code> list those groups.
+          <code>weighted</code> and <code>branch_score</code> count the branch lengths too.
+        </p>
+        <pre><code class="language-biolang">let apart = robinson_foulds("((a,b),(c,d));", "((a,c),(b,d));")
+println(apart.distance, apart.normalized)
+println(apart.only_first, apart.only_second)</code></pre>
+        <pre><code class="language-text">2 1.0
+[[c, d]] [[b, d]]</code></pre>
+        <p>
+          The root is ignored unless <code>{rooted: true}</code>. Trees with different tips are an
+          error, unless <code>{shared_tips: true}</code> says to compare the tips both have.
+          <code>branch_score</code> counts all branches; the score of the R package ape leaves out
+          those to the tips.
+        </p>
+
+        <h2 id="nexus_trees">nexus_trees(text) and to_nexus(trees, options?)</h2>
+        <p>
+          <code>nexus_trees()</code> gives every tree in the text of a Nexus file as
+          <code>{name, rooted, newick}</code>. <code>rooted</code> is nil when the file does not say.
+          <code>to_nexus()</code> writes one tree, a list of trees or a Map of names to trees. Its
+          options are <code>translate</code> (true: number the tips and list their names once) and
+          <code>rooted</code>.
+        </p>
+        <pre><code class="language-biolang">let text = to_nexus({before: "((a,b),c);", after: "(a,(b,c));"})
+println(text)
+println(nexus_trees(text) |> map(|t| t.newick))</code></pre>
+        <pre><code class="language-text">#NEXUS
+
+begin taxa;
+  dimensions ntax=3;
+  taxlabels
+    a
+    b
+    c
+  ;
+end;
+
+begin trees;
+  translate
+    1 a,
+    2 b,
+    3 c;
+  tree before = [&amp;R] ((1,2),3);
+  tree after = [&amp;R] (1,(2,3));
+end;
+
+[((a,b),c);, (a,(b,c));]</code></pre>
+
+        <h2 id="patristic_distance">Tips and distances over a tree</h2>
+        <table>
+          <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>tree_leaves(tree)</code></td><td>The names of the tips</td></tr>
+            <tr><td><code>tree_mrca(tree, tips)</code></td><td>The node of the most recent common ancestor, numbered as in ape</td></tr>
+            <tr><td><code>patristic_distance(tree, a, b)</code></td><td>The sum of branch lengths between two tips</td></tr>
+            <tr><td><code>nw_to_distance_matrix(tree)</code></td><td>The same for every pair, as a table</td></tr>
+            <tr><td><code>upgma(labels, distances)</code></td><td>A UPGMA tree, as Newick text</td></tr>
+          </tbody>
+        </table>
+        <pre><code class="language-biolang">let small = nw_parse("(a:1,(b:2,c:3):1);")
+println(tree_leaves(small), patristic_distance(small, "a", "c"))</code></pre>
+        <pre><code class="language-text">[a, b, c] 5.0</code></pre>
+
+        <h2 id="phylo_tree">Drawing a tree</h2>
+        <p>
+          <code>phylo_tree()</code> draws any of these as SVG:
+        </p>
+        <pre><code class="language-biolang">phylo_tree(tree, {title: "Four species"}) |> save_svg("tree.svg")</code></pre>
+
+        <h2 id="checked">What was checked</h2>
+        <p>
+          Rooting, pruning and the distances between trees were compared with the R packages ape and
+          phangorn on trees of 5 to 65 tips, and the distances and trees of an alignment with ape's.
+          Up to version 1.8.0 the distances over a tree with a negative branch were wrong.
+        </p>
+
+        <h2>See also</h2>
+        <ul>
+          <li><a href="alignment.html">Alignment</a> — alignment files, consensus and conservation</li>
+          <li><a href="../builtins/bio-plots.html">Bio Plots</a> — tree and alignment figures</li>
+        </ul>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script>document.addEventListener("DOMContentLoaded",()=>{hljs.highlightAll();})</script>
+    <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/playground.js"></script>
+  </body>
+</html>

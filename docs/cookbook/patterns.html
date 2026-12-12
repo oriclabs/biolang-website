@@ -161,7 +161,8 @@ fn safe_vcf(path) {
 # Process multiple files, skipping failures
 let files = glob("samples/*.vcf.gz")
 let results = flat_map(files, |f| {
-  safe_vcf(f"samples/{f}") |> filter(|v| v.filter == "PASS")
+  # glob returns paths that already include samples/
+  safe_vcf(f) |> filter(|v| v.filter == "PASS")
 })
 println(f"Total PASS variants across all files: {len(results)}")</code></pre>
 
@@ -385,9 +386,9 @@ println(f"Data:   {data_dir}")
 println(f"Ref:    {ref_genome}")
 println(f"Output: {output_dir}")</code></pre>
 
-        <h2>Builder Pattern</h2>
+        <h2>Settings in a Record</h2>
 
-        <h3>Fluent API for complex objects</h3>
+        <h3>Grouping the settings for one analysis</h3>
         <!-- block-equivalents: patterns-config-records -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
           <div class="code-tab-pane" data-lang="BioLang">
@@ -441,16 +442,17 @@ print(sprintf(&quot;Analysis configured for: %s&quot;, analysis$output_dir))</co
         </div>
         <!-- /block-equivalents -->
 
-        <h2>Logging Pattern</h2>
+        <h2>Logging Helpers</h2>
 
-        <pre><code class="language-biolang"># Structured logging for pipeline scripts
-fn log(level, msg) {
+        <pre><code class="language-biolang"># Small logging helpers for pipeline scripts
+# (named log_line, since log is the built-in logarithm)
+fn log_line(level, msg) {
   println(f"[{now()}] [{level}] {msg}")
 }
 
-fn log_info(msg) { log("INFO", msg) }
-fn log_warn(msg) { log("WARN", msg) }
-fn log_error(msg) { log("ERROR", msg) }
+fn log_info(msg) { log_line("INFO", msg) }
+fn log_warn(msg) { log_line("WARN", msg) }
+fn log_error(msg) { log_line("ERROR", msg) }
 
 log_info("Starting QC pipeline")
 log_info("Input: sample.fq.gz")

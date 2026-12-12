@@ -23,9 +23,10 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Error Handling</h1>
-        <p>Robust error handling is essential for production bioinformatics pipelines.
-        BioLang provides try/catch, Result types, nil coalescing, and structured
-        logging to handle errors gracefully at every level.</p>
+        <p>BioLang has <code>try</code>/<code>catch</code>, <code>error()</code> to raise an
+        error, <code>defer</code> for cleanup, the <code>??</code> operator for fallback values,
+        and <code>assert</code>. There is no separate Result type or logging library; the
+        patterns below build those from records and small functions.</p>
 
         <h2>Try/Catch Basics</h2>
 
@@ -55,32 +56,38 @@ try {
   exit(1)
 }</code></pre>
 
-        <h3>Try with finally</h3>
-        <pre><code class="language-biolang"># Ensure cleanup happens regardless of success/failure
-let tmp_dir = "tmp_pipeline"
-mkdir(tmp_dir)
+        <h3>Cleanup with defer</h3>
+        <pre><code class="language-biolang"># BioLang has no finally: defer runs its block when the enclosing block exits,
+# whether it finishes normally or an error leaves it (several defers run last-first)
+fn filter_reads(input, tmp_dir) {
+  mkdir(tmp_dir)
+  defer { remove(tmp_dir) }
 
-try {
-  let reads = read_fastq("data/reads.fastq")
-  reads
+  read_fastq(input)
     |> filter(|r| mean_phred(r.quality) >= 30.0)
     |> write_fastq(f"{tmp_dir}/filtered.fq.gz")
 
-  # Further processing...
-  shell(f"samtools sort {tmp_dir}/aligned.bam")
+  # A failing shell() command is not an error: check exit_code yourself
+  let kept = read_fastq(f"{tmp_dir}/filtered.fq.gz") |> count
+  if kept == 0 { error("no reads passed the quality filter") }
 
-  copy_file(f"{tmp_dir}/final.bam", "results/output.bam")
+  mkdir("results")
+  copy_file(f"{tmp_dir}/filtered.fq.gz", "results/filtered.fq.gz")
+}
+
+try {
+  filter_reads("data/reads.fastq", "tmp_pipeline")
+  println("Pipeline complete")
 } catch e {
   println(f"Pipeline failed: {str(e)}")
 }
 
-# Clean up temp files
-remove(tmp_dir)
-println("Cleanup complete")</code></pre>
+let left = file_exists("tmp_pipeline")
+println(f"Temp folder still there: {left}")   # => Temp folder still there: false</code></pre>
 
-        <h2>Result Chaining</h2>
+        <h2>Result Records</h2>
 
-        <h3>Using Result type for composable error handling</h3>
+        <h3>Returning success or failure as a record</h3>
         <pre><code class="language-biolang"># Functions can return result records
 fn parse_score(text) {
   let val = try {
@@ -126,7 +133,7 @@ fn load_config(path) {
     # Validate required fields
     let required = ["reference", "output_dir", "samples"]
     for field in required {
-      if config[field] == nil {
+      if !has_key(config, field) {
         error(f"Config missing required field: '{field}'")
       }
     }
@@ -143,7 +150,8 @@ let ref = load_reference(config["reference"])</code></pre>
         <h2>Graceful Degradation</h2>
 
         <h3>Fallback values</h3>
-        <pre><code class="language-biolang"># Use ?? for nil fallbacks
+        <pre><code class="language-biolang"># Use ?? for fallbacks: it covers nil and, when the left side is an index
+# such as config["threads"], a key the record does not have
 let config = read_json("config.json")
 let threads = config["threads"] ?? 4
 let min_qual = config["min_quality"] ?? 30
@@ -151,9 +159,10 @@ let output = config["output_dir"] ?? "results"
 
 println(f"Using {threads} threads, min quality {min_qual}")
 
-# Chained fallbacks
-let configured_ref = env("REF_GENOME") ?? config["reference"]
-let ref_path = configured_ref ?? "/refs/default/GRCh38.fa"
+# Chained fallbacks: only an index on the left of ?? is covered, so look the
+# key up on its own line first
+let configured_ref = config["reference"] ?? nil
+let ref_path = env("REF_GENOME") ?? configured_ref ?? "/refs/default/GRCh38.fa"
 
 println(f"Reference: {ref_path}")</code></pre>
 
@@ -165,7 +174,7 @@ let results = []
 
 for row in read_csv("data/expression.csv") {
   try {
-    let score = float(row["score"])
+    let score = float(row["pvalue"])
     let gene = trim(row["gene"])
     if gene == "" { error("Empty gene name") }
     processed = processed + 1
@@ -203,27 +212,38 @@ fn fetch_gene_data() {
 }
 let data = with_retries(fetch_gene_data, 3, 2000)</code></pre>
 
-        <h2>Structured Logging</h2>
+        <h2>Logging</h2>
 
         <h3>Log levels and output</h3>
-        <pre><code class="language-biolang"># Simple structured logging via helper functions
+        <pre><code class="language-biolang"># Logging through a small helper function
+let log_file = "pipeline.log"
+
 fn log_msg(level, msg, ctx) {
   let line = f"[{now()}] [{level}] {msg}"
   if ctx != nil { line = f"{line} {str(ctx)}" }
   println(line)
-  write_text(line, "pipeline.log")
+  append_text(log_file, line + "\n")
 }
 
-log_msg("INFO", "Pipeline started", { samples: 24, reference: "GRCh38" })
+let samples = [
+  {name: "S001", fastq: "data/reads.fastq"},
+  {name: "S002", fastq: "data/no_such_file.fastq"}
+]
+let succeeded = 0
+let failed = 0
+
+log_msg("INFO", "Pipeline started", { samples: len(samples), reference: "GRCh38" })
 
 for sample in samples {
   log_msg("INFO", "Processing sample", { sample: sample.name })
 
   try {
-    # ... process ...
+    let cnt = read_fastq(sample.fastq) |> count
     log_msg("INFO", "Sample complete", { sample: sample.name, reads: cnt })
+    succeeded = succeeded + 1
   } catch e {
     log_msg("ERROR", "Sample failed", { sample: sample.name, error: str(e) })
+    failed = failed + 1
   }
 }
 
@@ -243,7 +263,7 @@ let total = len(bam_records)
 # Sanity checks
 assert total > 0, "BAM file has no reads"
 
-let mapped = filter(bam_records, |r| int(r.flag) & 4 == 0)
+let mapped = filter(bam_records, |r| (int(r.flag) & 4) == 0)   # & binds looser than ==, so bracket it
 let mapped_pct = float(len(mapped)) / float(total) * 100.0
 assert mapped_pct > 50.0, f"Mapping rate too low: {round(mapped_pct, 1)}%"
 

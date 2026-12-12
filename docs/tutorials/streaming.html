@@ -39,7 +39,7 @@
           <h3 class="text-white font-semibold mb-3">What you will learn</h3>
           <ul class="space-y-1 text-slate-400 text-sm">
             <li>The difference between eager (<code>read_fastq</code>) and lazy (<code>fastq</code>) APIs</li>
-            <li>Chaining stream operations: map, filter, take, drop</li>
+            <li>Chaining stream operations: map, filter, flat_map, take</li>
             <li>Parallel processing with <code>par_map</code></li>
             <li>Aggregation with <code>reduce</code> for single-pass statistics</li>
             <li>Streaming BAM, VCF, BED, and FASTA files</li>
@@ -91,17 +91,15 @@ let n = fastq("data/reads.fastq")
 
 println(f"Total reads: {n}")  # counted one by one, constant memory
 
-# Take the first N records
+# Take the first N records: take reads only those records and returns a List
 let first_100 = fastq("data/reads.fastq")
   |> take(100)
-  |> collect()  # materializes into a List
 
 println(f"First 100 reads loaded, {len(first_100)} records")
 
-# `drop` works on a materialized collection. Bound memory with `take` first.
+# `drop` needs a List, not a Stream. Bound memory with `take` first.
 let slice = fastq("data/reads.fastq")
   |> take(1100)
-  |> collect()
   |> drop(1000)
   |> take(100)
 
@@ -477,17 +475,17 @@ print(paste0(&quot;Processed &quot;, length(results), &quot; reads in parallel&q
         <p>The same pattern works for BAM, but requires a local BAM file:</p>
         <pre><code class="language-biolang"># requires: huge.bam in working directory
 # Parallel BAM processing
-# BAM stream records are AlignedRead values with computed properties
+# bam() yields records with the SAM fields; read the FLAG bits directly
+# (4 = unmapped, 1 = paired)
 let bam_batch = bam("huge.bam")
   |> take(10_000)
-  |> collect()
 
 let bam_stats = bam_batch
   |> par_map(|record| {
     {
-      mapped:  record.is_mapped,
+      mapped:  (record.flag &amp; 4) == 0,
       qual:    record.mapq,
-      paired:  record.is_paired,
+      paired:  (record.flag &amp; 1) != 0,
     }
   })
   |> reduce(|acc, r| {
@@ -509,23 +507,16 @@ println(f"Mapped: {bam_stats.mapped}, Unmapped: {bam_stats.unmapped}")</code></p
         <!-- block-equivalents: streaming-chunks -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
           <div class="code-tab-pane" data-lang="BioLang">
-            <pre><code class="language-biolang"># Process in chunks of 10,000 records
-let chunks = fastq("data/reads.fastq")
-  |> stream_chunks(10_000)
-  |> collect()
-
-for chunk in chunks {
+            <pre><code class="language-biolang"># Process in chunks of 10,000 records; each chunk is a List,
+# and only one chunk is held in memory at a time
+for chunk in fastq("data/reads.fastq") |> stream_chunks(10_000) {
   let gc_vals = chunk |> map(|r| gc_content(r.seq))
   println(f"Chunk: {len(chunk)} reads, mean GC {round(mean(gc_vals), 3)}")
 }
 
 # Count with periodic progress
 let total = 0
-let chunks = fastq("data/reads.fastq")
-  |> stream_chunks(50_000)
-  |> collect()
-
-for chunk in chunks {
+for chunk in fastq("data/reads.fastq") |> stream_chunks(50_000) {
   total = total + len(chunk)
   println(f"Processed {total} reads...")
 }
@@ -546,18 +537,15 @@ from itertools import batched
 from Bio import SeqIO
 from Bio.SeqUtils import gc_fraction
 
-# Process in chunks of 10,000 records
-chunks = list(batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 10_000))
-
-for chunk in chunks:
+# Process in chunks of 10,000 records; each chunk is a tuple, and batched
+# reads the next one only when the loop asks, so one chunk is held at a time
+for chunk in batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 10_000):
     gc_vals = [gc_fraction(r.seq) for r in chunk]
     print(f&quot;Chunk: {len(chunk)} reads, mean GC {round(sum(gc_vals) / len(gc_vals), 3)}&quot;)
 
 # Count with periodic progress
 total = 0
-chunks = list(batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 50_000))
-
-for chunk in chunks:
+for chunk in batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 50_000):
     total = total + len(chunk)
     print(f&quot;Processed {total} reads...&quot;)
 print(f&quot;Done. Total: {total} reads&quot;)</code></pre>
@@ -576,33 +564,30 @@ library(Biostrings)
 # GC over the known bases, as gc_content() and gc_fraction() count it
 gc_of &lt;- function(reads) as.numeric(letterFrequency(reads, &quot;GC&quot;) / letterFrequency(reads, &quot;ACGT&quot;))
 
-# Read a FASTQ file a chunk of records at a time
-read_chunks &lt;- function(path, size) {
-  chunks &lt;- list()
+# Call f on each chunk of a FASTQ file, holding one chunk at a time; each
+# read skips the records already seen, so the file is rescanned from the start
+for_each_chunk &lt;- function(path, size, f) {
+  done &lt;- 0
   repeat {
-    chunk &lt;- readQualityScaledDNAStringSet(path, nrec = size, skip = size * length(chunks))
+    chunk &lt;- readQualityScaledDNAStringSet(path, nrec = size, skip = done)
     if (length(chunk) == 0) break
-    chunks[[length(chunks) + 1]] &lt;- chunk
+    f(chunk)
+    done &lt;- done + length(chunk)
   }
-  chunks
 }
 
 # Process in chunks of 10,000 records
-chunks &lt;- read_chunks(&quot;data/reads.fastq&quot;, 10000)
-
-for (chunk in chunks) {
+for_each_chunk(&quot;data/reads.fastq&quot;, 10000, function(chunk) {
   gc_vals &lt;- gc_of(chunk)
   cat(paste0(&quot;Chunk: &quot;, length(chunk), &quot; reads, mean GC &quot;, round(mean(gc_vals), 3)), &quot;\n&quot;, sep = &quot;&quot;)
-}
+})
 
 # Count with periodic progress
 total &lt;- 0
-chunks &lt;- read_chunks(&quot;data/reads.fastq&quot;, 50000)
-
-for (chunk in chunks) {
-  total &lt;- total + length(chunk)
+for_each_chunk(&quot;data/reads.fastq&quot;, 50000, function(chunk) {
+  total &lt;&lt;- total + length(chunk)
   cat(paste0(&quot;Processed &quot;, total, &quot; reads...&quot;), &quot;\n&quot;, sep = &quot;&quot;)
-}
+})
 print(paste0(&quot;Done. Total: &quot;, total, &quot; reads&quot;))</code></pre>
           </div>
         </div>
@@ -687,10 +672,10 @@ print(paste0(&quot;Computed GC for &quot;, length(results), &quot; reads&quot;))
         </p>
         <pre><code class="language-biolang"># requires: alignments.bam in working directory
 # Stream BAM files
-# BAM records have fields: qname, flag, rname, pos, mapq, cigar, seq, qual
-# Plus computed properties: is_mapped, is_paired, is_primary, aligned_length, etc.
+# BAM records have fields: qname, flag, rname, pos, mapq, cigar,
+# rnext, pnext, tlen, seq, qual. FLAG bit 4 marks an unmapped read.
 let mapped_count = bam("alignments.bam")
-  |> filter(|r| r.is_mapped and r.mapq >= 20)
+  |> filter(|r| (r.flag &amp; 4) == 0 and r.mapq >= 20)
   |> count()
 
 println(f"High-quality mapped reads: {mapped_count}")</code></pre>

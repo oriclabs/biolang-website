@@ -31,19 +31,33 @@
           a method, and none of them is reimplemented in JavaScript.
         </p>
         <p>
+          API reference: <a href="javascript-api.html">every public type and function</a>, and <a href="javascript-builtins.html">every builtin as JavaScript calls it</a>, both generated from the source.
+        </p>
+        <p>
           If you want the raw WebAssembly module instead &mdash; no npm package, no wrapper &mdash;
           see <a href="embedding.html">Embedding (WASM)</a>. This page is the layer above it.
         </p>
 
-        <div class="not-prose my-6 rounded-lg border border-amber-500/30 bg-amber-500/5 p-4">
-          <p class="text-sm text-slate-300 m-0">
-            <strong class="text-white">Pre-release.</strong> The <code>biolang</code> package is not
-            on the public npm registry yet, so <code>npm install biolang</code> will not resolve.
-            Until it does, build it from a checkout with <code>node scripts/build-npm.mjs</code> and
-            install the <code>npm/</code> directory as a local dependency. Everything else on this
-            page is current.
-          </p>
-        </div>
+        <h2>Installing</h2>
+        <h3>From npm</h3>
+        <pre><code class="language-bash">npm install biolang</code></pre>
+        <h3>From source</h3>
+        <p>
+          Building it needs Rust, <code>wasm-pack</code> and the <code>wasm32-unknown-unknown</code> target.
+        </p>
+        <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang
+cd biolang
+node scripts/build-npm.mjs
+cd ../your-project
+npm install ../biolang/npm</code></pre>
+        <h3>Check that it works</h3>
+        <p>
+          After either way:
+        </p>
+        <pre><code class="language-bash">node -e "import('biolang').then(async ({ BioLang }) =&gt; { const bl = await BioLang.create(); console.log(bl.gcContent(bl.dna('ATGCGC'))); })"</code></pre>
+        <p>
+          It prints <code>0.6666666666666666</code>.
+        </p>
 
         <h2>A first session</h2>
         <p>

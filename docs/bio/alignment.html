@@ -25,21 +25,24 @@
         <h1>Sequence Alignment</h1>
         <p>
           BioLang provides pairwise sequence alignment via <code>align()</code>, supporting
-          global (Needleman-Wunsch), local (Smith-Waterman), and semi-global modes.
-          The implementation uses a linear gap score and returns a structured result including
+          global (Needleman-Wunsch), local (Smith-Waterman), semi-global, overlap and fitting modes.
+          Gaps are scored linearly unless a gap-open score is given, and a substitution matrix
+          can replace the match and mismatch scores for proteins. The result is a record with
           the gapped sequences, identity fraction, alignment score, and a CIGAR string.
         </p>
 
-        <h2 id="align">align(seq1, seq2, mode?, match?, mismatch?, gap?)</h2>
+        <h2 id="align">align(seq1, seq2, mode?, match?, mismatch?, gap?, gap_open?, matrix?)</h2>
         <table>
           <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
           <tbody>
             <tr><td><code>seq1</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>First sequence</td></tr>
             <tr><td><code>seq2</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>Second sequence</td></tr>
-            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code>, or <code>"semi"</code></td></tr>
+            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code> (or <code>"sw"</code>), <code>"semiglobal"</code> (or <code>"sg"</code>; end gaps of both sequences are free), <code>"overlap"</code>, or <code>"fitting"</code> (all of <code>seq2</code> against a window of <code>seq1</code>). Any other string, <code>"semi"</code> included, runs a global alignment.</td></tr>
             <tr><td><code>match</code></td><td>Int</td><td><code>2</code></td><td>Score for a matching base or residue</td></tr>
             <tr><td><code>mismatch</code></td><td>Int</td><td><code>-1</code></td><td>Score for a mismatch</td></tr>
-            <tr><td><code>gap</code></td><td>Int</td><td><code>-2</code></td><td>Linear gap score</td></tr>
+            <tr><td><code>gap</code></td><td>Int</td><td><code>-2</code></td><td>Score for each gap position</td></tr>
+            <tr><td><code>gap_open</code></td><td>Int</td><td><code>0</code></td><td>Extra score for opening a gap; 0 keeps the scoring linear</td></tr>
+            <tr><td><code>matrix</code></td><td>Str</td><td><code>nil</code></td><td><code>"blosum62"</code>, <code>"blosum45"</code> or <code>"pam250"</code>, used instead of <code>match</code> and <code>mismatch</code></td></tr>
           </tbody>
         </table>
         <p>Returns a record:</p>
@@ -49,6 +52,8 @@
             <tr><td><code>score</code></td><td>Int</td><td>Alignment score</td></tr>
             <tr><td><code>aligned_a</code></td><td>Str</td><td>First sequence with gap characters (<code>-</code>)</td></tr>
             <tr><td><code>aligned_b</code></td><td>Str</td><td>Second sequence with gap characters</td></tr>
+            <tr><td><code>aligned1</code>, <code>aligned2</code></td><td>Str</td><td>The same two strings under their other names</td></tr>
+            <tr><td><code>gaps</code></td><td>Int</td><td>Number of gap columns</td></tr>
             <tr><td><code>identity</code></td><td>Float</td><td>Identical columns ÷ alignment length</td></tr>
             <tr><td><code>cigar</code></td><td>Str</td><td>CIGAR string: M=match, X=mismatch, I=insertion, D=deletion</td></tr>
           </tbody>
@@ -233,8 +238,8 @@ cat(&quot;CIGAR:   &quot;, cigar, &quot;\n&quot;)</code></pre>
 
         <h3>Batch pairwise alignment</h3>
         <pre><code class="language-biolang"># Align all FASTA records against a single reference
-let ref_seq  = dna"ATCGATCGATCGATCG"
-let queries  = fasta("queries.fa") |> map(|r| r.seq)
+let ref_seq  = dna"ATGGATTTCAAGCTAATATACC"
+let queries  = read_fasta("data/sequences.fasta") |> map(|r| r.seq)
 
 let hits = queries |> map(|q| {
     let r = align(ref_seq, q, "local")
@@ -245,7 +250,12 @@ hits |> sort(|a, b| b.score - a.score) |> head(10) |> each(println)</code></pre>
 
         <h2 id="consensus">consensus(seqs)</h2>
         <p>
-          Build a plurality-vote consensus string from a list of already-aligned sequences.
+          The most common letter in each column of aligned sequences: DNA, RNA, protein or text, in a
+          list or in an alignment from <code>read_alignment()</code>. Gaps (<code>-</code> and
+          <code>.</code>) are not counted, a column of gaps gives <code>-</code>, and a tie goes to
+          the letter that sorts first.
+          In the example below the fifth column has one <code>T</code> and two gaps, so it is
+          <code>T</code>.
         </p>
         <!-- block-equivalents: alignment-consensus -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -293,8 +303,77 @@ print(result)                # plurality vote</code></pre>
         </div>
         <!-- /block-equivalents -->
 
+        <h2 id="read_alignment">read_alignment(path, options?)</h2>
+        <p>
+          Reads the one alignment of a Clustal, Stockholm, PHYLIP or aligned FASTA file, plain or
+          gzipped, and finds out which it is. The result is the record <code>msa()</code> gives:
+          <code>names</code>, <code>sequences</code>, <code>n_seqs</code> and <code>length</code>,
+          with the <code>format</code> that was found.
+        </p>
+        <pre><code class="language-biolang">write_text("family.afa", ">human\nACGT-ACGT\n>mouse\nACGTTACGT\n>rat\nACGT-ACGG\n")
+let aln = read_alignment("family.afa")
+println(aln)
+println(consensus(aln))</code></pre>
+        <pre><code class="language-text">{format: fasta, length: 9, n_seqs: 3, names: [human, mouse, rat], sequences: [ACGT-ACGT, ACGTTACGT, ACGT-ACGG]}
+ACGTTACGT</code></pre>
+        <p>
+          The sequences of an aligned FASTA file must all have the same length. Their name is the
+          first word of the header. The error names a sequence that does not fit:
+        </p>
+        <pre><code class="language-biolang">println(try { parse_alignment(">a\nACGT\n>b\nACG\n") } catch e { e })</code></pre>
+        <pre><code class="language-text">parse_alignment(): line 3: "b" has 3 letters and "a" has 4, so these sequences are not aligned; msa() aligns them</code></pre>
+        <ul>
+          <li><code>parse_alignment(text)</code> reads text you already have.</li>
+          <li><code>alignments(path)</code> streams a file of many alignments, such as Pfam.</li>
+          <li><code>{format: "stockholm"}</code> insists on one format.</li>
+          <li>A Stockholm file also has <code>annotations</code>, <code>sequence_annotations</code>, <code>residue_annotations</code> and <code>column_annotations</code>. A Clustal file has <code>conservation</code>.</li>
+          <li>A PHYLIP file does not say how it is laid out. If it can be read in two ways, that is an error, which <code>{names: "strict"}</code> or <code>"relaxed"</code> and <code>{layout: "interleaved"}</code> or <code>"sequential"</code> settle.</li>
+        </ul>
+
+        <h2 id="write_alignment">write_alignment(alignment, path, options?)</h2>
+        <p>
+          Writes the same four formats. The extension chooses one: <code>.aln</code>,
+          <code>.sto</code>, <code>.phy</code>, <code>.fa</code>, <code>.fasta</code> or
+          <code>.afa</code>, or <code>{format: ...}</code> names it. A name ending in
+          <code>.gz</code> is compressed. <code>alignment_text()</code> returns the text instead.
+        </p>
+        <pre><code class="language-biolang">write_alignment(aln, "family.phy")
+println(read_text("family.phy"))
+println(alignment_text(aln, {format: "stockholm"}))</code></pre>
+        <pre><code class="language-text"> 3 9
+human     ACGT-ACGT
+mouse     ACGTTACGT
+rat       ACGT-ACGG
+
+# STOCKHOLM 1.0
+human ACGT-ACGT
+mouse ACGTTACGT
+rat   ACGT-ACGG
+//</code></pre>
+
+        <h2 id="conservation_scores">conservation_scores(alignment)</h2>
+        <p>
+          One score for each column: 1 when all letters are the same, and near 0 when the letters in
+          it are about equally common.
+          Gaps are left out, and a column of gaps scores 0. Like <code>distance_matrix()</code> and
+          <code>neighbor_joining()</code> it also takes the table of <code>read_fasta()</code>:
+        </p>
+        <pre><code class="language-biolang">let reads = read_fasta("family.afa")
+println(conservation_scores(reads) |> map(|x| round(x, 2)))
+println(distance_matrix(reads))</code></pre>
+        <pre><code class="language-text">[1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.08]
+Matrix: 3x3
+ [0.0000, 0.0000, 0.1250]
+ [0.0000, 0.0000, 0.1250]
+ [0.1250, 0.1250, 0.0000]</code></pre>
+        <p>
+          The distance models and the trees built from them are on the
+          <a href="trees.html">Trees</a> page.
+        </p>
+
         <h2>See also</h2>
         <ul>
+          <li><a href="trees.html">Trees</a> — distances, neighbour joining and rooting</li>
           <li><a href="sequences.html">Sequences</a> — sequence types and basic operations</li>
           <li><a href="motifs.html">Motifs &amp; Pattern Finding</a> — IUPAC-aware search</li>
           <li><a href="advanced.html">Advanced Sequence Analysis</a> — GC skew, entropy, windows</li>

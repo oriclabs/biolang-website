@@ -24,12 +24,13 @@
       <article class="prose prose-invert max-w-none">
         <h1>Advanced Sequence Analysis</h1>
         <p>
-          BioLang's advanced sequence analysis functions operate directly on DNA sequences and
-          support IUPAC ambiguity codes throughout. They cover pattern searching with mismatch
+          These functions take DNA sequences (or plain strings). The pattern functions,
+          find_pattern, restriction_sites and iupac_match, accept IUPAC ambiguity codes in the
+          pattern. They cover pattern searching with mismatch
           tolerance, restriction digest simulation, sliding window extraction, GC skew profiling,
           Shannon entropy scanning, and single-sequence IUPAC matching. All functions follow
-          BioLang's pipe-first design and return structured lists that compose cleanly with
-          <code>filter</code>, <code>map</code>, and <code>to_table</code>.
+          BioLang's pipe-first design and return lists of records that work with
+          <code>filter</code>, <code>map</code>, and <code>table</code>.
         </p>
 
         <h2>IUPAC Ambiguity Codes</h2>
@@ -73,13 +74,13 @@
 #
 # pos     — 0-based start position on the forward strand
 # strand  — "+" (forward) or "-" (reverse complement)
-# matched — the actual nucleotides at that position
+# matched — the forward-strand bases at that position (for both strands)
 # mismatches — number of positions that differ from the pattern</code></pre>
 
         <h3>Exact IUPAC search</h3>
         <pre><code class="language-biolang"># Search for the DnaA box consensus (TTATCCACA) exactly
 # The DnaA replication initiator protein recognises this motif near oriC
-let chrom = read_fasta("ecoli_K12.fasta") |> first()
+let chrom = read_fasta("data/ecoli_K12.fasta") |> first()
 
 let boxes = find_pattern(chrom.seq, "TTATCCACA")
 println(len(boxes), "exact DnaA boxes found")
@@ -112,9 +113,9 @@ let promoter_region = dna"GCTTTATAATAGCAAACTTTTCAATCGCTTTATAATAGCGCTTTATAATAGCAA
 let hits = find_pattern(promoter_region, "TATAWT")
 hits |> each(|h| println("pos:", h.pos, "strand:", h.strand, "seq:", h.matched))
 
-# N wildcard: find all 8-mers starting with GG and ending with CC
+# N wildcard: find all 7-mers starting with GG and ending with CC
 let seq = read_fasta("data/genome.fasta") |> first()
-find_pattern(seq.seq, "GGNNNNNCC")
+find_pattern(seq.seq, "GGNNNCC")
   |> table()
   |> println()</code></pre>
 
@@ -122,9 +123,12 @@ find_pattern(seq.seq, "GGNNNNNCC")
 
         <h2>restriction_sites</h2>
         <p>
-          Locate restriction enzyme recognition sequences and their cut positions within a DNA
-          sequence. Pass a common enzyme name, <code>"all"</code> to scan for all built-in
-          enzymes at once, or a custom IUPAC pattern string.
+          Locate restriction enzyme recognition sequences within a DNA sequence. Each hit gives
+          where the recognition sequence starts and ends, not where the enzyme cuts. Pass a
+          built-in enzyme name (case does not matter), <code>"all"</code> to scan for every
+          built-in enzyme at once, or a custom IUPAC pattern string. A string that is not a
+          built-in name is treated as a pattern, so a misspelled or missing enzyme name returns
+          an empty list rather than an error.
         </p>
         <pre><code class="language-biolang"># restriction_sites(seq, enzyme_or_pattern)
 # Returns List&lt;{pos, end, strand, enzyme, site}&gt;
@@ -132,23 +136,25 @@ find_pattern(seq.seq, "GGNNNNNCC")
 # pos    — 0-based start of the recognition sequence
 # end    — 0-based end (exclusive) of the recognition sequence
 # strand — "+" or "-"
-# enzyme — enzyme name (or "custom" for bare IUPAC patterns)
+# enzyme — enzyme name as given (for a custom pattern, the pattern itself)
 # site   — the matched recognition sequence in the molecule</code></pre>
 
         <h3>Built-in enzyme names</h3>
         <p>
-          The following common enzymes are recognised by name:
+          These 23 enzymes are recognised by name:
           <code>EcoRI</code>, <code>BamHI</code>, <code>HindIII</code>, <code>NotI</code>,
-          <code>XhoI</code>, <code>XbaI</code>, <code>SalI</code>, <code>ClaI</code>,
-          <code>SphI</code>, <code>KpnI</code>, <code>SmaI</code>, <code>PstI</code>,
-          <code>SacI</code>, <code>AvaI</code>, <code>NcoI</code>, <code>NheI</code>,
-          <code>MluI</code>, <code>SpeI</code>, <code>ApaI</code>, <code>EcoRV</code>.
+          <code>XhoI</code>, <code>XbaI</code>, <code>SalI</code>, <code>KpnI</code>,
+          <code>SmaI</code>, <code>EcoRV</code>, <code>MboI</code>, <code>HaeIII</code>,
+          <code>AluI</code>, <code>TaqI</code>, <code>MspI</code>, <code>DraI</code>,
+          <code>NcoI</code>, <code>SphI</code>, <code>PstI</code>, <code>ClaI</code>,
+          <code>ApaI</code>, <code>NheI</code>, <code>RsaI</code>. For any other enzyme, pass
+          its recognition sequence (for example <code>"GAGCTC"</code> for SacI).
         </p>
 
         <h3>In silico single digest</h3>
         <pre><code class="language-biolang"># Find all EcoRI sites in a cloning vector
 # EcoRI recognises GAATTC and cuts between G and AATTC
-let vector = read_fasta("pUC19.fasta") |> first()
+let vector = read_fasta("data/pUC19.fasta") |> first()
 
 let ecori_sites = restriction_sites(vector.seq, "EcoRI")
 println(len(ecori_sites), "EcoRI sites in pUC19")
@@ -213,11 +219,11 @@ custom_sites |> each(|s| println(s.pos, s.site))</code></pre>
 # pos    — 0-based start of the window
 # end    — 0-based end (exclusive)
 # seq    — the subsequence in that window
-# length — window length (equals size for interior windows)</code></pre>
+# length — window length (always equals size; a shorter piece at the end is not returned)</code></pre>
 
         <h3>AT-content scan with a sliding window</h3>
         <pre><code class="language-biolang"># Scan a sequence for AT-rich regions using 200 bp windows, 50 bp step
-let chrom = read_fasta("ecoli_K12.fasta") |> first()
+let chrom = read_fasta("data/ecoli_K12.fasta") |> first()
 
 chrom.seq
   |> windows(200, 50)
@@ -266,9 +272,11 @@ seq.seq
         <h2>gc_skew</h2>
         <p>
           Compute per-window GC skew and its cumulative sum along a sequence. GC skew is defined
-          as <code>(G - C) / (G + C)</code> for each window. The cumulative sum changes sign at
-          the origin of replication (oriC) and terminus (ter) of bacterial chromosomes, making
-          this a reliable method for replication origin prediction.
+          as <code>(G - C) / (G + C)</code> for each window; the last window may be shorter than
+          the window size. In many bacterial chromosomes the cumulative skew reaches its minimum
+          near the origin of replication (oriC) and its maximum near the terminus (ter), so it is
+          a common first estimate of where the origin lies, to be checked with other evidence
+          such as DnaA boxes.
         </p>
         <pre><code class="language-biolang"># gc_skew(seq, window_size=1000)
 # Returns List&lt;{pos, end, g, c, skew, cumulative_skew}&gt;
@@ -284,7 +292,7 @@ seq.seq
         <pre><code class="language-biolang"># Predict the origin of replication in E. coli K-12
 # The minimum of cumulative GC skew marks oriC;
 # the maximum marks the terminus of replication.
-let chrom = read_fasta("ecoli_K12.fasta") |> first()
+let chrom = read_fasta("data/ecoli_K12.fasta") |> first()
 
 let skew = gc_skew(chrom.seq, 10000)
 
@@ -312,7 +320,7 @@ println("Wrote GC skew profile")</code></pre>
 
         <h3>Compare multiple chromosomes</h3>
         <pre><code class="language-biolang"># Predict oriC for every sequence in a multi-FASTA file
-read_fasta("bacteria_genomes.fasta")
+read_fasta("data/bacteria_genomes.fasta")
   |> map(|rec| {
     genome: rec.id,
     oric:   (gc_skew(rec.seq, 10000) |> sort_by(|w| w.cumulative_skew) |> first()).pos,
@@ -331,14 +339,15 @@ read_fasta("bacteria_genomes.fasta")
         <pre><code class="language-biolang"># H = -sum(p_i * log2(p_i))   for i in {A, C, G, T}
 # where p_i is the frequency of base i in the window.
 #
-# Maximum entropy is 2.0 bits (all four bases equally frequent).
+# Every distinct character counts as a symbol, so N and other codes add to it.
+# With only A, C, G and T the maximum is 2.0 bits (all four equally frequent).
 # Low entropy regions contain biased base composition — repeats, low-complexity, or homopolymers.</code></pre>
         <pre><code class="language-biolang"># entropy(seq, window=100, step=1)
 # Returns List&lt;{pos, end, entropy}&gt;
 #
 # pos     — 0-based window start
 # end     — 0-based window end (exclusive)
-# entropy — Shannon entropy in bits (0.0 – 2.0)</code></pre>
+# entropy — Shannon entropy in bits (0.0 – 2.0 for A/C/G/T-only windows)</code></pre>
 
         <h3>Find low-complexity and repeat regions</h3>
         <pre><code class="language-biolang"># Identify candidate repeat/low-complexity regions for masking
@@ -368,7 +377,7 @@ println("Low-complexity coverage:", masked_bases / total_bases * 100.0, "%")</co
 
         <h3>Compare entropy profiles across sequences</h3>
         <pre><code class="language-biolang"># Average entropy per sequence — useful for quality filtering of assemblies
-read_fasta("assembly.fasta")
+read_fasta("data/contigs.fa")
   |> map(|rec| {
     contig:      rec.id,
     length:      len(rec.seq),
@@ -385,17 +394,17 @@ read_fasta("assembly.fasta")
         <h2>iupac_match</h2>
         <p>
           Test whether a fixed-length sequence matches an IUPAC pattern of the same length.
-          Both the sequence and pattern must have equal length. Returns <code>true</code> if
-          every position in the sequence is consistent with the corresponding IUPAC code in
-          the pattern.
+          Returns <code>true</code> if every position in the sequence is consistent with the
+          corresponding IUPAC code in the pattern, and <code>false</code> when the lengths
+          differ.
         </p>
         <pre><code class="language-biolang"># iupac_match(seq, pattern)
 # Returns Bool
 #
-# seq     — a DNA sequence (no ambiguity codes)
+# seq     — a DNA sequence or string of A, C, G, T (an ambiguity code in seq never matches)
 # pattern — an IUPAC pattern of the same length
 #
-# Sequence and pattern MUST be the same length.</code></pre>
+# Different lengths return false, not an error.</code></pre>
 
         <h3>Basic matching</h3>
         <pre><code class="language-biolang"># Check individual sequences against an IUPAC pattern
@@ -408,7 +417,7 @@ println(iupac_match(dna"ATCG",   "ATCGAT"))   # false — lengths differ</code><
         <h3>Filter a list of sequences against a degenerate motif</h3>
         <pre><code class="language-biolang"># Keep only sequences that match the CpG island core motif SSSSCGSSSS
 # S = C or G — so this picks GC-rich regions containing a CpG
-let candidates = read_fasta("promoter_candidates.fasta") |> collect()
+let candidates = read_fasta("data/promoter_candidates.fasta") |> collect()
 
 candidates
   |> filter(|r| iupac_match(r.seq, "SSSSCGSSSS"))
@@ -443,16 +452,10 @@ oligos
           restriction sites, check insert compatibility, and flag repeat regions to avoid.
         </p>
         <pre><code class="language-biolang"># ── 1. Load vector and target insert ────────────────────────────────────────
-let vector = read_fasta("pUC19.fasta") |> first()
+let vector = read_fasta("data/pUC19.fasta") |> first()
 let insert  = read_fasta("target_gene.fasta") |> first()
 
-# ── 2. Find unique cutters in the Multiple Cloning Site (MCS) ───────────────
-let mcs_start = 396
-let mcs_end   = 452
-let mcs       = vector.seq |> windows(mcs_end - mcs_start, mcs_end - mcs_start)
-                            |> filter(|w| w.pos == mcs_start)
-                            |> first()
-
+# ── 2. Find built-in enzymes that cut the vector exactly once ────────────────
 let all_in_vector = restriction_sites(vector.seq, "all")
 let unique_cutters = all_in_vector
   |> map(|s| s.enzyme)
@@ -489,26 +492,25 @@ restriction_sites(vector.seq, "EcoRI")
 
         <h2>Full Pipeline Example: Bacterial oriC Prediction + DnaA Box Survey</h2>
         <pre><code class="language-biolang"># ── 1. Load genome ───────────────────────────────────────────────────────────
-let genome = read_fasta("mycoplasma_genitalium.fasta") |> first()
+let genome = read_fasta("data/ecoli_K12.fasta") |> first()
 
 # ── 2. Predict oriC by GC skew minimum ──────────────────────────────────────
 let skew       = gc_skew(genome.seq, 5000)
 let oric_pred  = skew |> sort_by(|w| w.cumulative_skew) |> first()
 println("Predicted oriC:", oric_pred.pos, "–", oric_pred.end)
 
-# ── 3. Extract a 50 kb window around the predicted oriC ─────────────────────
+# ── 3. Take up to 25 kb on either side of the predicted oriC ────────────────
 let flank    = 25000
-let oric_pos = oric_pred.pos
-let oric_seq = genome.seq |> windows(50000, 1)
-  |> filter(|w| w.pos == (oric_pos - flank))
-  |> first()
+let lo       = max(0, oric_pred.pos - flank)
+let hi       = min(seq_len(genome.seq), oric_pred.pos + flank)
+let oric_seq = subseq(genome.seq, lo, hi)
 
 # ── 4. Find DnaA boxes (with 1 mismatch) near the predicted oriC ─────────────
-let dnaa_boxes = find_pattern(oric_seq.seq, "TTATCCACA", 1)
+let dnaa_boxes = find_pattern(oric_seq, "TTATCCACA", 1)
 println(len(dnaa_boxes), "DnaA boxes near predicted oriC")
 dnaa_boxes
   |> map(|h| {
-    genome_pos: oric_pos - flank + h.pos,
+    genome_pos: lo + h.pos,
     strand:     h.strand,
     matched:    h.matched,
     mismatches: h.mismatches
@@ -517,10 +519,10 @@ dnaa_boxes
   |> println()
 
 # ── 5. Shannon entropy scan of the oriC window ───────────────────────────────
-entropy(oric_seq.seq, 100, 50)
+entropy(oric_seq, 100, 50)
   |> filter(|w| w.entropy &lt; 1.5)
   |> map(|w| {
-    genome_pos: oric_pos - flank + w.pos,
+    genome_pos: lo + w.pos,
     entropy:    w.entropy
   })
   |> table()

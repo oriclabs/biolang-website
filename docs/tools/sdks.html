@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BioLang from other languages &mdash; BioLang</title>
+  <meta name="description" content="Call BioLang from Python, R, Go, .NET, Dart, C and JavaScript. Every SDK runs the same engine.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/sdks"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <span class="text-slate-300">BioLang from other languages</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>BioLang from other languages</h1>
+        <p>
+          You can call BioLang from Python, R, Go, .NET, Dart and C, as well as from
+          <a href="javascript.html">JavaScript</a>. Each SDK lets you call any BioLang builtin with
+          your own language's values, or run BioLang code in a session that keeps its variables and
+          functions between calls.
+        </p>
+
+        <p>
+          Each one installs from its language's package registry:
+        </p>
+        <pre><code class="language-bash">pip install biolang                       # Python
+dotnet add package BioLang                # C#, F#
+dart pub add biolang                      # Dart, Flutter
+npm install biolang                       # JavaScript, TypeScript
+go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the release</code></pre>
+        <pre><code class="language-r">install.packages("biolang", repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>
+          Every <a href="https://github.com/oriclabs/biolang/releases/latest">release</a> also carries the
+          same packages as files, for installing without a registry; its
+          <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+        </p>
+
+        <h2>One engine</h2>
+        <p>
+          Every SDK runs the same Rust engine that <code>bl run</code> runs, so a script gives the same
+          answer whichever language starts it. Python and R compile the engine into their package. Go,
+          .NET and Dart load it as a C library (<code>biolang.dll</code>, <code>libbiolang.so</code> or
+          <code>libbiolang.dylib</code>) through a C interface of eleven functions, which C programs
+          can also call directly. JavaScript runs the engine compiled to WebAssembly.
+        </p>
+        <p>
+          The Python, R, Go, .NET and Dart SDKs and the C interface all run the same 18 conformance
+          cases (<code>sdk/conformance/cases.json</code>): evaluation, every value type in both
+          directions, calls, variables, printing and errors. A change to the interface changes the
+          cases.
+        </p>
+        <p>
+          The correctness suite also runs 14 bioinformatics tasks through the Python, R, .NET, Go and
+          Dart SDKs (GC content, k-mer counts, VCF filtering, translation, BED merging, edit distance,
+          alignment and others) and compares each result with a version that uses no BioLang: BioPython
+          or plain Python, and Bioconductor or base R. All 70 runs agree, floats to 1e-6 and integers
+          and strings exactly
+          (<a href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/sdks.md">results</a>,
+          and the <a href="../../benchmarks.html">benchmarks page</a> for the suite without SDKs).
+        </p>
+
+        <h2>The SDKs</h2>
+        <div class="not-prose overflow-x-auto">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 text-left">
+                <th class="py-2 pr-4 font-semibold text-white">Language</th>
+                <th class="py-2 pr-4 font-semibold text-white">Package</th>
+                <th class="py-2 pr-4 font-semibold text-white">How values come back</th>
+                <th class="py-2 font-semibold text-white">Page</th>
+              </tr>
+            </thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Python</td>
+                <td class="py-2 pr-4"><code>biolang</code> (<code>import biolang as bl</code>)</td>
+                <td class="py-2 pr-4">Python numbers, strings, lists and dicts. A Table is a <code>bl.Table</code> with <code>.to_pandas()</code>, <code>.to_polars()</code> and <code>.to_arrow()</code>; a Matrix has <code>.to_numpy()</code>.</td>
+                <td class="py-2"><a href="python.html" class="text-violet-400 hover:text-violet-300">Python</a></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">R</td>
+                <td class="py-2 pr-4"><code>biolang</code> (<code>library(biolang)</code>)</td>
+                <td class="py-2 pr-4">R vectors and named lists. A Table is a data frame, a Matrix a numeric matrix with dimnames, and nil inside a vector is <code>NA</code>.</td>
+                <td class="py-2"><a href="r.html" class="text-violet-400 hover:text-violet-300">R</a></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Go</td>
+                <td class="py-2 pr-4"><code>github.com/oriclabs/biolang/sdk/go</code></td>
+                <td class="py-2 pr-4"><code>int64</code>, <code>float64</code>, <code>[]any</code> and <code>map[string]any</code>. A Table is a <code>biolang.Table</code> with columns and rows.</td>
+                <td class="py-2"><a href="go.html" class="text-violet-400 hover:text-violet-300">Go</a></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">C#, F#</td>
+                <td class="py-2 pr-4"><code>BioLang</code> (NuGet)</td>
+                <td class="py-2 pr-4">A <code>JsonNode</code> in BioLang's JSON wire format. A Table is <code>{"$table": {"columns": [...], "rows": [...]}}</code>.</td>
+                <td class="py-2"><a href="dotnet.html" class="text-violet-400 hover:text-violet-300">.NET</a></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">Dart, Flutter</td>
+                <td class="py-2 pr-4"><code>biolang</code> (<code>package:biolang/biolang.dart</code>)</td>
+                <td class="py-2 pr-4"><code>int</code>, <code>double</code>, <code>List</code> and <code>Map</code>. A Table is a <code>BlTable</code>.</td>
+                <td class="py-2"><a href="dart.html" class="text-violet-400 hover:text-violet-300">Dart</a></td>
+              </tr>
+              <tr class="border-b border-slate-900">
+                <td class="py-2 pr-4">C, and anything that calls C</td>
+                <td class="py-2 pr-4"><code>biolang.h</code> and the <code>biolang</code> library</td>
+                <td class="py-2 pr-4">JSON text in the wire format, which you free with <code>bl_string_free</code>.</td>
+                <td class="py-2"><a href="c.html" class="text-violet-400 hover:text-violet-300">C</a></td>
+              </tr>
+              <tr>
+                <td class="py-2 pr-4">JavaScript, TypeScript</td>
+                <td class="py-2 pr-4"><code>biolang</code> (npm)</td>
+                <td class="py-2 pr-4">JavaScript values. A Table keeps a wrapper, and large values stay in the engine as handles.</td>
+                <td class="py-2"><a href="javascript.html" class="text-violet-400 hover:text-violet-300">JavaScript</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Each also has an API reference generated from its source, and a list of every builtin in that language's call form: Python (<a href="python-api.html">API</a>, <a href="python-builtins.html">builtins</a>), R (<a href="r-api.html">API</a>, <a href="r-builtins.html">builtins</a>), JavaScript (<a href="javascript-api.html">API</a>, <a href="javascript-builtins.html">builtins</a>), .NET (<a href="dotnet-api.html">API</a>, <a href="dotnet-builtins.html">builtins</a>), Go (<a href="go-api.html">API</a>, <a href="go-builtins.html">builtins</a>), Dart (<a href="dart-api.html">API</a>, <a href="dart-builtins.html">builtins</a>), C (<a href="c-api.html">API</a>, <a href="c-builtins.html">builtins</a>).
+        </p>
+        <p>
+          A BioLang value with no form in your language (a stream, an interval, a function) comes back as
+          an opaque value that shows its type and text. In Python and R you can pass it back to BioLang
+          unchanged; in Go, .NET, Dart and C it cannot be sent back.
+        </p>
+
+        <h2>What each one can do</h2>
+<p>
+All of them keep variables and functions in a session and return errors with a kind and a message.
+Where they differ:
+</p>
+<div class="not-prose overflow-x-auto">
+<table class="w-full text-sm border-collapse">
+<thead>
+<tr class="border-b border-slate-800 text-left">
+<th class="py-2 pr-4 font-semibold text-white">SDK</th>
+<th class="py-2 pr-4 font-semibold text-white">Runs on</th>
+<th class="py-2 pr-4 font-semibold text-white">Engine</th>
+<th class="py-2 pr-4 font-semibold text-white">Stop a running call</th>
+<th class="py-2 pr-4 font-semibold text-white">Files and network</th>
+<th class="py-2 font-semibold text-white">Checked by</th>
+</tr>
+</thead>
+<tbody class="align-top">
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">Compiled in</td><td class="py-2 pr-4">Yes: Ctrl-C, or another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">Windows x64; Linux x64; macOS Apple silicon</td><td class="py-2 pr-4">Compiled in</td><td class="py-2 pr-4">Yes: Ctrl-C</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">Where the C library runs: Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library</td><td class="py-2 pr-4">Yes, from another goroutine</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">.NET</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library, in the package</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">Windows, Linux, macOS and Android, with the engine fetched at build time; iOS by building from source (needs Rust)</td><td class="py-2 pr-4">C library, fetched by the package</td><td class="py-2 pr-4">Yes, for a call on a background isolate</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon; Android arm64, armv7, x86_64; iOS</td><td class="py-2 pr-4">The library</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">Node, and browsers (in a Worker)</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No: a call runs to the end; run it in a Worker to keep a page responsive</td><td class="py-2 pr-4">Node: yes. Browser: files you hand it; no file system</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
+<tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">Browsers and Node, or your own app</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No</td><td class="py-2 pr-4">Files you hand it</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+<em>Shared cases</em> are the 18 conformance cases every SDK built on the engine runs
+(<code>sdk/conformance/cases.json</code>); <em>the 14 tasks</em> are the bioinformatics tasks
+compared with BioPython, Bioconductor, or plain Python and R, described above.
+</p>
+
+<h3>What you can use, and what comes back</h3>
+<p>
+The SDKs on the native engine run every builtin and package that <code>bl run</code> has, including
+reading and writing files and the bio APIs. The WebAssembly ones run a subset that needs no operating system.
+</p>
+<div class="not-prose overflow-x-auto">
+<table class="w-full text-sm border-collapse">
+<thead>
+<tr class="border-b border-slate-800 text-left">
+<th class="py-2 pr-4 font-semibold text-white">SDK</th>
+<th class="py-2 pr-4 font-semibold text-white">BioLang builtins</th>
+<th class="py-2 pr-4 font-semibold text-white">Results come back as</th>
+<th class="py-2 font-semibold text-white">How you call BioLang</th>
+</tr>
+</thead>
+<tbody class="align-top">
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4">All of them, as in <code>bl run</code></td><td class="py-2 pr-4">pandas, polars or Arrow tables; NumPy matrices; <code>bl.DNA</code> and the other sequence types; lists and dicts</td><td class="py-2 pr-4">Every builtin as <code>bl.&lt;name&gt;</code>; <code>bl.eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Data frames, matrices, vectors and named lists; <code>bl_dna()</code> and the other sequence types</td><td class="py-2 pr-4">Every builtin as <code>bl$&lt;name&gt;</code> or <code>bl_call</code>; <code>bl_eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Go values: slices, maps, <code>biolang.DNA</code>, a table with columns and rows</td><td class="py-2 pr-4">Every builtin as a method, such as <code>s.GcContent</code>; <code>Call</code> by name; <code>Eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">.NET</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">JSON nodes in the wire format, such as <code>{"$table": …}</code></td><td class="py-2 pr-4">Every builtin as a method, such as <code>session.GcContent</code>; <code>Call</code> by name; <code>Eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Dart values: lists, maps, <code>Dna</code>, <code>BlTable</code> (with <code>toRecords()</code>)</td><td class="py-2 pr-4">Every builtin as a method, such as <code>session.gcContent</code>; <code>call</code> by name; <code>eval</code> for any code</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">JSON text in the wire format</td><td class="py-2 pr-4">Call and evaluate functions in <code>biolang.h</code></td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">The 1,041 in the WebAssembly build: no writing files, starting programs or bio API clients</td><td class="py-2 pr-4">JavaScript values and tables; a large value stays in the engine and is paged</td><td class="py-2 pr-4">Every builtin as a camelCase method, such as <code>bl.gcContent</code>; JavaScript functions BioLang can call; <code>biolang/expressions</code> to build code</td></tr>
+<tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">1,041 in the full build, 731 in the core build</td><td class="py-2 pr-4">JSON from <code>evaluate</code></td><td class="py-2 pr-4">Your own loader; <code>list_builtins()</code> says what a build has</td></tr>
+</tbody>
+</table>
+</div>
+<p>
+Each guide has the full list of conversions under <em>Values</em>.
+</p>
+<h2>What they have in common</h2>
+        <p>The Python, R, Go, .NET, Dart and C SDKs share these behaviours:</p>
+        <ul>
+          <li>
+            <strong>Sessions.</strong> A session keeps the variables and functions you define, runs on
+            an engine thread of its own with the stack <code>bl run</code> has, and takes calls from
+            several threads in turn. A deep recursion is an error, not a crash of your program.
+          </li>
+          <li>
+            <strong>Errors</strong> carry a kind (<code>NameError</code>, <code>TypeError</code>,
+            <code>ArgumentError</code> for a value BioLang cannot take, <code>Interrupted</code>, and
+            so on) and a message.
+          </li>
+          <li>
+            <strong>Interrupts.</strong> A running call can be stopped, and the session stays usable:
+            with Ctrl-C in Python and R, and from another thread in Python, Go, .NET, Dart and C.
+          </li>
+          <li>
+            <strong>Packages.</strong> The packages a release ships with <code>bl</code> are compiled
+            in, so <code>import "statistics"</code> works with no folder beside your program.
+          </li>
+        </ul>
+
+        <h2>Versions</h2>
+        <p>
+          Every SDK carries the engine's version: <code>biolang</code> 1.8.0 holds engine 1.8.0, and the
+          Go module's tag for release <code>v1.x.y</code> is <code>sdk/go/v1.x.y</code>. A minor release (1.9) may add builtins
+          and fix wrong results; a script that worked keeps working unless it relied on a result that
+          was wrong. A major release (2.0) may change behaviour, and the changelog says how.
+        </p>
+        <p>
+          The C interface has its own version number, 1 today. It goes up only when a C function or the
+          wire format changes in a way an older SDK would misread. Go, .NET and Dart check it when they
+          load the library and fail with a clear message if it differs. Python and R compile the engine
+          in, so their versions cannot disagree.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          An embedded engine can do what <code>bl run</code> can: read and write any file your program
+          can reach, and use the network (the bio APIs, <code>download</code>, FTP and HTTP). There is
+          not yet a way to switch that off for one session. If your program runs scripts written by its
+          users, such as a web service, run them only where that is acceptable, such as a container or
+          a sandboxed account.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

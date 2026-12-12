@@ -26,10 +26,31 @@
       <article class="prose prose-invert max-w-none">
         <h1>From Python/R</h1>
         <p>
-          If you are coming from Python (BioPython, pandas) or R (Bioconductor, tidyverse), this
-          guide maps familiar patterns to their BioLang equivalents. BioLang is not a replacement
-          for Python or R, but for bioinformatics-specific pipelines it offers a more concise syntax,
-          built-in sequence types, and native performance without a runtime dependency.
+          If you are coming from Python (BioPython, pandas) or R (Bioconductor, tidyverse), there
+          are two ways in, and you can use both.
+        </p>
+
+        <h2>Two ways in</h2>
+        <p>
+          <strong>Keep your Python or R code, and call BioLang from it.</strong> The SDKs install
+          like any package, and values cross as you would expect: a pandas data frame in, a
+          BioLang table out, and back.
+        </p>
+        <pre><code class="language-python">import biolang as bl          # pip install biolang
+
+bl.gc_content(bl.DNA("ATGCGC"))   # 0.6666666666666666</code></pre>
+        <pre><code class="language-r">library(biolang)              # install.packages("biolang", repos = "https://oriclabs.r-universe.dev")
+
+bl$gc_content(bl_dna("ATGCGC"))   # 0.6666667</code></pre>
+        <p>
+          The <a href="../tools/python.html">Python</a> and <a href="../tools/r.html">R</a> guides
+          cover sessions, data frames and errors; <a href="../tools/sdks.html">other languages</a>
+          work the same way.
+        </p>
+        <p>
+          <strong>Or write BioLang itself</strong>, for scripts and pipelines where its pipes,
+          sequence types and built-in readers make the code shorter. The rest of this page maps
+          familiar Python and R patterns to BioLang. BioLang is not a replacement for Python or R.
         </p>
 
         <h2>Key Differences at a Glance</h2>
@@ -47,7 +68,7 @@
               <td>Type system</td>
               <td>Dynamic, duck typing</td>
               <td>Dynamic, vector-first</td>
-              <td>Static inference, gradual typing</td>
+              <td>Dynamic; optional type annotations, not checked before running</td>
             </tr>
             <tr>
               <td>Pipe operator</td>
@@ -65,19 +86,19 @@
               <td>Package manager</td>
               <td>pip / conda</td>
               <td>install.packages / BiocManager</td>
-              <td>Built-in stdlib, no package manager needed</td>
+              <td>Readers, statistics and packages built into <code>bl</code>; nothing to install for common tasks</td>
             </tr>
             <tr>
               <td>Concurrency</td>
               <td>GIL, multiprocessing</td>
               <td>Single-threaded (parallel pkg)</td>
-              <td>Native async, parallel iterators</td>
+              <td>Parallel map (<code>par_map</code>)</td>
             </tr>
             <tr>
               <td>Performance</td>
               <td>Interpreted (NumPy for speed)</td>
               <td>Interpreted (Rcpp for speed)</td>
-              <td>Compiled, native speed</td>
+              <td>Interpreted; the builtins are native Rust</td>
             </tr>
             <tr>
               <td>Null handling</td>
@@ -339,13 +360,14 @@ let results = file_list
           </li>
           <li>
             <strong>Use sequence literals.</strong> Stop treating DNA as plain strings. The
-            <code>dna"..."</code> type catches errors at compile time and provides domain-specific
+            <code>dna"..."</code> literal is checked before the script runs (<code>dna"ATGXZ"</code> is an error) and provides domain-specific
             functions like <code>reverse_complement()</code> and <code>gc_content()</code>.
           </li>
           <li>
-            <strong>Leverage type inference.</strong> You rarely need type annotations. BioLang
-            infers types through the entire pipe chain and will tell you at compile time if
-            something does not match.
+            <strong>Type annotations are optional.</strong> You can write
+            <code>fn f(q: Float) -&gt; String</code> to document a function, but BioLang does not
+            check annotations before running: a value of the wrong type shows up as an error when
+            the line that uses it runs.
           </li>
           <li>
             <strong>No package ecosystem needed.</strong> BioLang's standard library includes
@@ -361,9 +383,9 @@ let results = file_list
         <h2>Common Gotchas</h2>
         <ul>
           <li>
-            <strong>No implicit type coercion.</strong> Unlike Python, <code>1 + 1.0</code> requires
-            an explicit <code>float(1) + 1.0</code>. The compiler error message tells you exactly
-            what conversion is needed.
+            <strong><code>/</code> always gives a Float.</strong> <code>7 / 2</code> is
+            <code>3.5</code>, as in Python 3. For whole-number division, as Python's <code>//</code>
+            or R's <code>%/%</code>, use <code>idiv(7, 2)</code>, which is <code>3</code>.
           </li>
           <li>
             <strong>Indexing is zero-based.</strong> Like Python, unlike R. <code>list[0]</code> is the

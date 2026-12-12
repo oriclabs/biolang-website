@@ -26,29 +26,38 @@
       <article class="prose prose-invert max-w-none">
         <h1>Editor Setup</h1>
         <p>
-          BioLang's language server is started with <code>bl lsp</code>. It currently provides
-          full-document synchronization, parser/checker diagnostics, completion, and hover.
+          BioLang's language server is the <code>bl-lsp</code> program. <code>bl lsp</code> starts
+          it when it is installed beside <code>bl</code>, as the installers and release archives
+          do; with Cargo, install it too
+          (<code>cargo install --git https://github.com/oriclabs/biolang bl-lsp</code>). Editors
+          can also run <code>bl-lsp</code> directly.
         </p>
 
         <h2>Supported Capabilities</h2>
         <table>
           <thead><tr><th>Feature</th><th>Current behavior</th></tr></thead>
           <tbody>
-            <tr><td>Diagnostics</td><td>Syntax and checker diagnostics as the document changes</td></tr>
-            <tr><td>Completion</td><td>Keywords, registered builtins, and symbols in the current document</td></tr>
-            <tr><td>Hover</td><td>Information for builtins and current-document symbols</td></tr>
+            <tr><td>Diagnostics</td><td>Syntax and checker errors and warnings as the document changes, the same as <code>bl check</code></td></tr>
+            <tr><td>Completion</td><td>Keywords, builtins, names in the current file and in imported modules, and fields after <code>.</code></td></tr>
+            <tr><td>Hover</td><td>Information for builtins, current-file names and imported names</td></tr>
+            <tr><td>Signature help</td><td>Parameters of the function being called</td></tr>
+            <tr><td>Go to definition, find references, rename</td><td>For names defined in BioLang code</td></tr>
+            <tr><td>Formatting</td><td>The <code>bl fmt</code> layout</td></tr>
+            <tr><td>Document symbols, code actions</td><td>Outline of the file; quick fixes</td></tr>
           </tbody>
         </table>
         <p>
-          Go to definition, references, rename, formatting, signature help, document symbols,
-          and semantic tokens are not advertised by the current server.
+          Semantic tokens are not provided, and there is no tree-sitter grammar yet, so syntax
+          colouring has to come from the editor. Neovim, Emacs and Helix with the setups below
+          get diagnostics, completion and the rest, but will not colour BioLang code.
         </p>
 
         <h2>BioLang Desktop</h2>
         <p>
-          BioLang Desktop starts and connects to <code>bl lsp</code> directly. Set the BioLang
-          executable path in Desktop settings when <code>bl</code> is not available on
-          <code>PATH</code>.
+          BioLang Desktop starts the language server itself once you mark the folder as trusted.
+          It looks for <code>bl-lsp</code> (or <code>bl</code>) on <code>PATH</code> and in nearby
+          Cargo build folders; set the <code>BIOLANG_BIN</code> environment variable to choose a
+          specific <code>bl</code>.
         </p>
 
         <h2>VS Code</h2>
@@ -60,33 +69,26 @@
         <pre><code class="language-text">bl lsp</code></pre>
 
         <h2>Neovim</h2>
+        <p>With Neovim 0.11 or later:</p>
         <pre><code class="language-lua">vim.filetype.add({
   extension = { bl = "biolang" },
 })
 
-local lspconfig = require("lspconfig")
-local configs = require("lspconfig.configs")
-
-if not configs.biolang then
-  configs.biolang = {
-    default_config = {
-      cmd = { "bl", "lsp" },
-      filetypes = { "biolang" },
-      root_dir = lspconfig.util.root_pattern("biolang.toml", ".git"),
-      settings = {},
-    },
-  }
-end
-
-lspconfig.biolang.setup({})</code></pre>
+vim.lsp.config("biolang", {
+  cmd = { "bl", "lsp" },
+  filetypes = { "biolang" },
+  root_markers = { "biolang.toml", ".git" },
+})
+vim.lsp.enable("biolang")</code></pre>
 
         <h2>Emacs</h2>
         <pre><code class="language-lisp">(define-derived-mode biolang-mode prog-mode "BioLang")
 (add-to-list 'auto-mode-alist '("\\.bl\\'" . biolang-mode))
 
 ;; eglot
-(add-to-list 'eglot-server-programs
-             '(biolang-mode "bl" "lsp"))
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(biolang-mode "bl" "lsp")))
 (add-hook 'biolang-mode-hook #'eglot-ensure)</code></pre>
 
         <h2>Helix</h2>

@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protein Structures — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="bio/structures"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Bio Reference</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Protein Structures</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Protein Structures</h1>
+        <p>
+          These functions read PDB and mmCIF files and work out angles, surfaces and the fit of one
+          structure on another. To look up entries of the PDB over the network, see
+          <a href="../builtins/pdb-enrichment.html">PDB, PubMed &amp; Enrichment</a>.
+        </p>
+        <p>
+          The examples read entries 1CRN (crambin), 4HHB (haemoglobin) and 1D3Z (ubiquitin, ten
+          models), saved as mmCIF from the PDB.
+        </p>
+
+        <h2 id="read_structure">read_structure(path, options?)</h2>
+        <p>
+          Reads a PDB or mmCIF file, plain or gzipped, as a table of atoms. The content of the file
+          says which it is, and both give the same rows. <code>pdb_parse(text)</code> and
+          <code>mmcif_parse(text)</code> do the same for text you already have.
+        </p>
+        <pre><code class="language-biolang">let atoms = read_structure("1crn.cif")
+println(nrow(atoms))
+println(atoms |> head(3))</code></pre>
+        <pre><code class="language-text">327
+Table: 3 rows x 11 cols
+ record | serial | atom  | resname | chain | resseq | x      | y      | z     | bfactor | element
+ &lt;str>  | &lt;int>  | &lt;str> | &lt;str>   | &lt;str> | &lt;int>  | &lt;dbl>  | &lt;dbl>  | &lt;dbl> | &lt;dbl>   | &lt;str>
+ -------+--------+-------+---------+-------+--------+--------+--------+-------+---------+--------
+ ATOM   | 1      | N     | THR     | A     | 1      | 17.047 | 14.099 | 3.625 | 13.79   | N
+ ATOM   | 2      | CA    | THR     | A     | 1      | 16.967 | 12.784 | 4.338 | 10.8    | C
+ ATOM   | 3      | C     | THR     | A     | 1      | 15.685 | 12.755 | 5.133 | 9.19    | C</code></pre>
+        <p>A file may hold an atom more than once. The options say what to keep:</p>
+        <table>
+          <thead><tr><th>Option</th><th>Values</th></tr></thead>
+          <tbody>
+            <tr><td><code>model</code></td><td>A model's number, or <code>"all"</code>. The first when not given</td></tr>
+            <tr><td><code>altloc</code></td><td><code>"first"</code> (the default): location A of a residue, or its first without an A. <code>"highest"</code>: the one with the most occupancy. A letter, or <code>"all"</code></td></tr>
+            <tr><td><code>details</code></td><td><code>true</code> adds <code>icode</code>, <code>altloc</code>, <code>occupancy</code> and <code>model</code>. On when <code>model</code> or <code>altloc</code> is <code>"all"</code></td></tr>
+            <tr><td><code>names</code></td><td>For mmCIF: <code>"author"</code> (the default) has the chains, numbers and names of the PDB file, <code>"archive"</code> those of the archive</td></tr>
+          </tbody>
+        </table>
+        <pre><code class="language-biolang">let models = read_structure("1d3z.cif", {model: "all"})
+println(col(models, "model") |> unique())</code></pre>
+        <pre><code class="language-text">[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]</code></pre>
+
+        <h2 id="torsion_angles">torsion_angles(atoms)</h2>
+        <p>
+          The torsion angles of each residue in degrees: <code>phi</code>, <code>psi</code>,
+          <code>omega</code> (about the bond to the next residue) and <code>chi1</code> to
+          <code>chi5</code> of the side chain. An angle is NaN where an atom is missing, where the
+          residue has no such angle, and at a gap in the chain.
+        </p>
+        <pre><code class="language-biolang">println(torsion_angles(atoms) |> mutate("phi", |r| round(r.phi, 1)) |> mutate("psi", |r| round(r.psi, 1)) |> mutate("chi1", |r| round(r.chi1, 1)) |> select("resseq", "resname", "phi", "psi", "chi1") |> head(4))</code></pre>
+        <pre><code class="language-text">Table: 4 rows x 5 cols
+ resseq | resname | phi    | psi   | chi1
+ &lt;int>  | &lt;str>   | &lt;dbl>  | &lt;dbl> | &lt;dbl>
+ -------+---------+--------+-------+------
+ 1      | THR     | NaN    | 147.7 | -59.3
+ 2      | THR     | -107.8 | 144.3 | 56.1
+ 3      | CYS     | -131.2 | 133.3 | -51.1
+ 4      | CYS     | -118.9 | 151.2 | -64.6</code></pre>
+        <p>
+          <code>backbone_angles()</code> gives <code>phi</code> and <code>psi</code> only. Up to
+          version 1.8.0 it had every angle with the wrong sign, so results from earlier versions need
+          their sign changed. <code>dihedral(a, b, c, d)</code> is the angle of any four points.
+        </p>
+
+        <h2 id="solvent_accessibility">solvent_accessibility(atoms, options?)</h2>
+        <p>
+          The surface of each residue that a solvent can reach, in &Aring;<sup>2</sup>, by the method
+          of Shrake and Rupley (1973). <code>relative</code> is the share of the most that residue can
+          show (Tien and others 2013). Water, hydrogens and other HETATM atoms are left out.
+        </p>
+        <pre><code class="language-biolang">let surface = solvent_accessibility(atoms)
+println(surface |> mutate("sasa", |r| round(r.sasa, 1)) |> mutate("relative", |r| round(r.relative, 2)) |> head(4))
+println(surface |> filter(|r| r.relative &lt; 0.2) |> nrow(), "of", nrow(surface), "residues are buried")</code></pre>
+        <pre><code class="language-text">Table: 4 rows x 5 cols
+ chain | resseq | resname | sasa  | relative
+ &lt;str> | &lt;int>  | &lt;str>   | &lt;dbl> | &lt;dbl>
+ ------+--------+---------+-------+---------
+ A     | 1      | THR     | 71.4  | 0.41
+ A     | 2      | THR     | 25.8  | 0.15
+ A     | 3      | CYS     | 0.0   | 0.0
+ A     | 4      | CYS     | 0.0   | 0.0
+
+12 of 46 residues are buried</code></pre>
+        <table>
+          <thead><tr><th>Option</th><th>Default</th><th>Description</th></tr></thead>
+          <tbody>
+            <tr><td><code>level</code></td><td>"residue"</td><td><code>"atom"</code> adds <code>sasa</code> to the table of atoms</td></tr>
+            <tr><td><code>probe</code></td><td>1.4</td><td>Radius of the probe in &Aring;</td></tr>
+            <tr><td><code>points</code></td><td>960</td><td>Test points on each atom</td></tr>
+            <tr><td><code>hetero</code>, <code>hydrogens</code></td><td>false</td><td><code>true</code> takes those atoms in</td></tr>
+            <tr><td><code>radii</code></td><td></td><td>Radii for elements without one, such as <code>{FE: 1.5}</code></td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="superpose">superpose(mobile, target, options?)</h2>
+        <p>
+          Moves one set of points onto another as a rigid body, so that the root mean square distance
+          is least. The result has <code>rmsd</code>, <code>pairs</code>, <code>left_out</code>,
+          <code>rotation</code> and <code>translation</code>. The points are lists of
+          <code>[x, y, z]</code> or tables of atoms, paired in order.
+        </p>
+        <pre><code class="language-biolang">let hb = read_structure("4hhb.cif") |> filter(|a| a.atom == "CA")
+let alpha_1 = hb |> filter(|a| a.chain == "A")
+let alpha_2 = hb |> filter(|a| a.chain == "C")
+let fit = superpose(alpha_2, alpha_1)
+println(fit.pairs, "pairs, RMSD", round(fit.rmsd, 3))</code></pre>
+        <pre><code class="language-text">141 pairs, RMSD 0.297</code></pre>
+        <p>
+          <code>{pair: "residue"}</code> pairs the atoms that both tables have by chain, residue
+          number and atom name. <code>left_out</code> then counts the others of each table:
+        </p>
+        <pre><code class="language-biolang">let first = read_structure("1d3z.cif", {model: 1}) |> filter(|a| a.atom == "CA" and a.resseq &lt;= 70)
+let second = read_structure("1d3z.cif", {model: 2}) |> filter(|a| a.atom == "CA")
+let by_residue = superpose(second, first, {pair: "residue"})
+println(by_residue.pairs, by_residue.left_out, round(by_residue.rmsd, 3))</code></pre>
+        <pre><code class="language-text">70 [6, 0] 0.1</code></pre>
+
+        <h2 id="transform_coords">transform_coords(points, transform)</h2>
+        <p>
+          Moves points, or a table of atoms, by the result of <code>superpose()</code>. A table keeps
+          its other columns.
+        </p>
+        <pre><code class="language-biolang">let moved = transform_coords(alpha_2, fit)
+println(nrow(moved), colnames(moved) |> take(4))</code></pre>
+        <pre><code class="language-text">141 [record, serial, atom, resname]</code></pre>
+
+        <h2 id="plddt">plddt(atoms)</h2>
+        <p>
+          AlphaFold's confidence for each residue, from 0 to 100, where more is better. Its models
+          hold it in the B-factor column. <code>band</code> is very high (90 and up), confident (70),
+          low (50) or very low. In an experimental structure that column holds B factors, which say
+          something else.
+        </p>
+        <pre><code class="language-biolang">let model = pdb_parse(
+  "ATOM      1  CA  MET A   1      10.000  10.000  10.000  1.00 48.20           C\n" +
+  "ATOM      2  CA  VAL A   2      13.800  10.000  10.000  1.00 83.50           C\n" +
+  "ATOM      3  CA  LEU A   3      17.600  10.000  10.000  1.00 97.10           C\n")
+println(plddt(model))</code></pre>
+        <pre><code class="language-text">Table: 3 rows x 5 cols
+ chain | resseq | resname | plddt | band
+ &lt;str> | &lt;int>  | &lt;str>   | &lt;dbl> | &lt;str>
+ ------+--------+---------+-------+----------
+ A     | 1      | MET     | 48.2  | very low
+ A     | 2      | VAL     | 83.5  | confident
+ A     | 3      | LEU     | 97.1  | very high</code></pre>
+        <p>
+          For a model from the AlphaFold database, read the file and keep the residues to trust:
+        </p>
+        <pre><code class="language-biolang">let sure = plddt(read_structure("AF-P69905-F1-model_v6.cif")) |> filter(|r| r.plddt >= 70)</code></pre>
+
+        <h2 id="other-structure">Other functions</h2>
+        <table>
+          <thead><tr><th>Function</th><th>Returns</th></tr></thead>
+          <tbody>
+            <tr><td><code>rmsd(a, b)</code></td><td>The RMSD of two sets of the same length after the best fit</td></tr>
+            <tr><td><code>contact_map(points, cutoff)</code></td><td>The pairs of points within the cutoff (8 &Aring;), as <code>i</code>, <code>j</code>, <code>distance</code></td></tr>
+            <tr><td><code>secondary_structure(atoms)</code></td><td>H, E or C for each residue, from the distances between alpha carbons. An approximation, not DSSP</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The <code>structure</code> package has the new functions as <code>torsions</code>,
+          <code>surface</code>, <code>confidence</code> and <code>superposed</code>.
+        </p>
+
+        <h2 id="checked">What was checked</h2>
+        <p>
+          The readers, angles, surfaces and fits were compared with Biopython 1.87 on a few
+          structures from the PDB. With the same number of test points, the surfaces of single atoms
+          in five structures were within 0.04 &Aring;<sup>2</sup> of Biopython's, which is one test
+          point.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script>document.addEventListener("DOMContentLoaded",()=>{hljs.highlightAll();})</script>
+    <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+    <script src="../../js/main.js"></script>
+    <script src="../../js/playground.js"></script>
+  </body>
+</html>
