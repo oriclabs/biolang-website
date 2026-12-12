@@ -141,9 +141,9 @@ Table: 6 rows x 4 cols
           <pre><code class="language-biolang">let large = nb_test(fit, "grouptreated", {threshold: 1.0})
 println(large.summary.significant)</code></pre>
           <pre><code class="language-text">1</code></pre>
-          <p class="text-slate-400 mt-2">The table goes on to the plots and to <a href="pdb-enrichment.html#gsea_multilevel">GSEA</a>. <code>ma_plot</code> looks for a column <code>baseMean</code>, so name the one that is there:</p>
+          <p class="text-slate-400 mt-2">The table goes on to the plots and to <a href="pdb-enrichment.html#gsea_multilevel">GSEA</a>:</p>
           <pre><code class="language-biolang">volcano(test.results, {p: "padj", title: "Treated and control"}) |> save_svg("volcano.svg")
-ma_plot(test.results, {a: "base_mean"}) |> save_svg("ma.svg")</code></pre>
+ma_plot(test.results) |> save_svg("ma.svg")</code></pre>
         </section>
 
         <section class="mb-12" id="contrasts">
