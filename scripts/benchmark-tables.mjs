@@ -30,7 +30,10 @@ function biolangDir() {
 
 /** The newest summary for a platform; timestamps sort as text. */
 function latestSummary(dir, platform) {
-  const results = path.join(dir, "benchmarks", "results");
+  // The results sit in results/latest/<platform>; older releases had them in results.
+  const base = path.join(dir, "benchmarks", "results");
+  const latest = path.join(base, "latest", platform);
+  const results = existsSync(latest) ? latest : base;
   const names = readdirSync(results)
     .filter((name) => name.startsWith(`summary_${platform}_`) && name.endsWith(".md"))
     .sort();
