@@ -1,0 +1,128 @@
+{
+  "about": "Read by scripts/generate-feature-comparison.mjs. The BioLang columns are worked out from the sample results; the Biopython and Bioconductor columns are written here by hand. builtins: BioLang functions that do it. biopython: a name in the Bio package, or null, with other: what people often use instead. module: how many parts of the name are the module. bioc: a Bioconductor package and function, or null, with r: one in base R or on CRAN.",
+  "checked": "2026-12-13",
+  "sections": [
+    { "title": "Sequences", "rows": [
+      { "feature": "GC content", "builtins": "gc_content", "biopython": "Bio.SeqUtils.gc_fraction", "bioc": "Biostrings::letterFrequency" },
+      { "feature": "Count the bases", "builtins": "base_counts", "biopython": "Bio.Seq.Seq.count", "module": 2, "bioc": "Biostrings::alphabetFrequency" },
+      { "feature": "Reverse complement", "builtins": "reverse_complement", "biopython": "Bio.Seq.Seq.reverse_complement", "module": 2, "bioc": "Biostrings::reverseComplement" },
+      { "feature": "DNA to RNA", "builtins": "transcribe", "biopython": "Bio.Seq.Seq.transcribe", "module": 2, "bioc": "Biostrings::RNAString" },
+      { "feature": "DNA or RNA to protein", "builtins": "translate", "biopython": "Bio.Seq.Seq.translate", "module": 2, "bioc": "Biostrings::translate" },
+      { "feature": "Translate in six frames", "builtins": "six_frame_translate", "biopython": "Bio.SeqUtils.six_frame_translations", "bioc": "Biostrings::translate" },
+      { "feature": "Codon usage", "builtins": "codon_usage", "biopython": "Bio.SeqUtils.CodonAdaptationIndex", "bioc": "Biostrings::trinucleotideFrequency" },
+      { "feature": "Find a motif", "builtins": "find_motif", "biopython": "Bio.SeqUtils.nt_search", "bioc": "Biostrings::matchPattern" },
+      { "feature": "Restriction sites", "builtins": "restriction_sites", "biopython": "Bio.Restriction.Analysis", "bioc": "DECIPHER::DigestDNA" },
+      { "feature": "Open reading frames", "builtins": "find_orfs", "biopython": null, "bioc": "ORFik::findORFs" },
+      { "feature": "Count k-mers", "builtins": "kmer_count", "biopython": null, "bioc": "Biostrings::oligonucleotideFrequency" },
+      { "feature": "Primer melting temperature", "builtins": "tm", "biopython": "Bio.SeqUtils.MeltingTemp.Tm_NN", "bioc": null, "r": "TmCalculator" },
+      { "feature": "Protein weight, charge and other properties", "builtins": "protein_properties", "biopython": "Bio.SeqUtils.ProtParam.ProteinAnalysis", "bioc": null, "r": "Peptides" },
+      { "feature": "Scan for a position weight matrix", "builtins": "pwm_scan", "biopython": "Bio.motifs.matrix.PositionSpecificScoringMatrix", "bioc": "Biostrings::matchPWM" }
+    ] },
+    { "title": "Alignment", "rows": [
+      { "feature": "Align two sequences, whole or in part", "builtins": "align", "biopython": "Bio.Align.PairwiseAligner", "bioc": "pwalign::pairwiseAlignment" },
+      { "feature": "Edit distance", "builtins": "edit_distance", "biopython": null, "bioc": "pwalign::stringDist" },
+      { "feature": "Align many sequences", "builtins": "msa", "biopython": null, "bioc": "msa::msa" },
+      { "feature": "Read an alignment file", "builtins": "read_alignment", "biopython": "Bio.AlignIO.read", "bioc": "Biostrings::readDNAMultipleAlignment" },
+      { "feature": "Write an alignment in another format", "builtins": "write_alignment", "biopython": "Bio.AlignIO.convert", "bioc": "Biostrings::write.phylip" },
+      { "feature": "Read BLAST results", "builtins": "read_blast", "biopython": "Bio.Blast.read", "bioc": null },
+      { "feature": "Hidden Markov models", "builtins": "viterbi hmm_baum_welch", "biopython": null, "other": "hmmlearn", "bioc": null, "r": "HMM" }
+    ] },
+    { "title": "Files", "rows": [
+      { "feature": "Read FASTA", "builtins": "read_fasta", "biopython": "Bio.SeqIO.parse", "bioc": "Biostrings::readDNAStringSet" },
+      { "feature": "Write FASTA", "builtins": "write_fasta", "biopython": "Bio.SeqIO.write", "bioc": "Biostrings::writeXStringSet" },
+      { "feature": "Read FASTQ", "builtins": "read_fastq", "biopython": "Bio.SeqIO.parse", "bioc": "ShortRead::readFastq" },
+      { "feature": "Write FASTQ", "builtins": "write_fastq", "biopython": "Bio.SeqIO.write", "bioc": "ShortRead::writeFastq" },
+      { "feature": "Trim the poor end of a read", "builtins": "trim_quality", "biopython": null, "bioc": "ShortRead::trimTailw" },
+      { "feature": "Read VCF", "builtins": "read_vcf", "biopython": null, "other": "cyvcf2", "bioc": "VariantAnnotation::readVcf" },
+      { "feature": "Write VCF", "builtins": "write_vcf", "biopython": null, "other": "cyvcf2", "bioc": "VariantAnnotation::writeVcf" },
+      { "feature": "Read BED", "builtins": "read_bed", "biopython": "Bio.Align.bed.AlignmentIterator", "bioc": "rtracklayer::import" },
+      { "feature": "Read GFF and GTF", "builtins": "read_gff", "biopython": null, "other": "gffutils", "bioc": "rtracklayer::import" },
+      { "feature": "Read SAM", "builtins": "read_sam", "biopython": "Bio.Align.sam.AlignmentIterator", "bioc": "Rsamtools::asBam" },
+      { "feature": "Read BAM", "builtins": "read_bam", "biopython": null, "other": "pysam", "bioc": "Rsamtools::scanBam" },
+      { "feature": "Read CRAM", "builtins": "read_cram", "biopython": null, "other": "pysam", "bioc": null },
+      { "feature": "Read bigWig", "builtins": "read_bigwig", "biopython": null, "other": "pyBigWig", "bioc": "rtracklayer::import" },
+      { "feature": "Read GenBank", "builtins": "read_genbank", "biopython": "Bio.SeqIO.read", "bioc": null },
+      { "feature": "Write GenBank", "builtins": "write_genbank", "biopython": "Bio.SeqIO.write", "bioc": null },
+      { "feature": "Read mzML mass spectra", "builtins": "read_mzml", "biopython": null, "other": "pymzML", "bioc": "mzR::openMSfile" }
+    ] },
+    { "title": "Genomic intervals", "rows": [
+      { "feature": "Find overlaps", "builtins": "bed_intersect", "biopython": null, "other": "pybedtools", "bioc": "GenomicRanges::findOverlaps" },
+      { "feature": "Merge intervals", "builtins": "bed_merge", "biopython": null, "other": "pybedtools", "bioc": "GenomicRanges::reduce" },
+      { "feature": "Nearest feature", "builtins": "bed_closest", "biopython": null, "other": "pybedtools", "bioc": "GenomicRanges::distanceToNearest" },
+      { "feature": "Coverage", "builtins": "coverage", "biopython": null, "other": "pybedtools", "bioc": "GenomicRanges::coverage" }
+    ] },
+    { "title": "Variants", "rows": [
+      { "feature": "Tell SNPs from indels", "builtins": "is_snp is_indel", "biopython": null, "other": "cyvcf2", "bioc": "VariantAnnotation::isSNV" },
+      { "feature": "Transitions and transversions", "builtins": "tstv_ratio", "biopython": null, "other": "cyvcf2", "bioc": "VariantAnnotation::isTransition" },
+      { "feature": "Hardy-Weinberg test", "builtins": "hwe_test", "biopython": null, "other": "scikit-allel", "bioc": "VariantAnnotation::snpSummary" },
+      { "feature": "Fst between populations", "builtins": "fst_weir_cockerham", "biopython": null, "other": "scikit-allel", "bioc": "SNPRelate::snpgdsFst" },
+      { "feature": "Copy number segments", "builtins": "cbs_segment", "biopython": null, "bioc": "DNAcopy::segment" }
+    ] },
+    { "title": "Statistics", "rows": [
+      { "feature": "t test", "builtins": "ttest ttest_paired", "biopython": null, "other": "SciPy", "bioc": null, "r": "stats::t.test" },
+      { "feature": "Wilcoxon rank tests", "builtins": "wilcoxon wilcoxon_paired", "biopython": null, "other": "SciPy", "bioc": null, "r": "stats::wilcox.test" },
+      { "feature": "Fisher's exact test", "builtins": "fisher_exact", "biopython": null, "other": "SciPy", "bioc": null, "r": "stats::fisher.test" },
+      { "feature": "Chi-square test", "builtins": "chi_square", "biopython": null, "other": "SciPy", "bioc": null, "r": "stats::chisq.test" },
+      { "feature": "Adjust p-values for many tests", "builtins": "p_adjust", "biopython": null, "other": "SciPy", "bioc": null, "r": "stats::p.adjust" },
+      { "feature": "Correlation", "builtins": "cor spearman kendall", "biopython": null, "other": "SciPy", "bioc": null, "r": "stats::cor" },
+      { "feature": "Linear regression", "builtins": "lm", "biopython": null, "other": "statsmodels", "bioc": null, "r": "stats::lm" },
+      { "feature": "Mixed models", "builtins": "lmer glmer", "biopython": null, "other": "statsmodels", "bioc": null, "r": "lme4::lmer" },
+      { "feature": "Principal components", "builtins": "pca", "biopython": "Bio.Cluster.pca", "bioc": null, "r": "stats::prcomp" },
+      { "feature": "k-means clustering", "builtins": "kmeans", "biopython": "Bio.Cluster.kcluster", "bioc": null, "r": "stats::kmeans" },
+      { "feature": "Survival: Cox model and log-rank test", "builtins": "cox_ph log_rank_test", "biopython": null, "other": "lifelines", "bioc": null, "r": "survival::coxph" }
+    ] },
+    { "title": "Gene expression", "rows": [
+      { "feature": "t test for every gene, with adjusted p-values", "builtins": "diff_expr", "biopython": null, "other": "SciPy", "bioc": "genefilter::rowttests" },
+      { "feature": "Negative binomial models of counts", "builtins": "nb_fit nb_test", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::nbinomWaldTest" },
+      { "feature": "Shrink fold changes", "builtins": "nb_shrink", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::lfcShrink" },
+      { "feature": "Variance-stabilised counts", "builtins": "vst", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::varianceStabilizingTransformation" },
+      { "feature": "Moderated linear models", "builtins": "gene_lm_fit gene_lm_test", "biopython": null, "bioc": "limma::eBayes" },
+      { "feature": "TMM normalisation", "builtins": "tmm_factors", "biopython": null, "bioc": "edgeR::normLibSizes" },
+      { "feature": "Over-represented gene sets", "builtins": "enrich", "biopython": null, "other": "GSEApy", "bioc": "clusterProfiler::enricher" },
+      { "feature": "Gene set enrichment (GSEA)", "builtins": "gsea", "biopython": null, "other": "GSEApy", "bioc": "fgsea::fgsea" }
+    ] },
+    { "title": "Single cell", "rows": [
+      { "feature": "Cell and gene quality checks", "builtins": "cell_qc gene_qc", "biopython": null, "other": "Scanpy", "bioc": "scuttle::perCellQCMetrics" },
+      { "feature": "Normalise cells", "builtins": "normalize_total log1p_transform", "biopython": null, "other": "Scanpy", "bioc": "scuttle::logNormCounts" },
+      { "feature": "Highly variable genes", "builtins": "highly_variable_genes", "biopython": null, "other": "Scanpy", "bioc": "scran::getTopHVGs" },
+      { "feature": "Sum cells into pseudobulk", "builtins": "pseudobulk_aggregate", "biopython": null, "other": "Scanpy", "bioc": "scuttle::aggregateAcrossCells" },
+      { "feature": "Find clusters", "builtins": "leiden_cluster", "biopython": null, "other": "Scanpy", "bioc": "scran::clusterCells" },
+      { "feature": "UMAP", "builtins": "umap", "biopython": null, "other": "Scanpy", "bioc": "scater::runUMAP" },
+      { "feature": "Read 10x Genomics files", "builtins": "read_10x", "biopython": null, "other": "Scanpy", "bioc": "DropletUtils::read10xCounts" },
+      { "feature": "Read h5ad files", "builtins": "read_h5ad", "biopython": null, "other": "anndata", "bioc": "zellkonverter::readH5AD" }
+    ] },
+    { "title": "Trees and structures", "rows": [
+      { "feature": "Read Newick trees", "builtins": "nw_parse", "biopython": "Bio.Phylo.read", "bioc": "treeio::read.newick" },
+      { "feature": "Root and prune a tree", "builtins": "tree_reroot tree_prune", "biopython": "Bio.Phylo.BaseTree.Tree.root_with_outgroup", "module": 3, "bioc": null, "r": "ape::root" },
+      { "feature": "Build a tree by neighbour joining", "builtins": "neighbor_joining", "biopython": "Bio.Phylo.TreeConstruction.DistanceTreeConstructor", "bioc": null, "r": "ape::nj" },
+      { "feature": "Compare two trees", "builtins": "robinson_foulds", "biopython": null, "bioc": null, "r": "ape::dist.topo" },
+      { "feature": "Read PDB and mmCIF structures", "builtins": "read_structure", "biopython": "Bio.PDB.MMCIFParser", "bioc": null, "r": "bio3d" },
+      { "feature": "Backbone angles", "builtins": "torsion_angles", "biopython": "Bio.PDB.PPBuilder", "bioc": null, "r": "bio3d" },
+      { "feature": "Solvent-accessible surface", "builtins": "solvent_accessibility", "biopython": "Bio.PDB.SASA.ShrakeRupley", "bioc": null },
+      { "feature": "Fit one structure onto another", "builtins": "superpose", "biopython": "Bio.PDB.Superimposer", "bioc": null, "r": "bio3d" }
+    ] },
+    { "title": "Online databases", "rows": [
+      { "feature": "NCBI (PubMed, sequences, genes)", "builtins": "ncbi_search ncbi_fetch", "biopython": "Bio.Entrez.efetch", "bioc": null, "r": "rentrez" },
+      { "feature": "Ensembl", "builtins": "ensembl_gene", "biopython": null, "bioc": "biomaRt::getBM" },
+      { "feature": "KEGG", "builtins": "kegg_get", "biopython": "Bio.KEGG.REST.kegg_get", "bioc": "KEGGREST::keggGet" },
+      { "feature": "UniProt", "builtins": "uniprot_entry", "biopython": "Bio.UniProt.search", "bioc": "UniProt.ws::UniProt.ws" },
+      { "feature": "GEO", "builtins": "geo_series", "biopython": "Bio.Geo.parse", "bioc": "GEOquery::getGEO" }
+    ] },
+    { "title": "What BioLang can't do yet", "gap": true, "rows": [
+      { "feature": "Read Sanger traces (ABI)", "biopython": "Bio.SeqIO.AbiIO.AbiIterator", "bioc": "sangerseqR::read.abif" },
+      { "feature": "Read Swiss-Prot files", "biopython": "Bio.SwissProt.parse", "bioc": null },
+      { "feature": "Read 2bit genomes", "biopython": "Bio.SeqIO.TwoBitIO.TwoBitIterator", "bioc": "rtracklayer::TwoBitFile" },
+      { "feature": "Write PDB and mmCIF structures", "biopython": "Bio.PDB.MMCIFIO", "bioc": null, "r": "bio3d" },
+      { "feature": "Parsimony trees", "biopython": "Bio.Phylo.TreeConstruction.ParsimonyTreeConstructor", "bioc": null, "r": "phangorn" },
+      { "feature": "Consensus and bootstrap trees", "biopython": "Bio.Phylo.Consensus.bootstrap_consensus", "bioc": null, "r": "ape::consensus" },
+      { "feature": "Draw KEGG pathways", "biopython": "Bio.Graphics.KGML_vis.KGMLCanvas", "bioc": "pathview::pathview" },
+      { "feature": "GenePop files", "biopython": "Bio.PopGen.GenePop.read", "bioc": null },
+      { "feature": "Map reads to a genome", "biopython": null, "bioc": "Rsubread::align" },
+      { "feature": "Microarray files (CEL)", "biopython": "Bio.Affy.CelFile.read", "bioc": "affy::ReadAffy" },
+      { "feature": "Methylation arrays (IDAT)", "biopython": null, "bioc": "minfi::read.metharray" },
+      { "feature": "Flow cytometry (FCS)", "biopython": null, "bioc": "flowCore::read.FCS" },
+      { "feature": "Differential exon usage", "biopython": null, "bioc": "DEXSeq::DEXSeq" },
+      { "feature": "Relatedness between people from their genotypes", "biopython": null, "bioc": "SNPRelate::snpgdsIBDKING" }
+    ] }
+  ]
+}

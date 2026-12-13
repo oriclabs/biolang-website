@@ -1,0 +1,317 @@
+#!/usr/bin/env node
+/**
+ * Writes the tutorials that exist in each SDK language (Hello Genomics, FASTQ
+ * quality control), from the scripts in oriclabs/biolang-samples, which that repository runs on every system and
+ * compares with Biopython and Bioconductor. So the code on a page is the code
+ * that was run; only the words around it are written here.
+ *
+ *   BIOLANG_SAMPLES=../biolang-samples node scripts/build-sdk-tutorials.mjs
+ *   ... --check     fail if a page or download is out of date, write nothing
+ *
+ * Writes docs/tutorials/<tutorial>-<language>.html and the downloads in
+ * docs/tutorials/scripts/. Commit both. To add a tutorial, add it to TUTORIALS.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const samples = path.resolve(process.env.BIOLANG_SAMPLES ?? path.join(repo, "..", "biolang-samples"));
+const check = process.argv.includes("--check");
+const read = (...parts) => fs.readFileSync(path.join(samples, ...parts), "utf8").replace(/\r\n/g, "\n");
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const pre = (lang, code) => `<pre><code class="language-${lang}">${esc(code)}</code></pre>`;
+const GITHUB = "https://github.com/oriclabs/biolang-samples/blob/main/";
+const LIBRARY = `Go to the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and download
+          <code>biolang-c-windows-x64.zip</code>, <code>biolang-c-macos-arm64.tar.gz</code> or
+          <code>biolang-c-linux-x64.tar.gz</code>. Unpack it next to your program.`;
+
+// What every tutorial says about a language. `t` is the tutorial: `t.file` is its
+// script's name (hello_genomics) and `t.project` the folder a new project gets.
+const pascal = (name) => name.replace(/(?:^|_)(\w)/g, (_, c) => c.toUpperCase());
+const LANGUAGES = [
+  { key: "python", name: "Python", hl: "python", source: (t) => `python/${t.area}/${t.file}.py`, download: (t) => `${t.file}.py`,
+    needs: "You need Python 3.9 or later.",
+    install: () => ["bash", "pip install biolang"], run: (t) => ["bash", `python ${t.file}.py`] },
+  { key: "r", name: "R", hl: "r", source: (t) => `r/${t.area}/${t.file}.R`, download: (t) => `${t.file}.R`,
+    needs: "You need R 4.5 or later.",
+    install: () => ["r", 'install.packages("biolang",\n  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))'], run: (t) => ["bash", `Rscript ${t.file}.R`] },
+  { key: "javascript", name: "JavaScript", hl: "javascript", source: (t) => `javascript/${t.area}/${t.file}.mjs`, download: (t) => `${t.file}.mjs`,
+    needs: (t) => `You need Node.js 18 or later. ${t.javascript}`,
+    install: (t) => ["bash", `mkdir ${t.project}\ncd ${t.project}\nnpm init -y\nnpm install biolang`],
+    place: (t) => `Save the program as <code>${t.file}.mjs</code> in that folder and run it:`, run: (t) => ["bash", `node ${t.file}.mjs`] },
+  { key: "csharp", name: "C#", hl: "csharp", source: (t) => `dotnet/${pascal(t.area)}/${pascal(t.file)}.cs`, download: (t) => `${pascal(t.file)}.cs`,
+    needs: "You need the .NET 8 SDK or later.",
+    install: (t) => ["bash", `dotnet new console -o ${t.project}\ncd ${t.project}\ndotnet add package BioLang`],
+    run: () => ["bash", "dotnet run"], place: () => "Put the code in <code>Program.cs</code>, in place of what is there, and run it:" },
+  { key: "go", name: "Go", hl: "go", source: (t) => `go/${t.area}/${t.file}/main.go`, download: (t) => t.goDownload ?? `${t.file}.go`,
+    needs: "You need Go 1.22 or later and a C compiler, because the module uses cgo.",
+    install: (t) => ["bash", `mkdir ${t.project} && cd ${t.project}\ngo mod init ${t.project}\ngo get github.com/oriclabs/biolang/sdk/go`],
+    after: `Go also needs BioLang's C library. ${LIBRARY}`, place: () => "Save the program as <code>main.go</code> in that folder. Then run it, giving the path of the library:",
+    run: () => ["bash", 'BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .\n# macOS: biolang-c-macos-arm64/lib/libbiolang.dylib\n# PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\\lib\\biolang.dll"; go run .'] },
+  { key: "dart", name: "Dart", hl: "dart", source: (t) => `dart/bin/${t.area}/${t.file}.dart`, download: (t) => `${t.file}.dart`,
+    needs: "You need Dart 3.10 or later, or a Flutter version that includes it.",
+    install: (t) => ["bash", `dart create ${t.file}\ncd ${t.file}\ndart pub add biolang`],
+    place: (t) => `Put the code in <code>bin/${t.file}.dart</code>, in place of what is there, and run it. The first run downloads the engine:`, run: () => ["bash", "dart run"],
+    more: "Dart may write <code>Running build hooks...</code> in front of the first line. That is Dart getting the engine ready, not part of the program." },
+  { key: "c", name: "C", hl: "c", source: (t) => `c/${t.area}/${t.file}.c`, download: (t) => `${t.file}.c`,
+    needs: "You need a C compiler.", after: LIBRARY,
+    place: (t) => `Save the program as <code>${t.file}.c</code>, compile it and run it. This is for Linux; on macOS use the macOS folder name:`,
+    run: (t) => ["bash", `cc ${t.file}.c -Ibiolang-c-linux-x64/include -Lbiolang-c-linux-x64/lib -lbiolang${t.cLibraries ?? ""} \\\n   -Wl,-rpath,"$PWD/biolang-c-linux-x64/lib" -o ${t.file}\n./${t.file}`],
+    more: 'For Windows, see <a href="../tools/c.html">the C guide</a>.' },
+];
+
+// The words are the same in every language; in a step, the number is how many lines of the output it prints.
+const TUTORIALS = [
+  {
+    slug: "hello-genomics", title: "Hello Genomics", area: "sequences", file: "hello_genomics", project: "hello-genomics", goDownload: "main.go",
+    description: (name) => `Start bioinformatics in ${name}: GC content, reverse complement, transcription and translation in ten short steps, checked against Biopython and Bioconductor.`,
+    javascript: "It also works in TypeScript and in a web page.",
+    intro: `Your first steps in bioinformatics, in a language you already know. In ten short steps you go
+          from one DNA sequence to a small report. You do not need to know any biology first, or any
+          BioLang.`,
+    count: "ten", menu: true,
+    before: () => "",
+    next: (key, name) => `Next: <a href="fastq-pipeline-${key}.html" class="text-violet-400 hover:underline">FASTQ quality control in ${name}</a>, with real sequencing reads.`,
+    forward: (key) => [`fastq-pipeline-${key}.html`, "FASTQ quality control"],
+    steps: [
+      ["Create your first DNA sequence", 3, "Start with a short piece of DNA, its length, and what kind of molecule it is. BioLang knows DNA, RNA and protein apart, and refuses letters that are not DNA codes."],
+      ["Base composition and GC content", 3, "Count each base, then find the GC content: the share of bases that are G or C. It is a number from 0 to 1. The AT content is what is left."],
+      ["Reverse complement", 2, "The two strands of DNA run in opposite directions. The reverse complement is the other strand: each base swapped for its partner (A with T, C with G), read backwards. Doing it twice brings you back to the start."],
+      ["Transcription: DNA to RNA", 2, "Transcription copies DNA into RNA, where U takes the place of T."],
+      ["Translation: RNA to protein", 2, "Translation reads the RNA three bases at a time. Each three, a codon, stands for one amino acid. It ends at the first stop codon, here UGA, which is not part of the protein."],
+      ["Slicing", 3, "Take part of a sequence with a start and an end. Positions count from 0, and the end is left out, so 0 to 3 is the first codon."],
+      ["Classifying a sequence", 2, "Use what you measured to make a decision. Genes usually start with the codon ATG, so check for that too."],
+      ["Putting it together: a small report", 8, "Now a longer sequence. The report has its length, GC content and protein, where ATG appears, and a small bar chart of its bases. The sequence has 37 bases, so the last one is not a whole codon and is not translated."],
+      ["Joining sequences", 1, "Build a sequence piece by piece."],
+      ["A function of your own", 3, "Put the steps you repeat into a function, and use it on several sequences."],
+    ],
+    notes: {
+      python: { 1: "A DNA sequence is a <code>bl.DNA</code>. Python's own <code>len()</code> works on it.",
+        2: "<code>base_counts()</code> gives an ordinary dictionary and <code>gc_content()</code> an ordinary float.",
+        9: "<code>concat()</code> joins two sequences and gives a new one." },
+      r: { 1: "<code>bl_dna()</code> makes a DNA sequence, and <code>bl$</code> is in front of every BioLang function.",
+        2: "<code>base_counts()</code> gives an ordinary named list and <code>gc_content()</code> an ordinary number.",
+        6: "R normally counts from 1, but BioLang functions count from 0. The <code>L</code> in <code>5L</code> makes it a whole number.",
+        8: "For the same reason, position 0 here is what R would call position 1.",
+        9: "<code>concat()</code> joins two sequences and gives a new one." },
+      javascript: { 1: "Function names are in camelCase here, so <code>gc_content</code> is <code>gcContent</code>. Putting a sequence in a template string gives its letters.",
+        3: "Two sequence objects are never <code>===</code>, so compare their letters.",
+        9: "<code>concat()</code> joins two sequences and gives a new one." },
+      csharp: { 1: "Function names are in PascalCase here, so <code>gc_content</code> is <code>GcContent</code>.",
+        3: "<code>ReverseComplement</code> can return DNA or RNA, so it comes back as JSON. The small <code>Bases</code> function from the setup takes out the letters.",
+        4: "<code>Transcribe</code> always returns RNA, so its result has a type of its own and prints its letters.",
+        9: "<code>Concat</code> joins two sequences and gives a new one." },
+      go: { 1: "Function names are in CamelCase here, so <code>gc_content</code> is <code>GcContent</code>. Each one returns a value and an error, which <code>must</code> checks.",
+        3: "<code>ReverseComplement</code> can return DNA or RNA, so its type is <code>any</code>.",
+        9: "<code>Concat</code> joins two sequences and gives a new one." },
+      dart: { 1: "Function names are in camelCase here, so <code>gc_content</code> is <code>gcContent</code>. A DNA sequence is a <code>Dna</code>.",
+        9: "<code>concat()</code> joins two sequences and gives a new one." },
+      c: { 1: "Every function is called by its name, with the arguments as JSON. The <code>DNA</code> macro from the setup writes a sequence in that form.",
+        3: "A value that came back can be passed on as it is, with <code>%s</code>.",
+        10: "The two functions this step uses, <code>gc_content</code> and <code>starts_with_atg</code>, are in the setup, above <code>main</code>." },
+    },
+  },
+  {
+    slug: "fastq-pipeline", title: "FASTQ quality control", area: "formats", file: "fastq_qc", project: "fastq-qc", data: "reads.fastq", cLibraries: " -lm",
+    description: (name) => `Check, trim, filter and save sequencing reads in ${name}, in nine short steps, with every answer checked against Biopython and Bioconductor.`,
+    javascript: "The package cannot write files itself, so Node saves the result.",
+    intro: `A sequencing machine reads millions of short pieces of DNA, and some of them come out badly. Before
+          you use them, you check how good they are, cut off the bad ends and leave out the worst. In nine
+          steps you do that for 200 reads and save the good ones to a new file.`,
+    count: "nine",
+    before: (lang) => `        <p>
+          The program reads <a href="scripts/reads.fastq" download>reads.fastq</a>, a small file made for
+          learning. Put it in the folder you run the program from${{ csharp: ", beside <code>Program.cs</code>", go: ", beside <code>main.go</code>", dart: ", the one with <code>pubspec.yaml</code> in it" }[lang.key] ?? ""}.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>\n`,
+    back: (key) => `hello-genomics-${key}.html`,
+    next: () => 'Next: <a href="tables.html" class="text-violet-400 hover:underline">Working with Tables</a>, written in BioLang.',
+    forward: () => ["tables.html", "Working with Tables"],
+    steps: [
+      ["Read the file", 3, "A FASTQ file holds reads. Each one has a name, its bases, and a quality letter for every base. Load them, count them, and look at the first."],
+      ["Quality letters are scores", 2, "Each quality letter stands for a number: its character code less 33. That number is called a Phred score, and a higher one is better."],
+      ["What a score means", 3, "The score says how likely it is that the base is wrong. With Q10 it is 1 in 10, with Q20 it is 1 in 100, and with Q30 it is 1 in 1,000."],
+      ["The mean quality of each read", 5, "One number for a whole read makes reads easy to compare. The fifth one is clearly worse than the others."],
+      ["How many reads are good?", 3, "Sort the reads into three groups. A mean of 30 or more is good; below 20 is poor."],
+      ["Trim the bad end", 3, "Quality usually falls towards the end of a read, so cut that end off. <code>trim_quality</code> looks at 5 bases at a time and keeps the read up to the last place where their mean is at least 20. Almost nothing is left of the fifth read."],
+      ["Keep the good reads", 1, "After trimming, keep a read if it still has at least 50 bases and a mean quality of at least 25. Very short reads are hard to place on a genome."],
+      ["Before and after", 3, "Compare the reads you started with and those you kept. The mean is over all the bases, so a longer read counts for more. The GC content is the mean of the kept reads."],
+      ["Save the clean reads", 1, "Write the reads you kept to a new FASTQ file, and read it back to check. This is the file you would use from here on."],
+    ],
+    notes: {
+      python: { 1: "<code>read_fastq()</code> gives a table, and <code>to_dicts()</code> turns it into a list with one dictionary per read." },
+      r: { 1: "<code>read_fastq()</code> gives an ordinary data frame, one row per read.",
+        4: "<code>bl$mean_phred</code> is an R function, so <code>sapply()</code> can call it on every read." },
+      javascript: { 1: "<code>toRows()</code> gives one object per read.",
+        2: "JavaScript can do this one by itself.",
+        9: "A FASTQ file has four lines for each read: its name, its bases, a <code>+</code>, and its quality." },
+      csharp: { 1: "<code>ReadFastq</code> gives a table. Its columns hold JSON values, and a DNA sequence is <code>{\"$dna\": \"ATG\"}</code>.",
+        9: "<code>Wire.Columns</code> makes a table from arrays." },
+      go: { 1: "<code>Records()</code> gives one map per read. The program keeps them in a <code>read</code> struct, which the setup defines.",
+        6: "<code>TrimQuality</code> can return more than one type, so <code>.(string)</code> says which one this is." },
+      dart: { 1: "<code>toRecords()</code> gives one map per read.",
+        9: "A <code>BlTable</code> is made from column names and rows." },
+      c: { 1: "C reads the file itself, four lines for each read: its name, its bases, a <code>+</code>, and its quality.",
+        4: "<code>mean_quality</code>, in the setup, calls BioLang's <code>mean_phred</code>.",
+        6: "<code>trimmed_length</code>, in the setup, calls <code>trim_quality</code> and counts the bases that are left.",
+        9: "<code>fastq_stats</code> takes the name of a file, and counts its reads among other things." },
+    },
+  },
+];
+
+/** The script in pieces: what comes before step 1, then the code of each step. */
+function pieces(code, file, count) {
+  const lines = code.trimEnd().split("\n");
+  const at = [];
+  lines.forEach((line, i) => {
+    const m = /^\s*(?:#|\/\/|\/\*) Step (\d+)\b/.exec(line);
+    if (m) at.push([i, Number(m[1])]);
+  });
+  if (at.length !== count || at.some(([, n], i) => n !== i + 1)) throw new Error(`${file}: its steps are not 1 to ${count}`);
+  const dedent = (part) => {
+    const depth = Math.min(...part.filter((l) => l.trim()).map((l) => /^\s*/.exec(l)[0].length));
+    return part.map((l) => l.slice(depth)).join("\n").trim();
+  };
+  const steps = at.map(([i], k) => dedent(lines.slice(i + 1, at[k + 1]?.[0] ?? lines.length)
+    .filter((l, n, all) => !(k === count - 1 && l === "}" && !all.slice(n + 1).some((x) => x.trim()) && /\.(go|dart|c)$/.test(file)))));
+  return { setup: lines.slice(0, at[0][0]).join("\n").trim(), steps };
+}
+
+/** The C# sample is a class the samples project runs by name; a program of its own is its body. */
+function csharpProgram(code) {
+  const usings = code.match(/^using .*;$/gm).join("\n");
+  const top = code.slice(0, code.indexOf("using ")).trim();
+  const body = /public static void Run\(\)\n {4}\{\n([\s\S]*?)\n {4}\}\n/.exec(code)[1];
+  return `${top}\n${usings}\n\n${body.split("\n").map((l) => l.replace(/^ {8}/, "")).join("\n")}\n`;
+}
+
+/** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-(clean\.fastq)/g, "$1");
+
+const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
+const chooser = (t, current) => `<p>
+          <strong>Choose your language:</strong>
+          ${[{ key: "", name: "BioLang" }, ...LANGUAGES].map((l) => l.key === current ? `<strong>${l.name}</strong>`
+            : `<a href="${t.slug}${l.key && "-" + l.key}.html">${l.name}</a>`).join(", ")}
+        </p>`;
+
+function page(t, lang, code, expected, references) {
+  const download = lang.download(t);
+  const shell = fs.readFileSync(path.join(repo, "docs", "tutorials", `${t.slug}.html`), "utf8").replace(/\r\n/g, "\n");
+  const answers = `${GITHUB}expected/${t.area}/${t.file}.txt`;
+  const { setup, steps } = pieces(code, download, t.steps.length);
+  let line = 0;
+  const body = t.steps.map(([title, count, words], i) => {
+    const output = expected.slice(line, line += count).join("\n");
+    const panes = [{ name: lang.name, hl: lang.hl, code: steps[i] }, ...references.map((r) => ({ name: r.name, hl: r.hl, code: r.steps[i] }))]
+      .map((p) => `          <div class="code-tab-pane" data-lang="${p.name}">
+            ${pre(p.hl, p.code)}
+          </div>`).join("\n");
+    return `        ${H2}Step ${i + 1}: ${title}</h2>
+        <p>${words}</p>
+${t.notes[lang.key][i + 1] ? `        <p>${t.notes[lang.key][i + 1]}</p>\n` : ""}        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="${answers}">
+${panes}
+        </div>
+        <p>It prints:</p>
+        ${pre("plaintext", output)}`;
+  }).join("\n\n");
+
+  const head = shell.slice(0, shell.indexOf('        <h1 class='))
+    .replace(/<title>.*<\/title>/, `<title>${t.title} in ${lang.name} — BioLang</title>
+  <meta name="description" content="${t.description(lang.name)}">`)
+    .replace(`data-active="tutorials/${t.slug}"`, `data-active="tutorials/${t.slug}${t.menu ? `-${lang.key}` : ""}"`)
+    .replace(/<span class="text-slate-300">(.*)<\/span>/, (_, name) => `<a href="${t.slug}.html" class="hover:text-violet-400">${name}</a><span class="mx-2">/</span>
+        <span class="text-slate-300">${lang.name}</span>`);
+  if (!head.includes(`<title>${t.title} in ${lang.name} `) || !head.includes(`<a href="${t.slug}.html" class="hover`)) throw new Error(`${t.slug}.html has changed: its head no longer fits`);
+  const foot = shell.slice(shell.indexOf("      </article>"));
+  const boxStart = shell.indexOf("<!-- Run this tutorial -->");
+  let box = shell.slice(boxStart, shell.indexOf("</div>\n        </div>\n", boxStart)).trim() + "</div>\n        </div>";
+  box = box.replace(/Download\s+<a href="[^"]*"([^>]*)>[^<]*<\/a>[\s\S]*?<\/div>/, (_, a) => `Download
+            <a href="scripts/${download}" download${a}>${download}</a>${t.data ? ` and the reads,
+            <a href="scripts/${t.data}" download${a}>${t.data}</a>` : ""},
+            follow the installing steps below, and run it. Or read it
+            <a href="${GITHUB}${lang.source(t)}"${a}>on GitHub</a>.
+          </div>`);
+  if (!box.includes(`scripts/${download}`)) throw new Error(`${t.slug}.html has changed: its download box no longer fits`);
+  const guide = { csharp: "dotnet" }[lang.key] ?? lang.key;
+
+  return `${head}        <h1 class="text-4xl font-bold text-white mb-4">${t.title} in ${lang.name}</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          ${t.intro}
+        </p>
+
+        ${chooser(t, lang.key)}
+
+        ${box}
+
+        ${H2}Installing</h2>
+        <p>${typeof lang.needs === "function" ? lang.needs(t) : lang.needs}</p>
+${lang.install ? `        ${pre(...lang.install(t))}\n` : ""}${lang.after ? `        <p>${lang.after}</p>\n` : ""}${t.before(lang)}        <p>${lang.place?.(t) ?? `Save the program as <code>${download}</code> and run it:`}</p>
+        ${pre(...lang.run(t))}
+${lang.more ? `        <p>${lang.more}</p>\n` : ""}
+        ${H2}How the answers are checked</h2>
+        <p>
+          The same ${t.count} steps are also written with Biopython and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the ${lang.name} program must print exactly
+          <a href="${answers}">what those two print</a>.
+        </p>
+
+        ${H2}Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        ${pre(lang.hl, setup)}
+
+${body}
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>${t.next(lang.key, lang.name)}</li>
+            <li><a href="../tools/${guide}.html" class="text-violet-400 hover:underline">The ${lang.name === "C#" ? ".NET" : lang.name} guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/${guide}-builtins.html" class="text-violet-400 hover:underline">Every function you can call from ${lang.name}</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+${foot.replace(/<nav class="mt-12[\s\S]*?<\/nav>/, `<nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="${t.back ? t.back(lang.key) : "index.html"}" class="text-violet-400 hover:text-violet-300 text-sm">&larr; ${t.back ? "Hello Genomics" : "Tutorials Index"}</a>
+        <a href="${t.forward(lang.key)[0]}" class="text-violet-400 hover:text-violet-300 text-sm">${t.forward(lang.key)[1]} &rarr;</a>
+      </nav>`)}`;
+}
+
+const stale = [];
+function put(file, text) {
+  const target = path.join(repo, file);
+  const old = fs.existsSync(target) ? fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") : null;
+  if (old === text) return;
+  stale.push(file);
+  if (!check) {
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    fs.writeFileSync(target, text);
+  }
+}
+for (const t of TUTORIALS) {
+  const expected = read("expected", t.area, `${t.file}.txt`).trimEnd().split("\n");
+  if (expected.length !== t.steps.reduce((n, s) => n + s[1], 0)) throw new Error(`${t.slug}: the expected output does not have the lines its steps say`);
+  const references = [["Biopython", "python", `biopython/${t.area}/${t.file}.py`], ["Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
+    .map(([name, hl, file]) => {
+      const p = pieces(ownFolder(read(file)), file, t.steps.length);
+      // Their small helper functions go with the first step.
+      const setup = p.setup.replace(/^#.*\n#.*\n/, "").trim();
+      return { name, hl, steps: [`${setup}\n\n${p.steps[0]}`, ...p.steps.slice(1)] };
+    });
+  if (t.data) put(`docs/tutorials/scripts/${t.data}`, read("data", t.data));
+  for (const lang of LANGUAGES) {
+    const source = ownFolder(read(...lang.source(t).split("/")));
+    const code = lang.key === "csharp" ? csharpProgram(source) : source;
+    put(`docs/tutorials/scripts/${lang.download(t)}`, code);
+    put(`docs/tutorials/${t.slug}-${lang.key}.html`, page(t, lang, code, expected, references));
+  }
+}
+if (check && stale.length) {
+  console.error(`out of date, run scripts/build-sdk-tutorials.mjs: ${stale.join(", ")}`);
+  process.exit(1);
+}
+console.log(check ? "the SDK tutorial pages are up to date" : `wrote ${stale.length} files`);

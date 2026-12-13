@@ -55,8 +55,11 @@
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
         <p>You need Node.js 18 or later. It also works in TypeScript and in a web page.</p>
-        <pre><code class="language-bash">npm install biolang</code></pre>
-        <p>Save the program as <code>hello_genomics.mjs</code> and run it:</p>
+        <pre><code class="language-bash">mkdir hello-genomics
+cd hello-genomics
+npm init -y
+npm install biolang</code></pre>
+        <p>Save the program as <code>hello_genomics.mjs</code> in that folder and run it:</p>
         <pre><code class="language-bash">node hello_genomics.mjs</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
@@ -409,6 +412,7 @@ summary length 16 GC low start false</code></pre>
         <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
           <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
           <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="fastq-pipeline-javascript.html" class="text-violet-400 hover:underline">FASTQ quality control in JavaScript</a>, with real sequencing reads.</li>
             <li><a href="../tools/javascript.html" class="text-violet-400 hover:underline">The JavaScript guide</a>: values, errors and a small analysis.</li>
             <li><a href="../tools/javascript-builtins.html" class="text-violet-400 hover:underline">Every function you can call from JavaScript</a></li>
             <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
@@ -419,7 +423,7 @@ summary length 16 GC low start false</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Tutorials Index</a>
-        <a href="../tools/javascript.html" class="text-violet-400 hover:text-violet-300 text-sm">JavaScript guide &rarr;</a>
+        <a href="fastq-pipeline-javascript.html" class="text-violet-400 hover:text-violet-300 text-sm">FASTQ quality control &rarr;</a>
       </nav>
     </main>
   </div>
