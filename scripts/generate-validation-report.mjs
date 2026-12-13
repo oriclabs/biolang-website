@@ -204,6 +204,10 @@ const page = `<!DOCTYPE html>
         content, which quantile method to use, or Welch's against Student's t-test, the sample picks one
         definition, every version uses it, and the sample's README says which.
       </p>
+      <p class="text-slate-400 mb-4">
+        For a list of jobs and whether each library and SDK can do them, see
+        <a href="feature-comparison.html" class="text-violet-400 hover:text-violet-300">the feature comparison</a>.
+      </p>
 
 ${sections}
 
