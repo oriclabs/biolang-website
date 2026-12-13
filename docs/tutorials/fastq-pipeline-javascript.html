@@ -131,6 +131,7 @@ scores_of &lt;- function(reads) as(quality(reads), "IntegerList")
 # a read up to the last place where 5 bases in a row have a mean quality of at
 # least the threshold.
 trim_end &lt;- function(scores, threshold) {
+  if (length(scores) &lt; 5) return(0)
   for (end in length(scores):5) if (mean(scores[(end - 4):end]) &gt;= threshold) return(end)
   0
 }
@@ -333,10 +334,12 @@ GC content 49.64%</code></pre>
         <p>A FASTQ file has four lines for each read: its name, its bases, a <code>+</code>, and its quality.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const text = kept.map((r) =&gt; `@${r.id}\n${r.seq}\n+\n${r.quality}\n`).join("");
+            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
+const text = kept.map((r) =&gt; `@${r.id}\n${r.seq}\n+\n${r.quality}\n`).join("");
 writeFileSync("clean.fastq", text);
 const saved = readFileSync("clean.fastq", "utf8");
-console.log(`saved ${bl.fastqStats(saved).n_reads} reads`);</code></pre>
+console.log(`saved ${bl.fastqStats(saved).n_reads} reads`);
+bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">SeqIO.write(kept, "clean.fastq", "fastq")

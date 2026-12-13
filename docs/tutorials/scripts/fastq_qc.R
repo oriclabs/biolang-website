@@ -17,7 +17,8 @@ cat(sprintf("scores %s\n", paste(scores[1:10], collapse = " ")))
 for (q in c(10, 20, 30)) cat(sprintf("Q%d chance of error %.4f\n", q, 10^(-q / 10)))
 
 # Step 4: the mean quality of each read
-means <- sapply(reads$quality, bl$mean_phred, USE.NAMES = FALSE)
+mean_quality <- function(qualities) vapply(qualities, bl$mean_phred, numeric(1), USE.NAMES = FALSE)
+means <- mean_quality(reads$quality)
 cat(sprintf("%s mean quality %.2f\n", reads$id[1:5], means[1:5]), sep = "")
 
 # Step 5: how many reads are good
@@ -26,7 +27,7 @@ cat(sprintf("20 to 30: %d\n", sum(means >= 20 & means < 30)))
 cat(sprintf("30 or more: %d\n", sum(means >= 30)))
 
 # Step 6: trim the bad end of each read
-trimmed <- sapply(reads$quality, bl$trim_quality, 20L, USE.NAMES = FALSE)  # the quality that is left
+trimmed <- vapply(reads$quality, bl$trim_quality, "", 20L, USE.NAMES = FALSE)  # the quality that is left
 left <- nchar(trimmed)
 cat(sprintf("read005 %d bases, %d after trimming\n", reads$length[5], left[5]))
 cat(sprintf("reads trimmed %d\n", sum(left < reads$length)))
@@ -35,18 +36,18 @@ cat(sprintf("bases removed %d\n", sum(reads$length - left)))
 # Step 7: keep the reads that are long and good enough
 kept <- data.frame(id = reads$id, seq = substr(reads$seq, 1, left), quality = trimmed)
 kept <- kept[left >= 50, ]
-kept <- kept[sapply(kept$quality, bl$mean_phred) >= 25, ]
+kept <- kept[mean_quality(kept$quality) >= 25, ]
 cat(sprintf("kept %d of %d\n", nrow(kept), nrow(reads)))
 
 # Step 8: before and after
 report <- function(name, qualities) {
   bases <- sum(nchar(qualities))
-  total <- sum(sapply(qualities, bl$mean_phred) * nchar(qualities))
+  total <- sum(mean_quality(qualities) * nchar(qualities))
   cat(sprintf("%s reads %d bases %d mean quality %.2f\n", name, length(qualities), bases, total / bases))
 }
 report("before", reads$quality)
 report("after", kept$quality)
-gc <- mean(sapply(kept$seq, function(s) bl$gc_content(bl_dna(s))))
+gc <- mean(vapply(kept$seq, function(s) bl$gc_content(bl_dna(s)), numeric(1)))
 cat(sprintf("GC content %.2f%%\n", gc * 100))
 
 # Step 9: save the clean reads

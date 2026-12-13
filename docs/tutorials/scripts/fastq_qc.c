@@ -12,6 +12,7 @@
 
 #include "biolang.h"
 
+/* Raise these for a file with more reads or longer ones. */
 #define MAX_READS 1000
 #define MAX_LINE 512
 
@@ -77,6 +78,10 @@ static double gc_content(const char *seq) {
 /* One line of the file, without its line ending; 0 at the end of the file. */
 static int line(FILE *file, char out[MAX_LINE]) {
     if (!fgets(out, MAX_LINE, file)) return 0;
+    if (!strchr(out, '\n') && !feof(file)) {
+        fprintf(stderr, "a line is longer than MAX_LINE, %d\n", MAX_LINE);
+        exit(1);
+    }
     out[strcspn(out, "\r\n")] = '\0';
     return 1;
 }
@@ -110,6 +115,10 @@ int main(void) {
     while (n < MAX_READS && line(file, header) && line(file, reads[n].seq) && line(file, plus) && line(file, reads[n].quality)) {
         sscanf(header, "@%511s", reads[n].id);
         n++;
+    }
+    if (n == MAX_READS && line(file, header)) {
+        fprintf(stderr, "the file has more reads than MAX_READS, %d\n", MAX_READS);
+        return 1;
     }
     fclose(file);
     printf("reads %d\n", n);

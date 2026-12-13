@@ -32,7 +32,8 @@ const pascal = (name) => name.replace(/(?:^|_)(\w)/g, (_, c) => c.toUpperCase())
 const LANGUAGES = [
   { key: "python", name: "Python", hl: "python", source: (t) => `python/${t.area}/${t.file}.py`, download: (t) => `${t.file}.py`,
     needs: "You need Python 3.9 or later.",
-    install: () => ["bash", "pip install biolang"], run: (t) => ["bash", `python ${t.file}.py`] },
+    install: () => ["bash", "pip install biolang"],
+    after: "If <code>pip</code> stops with <em>externally-managed-environment</em>, as on recent Linux and Homebrew, first run <code>python3 -m venv venv</code> and <code>source venv/bin/activate</code>.", run: (t) => ["bash", `python ${t.file}.py`] },
   { key: "r", name: "R", hl: "r", source: (t) => `r/${t.area}/${t.file}.R`, download: (t) => `${t.file}.R`,
     needs: "You need R 4.5 or later.",
     install: () => ["r", 'install.packages("biolang",\n  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))'], run: (t) => ["bash", `Rscript ${t.file}.R`] },
@@ -143,7 +144,7 @@ const TUTORIALS = [
     notes: {
       python: { 1: "<code>read_fastq()</code> gives a table, and <code>to_dicts()</code> turns it into a list with one dictionary per read." },
       r: { 1: "<code>read_fastq()</code> gives an ordinary data frame, one row per read.",
-        4: "<code>bl$mean_phred</code> is an R function, so <code>sapply()</code> can call it on every read." },
+        4: "<code>bl$mean_phred</code> is an R function, so <code>vapply()</code> can call it on every read; <code>numeric(1)</code> says that each answer is one number." },
       javascript: { 1: "<code>toRows()</code> gives one object per read.",
         2: "JavaScript can do this one by itself.",
         9: "A FASTQ file has four lines for each read: its name, its bases, a <code>+</code>, and its quality." },
@@ -176,6 +177,8 @@ function pieces(code, file, count) {
   };
   const steps = at.map(([i], k) => dedent(lines.slice(i + 1, at[k + 1]?.[0] ?? lines.length)
     .filter((l, n, all) => !(k === count - 1 && l === "}" && !all.slice(n + 1).some((x) => x.trim()) && /\.(go|dart|c)$/.test(file)))));
+  // Copied step by step, a program whose setup opens main has to close it.
+  if (/\.(go|dart|c)$/.test(file)) steps[count - 1] += "\n}";
   return { setup: lines.slice(0, at[0][0]).join("\n").trim(), steps };
 }
 
