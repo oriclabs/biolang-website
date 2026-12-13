@@ -107,7 +107,7 @@ const body = features.sections.map((s) => {
   return h + table(["Feature", "Biopython", "Bioconductor", ...SDKS.map(([, n]) => n)], s.rows.map((r) => {
     const x = row(r);
     const under = `<code>${x.names.join("</code>, <code>")}</code>${x.sample ? ` (<a href="${REPO}/blob/main/catalogue/${x.sample}.json" ${LINK}>sample</a>)` : ""}`;
-    return `<tr class="border-b border-slate-900 align-top"><td class="py-1.5 pr-3">${esc(r.feature)}<div class="text-xs text-slate-500">${under}</div></td><td class="py-1.5 pr-3 break-words">${biopython(r)}</td><td class="py-1.5 pr-3 break-words">${bioconductor(r)}</td>${x.cells.map((c) => CELL[c]).join("")}</tr>`;
+    return `<tr class="border-b border-slate-900 align-top"><td class="py-1.5 pr-3">${esc(r.feature)}<div class="text-xs text-slate-500">${under}</div>${r.note ? `<div class="text-xs text-amber-400 mt-1">${esc(r.note)}</div>` : ""}</td><td class="py-1.5 pr-3 break-words">${biopython(r)}</td><td class="py-1.5 pr-3 break-words">${bioconductor(r)}</td>${x.cells.map((c) => CELL[c]).join("")}</tr>`;
   }));
 }).join("\n\n");
 
