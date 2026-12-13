@@ -306,8 +306,8 @@ const TUTORIALS = [
     checkedWith: "SciPy and limma, the second being one of the tools most\n          people use for this in R",
     before: (lang) => dataNote(lang, "airway_counts.tsv", "the real counts of the study (2.3 MB)", "airway_samples.tsv", "which says what each sample is"),
     back: (key) => [`variant-analysis-${key}.html`, "Variants"],
-    next: () => 'Next: <a href="protein-analysis.html" class="text-violet-400 hover:underline">protein analysis</a>, written in BioLang.',
-    forward: () => ["protein-analysis.html", "Protein Analysis"],
+    next: (key, name) => `Next: <a href="protein-analysis-${key}.html" class="text-violet-400 hover:underline">Proteins in ${name}</a>: haemoglobin, and the one change behind sickle cell.`,
+    forward: (key) => [`protein-analysis-${key}.html`, "Proteins"],
     steps: [
       ["Read the counts and the samples", 1, "The first table has a row for each gene and a column for each sample. Each number is how many pieces of RNA came from that gene. The second table has a row for each sample: whose cells they are, and whether they were treated (trt) or not (untrt)."],
       ["Leave out genes with hardly any reads", 1, "Most of the 63,677 genes are silent in these cells. They can tell you nothing, and each one tested makes the correction in step 6 harder. Keep those with at least 10 reads in at least four samples, as there are four samples of each kind."],
@@ -337,6 +337,42 @@ const TUTORIALS = [
         4: "<code>log_list</code>, in the setup, goes through a column and writes the new one. <code>bind_cols</code> adds it to the table.",
         6: "The test gives a record, and <code>part</code> takes the table out of it.",
         9: "Every value from <code>call</code> and <code>part</code> is yours to free." },
+    },
+  },
+  {
+    slug: "protein-analysis", title: "Proteins", area: "sequences", file: "haemoglobin", project: "proteins", data: "haemoglobin.fasta", dataName: "the proteins",
+    description: (name) => `Weigh a protein, find its cysteines, make the sickle cell change and compare human with mouse in ${name}, in nine short steps, with every answer checked against Biopython and Bioconductor.`,
+    javascript: "The package cannot write files itself, so Node saves the result.",
+    intro: `Haemoglobin carries oxygen in your blood. It is built from two alpha and two beta chains. In sickle cell
+          disease a single amino acid of the beta chain is different. In nine steps you read the chains, measure them,
+          make that change yourself, and compare them with each other and with a mouse's.`,
+    count: "nine",
+    checkedWith: "Biopython and Bioconductor, the tools most people use\n          for this in Python and R",
+    before: (lang) => dataNote(lang, "haemoglobin.fasta", "three proteins from\n          <a href=\"https://www.uniprot.org/\">UniProt</a>"),
+    back: (key) => [`rnaseq-de-${key}.html`, "RNA-seq"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Read the proteins", 3, "A FASTA file has a name and a sequence for each protein, with one letter for each amino acid. UniProt puts three things in the name, with bars between them; the last is the one to read. The file holds the human alpha and beta chains and the beta chain of a mouse."],
+      ["What is it made of?", 1, "Count the letters of the human beta chain. L is leucine, the most common here together with valine. H is histidine: one of them holds the iron that binds oxygen. C is cysteine."],
+      ["Weight and charge", 3, "The weight is in kilodaltons; one dalton is about the weight of a hydrogen atom. The isoelectric point is the pH at which the protein has no net charge. Laboratories use both to separate proteins."],
+      ["Find a letter", 1, "Where are the two cysteines? BioLang counts from 0, so add 1 to count as biologists do. Older papers leave out the first amino acid, M, which the cell cuts off: what they call cysteine 93 is number 94 here."],
+      ["Make the sickle cell change", 2, "The seventh letter, E, becomes V. That is all. Older papers call it number 6, again without the M."],
+      ["What does the change do?", 3, "BLOSUM62 is a table of how often one amino acid takes the place of another in related proteins. A swap seen more often than chance scores above zero, as E to D does. E to V is below zero. E has a negative charge and V has none, so the charge at pH 7 goes up by one. The hydropathy goes up too: the protein avoids water a little more. Once the blood has given up its oxygen, that V fits into a pocket of the next molecule, and the molecules join into long fibres."],
+      ["Align the two chains", 1, "Alpha and beta differ in length, so gaps are needed to line them up. An alignment adds the BLOSUM62 scores and subtracts for gaps: 10 for each gap and 1 for each letter in it. Unrelated chains of this length would score far lower: these two come from the same ancestral gene."],
+      ["Compare with the mouse", 2, "The two beta chains have the same length and need no gaps. Four in five letters are the same, although the last shared ancestor of people and mice lived more than 60 million years ago. The differences are written as biologists write them: P6D has P in the human at place 6, and D in the mouse."],
+      ["Save a table", 1, "Put the names and weights in a table, write it to a CSV file, and read it back to check."],
+    ],
+    notes: {
+      python: { 5: "<code>str()</code> gives the letters as text, and <code>bl.Protein</code> makes a protein of text." },
+      r: { 5: "<code>bl_protein()</code> makes a protein of text.",
+        7: "The numbers are written with an L, which makes them whole numbers in R." },
+      javascript: { 5: "<code>String()</code> gives the letters as text, and <code>bl.protein()</code> makes a protein of text." },
+      csharp: { 5: "A protein is JSON with its letters under <code>$protein</code>. <code>Wire.Protein</code> makes one of text." },
+      go: { 5: "<code>biolang.Protein</code> is a kind of string, so it can be cut and joined like one." },
+      dart: { 5: "<code>toString()</code> gives the letters as text, and <code>Protein()</code> makes a protein of text." },
+      c: { 1: "<code>call</code>, <code>item</code>, <code>field</code> and <code>text_of</code> are in the setup. Every result is JSON text.",
+        9: "Every value from <code>call</code> is yours to free." },
     },
   },
 ];
@@ -370,7 +406,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
