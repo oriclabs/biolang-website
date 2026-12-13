@@ -64,9 +64,10 @@ const LANGUAGES = [
 ];
 
 // The words are the same in every language; in a step, the number is how many lines of the output it prints.
-const dataNote = (lang, file, what) => `        <p>
-          The program reads <a href="scripts/${file}" download>${file}</a>, ${what}. Put it in the folder you run the program from${{ csharp: ", beside <code>Program.cs</code>", go: ", beside <code>main.go</code>", dart: ", the one with <code>pubspec.yaml</code> in it" }[lang.key] ?? ""}.
-          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+const dataNote = (lang, file, what, file2, what2) => `        <p>
+          The program reads <a href="scripts/${file}" download>${file}</a>, ${what}${file2 ? `,
+          and <a href="scripts/${file2}" download>${file2}</a>, ${what2}` : ""}. Put ${file2 ? "them" : "it"} in the folder you run the program from${{ csharp: ", beside <code>Program.cs</code>", go: ", beside <code>main.go</code>", dart: ", the one with <code>pubspec.yaml</code> in it" }[lang.key] ?? ""}.
+          ${file2 ? "Files of your own work too, if their names" : "A file of your own works too, if its name"} in step 1 ${file2 ? "are" : "is"} changed, though the numbers below will be different.
         </p>\n`;
 
 const TUTORIALS = [
@@ -258,8 +259,8 @@ const TUTORIALS = [
     checkedWith: "pandas and Bioconductor, the tools most people use\n          for this in Python and R",
     before: (lang) => dataNote(lang, "patient.vcf", "a small file with 16 variants\n          of one person, made for learning"),
     back: (key) => [`statistics-${key}.html`, "Statistics"],
-    next: () => 'Next: <a href="rnaseq-de.html" class="text-violet-400 hover:underline">RNA-seq differential expression</a>, written in BioLang.',
-    forward: () => ["rnaseq-de.html", "RNA-seq DE"],
+    next: (key, name) => `Next: <a href="rnaseq-de-${key}.html" class="text-violet-400 hover:underline">RNA-seq in ${name}</a>: which genes does a steroid switch on or off?`,
+    forward: (key) => [`rnaseq-de-${key}.html`, "RNA-seq"],
     steps: [
       ["Read the file", 3, "Each variant has a chromosome, a position, the base in the reference and the base found instead. The quality says how sure the caller is. The genotype covers both copies of the chromosome: 0 is the reference and 1 is the new base, so 0/1 means that one copy has changed. Turn the variants into a table, and everything you know about tables works here too."],
       ["What kinds are there?", 2, "A SNP is one base changed into another. An indel adds or removes bases. This counts every new allele, so a place where both copies changed in different ways counts twice: 16 places give 17."],
@@ -293,6 +294,51 @@ const TUTORIALS = [
         9: "Every value from <code>call</code> is yours to free." },
     },
   },
+  {
+    slug: "rnaseq-de", title: "RNA-seq", area: "workflows", file: "steroid_genes", project: "rnaseq", data: "airway_counts.tsv", data2: "airway_samples.tsv", dataName: "the data", cLibraries: " -lm",
+    description: (name) => `Find the genes a steroid switches on or off in a real RNA-seq study in ${name}, in nine short steps, with every answer checked against limma and SciPy.`,
+    javascript: "The package cannot write files itself, so Node saves the result.",
+    intro: `Many asthma inhalers contain a steroid. Which genes does it switch on or off in the muscle of the airways?
+          <a href="https://doi.org/10.1371/journal.pone.0099625">Himes and colleagues (2014)</a> grew muscle cells from
+          four people, treated half of each with the steroid dexamethasone, and counted the RNA of every gene. In nine
+          steps you go from their counts to a list of genes.`,
+    count: "nine", pythonTool: "SciPy", rTool: "limma",
+    checkedWith: "SciPy and limma, the second being one of the tools most\n          people use for this in R",
+    before: (lang) => dataNote(lang, "airway_counts.tsv", "the real counts of the study (2.3 MB)", "airway_samples.tsv", "which says what each sample is"),
+    back: (key) => [`variant-analysis-${key}.html`, "Variants"],
+    next: () => 'Next: <a href="protein-analysis.html" class="text-violet-400 hover:underline">protein analysis</a>, written in BioLang.',
+    forward: () => ["protein-analysis.html", "Protein Analysis"],
+    steps: [
+      ["Read the counts and the samples", 1, "The first table has a row for each gene and a column for each sample. Each number is how many pieces of RNA came from that gene. The second table has a row for each sample: whose cells they are, and whether they were treated (trt) or not (untrt)."],
+      ["Leave out genes with hardly any reads", 1, "Most of the 63,677 genes are silent in these cells. They can tell you nothing, and each one tested makes the correction in step 6 harder. Keep those with at least 10 reads in at least four samples, as there are four samples of each kind."],
+      ["How deeply was each sample sequenced?", 8, "One sample has twice as many reads as another, because more of it went through the machine. A size factor says how much deeper a sample is than the typical one. It is the middle value over all genes, so a few very busy genes cannot pull it along as they would pull a total."],
+      ["Make the samples comparable", 1, "Divide each count by the size of its sample and write it as counts per million. Then take the logarithm to base 2: a difference of 1 now means twice as much, and \u22121 half as much. The 1 that is added keeps a count of zero from going wrong."],
+      ["Describe the experiment", 0, "People differ. Each person gave one treated and one untreated sample, so compare within the person. <code>~ cell + dex</code> says just that: allow for whose cells they are, then ask about the steroid. The untreated samples are the reference, so a positive answer means more RNA with the steroid."],
+      ["Test every gene", 1, "Fit the same small model to each gene. With only eight samples, the spread of a single gene is a poor guess, so the test borrows from the spread of all the others. This is the method of limma. With 16,139 tests, hundreds would look interesting by chance, so use the adjusted p-value."],
+      ["Up or down, and by how much?", 2, "A change can be certain and still be tiny. Look at the size as well: 1 or more is at least twice as much RNA, and \u22121 or less is at most half."],
+      ["Look at genes named in the paper", 4, "Always check a result against something already known. The paper calls the first three genes well known for answering to steroids. The fourth, CRISPLD2, had been studied less, and the authors measured it again in two other ways and found more of it. Here all four go up, six to nine times."],
+      ["Save the genes that changed", 1, "Write them to a CSV file, which a spreadsheet can open, and read it back to check."],
+    ],
+    notes: {
+      python: { 1: "<code>col()</code> gives a column as an ordinary list.",
+        4: "<code>table()</code> makes a table from a dictionary of lists." },
+      r: { 1: "R can read the files itself. A data frame goes to any BioLang function as it is.",
+        2: "Write <code>10L</code> and <code>4L</code>, with the L that makes a whole number in R. In version 1.9.0 a plain <code>4</code> is ignored here, and you get the default of two samples.",
+        4: "<code>Map</code> goes through the columns and the size factors together." },
+      javascript: { 1: "A table over 1 MB stays in BioLang's memory. You use it like any other, with <code>col()</code> and <code>nrow()</code>.",
+        4: "<code>table()</code> makes a table from an object of arrays." },
+      csharp: { 3: "<code>Numbers</code>, in the setup, makes an ordinary array of a column.",
+        4: "<code>Wire.Columns</code> makes a table from names and lists." },
+      go: { 3: "The first value of each row is the name of the gene, so the counts start at 1.",
+        6: "The test gives a map, and <code>results</code> is its table." },
+      dart: { 4: "Dart has only the natural logarithm, so divide by <code>ln2</code>.",
+        6: "The test gives a map, and <code>results</code> is its table." },
+      c: { 1: "<code>call</code>, <code>part</code>, <code>column</code> and <code>item</code> are in the setup. Every result is JSON text.",
+        4: "<code>log_list</code>, in the setup, goes through a column and writes the new one. <code>bind_cols</code> adds it to the table.",
+        6: "The test gives a record, and <code>part</code> takes the table out of it.",
+        9: "Every value from <code>call</code> and <code>part</code> is yours to free." },
+    },
+  },
 ];
 
 /** The script in pieces: what comes before step 1, then the code of each step. */
@@ -324,7 +370,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
@@ -349,9 +395,9 @@ function page(t, lang, code, expected, references) {
         <p>${words}</p>
 ${t.notes[lang.key][i + 1] ? `        <p>${t.notes[lang.key][i + 1]}</p>\n` : ""}        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="${answers}">
 ${panes}
-        </div>
+        </div>${count ? `
         <p>It prints:</p>
-        ${pre("plaintext", output)}`;
+        ${pre("plaintext", output)}` : ""}`;
   }).join("\n\n");
 
   const head = shell.slice(0, shell.indexOf('        <h1 class='))
@@ -369,7 +415,8 @@ ${panes}
   let box = shell.slice(boxStart, shell.indexOf("</div>\n        </div>\n", boxStart)).trim() + "</div>\n        </div>";
   box = box.replace(/Download\s+<a href="[^"]*"([^>]*)>[^<]*<\/a>[\s\S]*?<\/div>/, (_, a) => `Download
             <a href="scripts/${download}" download${a}>${download}</a>${t.data ? ` and ${t.dataName},
-            <a href="scripts/${t.data}" download${a}>${t.data}</a>` : ""},
+            <a href="scripts/${t.data}" download${a}>${t.data}</a>${t.data2 ? ` and
+            <a href="scripts/${t.data2}" download${a}>${t.data2}</a>` : ""}` : ""},
             follow the installing steps below, and run it. Or read it
             <a href="${GITHUB}${lang.source(t)}"${a}>on GitHub</a>.
           </div>`);
@@ -441,7 +488,7 @@ for (const t of TUTORIALS) {
       const setup = p.setup.replace(/^#.*\n#.*\n/, "").trim();
       return { name, hl, steps: [`${setup}\n\n${p.steps[0]}`, ...p.steps.slice(1)] };
     });
-  if (t.data) put(`docs/tutorials/scripts/${t.data}`, read("data", t.data));
+  for (const file of [t.data, t.data2]) if (file) put(`docs/tutorials/scripts/${file}`, read("data", file));
   for (const lang of LANGUAGES) {
     const source = ownFolder(read(...lang.source(t).split("/")));
     const code = lang.key === "csharp" ? csharpProgram(source) : source;

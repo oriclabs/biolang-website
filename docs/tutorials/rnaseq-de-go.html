@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RNA-seq in Go — BioLang</title>
+  <meta name="description" content="Find the genes a steroid switches on or off in a real RNA-seq study in Go, in nine short steps, with every answer checked against limma and SciPy.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/rnaseq-de"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="rnaseq-de.html" class="hover:text-violet-400">RNA-seq Differential Expression</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Go</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~35 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">RNA-seq in Go</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Many asthma inhalers contain a steroid. Which genes does it switch on or off in the muscle of the airways?
+          <a href="https://doi.org/10.1371/journal.pone.0099625">Himes and colleagues (2014)</a> grew muscle cells from
+          four people, treated half of each with the steroid dexamethasone, and counted the RNA of every gene. In nine
+          steps you go from their counts to a list of genes.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="rnaseq-de.html">BioLang</a>, <a href="rnaseq-de-python.html">Python</a>, <a href="rnaseq-de-r.html">R</a>, <a href="rnaseq-de-javascript.html">JavaScript</a>, <a href="rnaseq-de-csharp.html">C#</a>, <strong>Go</strong>, <a href="rnaseq-de-dart.html">Dart</a>, <a href="rnaseq-de-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/steroid_genes.go" download class="text-emerald-400 hover:underline">steroid_genes.go</a> and the data,
+            <a href="scripts/airway_counts.tsv" download class="text-emerald-400 hover:underline">airway_counts.tsv</a> and
+            <a href="scripts/airway_samples.tsv" download class="text-emerald-400 hover:underline">airway_samples.tsv</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/go/workflows/steroid_genes/main.go" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need Go 1.22 or later and a C compiler, because the module uses cgo.</p>
+        <pre><code class="language-bash">mkdir rnaseq &amp;&amp; cd rnaseq
+go mod init rnaseq
+go get github.com/oriclabs/biolang/sdk/go</code></pre>
+        <p>Go also needs BioLang's C library. Go to the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and download
+          <code>biolang-c-windows-x64.zip</code>, <code>biolang-c-macos-arm64.tar.gz</code> or
+          <code>biolang-c-linux-x64.tar.gz</code>. Unpack it next to your program.</p>
+        <p>
+          The program reads <a href="scripts/airway_counts.tsv" download>airway_counts.tsv</a>, the real counts of the study (2.3 MB),
+          and <a href="scripts/airway_samples.tsv" download>airway_samples.tsv</a>, which says what each sample is. Put them in the folder you run the program from, beside <code>main.go</code>.
+          Files of your own work too, if their names in step 1 are changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>main.go</code> in that folder. Then run it, giving the path of the library:</p>
+        <pre><code class="language-bash">BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .
+# macOS: biolang-c-macos-arm64/lib/libbiolang.dylib
+# PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; go run .</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with SciPy and limma, the second being one of the tools most
+          people use for this in R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the Go program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-go">// RNA-seq: which genes does a steroid switch on or off? From Go.
+// https://biolang.dev/docs/tutorials/rnaseq-de.html
+package main
+
+import (
+	"fmt"
+	"log"
+	"math"
+	"os"
+
+	biolang "github.com/oriclabs/biolang/sdk/go"
+)
+
+// must gives back the value, or stops the program on an error.
+func must[T any](value T, err error) T {
+	if err != nil {
+		log.Fatal(err)
+	}
+	return value
+}
+
+// rows gives the rows of a table, each a list of its values.
+func rows(table any) [][]any { return table.(biolang.Table).Rows }
+
+func main() {
+	// BIOLANG_LIBRARY is the path of the C library you downloaded.
+	lib := must(biolang.Open(os.Getenv("BIOLANG_LIBRARY")))
+	s := must(lib.Session())
+	defer s.Close()</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the counts and the samples</h2>
+        <p>The first table has a row for each gene and a column for each sample. Each number is how many pieces of RNA came from that gene. The second table has a row for each sample: whose cells they are, and whether they were treated (trt) or not (untrt).</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">counts := must(s.ReadTsv("airway_counts.tsv"))
+samples := must(s.ReadTsv("airway_samples.tsv"))
+names := counts.Columns[1:] // the first column is the gene
+fmt.Printf("genes %d samples %d\n", len(counts.Rows), len(samples.Rows))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python"># https://biolang.dev/docs/tutorials/rnaseq-de.html
+import numpy as np
+import pandas as pd
+from scipy import optimize, special, stats
+
+counts = pd.read_csv("airway_counts.tsv", sep="\t", index_col="gene")
+samples = pd.read_csv("airway_samples.tsv", sep="\t", index_col="sample")
+print(f"genes {len(counts)} samples {len(samples)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">suppressPackageStartupMessages({
+  library(DESeq2)
+  library(limma)
+})
+
+counts &lt;- as.matrix(read.delim("airway_counts.tsv", row.names = "gene"))
+samples &lt;- read.delim("airway_samples.tsv", row.names = "sample", stringsAsFactors = TRUE)
+cat(sprintf("genes %d samples %d\n", nrow(counts), ncol(counts)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genes 63677 samples 8</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Leave out genes with hardly any reads</h2>
+        <p>Most of the 63,677 genes are silent in these cells. They can tell you nothing, and each one tested makes the correction in step 6 harder. Keep those with at least 10 reads in at least four samples, as there are four samples of each kind.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">counts = must(s.FilterLowCounts(counts, 10, 4)) // at least 10 reads in at least 4 samples
+fmt.Printf("genes left %d\n", len(counts.Rows))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">counts = counts[(counts &gt;= 10).sum(axis=1) &gt;= 4]  # at least 10 reads in at least 4 samples
+print(f"genes left {len(counts)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">counts &lt;- counts[rowSums(counts &gt;= 10) &gt;= 4, ] # at least 10 reads in at least 4 samples
+cat(sprintf("genes left %d\n", nrow(counts)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genes left 16139</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: How deeply was each sample sequenced?</h2>
+        <p>One sample has twice as many reads as another, because more of it went through the machine. A size factor says how much deeper a sample is than the typical one. It is the middle value over all genes, so a few very busy genes cannot pull it along as they would pull a total.</p>
+        <p>The first value of each row is the name of the gene, so the counts start at 1.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">totals := make([]float64, len(names))
+for _, gene := range counts.Rows {
+	for i := range names {
+		totals[i] += float64(gene[i+1].(int64))
+	}
+}
+factors := must(s.SizeFactors(counts))
+for i, name := range names {
+	fmt.Printf("%s %.1f million reads, factor %.3f\n", name, totals[i]/1e6, factors[i])
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">totals = counts.sum()
+logs = np.log(counts[(counts &gt; 0).all(axis=1)])
+factors = np.exp(logs.sub(logs.mean(axis=1), axis=0).median())  # the median ratio to the genes' geometric means
+for s in counts.columns:
+    print(f"{s} {totals[s] / 1e6:.1f} million reads, factor {factors[s]:.3f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">totals &lt;- colSums(counts)
+factors &lt;- estimateSizeFactorsForMatrix(counts)
+cat(sprintf("%s %.1f million reads, factor %.3f\n", colnames(counts), totals / 1e6, factors), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">SRR1039508 20.6 million reads, factor 1.022
+SRR1039509 18.8 million reads, factor 0.896
+SRR1039512 25.3 million reads, factor 1.174
+SRR1039513 15.1 million reads, factor 0.668
+SRR1039516 24.4 million reads, factor 1.175
+SRR1039517 30.8 million reads, factor 1.399
+SRR1039520 19.1 million reads, factor 0.917
+SRR1039521 21.1 million reads, factor 0.945</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Make the samples comparable</h2>
+        <p>Divide each count by the size of its sample and write it as counts per million. Then take the logarithm to base 2: a difference of 1 now means twice as much, and −1 half as much. The 1 that is added keeps a count of zero from going wrong.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">var depth float64
+for _, total := range totals {
+	depth += total / float64(len(totals))
+}
+logs := biolang.Table{Columns: counts.Columns}
+for _, gene := range counts.Rows {
+	row := []any{gene[0]}
+	for i := range names {
+		size := factors[i].(float64) * depth
+		row = append(row, math.Log2(float64(gene[i+1].(int64))/size*1e6+1))
+	}
+	logs.Rows = append(logs.Rows, row)
+}
+fmt.Printf("%v %.2f %.2f\n", logs.Rows[0][0], logs.Rows[0][1], logs.Rows[0][2])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">logs = np.log2(counts / (factors * totals.mean()) * 1e6 + 1)
+print(f"{logs.index[0]} {logs.iloc[0, 0]:.2f} {logs.iloc[0, 1]:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">logs &lt;- log2(sweep(counts, 2, factors * mean(totals), "/") * 1e6 + 1)
+cat(sprintf("%s %.2f %.2f\n", rownames(logs)[1], logs[1, 1], logs[1, 2]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">ENSG00000000003 4.97 4.57</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Describe the experiment</h2>
+        <p>People differ. Each person gave one treated and one untreated sample, so compare within the person. <code>~ cell + dex</code> says just that: allow for whose cells they are, then ask about the steroid. The untreated samples are the reference, so a positive answer means more RNA with the steroid.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">design := must(s.ModelMatrix(samples, "~ cell + dex",
+	map[string]any{"rows": "sample", "reference": map[string]any{"dex": "untrt"}}))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">cells = pd.get_dummies(samples["cell"], drop_first=True, dtype=float)
+design = np.column_stack([np.ones(len(samples)), cells, samples["dex"] == "trt"])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">samples$dex &lt;- relevel(samples$dex, "untrt")
+design &lt;- model.matrix(~ cell + dex, samples)</code></pre>
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Test every gene</h2>
+        <p>Fit the same small model to each gene. With only eight samples, the spread of a single gene is a poor guess, so the test borrows from the spread of all the others. This is the method of limma. With 16,139 tests, hundreds would look interesting by chance, so use the adjusted p-value.</p>
+        <p>The test gives a map, and <code>results</code> is its table.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">fit := must(s.GeneLmFit(logs, design))
+results := must(s.GeneLmTest(fit, "dextrt"))["results"]
+changed := must(s.FilterBy(results, "padj", "&lt;", 0.05))
+fmt.Printf("tested %d changed %d\n", len(rows(results)), len(rows(changed)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">y = logs.to_numpy()
+inverse = np.linalg.inv(design.T @ design)
+beta = y @ design @ inverse  # least squares, gene by gene
+df = design.shape[0] - design.shape[1]
+variance = ((y - beta @ design.T) ** 2).sum(axis=1) / df
+# Draw each gene's variance towards a common value, as eight samples are few.
+e = np.log(variance) - special.digamma(df / 2) + np.log(df / 2)
+spread = e.var(ddof=1) - special.polygamma(1, df / 2)
+half = optimize.brentq(lambda x: special.polygamma(1, x) - spread, 1e-6, 1e6, xtol=1e-14)
+prior = np.exp(e.mean() + special.digamma(half) - np.log(half))
+moderated = (2 * half * prior + df * variance) / (2 * half + df)
+t = beta[:, -1] / np.sqrt(moderated * inverse[-1, -1])
+results = pd.DataFrame({"log2fc": beta[:, -1], "pvalue": 2 * stats.t.sf(abs(t), 2 * half + df)}, index=counts.index)
+results["padj"] = stats.false_discovery_control(results["pvalue"])
+changed = results[results["padj"] &lt; 0.05]
+print(f"tested {len(results)} changed {len(changed)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">fit &lt;- eBayes(lmFit(logs, design))
+results &lt;- topTable(fit, coef = "dextrt", number = Inf, sort.by = "none")
+changed &lt;- results[results$adj.P.Val &lt; 0.05, ]
+cat(sprintf("tested %d changed %d\n", nrow(results), nrow(changed)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">tested 16139 changed 4715</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Up or down, and by how much?</h2>
+        <p>A change can be certain and still be tiny. Look at the size as well: 1 or more is at least twice as much RNA, and −1 or less is at most half.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">fmt.Printf("at least doubled %d\n", len(rows(must(s.FilterBy(changed, "log2fc", "&gt;=", 1)))))
+fmt.Printf("at least halved %d\n", len(rows(must(s.FilterBy(changed, "log2fc", "&lt;=", -1)))))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">print(f"at least doubled {(changed['log2fc'] &gt;= 1).sum()}")
+print(f"at least halved {(changed['log2fc'] &lt;= -1).sum()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">cat(sprintf("at least doubled %d\n", sum(changed$logFC &gt;= 1)))
+cat(sprintf("at least halved %d\n", sum(changed$logFC &lt;= -1)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">at least doubled 352
+at least halved 229</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Look at genes named in the paper</h2>
+        <p>Always check a result against something already known. The paper calls the first three genes well known for answering to steroids. The fourth, CRISPLD2, had been studied less, and the authors measured it again in two other ways and found more of it. Here all four go up, six to nine times.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">known := [][2]string{{"DUSP1", "ENSG00000120129"}, {"PER1", "ENSG00000179094"},
+	{"TSC22D3", "ENSG00000157514"}, {"CRISPLD2", "ENSG00000103196"}}
+for _, k := range known {
+	r := must(s.FilterBy(results, "gene", "==", k[1])).(biolang.Table).Records()[0]
+	fmt.Printf("%s %.1f times, adjusted p %.5f\n", k[0], math.Pow(2, r["log2fc"].(float64)), r["padj"])
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">known = {"DUSP1": "ENSG00000120129", "PER1": "ENSG00000179094", "TSC22D3": "ENSG00000157514", "CRISPLD2": "ENSG00000103196"}
+for name, gene in known.items():
+    r = results.loc[gene]
+    print(f"{name} {2 ** r['log2fc']:.1f} times, adjusted p {r['padj']:.5f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">known &lt;- c(DUSP1 = "ENSG00000120129", PER1 = "ENSG00000179094", TSC22D3 = "ENSG00000157514", CRISPLD2 = "ENSG00000103196")
+r &lt;- results[known, ]
+cat(sprintf("%s %.1f times, adjusted p %.5f\n", names(known), 2^r$logFC, r$adj.P.Val), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">DUSP1 7.5 times, adjusted p 0.00004
+PER1 8.1 times, adjusted p 0.00005
+TSC22D3 8.6 times, adjusted p 0.00025
+CRISPLD2 6.0 times, adjusted p 0.00021</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the genes that changed</h2>
+        <p>Write them to a CSV file, which a spreadsheet can open, and read it back to check.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">must(s.WriteCsv(changed, "changed.csv"))
+fmt.Printf("saved %d genes\n", len(rows(must(s.ReadCsv("changed.csv")))))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">changed.to_csv("changed.csv")
+print(f"saved {len(pd.read_csv('changed.csv'))} genes")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="limma">
+            <pre><code class="language-r">write.csv(changed, "changed.csv")
+cat(sprintf("saved %d genes\n", nrow(read.csv("changed.csv"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 4715 genes</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="protein-analysis.html" class="text-violet-400 hover:underline">protein analysis</a>, written in BioLang.</li>
+            <li><a href="../tools/go.html" class="text-violet-400 hover:underline">The Go guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/go-builtins.html" class="text-violet-400 hover:underline">Every function you can call from Go</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="variant-analysis-go.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Variants</a>
+        <a href="protein-analysis.html" class="text-violet-400 hover:text-violet-300 text-sm">Protein Analysis &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
