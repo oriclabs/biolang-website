@@ -36,7 +36,10 @@
 
         <h2>Installing</h2>
         <h3>From pub.dev</h3>
-        <pre><code class="language-bash">dart pub add biolang        # or: flutter pub add biolang</code></pre>
+        <p>You need Dart 3.10 or later, or a Flutter version that includes it. In a project of yours, or a new one:</p>
+        <pre><code class="language-bash">dart create hello
+cd hello
+dart pub add biolang        # in a Flutter app: flutter pub add biolang</code></pre>
         <p>
           On Windows, Linux, macOS, Android and iOS the build hook downloads the engine library from the
           matching release and checks its SHA-256, so no Rust is needed.
@@ -68,27 +71,22 @@ hooks:
 
         <h3>Check that it works</h3>
         <p>
-          After either way, put the first example below in <code>bin/main.dart</code> and run it with the library's path:
+          After either way, put the first example below in <code>bin/hello.dart</code>, in place of what is there, and run it:
         </p>
-        <pre><code class="language-bash">dart pub get
-BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so dart run bin/main.dart
-# PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; dart run bin/main.dart</code></pre>
+        <pre><code class="language-bash">dart run</code></pre>
         <p>
-          It prints <code>0.6666666666666666</code> first, then <code>GCAT</code>.
+          The first run downloads the engine. It prints <code>0.6666666666666666</code> first, then <code>GCAT</code>.
         </p>
 
         <h2>A first example</h2>
         <p>
-          <code>BioLang.open()</code> opens the library the build hook bundled, and
-          <code>BioLang.open(path)</code> one at a path instead. The examples here take the path from
-          <code>BIOLANG_LIBRARY</code> when it is set, as the package's own tests do.
+          <code>BioLang.open()</code> opens the library the build hook bundled. To use another one, give its path:
+          <code>BioLang.open(path)</code>.
         </p>
-        <pre><code class="language-dart">import 'dart:io';
-
-import 'package:biolang/biolang.dart';
+        <pre><code class="language-dart">import 'package:biolang/biolang.dart';
 
 Future&lt;void&gt; main() async {
-  final bioLang = BioLang.open(Platform.environment['BIOLANG_LIBRARY']);
+  final bioLang = BioLang.open();
   final session = bioLang.session();
 
   print(session.gcContent(const Dna('ATGCGC'))); // 0.6666666666666666

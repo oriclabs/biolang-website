@@ -38,6 +38,13 @@
         <h2>Installing</h2>
         <h3>From PyPI</h3>
         <pre><code class="language-bash">pip install biolang</code></pre>
+        <p>
+          You need Python 3.9 or later. If <code>pip</code> stops with <em>externally-managed-environment</em>, as on
+          recent Linux and Homebrew, make an environment first:
+        </p>
+        <pre><code class="language-bash">python3 -m venv venv
+source venv/bin/activate
+pip install biolang</code></pre>
         <h3>From the GitHub release</h3>
         <p>
           Download the wheel for your platform from the
@@ -64,14 +71,16 @@
         <p>
           Every builtin is a function of the module. A sequence is a <code>bl.DNA</code>,
           <code>bl.RNA</code> or <code>bl.Protein</code>, and any builtin is also a method of a sequence.
+          Save this as <code>hello.py</code>:
         </p>
         <pre><code class="language-python">import biolang as bl
 
-bl.gc_content(bl.DNA("ATGCGC"))        # 0.6666666666666666
-bl.DNA("ATGC").reverse_complement()    # DNA("GCAT")
-bl.mean([1.0, 2.0, 4.5])               # 2.5
-bl.translate(bl.DNA("ATGGCCTAA"))      # Protein("MA")
-bl.version()                           # '1.9.0'</code></pre>
+print(bl.gc_content(bl.DNA("ATGCGC")))        # 0.6666666666666666
+print(bl.DNA("ATGC").reverse_complement())    # GCAT
+print(bl.mean([1.0, 2.0, 4.5]))               # 2.5
+print(bl.translate(bl.DNA("ATGGCCTAA")))      # MA
+print(bl.version())                           # 1.9.0</code></pre>
+        <pre><code class="language-bash">python hello.py</code></pre>
         <p>
           The module-level functions share one session. A builtin whose name the module uses itself
           (<code>eval</code>, <code>call</code>, <code>session</code>, <code>version</code>) is reached

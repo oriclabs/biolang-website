@@ -36,7 +36,11 @@
 
         <h2>Installing</h2>
         <h3>From the Go module proxy</h3>
-        <pre><code class="language-bash">go get github.com/oriclabs/biolang/sdk/go@v&lt;version&gt;</code></pre>
+        <p>You need Go 1.22 or later and a C compiler, because the module uses cgo. In a module of yours, or a new one:</p>
+        <pre><code class="language-bash">mkdir hello
+cd hello
+go mod init hello
+go get github.com/oriclabs/biolang/sdk/go</code></pre>
         <p>
           Go fetches the module from the release's tag, so there is no separate package to publish.
           Instead, you can point a <code>replace</code> line in <code>go.mod</code> at
@@ -50,14 +54,22 @@
           <code>biolang-c-windows-x64.zip</code>), unpack it, and give <code>biolang.Open</code> the
           library in its <code>lib</code> folder: <code>libbiolang.so</code>,
           <code>libbiolang.dylib</code> or <code>biolang.dll</code>. Calling it needs cgo (a C
-          compiler). macOS will not load a library that a browser downloaded until you clear its quarantine flag (<code>xattr -dr com.apple.quarantine biolang-c-macos-arm64</code>); one downloaded with <code>curl</code> has no flag. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+          compiler). In a terminal, in the folder of your module:
+        </p>
+        <pre><code class="language-bash">curl -LO https://github.com/oriclabs/biolang/releases/latest/download/biolang-c-linux-x64.tar.gz
+tar xzf biolang-c-linux-x64.tar.gz</code></pre>
+        <p>On Windows, in PowerShell:</p>
+        <pre><code class="language-powershell">Invoke-WebRequest https://github.com/oriclabs/biolang/releases/latest/download/biolang-c-windows-x64.zip -OutFile biolang.zip
+Expand-Archive biolang.zip -DestinationPath .</code></pre>
+        <p>
+          macOS will not load a library that a browser downloaded until you clear its quarantine flag (<code>xattr -dr com.apple.quarantine biolang-c-macos-arm64</code>); one downloaded with <code>curl</code> has no flag. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
         </p>
 
         <h2>A first program</h2>
         <p>
           <code>biolang.Open</code> loads the library (<code>biolang.dll</code>,
           <code>libbiolang.so</code> or <code>libbiolang.dylib</code>); load it once. The examples here
-          take its path from <code>BIOLANG_LIBRARY</code>, as the package's own tests do.
+          take its path from <code>BIOLANG_LIBRARY</code>, as the package's own tests do. Save this as <code>main.go</code>:
         </p>
         <pre><code class="language-go">package main
 
