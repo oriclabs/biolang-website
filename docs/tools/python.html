@@ -70,7 +70,7 @@
 bl.gc_content(bl.DNA("ATGCGC"))        # 0.6666666666666666
 bl.DNA("ATGC").reverse_complement()    # DNA("GCAT")
 bl.mean([1.0, 2.0, 4.5])               # 2.5
-bl.eval('translate(dna"ATGGCCTAA")')   # Protein("MA")
+bl.translate(bl.DNA("ATGGCCTAA"))      # Protein("MA")
 bl.version()                           # '1.9.0'</code></pre>
         <p>
           The module-level functions share one session. A builtin whose name the module uses itself
@@ -78,27 +78,35 @@ bl.version()                           # '1.9.0'</code></pre>
           with <code>bl.call("name", ...)</code>.
         </p>
 
-        <h2>Sessions</h2>
+        <h2>A small analysis</h2>
         <p>
-          A <code>bl.Session</code> keeps its own variables and functions. Set a variable with
-          <code>s["name"] = value</code>, read it with <code>s["name"]</code>, run code with
-          <code>s.eval()</code>, and call a builtin or your own function with <code>s.call()</code>.
-          Use it in a <code>with</code> block, or call <code>s.close()</code>.
+          Four genes, three control and three treated samples, as counts per million. <code>diff_expr()</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is pandas.
         </p>
         <pre><code class="language-python">import pandas as pd
 import biolang as bl
 
-counts = pd.DataFrame({"gene": ["TP53", "MYC", "EGFR"], "count": [120, 45, 300]})
+cpm = pd.DataFrame({
+    "gene": ["TP53", "MYC", "EGFR", "KRAS"],
+    "ctrl_1": [120.0, 45.0, 300.0, 80.0],
+    "ctrl_2": [131.0, 48.0, 291.0, 84.0],
+    "ctrl_3": [118.0, 44.0, 310.0, 78.0],
+    "treat_1": [262.0, 46.0, 305.0, 21.0],
+    "treat_2": [251.0, 43.0, 298.0, 19.0],
+    "treat_3": [270.0, 49.0, 296.0, 24.0],
+})
 
-with bl.Session() as s:
-    s["counts"] = counts
-    s.eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }")
-    top = s.call("top", s["counts"], 100)
-    print(top.to_pandas())
-#    gene  count
-# 0  TP53    120
-# 1  EGFR    300</code></pre>
+# One label for each sample: 0 is control, 1 is treated.
+results = bl.diff_expr(cpm, [0, 0, 0, 1, 1, 1]).to_pandas()
 
+hits = results[results["padj"] &lt; 0.05]
+print(hits[["gene", "log2fc", "padj"]].round(4).to_string(index=False))
+# gene  log2fc   padj
+# TP53  1.0792 0.0001
+# KRAS -1.8705 0.0001</code></pre>
+        <p>
+          A pandas DataFrame goes straight in, and <code>.to_pandas()</code> gives one back.
+        </p>
         <h2>Values</h2>
         <div class="not-prose overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -143,14 +151,12 @@ with bl.Session() as s:
         <pre><code class="language-python">import numpy as np
 import biolang as bl
 
-bl.eval('{gene: "TP53", score: 0.91}')     # {'gene': 'TP53', 'score': 0.91}
-bl.eval("6.0")                             # 6.0
 bl.len([1, None, 3])                       # 3
 
 m = bl.transpose(np.array([[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]]))
 m.to_numpy()                               # array([[1., 3., 5.], [2., 4., 6.]])
 
-iv = bl.eval('interval("chr1", 100, 200)')
+iv = bl.interval("chr1", 100, 200)
 iv                                         # &lt;biolang.Value Interval: chr1:100-200(.)&gt;
 iv.type                                    # 'Interval'
 bl.len(iv)                                 # 100</code></pre>
@@ -172,7 +178,7 @@ except bl.BioLangError as e:
     print(e.kind)    # TypeError
     print(e)         # gc_content() requires DNA or RNA, got Int
 
-bl.eval('println("reads checked: 3")')    # prints: reads checked: 3
+bl.println("reads checked: 3")    # prints: reads checked: 3
 
 s = bl.Session()
 threading.Timer(0.5, s.interrupt).start()
@@ -210,6 +216,42 @@ s.close()</code></pre>
           <a href="notebook.html#jupyter-cells">BioLang cells in a Python notebook</a>.
         </p>
 
+        <h2>Running BioLang code</h2>
+        <p>
+          Most programs need only the functions above. <code>bl.Session</code> also runs BioLang code: set a
+          variable with <code>s["name"] = value</code>, run code with <code>s.eval()</code>, and call a
+          function you defined with <code>s.call()</code>.
+        </p>
+        <pre><code class="language-python">import pandas as pd
+import biolang as bl
+
+counts = pd.DataFrame({"gene": ["TP53", "MYC", "EGFR"], "count": [120, 45, 300]})
+
+s = bl.Session()
+s.eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }")
+
+def top(table, n):
+    """Genes with more than n reads. Its callers see no BioLang code."""
+    return s.call("top", table, n).to_pandas()
+
+print(top(counts, 100))
+#    gene  count
+# 0  TP53    120
+# 1  EGFR    300
+
+s["counts"] = counts         # send a value in
+s.eval("nrow(counts)")       # 3
+s.close()</code></pre>
+        <p>
+          Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
+          function on every row, such as <code>filter</code> or <code>mutate</code>: a Python
+          function cannot be passed to BioLang yet.
+          Send data in as a variable or an argument. Never paste it into the code as text.
+        </p>
+        <p>
+          A longer version, with every way of moving data across:
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/python/core/biolang_code.py">the BioLang code sample</a>.
+        </p>
         <h2>Versions and where it runs</h2>
         <p>
           The package's version is the engine's: <code>biolang</code> 1.9.0 runs engine 1.9.0. One

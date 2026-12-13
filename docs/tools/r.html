@@ -73,34 +73,38 @@ bl$gc_content(bl_dna("ATGCGC"))</code></pre>
 
 bl$gc_content(bl_dna("ATGCGC"))            # 0.6666667
 bl$reverse_complement(bl_dna("ATGC"))      # DNA GCAT
-bl_call("mean", c(1, 2, 4.5))              # 2.5
-bl_eval('translate(dna"ATGGCCTAA")')       # Protein MA
+bl$translate(bl_dna("ATGGCCTAA"))          # Protein MA
+bl$mean(c(1, 2, 4.5))                      # 2.5
 bl_version()                               # "1.9.0"</code></pre>
 
-        <h2>Sessions</h2>
+        <h2>A small analysis</h2>
         <p>
-          <code>bl_eval()</code> runs BioLang code and returns the value of its last expression; its
-          <code>bindings</code> argument defines R values as variables first. Every function takes
-          <code>session = NULL</code>, which means the shared session that <code>bl$name(...)</code>
-          also uses. <code>bl_session()</code> opens one with variables and functions of its own.
+          Four genes, three control and three treated samples, as counts per million. <code>bl$diff_expr()</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is plain R.
         </p>
-        <pre><code class="language-r">counts &lt;- data.frame(gene = c("TP53", "MYC", "EGFR"), count = c(120L, 45L, 300L))
+        <pre><code class="language-r">library(biolang)
 
-bl_eval("counts |&gt; filter(|r| r.count &gt; 100)", bindings = list(counts = counts))
-#   gene count
-# 1 TP53   120
-# 2 EGFR   300
+cpm &lt;- data.frame(
+  gene = c("TP53", "MYC", "EGFR", "KRAS"),
+  ctrl_1 = c(120, 45, 300, 80),
+  ctrl_2 = c(131, 48, 291, 84),
+  ctrl_3 = c(118, 44, 310, 78),
+  treat_1 = c(262, 46, 305, 21),
+  treat_2 = c(251, 43, 298, 19),
+  treat_3 = c(270, 49, 296, 24)
+)
 
-s &lt;- bl_session()
-bl_eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }", session = s)
-bl_call("top", counts, 100L, session = s)  # the same two rows
-bl_assign("threshold", 50L, session = s)
-bl_get("threshold", session = s)           # 50
-bl_close(s)</code></pre>
+# One label for each sample: 0 is control, 1 is treated.
+results &lt;- bl$diff_expr(cpm, c(0L, 0L, 0L, 1L, 1L, 1L))
+
+hits &lt;- results[results$padj &lt; 0.05, c("gene", "log2fc", "padj")]
+print(hits, digits = 3, row.names = FALSE)
+#  gene log2fc     padj
+#  TP53   1.08 1.35e-04
+#  KRAS  -1.87 7.13e-05</code></pre>
         <p>
-          A session you do not close is closed when R's garbage collector frees it.
+          A data frame goes straight in, and a BioLang Table comes back as one.
         </p>
-
         <h2>Values</h2>
         <div class="not-prose overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -150,23 +154,21 @@ bl_close(s)</code></pre>
             </tbody>
           </table>
         </div>
-        <pre><code class="language-r">bl_eval('{gene: "TP53", score: 0.91}')     # a named list: $gene "TP53", $score 0.91
-bl_eval("[1, 2, 3] |&gt; map(|x| x * 2)")    # 2 4 6
-bl_call("len", c(1, NA, 3))                # 3: NA is nil
-bl_call("len", I(list(5)))                 # 1: a list of one
-bl_call("type", 5L)                        # "Int"
-bl_call("type", 5)                         # "Float"
+        <pre><code class="language-r">bl$len(c(1, NA, 3))                        # 3: NA is nil
+bl$len(I(list(5)))                         # 1: a list of one
+bl$type(5L)                                # "Int"
+bl$type(5)                                 # "Float"
 
 m &lt;- matrix(c(1, 2, 3, 4, 5, 6), nrow = 3,
             dimnames = list(c("a", "b", "c"), c("x", "y")))
-bl_call("transpose", m)
+bl$transpose(m)
 #   a b c
 # x 1 2 3
 # y 4 5 6
 
-iv &lt;- bl_eval('interval("chr1", 100, 200)')
+iv &lt;- bl$interval("chr1", 100L, 200L)
 iv                                         # &lt;BioLang Interval&gt; chr1:100-200(.)
-bl_call("len", iv)                         # 100</code></pre>
+bl$len(iv)                                 # 100</code></pre>
         <p>
           R has no scalars, so a vector of length one is sent as a single value; wrap it in
           <code>I()</code> to send a list of one. An R integer (<code>5L</code>) is a BioLang Int and a
@@ -181,7 +183,7 @@ bl_call("len", iv)                         # 100</code></pre>
         <pre><code class="language-r">tryCatch(bl$gc_content(42L), biolang_error = function(e) e$kind)   # "TypeError"
 tryCatch(bl$gc_content(42L), biolang_error = conditionMessage)     # "gc_content() requires DNA or RNA, got Int"
 
-out &lt;- capture.output(bl_eval('println("reads checked: 3")'))
+out &lt;- capture.output(bl$println("reads checked: 3"))
 out[1]                                     # "reads checked: 3"</code></pre>
         <ul>
           <li>
@@ -204,6 +206,40 @@ out[1]                                     # "reads checked: 3"</code></pre>
           </li>
         </ul>
 
+        <h2>Running BioLang code</h2>
+        <p>
+          Most scripts need only the functions above. <code>bl_eval()</code> runs BioLang code and returns the
+          value of its last expression, and <code>bl_call()</code> calls a function you defined. Every function
+          takes <code>session = NULL</code>, the shared session that <code>bl$name(...)</code> also uses;
+          <code>bl_session()</code> opens one of its own.
+        </p>
+        <pre><code class="language-r">counts &lt;- data.frame(gene = c("TP53", "MYC", "EGFR"), count = c(120L, 45L, 300L))
+
+s &lt;- bl_session()
+invisible(bl_eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }", session = s))
+
+# Genes with more than n reads. Its callers see no BioLang code.
+top &lt;- function(table, n) bl_call("top", table, n, session = s)
+
+top(counts, 100L)
+#   gene count
+# 1 TP53   120
+# 2 EGFR   300
+
+bl_assign("counts", counts, session = s)   # send a value in
+bl_eval("nrow(counts)", session = s)       # 3
+bl_close(s)</code></pre>
+        <p>
+          Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
+          function on every row, such as <code>filter</code> or <code>mutate</code>: an R
+          function cannot be passed to BioLang yet.
+          Send data in as a variable or an argument. Never paste it into the code as text.
+          A session you do not close is closed when R's garbage collector frees it.
+        </p>
+        <p>
+          A longer version, with every way of moving data across:
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/core/biolang_code.R">the BioLang code sample</a>.
+        </p>
         <h2>Versions and where it runs</h2>
         <p>
           The package's version is the engine's: <code>biolang</code> 1.9.0 runs engine 1.9.0. A binary

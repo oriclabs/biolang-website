@@ -94,6 +94,7 @@ Future&lt;void&gt; main() async {
 
   print(session.gcContent(const Dna('ATGCGC'))); // 0.6666666666666666
   print(session.reverseComplement(const Dna('ATGC'))); // GCAT, a Dna
+  print(session.translate(const Dna('ATGGCCTAA'))); // MA, a Protein
   print(session.mean([1.0, 2.0, 4.5])); // 2.5
   print(bioLang.version); // 1.9.0
 
@@ -107,26 +108,36 @@ Future&lt;void&gt; main() async {
           same by name, and also calls functions your BioLang code defined.
         </p>
 
-        <h2>Sessions</h2>
+        <h2>A small analysis</h2>
         <p>
-          A session keeps its variables and functions from call to call. <code>session['name']</code>
-          reads and writes variables, <code>eval</code> runs code and returns the value of its last
-          expression, and <code>call</code> calls a builtin or a function the session defined, with a
-          list of arguments. Close it when you are done.
+          Four genes, three control and three treated samples, as counts per million. <code>diffExpr</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is ordinary Dart.
         </p>
-        <pre><code class="language-dart">session['counts'] = BlTable([
-  'gene',
-  'count'
+        <pre><code class="language-dart">final cpm = BlTable([
+  'gene', 'ctrl_1', 'ctrl_2', 'ctrl_3', 'treat_1', 'treat_2', 'treat_3'
 ], [
-  ['TP53', 120],
-  ['MYC', 45],
-  ['EGFR', 300]
+  ['TP53', 120, 131, 118, 262, 251, 270],
+  ['MYC', 45, 48, 44, 46, 43, 49],
+  ['EGFR', 300, 291, 310, 305, 298, 296],
+  ['KRAS', 80, 84, 78, 21, 19, 24],
 ]);
-session.eval('fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }');
 
-final top = session.call('top', [session['counts'], 100]) as BlTable;
-print(top.toRecords()); // [{gene: TP53, count: 120}, {gene: EGFR, count: 300}]</code></pre>
+// One label for each sample: 0 is control, 1 is treated.
+final results = session.diffExpr(cpm, [0, 0, 0, 1, 1, 1]);
 
+for (final r in results.toRecords()) {
+  final padj = r['padj'] as double;
+  if (padj &lt; 0.05) {
+    final change = r['log2fc'] as double;
+    print('${r['gene']}: ${change.toStringAsFixed(4)}, ${padj.toStringAsFixed(4)}');
+  }
+}
+// TP53: 1.0792, 0.0001
+// KRAS: -1.8705, 0.0001</code></pre>
+        <p>
+          A <code>BlTable</code> that a method returns can go straight into the next one. Close a session
+          when you are done with it.
+        </p>
         <h2>Values</h2>
         <div class="not-prose overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -168,8 +179,8 @@ print(top.toRecords()); // [{gene: TP53, count: 120}, {gene: EGFR, count: 300}]<
             </tbody>
           </table>
         </div>
-        <pre><code class="language-dart">print(session.eval('6.0') is double); // true
-print(session.eval('interval("chr1", 100, 200)')); // &lt;BioLang Interval&gt; chr1:100-200(.)</code></pre>
+        <pre><code class="language-dart">print(session.type(6.0)); // Float
+print(session.interval('chr1', 100, 200)); // &lt;BioLang Interval&gt; chr1:100-200(.)</code></pre>
         <p>
           <code>6.0</code> stays a Float and <code>6</code> an Int. NaN and the infinities cross intact.
           Sequences are checked as BioLang's <code>dna()</code> checks them.
@@ -185,7 +196,7 @@ print(session.eval('interval("chr1", 100, 200)')); // &lt;BioLang Interval&gt; c
 
 final log = StringBuffer();
 final quiet = bioLang.session(onOutput: log.write);
-quiet.eval('println("reads checked: 3")');
+quiet.call('println', ['reads checked: 3']);
 print(log); // reads checked: 3
 quiet.close();
 
@@ -219,6 +230,38 @@ print(session.eval('1 + 1')); // 2</code></pre>
           </li>
         </ul>
 
+        <h2>Running BioLang code</h2>
+        <p>
+          Most programs need only the methods above. A session also runs BioLang code: <code>eval</code> returns
+          the value of the last expression, <code>session['name']</code> reads and writes variables, and
+          <code>call</code> calls a function you defined, with a list of arguments.
+        </p>
+        <pre><code class="language-dart">session.eval('fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }');
+
+// Genes with more than n reads. Its callers see no BioLang code.
+BlTable top(BlTable table, int n) =&gt; session.call('top', [table, n]) as BlTable;
+
+final counts = BlTable([
+  'gene', 'count'
+], [
+  ['TP53', 120],
+  ['MYC', 45],
+  ['EGFR', 300],
+]);
+print(top(counts, 100).toRecords()); // [{gene: TP53, count: 120}, {gene: EGFR, count: 300}]
+
+session['counts'] = counts; // send a value in
+print(session.eval('nrow(counts)')); // 3</code></pre>
+        <p>
+          Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
+          function on every row, such as <code>filter</code> or <code>mutate</code>: a Dart
+          function cannot be passed to BioLang.
+          Send data in as a variable or an argument. Never paste it into the code as text.
+        </p>
+        <p>
+          A longer version, with every way of moving data across:
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/dart/bin/core/biolang_code.dart">the BioLang code sample</a>.
+        </p>
         <h2>The library and the build hook</h2>
         <p>
           The build hook gets the library for whatever Dart or Flutter is building (Windows, Linux,
@@ -248,7 +291,7 @@ print(session.eval('1 + 1')); // 2</code></pre>
         <h2>Versions and where it runs</h2>
         <p>
           The package's version is the engine's: <code>biolang</code> 1.9.0 runs engine 1.9.0. It needs
-          Dart 3.4 or later. The build hook compiles the engine for Android API 24 or later (arm64-v8a,
+          Dart 3.10 or later. The build hook compiles the engine for Android API 24 or later (arm64-v8a,
           armeabi-v7a and x86_64; run on an emulator), Windows and Linux. macOS and iOS should build the
           same way but have not yet been run. <code>BioLang.open()</code> fails if the library speaks a
           different interface version.

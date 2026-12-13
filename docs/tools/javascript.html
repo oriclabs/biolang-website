@@ -71,25 +71,45 @@ const bl = await BioLang.create();
 
 bl.mean([1, 2, 3]);                    // 2
 bl.gcContent(bl.dna("ATGC"));          // 0.5
-bl.runtimeVersion();                   // the version compiled into the WASM
-
-bl.dispose();</code></pre>
+bl.translate(bl.dna("ATGGCCTAA"));     // the protein MA
+bl.runtimeVersion();                   // the version compiled into the WASM</code></pre>
         <p>
           Builtin names work in both spellings: <code>bl.gc_content(...)</code> as BioLang writes it,
           and <code>bl.gcContent(...)</code> as JavaScript does. They are the same function.
         </p>
 
+        <h2>A small analysis</h2>
+        <p>
+          Four genes, three control and three treated samples, as counts per million. <code>diffExpr</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is ordinary JavaScript.
+        </p>
+        <pre><code class="language-javascript">const cpm = bl.table([
+  { gene: "TP53", ctrl_1: 120, ctrl_2: 131, ctrl_3: 118, treat_1: 262, treat_2: 251, treat_3: 270 },
+  { gene: "MYC", ctrl_1: 45, ctrl_2: 48, ctrl_3: 44, treat_1: 46, treat_2: 43, treat_3: 49 },
+  { gene: "EGFR", ctrl_1: 300, ctrl_2: 291, ctrl_3: 310, treat_1: 305, treat_2: 298, treat_3: 296 },
+  { gene: "KRAS", ctrl_1: 80, ctrl_2: 84, ctrl_3: 78, treat_1: 21, treat_2: 19, treat_3: 24 },
+]);
+
+// One label for each sample: 0 is control, 1 is treated.
+const results = bl.diffExpr(cpm, [0, 0, 0, 1, 1, 1]);
+
+for (const r of results.toRows().filter((r) =&gt; r.padj &lt; 0.05)) {
+  console.log(`${r.gene}: ${r.log2fc.toFixed(4)}, ${r.padj.toFixed(4)}`);
+}
+// TP53: 1.0792, 0.0001
+// KRAS: -1.8705, 0.0001</code></pre>
+        <p>
+          A table that a method returns can go straight into the next one. Call <code>bl.dispose()</code>
+          when you are done with a session.
+        </p>
         <h2>Values cross the boundary with their meaning intact</h2>
         <p>
           Small values are copied into ordinary JavaScript data. Types that would lose their meaning
           as a bare array keep a wrapper: a table stays a table, a sequence knows whether it is DNA,
           RNA or protein, and quality scores stay distinguishable from a byte buffer.
         </p>
-        <pre><code class="language-javascript">bl.evalValue("summary([12, 14, 15, 19])");
+        <pre><code class="language-javascript">bl.summary([12, 14, 15, 19]);
 // { count: 4, mean: 15, median: 14.5, min: 12, max: 19, sd: 2.943... }
-
-bl.setValue("sample", { id: "S1", values: [12, 14, 15, 19] });
-bl.getValue("sample");                 // { id: "S1", values: [12, 14, 15, 19] }
 
 const t = bl.table({ gene: ["TP53", "BRCA1"], expr: [1.0, null] });
 bl.dropNull(t);                        // rows containing null are dropped</code></pre>
@@ -107,7 +127,7 @@ bl.dropNull(t);                        // rows containing null are dropped</code
           can be paged, converted to a typed array, and passed straight back into the session without
           a copy in either direction.
         </p>
-        <pre><code class="language-javascript">const genes = bl.evalValue("repeat([1], 1000000)", { maximumInlineBytes: 1024 });
+        <pre><code class="language-javascript">const genes = bl.repeat([1], 1000000);
 
 genes.valueType;                       // "List"
 genes.length;                          // 1000000
@@ -137,25 +157,47 @@ b.reset();              // does not touch a
 a.dispose();
 b.dispose();</code></pre>
 
-        <h2>Calling JavaScript from BioLang</h2>
+        <h2>Using your own functions</h2>
         <p>
-          A synchronous JavaScript function can be registered and then used inside BioLang, including
-          by higher-order builtins such as <code>map</code>.
+          A synchronous JavaScript function can be passed to any builtin that takes one.
         </p>
-        <pre><code class="language-javascript">bl.registerFunction(
-  "calibrate",
-  { parameters: ["Number"], returns: "Number" },
-  (measurement) =&gt; measurement * 1.08,
-);
+        <pre><code class="language-javascript">bl.map([10, 20, 30], (x) =&gt; x + 1);    // [11, 21, 31]
 
-bl.evalValue("map([10, 20, 30], calibrate)");   // [10.8, 21.6, 32.4]</code></pre>
+const counts = bl.table([{ gene: "TP53", count: 120 }, { gene: "MYC", count: 45 }]);
+bl.filter(counts, (r) =&gt; r.count &gt; 100).toRows();    // [{ gene: "TP53", count: 120 }]</code></pre>
         <p>
-          Callbacks must finish synchronously and cannot re-enter their own session, which is what
-          keeps interpreter state predictable. They are also the slowest way across the boundary: for
-          a tight numeric loop it is faster to pull the data into JavaScript, or to express the whole
-          thing as one BioLang call, than to call back per element.
+          Callbacks must finish synchronously and cannot re-enter their own session, which keeps the
+          interpreter's state predictable. They are also the slowest way across the boundary: for a tight
+          numeric loop, work in JavaScript or run the whole step as BioLang code, below.
         </p>
+        <h2>Running BioLang code</h2>
+        <p>
+          Most programs need only the methods above. A session also runs BioLang code:
+          <code>evalValue</code> returns the value of the last expression, <code>setValue</code> and
+          <code>getValue</code> write and read variables, and <code>callValue</code> calls a function you
+          defined.
+        </p>
+        <pre><code class="language-javascript">bl.evalValue("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }");
 
+// Genes with more than n reads. Its callers see no BioLang code.
+const top = (table, n) =&gt; bl.callValue("top", [table, n]).toRows();
+top(counts, 100);                      // [{ gene: "TP53", count: 120 }]
+
+bl.setValue("counts", counts);         // send a value in
+bl.evalValue("nrow(counts)");          // 2
+
+// BioLang code can call a JavaScript function you register.
+bl.registerFunction("add_one", { parameters: ["Number"], returns: "Number" }, (x) =&gt; x + 1);
+bl.evalValue("map([10, 20, 30], add_one)");    // [11, 21, 31]</code></pre>
+        <p>
+          Use it when you already have a script or function in BioLang, or for a step that runs a function on
+          every row of a large table, which then never leaves the engine. Send data in as a variable or an
+          argument. Never paste it into the code as text.
+        </p>
+        <p>
+          A longer version, with every way of moving data across:
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/javascript/core/biolang_code.mjs">the BioLang code sample</a>.
+        </p>
         <h2>Building BioLang source instead of running it</h2>
         <p>
           The package root executes. The <code>biolang/expressions</code> subpath constructs: its
