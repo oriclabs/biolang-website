@@ -64,6 +64,11 @@ const LANGUAGES = [
 ];
 
 // The words are the same in every language; in a step, the number is how many lines of the output it prints.
+const dataNote = (lang, file, what) => `        <p>
+          The program reads <a href="scripts/${file}" download>${file}</a>, ${what}. Put it in the folder you run the program from${{ csharp: ", beside <code>Program.cs</code>", go: ", beside <code>main.go</code>", dart: ", the one with <code>pubspec.yaml</code> in it" }[lang.key] ?? ""}.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>\n`;
+
 const TUTORIALS = [
   {
     slug: "hello-genomics", title: "Hello Genomics", area: "sequences", file: "hello_genomics", project: "hello-genomics", goDownload: "main.go",
@@ -115,21 +120,17 @@ const TUTORIALS = [
     },
   },
   {
-    slug: "fastq-pipeline", title: "FASTQ quality control", area: "formats", file: "fastq_qc", project: "fastq-qc", data: "reads.fastq", cLibraries: " -lm",
+    slug: "fastq-pipeline", title: "FASTQ quality control", area: "formats", file: "fastq_qc", project: "fastq-qc", data: "reads.fastq", dataName: "the reads", cLibraries: " -lm",
     description: (name) => `Check, trim, filter and save sequencing reads in ${name}, in nine short steps, with every answer checked against Biopython and Bioconductor.`,
     javascript: "The package cannot write files itself, so Node saves the result.",
     intro: `A sequencing machine reads millions of short pieces of DNA, and some of them come out badly. Before
           you use them, you check how good they are, cut off the bad ends and leave out the worst. In nine
           steps you do that for 200 reads and save the good ones to a new file.`,
     count: "nine",
-    before: (lang) => `        <p>
-          The program reads <a href="scripts/reads.fastq" download>reads.fastq</a>, a small file made for
-          learning. Put it in the folder you run the program from${{ csharp: ", beside <code>Program.cs</code>", go: ", beside <code>main.go</code>", dart: ", the one with <code>pubspec.yaml</code> in it" }[lang.key] ?? ""}.
-          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
-        </p>\n`,
-    back: (key) => `hello-genomics-${key}.html`,
-    next: () => 'Next: <a href="tables.html" class="text-violet-400 hover:underline">Working with Tables</a>, written in BioLang.',
-    forward: () => ["tables.html", "Working with Tables"],
+    before: (lang) => dataNote(lang, "reads.fastq", "a small file made for\n          learning"),
+    back: (key) => [`hello-genomics-${key}.html`, "Hello Genomics"],
+    next: (key, name) => `Next: <a href="tables-${key}.html" class="text-violet-400 hover:underline">Working with tables in ${name}</a>: choose, sort, group and join.`,
+    forward: (key) => [`tables-${key}.html`, "Working with tables"],
     steps: [
       ["Read the file", 3, "A FASTQ file holds reads. Each one has a name, its bases, and a quality letter for every base. Load them, count them, and look at the first."],
       ["Quality letters are scores", 2, "Each quality letter stands for a number: its character code less 33. That number is called a Phred score, and a higher one is better."],
@@ -158,6 +159,51 @@ const TUTORIALS = [
         4: "<code>mean_quality</code>, in the setup, calls BioLang's <code>mean_phred</code>.",
         6: "<code>trimmed_length</code>, in the setup, calls <code>trim_quality</code> and counts the bases that are left.",
         9: "<code>fastq_stats</code> takes the name of a file, and counts its reads among other things." },
+    },
+  },
+  {
+    slug: "tables", title: "Working with tables", area: "tables", file: "gene_table", project: "gene-table", data: "expression.csv", dataName: "the table",
+    description: (name) => `Choose, filter, sort, group, join, reshape and save a table of genes in ${name}, in nine short steps, with every answer checked against pandas and Bioconductor.`,
+    javascript: "The package cannot write files itself, so Node saves the result.",
+    intro: `Much of bioinformatics is tables: genes in the rows, samples in the columns. In nine steps you take a
+          small table of ten genes and choose, filter, sort, group, join and reshape it, then save the
+          genes you want to a new file.`,
+    count: "nine", pythonTool: "pandas",
+    checkedWith: "pandas and Bioconductor, the tools most people use\n          for this in Python and R",
+    before: (lang) => dataNote(lang, "expression.csv", "a small table made for\n          learning"),
+    back: (key) => [`fastq-pipeline-${key}.html`, "FASTQ quality control"],
+    next: () => 'Next: <a href="variant-analysis.html" class="text-violet-400 hover:underline">Variant Analysis</a>, written in BioLang.',
+    forward: () => ["variant-analysis.html", "Variant Analysis"],
+    steps: [
+      ["Read the file", 3, "Each row is a gene. It has the gene's level in three samples, whether the gene belongs to the treatment or the control group, and two results of a test. Load the table and look at its size, its columns and its first row."],
+      ["Choose columns", 2, "Keep only the columns you need, and give one a clearer name. You get a new table each time; the one you started with stays as it was."],
+      ["Filter rows", 2, "Keep the rows that match a rule: first the genes in the control group, then those above 10 in the first sample."],
+      ["Sort", 3, "Put the highest genes in the first sample at the top, and keep three."],
+      ["Add a column", 3, "Work out each gene's mean over its three samples, and add it to the table as a new column."],
+      ["Group and summarize", 2, "Split the table by the <code>condition</code> column, then describe each group: how many genes it has, their mean and the highest one."],
+      ["Join two tables", 4, "A second table says which chromosome three of the genes are on. An inner join puts the two together and keeps the genes that are in both. An anti join does the opposite: it keeps the genes the second table does not have."],
+      ["One row for each measurement, and back", 5, "Many plots and tests want one measurement in each row, not one sample in each column. Ten genes in three samples become 30 rows. Then turn it back into 10."],
+      ["Put it together and save", 1, "Take the treated genes, highest mean first, keep three columns and save them as a CSV file. Read it back to check."],
+    ],
+    notes: {
+      python: { 1: "<code>to_dicts()</code> gives the rows as ordinary dictionaries. If you use pandas, <code>to_pandas()</code> gives a DataFrame, and every function here takes one too.",
+        5: "<code>bind_cols()</code> puts two tables side by side." },
+      r: { 1: "<code>read_csv()</code> gives an ordinary data frame, so everything you know about those still works.",
+        4: "The <code>L</code> in <code>3L</code> makes it a whole number.",
+        5: "<code>row_means()</code> takes a matrix of numbers. <code>$</code> adds a column to a data frame, as always in R." },
+      javascript: { 1: "<code>toRows()</code> gives one object per row.",
+        3: "The rule is a function of your own. It gets one row at a time.",
+        5: "<code>mutate()</code> adds a column with what your function gives for each row.",
+        9: "A CSV file is lines of text with commas between the values." },
+      csharp: { 1: "<code>Print</code>, from the setup, writes a line for each row.",
+        5: "<code>Wire.Columns</code> makes a table from arrays, and <code>BindCols</code> puts two tables side by side." },
+      go: { 1: "<code>rows</code>, from the setup, gives one map per row. <code>ReadCsv</code> can return more than one type, so <code>.(biolang.Table)</code> says which one this is.",
+        5: "<code>BindCols</code> puts two tables side by side." },
+      dart: { 1: "<code>toRecords()</code> gives one map per row. <code>readCsv()</code> can return more than one type, so <code>as BlTable</code> says which one this is.",
+        5: "<code>bindCols()</code> puts two tables side by side." },
+      c: { 1: "<code>call</code>, <code>column</code>, <code>item</code> and the functions that print are in the setup. Every result is JSON text.",
+        5: "The new column is written as a table of its own, and <code>bind_cols</code> puts the two side by side.",
+        9: "Every value from <code>call</code> is yours to free." },
     },
   },
 ];
@@ -191,7 +237,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-(clean\.fastq)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
@@ -228,11 +274,14 @@ ${panes}
     .replace(/<span class="text-slate-300">(.*)<\/span>/, (_, name) => `<a href="${t.slug}.html" class="hover:text-violet-400">${name}</a><span class="mx-2">/</span>
         <span class="text-slate-300">${lang.name}</span>`);
   if (!head.includes(`<title>${t.title} in ${lang.name} `) || !head.includes(`<a href="${t.slug}.html" class="hover`)) throw new Error(`${t.slug}.html has changed: its head no longer fits`);
-  const foot = shell.slice(shell.indexOf("      </article>"));
+  let foot = shell.slice(shell.indexOf("      </article>"));
+  // The BioLang page has no tabs of its own in some tutorials, so it may not load their script.
+  if (!foot.includes("js/code-tabs.js")) foot = foot.replace(/( *<script src="\.\.\/\.\.\/js\/copy-code\.js"><\/script>\n)/, '$1  <script src="../../js/code-tabs.js"></script>\n');
+  if (!foot.includes("js/code-tabs.js")) throw new Error(`${t.slug}.html has changed: no place for the tabs script`);
   const boxStart = shell.indexOf("<!-- Run this tutorial -->");
   let box = shell.slice(boxStart, shell.indexOf("</div>\n        </div>\n", boxStart)).trim() + "</div>\n        </div>";
   box = box.replace(/Download\s+<a href="[^"]*"([^>]*)>[^<]*<\/a>[\s\S]*?<\/div>/, (_, a) => `Download
-            <a href="scripts/${download}" download${a}>${download}</a>${t.data ? ` and the reads,
+            <a href="scripts/${download}" download${a}>${download}</a>${t.data ? ` and ${t.dataName},
             <a href="scripts/${t.data}" download${a}>${t.data}</a>` : ""},
             follow the installing steps below, and run it. Or read it
             <a href="${GITHUB}${lang.source(t)}"${a}>on GitHub</a>.
@@ -256,8 +305,7 @@ ${lang.install ? `        ${pre(...lang.install(t))}\n` : ""}${lang.after ? `   
 ${lang.more ? `        <p>${lang.more}</p>\n` : ""}
         ${H2}How the answers are checked</h2>
         <p>
-          The same ${t.count} steps are also written with Biopython and Bioconductor, the tools most people use
-          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. A test
           runs all of them on Windows, macOS and Linux, and the ${lang.name} program must print exactly
           <a href="${answers}">what those two print</a>.
         </p>
@@ -280,7 +328,7 @@ ${body}
         </div>
 
 ${foot.replace(/<nav class="mt-12[\s\S]*?<\/nav>/, `<nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
-        <a href="${t.back ? t.back(lang.key) : "index.html"}" class="text-violet-400 hover:text-violet-300 text-sm">&larr; ${t.back ? "Hello Genomics" : "Tutorials Index"}</a>
+        <a href="${t.back ? t.back(lang.key)[0] : "index.html"}" class="text-violet-400 hover:text-violet-300 text-sm">&larr; ${t.back ? t.back(lang.key)[1] : "Tutorials Index"}</a>
         <a href="${t.forward(lang.key)[0]}" class="text-violet-400 hover:text-violet-300 text-sm">${t.forward(lang.key)[1]} &rarr;</a>
       </nav>`)}`;
 }
@@ -299,7 +347,7 @@ function put(file, text) {
 for (const t of TUTORIALS) {
   const expected = read("expected", t.area, `${t.file}.txt`).trimEnd().split("\n");
   if (expected.length !== t.steps.reduce((n, s) => n + s[1], 0)) throw new Error(`${t.slug}: the expected output does not have the lines its steps say`);
-  const references = [["Biopython", "python", `biopython/${t.area}/${t.file}.py`], ["Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
+  const references = [[t.pythonTool ?? "Biopython", "python", `biopython/${t.area}/${t.file}.py`], ["Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
     .map(([name, hl, file]) => {
       const p = pieces(ownFolder(read(file)), file, t.steps.length);
       // Their small helper functions go with the first step.
