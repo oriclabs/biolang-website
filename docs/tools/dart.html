@@ -38,9 +38,8 @@
         <h3>From pub.dev</h3>
         <pre><code class="language-bash">dart pub add biolang        # or: flutter pub add biolang</code></pre>
         <p>
-          On Windows, Linux, macOS and Android the build hook downloads the engine library from the
-          matching release and checks its SHA-256, so no Rust is needed. A Flutter app for iOS builds
-          the library from source instead (needs Rust), as below.
+          On Windows, Linux, macOS, Android and iOS the build hook downloads the engine library from the
+          matching release and checks its SHA-256, so no Rust is needed.
         </p>
         <h3>From the GitHub release</h3>
         <p>
@@ -63,8 +62,8 @@ hooks:
       prebuilt: biolang-c-windows-x64/lib/biolang.dll   # relative to this pubspec.yaml</code></pre>
         <p>
           <code>prebuilt</code> names one library, so it serves one platform. Without it, the hook
-          builds the library from the Git checkout, which needs Rust; that is the way for a Flutter
-          app on Android and iOS for now. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
+          builds the library from the Git checkout, which needs Rust. For a Flutter app on Android or
+          iOS, install from pub.dev instead. The release's <code>sdk-checksums.sha256</code> lists each file's SHA-256.
         </p>
 
         <h3>Check that it works</h3>
@@ -291,9 +290,9 @@ print(session.eval('nrow(counts)')); // 3</code></pre>
         <h2>Versions and where it runs</h2>
         <p>
           The package's version is the engine's: <code>biolang</code> 1.9.0 runs engine 1.9.0. It needs
-          Dart 3.10 or later. The build hook compiles the engine for Android API 24 or later (arm64-v8a,
-          armeabi-v7a and x86_64; run on an emulator), Windows and Linux. macOS and iOS should build the
-          same way but have not yet been run. <code>BioLang.open()</code> fails if the library speaks a
+          Dart 3.10 or later. It runs on Windows, Linux, macOS, Android API 24 or later (arm64-v8a,
+          armeabi-v7a and x86_64) and iOS. The phone builds are tested on an Android emulator and an iPhone
+          simulator. <code>BioLang.open()</code> fails if the library speaks a
           different interface version.
         </p>
 
