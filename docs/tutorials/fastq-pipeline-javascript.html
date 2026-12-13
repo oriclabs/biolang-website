@@ -65,7 +65,7 @@ npm install biolang</code></pre>
           learning. Put it in the folder you run the program from.
           A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
         </p>
-        <p>Save the program as <code>fastq_qc.mjs</code> in that folder and run it:</p>
+        <p>Save the program as <code>fastq_qc.mjs</code> in that folder and run it. The name must end in <code>.mjs</code>: in a <code>.js</code> file, Node stops with <em>Cannot use import statement outside a module</em>, unless you first run <code>npm pkg set type=module</code>.</p>
         <pre><code class="language-bash">node fastq_qc.mjs</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
