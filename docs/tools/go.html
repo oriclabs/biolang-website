@@ -86,6 +86,9 @@ func main() {
 	rc, _ := s.ReverseComplement(biolang.DNA("ATGC"))
 	fmt.Printf("%T %v\n", rc, rc) // biolang.DNA GCAT
 
+	protein, _ := s.Translate(biolang.DNA("ATGGCCTAA"))
+	fmt.Println(protein) // MA
+
 	mean, _ := s.Mean([]float64{1, 2, 4.5})
 	fmt.Println(mean) // 2.5
 
@@ -101,34 +104,42 @@ func main() {
           Every builtin is a method on the session, named in CamelCase (<code>gc_content</code> is
           <code>GcContent</code>), with its signature and summary in its doc comment. Required
           arguments come first; optional ones follow as trailing arguments. A method returns
-          <code>(any, error)</code>. <code>s.Call(name, args...)</code> does the same by name, and also
+          its value and an error. The value has a type of its own where BioLang always returns one, such
+          as <code>float64</code> or <code>biolang.Table</code>, and is <code>any</code> elsewhere. <code>s.Call(name, args...)</code> does the same by name, and also
           calls functions your BioLang code defined.
         </p>
 
-        <h2>Sessions</h2>
+        <h2>A small analysis</h2>
         <p>
-          A session keeps its variables and functions from call to call. <code>Set</code> and
-          <code>Get</code> read and write variables, <code>Eval</code> runs code and returns the value
-          of its last expression, and <code>Call</code> calls a builtin or a function the session
-          defined. Close it when you are done.
+          Four genes, three control and three treated samples, as counts per million. <code>DiffExpr</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is ordinary Go.
         </p>
-        <pre><code class="language-go">s.Set("counts", biolang.Table{
-	Columns: []string{"gene", "count"},
-	Rows:    [][]any{{"TP53", 120}, {"MYC", 45}, {"EGFR", 300}},
-})
-s.Eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }")
+        <pre><code class="language-go">cpm := biolang.Table{
+	Columns: []string{"gene", "ctrl_1", "ctrl_2", "ctrl_3", "treat_1", "treat_2", "treat_3"},
+	Rows: [][]any{
+		{"TP53", 120, 131, 118, 262, 251, 270},
+		{"MYC", 45, 48, 44, 46, 43, 49},
+		{"EGFR", 300, 291, 310, 305, 298, 296},
+		{"KRAS", 80, 84, 78, 21, 19, 24},
+	},
+}
 
-counts, _ := s.Get("counts")
-top, err := s.Call("top", counts, 100)
+// One label for each sample: 0 is control, 1 is treated.
+results, err := s.DiffExpr(cpm, []int{0, 0, 0, 1, 1, 1})
 if err != nil {
 	log.Fatal(err)
 }
-for _, row := range top.(biolang.Table).Records() {
-	fmt.Println(row["gene"], row["count"])
+for _, r := range results.Records() {
+	if r["padj"].(float64) &lt; 0.05 {
+		fmt.Printf("%s: %.4f, %.4f\n", r["gene"], r["log2fc"], r["padj"])
+	}
 }
-// TP53 120
-// EGFR 300</code></pre>
-
+// TP53: 1.0792, 0.0001
+// KRAS: -1.8705, 0.0001</code></pre>
+        <p>
+          A <code>biolang.Table</code> that a method returns can go straight into the next one. Close a
+          session when you are done with it.
+        </p>
         <h2>Values</h2>
         <div class="not-prose overflow-x-auto">
           <table class="w-full text-sm border-collapse">
@@ -202,7 +213,7 @@ if _, err := s.GcContent(42); errors.As(err, &amp;bioErr) {
 	fmt.Println(bioErr.Message) // gc_content() requires DNA or RNA, got Int
 }
 
-s.Eval(`println("reads checked: 3")`) // reads checked: 3, written to s.Output
+s.Println("reads checked: 3") // reads checked: 3, written to s.Output
 
 ctx, cancel := context.WithTimeout(context.Background(), 500*time.Millisecond)
 defer cancel()
@@ -235,6 +246,52 @@ fmt.Println(two) // 2: the session is still usable</code></pre>
           </li>
         </ul>
 
+        <h2>Running BioLang code</h2>
+        <p>
+          Most programs need only the methods above. A session also runs BioLang code: <code>Eval</code> returns
+          the value of the last expression, <code>Set</code> and <code>Get</code> write and read variables, and
+          <code>Call</code> calls a function you defined.
+        </p>
+        <pre><code class="language-go">if _, err := s.Eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }"); err != nil {
+	log.Fatal(err)
+}
+
+// Genes with more than n reads. Its callers see no BioLang code.
+top := func(table biolang.Table, n int) (biolang.Table, error) {
+	v, err := s.Call("top", table, n)
+	if err != nil {
+		return biolang.Table{}, err
+	}
+	return v.(biolang.Table), nil
+}
+
+counts := biolang.Table{
+	Columns: []string{"gene", "count"},
+	Rows:    [][]any{{"TP53", 120}, {"MYC", 45}, {"EGFR", 300}},
+}
+kept, err := top(counts, 100)
+if err != nil {
+	log.Fatal(err)
+}
+for _, row := range kept.Records() {
+	fmt.Println(row["gene"], row["count"])
+}
+// TP53 120
+// EGFR 300
+
+s.Set("counts", counts) // send a value in
+rows, _ := s.Eval("nrow(counts)")
+fmt.Println(rows) // 3</code></pre>
+        <p>
+          Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
+          function on every row, such as <code>filter</code> or <code>mutate</code>: a Go
+          function cannot be passed to BioLang.
+          Send data in as a variable or an argument. Never paste it into the code as text.
+        </p>
+        <p>
+          A longer version, with every way of moving data across:
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/go/core/biolang_code/main.go">the BioLang code sample</a>.
+        </p>
         <h2>Versions and where it runs</h2>
         <p>
           The module lives in a subfolder of the repository, so its versions are tags with that prefix:

@@ -63,9 +63,8 @@ dotnet run</code></pre>
 
         <h2>A first example</h2>
         <p>
-          A <code>Session</code> runs BioLang code. Each call returns a <code>Result</code>: its value
-          in the wire format, what it printed, and the error if it failed.
-          <code>ValueOrThrow()</code> gives the value or throws.
+          Every builtin is a method of a <code>Session</code>. Where BioLang always returns one type,
+          the method does too: a <code>double</code>, a <code>Dna</code>, a <code>Table</code>.
         </p>
         <pre><code class="language-csharp">using System.Text.Json.Nodes;
 using BioLang;
@@ -78,6 +77,9 @@ Console.WriteLine(gc);                            // 0.6666666666666666
 var rc = session.ReverseComplement(Wire.Dna("ATGC"));
 Console.WriteLine(rc!.ToJsonString());            // {"$dna":"GCAT"}
 
+var protein = session.Translate(Wire.Dna("ATGGCCTAA"));
+Console.WriteLine(protein);                       // MA
+
 Console.WriteLine(Session.EngineVersion);         // 1.9.0</code></pre>
         <p>
           Every builtin is a method on the session, named in PascalCase
@@ -87,24 +89,36 @@ Console.WriteLine(Session.EngineVersion);         // 1.9.0</code></pre>
           defined.
         </p>
 
-        <h2>Sessions</h2>
+        <h2>A small analysis</h2>
         <p>
-          A session keeps its variables and functions from call to call. <code>Set</code> and
-          <code>Get</code> read and write variables, <code>Eval</code> runs code and returns the value
-          of its last expression, and <code>Call</code> calls a builtin or a function the session
-          defined. Dispose it when you are done.
+          Four genes, three control and three treated samples, as counts per million. <code>DiffExpr</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is ordinary C#.
         </p>
-        <pre><code class="language-csharp">session.Set("counts", Wire.Table(["gene", "count"], ["TP53", 120], ["MYC", 45], ["EGFR", 300]));
-session.Eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }");
+        <pre><code class="language-csharp">var cpm = Wire.Table(
+    ["gene", "ctrl_1", "ctrl_2", "ctrl_3", "treat_1", "treat_2", "treat_3"],
+    ["TP53", 120, 131, 118, 262, 251, 270],
+    ["MYC", 45, 48, 44, 46, 43, 49],
+    ["EGFR", 300, 291, 310, 305, 298, 296],
+    ["KRAS", 80, 84, 78, 21, 19, 24]);
 
-var top = session.Call("top", session.Get("counts").ValueOrThrow(), 100).ValueOrThrow()!;
-foreach (var row in top["$table"]!["rows"]!.AsArray())
+// One label for each sample: 0 is control, 1 is treated.
+var results = session.DiffExpr(cpm, Wire.From(new[] { 0, 0, 0, 1, 1, 1 }));
+
+var genes = results.Column("gene");
+var change = results.Column("log2fc");
+var padj = results.Column("padj");
+for (var i = 0; i &lt; results.RowCount; i++)
 {
-    Console.WriteLine($"{row![0]}: {row[1]}");
+    if ((double)padj[i]! &lt; 0.05)
+    {
+        Console.WriteLine($"{genes[i]}: {(double)change[i]!:F4}, {(double)padj[i]!:F4}");
+    }
 }
-// TP53: 120
-// EGFR: 300</code></pre>
-
+// TP53: 1.0792, 0.0001
+// KRAS: -1.8705, 0.0001</code></pre>
+        <p>
+          A <code>Table</code> that a method returns can go straight into the next one.
+        </p>
         <h2>Values</h2>
         <p>
           Values are <code>JsonNode</code>s in the wire format. Plain JSON carries the plain types; the
@@ -166,12 +180,12 @@ foreach (var row in top["$table"]!["rows"]!.AsArray())
           </table>
         </div>
         <p>
-          <code>System.Text.Json</code> writes a whole double as <code>6</code>, which BioLang reads as an
-          Int. When the type matters, send <code>6.0</code> as text:
+          A .NET <code>double</code> is a BioLang Float, even when it is a whole number, and an
+          <code>int</code> or <code>long</code> is an Int:
         </p>
-        <pre><code class="language-csharp">Console.WriteLine(Wire.From(new[] { 6.0, 2.5 })!.ToJsonString());   // [6,2.5]: 6 is an Int
-Console.WriteLine(session.Type(JsonNode.Parse("6.0")));  // Float
-Console.WriteLine(session.Type(Wire.From(6.0)));         // Int</code></pre>
+        <pre><code class="language-csharp">Console.WriteLine(session.Type(6.0));    // Float
+Console.WriteLine(session.Type(6));      // Int
+Console.WriteLine(Wire.From(new[] { 6.0, 2.5 })!.ToJsonString());   // [6.0,2.5]</code></pre>
         <p>
           Sequences are checked as BioLang's <code>dna()</code> checks them, and a misspelt
           <code>$</code> tag is an error, not a record.
@@ -191,11 +205,11 @@ catch (BioLangException error)
     Console.WriteLine(error.Kind);                       // TypeError
 }
 
-var printed = session.Eval("println(\"reads checked: 3\")");
+var printed = session.Call("println", "reads checked: 3");
 Console.Write(printed.Output);                           // reads checked: 3
 
 session.OnOutput(text =&gt; Console.Write($"[biolang] {text}"));
-session.Eval("println(\"reads checked: 3\")");           // [biolang] reads checked: 3
+session.Println("reads checked: 3");                     // [biolang] reads checked: 3
 session.OnOutput(null);
 
 using var cancel = new CancellationTokenSource(TimeSpan.FromMilliseconds(500));
@@ -227,6 +241,38 @@ Console.WriteLine(session.Eval("1 + 1").ValueOrThrow()); // 2</code></pre>
           </li>
         </ul>
 
+        <h2>Running BioLang code</h2>
+        <p>
+          Most programs need only the methods above. A session also runs BioLang code: <code>Eval</code> returns
+          the value of the last expression, <code>Set</code> and <code>Get</code> write and read variables, and
+          <code>Call</code> calls a function you defined. Each returns a <code>Result</code>;
+          <code>ValueOrThrow()</code> gives its value or throws.
+        </p>
+        <pre><code class="language-csharp">session.Eval("fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }").ValueOrThrow();
+
+// Genes with more than n reads. Its callers see no BioLang code.
+JsonNode Top(JsonNode table, int n) =&gt; session.Call("top", table, n).ValueOrThrow()!;
+
+var counts = Wire.Table(["gene", "count"], ["TP53", 120], ["MYC", 45], ["EGFR", 300]);
+foreach (var row in Top(counts, 100)["$table"]!["rows"]!.AsArray())
+{
+    Console.WriteLine($"{row![0]}: {row[1]}");
+}
+// TP53: 120
+// EGFR: 300
+
+session.Set("counts", counts).ValueOrThrow();                       // send a value in
+Console.WriteLine(session.Eval("nrow(counts)").ValueOrThrow());     // 3</code></pre>
+        <p>
+          Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
+          function on every row, such as <code>filter</code> or <code>mutate</code>: a .NET
+          function cannot be passed to BioLang.
+          Send data in as a variable or an argument. Never paste it into the code as text.
+        </p>
+        <p>
+          A longer version, with every way of moving data across:
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/dotnet/Core/BiolangCode.cs">the BioLang code sample</a>.
+        </p>
         <h2>Versions and where it runs</h2>
         <p>
           The package's version is the engine's: <code>BioLang</code> 1.9.0 runs engine 1.9.0. It needs
