@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FASTQ quality control in C# — BioLang</title>
+  <meta name="description" content="Check, trim, filter and save sequencing reads in C#, in nine short steps, with every answer checked against Biopython and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/fastq-pipeline"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="fastq-pipeline.html" class="hover:text-violet-400">FASTQ QC Pipeline</a><span class="mx-2">/</span>
+        <span class="text-slate-300">C#</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400">Beginner</span>
+          <span class="text-sm text-slate-500">~25 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">FASTQ quality control in C#</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          A sequencing machine reads millions of short pieces of DNA, and some of them come out badly. Before
+          you use them, you check how good they are, cut off the bad ends and leave out the worst. In nine
+          steps you do that for 200 reads and save the good ones to a new file.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="fastq-pipeline.html">BioLang</a>, <a href="fastq-pipeline-python.html">Python</a>, <a href="fastq-pipeline-r.html">R</a>, <a href="fastq-pipeline-javascript.html">JavaScript</a>, <strong>C#</strong>, <a href="fastq-pipeline-go.html">Go</a>, <a href="fastq-pipeline-dart.html">Dart</a>, <a href="fastq-pipeline-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/FastqQc.cs" download class="text-emerald-400 hover:underline">FastqQc.cs</a> and the reads,
+            <a href="scripts/reads.fastq" download class="text-emerald-400 hover:underline">reads.fastq</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/dotnet/Formats/FastqQc.cs" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need the .NET 8 SDK or later.</p>
+        <pre><code class="language-bash">dotnet new console -o fastq-qc
+cd fastq-qc
+dotnet add package BioLang</code></pre>
+        <p>
+          The program reads <a href="scripts/reads.fastq" download>reads.fastq</a>, a small file made for
+          learning. Put it in the folder you run the program from, beside <code>Program.cs</code>.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Put the code in <code>Program.cs</code>, in place of what is there, and run it:</p>
+        <pre><code class="language-bash">dotnet run</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with Biopython and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the C# program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-csharp">// FASTQ quality control: check, trim, filter and save sequencing reads, from C#.
+// https://biolang.dev/docs/tutorials/fastq-pipeline.html
+using System.Globalization;
+using BioLang;
+
+using var bl = new Session();
+string Fixed(double x, int digits) =&gt; x.ToString("F" + digits, CultureInfo.InvariantCulture);
+double MeanQuality(string quality) =&gt; (double)bl.MeanPhred(quality)!;</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
+        <p>A FASTQ file holds reads. Each one has a name, its bases, and a quality letter for every base. Load them, count them, and look at the first.</p>
+        <p><code>ReadFastq</code> gives a table. Its columns hold JSON values, and a DNA sequence is <code>{"$dna": "ATG"}</code>.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var table = bl.ReadFastq("reads.fastq");
+var ids = table.Column("id").Select(v =&gt; (string)v!).ToList();
+var seqs = table.Column("seq").Select(v =&gt; (string)v!["$dna"]!).ToList();
+var qualities = table.Column("quality").Select(v =&gt; (string)v!).ToList();
+Console.WriteLine($"reads {ids.Count}");
+Console.WriteLine($"first {ids[0]} length {seqs[0].Length}");
+Console.WriteLine($"starts {seqs[0][..20]}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">from statistics import fmean
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+
+def scores_of(read):
+    return read.letter_annotations["phred_quality"]
+
+
+# Biopython has no quality trimmer. This keeps a read up to the last place
+# where 5 bases in a row have a mean quality of at least the threshold.
+def trim_end(scores, threshold):
+    for end in range(len(scores), 4, -1):
+        if sum(scores[end - 5:end]) / 5 &gt;= threshold:
+            return end
+    return 0
+
+reads = list(SeqIO.parse("reads.fastq", "fastq"))
+first = reads[0]
+print(f"reads {len(reads)}")
+print(f"first {first.id} length {len(first)}")
+print(f"starts {first.seq[:20]}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">suppressPackageStartupMessages(library(Biostrings))
+
+scores_of &lt;- function(reads) as(quality(reads), "IntegerList")
+
+# ShortRead's trimmers use another rule, so it is written out here. This keeps
+# a read up to the last place where 5 bases in a row have a mean quality of at
+# least the threshold.
+trim_end &lt;- function(scores, threshold) {
+  for (end in length(scores):5) if (mean(scores[(end - 4):end]) &gt;= threshold) return(end)
+  0
+}
+
+reads &lt;- readQualityScaledDNAStringSet("reads.fastq")
+names(reads) &lt;- sub(" .*", "", names(reads))
+cat(sprintf("reads %d\n", length(reads)))
+cat(sprintf("first %s length %d\n", names(reads)[1], width(reads)[1]))
+cat(sprintf("starts %s\n", subseq(reads[[1]], 1, 20)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">reads 200
+first read001 length 94
+starts GGATTAAGGGAAAGAGTTAT</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Quality letters are scores</h2>
+        <p>Each quality letter stands for a number: its character code less 33. That number is called a Phred score, and a higher one is better.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var scores = bl.ParseQual(qualities[0])!.AsArray();
+Console.WriteLine($"letters {qualities[0][..10]}");
+Console.WriteLine($"scores {string.Join(" ", scores.Take(10))}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">scores = scores_of(first)
+print(f"letters {''.join(chr(q + 33) for q in scores[:10])}")
+print(f"scores {' '.join(str(q) for q in scores[:10])}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">scores &lt;- scores_of(reads)
+cat(sprintf("letters %s\n", substr(as.character(quality(reads))[1], 1, 10)))
+cat(sprintf("scores %s\n", paste(scores[[1]][1:10], collapse = " ")))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">letters BBDGDBEFBA
+scores 33 33 35 38 35 33 36 37 33 32</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: What a score means</h2>
+        <p>The score says how likely it is that the base is wrong. With Q10 it is 1 in 10, with Q20 it is 1 in 100, and with Q30 it is 1 in 1,000.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">foreach (var q in new[] { 10, 20, 30 })
+    Console.WriteLine($"Q{q} chance of error {Fixed(Math.Pow(10, -q / 10.0), 4)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">for q in [10, 20, 30]:
+    print(f"Q{q} chance of error {10 ** (-q / 10):.4f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">for (q in c(10, 20, 30)) cat(sprintf("Q%d chance of error %.4f\n", q, 10^(-q / 10)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">Q10 chance of error 0.1000
+Q20 chance of error 0.0100
+Q30 chance of error 0.0010</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: The mean quality of each read</h2>
+        <p>One number for a whole read makes reads easy to compare. The fifth one is clearly worse than the others.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var means = qualities.Select(MeanQuality).ToList();
+for (var i = 0; i &lt; 5; i++) Console.WriteLine($"{ids[i]} mean quality {Fixed(means[i], 2)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">means = [fmean(scores_of(r)) for r in reads]
+for r, m in list(zip(reads, means))[:5]:
+    print(f"{r.id} mean quality {m:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">means &lt;- mean(scores)
+cat(sprintf("%s mean quality %.2f\n", names(reads)[1:5], means[1:5]), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">read001 mean quality 29.87
+read002 mean quality 30.07
+read003 mean quality 29.91
+read004 mean quality 29.93
+read005 mean quality 13.83</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: How many reads are good?</h2>
+        <p>Sort the reads into three groups. A mean of 30 or more is good; below 20 is poor.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">Console.WriteLine($"below 20: {means.Count(m =&gt; m &lt; 20)}");
+Console.WriteLine($"20 to 30: {means.Count(m =&gt; m &gt;= 20 &amp;&amp; m &lt; 30)}");
+Console.WriteLine($"30 or more: {means.Count(m =&gt; m &gt;= 30)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">print(f"below 20: {sum(m &lt; 20 for m in means)}")
+print(f"20 to 30: {sum(20 &lt;= m &lt; 30 for m in means)}")
+print(f"30 or more: {sum(m &gt;= 30 for m in means)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("below 20: %d\n", sum(means &lt; 20)))
+cat(sprintf("20 to 30: %d\n", sum(means &gt;= 20 &amp; means &lt; 30)))
+cat(sprintf("30 or more: %d\n", sum(means &gt;= 30)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">below 20: 40
+20 to 30: 62
+30 or more: 98</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Trim the bad end</h2>
+        <p>Quality usually falls towards the end of a read, so cut that end off. <code>trim_quality</code> looks at 5 bases at a time and keeps the read up to the last place where their mean is at least 20. Almost nothing is left of the fifth read.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var trimmed = qualities.Select(q =&gt; (string)bl.TrimQuality(q, 20)!).ToList(); // the quality that is left
+var cut = qualities.Zip(trimmed, (q, left) =&gt; q.Length - left.Length).ToList();
+Console.WriteLine($"read005 {qualities[4].Length} bases, {trimmed[4].Length} after trimming");
+Console.WriteLine($"reads trimmed {cut.Count(n =&gt; n &gt; 0)}");
+Console.WriteLine($"bases removed {cut.Sum()}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">trimmed = [r[:trim_end(scores_of(r), 20)] for r in reads]
+print(f"read005 {len(reads[4])} bases, {len(trimmed[4])} after trimming")
+print(f"reads trimmed {sum(len(t) &lt; len(r) for r, t in zip(reads, trimmed))}")
+print(f"bases removed {sum(len(r) - len(t) for r, t in zip(reads, trimmed))}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">left &lt;- sapply(as.list(scores), trim_end, 20)
+trimmed &lt;- subseq(reads, 1, left)
+cat(sprintf("read005 %d bases, %d after trimming\n", width(reads)[5], width(trimmed)[5]))
+cat(sprintf("reads trimmed %d\n", sum(width(trimmed) &lt; width(reads))))
+cat(sprintf("bases removed %d\n", sum(width(reads) - width(trimmed))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">read005 84 bases, 7 after trimming
+reads trimmed 40
+bases removed 3045</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Keep the good reads</h2>
+        <p>After trimming, keep a read if it still has at least 50 bases and a mean quality of at least 25. Very short reads are hard to place on a genome.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var kept = Enumerable.Range(0, ids.Count)
+    .Where(i =&gt; trimmed[i].Length &gt;= 50 &amp;&amp; MeanQuality(trimmed[i]) &gt;= 25)
+    .Select(i =&gt; (Id: ids[i], Seq: seqs[i][..trimmed[i].Length], Quality: trimmed[i]))
+    .ToList();
+Console.WriteLine($"kept {kept.Count} of {ids.Count}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">kept = [t for t in trimmed if len(t) &gt;= 50 and fmean(scores_of(t)) &gt;= 25]
+print(f"kept {len(kept)} of {len(reads)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">kept &lt;- trimmed[width(trimmed) &gt;= 50]
+kept &lt;- kept[mean(scores_of(kept)) &gt;= 25]
+cat(sprintf("kept %d of %d\n", length(kept), length(reads)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">kept 160 of 200</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Before and after</h2>
+        <p>Compare the reads you started with and those you kept. The mean is over all the bases, so a longer read counts for more. The GC content is the mean of the kept reads.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">void Report(string name, List&lt;string&gt; all)
+{
+    var bases = all.Sum(q =&gt; q.Length);
+    var total = all.Sum(q =&gt; MeanQuality(q) * q.Length);
+    Console.WriteLine($"{name} reads {all.Count} bases {bases} mean quality {Fixed(total / bases, 2)}");
+}
+Report("before", qualities);
+Report("after", kept.Select(r =&gt; r.Quality).ToList());
+var gc = kept.Average(r =&gt; bl.GcContent(new Dna(r.Seq)));
+Console.WriteLine($"GC content {Fixed(gc * 100, 2)}%");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">def report(name, records):
+    every = [q for r in records for q in scores_of(r)]
+    print(f"{name} reads {len(records)} bases {len(every)} mean quality {fmean(every):.2f}")
+
+report("before", reads)
+report("after", kept)
+print(f"GC content {fmean(gc_fraction(r.seq) for r in kept) * 100:.2f}%")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">report &lt;- function(name, r) {
+  cat(sprintf("%s reads %d bases %d mean quality %.2f\n", name, length(r), sum(width(r)), mean(unlist(scores_of(r)))))
+}
+report("before", reads)
+report("after", kept)
+cat(sprintf("GC content %.2f%%\n", mean(letterFrequency(kept, "GC", as.prob = TRUE)) * 100))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">before reads 200 bases 16167 mean quality 26.77
+after reads 160 bases 12852 mean quality 30.04
+GC content 49.64%</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the clean reads</h2>
+        <p>Write the reads you kept to a new FASTQ file, and read it back to check. This is the file you would use from here on.</p>
+        <p><code>Wire.Columns</code> makes a table from arrays.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var clean = Wire.Columns(
+    ("id", kept.Select(r =&gt; r.Id).ToArray()),
+    ("seq", kept.Select(r =&gt; r.Seq).ToArray()),
+    ("quality", kept.Select(r =&gt; r.Quality).ToArray()));
+bl.WriteFastq(clean, "clean.fastq");
+Console.WriteLine($"saved {bl.ReadFastq("clean.fastq").RowCount} reads");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">SeqIO.write(kept, "clean.fastq", "fastq")
+print(f"saved {len(list(SeqIO.parse('clean.fastq', 'fastq')))} reads")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">writeQualityScaledXStringSet(kept, "clean.fastq")
+cat(sprintf("saved %d reads\n", length(readQualityScaledDNAStringSet("clean.fastq"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 160 reads</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="tables.html" class="text-violet-400 hover:underline">Working with Tables</a>, written in BioLang.</li>
+            <li><a href="../tools/dotnet.html" class="text-violet-400 hover:underline">The .NET guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/dotnet-builtins.html" class="text-violet-400 hover:underline">Every function you can call from C#</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="hello-genomics-csharp.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Hello Genomics</a>
+        <a href="tables.html" class="text-violet-400 hover:text-violet-300 text-sm">Working with Tables &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
