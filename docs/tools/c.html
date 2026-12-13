@@ -47,9 +47,12 @@
           <li><code>biolang-c-ios.tar.gz</code>: <code>Biolang.xcframework</code>, static, for
             devices and the simulator.</li>
         </ul>
-        <p>Building a program against it on Linux or macOS:</p>
-        <pre><code class="language-bash">cc app.c -Ibiolang-c-linux-x64/include -Lbiolang-c-linux-x64/lib -lbiolang \
-   -Wl,-rpath,"$PWD/biolang-c-linux-x64/lib" -o app</code></pre>
+        <p>In a terminal on Linux; on a Mac, use the macOS name:</p>
+        <pre><code class="language-bash">curl -LO https://github.com/oriclabs/biolang/releases/latest/download/biolang-c-linux-x64.tar.gz
+tar xzf biolang-c-linux-x64.tar.gz</code></pre>
+        <p>On Windows, in PowerShell:</p>
+        <pre><code class="language-powershell">Invoke-WebRequest https://github.com/oriclabs/biolang/releases/latest/download/biolang-c-windows-x64.zip -OutFile biolang.zip
+Expand-Archive biolang.zip -DestinationPath .</code></pre>
         <p>
           On Windows with MSVC, compile with <code>/I biolang-c-windows-x64/include</code>, link
           <code>biolang-c-windows-x64/lib/biolang.lib</code>, and keep <code>biolang.dll</code> next to
@@ -145,13 +148,14 @@ int main(void) {
     bl_session_close(s);
     return 0;
 }</code></pre>
-        <p>Build it beside the checkout and run it:</p>
-        <pre><code class="language-bash"># Linux and macOS
-cc hello.c -I biolang/crates/bl-ffi/include -L biolang/target/debug -lbiolang -o hello
-LD_LIBRARY_PATH=biolang/target/debug ./hello      # DYLD_LIBRARY_PATH on macOS
-
-# Windows, with MinGW's gcc; biolang.dll must be beside hello.exe or on PATH
-gcc hello.c -I biolang/crates/bl-ffi/include biolang/target/debug/biolang.dll -o hello.exe</code></pre>
+        <p>Save it as <code>hello.c</code> beside the folder you unpacked. On Linux, or on a Mac with the macOS folder's name, build it and run it:</p>
+        <pre><code class="language-bash">cc hello.c -Ibiolang-c-linux-x64/include -Lbiolang-c-linux-x64/lib -lbiolang \
+   -Wl,-rpath,"$PWD/biolang-c-linux-x64/lib" -o hello
+./hello</code></pre>
+        <p>On Windows, with MinGW's gcc, in PowerShell:</p>
+        <pre><code class="language-powershell">Copy-Item biolang-c-windows-x64\lib\biolang.dll .
+gcc hello.c -Ibiolang-c-windows-x64/include biolang.dll -o hello.exe
+.\hello.exe</code></pre>
         <p>It prints:</p>
         <pre><code class="language-text">BioLang 1.9.0, interface 1
 {"ok":true,"value":0.6666666666666666,"output":""}

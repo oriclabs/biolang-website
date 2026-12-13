@@ -36,7 +36,15 @@
 
         <h2>Installing</h2>
         <h3>From NuGet</h3>
-        <pre><code class="language-bash">dotnet add package BioLang</code></pre>
+        <p>You need the .NET 8 SDK or later. In a project of yours, or a new one:</p>
+        <pre><code class="language-bash">dotnet new console -o try-biolang
+cd try-biolang
+dotnet add package BioLang</code></pre>
+        <p>
+          If that stops with <code>401 (Unauthorized)</code>, your computer also has a private NuGet source, for
+          example from work. Run <code>dotnet new nugetconfig</code> in the project's folder, so that it uses only
+          nuget.org, and then the last command again.
+        </p>
         <h3>From the GitHub release</h3>
         <p>
           Download <code>BioLang.&lt;version&gt;.nupkg</code> from
@@ -50,13 +58,9 @@
 
         <h3>Check that it works</h3>
         <p>
-          After either way, in a new console project:
+          After either way, put the first example below in <code>Program.cs</code>, in place of what is there, and run it:
         </p>
-        <pre><code class="language-bash">dotnet new console -o try-biolang
-cd try-biolang
-dotnet add package BioLang      # add --source path/to/that/folder for the downloaded file
-# put the first example below in Program.cs, then:
-dotnet run</code></pre>
+        <pre><code class="language-bash">dotnet run</code></pre>
         <p>
           It prints <code>0.6666666666666666</code> first, then <code>{&quot;$dna&quot;:&quot;GCAT&quot;}</code>.
         </p>
