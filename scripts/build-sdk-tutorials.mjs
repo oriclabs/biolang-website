@@ -172,8 +172,8 @@ const TUTORIALS = [
     checkedWith: "pandas and Bioconductor, the tools most people use\n          for this in Python and R",
     before: (lang) => dataNote(lang, "expression.csv", "a small table made for\n          learning"),
     back: (key) => [`fastq-pipeline-${key}.html`, "FASTQ quality control"],
-    next: () => 'Next: <a href="variant-analysis.html" class="text-violet-400 hover:underline">Variant Analysis</a>, written in BioLang.',
-    forward: () => ["variant-analysis.html", "Variant Analysis"],
+    next: (key, name) => `Next: <a href="statistics-${key}.html" class="text-violet-400 hover:underline">Statistics in ${name}</a>: compare groups and correct for many tests.`,
+    forward: (key) => [`statistics-${key}.html`, "Statistics"],
     steps: [
       ["Read the file", 3, "Each row is a gene. It has the gene's level in three samples, whether the gene belongs to the treatment or the control group, and two results of a test. Load the table and look at its size, its columns and its first row."],
       ["Choose columns", 2, "Keep only the columns you need, and give one a clearer name. You get a new table each time; the one you started with stays as it was."],
@@ -203,6 +203,47 @@ const TUTORIALS = [
         5: "<code>bindCols()</code> puts two tables side by side." },
       c: { 1: "<code>call</code>, <code>column</code>, <code>item</code> and the functions that print are in the setup. Every result is JSON text.",
         5: "The new column is written as a table of its own, and <code>bind_cols</code> puts the two side by side.",
+        9: "Every value from <code>call</code> is yours to free." },
+    },
+  },
+  {
+    slug: "statistics", title: "Statistics", area: "stats", file: "trial", project: "trial", data: "trial.csv", dataName: "the table",
+    description: (name) => `Describe, compare, correlate and correct for many tests in ${name}, in nine short steps, with every answer checked against SciPy and R.`,
+    javascript: "It also works in TypeScript and in a web page.",
+    intro: `Did the treatment do something, or is it chance? In nine steps you take a small trial of 15 patients
+          on three doses, compare the groups in several ways, fit a line, and correct for testing many genes.`,
+    count: "nine", pythonTool: "SciPy", rTool: "Base R",
+    checkedWith: "SciPy and R's own statistics functions, the tools most people\n          use for this in Python and R",
+    before: (lang) => dataNote(lang, "trial.csv", "a small table made for\n          learning"),
+    back: (key) => [`tables-${key}.html`, "Working with tables"],
+    next: () => 'Next: <a href="variant-analysis.html" class="text-violet-400 hover:underline">Variant Analysis</a>, written in BioLang.',
+    forward: () => ["variant-analysis.html", "Variant Analysis"],
+    steps: [
+      ["Read the file", 2, "Each row is a patient: the group, the dose in mg, the level of one gene before and after treatment, and the level of a second gene, the marker. The dose is 0 for placebo, 10 for low and 20 for high."],
+      ["Describe one column", 3, "Start with the middle and the spread. The mean and the median are close here, so no single patient pulls the mean away. Half of the patients lie between the two quartiles."],
+      ["Compare two groups", 3, "Is the gene higher on the high dose than on placebo? A t-test compares two means. The p-value says how often a difference this big would turn up by chance if the dose did nothing. The interval says how big the real difference may be, which is often more useful. This is Welch's test, which does not need the two groups to spread equally."],
+      ["The same question, by rank", 1, "The Mann-Whitney test, also called Wilcoxon's rank-sum test, looks only at the order of the values, so one extreme patient cannot decide the answer. U is 25 of a possible 25: every patient on the high dose is above every patient on placebo. Choose the test before you see the results, not the one with the better p-value."],
+      ["Before and after, in the same patients", 1, "Each patient was measured twice, so compare every patient with themselves. A paired test does that, and leaves out the differences between patients."],
+      ["Three groups at once", 1, "Analysis of variance, ANOVA, asks if at least one of several groups differs from the others. It does not say which one."],
+      ["Do two measurements go together?", 2, "A correlation near 1 means that patients high in one gene are high in the other. Pearson's looks for a straight line, Spearman's only at the order. Neither says that one causes the other."],
+      ["Fit a line", 3, "How much does each mg add? The line starts at its value for dose 0 and goes up by the same amount for every mg. R squared is the share of the spread that the line explains. Use the line for doses between those you tested, such as 15 mg, not far beyond them."],
+      ["Many tests", 2, "Test 20 genes that do nothing, and about one will still have a p-value below 0.05. The Benjamini-Hochberg method adjusts the p-values for that. Here are five genes: four are below 0.05 before, and three after."],
+    ],
+    notes: {
+      python: { 1: "<code>groups</code> is an ordinary dictionary with a table for each group.",
+        3: "A test gives an ordinary dictionary. Print the whole of it to see what else is there, such as effect sizes." },
+      r: { 1: "<code>read_csv()</code> gives an ordinary data frame, so R's own <code>split()</code> works on it.",
+        3: "A test gives an ordinary named list. Print the whole of it to see what else is there, such as effect sizes." },
+      javascript: { 1: "<code>filter()</code> takes a function of your own, which gets one row at a time.",
+        3: "A test gives an ordinary object. Print the whole of it to see what else is there, such as effect sizes." },
+      csharp: { 3: "A test gives a <code>JsonObject</code>. Print the whole of it to see what else is there, such as effect sizes.",
+        6: "<code>Anova</code> takes the groups as one array of arrays." },
+      go: { 1: "<code>ReadCsv</code> can return more than one type, so <code>.(biolang.Table)</code> says which one this is.",
+        3: "A test gives a map. Print the whole of it to see what else is there, such as effect sizes." },
+      dart: { 1: "<code>readCsv()</code> can return more than one type, so <code>as BlTable</code> says which one this is.",
+        3: "A test gives an ordinary map. Print the whole of it to see what else is there, such as effect sizes." },
+      c: { 1: "<code>in_group</code>, in the setup, gives one column of the patients in a group.",
+        3: "A test gives a record as JSON text, and <code>field</code>, in the setup, takes one number out of it. Print <code>t</code> to see what else is there, such as effect sizes.",
         9: "Every value from <code>call</code> is yours to free." },
     },
   },
@@ -347,7 +388,7 @@ function put(file, text) {
 for (const t of TUTORIALS) {
   const expected = read("expected", t.area, `${t.file}.txt`).trimEnd().split("\n");
   if (expected.length !== t.steps.reduce((n, s) => n + s[1], 0)) throw new Error(`${t.slug}: the expected output does not have the lines its steps say`);
-  const references = [[t.pythonTool ?? "Biopython", "python", `biopython/${t.area}/${t.file}.py`], ["Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
+  const references = [[t.pythonTool ?? "Biopython", "python", `biopython/${t.area}/${t.file}.py`], [t.rTool ?? "Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
     .map(([name, hl, file]) => {
       const p = pieces(ownFolder(read(file)), file, t.steps.length);
       // Their small helper functions go with the first step.

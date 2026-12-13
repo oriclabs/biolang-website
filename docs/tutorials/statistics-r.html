@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics in R — BioLang</title>
+  <meta name="description" content="Describe, compare, correlate and correct for many tests in R, in nine short steps, with every answer checked against SciPy and R.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/statistics"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="statistics.html" class="hover:text-violet-400">Statistical Analysis</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~30 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Statistics in R</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Did the treatment do something, or is it chance? In nine steps you take a small trial of 15 patients
+          on three doses, compare the groups in several ways, fit a line, and correct for testing many genes.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="statistics.html">BioLang</a>, <a href="statistics-python.html">Python</a>, <strong>R</strong>, <a href="statistics-javascript.html">JavaScript</a>, <a href="statistics-csharp.html">C#</a>, <a href="statistics-go.html">Go</a>, <a href="statistics-dart.html">Dart</a>, <a href="statistics-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/trial.R" download class="text-emerald-400 hover:underline">trial.R</a> and the table,
+            <a href="scripts/trial.csv" download class="text-emerald-400 hover:underline">trial.csv</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/stats/trial.R" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need R 4.5 or later.</p>
+        <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>
+          The program reads <a href="scripts/trial.csv" download>trial.csv</a>, a small table made for
+          learning. Put it in the folder you run the program from.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>trial.R</code> and run it:</p>
+        <pre><code class="language-bash">Rscript trial.R</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with SciPy and R's own statistics functions, the tools most people
+          use for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the R program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-r"># Statistics: describe, compare, correlate and correct for many tests, from R.
+# https://biolang.dev/docs/tutorials/statistics.html
+library(biolang)</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
+        <p>Each row is a patient: the group, the dose in mg, the level of one gene before and after treatment, and the level of a second gene, the marker. The dose is 0 for placebo, 10 for low and 20 for high.</p>
+        <p><code>read_csv()</code> gives an ordinary data frame, so R's own <code>split()</code> works on it.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">trial &lt;- bl$read_csv("trial.csv") # an ordinary data frame
+groups &lt;- split(trial, trial$group)[c("placebo", "low", "high")]
+cat(sprintf("patients %d\n", nrow(trial)))
+cat(paste(names(groups), sapply(groups, nrow)), fill = TRUE)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">import pandas as pd
+from scipy import stats
+
+trial = pd.read_csv("trial.csv")
+groups = {name: trial[trial["group"] == name] for name in ["placebo", "low", "high"]}
+print(f"patients {len(trial)}")
+print(" ".join(f"{name} {len(rows)}" for name, rows in groups.items()))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r"># The statistics tutorial with base R, which Bioconductor users use for
+# statistics: the expected output. https://biolang.dev/docs/tutorials/statistics.html
+
+trial &lt;- read.csv("trial.csv")
+groups &lt;- split(trial, trial$group)[c("placebo", "low", "high")]
+cat(sprintf("patients %d\n", nrow(trial)))
+cat(paste(names(groups), sapply(groups, nrow)), fill = TRUE)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">patients 15
+placebo 5 low 5 high 5</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Describe one column</h2>
+        <p>Start with the middle and the spread. The mean and the median are close here, so no single patient pulls the mean away. Half of the patients lie between the two quartiles.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">after &lt;- trial$after
+cat(sprintf("mean %.2f median %.2f\n", bl$mean(after), bl$median(after)))
+cat(sprintf("standard deviation %.2f\n", bl$stdev(after)))
+cat(sprintf("middle half %.2f to %.2f\n", bl$quantile(after, 0.25), bl$quantile(after, 0.75)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">after = trial["after"]
+print(f"mean {after.mean():.2f} median {after.median():.2f}")
+print(f"standard deviation {after.std():.2f}")
+print(f"middle half {after.quantile(0.25):.2f} to {after.quantile(0.75):.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">after &lt;- trial$after
+cat(sprintf("mean %.2f median %.2f\n", mean(after), median(after)))
+cat(sprintf("standard deviation %.2f\n", sd(after)))
+cat(sprintf("middle half %.2f to %.2f\n", quantile(after, 0.25), quantile(after, 0.75)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">mean 12.07 median 12.10
+standard deviation 1.38
+middle half 11.10 to 12.90</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Compare two groups</h2>
+        <p>Is the gene higher on the high dose than on placebo? A t-test compares two means. The p-value says how often a difference this big would turn up by chance if the dose did nothing. The interval says how big the real difference may be, which is often more useful. This is Welch's test, which does not need the two groups to spread equally.</p>
+        <p>A test gives an ordinary named list. Print the whole of it to see what else is there, such as effect sizes.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">placebo &lt;- groups$placebo$after
+high &lt;- groups$high$after
+t &lt;- bl$ttest(high, placebo) # Welch's t-test
+cat(sprintf("placebo mean %.2f high mean %.2f\n", bl$mean(placebo), bl$mean(high)))
+cat(sprintf("difference %.2f p %.4f\n", t$mean_diff, t$p_value))
+cat(sprintf("95%% interval %.2f to %.2f\n", t$confidence_lower, t$confidence_upper))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">placebo, high = groups["placebo"]["after"], groups["high"]["after"]
+t = stats.ttest_ind(high, placebo, equal_var=False)
+interval = t.confidence_interval()
+print(f"placebo mean {placebo.mean():.2f} high mean {high.mean():.2f}")
+print(f"difference {high.mean() - placebo.mean():.2f} p {t.pvalue:.4f}")
+print(f"95% interval {interval.low:.2f} to {interval.high:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">placebo &lt;- groups$placebo$after
+high &lt;- groups$high$after
+t &lt;- t.test(high, placebo)
+cat(sprintf("placebo mean %.2f high mean %.2f\n", mean(placebo), mean(high)))
+cat(sprintf("difference %.2f p %.4f\n", mean(high) - mean(placebo), t$p.value))
+cat(sprintf("95%% interval %.2f to %.2f\n", t$conf.int[1], t$conf.int[2]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">placebo mean 10.76 high mean 13.36
+difference 2.60 p 0.0023
+95% interval 1.24 to 3.96</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: The same question, by rank</h2>
+        <p>The Mann-Whitney test, also called Wilcoxon's rank-sum test, looks only at the order of the values, so one extreme patient cannot decide the answer. U is 25 of a possible 25: every patient on the high dose is above every patient on placebo. Choose the test before you see the results, not the one with the better p-value.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">ranks &lt;- bl$wilcoxon(high, placebo)
+cat(sprintf("U %.0f p %.4f\n", ranks$u_group_a, ranks$p_value))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">ranks = stats.mannwhitneyu(high, placebo)
+print(f"U {ranks.statistic:.0f} p {ranks.pvalue:.4f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">ranks &lt;- wilcox.test(high, placebo)
+cat(sprintf("U %.0f p %.4f\n", ranks$statistic, ranks$p.value))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">U 25 p 0.0079</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Before and after, in the same patients</h2>
+        <p>Each patient was measured twice, so compare every patient with themselves. A paired test does that, and leaves out the differences between patients.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">before &lt;- groups$high$before
+change &lt;- bl$ttest_paired(high, before)
+cat(sprintf("mean change %.2f p %.4f\n", change$mean_diff, change$p_value))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">before = groups["high"]["before"]
+change = stats.ttest_rel(high, before)
+print(f"mean change {(high - before).mean():.2f} p {change.pvalue:.4f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">before &lt;- groups$high$before
+change &lt;- t.test(high, before, paired = TRUE)
+cat(sprintf("mean change %.2f p %.4f\n", mean(high - before), change$p.value))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">mean change 2.42 p 0.0015</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Three groups at once</h2>
+        <p>Analysis of variance, ANOVA, asks if at least one of several groups differs from the others. It does not say which one.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">low &lt;- groups$low$after
+anova &lt;- bl$anova(list(placebo, low, high))
+cat(sprintf("F %.2f p %.4f\n", anova$f_statistic, anova$p_value))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">anova = stats.f_oneway(placebo, groups["low"]["after"], high)
+print(f"F {anova.statistic:.2f} p {anova.pvalue:.4f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">anova &lt;- oneway.test(after ~ group, data = trial, var.equal = TRUE)
+cat(sprintf("F %.2f p %.4f\n", anova$statistic, anova$p.value))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">F 10.51 p 0.0023</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Do two measurements go together?</h2>
+        <p>A correlation near 1 means that patients high in one gene are high in the other. Pearson's looks for a straight line, Spearman's only at the order. Neither says that one causes the other.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">cat(sprintf("Pearson %.3f\n", bl$cor(after, trial$marker)))
+cat(sprintf("Spearman %.3f\n", bl$spearman(after, trial$marker)$coefficient))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">print(f"Pearson {stats.pearsonr(after, trial['marker']).statistic:.3f}")
+print(f"Spearman {stats.spearmanr(after, trial['marker']).statistic:.3f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">cat(sprintf("Pearson %.3f\n", cor(after, trial$marker)))
+cat(sprintf("Spearman %.3f\n", cor(after, trial$marker, method = "spearman")))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">Pearson 0.939
+Spearman 0.929</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Fit a line</h2>
+        <p>How much does each mg add? The line starts at its value for dose 0 and goes up by the same amount for every mg. R squared is the share of the spread that the line explains. Use the line for doses between those you tested, such as 15 mg, not far beyond them.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">line &lt;- bl$lm(trial$dose, after)
+cat(sprintf("start %.2f per mg %.3f\n", line$intercept, line$slope))
+cat(sprintf("R squared %.3f\n", line$r_squared))
+cat(sprintf("at 15 mg %.2f\n", line$intercept + 15 * line$slope))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">line = stats.linregress(trial["dose"], after)
+print(f"start {line.intercept:.2f} per mg {line.slope:.3f}")
+print(f"R squared {line.rvalue ** 2:.3f}")
+print(f"at 15 mg {line.intercept + 15 * line.slope:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">line &lt;- lm(after ~ dose, data = trial)
+cat(sprintf("start %.2f per mg %.3f\n", coef(line)[1], coef(line)[2]))
+cat(sprintf("R squared %.3f\n", summary(line)$r.squared))
+cat(sprintf("at 15 mg %.2f\n", predict(line, data.frame(dose = 15))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">start 10.77 per mg 0.130
+R squared 0.636
+at 15 mg 12.72</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Many tests</h2>
+        <p>Test 20 genes that do nothing, and about one will still have a p-value below 0.05. The Benjamini-Hochberg method adjusts the p-values for that. Here are five genes: four are below 0.05 before, and three after.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/stats/trial.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">pvalues &lt;- c(0.001, 0.012, 0.028, 0.045, 0.2) # one for each of five genes
+adjusted &lt;- bl$p_adjust(pvalues, "BH")
+cat(sprintf("adjusted %s\n", paste(sprintf("%.3f", adjusted), collapse = " ")))
+cat(sprintf("below 0.05: %d before, %d after\n", sum(pvalues &lt; 0.05), sum(adjusted &lt; 0.05)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">pvalues = [0.001, 0.012, 0.028, 0.045, 0.2]
+adjusted = stats.false_discovery_control(pvalues)
+print(f"adjusted {' '.join(f'{p:.3f}' for p in adjusted)}")
+print(f"below 0.05: {sum(p &lt; 0.05 for p in pvalues)} before, {sum(p &lt; 0.05 for p in adjusted)} after")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">pvalues &lt;- c(0.001, 0.012, 0.028, 0.045, 0.2)
+adjusted &lt;- p.adjust(pvalues, "BH")
+cat(sprintf("adjusted %s\n", paste(sprintf("%.3f", adjusted), collapse = " ")))
+cat(sprintf("below 0.05: %d before, %d after\n", sum(pvalues &lt; 0.05), sum(adjusted &lt; 0.05)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">adjusted 0.005 0.030 0.047 0.056 0.200
+below 0.05: 4 before, 3 after</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="variant-analysis.html" class="text-violet-400 hover:underline">Variant Analysis</a>, written in BioLang.</li>
+            <li><a href="../tools/r.html" class="text-violet-400 hover:underline">The R guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/r-builtins.html" class="text-violet-400 hover:underline">Every function you can call from R</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="tables-r.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Working with tables</a>
+        <a href="variant-analysis.html" class="text-violet-400 hover:text-violet-300 text-sm">Variant Analysis &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
