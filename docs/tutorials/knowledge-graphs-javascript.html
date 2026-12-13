@@ -296,7 +296,8 @@ cat(sprintf("%d proteins, %d interactions\n", vcount(repair), ecount(repair)))</
   ["CDK2", "RB1"], ["RB1", "E2F1"], ["E2F1", "CCNE1"], ["CCNE1", "CDK2"],
 ].reduce((d, [a, b]) =&gt; bl.addEdge(d, a, b), bl.graph(true)); // true: with a direction
 console.log(bl.shortestPath(controls, "TP53", "CCNE1").join(" &gt; "));
-console.log(`back: ${bl.shortestPath(controls, "CCNE1", "TP53")?.join(" &gt; ") ?? "no way"}`);</code></pre>
+console.log(`back: ${bl.shortestPath(controls, "CCNE1", "TP53")?.join(" &gt; ") ?? "no way"}`);
+bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="networkx">
             <pre><code class="language-python">controls = nx.DiGraph([("TP53", "MDM2"), ("MDM2", "TP53"), ("TP53", "CDKN1A"), ("CDKN1A", "CDK2"),

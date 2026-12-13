@@ -49,3 +49,4 @@ const controls = [
 ].reduce((d, [a, b]) => bl.addEdge(d, a, b), bl.graph(true)); // true: with a direction
 console.log(bl.shortestPath(controls, "TP53", "CCNE1").join(" > "));
 console.log(`back: ${bl.shortestPath(controls, "CCNE1", "TP53")?.join(" > ") ?? "no way"}`);
+bl.dispose();
