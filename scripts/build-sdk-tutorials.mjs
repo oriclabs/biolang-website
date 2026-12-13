@@ -350,8 +350,8 @@ const TUTORIALS = [
     checkedWith: "Biopython and Bioconductor, the tools most people use\n          for this in Python and R",
     before: (lang) => dataNote(lang, "haemoglobin.fasta", "three proteins from\n          <a href=\"https://www.uniprot.org/\">UniProt</a>"),
     back: (key) => [`rnaseq-de-${key}.html`, "RNA-seq"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key, name) => `Next: <a href="enrichment-${key}.html" class="text-violet-400 hover:underline">Enrichment in ${name}</a>: from a list of genes to the pathways they share.`,
+    forward: (key) => [`enrichment-${key}.html`, "Enrichment"],
     steps: [
       ["Read the proteins", 3, "A FASTA file has a name and a sequence for each protein, with one letter for each amino acid. UniProt puts three things in the name, with bars between them; the last is the one to read. The file holds the human alpha and beta chains and the beta chain of a mouse."],
       ["What is it made of?", 1, "Count the letters of the human beta chain. L is leucine, the most common here together with valine. H is histidine: one of them holds the iron that binds oxygen. C is cysteine."],
@@ -372,6 +372,47 @@ const TUTORIALS = [
       go: { 5: "<code>biolang.Protein</code> is a kind of string, so it can be cut and joined like one." },
       dart: { 5: "<code>toString()</code> gives the letters as text, and <code>Protein()</code> makes a protein of text." },
       c: { 1: "<code>call</code>, <code>item</code>, <code>field</code> and <code>text_of</code> are in the setup. Every result is JSON text.",
+        9: "Every value from <code>call</code> is yours to free." },
+    },
+  },
+  {
+    slug: "enrichment", title: "Enrichment", area: "workflows", file: "pathways", project: "enrichment", data: "steroid_results.csv", data2: "reactome.gmt", dataName: "the data",
+    description: (name) => `Find which of 1,567 pathways a steroid turns down in ${name}, with the hypergeometric test in nine short steps, every answer checked against SciPy and R.`,
+    javascript: "The package has no reader for pathway files and no ready-made enrichment test, so Node reads the file and you write the test yourself, in a few lines.",
+    intro: `The RNA-seq tutorial ended with a list of genes that a steroid changes in the muscle of the airways. A list
+          of genes is hard to read. Enrichment asks which pathways it touches more often than chance would. In nine steps
+          you test it against the pathways of <a href="https://reactome.org/">Reactome</a>.`,
+    count: "nine", pythonTool: "SciPy", rTool: "Base R",
+    checkedWith: "SciPy and R's own hypergeometric test",
+    before: (lang) => dataNote(lang, "steroid_results.csv", "the results of the RNA-seq tutorial for every gene", "reactome.gmt", "the pathways of Reactome, version 98 (1 MB)"),
+    back: (key) => [`protein-analysis-${key}.html`, "Proteins"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Read the results for every gene", 1, "Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. You need every gene that was measured, not only those that changed, as step 4 shows."],
+      ["Take the genes that were turned down", 1, "Keep those with an adjusted p-value below 0.05 and at most half as much RNA. Genes that went up and genes that went down usually tell different stories, so test them apart."],
+      ["Read the pathways", 1, "A GMT file has a pathway on each line: its name, an identifier, and its genes, with tabs between them. Most collections of gene sets come in this format, so you can use another one in the same way."],
+      ["Keep only what could have been found", 2, "This is the step people most often get wrong. A gene that is silent in these cells could never be on your list, so it must not count. The background is the genes that were measured and are in at least one pathway. Then leave out very small pathways, which say little, and very large ones, which are too general."],
+      ["Look at one pathway", 1, "Interleukins 4 and 13 are signals of the immune system that take part in asthma. Of the 74 genes of their pathway, 10 are on your list. If the list had been drawn by chance, you would expect one or two."],
+      ["Could that be luck?", 1, "Think of a bag with 7,985 balls, 74 of them red. Draw 144. How likely are 10 red ones or more? That is the hypergeometric test. <code>phyper</code> gives the chance of at most so many, so ask for 9 and take the answer from 1."],
+      ["Test every pathway", 1, "With 1,567 tests, about 80 would have a p-value below 0.05 by chance alone. The adjusted p-value, called <code>fdr</code> here, allows for that."],
+      ["Read the top of the list", 5, "The first three overlap: each lies inside the one before, so they are one finding and not three. The fourth is the pathway of step 5. A newer asthma medicine, <a href=\"https://doi.org/10.1056/NEJMoa1804092\">dupilumab</a>, blocks it on purpose. Enrichment tells you where to look. It does not prove that a pathway is switched off."],
+      ["Save the pathways", 1, "Write them to a CSV file, which a spreadsheet can open, and read it back to check."],
+    ],
+    notes: {
+      python: { 4: "A set makes looking up a gene fast.",
+        7: "<code>enrich()</code> takes the genes, the pathways and the size of the background, and gives a table with the best first." },
+      r: { 6: "The L in <code>1L</code> makes a whole number in R.",
+        7: "<code>enrich()</code> takes the genes, the pathways and the size of the background, and gives a data frame with the best first." },
+      javascript: { 7: "<code>pAdjust()</code> with <code>\"bh\"</code> is the Benjamini-Hochberg correction." },
+      csharp: { 3: "A map is JSON with its values under <code>$map</code>.",
+        7: "<code>Enrich</code> takes the genes, the pathways and the size of the background, and gives a table with the best first." },
+      go: { 4: "<code>among</code> and <code>setOf</code> are in the setup.",
+        7: "<code>Enrich</code> takes the genes, the pathways and the size of the background, and gives a table with the best first." },
+      dart: { 7: "<code>enrich()</code> takes the genes, the pathways and the size of the background, and gives a table with the best first." },
+      c: { 1: "<code>call</code>, <code>number</code> and <code>column</code> are in the setup. Every result is JSON text.",
+        4: "<code>read_list</code> takes the texts out of JSON. <code>among</code> looks genes up in a sorted list, which is fast. <code>sets</code> is the JSON text that step 7 sends.",
+        7: "<code>enrich</code> takes the genes, the pathways and the size of the background, and gives a table with the best first.",
         9: "Every value from <code>call</code> is yours to free." },
     },
   },
@@ -406,7 +447,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
@@ -418,6 +459,8 @@ const chooser = (t, current) => `<p>
 function page(t, lang, code, expected, references) {
   const download = lang.download(t);
   const shell = fs.readFileSync(path.join(repo, "docs", "tutorials", `${t.slug}.html`), "utf8").replace(/\r\n/g, "\n");
+  for (const mark of ['        <h1 class=', "<!-- Run this tutorial -->", "      </article>"])
+    if (!shell.includes(mark)) throw new Error(`${t.slug}.html has no ${mark}, which the pages in other languages are built around`);
   const answers = `${GITHUB}expected/${t.area}/${t.file}.txt`;
   const { setup, steps } = pieces(code, download, t.steps.length);
   let line = 0;

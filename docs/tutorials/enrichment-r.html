@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enrichment in R — BioLang</title>
+  <meta name="description" content="Find which of 1,567 pathways a steroid turns down in R, with the hypergeometric test in nine short steps, every answer checked against SciPy and R.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/enrichment"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="enrichment.html" class="hover:text-violet-400">Enrichment Analysis</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~30 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Enrichment in R</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          The RNA-seq tutorial ended with a list of genes that a steroid changes in the muscle of the airways. A list
+          of genes is hard to read. Enrichment asks which pathways it touches more often than chance would. In nine steps
+          you test it against the pathways of <a href="https://reactome.org/">Reactome</a>.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="enrichment.html">BioLang</a>, <a href="enrichment-python.html">Python</a>, <strong>R</strong>, <a href="enrichment-javascript.html">JavaScript</a>, <a href="enrichment-csharp.html">C#</a>, <a href="enrichment-go.html">Go</a>, <a href="enrichment-dart.html">Dart</a>, <a href="enrichment-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/pathways.R" download class="text-emerald-400 hover:underline">pathways.R</a> and the data,
+            <a href="scripts/steroid_results.csv" download class="text-emerald-400 hover:underline">steroid_results.csv</a> and
+            <a href="scripts/reactome.gmt" download class="text-emerald-400 hover:underline">reactome.gmt</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/workflows/pathways.R" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need R 4.5 or later.</p>
+        <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>
+          The program reads <a href="scripts/steroid_results.csv" download>steroid_results.csv</a>, the results of the RNA-seq tutorial for every gene,
+          and <a href="scripts/reactome.gmt" download>reactome.gmt</a>, the pathways of Reactome, version 98 (1 MB). Put them in the folder you run the program from.
+          Files of your own work too, if their names in step 1 are changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>pathways.R</code> and run it:</p>
+        <pre><code class="language-bash">Rscript pathways.R</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with SciPy and R's own hypergeometric test. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the R program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-r"># Enrichment: which pathways does a steroid turn down? From R.
+# https://biolang.dev/docs/tutorials/enrichment.html
+library(biolang)</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the results for every gene</h2>
+        <p>Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. You need every gene that was measured, not only those that changed, as step 4 shows.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">results &lt;- bl$read_csv("steroid_results.csv")
+cat(sprintf("genes measured %d\n", nrow(results)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">import pandas as pd
+from scipy import stats
+
+results = pd.read_csv("steroid_results.csv")
+print(f"genes measured {len(results)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r"># The enrichment tutorial with R's own hypergeometric test: the expected output.
+# https://biolang.dev/docs/tutorials/enrichment.html
+
+results &lt;- read.csv("steroid_results.csv")
+cat(sprintf("genes measured %d\n", nrow(results)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genes measured 14981</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Take the genes that were turned down</h2>
+        <p>Keep those with an adjusted p-value below 0.05 and at most half as much RNA. Genes that went up and genes that went down usually tell different stories, so test them apart.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">down &lt;- results[results$padj &lt; 0.05 &amp; results$log2fc &lt;= -1, ]
+cat(sprintf("turned down %d\n", nrow(down)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">down = results[(results["padj"] &lt; 0.05) &amp; (results["log2fc"] &lt;= -1)]
+print(f"turned down {len(down)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">down &lt;- results[results$padj &lt; 0.05 &amp; results$log2fc &lt;= -1, ]
+cat(sprintf("turned down %d\n", nrow(down)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">turned down 227</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Read the pathways</h2>
+        <p>A GMT file has a pathway on each line: its name, an identifier, and its genes, with tabs between them. Most collections of gene sets come in this format, so you can use another one in the same way.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">pathways &lt;- bl$read_gmt("reactome.gmt") # a named list: name -&gt; its genes
+cat(sprintf("pathways %d\n", length(pathways)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">pathways = {}
+with open("reactome.gmt", encoding="utf-8") as handle:
+    for line in handle:
+        name, _, *genes = line.rstrip("\n").split("\t")
+        pathways[name] = set(genes)
+print(f"pathways {len(pathways)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">lines &lt;- strsplit(readLines("reactome.gmt", encoding = "UTF-8"), "\t")
+pathways &lt;- setNames(lapply(lines, `[`, -(1:2)), sapply(lines, `[`, 1))
+cat(sprintf("pathways %d\n", length(pathways)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">pathways 2874</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Keep only what could have been found</h2>
+        <p>This is the step people most often get wrong. A gene that is silent in these cells could never be on your list, so it must not count. The background is the genes that were measured and are in at least one pathway. Then leave out very small pathways, which say little, and very large ones, which are too general.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">background &lt;- intersect(results$gene, unlist(pathways))
+hits &lt;- intersect(down$gene, background)
+sets &lt;- lapply(pathways, intersect, background)
+sets &lt;- sets[lengths(sets) &gt;= 10 &amp; lengths(sets) &lt;= 500]
+cat(sprintf("genes in a pathway %d, turned down %d\n", length(background), length(hits)))
+cat(sprintf("pathways to test %d\n", length(sets)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">background = set(results["gene"]) &amp; set().union(*pathways.values())
+hits = set(down["gene"]) &amp; background
+sets = {name: genes &amp; background for name, genes in pathways.items()}
+sets = {name: genes for name, genes in sets.items() if 10 &lt;= len(genes) &lt;= 500}
+print(f"genes in a pathway {len(background)}, turned down {len(hits)}")
+print(f"pathways to test {len(sets)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">background &lt;- intersect(results$gene, unlist(pathways))
+hits &lt;- intersect(down$gene, background)
+sets &lt;- lapply(pathways, intersect, background)
+sets &lt;- sets[lengths(sets) &gt;= 10 &amp; lengths(sets) &lt;= 500]
+cat(sprintf("genes in a pathway %d, turned down %d\n", length(background), length(hits)))
+cat(sprintf("pathways to test %d\n", length(sets)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genes in a pathway 7985, turned down 144
+pathways to test 1567</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Look at one pathway</h2>
+        <p>Interleukins 4 and 13 are signals of the immune system that take part in asthma. Of the 74 genes of their pathway, 10 are on your list. If the list had been drawn by chance, you would expect one or two.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">one &lt;- sets[["Interleukin-4 and Interleukin-13 signaling"]]
+found &lt;- length(intersect(one, hits))
+cat(sprintf("found %d of %d, by chance %.1f\n", found, length(one), length(one) * length(hits) / length(background)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">one = sets["Interleukin-4 and Interleukin-13 signaling"]
+found = len(one &amp; hits)
+print(f"found {found} of {len(one)}, by chance {len(one) * len(hits) / len(background):.1f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">one &lt;- sets[["Interleukin-4 and Interleukin-13 signaling"]]
+found &lt;- length(intersect(one, hits))
+cat(sprintf("found %d of %d, by chance %.1f\n", found, length(one), length(one) * length(hits) / length(background)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">found 10 of 74, by chance 1.3</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Could that be luck?</h2>
+        <p>Think of a bag with 7,985 balls, 74 of them red. Draw 144. How likely are 10 red ones or more? That is the hypergeometric test. <code>phyper</code> gives the chance of at most so many, so ask for 9 and take the answer from 1.</p>
+        <p>The L in <code>1L</code> makes a whole number in R.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">p &lt;- 1 - bl$phyper(found - 1L, length(one), length(background) - length(one), length(hits))
+cat(sprintf("p %.7f\n", p))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">p = stats.hypergeom.sf(found - 1, len(background), len(one), len(hits))
+print(f"p {p:.7f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">p &lt;- phyper(found - 1, length(one), length(background) - length(one), length(hits), lower.tail = FALSE)
+cat(sprintf("p %.7f\n", p))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">p 0.0000007</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Test every pathway</h2>
+        <p>With 1,567 tests, about 80 would have a p-value below 0.05 by chance alone. The adjusted p-value, called <code>fdr</code> here, allows for that.</p>
+        <p><code>enrich()</code> takes the genes, the pathways and the size of the background, and gives a data frame with the best first.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">enriched &lt;- bl$enrich(hits, sets, length(background))
+significant &lt;- enriched[enriched$fdr &lt; 0.05, ]
+cat(sprintf("significant %d\n", nrow(significant)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">enriched = pd.DataFrame({"genes": {n: len(g) for n, g in sets.items()}, "overlap": {n: len(g &amp; hits) for n, g in sets.items()}})
+enriched["p"] = stats.hypergeom.sf(enriched["overlap"] - 1, len(background), enriched["genes"], len(hits))
+enriched["fdr"] = stats.false_discovery_control(enriched["p"])
+enriched = enriched.sort_values("p")
+significant = enriched[enriched["fdr"] &lt; 0.05]
+print(f"significant {len(significant)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">overlap &lt;- sapply(sets, function(genes) length(intersect(genes, hits)))
+p &lt;- phyper(overlap - 1, lengths(sets), length(background) - lengths(sets), length(hits), lower.tail = FALSE)
+enriched &lt;- data.frame(term = names(sets), genes = lengths(sets), overlap, p, fdr = p.adjust(p, "BH"))
+enriched &lt;- enriched[order(enriched$p), ]
+significant &lt;- enriched[enriched$fdr &lt; 0.05, ]
+cat(sprintf("significant %d\n", nrow(significant)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">significant 14</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Read the top of the list</h2>
+        <p>The first three overlap: each lies inside the one before, so they are one finding and not three. The fourth is the pathway of step 5. A newer asthma medicine, <a href="https://doi.org/10.1056/NEJMoa1804092">dupilumab</a>, blocks it on purpose. Enrichment tells you where to look. It does not prove that a pathway is switched off.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">top &lt;- head(enriched, 5)
+cat(sprintf("%s: %d of %d, adjusted p %.6f\n", top$term, top$overlap, lengths(sets[top$term]), top$fdr), sep = "")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">for r in enriched.head(5).itertuples():
+    print(f"{r.Index}: {r.overlap} of {r.genes}, adjusted p {r.fdr:.6f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">top &lt;- head(enriched, 5)
+cat(sprintf("%s: %d of %d, adjusted p %.6f\n", top$term, top$overlap, top$genes, top$fdr), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">Signaling by GPCR: 24 of 321, adjusted p 0.000004
+GPCR ligand binding: 15 of 134, adjusted p 0.000011
+Class A/1 (Rhodopsin-like receptors): 12 of 91, adjusted p 0.000036
+Interleukin-4 and Interleukin-13 signaling: 10 of 74, adjusted p 0.000247
+GPCR downstream signalling: 19 of 286, adjusted p 0.000247</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the pathways</h2>
+        <p>Write them to a CSV file, which a spreadsheet can open, and read it back to check.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">invisible(bl$write_csv(significant, "pathways.csv"))
+cat(sprintf("saved %d pathways\n", nrow(bl$read_csv("pathways.csv"))))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="SciPy">
+            <pre><code class="language-python">significant.to_csv("pathways.csv")
+print(f"saved {len(pd.read_csv('pathways.csv'))} pathways")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Base R">
+            <pre><code class="language-r">write.csv(significant, "pathways.csv", row.names = FALSE)
+cat(sprintf("saved %d pathways\n", nrow(read.csv("pathways.csv"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 14 pathways</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li><a href="../tools/r.html" class="text-violet-400 hover:underline">The R guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/r-builtins.html" class="text-violet-400 hover:underline">Every function you can call from R</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="protein-analysis-r.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Proteins</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
