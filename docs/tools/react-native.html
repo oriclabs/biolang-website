@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>React Native SDK &mdash; BioLang</title>
+  <meta name="description" content="Use BioLang in React Native and Expo apps on iPhone and Android: every builtin as a typed method, running on the device.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/react-native"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="sdks.html" class="hover:text-violet-400">Other languages</a><span class="mx-2">/</span>
+        <span class="text-slate-300">React Native SDK</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>React Native SDK</h1>
+        <p>
+          <code>@biolang/react-native</code> runs the BioLang engine inside an iPhone or Android app. The
+          work happens on the device, and nothing is sent to a server.
+        </p>
+        <p>
+          Every builtin is a method, and your editor shows its help. For the full list see
+          <a href="javascript-builtins.html">every builtin as JavaScript calls it</a>: the names are the
+          same here. A few hundred more work on a phone than in the browser, and the editor lists them all.
+        </p>
+
+        <h2>Installing</h2>
+        <pre><code class="language-bash">npm install @biolang/react-native
+cd ios &amp;&amp; pod install</code></pre>
+        <p>
+          It needs React Native 0.80 or later with the New Architecture, iOS 15.1 or later, and Android
+          7.0 (API 24) or later. The first build downloads the engine for each system from the matching
+          GitHub release and checks its SHA-256.
+        </p>
+        <p>
+          <strong>Expo:</strong> use a development build (<code>npx expo prebuild</code> or EAS Build). It
+          does not run in Expo Go, because the engine is native code.
+        </p>
+
+        <h2>A first example</h2>
+        <pre><code class="language-typescript">import { BioLang, dna } from '@biolang/react-native';
+
+const bl = await BioLang.create();
+
+bl.gcContent(dna('ATGCGC'));                  // 0.6666666666666666
+bl.reverseComplement(dna('ATGC')).data;       // "GCAT"
+bl.translate(dna('ATGGCCTAA')).data;          // "MA"
+bl.mean([1, 2, 4.5]);                         // 2.5</code></pre>
+        <p>
+          Names are in camelCase: <code>gc_content</code> is <code>gcContent</code>. Call
+          <code>bl.dispose()</code> when you are done with a session.
+        </p>
+
+        <h2>A small analysis</h2>
+        <p>
+          Four genes, three control and three treated samples, as counts per million. <code>diffExpr</code> runs
+          a Welch t-test for each gene and adjusts the p-values with Benjamini-Hochberg. The rest is ordinary
+          JavaScript.
+        </p>
+        <pre><code class="language-typescript">const cpm = bl.table([
+  { gene: 'TP53', ctrl_1: 120, ctrl_2: 131, ctrl_3: 118, treat_1: 262, treat_2: 251, treat_3: 270 },
+  { gene: 'MYC', ctrl_1: 45, ctrl_2: 48, ctrl_3: 44, treat_1: 46, treat_2: 43, treat_3: 49 },
+  { gene: 'EGFR', ctrl_1: 300, ctrl_2: 291, ctrl_3: 310, treat_1: 305, treat_2: 298, treat_3: 296 },
+  { gene: 'KRAS', ctrl_1: 80, ctrl_2: 84, ctrl_3: 78, treat_1: 21, treat_2: 19, treat_3: 24 },
+]);
+
+// One label for each sample: 0 is control, 1 is treated.
+const results = bl.diffExpr(cpm, [0, 0, 0, 1, 1, 1]);
+
+for (const r of results.toRows().filter((r) =&gt; r.padj &lt; 0.05)) {
+  console.log(`${r.gene}: ${r.log2fc.toFixed(4)}, ${r.padj.toFixed(4)}`);
+}
+// TP53: 1.0792, 0.0001
+// KRAS: -1.8705, 0.0001</code></pre>
+
+        <h2>Keeping the app responsive</h2>
+        <p>
+          A method runs on the JavaScript thread and returns when it is done. For work that takes long
+          enough to notice, use <code>callValueAsync</code>, which runs on a thread of its own.
+          <code>bl.interrupt()</code> stops it, with an error of kind <code>Interrupted</code>, and the
+          session stays usable.
+        </p>
+        <pre><code class="language-typescript">const distance = await bl.callValueAsync('edit_distance', ['GATTACA', 'GACTATA']);
+// 2</code></pre>
+
+        <h2>Errors and values</h2>
+        <pre><code class="language-typescript">import { BioLangError } from '@biolang/react-native';
+
+try {
+  bl.gcContent(42);
+} catch (e) {
+  if (e instanceof BioLangError) {
+    console.log(e.kind);       // TypeError
+    console.log(e.message);    // TypeError: gc_content() requires DNA or RNA, got Int
+  }
+}</code></pre>
+        <p>
+          Numbers, strings, lists and records are ordinary JavaScript values. A sequence is a
+          <code>BioSequenceValue</code> with its text in <code>.data</code>, and a table is a
+          <code>BioTableValue</code> with <code>.toRows()</code> and <code>.column(name)</code>. A value
+          JavaScript has no type for, such as an interval, can be passed back to the same session.
+        </p>
+
+        <h2>Running BioLang code</h2>
+        <p>
+          Most apps need only the methods above. A session also runs BioLang code:
+          <code>evalValue</code> returns the value of the last expression, <code>setValue</code> and
+          <code>getValue</code> write and read variables, and <code>callValue</code> calls a function you
+          defined.
+        </p>
+        <pre><code class="language-typescript">bl.evalValue('fn top(t, n) { t |&gt; filter(|r| r.count &gt; n) }');
+
+// Genes with more than n reads. Its callers see no BioLang code.
+const top = (table, n) =&gt; bl.callValue('top', [table, n]).toRows();
+
+const counts = bl.table([{ gene: 'TP53', count: 120 }, { gene: 'MYC', count: 45 }]);
+top(counts, 100);                             // [{ gene: "TP53", count: 120 }]</code></pre>
+        <p>
+          Use it when you already have a script or function in BioLang, or for a step that runs a function
+          on every row: a JavaScript function cannot be passed to BioLang here. Send data in as a variable
+          or an argument. Never paste it into the code as text.
+        </p>
+
+        <h2>A whole app</h2>
+        <p>
+          The <a href="https://github.com/oriclabs/biolang-samples/tree/main/mobile/react-native">sample app</a>
+          runs 31 of the BioLang samples on iPhone and Android and shows each result.
+        </p>
+
+        <h2>Only run scripts you trust</h2>
+        <p>
+          A BioLang script can read and write the app's files and use the network, and there is not yet a
+          way to switch that off for one session.
+        </p>
+        <p>
+          For the other languages, and how all the SDKs are checked against each other, see
+          <a href="sdks.html">BioLang from other languages</a>.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>
