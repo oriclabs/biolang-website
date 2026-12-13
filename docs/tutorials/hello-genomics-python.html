@@ -56,6 +56,7 @@
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
         <p>You need Python 3.9 or later.</p>
         <pre><code class="language-bash">pip install biolang</code></pre>
+        <p>If <code>pip</code> stops with <em>externally-managed-environment</em>, as on recent Linux and Homebrew, first run <code>python3 -m venv venv</code> and <code>source venv/bin/activate</code>.</p>
         <p>Save the program as <code>hello_genomics.py</code> and run it:</p>
         <pre><code class="language-bash">python hello_genomics.py</code></pre>
 
@@ -166,9 +167,9 @@ at_content 0.4706</code></pre>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
           <div class="code-tab-pane" data-lang="Python">
             <pre><code class="language-python">forward = bl.DNA("ATGCGATCG")
-revcomp = bl.reverse_complement(forward)
+revcomp = forward.reverse_complement()
 print(f"reverse_complement {revcomp}")
-print(f"round_trip {str(bl.reverse_complement(revcomp) == forward).lower()}")</code></pre>
+print(f"round_trip {str(revcomp.reverse_complement() == forward).lower()}")</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">forward = Seq("ATGCGATCG")
@@ -237,9 +238,9 @@ type Protein</code></pre>
         <p>Take part of a sequence with a start and an end. Positions count from 0, and the end is left out, so 0 to 3 is the first codon.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
           <div class="code-tab-pane" data-lang="Python">
-            <pre><code class="language-python">print(f"first_five {bl.slice(seq, 0, 5)}")
-print(f"rest {bl.slice(seq, 5, len(seq))}")
-print(f"first_codon {bl.slice(seq, 0, 3)}")</code></pre>
+            <pre><code class="language-python">print(f"first_five {seq[:5]}")
+print(f"rest {seq[5:]}")
+print(f"first_codon {seq[:3]}")</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">print(f"first_five {seq[0:5]}")
@@ -264,7 +265,7 @@ first_codon ATG</code></pre>
             <pre><code class="language-python">gc = bl.gc_content(forward)
 gc_class = "high GC" if gc &gt; 0.6 else "medium GC" if gc &gt; 0.4 else "low GC"
 print(f"class {gc_class}")
-print(f"starts_with_ATG {str(bl.slice(forward, 0, 3) == bl.DNA('ATG')).lower()}")</code></pre>
+print(f"starts_with_ATG {str(forward[:3] == bl.DNA('ATG')).lower()}")</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">gc = gc_fraction(forward)
@@ -371,7 +372,7 @@ say("joined ", as.character(result))</code></pre>
 
 
 for s in [bl.DNA("ATGCCCGGGAAATTT"), bl.DNA("GGCGCGCGCGCGCGC"), bl.DNA("AAATTTAAATTTAAAT")]:
-    has_start = str(bl.slice(s, 0, 3) == bl.DNA("ATG")).lower()
+    has_start = str(s[:3] == bl.DNA("ATG")).lower()
     print(f"summary length {len(s)} GC {classify_gc(s)} start {has_start}")</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">

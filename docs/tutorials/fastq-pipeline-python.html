@@ -57,6 +57,7 @@
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
         <p>You need Python 3.9 or later.</p>
         <pre><code class="language-bash">pip install biolang</code></pre>
+        <p>If <code>pip</code> stops with <em>externally-managed-environment</em>, as on recent Linux and Homebrew, first run <code>python3 -m venv venv</code> and <code>source venv/bin/activate</code>.</p>
         <p>
           The program reads <a href="scripts/reads.fastq" download>reads.fastq</a>, a small file made for
           learning. Put it in the folder you run the program from.
@@ -124,6 +125,7 @@ scores_of &lt;- function(reads) as(quality(reads), "IntegerList")
 # a read up to the last place where 5 bases in a row have a mean quality of at
 # least the threshold.
 trim_end &lt;- function(scores, threshold) {
+  if (length(scores) &lt; 5) return(0)
   for (end in length(scores):5) if (mean(scores[(end - 4):end]) &gt;= threshold) return(end)
   0
 }

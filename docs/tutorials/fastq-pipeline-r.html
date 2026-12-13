@@ -124,6 +124,7 @@ scores_of &lt;- function(reads) as(quality(reads), "IntegerList")
 # a read up to the last place where 5 bases in a row have a mean quality of at
 # least the threshold.
 trim_end &lt;- function(scores, threshold) {
+  if (length(scores) &lt; 5) return(0)
   for (end in length(scores):5) if (mean(scores[(end - 4):end]) &gt;= threshold) return(end)
   0
 }
@@ -184,10 +185,11 @@ Q30 chance of error 0.0010</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: The mean quality of each read</h2>
         <p>One number for a whole read makes reads easy to compare. The fifth one is clearly worse than the others.</p>
-        <p><code>bl$mean_phred</code> is an R function, so <code>sapply()</code> can call it on every read.</p>
+        <p><code>bl$mean_phred</code> is an R function, so <code>vapply()</code> can call it on every read; <code>numeric(1)</code> says that each answer is one number.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
           <div class="code-tab-pane" data-lang="R">
-            <pre><code class="language-r">means &lt;- sapply(reads$quality, bl$mean_phred, USE.NAMES = FALSE)
+            <pre><code class="language-r">mean_quality &lt;- function(qualities) vapply(qualities, bl$mean_phred, numeric(1), USE.NAMES = FALSE)
+means &lt;- mean_quality(reads$quality)
 cat(sprintf("%s mean quality %.2f\n", reads$id[1:5], means[1:5]), sep = "")</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -235,7 +237,7 @@ cat(sprintf("30 or more: %d\n", sum(means &gt;= 30)))</code></pre>
         <p>Quality usually falls towards the end of a read, so cut that end off. <code>trim_quality</code> looks at 5 bases at a time and keeps the read up to the last place where their mean is at least 20. Almost nothing is left of the fifth read.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
           <div class="code-tab-pane" data-lang="R">
-            <pre><code class="language-r">trimmed &lt;- sapply(reads$quality, bl$trim_quality, 20L, USE.NAMES = FALSE)  # the quality that is left
+            <pre><code class="language-r">trimmed &lt;- vapply(reads$quality, bl$trim_quality, "", 20L, USE.NAMES = FALSE)  # the quality that is left
 left &lt;- nchar(trimmed)
 cat(sprintf("read005 %d bases, %d after trimming\n", reads$length[5], left[5]))
 cat(sprintf("reads trimmed %d\n", sum(left &lt; reads$length)))
@@ -266,7 +268,7 @@ bases removed 3045</code></pre>
           <div class="code-tab-pane" data-lang="R">
             <pre><code class="language-r">kept &lt;- data.frame(id = reads$id, seq = substr(reads$seq, 1, left), quality = trimmed)
 kept &lt;- kept[left &gt;= 50, ]
-kept &lt;- kept[sapply(kept$quality, bl$mean_phred) &gt;= 25, ]
+kept &lt;- kept[mean_quality(kept$quality) &gt;= 25, ]
 cat(sprintf("kept %d of %d\n", nrow(kept), nrow(reads)))</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -288,12 +290,12 @@ cat(sprintf("kept %d of %d\n", length(kept), length(reads)))</code></pre>
           <div class="code-tab-pane" data-lang="R">
             <pre><code class="language-r">report &lt;- function(name, qualities) {
   bases &lt;- sum(nchar(qualities))
-  total &lt;- sum(sapply(qualities, bl$mean_phred) * nchar(qualities))
+  total &lt;- sum(mean_quality(qualities) * nchar(qualities))
   cat(sprintf("%s reads %d bases %d mean quality %.2f\n", name, length(qualities), bases, total / bases))
 }
 report("before", reads$quality)
 report("after", kept$quality)
-gc &lt;- mean(sapply(kept$seq, function(s) bl$gc_content(bl_dna(s))))
+gc &lt;- mean(vapply(kept$seq, function(s) bl$gc_content(bl_dna(s)), numeric(1)))
 cat(sprintf("GC content %.2f%%\n", gc * 100))</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">

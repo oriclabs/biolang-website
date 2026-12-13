@@ -95,7 +95,7 @@
       { "feature": "Read Newick trees", "builtins": "nw_parse", "biopython": "Bio.Phylo.read", "bioc": "treeio::read.newick" },
       { "feature": "Root and prune a tree", "builtins": "tree_reroot tree_prune", "biopython": "Bio.Phylo.BaseTree.Tree.root_with_outgroup", "module": 3, "bioc": null, "r": "ape::root" },
       { "feature": "Build a tree by neighbour joining", "builtins": "neighbor_joining", "biopython": "Bio.Phylo.TreeConstruction.DistanceTreeConstructor", "bioc": null, "r": "ape::nj" },
-      { "feature": "Compare two trees", "builtins": "robinson_foulds", "biopython": null, "bioc": null, "r": "ape::dist.topo" },
+      { "feature": "Compare two trees", "builtins": "robinson_foulds", "biopython": null, "other": "DendroPy", "bioc": null, "r": "ape::dist.topo" },
       { "feature": "Read PDB and mmCIF structures", "builtins": "read_structure", "biopython": "Bio.PDB.MMCIFParser", "bioc": null, "r": "bio3d" },
       { "feature": "Backbone angles", "builtins": "torsion_angles", "biopython": "Bio.PDB.PPBuilder", "bioc": null, "r": "bio3d" },
       { "feature": "Solvent-accessible surface", "builtins": "solvent_accessibility", "biopython": "Bio.PDB.SASA.ShrakeRupley", "bioc": null },
@@ -122,7 +122,8 @@
       { "feature": "Methylation arrays (IDAT)", "biopython": null, "bioc": "minfi::read.metharray" },
       { "feature": "Flow cytometry (FCS)", "biopython": null, "bioc": "flowCore::read.FCS" },
       { "feature": "Differential exon usage", "biopython": null, "bioc": "DEXSeq::DEXSeq" },
-      { "feature": "Relatedness between people from their genotypes", "biopython": null, "bioc": "SNPRelate::snpgdsIBDKING" }
+      { "feature": "Relatedness between people from their genotypes", "biopython": null, "bioc": "SNPRelate::snpgdsIBDKING" },
+      { "feature": "Genomic ranges that know their genome, and refuse to mix two", "biopython": null, "bioc": "GenomicRanges::GRanges" }
     ] }
   ]
 }

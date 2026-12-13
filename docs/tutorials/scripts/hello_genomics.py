@@ -17,9 +17,9 @@ print(f"at_content {1.0 - gc:.4f}")
 
 # Step 3: reverse complement, and back again
 forward = bl.DNA("ATGCGATCG")
-revcomp = bl.reverse_complement(forward)
+revcomp = forward.reverse_complement()
 print(f"reverse_complement {revcomp}")
-print(f"round_trip {str(bl.reverse_complement(revcomp) == forward).lower()}")
+print(f"round_trip {str(revcomp.reverse_complement() == forward).lower()}")
 
 # Step 4: transcription, DNA to RNA
 rna = bl.transcribe(forward)
@@ -32,15 +32,15 @@ print(f"translation {protein}")
 print(f"type {bl.type(protein)}")
 
 # Step 6: slices, counted from 0, the end left out
-print(f"first_five {bl.slice(seq, 0, 5)}")
-print(f"rest {bl.slice(seq, 5, len(seq))}")
-print(f"first_codon {bl.slice(seq, 0, 3)}")
+print(f"first_five {seq[:5]}")
+print(f"rest {seq[5:]}")
+print(f"first_codon {seq[:3]}")
 
 # Step 7: classifying
 gc = bl.gc_content(forward)
 gc_class = "high GC" if gc > 0.6 else "medium GC" if gc > 0.4 else "low GC"
 print(f"class {gc_class}")
-print(f"starts_with_ATG {str(bl.slice(forward, 0, 3) == bl.DNA('ATG')).lower()}")
+print(f"starts_with_ATG {str(forward[:3] == bl.DNA('ATG')).lower()}")
 
 # Step 8: a small report
 gene = bl.DNA("ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA")
@@ -68,5 +68,5 @@ def classify_gc(s):
 
 
 for s in [bl.DNA("ATGCCCGGGAAATTT"), bl.DNA("GGCGCGCGCGCGCGC"), bl.DNA("AAATTTAAATTTAAAT")]:
-    has_start = str(bl.slice(s, 0, 3) == bl.DNA("ATG")).lower()
+    has_start = str(s[:3] == bl.DNA("ATG")).lower()
     print(f"summary length {len(s)} GC {classify_gc(s)} start {has_start}")

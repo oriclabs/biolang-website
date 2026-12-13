@@ -94,6 +94,7 @@
 
 #include "biolang.h"
 
+/* Raise these for a file with more reads or longer ones. */
 #define MAX_READS 1000
 #define MAX_LINE 512
 
@@ -159,6 +160,10 @@ static double gc_content(const char *seq) {
 /* One line of the file, without its line ending; 0 at the end of the file. */
 static int line(FILE *file, char out[MAX_LINE]) {
     if (!fgets(out, MAX_LINE, file)) return 0;
+    if (!strchr(out, '\n') &amp;&amp; !feof(file)) {
+        fprintf(stderr, "a line is longer than MAX_LINE, %d\n", MAX_LINE);
+        exit(1);
+    }
     out[strcspn(out, "\r\n")] = '\0';
     return 1;
 }
@@ -196,6 +201,10 @@ int n = 0;
 while (n &lt; MAX_READS &amp;&amp; line(file, header) &amp;&amp; line(file, reads[n].seq) &amp;&amp; line(file, plus) &amp;&amp; line(file, reads[n].quality)) {
     sscanf(header, "@%511s", reads[n].id);
     n++;
+}
+if (n == MAX_READS &amp;&amp; line(file, header)) {
+    fprintf(stderr, "the file has more reads than MAX_READS, %d\n", MAX_READS);
+    return 1;
 }
 fclose(file);
 printf("reads %d\n", n);
@@ -236,6 +245,7 @@ scores_of &lt;- function(reads) as(quality(reads), "IntegerList")
 # a read up to the last place where 5 bases in a row have a mean quality of at
 # least the threshold.
 trim_end &lt;- function(scores, threshold) {
+  if (length(scores) &lt; 5) return(0)
   for (end in length(scores):5) if (mean(scores[(end - 4):end]) &gt;= threshold) return(end)
   0
 }
@@ -461,7 +471,8 @@ printf("saved %d reads\n", atoi(strstr(stats, "\"n_reads\":") + strlen("\"n_read
 bl_string_free(answer);
 
 bl_session_close(bl);
-return 0;</code></pre>
+return 0;
+}</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">SeqIO.write(kept, "clean.fastq", "fastq")
