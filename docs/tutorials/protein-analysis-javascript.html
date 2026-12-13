@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proteins in JavaScript — BioLang</title>
+  <meta name="description" content="Weigh a protein, find its cysteines, make the sickle cell change and compare human with mouse in JavaScript, in nine short steps, with every answer checked against Biopython and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/protein-analysis"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="protein-analysis.html" class="hover:text-violet-400">Protein Analysis</a><span class="mx-2">/</span>
+        <span class="text-slate-300">JavaScript</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~30 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Proteins in JavaScript</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Haemoglobin carries oxygen in your blood. It is built from two alpha and two beta chains. In sickle cell
+          disease a single amino acid of the beta chain is different. In nine steps you read the chains, measure them,
+          make that change yourself, and compare them with each other and with a mouse's.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="protein-analysis.html">BioLang</a>, <a href="protein-analysis-python.html">Python</a>, <a href="protein-analysis-r.html">R</a>, <strong>JavaScript</strong>, <a href="protein-analysis-csharp.html">C#</a>, <a href="protein-analysis-go.html">Go</a>, <a href="protein-analysis-dart.html">Dart</a>, <a href="protein-analysis-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/haemoglobin.mjs" download class="text-emerald-400 hover:underline">haemoglobin.mjs</a> and the proteins,
+            <a href="scripts/haemoglobin.fasta" download class="text-emerald-400 hover:underline">haemoglobin.fasta</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/javascript/sequences/haemoglobin.mjs" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need Node.js 18 or later. The package cannot write files itself, so Node saves the result.</p>
+        <pre><code class="language-bash">mkdir proteins
+cd proteins
+npm init -y
+npm install biolang</code></pre>
+        <p>
+          The program reads <a href="scripts/haemoglobin.fasta" download>haemoglobin.fasta</a>, three proteins from
+          <a href="https://www.uniprot.org/">UniProt</a>. Put it in the folder you run the program from.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>haemoglobin.mjs</code> in that folder and run it. The name must end in <code>.mjs</code>: in a <code>.js</code> file, Node stops with <em>Cannot use import statement outside a module</em>, unless you first run <code>npm pkg set type=module</code>.</p>
+        <pre><code class="language-bash">node haemoglobin.mjs</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with Biopython and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the JavaScript program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-javascript">// Proteins: haemoglobin, and the one change behind sickle cell, from JavaScript.
+// https://biolang.dev/docs/tutorials/protein-analysis.html
+import { writeFileSync } from "node:fs";
+import { BioLang } from "biolang";
+
+const bl = await BioLang.create();</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the proteins</h2>
+        <p>A FASTA file has a name and a sequence for each protein, with one letter for each amino acid. UniProt puts three things in the name, with bars between them; the last is the one to read. The file holds the human alpha and beta chains and the beta chain of a mouse.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const proteins = bl.readFasta("haemoglobin.fasta");
+const names = proteins.column("id").map((id) =&gt; id.split("|")[2]); // sp|P68871|HBB_HUMAN
+const [alpha, beta, mouse] = proteins.column("seq");
+for (const p of proteins) console.log(`${p.id.split("|")[2]} ${p.length} amino acids`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">import csv
+
+from Bio import SeqIO
+from Bio.Align import PairwiseAligner, substitution_matrices
+from Bio.SeqUtils.ProtParam import ProteinAnalysis
+
+proteins = list(SeqIO.parse("haemoglobin.fasta", "fasta"))
+names = [p.id.split("|")[2] for p in proteins]
+alpha, beta, mouse = [str(p.seq) for p in proteins]
+for name, seq in zip(names, [alpha, beta, mouse]):
+    print(f"{name} {len(seq)} amino acids")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">suppressPackageStartupMessages({
+  library(Biostrings)
+  library(pwalign)
+})
+
+# Biostrings has no weights or charges, so here are the tables ProtParam uses:
+# average masses of the residues in daltons, pK values (Bjellqvist et al. 1993)
+# and hydropathy (Kyte and Doolittle 1982).
+mass &lt;- c(A = 71.0788, R = 156.1875, N = 114.1038, D = 115.0886, C = 103.1388, E = 129.1155, Q = 128.1307,
+          G = 57.0519, H = 137.1411, I = 113.1594, L = 113.1594, K = 128.1741, M = 131.1926, F = 147.1766,
+          P = 97.1167, S = 87.0782, T = 101.1051, W = 186.2132, Y = 163.1760, V = 99.1326)
+hydropathy &lt;- c(A = 1.8, R = -4.5, N = -3.5, D = -3.5, C = 2.5, E = -3.5, Q = -3.5, G = -0.4, H = -3.2, I = 4.5,
+                L = 3.8, K = -3.9, M = 1.9, F = 2.8, P = -1.6, S = -0.8, T = -0.7, W = -0.9, Y = -1.3, V = 4.2)
+counts &lt;- function(seq) alphabetFrequency(seq)[names(mass)]
+weight &lt;- function(seq) sum(counts(seq) * mass) + 18.0153 # and one water
+gravy &lt;- function(seq) sum(counts(seq) * hydropathy) / length(seq)
+charge &lt;- function(seq, ph = 7) { # these proteins begin with M, whose pK at the start is 7.0
+  n &lt;- counts(seq)
+  plus &lt;- c(1, n[c("K", "R", "H")]) / (1 + 10^(ph - c(7.0, 10, 12, 5.98)))
+  minus &lt;- c(1, n[c("D", "E", "C", "Y")]) / (1 + 10^(c(3.55, 4.05, 4.45, 9, 10) - ph))
+  sum(plus) - sum(minus)
+}
+isoelectric_point &lt;- function(seq) uniroot(function(ph) charge(seq, ph), c(2, 12), tol = 1e-9)$root
+
+proteins &lt;- readAAStringSet("haemoglobin.fasta")
+names(proteins) &lt;- sapply(strsplit(names(proteins), "[| ]"), `[`, 3)
+cat(sprintf("%s %d amino acids\n", names(proteins), width(proteins)), sep = "")
+alpha &lt;- proteins[[1]]
+beta &lt;- proteins[[2]]
+mouse &lt;- proteins[[3]]</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">HBA_HUMAN 142 amino acids
+HBB_HUMAN 147 amino acids
+HBB1_MOUSE 147 amino acids</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: What is it made of?</h2>
+        <p>Count the letters of the human beta chain. L is leucine, the most common here together with valine. H is histidine: one of them holds the iron that binds oxygen. C is cysteine.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const letters = bl.frequencies(bl.chars(beta));
+console.log(`leucine ${letters.L} histidine ${letters.H} cysteine ${letters.C}`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">letters = ProteinAnalysis(beta).count_amino_acids()
+print(f"leucine {letters['L']} histidine {letters['H']} cysteine {letters['C']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">letters &lt;- alphabetFrequency(beta)
+cat(sprintf("leucine %d histidine %d cysteine %d\n", letters["L"], letters["H"], letters["C"]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">leucine 18 histidine 9 cysteine 2</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Weight and charge</h2>
+        <p>The weight is in kilodaltons; one dalton is about the weight of a hydrogen atom. The isoelectric point is the pH at which the protein has no net charge. Laboratories use both to separate proteins.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const properties = [alpha, beta, mouse].map((seq) =&gt; bl.proteinProperties(seq));
+properties.forEach((p, i) =&gt; {
+  console.log(`${names[i]} ${(p.molecular_weight / 1000).toFixed(1)} kDa, isoelectric point ${p.isoelectric_point.toFixed(2)}`);
+});</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">properties = [ProteinAnalysis(seq) for seq in (alpha, beta, mouse)]
+for name, p in zip(names, properties):
+    print(f"{name} {p.molecular_weight() / 1000:.1f} kDa, isoelectric point {p.isoelectric_point():.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">for (name in names(proteins)) {
+  seq &lt;- proteins[[name]]
+  cat(sprintf("%s %.1f kDa, isoelectric point %.2f\n", name, weight(seq) / 1000, isoelectric_point(seq)))
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">HBA_HUMAN 15.3 kDa, isoelectric point 8.72
+HBB_HUMAN 16.0 kDa, isoelectric point 6.74
+HBB1_MOUSE 15.8 kDa, isoelectric point 7.13</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Find a letter</h2>
+        <p>Where are the two cysteines? BioLang counts from 0, so add 1 to count as biologists do. Older papers leave out the first amino acid, M, which the cell cuts off: what they call cysteine 93 is number 94 here.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const places = bl.findMotif(beta, "C"); // counted from 0
+console.log(`cysteines at ${places.map((p) =&gt; p + 1).join(", ")}`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">print("cysteines at " + ", ".join(str(i) for i, letter in enumerate(beta, 1) if letter == "C"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("cysteines at %s\n", paste(start(matchPattern("C", beta)), collapse = ", ")))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">cysteines at 94, 113</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Make the sickle cell change</h2>
+        <p>The seventh letter, E, becomes V. That is all. Older papers call it number 6, again without the M.</p>
+        <p><code>String()</code> gives the letters as text, and <code>bl.protein()</code> makes a protein of text.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const healthy = String(beta);
+const sickle = bl.protein(`${healthy.slice(0, 6)}V${healthy.slice(7)}`);
+console.log(`healthy ${healthy.slice(0, 10)}`);
+console.log(`sickle  ${String(sickle).slice(0, 10)}`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">sickle = beta[:6] + "V" + beta[7:]
+print(f"healthy {beta[:10]}")
+print(f"sickle  {sickle[:10]}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">sickle &lt;- xscat(subseq(beta, 1, 6), "V", subseq(beta, 8))
+cat(sprintf("healthy %s\n", subseq(beta, 1, 10)))
+cat(sprintf("sickle  %s\n", subseq(sickle, 1, 10)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">healthy MVHLTPEEKS
+sickle  MVHLTPVEKS</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: What does the change do?</h2>
+        <p>BLOSUM62 is a table of how often one amino acid takes the place of another in related proteins. A swap seen more often than chance scores above zero, as E to D does. E to V is below zero. E has a negative charge and V has none, so the charge at pH 7 goes up by one. The hydropathy goes up too: the protein avoids water a little more. Once the blood has given up its oxygen, that V fits into a pocket of the next molecule, and the molecules join into long fibres.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const blosum = bl.scoreMatrix("blosum62");
+console.log(`score E to V ${bl.substitutionScore(blosum, "E", "V")}, E to D ${bl.substitutionScore(blosum, "E", "D")}`);
+const changed = bl.proteinProperties(sickle);
+console.log(`charge ${properties[1].charge.toFixed(2)} to ${changed.charge.toFixed(2)}`);
+console.log(`hydropathy ${properties[1].gravy.toFixed(3)} to ${changed.gravy.toFixed(3)}`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">blosum = substitution_matrices.load("BLOSUM62")
+print(f"score E to V {blosum['E', 'V']:.0f}, E to D {blosum['E', 'D']:.0f}")
+changed = ProteinAnalysis(sickle)
+print(f"charge {properties[1].charge_at_pH(7):.2f} to {changed.charge_at_pH(7):.2f}")
+print(f"hydropathy {properties[1].gravy():.3f} to {changed.gravy():.3f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">data(BLOSUM62)
+cat(sprintf("score E to V %d, E to D %d\n", BLOSUM62["E", "V"], BLOSUM62["E", "D"]))
+cat(sprintf("charge %.2f to %.2f\n", charge(beta), charge(sickle)))
+cat(sprintf("hydropathy %.3f to %.3f\n", gravy(beta), gravy(sickle)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">score E to V -2, E to D 2
+charge -0.72 to 0.28
+hydropathy 0.014 to 0.066</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Align the two chains</h2>
+        <p>Alpha and beta differ in length, so gaps are needed to line them up. An alignment adds the BLOSUM62 scores and subtracts for gaps: 10 for each gap and 1 for each letter in it. Unrelated chains of this length would score far lower: these two come from the same ancestral gene.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const both = bl.align(alpha, beta, "global", 0, 0, -1, -10, "blosum62");
+console.log(`alpha and beta score ${both.score}`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python"># The first letter of a gap costs 11 and each further one 1.
+aligner = PairwiseAligner(substitution_matrix=blosum, open_gap_score=-11, extend_gap_score=-1)
+print(f"alpha and beta score {aligner.score(alpha, beta):.0f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># Opening a gap costs 10, and each letter in it 1.
+both &lt;- pairwiseAlignment(alpha, beta, substitutionMatrix = BLOSUM62, gapOpening = 10, gapExtension = 1)
+cat(sprintf("alpha and beta score %.0f\n", score(both)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">alpha and beta score 286</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Compare with the mouse</h2>
+        <p>The two beta chains have the same length and need no gaps. Four in five letters are the same, although the last shared ancestor of people and mice lived more than 60 million years ago. The differences are written as biologists write them: P6D has P in the human at place 6, and D in the mouse.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">const species = bl.align(beta, mouse, "global", 0, 0, -1, -10, "blosum62");
+const human = [...species.aligned1];
+const differences = human.flatMap((a, i) =&gt; (a === species.aligned2[i] ? [] : [`${a}${i + 1}${species.aligned2[i]}`]));
+console.log(`human and mouse score ${species.score}, same ${human.length - differences.length} of ${human.length}`);
+console.log(`first differences ${differences.slice(0, 5).join(" ")}`);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">species = aligner.align(beta, mouse)[0]
+pairs = list(zip(species[0], species[1]))
+differences = [f"{a}{i}{b}" for i, (a, b) in enumerate(pairs, 1) if a != b]
+print(f"human and mouse score {species.score:.0f}, same {len(pairs) - len(differences)} of {len(pairs)}")
+print("first differences " + " ".join(differences[:5]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">species &lt;- pairwiseAlignment(beta, mouse, substitutionMatrix = BLOSUM62, gapOpening = 10, gapExtension = 1)
+a &lt;- strsplit(as.character(alignedPattern(species)), "")[[1]]
+b &lt;- strsplit(as.character(alignedSubject(species)), "")[[1]]
+differ &lt;- which(a != b)
+cat(sprintf("human and mouse score %.0f, same %d of %d\n", score(species), sum(a == b), length(a)))
+cat(sprintf("first differences %s\n", paste(paste0(a[differ], differ, b[differ])[1:5], collapse = " ")))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">human and mouse score 638, same 118 of 147
+first differences P6D E7A S10A T13S A14C</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save a table</h2>
+        <p>Put the names and weights in a table, write it to a CSV file, and read it back to check.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
+          <div class="code-tab-pane" data-lang="JavaScript">
+            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
+const lines = names.map((name, i) =&gt; `${name},${properties[i].molecular_weight}`);
+writeFileSync("proteins.csv", ["name,weight", ...lines].join("\n") + "\n");
+console.log(`saved ${bl.nrow(bl.readCsv("proteins.csv"))} rows`);
+bl.dispose();</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">with open("proteins.csv", "w", newline="") as handle:
+    writer = csv.writer(handle)
+    writer.writerow(["name", "weight"])
+    writer.writerows([name, p.molecular_weight()] for name, p in zip(names, properties))
+with open("proteins.csv") as handle:
+    print(f"saved {len(list(csv.DictReader(handle)))} rows")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">table &lt;- data.frame(name = names(proteins), weight = sapply(seq_along(proteins), function(i) weight(proteins[[i]])))
+write.csv(table, "proteins.csv", row.names = FALSE)
+cat(sprintf("saved %d rows\n", nrow(read.csv("proteins.csv"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 3 rows</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li><a href="../tools/javascript.html" class="text-violet-400 hover:underline">The JavaScript guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/javascript-builtins.html" class="text-violet-400 hover:underline">Every function you can call from JavaScript</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="rnaseq-de-javascript.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; RNA-seq</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
