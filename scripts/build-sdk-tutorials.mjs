@@ -74,7 +74,7 @@ const TUTORIALS = [
           BioLang.`,
     count: "ten", menu: true,
     before: () => "",
-    next: (key, name) => `Next: <a href="fastq-pipeline-${key}.html" class="text-violet-400 hover:underline">FASTQ quality control in ${name}</a>, with real sequencing reads.`,
+    next: (key, name) => `Next: <a href="fastq-pipeline-${key}.html" class="text-violet-400 hover:underline">FASTQ quality control in ${name}</a>, with a small practice file of sequencing reads.`,
     forward: (key) => [`fastq-pipeline-${key}.html`, "FASTQ quality control"],
     steps: [
       ["Create your first DNA sequence", 3, "Start with a short piece of DNA, its length, and what kind of molecule it is. BioLang knows DNA, RNA and protein apart, and refuses letters that are not DNA codes."],
