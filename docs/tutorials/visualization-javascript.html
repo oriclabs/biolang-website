@@ -144,19 +144,13 @@ ggsave("histogram.png", picture, width = 8, height = 6)</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Draw a volcano plot</h2>
         <p>Each point is a gene. Right of the middle it went up, left of it down, and the higher it is, the harder it is to explain by chance. The colours mark the genes that at least doubled or halved with an adjusted p-value below 0.05. Those are the genes that the program counts.</p>
-        <p>A value over 1 MB stays in BioLang's memory unless you ask for more, and this picture has 14,981 points. <code>callValue()</code> calls a function by name and takes that limit.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">const certain = bl.filterBy(results, "padj", "&lt;", 0.05);
 const up = bl.filterBy(certain, "log2fc", "&gt;=", 1);
 const down = bl.filterBy(certain, "log2fc", "&lt;=", -1);
 console.log(`up ${bl.nrow(up)}, down ${bl.nrow(down)}`);
-// The picture is over 1 MB, which a session keeps for itself unless asked for more.
-const volcano = bl.callValue(
-  "volcano",
-  [results, { p: "padj", title: "With the steroid, against without" }],
-  { maximumInlineBytes: 10_000_000 },
-);
+const volcano = bl.volcano(results, { p: "padj", title: "With the steroid, against without" });
 writeFileSync("volcano.svg", volcano);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas and Matplotlib">

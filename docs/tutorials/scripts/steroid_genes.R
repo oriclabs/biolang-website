@@ -8,7 +8,7 @@ samples <- read.delim("airway_samples.tsv")
 cat(sprintf("genes %d samples %d\n", nrow(counts), nrow(samples)))
 
 # Step 2: leave out genes with hardly any reads
-counts <- bl$filter_low_counts(counts, 10L, 4L) # at least 10 reads in at least 4 samples
+counts <- bl$filter_low_counts(counts, 10, 4) # at least 10 reads in at least 4 samples
 cat(sprintf("genes left %d\n", nrow(counts)))
 
 # Step 3: how deeply was each sample sequenced?

@@ -93,7 +93,7 @@ Future&lt;void&gt; main() async {
   print(session.reverseComplement(const Dna('ATGC'))); // GCAT, a Dna
   print(session.translate(const Dna('ATGGCCTAA'))); // MA, a Protein
   print(session.mean([1.0, 2.0, 4.5])); // 2.5
-  print(bioLang.version); // 1.9.0
+  print(bioLang.version); // 1.9.1
 
   session.close();
 }</code></pre>
@@ -287,7 +287,7 @@ print(session.eval('nrow(counts)')); // 3</code></pre>
 
         <h2>Versions and where it runs</h2>
         <p>
-          The package's version is the engine's: <code>biolang</code> 1.9.0 runs engine 1.9.0. It needs
+          The package's version is the engine's: <code>biolang</code> 1.9.1 runs engine 1.9.1. It needs
           Dart 3.10 or later. It runs on Windows, Linux, macOS, Android API 24 or later (arm64-v8a,
           armeabi-v7a and x86_64) and iOS. The phone builds are tested on an Android emulator and an iPhone
           simulator. <code>BioLang.open()</code> fails if the library speaks a

@@ -29,31 +29,20 @@
         <section class="mb-12" id="chat">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">chat</span></h2>
           <p class="text-slate-400 mt-2">Send a prompt to the configured LLM and return the text response.</p>
-          <pre><code class="language-text">chat(prompt, opts?) -> string</code></pre>
-          <table class="w-full text-sm mt-4">
-            <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Default</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
-            <tbody>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">model</td><td class="py-2 px-3">string</td><td class="py-2 px-3">auto</td><td class="py-2 px-3">Model name override</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">system</td><td class="py-2 px-3">string</td><td class="py-2 px-3">nil</td><td class="py-2 px-3">System prompt</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">max_tokens</td><td class="py-2 px-3">int</td><td class="py-2 px-3">4096</td><td class="py-2 px-3">Maximum response tokens</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">temperature</td><td class="py-2 px-3">float</td><td class="py-2 px-3">0.7</td><td class="py-2 px-3">Sampling temperature</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">history</td><td class="py-2 px-3">list</td><td class="py-2 px-3">[]</td><td class="py-2 px-3">Conversation history</td></tr>
-            </tbody>
-          </table>
+          <pre><code class="language-text">chat(prompt, context?) -> string</code></pre>
+          <p class="text-slate-400 mt-2">The second argument is anything the answer should build on: a table, a record or text. It is sent with the prompt. The provider and the model come from environment variables; <code>llm_models()</code> shows which are used and lists them.</p>
           <pre><code class="language-biolang">let answer = chat("What is the function of BRCA1?")
 println(answer)
 
-# With system prompt for domain expertise
-answer = chat("Explain this VCF line: chr17 43094464 . G A 500 PASS", {
-  system: "You are a clinical genomics expert. Be concise.",
-  temperature: 0.3
-})</code></pre>
+# With data to go with the question
+let calls = [{chrom: "chr17", pos: 43094464, ref: "G", alt: "A", qual: 500}]
+answer = chat("Which gene is this variant in?", calls)</code></pre>
         </section>
 
         <section class="mb-12" id="chat_code">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">chat_code</span></h2>
           <p class="text-slate-400 mt-2">Ask the LLM to generate BioLang code. Returns only the code block, stripped of markdown fencing.</p>
-          <pre><code class="language-text">chat_code(description, opts?) -> string</code></pre>
+          <pre><code class="language-text">chat_code(description, context?) -> string</code></pre>
           <pre><code class="language-biolang">let code = chat_code("Read a FASTQ file, compute per-base quality stats, and make a boxplot")
 println(code)
 # lines = read_lines("sample.fastq")

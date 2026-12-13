@@ -284,7 +284,7 @@ ideogram(table({
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">hic_map</span></h2>
           <p class="text-slate-400 mt-2">Hi-C contact map visualization. Renders chromatin interaction frequencies as a triangular or square heatmap.</p>
           <pre><code class="language-text">hic_map(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">hic_map(contact_matrix, {resolution: "10kb", title: "Hi-C chr1"})</code></pre>
+          <pre><code class="language-biolang">hic_map(contact_matrix, {title: "Hi-C chr1, 10 kb bins"})</code></pre>
         </section>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Cancer Genomics</h2>
@@ -379,7 +379,7 @@ oncoprint(muts, {
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">forest_plot</span></h2>
           <p class="text-slate-400 mt-2">Meta-analysis forest plot with effect sizes and confidence intervals. Shows individual study estimates and pooled summary.</p>
           <pre><code class="language-text">forest_plot(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">forest_plot(studies, {effect: "OR", ci_low: "lower", ci_high: "upper", title: "Meta-Analysis"})</code></pre>
+          <pre><code class="language-biolang">forest_plot(studies, {estimate: "or", lower: "ci_low", upper: "ci_high", scale: "log", title: "Meta-analysis"})</code></pre>
         </section>
 
         <section class="mb-12" id="roc_curve">
@@ -417,7 +417,7 @@ sashimi(junctions, {
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">clustered_heatmap</span></h2>
           <p class="text-slate-400 mt-2">Heatmap with hierarchical clustering on rows, columns, or both. Adds dendrograms and reorders axes by similarity. Works with any numeric matrix — especially useful for expression data.</p>
           <pre><code class="language-text">clustered_heatmap(matrix, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">clustered_heatmap(expr_matrix, {cluster_rows: true, cluster_cols: true, title: "Clustered Expression"})</code></pre>
+          <pre><code class="language-biolang">clustered_heatmap(expr_matrix, {order: "hierarchical", title: "Clustered expression"})</code></pre>
         </section>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Sequence &amp; Structure</h2>
