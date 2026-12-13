@@ -58,6 +58,7 @@
         <pre><code class="language-bash">dotnet new console -o hello-genomics
 cd hello-genomics
 dotnet add package BioLang</code></pre>
+        <p>If that stops with <code>401 (Unauthorized)</code>, your computer also has a private NuGet source, for example from work. Run <code>dotnet new nugetconfig</code> in this folder, so that this project uses only nuget.org, and then the last command again.</p>
         <p>Put the code in <code>Program.cs</code>, in place of what is there, and run it:</p>
         <pre><code class="language-bash">dotnet run</code></pre>
 

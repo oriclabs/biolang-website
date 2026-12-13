@@ -59,6 +59,7 @@
         <pre><code class="language-bash">dotnet new console -o fastq-qc
 cd fastq-qc
 dotnet add package BioLang</code></pre>
+        <p>If that stops with <code>401 (Unauthorized)</code>, your computer also has a private NuGet source, for example from work. Run <code>dotnet new nugetconfig</code> in this folder, so that this project uses only nuget.org, and then the last command again.</p>
         <p>
           The program reads <a href="scripts/reads.fastq" download>reads.fastq</a>, a small file made for
           learning. Put it in the folder you run the program from, beside <code>Program.cs</code>.
