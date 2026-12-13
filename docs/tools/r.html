@@ -94,7 +94,8 @@ cpm &lt;- data.frame(
   treat_3 = c(270, 49, 296, 24)
 )
 
-# One label for each sample: 0 is control, 1 is treated.
+# One label for each sample: 0L is control, 1L is treated.
+# The L makes it a whole number; a plain 0 or 1 stops with an error.
 results &lt;- bl$diff_expr(cpm, c(0L, 0L, 0L, 1L, 1L, 1L))
 
 hits &lt;- results[results$padj &lt; 0.05, c("gene", "log2fc", "padj")]

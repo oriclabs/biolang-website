@@ -7,7 +7,7 @@
  *                                   other than the generated builtin methods
  *   docs/tools/<sdk>-builtins.html  every builtin in that SDK's call form
  *
- * for python, r, javascript, dotnet, go, dart and c. Descriptions are the
+ * for python, r, javascript, react-native, dotnet, go, dart and c. Descriptions are the
  * source's doc comments; a public name without one is listed with its
  * signature and "(no description in the source)".
  *
@@ -24,6 +24,7 @@
  *   R       crates/bl-r/R/*.R (roxygen comments) and NAMESPACE
  *   JS/TS   npm/*.d.ts (JSDoc; mcp.d.ts is biolang/mcp), npm/package.json,
  *           npm/wasm-builtins.json
+ *   RN      sdk/react-native/src/*.ts (JSDoc) and package.json
  *   .NET    sdk/dotnet/BioLang/*.cs (/// XML documentation comments)
  *   Go      sdk/go (go/doc, through scripts/sdk-api/godoc.go; needs Go)
  *   Dart    sdk/dart/lib (/// comments)
@@ -669,7 +670,7 @@ function r() {
     sdk, title: "R", guide: "r.html", lang: "r",
     sources: ["crates/bl-r/R/biolang.R", "crates/bl-r/NAMESPACE", "crates/bl-r/DESCRIPTION"],
     install: { lang: "r", code: `install.packages("${pkgName}", repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))` },
-    registry: "After the 1.9.0 release, R-universe will also show the package's manual pages, at <code>https://oriclabs.r-universe.dev/biolang</code>.",
+    registry: "The package's page on R-universe: <a href=\"https://oriclabs.r-universe.dev/biolang\">oriclabs.r-universe.dev/biolang</a>.",
     sections,
     builtins: rows,
     builtinsIntro: [
@@ -863,6 +864,143 @@ function javascript() {
     builtinsIntro: [
       `The JavaScript package runs the WebAssembly build of the engine, which has ${nf(catalog.count)} of BioLang's ${nf(BUILTINS.length)} builtins: not those that write files, start programs or call the bio APIs. Each is a method of a session in camelCase: <code>const bl = await BioLang.create()</code>, then <code>bl.gcContent(seq)</code>, which is <code>bl.callValue("gc_content", [seq])</code>.`,
       "The calls are as <code>generated-session-builtins.d.ts</code> declares them; <code>?</code> marks an optional parameter.",
+    ],
+  };
+}
+
+// ── React Native ────────────────────────────────────────────────────────────
+
+/**
+ * Splits TypeScript source (not declarations) into its statements, or a class
+ * body into its members: each one's declaration with any body or value left
+ * off, the JSDoc above it, and the body.
+ */
+function tsSource(text) {
+  const out = [];
+  let doc = null;
+  let i = 0;
+  const past = (from) => { // past the string or comment at `from`, or null
+    const two = text.slice(from, from + 2);
+    if (two === "//") { const end = text.indexOf("\n", from); return end < 0 ? text.length : end; }
+    if (two === "/*") return text.indexOf("*/", from) + 2;
+    if (!"'\"`".includes(text[from])) return null;
+    let j = from + 1;
+    while (text[j] !== text[from]) j += text[j] === "\\" ? 2 : 1;
+    return j + 1;
+  };
+  while (i < text.length) {
+    if (/\s/.test(text[i])) { i++; continue; }
+    if (text.startsWith("/**", i)) { const end = text.indexOf("*/", i); doc = text.slice(i + 3, end); i = end + 2; continue; }
+    if (text.startsWith("//", i) || text.startsWith("/*", i)) { i = past(i); continue; }
+    const start = i;
+    let depth = 0;
+    let head = -1; // where the declaration ends
+    let body = "";
+    const isType = /^(export\s+)?type\b/.test(text.slice(i, i + 20)) || /^(import|export\s+(type\s+)?[{*])/.test(text.slice(i, i + 20));
+    for (; i < text.length; i++) {
+      const skip = past(i);
+      if (skip !== null) { i = skip - 1; continue; }
+      const c = text[i];
+      if (c === "{" && depth === 0 && head < 0 && !isType && !/[:|]$/.test(text.slice(start, i).trimEnd())) {
+        // The body of a function, class or interface, not an object type.
+        head = i;
+        const open = i;
+        for (let d = 0; i < text.length; i++) {
+          const s = past(i);
+          if (s !== null) { i = s - 1; continue; }
+          if (text[i] === "{") d++;
+          else if (text[i] === "}" && --d === 0) break;
+        }
+        body = text.slice(open + 1, i);
+        i++;
+        break;
+      }
+      if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c)) depth--;
+      else if (c === "=" && depth === 0 && head < 0 && !isType && text[i + 1] !== ">") head = i;
+      else if (c === ";" && depth === 0) { if (head < 0) head = i; i++; break; }
+    }
+    out.push({ text: text.slice(start, head < 0 ? i : head).trim().replace(/\s*\n\s*/g, " ").replace(/\(\s+/g, "(").replace(/,\s*\)/g, ")"),
+      full: text.slice(start, i).trim(), doc, body });
+    doc = null;
+  }
+  return out;
+}
+
+function reactNative() {
+  const sdk = "react-native";
+  const dir = src("sdk", "react-native");
+  const pkg = readJson(path.join(dir, "package.json"));
+  const file = (name) => tsSource(read(path.join(dir, "src", name)));
+  const KIND = /^(?:export\s+)?(class|interface|function|const|type)\s+([\w$]+)/;
+  const make = (st, extra = []) => {
+    const [, kind, name] = st.text.match(KIND);
+    const d = jsDoc(st.doc);
+    let signature = st.text;
+    if (kind === "type") signature = st.full.replace(/;$/, "");
+    if (kind === "const") {
+      // const dna = (data: string): BioSequenceValue => ...
+      const fn = st.full.match(/=\s*(\([^]*?\):\s*[\w<>[\]]+)\s*=>/);
+      signature = fn ? `export function ${name}${fn[1]}` : st.full.replace(/;$/, "");
+    }
+    const members = [];
+    if (kind === "class" || kind === "interface") {
+      for (const m of [...extra, ...tsSource(st.body)]) {
+        if (/^private\b/.test(m.text)) continue;
+        const mname = m.text.replace(/^((static|async|readonly|get|set)\s+)+/, "").match(/^[\w$]+/)[0];
+        const md = jsDoc(m.doc);
+        members.push(item(sdk, { name: mname, qualified: `${name}.${mname}`, id: slug(`${name}-${mname}`), lang: "typescript",
+          signature: m.text.replace(/\basync\s+/, ""), doc: md.blocks, params: md.params.map((p) => ({ name: p.name, text: p.text.trim() })) }));
+      }
+    }
+    return item(sdk, { name, qualified: name, id: slug(`rn-${name}`), lang: "typescript", signature, doc: d.blocks, members });
+  };
+  const named = (list, name) => {
+    const st = list.find((x) => x.text.match(KIND)?.[2] === name);
+    if (!st) throw new Error(`react-native: no ${name} in the source`);
+    return st;
+  };
+  const index = file("index.ts");
+  const session = file("session.ts");
+  const values = file("values.ts");
+  const wire = file("wire.ts");
+  // What apps import as BioLang is index.ts's class: create(), and all that
+  // session.ts's class has. Its constructor is for tests.
+  const base = named(session, "BioLang");
+  const own = tsSource(named(index, "BioLang").body);
+  const bioLang = make({ ...base, text: "export class BioLang", body: base.body.replace(/\/\*\*(?:(?!\*\/)[^])*\*\/\s*constructor\(/, "private constructor(") }, own);
+  const exported = [...read(path.join(dir, "src", "index.ts")).matchAll(/export\s+(?:type\s+)?\{([^}]*)\}\s+from\s+'\.\/(session|wire)'/g)]
+    .flatMap((m) => m[1].split(",").map((n) => ({ name: n.trim().replace(/^type\s+/, ""), from: m[2] }))).filter((n) => n.name);
+  const LOW_LEVEL = ["INTERFACE_VERSION", "BioLangNative"];
+  const from = (which) => exported.filter((n) => n.from === which && !LOW_LEVEL.includes(n.name)).map((n) => make(named(which === "wire" ? wire : session, n.name)));
+  const sections = [
+    { title: "Sessions", id: "sessions", intro: "Open a session with <code>await BioLang.create()</code>. It also has one method per builtin: see <a href=\"react-native-builtins.html\">React Native builtins</a>.",
+      items: [bioLang, ...from("session")] },
+    { title: "Functions of the package", id: "functions", items: index.filter((x) => /^export function/.test(x.text) || /^export async function/.test(x.text)).map((x) => make({ ...x, text: x.text.replace("async ", "") })) },
+    { title: "Values", id: "values", items: values.filter((x) => KIND.test(x.text) && /^export/.test(x.text)).map((x) => make(x)) },
+    { title: "The wire format", id: "wire", intro: "What the package itself uses to talk to the engine. Apps rarely need these.",
+      items: [...LOW_LEVEL.map((n) => make(named(session, n))), ...from("wire")] },
+  ];
+  const gen = read(path.join(dir, "src", "builtins.g.ts"));
+  const real = new Map([...gen.matchAll(/^  \["(\w+)", "(\w+)", \d+, -?\d+\],$/gm)].map((m) => [m[1], m[2]]));
+  const rows = [];
+  const camel = (n) => n.replace(/_([a-z0-9])/g, (_, ch) => ch.toUpperCase());
+  for (const [, method, list] of gen.matchAll(/^  (\w+)\((.*)\): BioJsValue;$/gm)) {
+    const name = real.get(method);
+    if (!name) throw new Error(`react-native: ${method} is not in BUILTIN_METHODS`);
+    const params = splitTop(list).map((p) => p.replace(/^\.\.\.(\w+)\??:.*$/, "...$1").replace(/^(\w+)(\?)?:.*$/, "$1$2"));
+    rows.push({ name, call: `bl.${method}(${params.join(", ")})`, note: method === camel(name) ? undefined : `Named ${method} rather than ${camel(name)}.` });
+  }
+  if (rows.length !== real.size) throw new Error(`react-native: ${rows.length} methods declared, ${real.size} in BUILTIN_METHODS`);
+  return {
+    sdk, title: "React Native", guide: "react-native.html", lang: "typescript",
+    sources: ["index.ts", "session.ts", "values.ts", "wire.ts", "builtins.g.ts"].map((n) => `sdk/react-native/src/${n}`),
+    install: { lang: "bash", code: `npm install ${pkg.name}` },
+    sections,
+    builtins: rows,
+    builtinsIntro: [
+      "Each builtin is a method of a session in camelCase: <code>const bl = await BioLang.create()</code>, then <code>bl.gcContent(dna(\"ATGC\"))</code>, which is <code>bl.callValue(\"gc_content\", [dna(\"ATGC\")])</code>. A failed call throws a <code>BioLangError</code>.",
+      "The methods run on the JavaScript thread. For long work use <code>callValueAsync</code>, which <code>interrupt()</code> can stop. <code>?</code> marks an optional parameter.",
     ],
   };
 }
@@ -1205,7 +1343,7 @@ function go() {
     sdk, title: "Go", guide: "go.html", lang: "go",
     sources: ["sdk/go/biolang.go", "sdk/go/values.go", "sdk/go/native.go", "sdk/go/returns.go", "sdk/go/builtins_gen.go", "sdk/go/go.mod"].filter((f) => fs.existsSync(src(...f.split("/")))),
     install: { lang: "bash", code: `go get ${mod}` },
-    registry: `After the 1.9.0 release, pkg.go.dev will show the same documentation, at <code>https://pkg.go.dev/${esc(mod)}</code>.`,
+    registry: `The same documentation is on <a href="https://pkg.go.dev/${esc(mod)}">pkg.go.dev</a>.`,
     packageDoc: { title: "The package comment", blocks: goDoc(json.doc) },
     sections,
     builtins: rows,
@@ -1329,7 +1467,7 @@ function dart() {
     sdk, title: "Dart and Flutter", short: "Dart", guide: "dart.html", lang: "dart",
     sources: ["sdk/dart/lib/biolang.dart", "sdk/dart/lib/src/session.dart", "sdk/dart/lib/src/values.dart", "sdk/dart/lib/src/builtins.g.dart", "sdk/dart/pubspec.yaml"],
     install: { lang: "bash", code: `dart pub add ${pkgName}` },
-    registry: "After the 1.9.0 release, pub.dev will show the API documentation <code>dart doc</code> makes from the same comments, at <code>https://pub.dev/documentation/biolang/latest/</code>.",
+    registry: "pub.dev has the <a href=\"https://pub.dev/documentation/biolang/latest/\">API documentation</a> <code>dart doc</code> makes from the same comments.",
     packageDoc: { title: "The library comment", blocks: dartDoc(libDoc) },
     sections,
     builtins: rows,
@@ -1382,7 +1520,7 @@ function c() {
 
 // ── Pages ───────────────────────────────────────────────────────────────────
 
-const SDK_ORDER = ["python", "r", "javascript", "dotnet", "go", "dart", "c"];
+const SDK_ORDER = ["python", "r", "javascript", "react-native", "dotnet", "go", "dart", "c"];
 
 function frame({ title, description, active, crumbs, body, script = "" }) {
   return `<!DOCTYPE html>
@@ -1606,7 +1744,7 @@ function builtinsPage(s) {
 
 // ── Main ────────────────────────────────────────────────────────────────────
 
-const EXTRACT = { python, r, javascript, dotnet, go, dart, c };
+const EXTRACT = { python, r, javascript, "react-native": reactNative, dotnet, go, dart, c };
 const pages = new Map();
 const summary = [];
 for (const key of SDK_ORDER) {
