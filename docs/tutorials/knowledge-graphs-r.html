@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Knowledge graphs in R — BioLang</title>
+  <meta name="description" content="Work with a protein network in R: neighbours, hubs, shortest paths, and what falls apart without p53, in ten short steps checked against networkx and igraph.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/knowledge-graphs"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="knowledge-graphs.html" class="hover:text-violet-400">Knowledge Graphs</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-6">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-xs text-slate-500">~30 min</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Knowledge graphs in R</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Proteins work by touching each other, and a graph is the way to ask about that: who touches whom, how far apart two of
+          them are, and what one of them holds together. In ten steps you build the network around p53, the protein that is changed
+          in about half of all cancers, and then take p53 away.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="knowledge-graphs.html">BioLang</a>, <a href="knowledge-graphs-python.html">Python</a>, <strong>R</strong>, <a href="knowledge-graphs-javascript.html">JavaScript</a>, <a href="knowledge-graphs-csharp.html">C#</a>, <a href="knowledge-graphs-go.html">Go</a>, <a href="knowledge-graphs-dart.html">Dart</a>, <a href="knowledge-graphs-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/graphs.R" download class="text-emerald-400 hover:underline">graphs.R</a> and the interactions,
+            <a href="scripts/p53_interactions.tsv" download class="text-emerald-400 hover:underline">p53_interactions.tsv</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/workflows/graphs.R" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need R 4.5 or later.</p>
+        <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>The file holds 29 interactions between 19 human proteins, from <a href="https://string-db.org/" class="text-violet-400 hover:underline">STRING</a> 12.0 (CC BY 4.0).
+          All of them are physical: the two proteins touch. The score says how sure STRING is, and here it is always 0.9 or more.</p>
+        <p>Save the program as <code>graphs.R</code> and run it:</p>
+        <pre><code class="language-bash">Rscript graphs.R</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same ten steps are also written with networkx, and with igraph in R, the tools most people use for this. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the R program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-r"># Knowledge graphs: the proteins around p53, as a network, from R.
+# https://biolang.dev/docs/tutorials/knowledge-graphs.html
+library(biolang)
+
+build &lt;- function(rows) {
+  g &lt;- bl$graph()
+  for (i in seq_len(nrow(rows))) {
+    g &lt;- bl$add_edge(g, rows$protein_a[i], rows$protein_b[i], list(score = rows$score[i]))
+  }
+  g
+}
+
+show_parts &lt;- function(g) {
+  lines &lt;- vapply(bl$connected_components(g), \(part) paste(sort(unlist(part)), collapse = " "), "")
+  writeLines(sort(lines))
+}</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read which proteins touch each other</h2>
+        <p>Each line of the file has two proteins and a score.</p>
+        <p><code>bl$read_tsv</code> gives a data frame.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">interactions &lt;- bl$read_tsv("p53_interactions.tsv")
+cat(nrow(interactions), "interactions\n")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python"># Knowledge graphs: the proteins around p53, as a network, with networkx.
+import csv
+
+import networkx as nx
+
+
+def build(rows):
+    g = nx.Graph()
+    for row in rows:
+        g.add_edge(row["protein_a"], row["protein_b"], score=float(row["score"]))
+    return g
+
+
+def show(g):
+    for line in sorted(" ".join(sorted(part)) for part in nx.connected_components(g)):
+        print(line)
+
+with open("p53_interactions.tsv") as file:
+    interactions = list(csv.DictReader(file, delimiter="\t"))
+print(f"{len(interactions)} interactions")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r"># Knowledge graphs: the proteins around p53, as a network, with igraph.
+suppressPackageStartupMessages(library(igraph))
+
+show_parts &lt;- function(g) {
+  parts &lt;- split(V(g)$name, components(g)$membership)
+  writeLines(sort(vapply(parts, \(part) paste(sort(part), collapse = " "), "")))
+}
+
+interactions &lt;- read.delim("p53_interactions.tsv")
+cat(nrow(interactions), "interactions\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">29 interactions</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Make a graph of the surest ones</h2>
+        <p>With a score of at least 0.95, 22 interactions are left. Adding one also adds its two proteins, so the graph needs nothing else, and all 19 proteins are still in it.</p>
+        <p>A graph is a plain list. <code>bl$add_edge</code> leaves it as it is and gives a new one, so keep what it gives.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">g &lt;- build(interactions[interactions$score &gt;= 0.95, ])
+cat(sprintf("%d proteins, %d interactions\n", bl$node_count(g), bl$edge_count(g)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">g = build(row for row in interactions if float(row["score"]) &gt;= 0.95)
+print(f"{g.number_of_nodes()} proteins, {g.number_of_edges()} interactions")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">g &lt;- graph_from_data_frame(interactions[interactions$score &gt;= 0.95, ], directed = FALSE)
+cat(sprintf("%d proteins, %d interactions\n", vcount(g), ecount(g)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">19 proteins, 22 interactions</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: See what p53 touches</h2>
+        <p>The gene of p53 is called <code>TP53</code>. BAX is not among the four, although p53 is known to switch it on: the graph holds what the file says and nothing more.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">cat("TP53 touches ", paste(bl$neighbors(g, "TP53"), collapse = ", "), "\n", sep = "")
+cat("and BAX:", if (bl$has_edge(g, "TP53", "BAX")) "yes\n" else "no\n")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">print("TP53 touches", ", ".join(sorted(g["TP53"])))
+print("and BAX:", "yes" if g.has_edge("TP53", "BAX") else "no")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">cat("TP53 touches ", paste(sort(neighbors(g, "TP53")$name), collapse = ", "), "\n", sep = "")
+cat("and BAX:", if (are_adjacent(g, "TP53", "BAX")) "yes\n" else "no\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">TP53 touches BCL2, BRCA1, MDM2, RAD51
+and BAX: no</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Find the best connected</h2>
+        <p>BRCA1, not p53, has the most partners here. How well connected a protein looks depends on which ones you ask about, and this set has many that repair DNA.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">degrees &lt;- sapply(sort(unlist(bl$nodes(g))), \(name) bl$degree(g, name))
+best &lt;- head(sort(degrees, decreasing = TRUE), 3)
+cat(paste(names(best), best), sep = "\n")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">degrees = dict(sorted(g.degree()))
+for name in sorted(degrees, key=degrees.get, reverse=True)[:3]:
+    print(name, degrees[name])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">degrees &lt;- degree(g)
+degrees &lt;- degrees[order(-degrees, names(degrees))]
+cat(paste(names(degrees), degrees)[1:3], sep = "\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">BRCA1 6
+RAD51 4
+TP53 4</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Find a way through the network</h2>
+        <p>The shortest way from RB1, which holds back the copying of DNA, to BAX, which starts the death of a cell. It goes through p53.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">cat(paste(bl$shortest_path(g, "RB1", "BAX"), collapse = " - "), "\n", sep = "")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">print(" - ".join(nx.shortest_path(g, "RB1", "BAX")))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">cat(paste(shortest_paths(g, "RB1", "BAX")$vpath[[1]]$name, collapse = " - "), "\n", sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">RB1 - E2F1 - MDM2 - TP53 - BCL2 - BAX</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Find the parts it is made of</h2>
+        <p>Inside a part, every protein can be reached from every other. There are three. The first cuts up a dying cell, and the last one starts the copying of DNA.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">show_parts(g)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">show(g)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">show_parts(g)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">APAF1 CASP3 CASP9 CYCS
+ATM BAX BCL2 BRCA1 BRCA2 CHEK2 E2F1 MDM2 PALB2 RAD51 RB1 TP53
+CCNE1 CDK2 CDKN1A</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Look again with the less sure ones</h2>
+        <p>With all 29, the part that cuts up the cell joins the large one, so a limit you choose can change the answer. CDKN1A is still not connected to p53, though it is one of the best known things p53 controls. p53 switches on its <em>gene</em>, and that is not two proteins touching.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">show_parts(build(interactions))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">show(build(interactions))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">show_parts(graph_from_data_frame(interactions, directed = FALSE))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">APAF1 ATM BAX BCL2 BRCA1 BRCA2 CASP3 CASP9 CHEK2 CYCS E2F1 MDM2 PALB2 RAD51 RB1 TP53
+CCNE1 CDK2 CDKN1A</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Take p53 away</h2>
+        <p>The large part falls into three, and each has its own work: BRCA1 and its neighbours repair DNA, BAX and BCL2 decide whether the cell dies, and E2F1, MDM2 and RB1 control its growth. This is why losing p53 does so much harm.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">show_parts(bl$remove_node(g, "TP53"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">without = g.copy()
+without.remove_node("TP53")
+show(without)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">show_parts(delete_vertices(g, "TP53"))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">APAF1 CASP3 CASP9 CYCS
+ATM BRCA1 BRCA2 CHEK2 PALB2 RAD51
+BAX BCL2
+CCNE1 CDK2 CDKN1A
+E2F1 MDM2 RB1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Look at one part by itself</h2>
+        <p>Four proteins can have at most six interactions, and these four have all six. They work as one group to repair DNA that is broken right through.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">repair &lt;- bl$subgraph(g, c("BRCA1", "BRCA2", "PALB2", "RAD51"))
+cat(sprintf("%d proteins, %d interactions\n", bl$node_count(repair), bl$edge_count(repair)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">repair = g.subgraph(["BRCA1", "BRCA2", "PALB2", "RAD51"])
+print(f"{repair.number_of_nodes()} proteins, {repair.number_of_edges()} interactions")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">repair &lt;- induced_subgraph(g, c("BRCA1", "BRCA2", "PALB2", "RAD51"))
+cat(sprintf("%d proteins, %d interactions\n", vcount(repair), ecount(repair)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">4 proteins, 6 interactions</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10: Ask who controls whom</h2>
+        <p>Here the edges have a direction, and the script names them itself. p53 switches on CDKN1A, which stops CDK2, and so on down to CCNE1, which starts the copying of DNA. There is no way back: a signal goes along the arrows only.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/graphs.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">from &lt;- c("TP53", "MDM2", "TP53", "CDKN1A", "CDK2", "RB1", "E2F1", "CCNE1")
+to &lt;- c("MDM2", "TP53", "CDKN1A", "CDK2", "RB1", "E2F1", "CCNE1", "CDK2")
+controls &lt;- bl$graph(TRUE) # with a direction
+for (i in seq_along(from)) controls &lt;- bl$add_edge(controls, from[i], to[i])
+cat(paste(bl$shortest_path(controls, "TP53", "CCNE1"), collapse = " &gt; "), "\n", sep = "")
+way &lt;- bl$shortest_path(controls, "CCNE1", "TP53")
+cat("back: ", if (is.null(way)) "no way" else paste(way, collapse = " &gt; "), "\n", sep = "")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="networkx">
+            <pre><code class="language-python">controls = nx.DiGraph([("TP53", "MDM2"), ("MDM2", "TP53"), ("TP53", "CDKN1A"), ("CDKN1A", "CDK2"),
+                       ("CDK2", "RB1"), ("RB1", "E2F1"), ("E2F1", "CCNE1"), ("CCNE1", "CDK2")])
+print(" &gt; ".join(nx.shortest_path(controls, "TP53", "CCNE1")))
+if nx.has_path(controls, "CCNE1", "TP53"):
+    print("back:", " &gt; ".join(nx.shortest_path(controls, "CCNE1", "TP53")))
+else:
+    print("back: no way")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="igraph">
+            <pre><code class="language-r">controls &lt;- make_graph(c("TP53", "MDM2", "MDM2", "TP53", "TP53", "CDKN1A", "CDKN1A", "CDK2",
+                         "CDK2", "RB1", "RB1", "E2F1", "E2F1", "CCNE1", "CCNE1", "CDK2"))
+cat(paste(shortest_paths(controls, "TP53", "CCNE1")$vpath[[1]]$name, collapse = " &gt; "), "\n", sep = "")
+way &lt;- suppressWarnings(shortest_paths(controls, "CCNE1", "TP53"))$vpath[[1]]$name
+cat("back: ", if (length(way) == 0) "no way" else paste(way, collapse = " &gt; "), "\n", sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">TP53 &gt; CDKN1A &gt; CDK2 &gt; RB1 &gt; E2F1 &gt; CCNE1
+back: no way</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li><a href="../tools/r.html" class="text-violet-400 hover:underline">The R guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/r-builtins.html" class="text-violet-400 hover:underline">Every function you can call from R</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="databases-r.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Databases</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
