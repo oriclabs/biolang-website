@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variants in C# — BioLang</title>
+  <meta name="description" content="Read a VCF file, count, filter, place variants in genes and save the good ones in C#, in nine short steps, with every answer checked against pandas and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/variant-analysis"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="variant-analysis.html" class="hover:text-violet-400">Variant Analysis</a><span class="mx-2">/</span>
+        <span class="text-slate-300">C#</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~30 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Variants in C#</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          A variant is a place where someone's DNA differs from the reference genome. A variant caller writes
+          them to a VCF file, good and doubtful ones together. In nine steps you read such a file, keep the
+          variants you can trust, and find the genes they are in.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="variant-analysis.html">BioLang</a>, <a href="variant-analysis-python.html">Python</a>, <a href="variant-analysis-r.html">R</a>, <a href="variant-analysis-javascript.html">JavaScript</a>, <strong>C#</strong>, <a href="variant-analysis-go.html">Go</a>, <a href="variant-analysis-dart.html">Dart</a>, <a href="variant-analysis-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/PatientVariants.cs" download class="text-emerald-400 hover:underline">PatientVariants.cs</a> and the variants,
+            <a href="scripts/patient.vcf" download class="text-emerald-400 hover:underline">patient.vcf</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/dotnet/Formats/PatientVariants.cs" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need the .NET 8 SDK or later.</p>
+        <pre><code class="language-bash">dotnet new console -o variants
+cd variants
+dotnet add package BioLang</code></pre>
+        <p>If that stops with <code>401 (Unauthorized)</code>, your computer also has a private NuGet source, for example from work. Run <code>dotnet new nugetconfig</code> in this folder, so that this project uses only nuget.org, and then the last command again.</p>
+        <p>
+          The program reads <a href="scripts/patient.vcf" download>patient.vcf</a>, a small file with 16 variants
+          of one person, made for learning. Put it in the folder you run the program from, beside <code>Program.cs</code>.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Put the code in <code>Program.cs</code>, in place of what is there, and run it:</p>
+        <pre><code class="language-bash">dotnet run</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with pandas and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the C# program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-csharp">// Variants: read, count, filter, place in genes and save, from C#.
+// https://biolang.dev/docs/tutorials/variant-analysis.html
+using System.Globalization;
+using System.Text.Json.Nodes;
+using BioLang;
+
+using var bl = new Session();
+string Fixed(JsonNode? x, int digits) =&gt; ((double)x!).ToString("F" + digits, CultureInfo.InvariantCulture);
+// How often each value of a column occurs, as text: "chr1 6, chr2 3".
+string Counts(JsonNode? table, string column) =&gt;
+    string.Join(", ", bl.CountBy(table, column)!.AsArray().Select(n =&gt; $"{n!["key"]} {n["count"]}"));</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
+        <p>Each variant has a chromosome, a position, the base in the reference and the base found instead. The quality says how sure the caller is. The genotype covers both copies of the chromosome: 0 is the reference and 1 is the new base, so 0/1 means that one copy has changed. Turn the variants into a table, and everything you know about tables works here too.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var variants = bl.ToTable(bl.ReadVcf("patient.vcf"));
+string First(string column) =&gt; bl.Col(variants, column)[0]!.ToString();
+Console.WriteLine($"variants {bl.Nrow(variants)}");
+Console.WriteLine($"first {First("chrom")}:{First("pos")} {First("ref")}&gt;{First("alt")}");
+Console.WriteLine($"quality {Fixed(bl.Col(variants, "qual")[0], 0)} genotype {First("genotype")}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">import pandas as pd
+
+TRANSITIONS = {("A", "G"), ("G", "A"), ("C", "T"), ("T", "C")}
+
+
+# Every new base of every place that has one: A&gt;C,G is two.
+def snps(table):
+    return [(r.REF, alt) for r in table.itertuples() for alt in r.ALT.split(",") if len(r.REF) == len(alt) == 1]
+
+
+def counts(column):
+    return ", ".join(f"{key} {n}" for key, n in column.value_counts(sort=False).sort_values(ascending=False, kind="stable").items())
+
+with open("patient.vcf") as handle:
+    skip = sum(line.startswith("##") for line in handle)
+variants = pd.read_csv("patient.vcf", sep="\t", skiprows=skip).rename(columns={"#CHROM": "CHROM"})
+first = variants.iloc[0]
+print(f"variants {len(variants)}")
+print(f"first {first['CHROM']}:{first['POS']} {first['REF']}&gt;{first['ALT']}")
+print(f"quality {first['QUAL']:.0f} genotype {first['patient1']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># https://biolang.dev/docs/tutorials/variant-analysis.html
+suppressPackageStartupMessages(library(VariantAnnotation))
+
+# A count of each value, most frequent first: "chr1 6, chr2 3".
+counts &lt;- function(x) {
+  n &lt;- table(factor(x, unique(x)))
+  n &lt;- n[order(-n)]
+  paste(names(n), n, collapse = ", ")
+}
+
+variants &lt;- readVcf("patient.vcf")
+genotype &lt;- geno(variants)$GT[, 1]
+cat(sprintf("variants %d\n", length(variants)))
+cat(sprintf("first %s:%d %s&gt;%s\n", seqnames(variants)[1], start(variants)[1], ref(variants)[1], alt(variants)[[1]]))
+cat(sprintf("quality %.0f genotype %s\n", qual(variants)[1], genotype[1]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">variants 16
+first chr1:10120 A&gt;G
+quality 50 genotype 0/1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: What kinds are there?</h2>
+        <p>A SNP is one base changed into another. An indel adds or removes bases. This counts every new allele, so a place where both copies changed in different ways counts twice: 16 places give 17.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var stats = bl.VariantStats(variants);
+Console.WriteLine($"SNPs {stats["snp"]} indels {stats["indel"]}");
+Console.WriteLine($"places with two new alleles {stats["multiallelic"]}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">alleles = variants["ALT"].str.split(",")
+print(f"SNPs {len(snps(variants))} indels {alleles.str.len().sum() - len(snps(variants))}")
+print(f"places with two new alleles {(alleles.str.len() == 2).sum()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">each &lt;- expand(variants) # one row for each new allele
+cat(sprintf("SNPs %d indels %d\n", sum(isSNV(each)), sum(isIndel(each))))
+cat(sprintf("places with two new alleles %d\n", sum(lengths(alt(variants)) == 2)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">SNPs 14 indels 3
+places with two new alleles 1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Keep the calls you can trust</h2>
+        <p>The caller marks its own doubts: keep the variants it passed. Then ask for a quality of at least 30, which is one chance in 1,000 of being wrong.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var passed = bl.FilterPass(variants);
+var good = bl.VcfFilter(passed, 30);
+Console.WriteLine($"passed {bl.Nrow(passed)}");
+Console.WriteLine($"quality 30 or more {bl.Nrow(good)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">passed = variants[variants["FILTER"] == "PASS"]
+good = passed[passed["QUAL"] &gt;= 30]
+print(f"passed {len(passed)}")
+print(f"quality 30 or more {len(good)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">passed &lt;- variants[filt(variants) == "PASS"]
+good &lt;- passed[qual(passed) &gt;= 30]
+cat(sprintf("passed %d\n", length(passed)))
+cat(sprintf("quality 30 or more %d\n", length(good)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">passed 14
+quality 30 or more 13</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: How many reads are behind each one?</h2>
+        <p>DP, the depth, is how many reads cover the place. With only a few reads, chance can look like a variant, so leave out those with fewer than 10. <code>allele_freq</code> takes the number out of the INFO column; without the <code>DP</code> it gives AF, the share of the reads with the new base.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var depth = bl.AlleleFreq(good, "DP").Select(d =&gt; (double)d!).ToArray(); // the DP number of each variant
+var withDepth = bl.BindCols(good, Wire.Columns(("depth", depth)));
+var few = bl.FilterBy(withDepth, "depth", "&lt;", 10);
+for (var i = 0; i &lt; (int)bl.Nrow(few)!; i++)
+    Console.WriteLine($"too few reads {bl.Col(few, "chrom")[i]}:{bl.Col(few, "pos")[i]} {Fixed(bl.Col(few, "depth")[i], 0)}");
+var kept = bl.FilterBy(withDepth, "depth", "&gt;=", 10);
+Console.WriteLine($"mean depth {Fixed(depth.Average(), 1)}");
+Console.WriteLine($"kept {bl.Nrow(kept)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">good = good.assign(depth=good["INFO"].str.extract(r"DP=(\d+)", expand=False).astype(int))
+for r in good[good["depth"] &lt; 10].itertuples():
+    print(f"too few reads {r.CHROM}:{r.POS} {r.depth}")
+kept = good[good["depth"] &gt;= 10]
+print(f"mean depth {good['depth'].mean():.1f}")
+print(f"kept {len(kept)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">depth &lt;- info(good)$DP
+few &lt;- good[depth &lt; 10]
+cat(sprintf("too few reads %s:%d %d\n", seqnames(few), start(few), info(few)$DP), sep = "")
+kept &lt;- good[depth &gt;= 10]
+cat(sprintf("mean depth %.1f\n", mean(depth)))
+cat(sprintf("kept %d\n", length(kept)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">too few reads chr2:22310 8
+mean depth 31.2
+kept 12</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Transitions and transversions</h2>
+        <p>Changes between A and G, or between C and T, are transitions; all others are transversions. Transitions are more common in nature. Over a whole human genome the ratio is about 2, and a much lower one is a sign of false calls. With 12 variants it does not mean much yet.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var changes = bl.VariantStats(kept);
+Console.WriteLine($"transitions {changes["transitions"]} transversions {changes["transversions"]} ratio {Fixed(changes["ts_tv_ratio"], 2)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">changes = [pair in TRANSITIONS for pair in snps(kept)]
+ti, tv = sum(changes), len(changes) - sum(changes)
+print(f"transitions {ti} transversions {tv} ratio {ti / tv:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">each &lt;- expand(kept)
+ti &lt;- sum(isTransition(each))
+tv &lt;- sum(isSNV(each)) - ti
+cat(sprintf("transitions %d transversions %d ratio %.2f\n", ti, tv, ti / tv))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">transitions 8 transversions 2 ratio 4.00</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: One copy or both?</h2>
+        <p>A variant is homozygous when both copies of the chromosome have the same new base, 1/1, and heterozygous when the two copies differ, 0/1. The genotype 1/2 is the place with two new alleles. Its copies differ, so it counts as heterozygous. One person usually has more heterozygous variants than homozygous ones.</p>
+        <p><code>CountBy</code> gives records with a <code>key</code> and a <code>count</code>, most frequent first. <code>Counts</code>, in the setup, makes one line of them.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">Console.WriteLine($"genotypes {Counts(kept, "genotype")}");
+Console.WriteLine($"heterozygous to homozygous {Fixed(bl.HetHomRatio(kept), 2)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">two = (kept["patient1"] == "1/1").sum()
+print(f"genotypes {counts(kept['patient1'])}")
+print(f"heterozygous to homozygous {(len(kept) - two) / two:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">genotype &lt;- geno(kept)$GT[, 1]
+two &lt;- sum(genotype == "1/1")
+cat(sprintf("genotypes %s\n", counts(genotype)))
+cat(sprintf("heterozygous to homozygous %.2f\n", (length(genotype) - two) / two))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genotypes 0/1 7, 1/1 4, 1/2 1
+heterozygous to homozygous 2.00</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Count for each chromosome</h2>
+        <p>Count the rows for each value of a column.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">Console.WriteLine(Counts(kept, "chrom"));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">print(counts(kept["CHROM"]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("%s\n", counts(as.character(seqnames(kept)))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">chr1 6, chr2 3, chrX 3</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Which genes are they in?</h2>
+        <p>Put the variants beside a list of genes and keep the overlaps. Take care with the positions: VCF counts from 1, while gene files in BED format count from 0 and leave the end out. So a variant at 100 goes from 99 to 100. The genes here are made up.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var genes = Wire.Columns(
+    ("gene", new[] { "GENE1", "GENE2", "GENE3", "GENE4" }),
+    ("chrom", new[] { "chr1", "chr1", "chr2", "chrX" }),
+    ("start", new[] { 10000, 12400, 23500, 33500 }),
+    ("end", new[] { 10800, 14200, 26000, 35000 }));
+var end = bl.Col(kept, "pos").Select(p =&gt; (int)p!).ToArray();
+var placed = bl.BindCols(kept, Wire.Columns(("start", end.Select(p =&gt; p - 1).ToArray()), ("end", end)));
+var hits = bl.BedIntersect(placed, genes, new JsonObject { ["keep_b"] = true });
+Console.WriteLine($"in a gene {bl.Nrow(hits)} of {bl.Nrow(kept)}");
+Console.WriteLine(Counts(hits, "b_gene"));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">genes = pd.DataFrame({
+    "gene": ["GENE1", "GENE2", "GENE3", "GENE4"],
+    "CHROM": ["chr1", "chr1", "chr2", "chrX"],
+    "start": [10000, 12400, 23500, 33500],
+    "end": [10800, 14200, 26000, 35000],
+})
+pairs = kept.merge(genes, on="CHROM")
+hits = pairs[(pairs["POS"] &gt; pairs["start"]) &amp; (pairs["POS"] &lt;= pairs["end"])]
+print(f"in a gene {len(hits)} of {len(kept)}")
+print(counts(hits["gene"]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">genes &lt;- GRanges(
+  c("chr1", "chr1", "chr2", "chrX"),
+  IRanges(c(10001, 12401, 23501, 33501), c(10800, 14200, 26000, 35000)), # GRanges count from 1
+  gene = c("GENE1", "GENE2", "GENE3", "GENE4")
+)
+hits &lt;- suppressWarnings(findOverlaps(resize(rowRanges(kept), 1), genes))
+cat(sprintf("in a gene %d of %d\n", length(hits), length(kept)))
+cat(sprintf("%s\n", counts(genes$gene[subjectHits(hits)])))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">in a gene 7 of 12
+GENE1 2, GENE2 2, GENE3 2, GENE4 1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the good ones</h2>
+        <p>Write the variants you kept to a new VCF file, and read it back to check.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">bl.WriteVcf(kept, "kept.vcf");
+Console.WriteLine($"saved {bl.Len(bl.ReadVcf("kept.vcf"))} variants");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">kept.drop(columns="depth").rename(columns={"CHROM": "#CHROM"}).to_csv("kept.vcf", sep="\t", index=False)
+print(f"saved {len(pd.read_csv('kept.vcf', sep='	'))} variants")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">invisible(writeVcf(kept, "kept.vcf"))
+cat(sprintf("saved %d variants\n", length(readVcf("kept.vcf"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 12 variants</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="rnaseq-de.html" class="text-violet-400 hover:underline">RNA-seq differential expression</a>, written in BioLang.</li>
+            <li><a href="../tools/dotnet.html" class="text-violet-400 hover:underline">The .NET guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/dotnet-builtins.html" class="text-violet-400 hover:underline">Every function you can call from C#</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="statistics-csharp.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Statistics</a>
+        <a href="rnaseq-de.html" class="text-violet-400 hover:text-violet-300 text-sm">RNA-seq DE &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
