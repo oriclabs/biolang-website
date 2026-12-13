@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello Genomics in C# — BioLang</title>
+  <meta name="description" content="Start bioinformatics in C#: GC content, reverse complement, transcription and translation in ten short steps, checked against Biopython and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/hello-genomics-csharp"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="hello-genomics.html" class="hover:text-violet-400">Hello Genomics</a><span class="mx-2">/</span>
+        <span class="text-slate-300">C#</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400">Beginner</span>
+          <span class="text-sm text-slate-500">~15 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Hello Genomics in C#</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Your first steps in bioinformatics, in a language you already know. In ten short steps you go
+          from one DNA sequence to a small report. You do not need to know any biology first, or any
+          BioLang.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="hello-genomics.html">BioLang</a>, <a href="hello-genomics-python.html">Python</a>, <a href="hello-genomics-r.html">R</a>, <a href="hello-genomics-javascript.html">JavaScript</a>, <strong>C#</strong>, <a href="hello-genomics-go.html">Go</a>, <a href="hello-genomics-dart.html">Dart</a>, <a href="hello-genomics-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/HelloGenomics.cs" download class="text-emerald-400 hover:underline">HelloGenomics.cs</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/dotnet/Sequences/HelloGenomics.cs" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need the .NET 8 SDK or later.</p>
+        <pre><code class="language-bash">dotnet new console -o hello-genomics
+cd hello-genomics
+dotnet add package BioLang</code></pre>
+        <p>Put the code in <code>Program.cs</code>, in place of what is there, and run it:</p>
+        <pre><code class="language-bash">dotnet run</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same ten steps are also written with Biopython and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the C# program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-csharp">// Hello Genomics: the ten steps of the first BioLang tutorial, from C#.
+// https://biolang.dev/docs/tutorials/hello-genomics.html
+using System.Globalization;
+using System.Text.Json.Nodes;
+using BioLang;
+
+using var bl = new Session();
+
+// A value of no fixed kind comes back as JSON; a DNA sequence is {"$dna": "ATG"}.
+string Bases(JsonNode? dna) =&gt; (string)dna!["$dna"]!;
+string Fixed(double x, int digits) =&gt; x.ToString("F" + digits, CultureInfo.InvariantCulture);
+string Bool(bool b) =&gt; b ? "true" : "false";</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Create your first DNA sequence</h2>
+        <p>Start with a short piece of DNA, its length, and what kind of molecule it is. BioLang knows DNA, RNA and protein apart, and refuses letters that are not DNA codes.</p>
+        <p>Function names are in PascalCase here, so <code>gc_content</code> is <code>GcContent</code>.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var seq = new Dna("ATGCGATCGATCGATCG");
+Console.WriteLine($"sequence {seq}");
+Console.WriteLine($"length {bl.Len(seq)}");
+Console.WriteLine($"type {bl.Type(seq)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction, nt_search
+
+
+# Biopython's Seq carries no alphabet, so the kind is told from the letters.
+def molecule_type(s):
+    letters = set(str(s))
+    if letters &lt;= set("ACGTN"):
+        return "DNA"
+    if letters &lt;= set("ACGUN"):
+        return "RNA"
+    return "Protein"
+
+seq = Seq("ATGCGATCGATCGATCG")
+print(f"sequence {seq}")
+print(f"length {len(seq)}")
+print(f"type {molecule_type(seq)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">suppressPackageStartupMessages(library(Biostrings))
+
+# Biostrings keeps the kind in the class: DNAString, RNAString or AAString.
+molecule_type &lt;- function(s) {
+  c(DNAString = "DNA", RNAString = "RNA", AAString = "Protein")[[class(s)[1]]]
+}
+gc_content &lt;- function(s) as.numeric(letterFrequency(s, "GC") / letterFrequency(s, "ACGT"))
+# BioLang translates the whole codons and stops at the first stop codon;
+# Biostrings writes a stop as "*" and goes on, so the protein is cut there.
+# no.init.codon = TRUE: a leading TTG or CTG is not turned into M.
+translate_to_stop &lt;- function(rna) {
+  codons &lt;- subseq(rna, start = 1, end = length(rna) %/% 3 * 3)
+  AAString(sub("[*].*$", "", as.character(translate(codons, no.init.codon = TRUE))))
+}
+say &lt;- function(...) cat(..., "\n", sep = "")
+
+seq &lt;- DNAString("ATGCGATCGATCGATCG")
+say("sequence ", as.character(seq))
+say("length ", length(seq))
+say("type ", molecule_type(seq))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">sequence ATGCGATCGATCGATCG
+length 17
+type DNA</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Base composition and GC content</h2>
+        <p>Count each base, then find the GC content: the share of bases that are G or C. It is a number from 0 to 1. The AT content is what is left.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var counts = bl.BaseCounts(seq);
+Console.WriteLine($"base_counts A {counts["A"]} C {counts["C"]} G {counts["G"]} T {counts["T"]}");
+var gc = bl.GcContent(seq);
+Console.WriteLine($"gc_content {Fixed(gc, 4)}");
+Console.WriteLine($"at_content {Fixed(1 - gc, 4)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">print(f"base_counts A {seq.count('A')} C {seq.count('C')} G {seq.count('G')} T {seq.count('T')}")
+gc = gc_fraction(seq)
+print(f"gc_content {gc:.4f}")
+print(f"at_content {1.0 - gc:.4f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">counts &lt;- letterFrequency(seq, c("A", "C", "G", "T"))
+cat(sprintf("base_counts A %d C %d G %d T %d\n",
+            counts[["A"]], counts[["C"]], counts[["G"]], counts[["T"]]))
+gc &lt;- gc_content(seq)
+cat(sprintf("gc_content %.4f\n", gc))
+cat(sprintf("at_content %.4f\n", 1 - gc))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">base_counts A 4 C 4 G 5 T 4
+gc_content 0.5294
+at_content 0.4706</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Reverse complement</h2>
+        <p>The two strands of DNA run in opposite directions. The reverse complement is the other strand: each base swapped for its partner (A with T, C with G), read backwards. Doing it twice brings you back to the start.</p>
+        <p><code>ReverseComplement</code> can return DNA or RNA, so it comes back as JSON. The small <code>Bases</code> function from the setup takes out the letters.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var forward = new Dna("ATGCGATCG");
+var revcomp = bl.ReverseComplement(forward);
+Console.WriteLine($"reverse_complement {Bases(revcomp)}");
+Console.WriteLine($"round_trip {Bool(Bases(bl.ReverseComplement(revcomp)) == forward.Seq)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">forward = Seq("ATGCGATCG")
+revcomp = forward.reverse_complement()
+print(f"reverse_complement {revcomp}")
+print(f"round_trip {str(revcomp.reverse_complement() == forward).lower()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">forward &lt;- DNAString("ATGCGATCG")
+revcomp &lt;- reverseComplement(forward)
+say("reverse_complement ", as.character(revcomp))
+say("round_trip ", tolower(reverseComplement(revcomp) == forward))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">reverse_complement CGATCGCAT
+round_trip true</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Transcription: DNA to RNA</h2>
+        <p>Transcription copies DNA into RNA, where U takes the place of T.</p>
+        <p><code>Transcribe</code> always returns RNA, so its result has a type of its own and prints its letters.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var rna = bl.Transcribe(forward);
+Console.WriteLine($"transcription {rna}");
+Console.WriteLine($"type {bl.Type(rna)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">rna = forward.transcribe()
+print(f"transcription {rna}")
+print(f"type {molecule_type(rna)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">rna &lt;- RNAString(forward)
+say("transcription ", as.character(rna))
+say("type ", molecule_type(rna))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">transcription AUGCGAUCG
+type RNA</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Translation: RNA to protein</h2>
+        <p>Translation reads the RNA three bases at a time. Each three, a codon, stands for one amino acid. It ends at the first stop codon, here UGA, which is not part of the protein.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var shortProtein = bl.Translate(bl.Transcribe(new Dna("ATGGCTAGCAAATGA")));
+Console.WriteLine($"translation {shortProtein}");
+Console.WriteLine($"type {bl.Type(shortProtein)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">protein = Seq("ATGGCTAGCAAATGA").transcribe().translate(to_stop=True)
+print(f"translation {protein}")
+print(f"type {molecule_type(protein)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">protein &lt;- translate_to_stop(RNAString(DNAString("ATGGCTAGCAAATGA")))
+say("translation ", as.character(protein))
+say("type ", molecule_type(protein))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">translation MASK
+type Protein</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Slicing</h2>
+        <p>Take part of a sequence with a start and an end. Positions count from 0, and the end is left out, so 0 to 3 is the first codon.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">Console.WriteLine($"first_five {Bases(bl.Slice(seq, 0, 5))}");
+Console.WriteLine($"rest {Bases(bl.Slice(seq, 5, bl.Len(seq)))}");
+Console.WriteLine($"first_codon {Bases(bl.Slice(seq, 0, 3))}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">print(f"first_five {seq[0:5]}")
+print(f"rest {seq[5:len(seq)]}")
+print(f"first_codon {seq[0:3]}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">say("first_five ", as.character(subseq(seq, start = 1, end = 5)))
+say("rest ", as.character(subseq(seq, start = 6, end = length(seq))))
+say("first_codon ", as.character(subseq(seq, start = 1, end = 3)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">first_five ATGCG
+rest ATCGATCGATCG
+first_codon ATG</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Classifying a sequence</h2>
+        <p>Use what you measured to make a decision. Genes usually start with the codon ATG, so check for that too.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">gc = bl.GcContent(forward);
+var gcClass = gc &gt; 0.6 ? "high GC" : gc &gt; 0.4 ? "medium GC" : "low GC";
+Console.WriteLine($"class {gcClass}");
+bool StartsWithAtg(Dna s) =&gt; Bases(bl.Slice(s, 0, 3)) == "ATG";
+Console.WriteLine($"starts_with_ATG {Bool(StartsWithAtg(forward))}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">gc = gc_fraction(forward)
+gc_class = "high GC" if gc &gt; 0.6 else "medium GC" if gc &gt; 0.4 else "low GC"
+print(f"class {gc_class}")
+print(f"starts_with_ATG {str(forward[0:3] == Seq('ATG')).lower()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">gc &lt;- gc_content(forward)
+say("class ", if (gc &gt; 0.6) "high GC" else if (gc &gt; 0.4) "medium GC" else "low GC")
+starts_with_atg &lt;- function(s) tolower(subseq(s, start = 1, end = 3) == DNAString("ATG"))
+say("starts_with_ATG ", starts_with_atg(forward))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">class medium GC
+starts_with_ATG true</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Putting it together: a small report</h2>
+        <p>Now a longer sequence. The report has its length, GC content and protein, where ATG appears, and a small bar chart of its bases. The sequence has 37 bases, so the last one is not a whole codon and is not translated.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">var gene = new Dna("ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA");
+var protein = bl.Translate(bl.Transcribe(gene));
+var starts = bl.FindMotif(gene, new Dna("ATG"));
+Console.WriteLine($"report length {bl.Len(gene)} bp");
+Console.WriteLine($"report GC {Fixed(bl.GcContent(gene) * 100, 2)}%");
+Console.WriteLine($"report protein {protein} ({bl.Len(protein)} aa)");
+Console.WriteLine($"report ATG sites [{string.Join(", ", starts)}]");
+counts = bl.BaseCounts(gene);
+foreach (var b in new[] { "A", "T", "G", "C" })
+    Console.WriteLine($"{b} {new string('#', (int)counts[b]!)} ({counts[b]})");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">gene = Seq("ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA")
+length = len(gene)
+# The last base is not a whole codon, so it is left out of the translation.
+protein = gene[: length // 3 * 3].transcribe().translate(to_stop=True)
+starts = nt_search(str(gene), "ATG")[1:]  # the pattern comes first
+print(f"report length {length} bp")
+print(f"report GC {gc_fraction(gene) * 100:.2f}%")
+print(f"report protein {protein} ({len(protein)} aa)")
+print(f"report ATG sites [{', '.join(str(p) for p in starts)}]")
+for base in "ATGC":
+    count = gene.count(base)
+    print(f"{base} {'#' * count} ({count})")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">gene &lt;- DNAString("ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA")
+protein &lt;- translate_to_stop(RNAString(gene))
+starts &lt;- start(matchPattern("ATG", gene)) - 1L  # counted from 0, as BioLang does
+say("report length ", length(gene), " bp")
+cat(sprintf("report GC %.2f%%\n", gc_content(gene) * 100))
+say("report protein ", as.character(protein), " (", length(protein), " aa)")
+say("report ATG sites [", paste(starts, collapse = ", "), "]")
+counts &lt;- letterFrequency(gene, c("A", "T", "G", "C"))
+for (base in c("A", "T", "G", "C")) {
+  say(base, " ", strrep("#", counts[[base]]), " (", counts[[base]], ")")
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">report length 37 bp
+report GC 48.65%
+report protein MASKFPGIDRSM (12 aa)
+report ATG sites [0, 33]
+A ########## (10)
+T ######### (9)
+G ########## (10)
+C ######## (8)</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Joining sequences</h2>
+        <p>Build a sequence piece by piece.</p>
+        <p><code>Concat</code> joins two sequences and gives a new one.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">JsonNode? result = new Dna("ATG");
+foreach (var codon in new[] { "GCT", "TAA" })
+    result = bl.Concat(result, new Dna(codon));
+Console.WriteLine($"joined {Bases(result)}");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">result = Seq("ATG")
+for codon in ["GCT", "TAA"]:
+    result = result + Seq(codon)
+print(f"joined {result}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">result &lt;- DNAString("ATG")
+for (codon in c("GCT", "TAA")) result &lt;- xscat(result, DNAString(codon))
+say("joined ", as.character(result))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">joined ATGGCTTAA</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10: A function of your own</h2>
+        <p>Put the steps you repeat into a function, and use it on several sequences.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/hello_genomics.txt">
+          <div class="code-tab-pane" data-lang="C#">
+            <pre><code class="language-csharp">string ClassifyGc(Dna s) =&gt; bl.GcContent(s) switch
+{
+    &gt;= 0.6 =&gt; "high",
+    &gt;= 0.4 =&gt; "medium",
+    _ =&gt; "low",
+};
+foreach (var letters in new[] { "ATGCCCGGGAAATTT", "GGCGCGCGCGCGCGC", "AAATTTAAATTTAAAT" })
+{
+    var s = new Dna(letters);
+    Console.WriteLine($"summary length {bl.Len(s)} GC {ClassifyGc(s)} start {Bool(StartsWithAtg(s))}");
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">def classify_gc(s):
+    gc = gc_fraction(s)
+    return "high" if gc &gt;= 0.6 else "medium" if gc &gt;= 0.4 else "low"
+
+
+for s in [Seq("ATGCCCGGGAAATTT"), Seq("GGCGCGCGCGCGCGC"), Seq("AAATTTAAATTTAAAT")]:
+    has_start = str(s[0:3] == Seq("ATG")).lower()
+    print(f"summary length {len(s)} GC {classify_gc(s)} start {has_start}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">classify_gc &lt;- function(s) {
+  gc &lt;- gc_content(s)
+  if (gc &gt;= 0.6) "high" else if (gc &gt;= 0.4) "medium" else "low"
+}
+for (letters in c("ATGCCCGGGAAATTT", "GGCGCGCGCGCGCGC", "AAATTTAAATTTAAAT")) {
+  s &lt;- DNAString(letters)
+  say("summary length ", length(s), " GC ", classify_gc(s), " start ", starts_with_atg(s))
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">summary length 15 GC medium start true
+summary length 15 GC high start false
+summary length 16 GC low start false</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li><a href="../tools/dotnet.html" class="text-violet-400 hover:underline">The .NET guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/dotnet-builtins.html" class="text-violet-400 hover:underline">Every function you can call from C#</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Tutorials Index</a>
+        <a href="../tools/dotnet.html" class="text-violet-400 hover:text-violet-300 text-sm">.NET guide &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
