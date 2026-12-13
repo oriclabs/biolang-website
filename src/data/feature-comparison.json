@@ -1,5 +1,5 @@
 {
-  "about": "Read by scripts/generate-feature-comparison.mjs. The BioLang columns are worked out from the sample results; the Biopython and Bioconductor columns are written here by hand. builtins: BioLang functions that do it. biopython: a name in the Bio package, or null, with other: what people often use instead. module: how many parts of the name are the module. bioc: a Bioconductor package and function, or null, with r: one in base R or on CRAN.",
+  "about": "Read by scripts/generate-feature-comparison.mjs. The BioLang columns are worked out from the sample results; the Biopython and Bioconductor columns are written here by hand. builtins: BioLang functions that do it. biopython: a name in the Bio package, or null, with other: what people often use instead. note: a known difference, shown under the feature. module: how many parts of the name are the module. bioc: a Bioconductor package and function, or null, with r: one in base R or on CRAN.",
   "checked": "2026-12-13",
   "sections": [
     { "title": "Sequences", "rows": [
@@ -73,7 +73,7 @@
     ] },
     { "title": "Gene expression", "rows": [
       { "feature": "t test for every gene, with adjusted p-values", "builtins": "diff_expr", "biopython": null, "other": "SciPy", "bioc": "genefilter::rowttests" },
-      { "feature": "Negative binomial models of counts", "builtins": "nb_fit nb_test", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::nbinomWaldTest" },
+      { "feature": "Negative binomial models of counts", "note": "Tested on a small study. On a real one, airway (8 samples), BioLang 1.9.0 finds 5,361 genes where DESeq2 finds 4,000, because its standard errors are about 20% smaller. Use DESeq2 for results you depend on.", "builtins": "nb_fit nb_test", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::nbinomWaldTest" },
       { "feature": "Shrink fold changes", "builtins": "nb_shrink", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::lfcShrink" },
       { "feature": "Variance-stabilised counts", "builtins": "vst", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::varianceStabilizingTransformation" },
       { "feature": "Moderated linear models", "builtins": "gene_lm_fit gene_lm_test", "biopython": null, "bioc": "limma::eBayes" },
