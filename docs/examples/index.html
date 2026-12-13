@@ -23,10 +23,17 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Example Gallery</h1>
-        <p>Explore practical BioLang examples organized by domain. Each category contains
-        complete, runnable code that you can copy into your projects or use as learning
-        material. From quick one-liners to full analysis workflows, these examples
-        demonstrate idiomatic BioLang patterns.</p>
+        <p>Short BioLang examples by subject, and the pages that check BioLang against other tools.</p>
+
+        <h2>Checked against other tools</h2>
+        <ul>
+          <li><a href="sdk-validation.html">SDK results</a>: the same samples in every language, each compared with Biopython or Bioconductor.</li>
+          <li><a href="feature-comparison.html">Feature comparison</a>: what Biopython, Bioconductor and BioLang can do, and what BioLang can't do yet.</li>
+          <li><a href="equivalents.html">Verified equivalents</a>: the same computation in BioLang, JavaScript, Python and R.</li>
+          <li><a href="edge-cases.html">Edge cases</a>: behaviour that may surprise you.</li>
+        </ul>
+
+        <h2>Examples by subject</h2>
 
         <div class="not-prose mt-7 rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-6">
           <h2 class="text-xl font-semibold text-cyan-200 mb-2">Looking for complete analyses?</h2>
@@ -93,16 +100,11 @@
         </div>
 
         <h2>How to Use These Examples</h2>
-        <p>Every code block on these pages is a complete, runnable snippet. Copy any example
-        and run it directly with <code>bl run</code>:</p>
-        <pre><code class="language-bash"># Save an example to a file
-bl run my_example.bl
+        <p>Save an example to a file and run it with <code>bl run</code>. Some blocks use names from
+        an earlier block on the same page, so copy those too:</p>
+        <pre><code class="language-bash">bl run my_example.bl</code></pre>
 
-# Or pipe directly
-echo 'dna"ATCG" |> reverse_complement |> print' | bl run -</code></pre>
-
-        <p>Examples that require input files will note the expected format. Most use
-        built-in sample data or generate synthetic data for demonstration purposes.</p>
+        <p>Many examples read files of your own: change the file names to yours.</p>
 
         <h2>Contributing Examples</h2>
         <p>Have a useful BioLang snippet or complete analysis? Applied examples are
