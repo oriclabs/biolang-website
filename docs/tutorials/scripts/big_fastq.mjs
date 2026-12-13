@@ -7,19 +7,24 @@ const bl = await BioLang.create();
 const path = "many_reads.fastq";
 
 // Step 1: open the file and take a few reads
-let reads = bl.fastq(path);
+const reads = bl.fastq(path);
 const few = bl.streamTake(reads, 3); // reads three, as an array of objects
 console.log(`first ${few.map((r) => r.id).join(", ")}`);
 console.log(`next ${bl.streamTake(reads, 1)[0].id}`);
+reads.dispose(); // lets BioLang forget the stream
 
 // Step 2: go through the whole file in batches
 // 2000 reads at a time: a batch over 1 MB would stay inside BioLang as a handle.
 function* batchesOf(file) {
   const stream = bl.fastq(file);
-  for (;;) {
-    const batch = bl.streamTake(stream, 2000);
-    if (batch.length === 0) return; // the end of the file
-    yield batch;
+  try {
+    for (;;) {
+      const batch = bl.streamTake(stream, 2000);
+      if (batch.length === 0) return; // the end of the file
+      yield batch;
+    }
+  } finally {
+    stream.dispose(); // also when a loop stops early
   }
 }
 let batches = 0, count = 0, bases = 0;

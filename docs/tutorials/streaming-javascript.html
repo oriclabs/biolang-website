@@ -86,13 +86,14 @@ const path = "many_reads.fastq";</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Open the file and take a few reads</h2>
         <p>Opening reads nothing yet. Each time you ask for reads, only those come from the file. The stream remembers its place, so the next read is the fourth.</p>
-        <p>A read is an object, with its letters in <code>seq</code>.</p>
+        <p>A read is an object, with its letters in <code>seq</code>. BioLang keeps the open file until you call <code>dispose</code>.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">let reads = bl.fastq(path);
+            <pre><code class="language-javascript">const reads = bl.fastq(path);
 const few = bl.streamTake(reads, 3); // reads three, as an array of objects
 console.log(`first ${few.map((r) =&gt; r.id).join(", ")}`);
-console.log(`next ${bl.streamTake(reads, 1)[0].id}`);</code></pre>
+console.log(`next ${bl.streamTake(reads, 1)[0].id}`);
+reads.dispose(); // lets BioLang forget the stream</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">from itertools import batched, islice
@@ -138,16 +139,20 @@ next many00004</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Go through the whole file in batches</h2>
         <p>Take 2,000 reads, add up what you need, and take the next 2,000 until none come. Only one batch is in memory at a time, so a longer file takes longer but needs no more memory.</p>
-        <p>The generator <code>batchesOf</code> is used in every step after this one. Results over 1 MB stay inside BioLang and come back as a handle, so keep the batches small enough: 2,000 reads of 75 bases are about half of that.</p>
+        <p>The generator <code>batchesOf</code> is used in every step after this one. Its <code>finally</code> also runs when a loop stops early, so no file stays open. Results over 1 MB stay inside BioLang and come back as a handle, so keep the batches small enough: 2,000 reads of 75 bases are about half of that.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">// 2000 reads at a time: a batch over 1 MB would stay inside BioLang as a handle.
 function* batchesOf(file) {
   const stream = bl.fastq(file);
-  for (;;) {
-    const batch = bl.streamTake(stream, 2000);
-    if (batch.length === 0) return; // the end of the file
-    yield batch;
+  try {
+    for (;;) {
+      const batch = bl.streamTake(stream, 2000);
+      if (batch.length === 0) return; // the end of the file
+      yield batch;
+    }
+  } finally {
+    stream.dispose(); // also when a loop stops early
   }
 }
 let batches = 0, count = 0, bases = 0;
