@@ -30,18 +30,18 @@
     <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
       <nav class="mb-6 text-sm text-slate-500">
         <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
-        <a href="cli.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
         <span class="text-slate-300">Viewer</span>
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>BioPeek</h1>
         <p>
-          BioPeek is a client-side bioinformatics file viewer. Drop FASTA, FASTQ, VCF, BED,
-          GFF, CSV, TSV, or SAM files into your browser for instant parsing, statistics, and
+          BioPeek is a client-side bioinformatics file viewer. Drop FASTA, FASTQ, GenBank, VCF, BED,
+          GFF, SAM, BAM, PDB, mmCIF, CSV or TSV files into your browser for instant parsing, statistics, and
           analysis. Your data never leaves your machine &mdash; everything runs 100% in the browser.
         </p>
 
-        <p>Available as a <strong>standalone web app</strong> (installable as PWA), a <strong>Chrome extension</strong>, and embeddable in any website.</p>
+        <p>Open it at <a href="https://peek.biolang.dev/">peek.biolang.dev</a>, or install the extension for <a href="https://chromewebstore.google.com/detail/biopeek/dpeahehokmlmjabfladeafoidnfaodai">Chrome</a> or <a href="https://addons.mozilla.org/addon/biopeek">Firefox</a>.</p>
 
         <div class="feature-card" style="text-align:center">
           <h3 style="margin-bottom:12px">Feature Tour</h3>
@@ -75,9 +75,14 @@
               <tr><td class="py-3 px-4 font-mono">GFF/GTF</td><td class="py-3 px-4">.gff, .gff3, .gtf</td><td class="py-3 px-4">Tab-separated with "##gff" or 9 columns</td></tr>
               <tr><td class="py-3 px-4 font-mono">SAM</td><td class="py-3 px-4">.sam</td><td class="py-3 px-4">Tab-separated with @HD/@SQ headers</td></tr>
               <tr><td class="py-3 px-4 font-mono">CSV/TSV</td><td class="py-3 px-4">.csv, .tsv</td><td class="py-3 px-4">Comma or tab delimited</td></tr>
+              <tr><td class="py-3 px-4 font-mono">GenBank, EMBL</td><td class="py-3 px-4">.gb, .gbk, .gbff, .embl</td><td class="py-3 px-4">LOCUS or ID line</td></tr>
+              <tr><td class="py-3 px-4 font-mono">bedGraph, peaks</td><td class="py-3 px-4">.bedgraph, .bdg, .narrowPeak, .broadPeak</td><td class="py-3 px-4">Extension</td></tr>
+              <tr><td class="py-3 px-4 font-mono">BAM</td><td class="py-3 px-4">.bam, with .bai for jumping to a region</td><td class="py-3 px-4">BAM signature</td></tr>
+              <tr><td class="py-3 px-4 font-mono">PDB, mmCIF</td><td class="py-3 px-4">.pdb, .ent, .cif, .mmcif</td><td class="py-3 px-4">Extension or first lines</td></tr>
             </tbody>
           </table>
         </div>
+        <p>Each can also be compressed as <code>.gz</code>. The web app gets new formats first; the store extensions follow with their next release.</p>
 
         <h3>Supported Formats Gallery</h3>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0">
