@@ -248,8 +248,8 @@ report</code></pre>
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
-        You don&rsquo;t have to leave the language you already work in. Call any BioLang function, or run
-        BioLang code, and get ordinary values back: a pandas data frame in Python, a data frame in R.
+        You don&rsquo;t have to leave the language you already work in. Call BioLang&rsquo;s functions
+        like any others, and get ordinary values back: a pandas data frame in Python, a data frame in R.
         Python and R below; Go, C#, F#, Dart, C, JavaScript, TypeScript and WebAssembly in the table after.
       </p>
       <div class="grid md:grid-cols-2 gap-6">
@@ -264,19 +264,20 @@ import pandas as pd
 
 seq = bl.DNA("ATGCGA")
 bl.gc_content(seq)    # 0.5
-seq.translate()       # Protein("MR")
+bl.translate(seq)     # Protein("MR")
 
-counts = pd.DataFrame({
+# Which genes changed? Two controls, two treated.
+cpm = pd.DataFrame({
     "gene": ["TP53", "MYC", "EGFR"],
-    "count": [120, 45, 300],
+    "ctrl_1": [120, 45, 300], "ctrl_2": [131, 48, 291],
+    "drug_1": [262, 46, 305], "drug_2": [251, 43, 298],
 })
-with bl.Session() as s:
-    s["counts"] = counts
-    t = s.eval("counts |&gt; filter(|r| r.count &gt; 100)")
-    print(t.to_pandas())
-#    gene  count
-# 0  TP53    120
-# 1  EGFR    300</code></pre>
+result = bl.diff_expr(cpm, [0, 0, 1, 1]).to_pandas()
+print(result[["gene", "log2fc", "padj"]])
+#    gene    log2fc      padj
+# 0  TP53  1.025435  0.010521
+# 1   MYC -0.062061  0.445300
+# 2  EGFR  0.028903  0.445300</code></pre>
           </div>
         </div>
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
@@ -291,15 +292,18 @@ seq &lt;- bl_dna("ATGCGA")
 bl$gc_content(seq)    # 0.5
 bl$translate(seq)     # Protein MR
 
-counts &lt;- data.frame(
+# Which genes changed? Two controls, two treated.
+cpm &lt;- data.frame(
   gene = c("TP53", "MYC", "EGFR"),
-  count = c(120L, 45L, 300L)
+  ctrl_1 = c(120, 45, 300), ctrl_2 = c(131, 48, 291),
+  drug_1 = c(262, 46, 305), drug_2 = c(251, 43, 298)
 )
-bl_eval("counts |&gt; filter(|r| r.count &gt; 100)",
-        bindings = list(counts = counts))
-#   gene count
-# 1 TP53   120
-# 2 EGFR   300</code></pre>
+result &lt;- bl$diff_expr(cpm, c(0L, 0L, 1L, 1L))
+result[c("gene", "log2fc", "padj")]
+#   gene      log2fc      padj
+# 1 TP53  1.02543505 0.0105207
+# 2  MYC -0.06206097 0.4452998
+# 3 EGFR  0.02890304 0.4452998</code></pre>
           </div>
         </div>
       </div>
