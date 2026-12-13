@@ -536,6 +536,8 @@ const TUTORIALS = [
           of the changed protein and the paper of 1956 that found the difference. You need an internet connection.`,
     count: "ten", pythonTool: "Biopython", rTool: "Bioconductor",
     checkedWith: "Biopython, and with Bioconductor in R",
+    tested: "All of them\n          were run on 14 December 2026, and",
+    checkedMore: "The databases grow, so one day a line can differ.",
     before: () => "",
     back: (key) => [`streaming-${key}.html`, "Streaming"],
     next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
@@ -669,9 +671,8 @@ ${lang.install ? `        ${pre(...lang.install(t))}\n` : ""}${lang.after ? `   
 ${lang.more ? `        <p>${lang.more}</p>\n` : ""}
         ${H2}How the answers are checked</h2>
         <p>
-          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. A test
-          runs all of them on Windows, macOS and Linux, and the ${lang.name} program must print exactly
-          <a href="${answers}">what those two print</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
+          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. ${t.tested ?? "A test\n          runs all of them on Windows, macOS and Linux, and"} the ${lang.name} program ${t.tested ? "printed" : "must print"} exactly
+          <a href="${answers}">what those two ${t.tested ? "printed" : "print"}</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
         </p>
 
         ${H2}Setup</h2>
