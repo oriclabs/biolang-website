@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plots in Go — BioLang</title>
+  <meta name="description" content="Draw a histogram, a volcano plot, a heatmap and a box plot of a real RNA-seq study in Go, in five short steps, every number checked against pandas and R.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/visualization"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="visualization.html" class="hover:text-violet-400">Visualization</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Go</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~25 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Plots in Go</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          A table of 14,981 genes is too much to read, but a picture of it is not. In five steps you draw the results of
+          the RNA-seq tutorial four ways: a histogram, a volcano plot, a heatmap and a box plot. Each picture is an
+          SVG file, which a browser opens and which stays sharp at any size.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="visualization.html">BioLang</a>, <a href="visualization-python.html">Python</a>, <a href="visualization-r.html">R</a>, <a href="visualization-javascript.html">JavaScript</a>, <a href="visualization-csharp.html">C#</a>, <strong>Go</strong>, <a href="visualization-dart.html">Dart</a>, <a href="visualization-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/steroid_plots.go" download class="text-emerald-400 hover:underline">steroid_plots.go</a> and the data,
+            <a href="scripts/steroid_results.csv" download class="text-emerald-400 hover:underline">steroid_results.csv</a> and
+            <a href="scripts/steroid_levels.csv" download class="text-emerald-400 hover:underline">steroid_levels.csv</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/go/visualization/steroid_plots/main.go" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need Go 1.22 or later and a C compiler, because the module uses cgo.</p>
+        <pre><code class="language-bash">mkdir plots &amp;&amp; cd plots
+go mod init plots
+go get github.com/oriclabs/biolang/sdk/go</code></pre>
+        <p>Go also needs BioLang's C library. Go to the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and download
+          <code>biolang-c-windows-x64.zip</code>, <code>biolang-c-macos-arm64.tar.gz</code> or
+          <code>biolang-c-linux-x64.tar.gz</code>. Unpack it next to your program.</p>
+        <p>
+          The program reads <a href="scripts/steroid_results.csv" download>steroid_results.csv</a>, the results of the RNA-seq tutorial for every gene,
+          and <a href="scripts/steroid_levels.csv" download>steroid_levels.csv</a>, how active the 20 genes at its top are in each sample. Put them in the folder you run the program from, beside <code>main.go</code>.
+          Files of your own work too, if their names in step 1 are changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>main.go</code> in that folder. Then run it, giving the path of the library:</p>
+        <pre><code class="language-bash">BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .
+# macOS: biolang-c-macos-arm64/lib/libbiolang.dylib
+# PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; go run .</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same five steps are also written with Matplotlib and ggplot2, the tools most people use to draw plots in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the Go program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">what those two print</a>. That test is about the numbers. Matplotlib and ggplot2 draw in their own style, but BioLang draws exactly the same file in every language.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-go">// Plots: see what a steroid does to 14,981 genes. From Go.
+// https://biolang.dev/docs/tutorials/visualization.html
+package main
+
+import (
+	"fmt"
+	"log"
+	"math"
+	"os"
+	"strings"
+
+	biolang "github.com/oriclabs/biolang/sdk/go"
+)
+
+// must gives back the value, or stops the program on an error.
+func must[T any](value T, err error) T {
+	if err != nil {
+		log.Fatal(err)
+	}
+	return value
+}
+
+type options = map[string]any
+
+func main() {
+	// BIOLANG_LIBRARY is the path of the C library you downloaded.
+	lib := must(biolang.Open(os.Getenv("BIOLANG_LIBRARY")))
+	s := must(lib.Session())
+	defer s.Close()</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the results for every gene</h2>
+        <p>Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. A change of 1 means twice as much RNA with the steroid, and -1 half as much.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">results := must(s.ReadCsv("steroid_results.csv"))
+fmt.Printf("genes %d\n", must(s.Nrow(results)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas and Matplotlib">
+            <pre><code class="language-python">import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+results = pd.read_csv("steroid_results.csv")
+print(f"genes {len(results)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ggplot2">
+            <pre><code class="language-r">library(ggplot2)
+
+results &lt;- read.csv("steroid_results.csv")
+cat(sprintf("genes %d\n", nrow(results)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genes 14981</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Draw a histogram of the changes</h2>
+        <p>Look at this first. A histogram counts how many genes lie in each range of change. A drug should leave most genes alone, so expect one tall peak at 0. A peak anywhere else often means that the samples were not made comparable.</p>
+        <p><code>options</code> and <code>must</code> are in the setup.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">changes := must(s.Col(results, "log2fc"))
+small := 0
+for _, change := range changes {
+	if math.Abs(change.(float64)) &lt; 1 {
+		small++
+	}
+}
+fmt.Printf("less than doubled or halved %d\n", small)
+histogram := must(s.Histogram(changes, options{"title": "Most genes hardly change"}))
+must(s.SaveSvg(histogram, "histogram.svg"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas and Matplotlib">
+            <pre><code class="language-python">small = results[results["log2fc"].abs() &lt; 1]
+print(f"less than doubled or halved {len(small)}")
+figure, axes = plt.subplots()
+axes.hist(results["log2fc"], bins=20)
+axes.set(title="Most genes hardly change", xlabel="Value", ylabel="Count")
+figure.savefig("histogram.svg")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ggplot2">
+            <pre><code class="language-r">cat(sprintf("less than doubled or halved %d\n", sum(abs(results$log2fc) &lt; 1)))
+picture &lt;- ggplot(results, aes(log2fc)) +
+  geom_histogram(bins = 20) +
+  labs(title = "Most genes hardly change")
+ggsave("histogram.png", picture, width = 8, height = 6)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">less than doubled or halved 14411</code></pre>
+        <p>And it draws:</p>
+        <p><img src="img/steroid-histogram.png" alt="Histogram with one tall, narrow peak at 0 and almost nothing beyond -2 and 2" width="800" height="600" loading="lazy" class="w-full h-auto rounded"></p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Draw a volcano plot</h2>
+        <p>Each point is a gene. Right of the middle it went up, left of it down, and the higher it is, the harder it is to explain by chance. The colours mark the genes that at least doubled or halved with an adjusted p-value below 0.05. Those are the genes that the program counts.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">certain := must(s.FilterBy(results, "padj", "&lt;", 0.05))
+up := must(s.FilterBy(certain, "log2fc", "&gt;=", 1))
+down := must(s.FilterBy(certain, "log2fc", "&lt;=", -1))
+fmt.Printf("up %d, down %d\n", must(s.Nrow(up)), must(s.Nrow(down)))
+volcano := must(s.Volcano(results, options{"p": "padj", "title": "With the steroid, against without"}))
+must(s.SaveSvg(volcano, "volcano.svg"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas and Matplotlib">
+            <pre><code class="language-python">certain = results["padj"] &lt; 0.05
+up = certain &amp; (results["log2fc"] &gt;= 1)
+down = certain &amp; (results["log2fc"] &lt;= -1)
+print(f"up {up.sum()}, down {down.sum()}")
+figure, axes = plt.subplots()
+axes.scatter(results["log2fc"], -np.log10(results["padj"]), s=6, c=np.select([up, down], ["tab:red", "tab:blue"], "grey"))
+axes.axhline(-np.log10(0.05), lw=0.5)
+axes.axvline(-1, lw=0.5)
+axes.axvline(1, lw=0.5)
+axes.set(title="With the steroid, against without", xlabel="log2fc", ylabel="-log10(padj)")
+figure.savefig("volcano.svg")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ggplot2">
+            <pre><code class="language-r">certain &lt;- results$padj &lt; 0.05
+results$kind &lt;- ifelse(certain &amp; results$log2fc &gt;= 1, "up", ifelse(certain &amp; results$log2fc &lt;= -1, "down", "other"))
+cat(sprintf("up %d, down %d\n", sum(results$kind == "up"), sum(results$kind == "down")))
+picture &lt;- ggplot(results, aes(log2fc, -log10(padj), colour = kind)) +
+  geom_point(size = 0.8) +
+  geom_hline(yintercept = -log10(0.05), linewidth = 0.2) +
+  geom_vline(xintercept = c(-1, 1), linewidth = 0.2) +
+  scale_colour_manual(values = c(up = "firebrick", down = "steelblue", other = "grey60")) +
+  labs(title = "With the steroid, against without")
+ggsave("volcano.png", picture, width = 8, height = 6)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">up 341, down 227</code></pre>
+        <p>And it draws:</p>
+        <p><img src="img/steroid-volcano.png" alt="Volcano plot: grey points in a V shape, red points at the upper right and blue ones at the upper left" width="800" height="600" loading="lazy" class="w-full h-auto rounded"></p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Draw a heatmap of the top genes</h2>
+        <p>Each row is a gene and each column a sample. Some genes are always far more active than others and would hide the rest, so turn each row into z-scores: how many standard deviations a sample is from the mean of its gene. Every row then uses the same colours. The two halves look very different, but these 20 genes were picked for that, so the heatmap is no proof by itself.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">levels := must(s.ReadCsv("steroid_levels.csv")).(biolang.Table)
+samples := levels.Columns[1:]
+var genes []any
+var scores [][]any
+for _, row := range levels.Rows {
+	genes = append(genes, row[0])
+	scores = append(scores, must(s.Normalize(row[1:], "zscore")))
+}
+fmt.Print(genes[0])
+for _, z := range scores[0] {
+	fmt.Printf(" %.2f", z)
+}
+fmt.Println()
+heatmap := must(s.Heatmap(scores, options{"row_labels": genes, "col_labels": samples, "title": "The top 20 genes"}))
+must(s.SaveSvg(heatmap, "heatmap.svg"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas and Matplotlib">
+            <pre><code class="language-python">levels = pd.read_csv("steroid_levels.csv", index_col="gene")
+scores = levels.sub(levels.mean(axis=1), axis=0).div(levels.std(axis=1), axis=0)
+print(scores.index[0], *(f"{z:.2f}" for z in scores.iloc[0]))
+figure, axes = plt.subplots()
+figure.colorbar(axes.imshow(scores, aspect="auto"))
+axes.set_xticks(range(8), scores.columns, rotation=45, ha="right")
+axes.set_yticks(range(20), scores.index)
+axes.set_title("The top 20 genes")
+figure.savefig("heatmap.svg")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ggplot2">
+            <pre><code class="language-r">levels &lt;- read.csv("steroid_levels.csv", row.names = "gene")
+scores &lt;- t(scale(t(levels)))
+cat(rownames(scores)[1], sprintf("%.2f", scores[1, ]))
+cat("\n")
+long &lt;- as.data.frame(as.table(scores))
+long$Var1 &lt;- factor(long$Var1, rev(rownames(scores))) # the first gene at the top
+picture &lt;- ggplot(long, aes(Var2, Var1, fill = Freq)) +
+  geom_tile() +
+  scale_fill_viridis_c() +
+  labs(title = "The top 20 genes", x = NULL, y = NULL)
+ggsave("heatmap.png", picture, width = 8, height = 6)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">ZBTB16 -0.95 -0.94 -1.02 -0.78 1.00 0.86 0.63 1.19</code></pre>
+        <p>And it draws:</p>
+        <p><img src="img/steroid-heatmap.png" alt="Heatmap of 20 genes in 8 samples: most rows are dark for the untreated samples and bright for the treated ones" width="800" height="600" loading="lazy" class="w-full h-auto rounded"></p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Look at one gene</h2>
+        <p>PER1 is part of the body clock, and steroids are known to switch it on. Here the levels are logarithms to base 2, so a rise of 3 is eight times as much RNA. A box shows the median and the middle half of the values. With four samples in each group, draw the points as well, so that readers can see how few there are.</p>
+        <p><code>LayeredPlot</code> draws one layer on top of another, here points on boxes.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">one := biolang.Table{Columns: []string{"group", "level"}}
+for _, row := range levels.Rows {
+	for i, sample := range samples {
+		if row[0] == "PER1" {
+			group, _, _ := strings.Cut(sample, "_")
+			one.Rows = append(one.Rows, []any{group, row[i+1]})
+		}
+	}
+}
+for _, group := range []string{"untreated", "treated"} {
+	values := must(s.Col(must(s.FilterBy(one, "group", "==", group)), "level"))
+	fmt.Printf("PER1 %s: median %.2f\n", group, must(s.Median(values)))
+}
+boxplot := must(s.LayeredPlot(one, options{
+	"x": "group", "y": "level", "title": "PER1",
+	"layers": []options{{"geom": "boxplot"}, {"geom": "point"}},
+}))
+must(s.SaveSvg(boxplot, "boxplot.svg"))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas and Matplotlib">
+            <pre><code class="language-python">row = levels.loc["PER1"]
+groups = {group: row[row.index.str.startswith(group)] for group in ["untreated", "treated"]}
+for group, values in groups.items():
+    print(f"PER1 {group}: median {values.median():.2f}")
+figure, axes = plt.subplots()
+axes.boxplot(list(groups.values()), tick_labels=list(groups))
+for place, values in enumerate(groups.values(), start=1):
+    axes.scatter([place] * 4, values)
+axes.set(title="PER1", ylabel="level")
+figure.savefig("boxplot.svg")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ggplot2">
+            <pre><code class="language-r">one &lt;- data.frame(group = sub("_.*", "", names(levels)), level = unlist(levels["PER1", ]))
+for (group in c("untreated", "treated")) {
+  cat(sprintf("PER1 %s: median %.2f\n", group, median(one$level[one$group == group])))
+}
+picture &lt;- ggplot(one, aes(group, level)) +
+  geom_boxplot() +
+  geom_point() +
+  labs(title = "PER1")
+ggsave("boxplot.png", picture, width = 8, height = 6)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">PER1 untreated: median 2.98
+PER1 treated: median 5.98</code></pre>
+        <p>And it draws:</p>
+        <p><img src="img/steroid-boxplot.png" alt="Box plot of PER1: the treated samples lie around 6 and the untreated ones around 3" width="700" height="700" loading="lazy" class="w-full h-auto rounded"></p>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li><a href="../tools/go.html" class="text-violet-400 hover:underline">The Go guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/go-builtins.html" class="text-violet-400 hover:underline">Every function you can call from Go</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="enrichment-go.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Enrichment</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

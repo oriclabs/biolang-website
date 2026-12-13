@@ -386,8 +386,8 @@ const TUTORIALS = [
     checkedWith: "SciPy and R's own hypergeometric test",
     before: (lang) => dataNote(lang, "steroid_results.csv", "the results of the RNA-seq tutorial for every gene", "reactome.gmt", "the pathways of Reactome, version 98 (1 MB)"),
     back: (key) => [`protein-analysis-${key}.html`, "Proteins"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key, name) => `Next: <a href="visualization-${key}.html" class="text-violet-400 hover:underline">Plots in ${name}</a>: the same genes as pictures.`,
+    forward: (key) => [`visualization-${key}.html`, "Plots"],
     steps: [
       ["Read the results for every gene", 1, "Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. You need every gene that was measured, not only those that changed, as step 4 shows."],
       ["Take the genes that were turned down", 1, "Keep those with an adjusted p-value below 0.05 and at most half as much RNA. Genes that went up and genes that went down usually tell different stories, so test them apart."],
@@ -414,6 +414,49 @@ const TUTORIALS = [
         4: "<code>read_list</code> takes the texts out of JSON. <code>among</code> looks genes up in a sorted list, which is fast. <code>sets</code> is the JSON text that step 7 sends.",
         7: "<code>enrich</code> takes the genes, the pathways and the size of the background, and gives a table with the best first.",
         9: "Every value from <code>call</code> is yours to free." },
+    },
+  },
+  {
+    slug: "visualization", title: "Plots", area: "visualization", file: "steroid_plots", project: "plots", data: "steroid_results.csv", data2: "steroid_levels.csv", dataName: "the data", cLibraries: " -lm",
+    description: (name) => `Draw a histogram, a volcano plot, a heatmap and a box plot of a real RNA-seq study in ${name}, in five short steps, every number checked against pandas and R.`,
+    javascript: "The package cannot write files, so Node saves the pictures.",
+    intro: `A table of 14,981 genes is too much to read, but a picture of it is not. In five steps you draw the results of
+          the RNA-seq tutorial four ways: a histogram, a volcano plot, a heatmap and a box plot. Each picture is an
+          SVG file, which a browser opens and which stays sharp at any size.`,
+    count: "five", pythonTool: "pandas and Matplotlib", rTool: "ggplot2",
+    checkedWith: "Matplotlib and ggplot2, the tools most people use to draw plots in Python and R",
+    checkedMore: "That test is about the numbers. Matplotlib and ggplot2 draw in their own style, but BioLang draws exactly the same file in every language.",
+    before: (lang) => dataNote(lang, "steroid_results.csv", "the results of the RNA-seq tutorial for every gene", "steroid_levels.csv", "how active the 20 genes at its top are in each sample"),
+    back: (key) => [`enrichment-${key}.html`, "Enrichment"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Read the results for every gene", 1, "Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. A change of 1 means twice as much RNA with the steroid, and -1 half as much."],
+      ["Draw a histogram of the changes", 1, "Look at this first. A histogram counts how many genes lie in each range of change. A drug should leave most genes alone, so expect one tall peak at 0. A peak anywhere else often means that the samples were not made comparable."],
+      ["Draw a volcano plot", 1, "Each point is a gene. Right of the middle it went up, left of it down, and the higher it is, the harder it is to explain by chance. The colours mark the genes that at least doubled or halved with an adjusted p-value below 0.05. Those are the genes that the program counts."],
+      ["Draw a heatmap of the top genes", 1, "Each row is a gene and each column a sample. Some genes are always far more active than others and would hide the rest, so turn each row into z-scores: how many standard deviations a sample is from the mean of its gene. Every row then uses the same colours. The two halves look very different, but these 20 genes were picked for that, so the heatmap is no proof by itself."],
+      ["Look at one gene", 2, "PER1 is part of the body clock, and steroids are known to switch it on. Here the levels are logarithms to base 2, so a rise of 3 is eight times as much RNA. A box shows the median and the middle half of the values. With four samples in each group, draw the points as well, so that readers can see how few there are."],
+    ],
+    figures: {
+      2: ["steroid-histogram.png", 800, 600, "Histogram with one tall, narrow peak at 0 and almost nothing beyond -2 and 2"],
+      3: ["steroid-volcano.png", 800, 600, "Volcano plot: grey points in a V shape, red points at the upper right and blue ones at the upper left"],
+      4: ["steroid-heatmap.png", 800, 600, "Heatmap of 20 genes in 8 samples: most rows are dark for the untreated samples and bright for the treated ones"],
+      5: ["steroid-boxplot.png", 700, 700, "Box plot of PER1: the treated samples lie around 6 and the untreated ones around 3"],
+    },
+    notes: {
+      python: { 4: "<code>to_dicts()</code> gives each row as a dict.",
+        5: "<code>layered_plot()</code> draws one layer on top of another, here points on boxes." },
+      r: { 2: "<code>invisible()</code> keeps R from printing the name of the file.",
+        5: "<code>layered_plot()</code> draws one layer on top of another, here points on boxes." },
+      javascript: { 3: "A value over 1 MB stays in BioLang's memory unless you ask for more, and this picture has 14,981 points. <code>callValue()</code> calls a function by name and takes that limit.",
+        5: "<code>layeredPlot()</code> draws one layer on top of another, here points on boxes." },
+      csharp: { 5: "<code>LayeredPlot</code> draws one layer on top of another, here points on boxes." },
+      go: { 2: "<code>options</code> and <code>must</code> are in the setup.",
+        5: "<code>LayeredPlot</code> draws one layer on top of another, here points on boxes." },
+      dart: { 5: "<code>layeredPlot()</code> draws one layer on top of another, here points on boxes." },
+      c: { 1: "<code>call</code>, <code>number</code>, <code>column</code> and <code>save</code> are in the setup. Every result is JSON text.",
+        2: "A picture is a JSON text too, so it goes to <code>save_svg</code> as it is.",
+        5: "<code>layered_plot</code> draws one layer on top of another, here points on boxes." },
     },
   },
 ];
@@ -447,7 +490,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
@@ -455,6 +498,11 @@ const chooser = (t, current) => `<p>
           ${[{ key: "", name: "BioLang" }, ...LANGUAGES].map((l) => l.key === current ? `<strong>${l.name}</strong>`
             : `<a href="${t.slug}${l.key && "-" + l.key}.html">${l.name}</a>`).join(", ")}
         </p>`;
+
+/** The picture a step draws, as [file in docs/tutorials/img, width, height, what it shows]. */
+const figure = (picture) => picture ? `
+        <p>And it draws:</p>
+        <p><img src="img/${picture[0]}" alt="${picture[3]}" width="${picture[1]}" height="${picture[2]}" loading="lazy" class="w-full h-auto rounded"></p>` : "";
 
 function page(t, lang, code, expected, references) {
   const download = lang.download(t);
@@ -476,7 +524,7 @@ ${t.notes[lang.key][i + 1] ? `        <p>${t.notes[lang.key][i + 1]}</p>\n` : ""
 ${panes}
         </div>${count ? `
         <p>It prints:</p>
-        ${pre("plaintext", output)}` : ""}`;
+        ${pre("plaintext", output)}` : ""}${figure(t.figures?.[i + 1])}`;
   }).join("\n\n");
 
   const head = shell.slice(0, shell.indexOf('        <h1 class='))
@@ -520,7 +568,7 @@ ${lang.more ? `        <p>${lang.more}</p>\n` : ""}
         <p>
           The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. A test
           runs all of them on Windows, macOS and Linux, and the ${lang.name} program must print exactly
-          <a href="${answers}">what those two print</a>.
+          <a href="${answers}">what those two print</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
         </p>
 
         ${H2}Setup</h2>
