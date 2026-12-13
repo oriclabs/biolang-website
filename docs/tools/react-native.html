@@ -54,10 +54,10 @@ cd ios &amp;&amp; pod install</code></pre>
 
 const bl = await BioLang.create();
 
-bl.gcContent(dna('ATGCGC'));                  // 0.6666666666666666
-bl.reverseComplement(dna('ATGC')).data;       // "GCAT"
-bl.translate(dna('ATGGCCTAA')).data;          // "MA"
-bl.mean([1, 2, 4.5]);                         // 2.5</code></pre>
+console.log(bl.gcContent(dna('ATGCGC')));             // 0.6666666666666666
+console.log(bl.reverseComplement(dna('ATGC')).data);  // GCAT
+console.log(bl.translate(dna('ATGGCCTAA')).data);     // MA
+console.log(bl.mean([1, 2, 4.5]));                    // 2.5</code></pre>
         <p>
           Names are in camelCase: <code>gc_content</code> is <code>gcContent</code>. Call
           <code>bl.dispose()</code> when you are done with a session.

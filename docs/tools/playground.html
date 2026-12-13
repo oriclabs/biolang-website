@@ -18,7 +18,7 @@
     <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
       <nav class="mb-6 text-sm text-slate-500">
         <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
-        <a href="cli.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
         <span class="text-slate-300">Playground</span>
       </nav>
       <article class="prose prose-invert max-w-none">
@@ -36,7 +36,7 @@
           <li>Share, which copies a link that opens the same code. The code is in the link itself,
             after the <code>#</code>, and is not sent to any server; whoever opens it sees the code
             and decides whether to run it</li>
-          <li>Inline SVG chart rendering from <code>bar_chart()</code>, <code>scatter()</code>, <code>histogram()</code>, etc.</li>
+          <li>Charts from <code>scatter()</code>, <code>histogram()</code>, <code>plot()</code> and others are drawn in the page; <code>bar_chart()</code> prints its bars as text</li>
           <li>Dark/light theme toggle</li>
         </ul>
 
@@ -85,7 +85,7 @@
           <li>File I/O reads via synchronous XHR (<code>__blFetch.sync</code>) — works for URLs only</li>
           <li>No filesystem access (use the REPL for local files)</li>
           <li>Single-threaded — no parallel execution</li>
-          <li>~50MB WASM binary download on first visit (cached by service worker)</li>
+          <li>About 5 MB to download on the first visit (cached by the service worker)</li>
         </ul>
 
         <p class="mt-8">
