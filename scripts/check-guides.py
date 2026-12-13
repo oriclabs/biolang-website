@@ -74,10 +74,13 @@ def shell(commands, cwd, env):
 
 def check(name, code, output):
     squash = lambda t: " ".join(t.split())
-    missing = [w for w in promised(code) if squash(w) not in squash(output)]
+    want = promised(code)
+    if not want:
+        raise RuntimeError(f"{name}: the page's code has no comment that says what it prints")
+    missing = [w for w in want if squash(w) not in squash(output)]
     if missing:
         raise RuntimeError(f"not printed: {missing}\n--- output\n{output[-1500:]}")
-    print(f"ok    {name}: {len(promised(code))} lines as the page says")
+    print(f"ok    {name}: {len(want)} lines as the page says")
 
 
 def both(page, lang, first="A first example"):
