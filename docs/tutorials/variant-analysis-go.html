@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Variants in Go — BioLang</title>
+  <meta name="description" content="Read a VCF file, count, filter, place variants in genes and save the good ones in Go, in nine short steps, with every answer checked against pandas and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/variant-analysis"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="variant-analysis.html" class="hover:text-violet-400">Variant Analysis</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Go</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~30 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Variants in Go</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          A variant is a place where someone's DNA differs from the reference genome. A variant caller writes
+          them to a VCF file, good and doubtful ones together. In nine steps you read such a file, keep the
+          variants you can trust, and find the genes they are in.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="variant-analysis.html">BioLang</a>, <a href="variant-analysis-python.html">Python</a>, <a href="variant-analysis-r.html">R</a>, <a href="variant-analysis-javascript.html">JavaScript</a>, <a href="variant-analysis-csharp.html">C#</a>, <strong>Go</strong>, <a href="variant-analysis-dart.html">Dart</a>, <a href="variant-analysis-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/patient_variants.go" download class="text-emerald-400 hover:underline">patient_variants.go</a> and the variants,
+            <a href="scripts/patient.vcf" download class="text-emerald-400 hover:underline">patient.vcf</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/go/formats/patient_variants/main.go" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need Go 1.22 or later and a C compiler, because the module uses cgo.</p>
+        <pre><code class="language-bash">mkdir variants &amp;&amp; cd variants
+go mod init variants
+go get github.com/oriclabs/biolang/sdk/go</code></pre>
+        <p>Go also needs BioLang's C library. Go to the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and download
+          <code>biolang-c-windows-x64.zip</code>, <code>biolang-c-macos-arm64.tar.gz</code> or
+          <code>biolang-c-linux-x64.tar.gz</code>. Unpack it next to your program.</p>
+        <p>
+          The program reads <a href="scripts/patient.vcf" download>patient.vcf</a>, a small file with 16 variants
+          of one person, made for learning. Put it in the folder you run the program from, beside <code>main.go</code>.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>main.go</code> in that folder. Then run it, giving the path of the library:</p>
+        <pre><code class="language-bash">BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .
+# macOS: biolang-c-macos-arm64/lib/libbiolang.dylib
+# PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; go run .</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with pandas and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the Go program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-go">// Variants: read, count, filter, place in genes and save, from Go.
+// https://biolang.dev/docs/tutorials/variant-analysis.html
+package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+	"strings"
+
+	biolang "github.com/oriclabs/biolang/sdk/go"
+)
+
+// must gives back the value, or stops the program on an error.
+func must[T any](value T, err error) T {
+	if err != nil {
+		log.Fatal(err)
+	}
+	return value
+}
+
+// rows gives the rows of a table, each a map from column to value.
+func rows(table any) []map[string]any { return table.(biolang.Table).Records() }
+
+func main() {
+	// BIOLANG_LIBRARY is the path of the C library you downloaded.
+	lib := must(biolang.Open(os.Getenv("BIOLANG_LIBRARY")))
+	s := must(lib.Session())
+	defer s.Close()
+
+	// How often each value of a column occurs, as text: "chr1 6, chr2 3".
+	counts := func(table any, column string) string {
+		var parts []string
+		for _, n := range must(s.CountBy(table, column)).([]any) {
+			record := n.(map[string]any)
+			parts = append(parts, fmt.Sprintf("%v %v", record["key"], record["count"]))
+		}
+		return strings.Join(parts, ", ")
+	}</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
+        <p>Each variant has a chromosome, a position, the base in the reference and the base found instead. The quality says how sure the caller is. The genotype covers both copies of the chromosome: 0 is the reference and 1 is the new base, so 0/1 means that one copy has changed. Turn the variants into a table, and everything you know about tables works here too.</p>
+        <p><code>rows</code>, from the setup, gives one map per row.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">variants := must(s.ToTable(must(s.ReadVcf("patient.vcf"))))
+first := rows(variants)[0]
+fmt.Printf("variants %d\n", len(rows(variants)))
+fmt.Printf("first %v:%v %v&gt;%v\n", first["chrom"], first["pos"], first["ref"], first["alt"])
+fmt.Printf("quality %.0f genotype %v\n", first["qual"], first["genotype"])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">import pandas as pd
+
+TRANSITIONS = {("A", "G"), ("G", "A"), ("C", "T"), ("T", "C")}
+
+
+# Every new base of every place that has one: A&gt;C,G is two.
+def snps(table):
+    return [(r.REF, alt) for r in table.itertuples() for alt in r.ALT.split(",") if len(r.REF) == len(alt) == 1]
+
+
+def counts(column):
+    return ", ".join(f"{key} {n}" for key, n in column.value_counts(sort=False).sort_values(ascending=False, kind="stable").items())
+
+with open("patient.vcf") as handle:
+    skip = sum(line.startswith("##") for line in handle)
+variants = pd.read_csv("patient.vcf", sep="\t", skiprows=skip).rename(columns={"#CHROM": "CHROM"})
+first = variants.iloc[0]
+print(f"variants {len(variants)}")
+print(f"first {first['CHROM']}:{first['POS']} {first['REF']}&gt;{first['ALT']}")
+print(f"quality {first['QUAL']:.0f} genotype {first['patient1']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># https://biolang.dev/docs/tutorials/variant-analysis.html
+suppressPackageStartupMessages(library(VariantAnnotation))
+
+# A count of each value, most frequent first: "chr1 6, chr2 3".
+counts &lt;- function(x) {
+  n &lt;- table(factor(x, unique(x)))
+  n &lt;- n[order(-n)]
+  paste(names(n), n, collapse = ", ")
+}
+
+variants &lt;- readVcf("patient.vcf")
+genotype &lt;- geno(variants)$GT[, 1]
+cat(sprintf("variants %d\n", length(variants)))
+cat(sprintf("first %s:%d %s&gt;%s\n", seqnames(variants)[1], start(variants)[1], ref(variants)[1], alt(variants)[[1]]))
+cat(sprintf("quality %.0f genotype %s\n", qual(variants)[1], genotype[1]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">variants 16
+first chr1:10120 A&gt;G
+quality 50 genotype 0/1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: What kinds are there?</h2>
+        <p>A SNP is one base changed into another. An indel adds or removes bases. This counts every new allele, so a place where both copies changed in different ways counts twice: 16 places give 17.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">stats := must(s.VariantStats(variants))
+fmt.Printf("SNPs %v indels %v\n", stats["snp"], stats["indel"])
+fmt.Printf("places with two new alleles %v\n", stats["multiallelic"])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">alleles = variants["ALT"].str.split(",")
+print(f"SNPs {len(snps(variants))} indels {alleles.str.len().sum() - len(snps(variants))}")
+print(f"places with two new alleles {(alleles.str.len() == 2).sum()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">each &lt;- expand(variants) # one row for each new allele
+cat(sprintf("SNPs %d indels %d\n", sum(isSNV(each)), sum(isIndel(each))))
+cat(sprintf("places with two new alleles %d\n", sum(lengths(alt(variants)) == 2)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">SNPs 14 indels 3
+places with two new alleles 1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Keep the calls you can trust</h2>
+        <p>The caller marks its own doubts: keep the variants it passed. Then ask for a quality of at least 30, which is one chance in 1,000 of being wrong.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">passed := must(s.FilterPass(variants))
+good := must(s.VcfFilter(passed, 30))
+fmt.Printf("passed %d\n", len(passed.Rows))
+fmt.Printf("quality 30 or more %d\n", len(good.Rows))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">passed = variants[variants["FILTER"] == "PASS"]
+good = passed[passed["QUAL"] &gt;= 30]
+print(f"passed {len(passed)}")
+print(f"quality 30 or more {len(good)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">passed &lt;- variants[filt(variants) == "PASS"]
+good &lt;- passed[qual(passed) &gt;= 30]
+cat(sprintf("passed %d\n", length(passed)))
+cat(sprintf("quality 30 or more %d\n", length(good)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">passed 14
+quality 30 or more 13</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: How many reads are behind each one?</h2>
+        <p>DP, the depth, is how many reads cover the place. With only a few reads, chance can look like a variant, so leave out those with fewer than 10. <code>allele_freq</code> takes the number out of the INFO column; without the <code>DP</code> it gives AF, the share of the reads with the new base.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">depth := biolang.Table{Columns: []string{"depth"}}
+var total float64
+for _, d := range must(s.AlleleFreq(good, "DP")) { // the DP number of each variant
+	depth.Rows = append(depth.Rows, []any{d})
+	total += d.(float64)
+}
+withDepth := must(s.BindCols(good, depth))
+for _, r := range rows(must(s.FilterBy(withDepth, "depth", "&lt;", 10))) {
+	fmt.Printf("too few reads %v:%v %.0f\n", r["chrom"], r["pos"], r["depth"])
+}
+kept := must(s.FilterBy(withDepth, "depth", "&gt;=", 10))
+fmt.Printf("mean depth %.1f\n", total/float64(len(depth.Rows)))
+fmt.Printf("kept %d\n", len(rows(kept)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">good = good.assign(depth=good["INFO"].str.extract(r"DP=(\d+)", expand=False).astype(int))
+for r in good[good["depth"] &lt; 10].itertuples():
+    print(f"too few reads {r.CHROM}:{r.POS} {r.depth}")
+kept = good[good["depth"] &gt;= 10]
+print(f"mean depth {good['depth'].mean():.1f}")
+print(f"kept {len(kept)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">depth &lt;- info(good)$DP
+few &lt;- good[depth &lt; 10]
+cat(sprintf("too few reads %s:%d %d\n", seqnames(few), start(few), info(few)$DP), sep = "")
+kept &lt;- good[depth &gt;= 10]
+cat(sprintf("mean depth %.1f\n", mean(depth)))
+cat(sprintf("kept %d\n", length(kept)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">too few reads chr2:22310 8
+mean depth 31.2
+kept 12</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Transitions and transversions</h2>
+        <p>Changes between A and G, or between C and T, are transitions; all others are transversions. Transitions are more common in nature. Over a whole human genome the ratio is about 2, and a much lower one is a sign of false calls. With 12 variants it does not mean much yet.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">changes := must(s.VariantStats(kept))
+fmt.Printf("transitions %v transversions %v ratio %.2f\n",
+	changes["transitions"], changes["transversions"], changes["ts_tv_ratio"])</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">changes = [pair in TRANSITIONS for pair in snps(kept)]
+ti, tv = sum(changes), len(changes) - sum(changes)
+print(f"transitions {ti} transversions {tv} ratio {ti / tv:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">each &lt;- expand(kept)
+ti &lt;- sum(isTransition(each))
+tv &lt;- sum(isSNV(each)) - ti
+cat(sprintf("transitions %d transversions %d ratio %.2f\n", ti, tv, ti / tv))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">transitions 8 transversions 2 ratio 4.00</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: One copy or both?</h2>
+        <p>A variant is homozygous when both copies of the chromosome have the same new base, 1/1, and heterozygous when the two copies differ, 0/1. The genotype 1/2 is the place with two new alleles. Its copies differ, so it counts as heterozygous. One person usually has more heterozygous variants than homozygous ones.</p>
+        <p><code>CountBy</code> gives maps with a <code>key</code> and a <code>count</code>, most frequent first. <code>counts</code>, in the setup, makes one line of them.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">fmt.Printf("genotypes %s\n", counts(kept, "genotype"))
+fmt.Printf("heterozygous to homozygous %.2f\n", must(s.HetHomRatio(kept)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">two = (kept["patient1"] == "1/1").sum()
+print(f"genotypes {counts(kept['patient1'])}")
+print(f"heterozygous to homozygous {(len(kept) - two) / two:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">genotype &lt;- geno(kept)$GT[, 1]
+two &lt;- sum(genotype == "1/1")
+cat(sprintf("genotypes %s\n", counts(genotype)))
+cat(sprintf("heterozygous to homozygous %.2f\n", (length(genotype) - two) / two))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">genotypes 0/1 7, 1/1 4, 1/2 1
+heterozygous to homozygous 2.00</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Count for each chromosome</h2>
+        <p>Count the rows for each value of a column.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">fmt.Println(counts(kept, "chrom"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">print(counts(kept["CHROM"]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("%s\n", counts(as.character(seqnames(kept)))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">chr1 6, chr2 3, chrX 3</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Which genes are they in?</h2>
+        <p>Put the variants beside a list of genes and keep the overlaps. Take care with the positions: VCF counts from 1, while gene files in BED format count from 0 and leave the end out. So a variant at 100 goes from 99 to 100. The genes here are made up.</p>
+        <p>Whole numbers in a table come back as <code>int64</code>.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">genes := biolang.Table{
+	Columns: []string{"gene", "chrom", "start", "end"},
+	Rows: [][]any{
+		{"GENE1", "chr1", 10000, 10800},
+		{"GENE2", "chr1", 12400, 14200},
+		{"GENE3", "chr2", 23500, 26000},
+		{"GENE4", "chrX", 33500, 35000},
+	},
+}
+places := biolang.Table{Columns: []string{"start", "end"}}
+for _, r := range rows(kept) {
+	pos := r["pos"].(int64)
+	places.Rows = append(places.Rows, []any{pos - 1, pos})
+}
+placed := must(s.BindCols(kept, places))
+hits := must(s.BedIntersect(placed, genes, map[string]any{"keep_b": true}))
+fmt.Printf("in a gene %d of %d\n", len(hits.Rows), len(rows(kept)))
+fmt.Println(counts(hits, "b_gene"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">genes = pd.DataFrame({
+    "gene": ["GENE1", "GENE2", "GENE3", "GENE4"],
+    "CHROM": ["chr1", "chr1", "chr2", "chrX"],
+    "start": [10000, 12400, 23500, 33500],
+    "end": [10800, 14200, 26000, 35000],
+})
+pairs = kept.merge(genes, on="CHROM")
+hits = pairs[(pairs["POS"] &gt; pairs["start"]) &amp; (pairs["POS"] &lt;= pairs["end"])]
+print(f"in a gene {len(hits)} of {len(kept)}")
+print(counts(hits["gene"]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">genes &lt;- GRanges(
+  c("chr1", "chr1", "chr2", "chrX"),
+  IRanges(c(10001, 12401, 23501, 33501), c(10800, 14200, 26000, 35000)), # GRanges count from 1
+  gene = c("GENE1", "GENE2", "GENE3", "GENE4")
+)
+hits &lt;- suppressWarnings(findOverlaps(resize(rowRanges(kept), 1), genes))
+cat(sprintf("in a gene %d of %d\n", length(hits), length(kept)))
+cat(sprintf("%s\n", counts(genes$gene[subjectHits(hits)])))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">in a gene 7 of 12
+GENE1 2, GENE2 2, GENE3 2, GENE4 1</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the good ones</h2>
+        <p>Write the variants you kept to a new VCF file, and read it back to check.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
+          <div class="code-tab-pane" data-lang="Go">
+            <pre><code class="language-go">must(s.WriteVcf(kept, "kept.vcf"))
+fmt.Printf("saved %d variants\n", len(must(s.ReadVcf("kept.vcf"))))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">kept.drop(columns="depth").rename(columns={"CHROM": "#CHROM"}).to_csv("kept.vcf", sep="\t", index=False)
+print(f"saved {len(pd.read_csv('kept.vcf', sep='	'))} variants")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">invisible(writeVcf(kept, "kept.vcf"))
+cat(sprintf("saved %d variants\n", length(readVcf("kept.vcf"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 12 variants</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="rnaseq-de.html" class="text-violet-400 hover:underline">RNA-seq differential expression</a>, written in BioLang.</li>
+            <li><a href="../tools/go.html" class="text-violet-400 hover:underline">The Go guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/go-builtins.html" class="text-violet-400 hover:underline">Every function you can call from Go</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="statistics-go.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Statistics</a>
+        <a href="rnaseq-de.html" class="text-violet-400 hover:text-violet-300 text-sm">RNA-seq DE &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

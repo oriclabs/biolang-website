@@ -216,8 +216,8 @@ const TUTORIALS = [
     checkedWith: "SciPy and R's own statistics functions, the tools most people\n          use for this in Python and R",
     before: (lang) => dataNote(lang, "trial.csv", "a small table made for\n          learning"),
     back: (key) => [`tables-${key}.html`, "Working with tables"],
-    next: () => 'Next: <a href="variant-analysis.html" class="text-violet-400 hover:underline">Variant Analysis</a>, written in BioLang.',
-    forward: () => ["variant-analysis.html", "Variant Analysis"],
+    next: (key, name) => `Next: <a href="variant-analysis-${key}.html" class="text-violet-400 hover:underline">Variants in ${name}</a>: from a VCF file to the genes they are in.`,
+    forward: (key) => [`variant-analysis-${key}.html`, "Variants"],
     steps: [
       ["Read the file", 2, "Each row is a patient: the group, the dose in mg, the level of one gene before and after treatment, and the level of a second gene, the marker. The dose is 0 for placebo, 10 for low and 20 for high."],
       ["Describe one column", 3, "Start with the middle and the spread. The mean and the median are close here, so no single patient pulls the mean away. Half of the patients lie between the two quartiles."],
@@ -244,6 +244,52 @@ const TUTORIALS = [
         3: "A test gives an ordinary map. Print the whole of it to see what else is there, such as effect sizes." },
       c: { 1: "<code>in_group</code>, in the setup, gives one column of the patients in a group.",
         3: "A test gives a record as JSON text, and <code>field</code>, in the setup, takes one number out of it. Print <code>t</code> to see what else is there, such as effect sizes.",
+        9: "Every value from <code>call</code> is yours to free." },
+    },
+  },
+  {
+    slug: "variant-analysis", title: "Variants", area: "formats", file: "patient_variants", project: "variants", data: "patient.vcf", dataName: "the variants",
+    description: (name) => `Read a VCF file, count, filter, place variants in genes and save the good ones in ${name}, in nine short steps, with every answer checked against pandas and Bioconductor.`,
+    javascript: "The package cannot write files itself, so Node saves the result.",
+    intro: `A variant is a place where someone's DNA differs from the reference genome. A variant caller writes
+          them to a VCF file, good and doubtful ones together. In nine steps you read such a file, keep the
+          variants you can trust, and find the genes they are in.`,
+    count: "nine", pythonTool: "pandas",
+    checkedWith: "pandas and Bioconductor, the tools most people use\n          for this in Python and R",
+    before: (lang) => dataNote(lang, "patient.vcf", "a small file with 16 variants\n          of one person, made for learning"),
+    back: (key) => [`statistics-${key}.html`, "Statistics"],
+    next: () => 'Next: <a href="rnaseq-de.html" class="text-violet-400 hover:underline">RNA-seq differential expression</a>, written in BioLang.',
+    forward: () => ["rnaseq-de.html", "RNA-seq DE"],
+    steps: [
+      ["Read the file", 3, "Each variant has a chromosome, a position, the base in the reference and the base found instead. The quality says how sure the caller is. The genotype covers both copies of the chromosome: 0 is the reference and 1 is the new base, so 0/1 means that one copy has changed. Turn the variants into a table, and everything you know about tables works here too."],
+      ["What kinds are there?", 2, "A SNP is one base changed into another. An indel adds or removes bases. This counts every new allele, so a place where both copies changed in different ways counts twice: 16 places give 17."],
+      ["Keep the calls you can trust", 2, "The caller marks its own doubts: keep the variants it passed. Then ask for a quality of at least 30, which is one chance in 1,000 of being wrong."],
+      ["How many reads are behind each one?", 3, "DP, the depth, is how many reads cover the place. With only a few reads, chance can look like a variant, so leave out those with fewer than 10. <code>allele_freq</code> takes the number out of the INFO column; without the <code>DP</code> it gives AF, the share of the reads with the new base."],
+      ["Transitions and transversions", 1, "Changes between A and G, or between C and T, are transitions; all others are transversions. Transitions are more common in nature. Over a whole human genome the ratio is about 2, and a much lower one is a sign of false calls. With 12 variants it does not mean much yet."],
+      ["One copy or both?", 2, "A variant is homozygous when both copies of the chromosome have the same new base, 1/1, and heterozygous when the two copies differ, 0/1. The genotype 1/2 is the place with two new alleles. Its copies differ, so it counts as heterozygous. One person usually has more heterozygous variants than homozygous ones."],
+      ["Count for each chromosome", 1, "Count the rows for each value of a column."],
+      ["Which genes are they in?", 2, "Put the variants beside a list of genes and keep the overlaps. Take care with the positions: VCF counts from 1, while gene files in BED format count from 0 and leave the end out. So a variant at 100 goes from 99 to 100. The genes here are made up."],
+      ["Save the good ones", 1, "Write the variants you kept to a new VCF file, and read it back to check."],
+    ],
+    notes: {
+      python: { 1: "<code>to_dicts()</code> gives the rows as ordinary dictionaries.",
+        6: "<code>count_by()</code> gives a list of dictionaries with a <code>key</code> and a <code>count</code>, most frequent first." },
+      r: { 1: "<code>to_table()</code> gives an ordinary data frame.",
+        6: "<code>count_by()</code> gives a list with a <code>key</code> and a <code>count</code> in each item, most frequent first. <code>counts</code>, in the setup, makes one line of it.",
+        8: "The <code>L</code> makes a whole number, which is what positions are." },
+      javascript: { 1: "<code>toRows()</code> gives one object per row.",
+        2: "<code>alleles</code>, in the setup, makes a variant for each new allele, and <code>isSnp()</code> and <code>isIndel()</code> say what it is.",
+        6: "<code>countBy()</code> gives an array of objects with a <code>key</code> and a <code>count</code>, most frequent first.",
+        9: "A VCF file is lines of text with tabs between the values." },
+      csharp: { 6: "<code>CountBy</code> gives records with a <code>key</code> and a <code>count</code>, most frequent first. <code>Counts</code>, in the setup, makes one line of them." },
+      go: { 1: "<code>rows</code>, from the setup, gives one map per row.",
+        6: "<code>CountBy</code> gives maps with a <code>key</code> and a <code>count</code>, most frequent first. <code>counts</code>, in the setup, makes one line of them.",
+        8: "Whole numbers in a table come back as <code>int64</code>." },
+      dart: { 1: "<code>toRecords()</code> gives one map per row.",
+        6: "<code>countBy()</code> gives maps with a <code>key</code> and a <code>count</code>, most frequent first. <code>counts</code>, in the setup, makes one line of them." },
+      c: { 1: "<code>call</code>, <code>column</code>, <code>item</code> and <code>field</code> are in the setup. Every result is JSON text.",
+        6: "<code>print_counts</code>, in the setup, counts the rows for each value you name.",
+        8: "The positions are written as a table of their own, and <code>bind_cols</code> puts the two side by side.",
         9: "Every value from <code>call</code> is yours to free." },
     },
   },
@@ -278,7 +324,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
