@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Working with tables in C — BioLang</title>
+  <meta name="description" content="Choose, filter, sort, group, join, reshape and save a table of genes in C, in nine short steps, with every answer checked against pandas and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/tables"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="tables.html" class="hover:text-violet-400">Working with Tables</a><span class="mx-2">/</span>
+        <span class="text-slate-300">C</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400">Beginner</span>
+          <span class="text-sm text-slate-500">~20 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Working with tables in C</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Much of bioinformatics is tables: genes in the rows, samples in the columns. In nine steps you take a
+          small table of ten genes and choose, filter, sort, group, join and reshape it, then save the
+          genes you want to a new file.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="tables.html">BioLang</a>, <a href="tables-python.html">Python</a>, <a href="tables-r.html">R</a>, <a href="tables-javascript.html">JavaScript</a>, <a href="tables-csharp.html">C#</a>, <a href="tables-go.html">Go</a>, <a href="tables-dart.html">Dart</a>, <strong>C</strong>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/gene_table.c" download class="text-emerald-400 hover:underline">gene_table.c</a> and the table,
+            <a href="scripts/expression.csv" download class="text-emerald-400 hover:underline">expression.csv</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/c/tables/gene_table.c" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need a C compiler.</p>
+        <p>Go to the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and download
+          <code>biolang-c-windows-x64.zip</code>, <code>biolang-c-macos-arm64.tar.gz</code> or
+          <code>biolang-c-linux-x64.tar.gz</code>. Unpack it next to your program.</p>
+        <p>
+          The program reads <a href="scripts/expression.csv" download>expression.csv</a>, a small table made for
+          learning. Put it in the folder you run the program from.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>gene_table.c</code>, compile it and run it. This is for Linux; on macOS use the macOS folder name:</p>
+        <pre><code class="language-bash">cc gene_table.c -Ibiolang-c-linux-x64/include -Lbiolang-c-linux-x64/lib -lbiolang \
+   -Wl,-rpath,"$PWD/biolang-c-linux-x64/lib" -o gene_table
+./gene_table</code></pre>
+        <p>For Windows, see <a href="../tools/c.html">the C guide</a>.</p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same nine steps are also written with pandas and Bioconductor, the tools most people use
+          for this in Python and R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the C program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-c">/*
+ * Working with tables: choose, filter, sort, group, join and save, from C.
+ * https://biolang.dev/docs/tutorials/tables.html
+ *
+ * Values cross as JSON text. Each call takes its arguments as a JSON array
+ * and gives a new value, so a table can go from one call straight to the next.
+ */
+#include &lt;stdarg.h&gt;
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#include "biolang.h"
+
+static uint64_t bl; /* the session */
+
+/*
+ * Calls a builtin and gives its value as JSON text. The arguments are written
+ * as printf does. The library answers {"ok":true,"value":...}, so the value is
+ * the text from "value": to where its brackets close. Free it with free().
+ */
+static char *call(const char *name, const char *format, ...) {
+    va_list list;
+    va_start(list, format);
+    int size = vsnprintf(NULL, 0, format, list) + 1;
+    va_end(list);
+    char *arguments = malloc(size);
+    va_start(list, format);
+    vsnprintf(arguments, size, format, list);
+    va_end(list);
+
+    char *answer = bl_call(bl, name, arguments);
+    free(arguments);
+    char *start = answer ? strstr(answer, "\"value\":") : NULL;
+    if (!start || strstr(answer, "\"ok\":false")) {
+        fprintf(stderr, "%s failed: %s\n", name, answer ? answer : "no result");
+        exit(1);
+    }
+    start += strlen("\"value\":");
+    size_t n = 0;
+    for (int depth = 0, quoted = 0; start[n]; n++) {
+        char c = start[n];
+        if (c == '"') quoted = !quoted;
+        if (quoted) continue;
+        if (depth == 0 &amp;&amp; (c == ',' || c == '}')) break;
+        if (c == '{' || c == '[') depth++;
+        if (c == '}' || c == ']') depth--;
+    }
+    char *value = malloc(n + 1);
+    memcpy(value, start, n);
+    value[n] = '\0';
+    bl_string_free(answer);
+    return value;
+}
+
+/* Item i of a list such as ["TP53","MYC"] or [8.3,22.1], without quotes. */
+static const char *item(const char *list, int i, char out[64]) {
+    const char *from = list + 1;
+    for (; i &gt; 0; i--) from = strchr(from, ',') + 1;
+    if (*from == '"') from++;
+    size_t n = strcspn(from, "\",]");
+    memcpy(out, from, n);
+    out[n] = '\0';
+    return out;
+}
+
+/* A call that gives one number. */
+static double number(const char *name, const char *value) {
+    char *answer = call(name, "[%s]", value);
+    double x = atof(answer);
+    free(answer);
+    return x;
+}
+
+/* A label, then the items of a list, with commas. */
+static void print_list(const char *label, char *list) {
+    char text[64];
+    int n = (int)number("len", list);
+    printf("%s ", label);
+    for (int i = 0; i &lt; n; i++) printf("%s%s", i ? ", " : "", item(list, i, text));
+    printf("\n");
+    free(list);
+}
+
+static char *column(const char *table, const char *name) { return call("col", "[%s, \"%s\"]", table, name); }
+
+/* Two or three columns of a table, a line for each row; the last is a number. */
+static void print_rows(const char *table, const char *first, const char *second, const char *format, const char *last) {
+    char a[64], b[64], x[64];
+    char *names = column(table, first), *numbers = column(table, last);
+    char *middle = second ? column(table, second) : NULL;
+    int n = (int)number("nrow", table);
+    for (int i = 0; i &lt; n; i++) {
+        printf("%s ", item(names, i, a));
+        if (middle) printf("%s ", item(middle, i, b));
+        printf(format, atof(item(numbers, i, x)));
+    }
+    free(names);
+    free(middle);
+    free(numbers);
+}
+
+int main(void) {
+    bl = bl_session_open();
+    char text[64];</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
+        <p>Each row is a gene. It has the gene's level in three samples, whether the gene belongs to the treatment or the control group, and two results of a test. Load the table and look at its size, its columns and its first row.</p>
+        <p><code>call</code>, <code>column</code>, <code>item</code> and the functions that print are in the setup. Every result is JSON text.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *genes = call("read_csv", "[\"expression.csv\"]");
+printf("rows %.0f columns %.0f\n", number("nrow", genes), number("ncol", genes));
+print_list("columns", call("colnames", "[%s]", genes));
+char *names = column(genes, "gene"), *values = column(genes, "sample1"), *conditions = column(genes, "condition");
+printf("first %s", item(names, 0, text));
+printf(" %.1f", atof(item(values, 0, text)));
+printf(" %s\n", item(conditions, 0, text));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">import pandas as pd
+
+genes = pd.read_csv("expression.csv")
+first = genes.iloc[0]
+print(f"rows {genes.shape[0]} columns {genes.shape[1]}")
+print(f"columns {', '.join(genes.columns)}")
+print(f"first {first['gene']} {first['sample1']:.1f} {first['condition']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">suppressPackageStartupMessages(library(S4Vectors))
+
+genes &lt;- DataFrame(read.csv("expression.csv"))
+cat(sprintf("rows %d columns %d\n", nrow(genes), ncol(genes)))
+cat(sprintf("columns %s\n", toString(colnames(genes))))
+cat(sprintf("first %s %.1f %s\n", genes$gene[1], genes$sample1[1], genes$condition[1]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">rows 10 columns 7
+columns gene, sample1, sample2, sample3, condition, pvalue, log2fc
+first BRCA1 12.5 treatment</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Choose columns</h2>
+        <p>Keep only the columns you need, and give one a clearer name. You get a new table each time; the one you started with stays as it was.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *chosen = call("select", "[%s, \"gene\", \"sample1\", \"condition\"]", genes);
+print_list("selected", call("colnames", "[%s]", chosen));
+char *renamed = call("rename", "[%s, \"sample1\", \"expression\"]", chosen);
+print_list("renamed", call("colnames", "[%s]", renamed));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">small = genes[["gene", "sample1", "condition"]]
+print(f"selected {', '.join(small.columns)}")
+named = small.rename(columns={"sample1": "expression"})
+print(f"renamed {', '.join(named.columns)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">small &lt;- genes[, c("gene", "sample1", "condition")]
+cat(sprintf("selected %s\n", toString(colnames(small))))
+colnames(small)[2] &lt;- "expression"
+cat(sprintf("renamed %s\n", toString(colnames(small))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">selected gene, sample1, condition
+renamed gene, expression, condition</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Filter rows</h2>
+        <p>Keep the rows that match a rule: first the genes in the control group, then those above 10 in the first sample.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *control = call("filter_by", "[%s, \"condition\", \"==\", \"control\"]", genes);
+print_list("control", column(control, "gene"));
+char *high = call("filter_by", "[%s, \"sample1\", \"&gt;\", 10]", genes);
+print_list("above 10", column(high, "gene"));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">print(f"control {', '.join(genes.loc[genes['condition'] == 'control', 'gene'])}")
+print(f"above 10 {', '.join(genes.loc[genes['sample1'] &gt; 10, 'gene'])}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("control %s\n", toString(genes$gene[genes$condition == "control"])))
+cat(sprintf("above 10 %s\n", toString(genes$gene[genes$sample1 &gt; 10])))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">control KRAS, PTEN, APC, RB1
+above 10 BRCA1, EGFR, MYC, PIK3CA</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Sort</h2>
+        <p>Put the highest genes in the first sample at the top, and keep three.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *sorted = call("arrange", "[%s, \"-sample1\"]", genes); /* - means largest first */
+char *top = call("head", "[%s, 3]", sorted);
+print_rows(top, "gene", NULL, "%.1f\n", "sample1");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">for r in genes.sort_values("sample1", ascending=False).head(3).itertuples():
+    print(f"{r.gene} {r.sample1:.1f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">top &lt;- head(genes[order(-genes$sample1), ], 3)
+cat(sprintf("%s %.1f\n", top$gene, top$sample1), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">MYC 22.1
+EGFR 15.1
+BRCA1 12.5</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Add a column</h2>
+        <p>Work out each gene's mean over its three samples, and add it to the table as a new column.</p>
+        <p>The new column is written as a table of its own, and <code>bind_cols</code> puts the two side by side.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *samples[3] = {column(genes, "sample1"), column(genes, "sample2"), column(genes, "sample3")};
+char means[2048] = "{\"$table\": {\"columns\": [\"mean\"], \"rows\": [";
+int n = (int)number("nrow", genes);
+for (int i = 0; i &lt; n; i++) {
+    double sum = 0;
+    for (int s = 0; s &lt; 3; s++) sum += atof(item(samples[s], i, text));
+    size_t end = strlen(means);
+    snprintf(means + end, sizeof means - end, "%s[%.15g]", i ? ", " : "", sum / 3);
+}
+strcat(means, "]}}");
+char *with_mean = call("bind_cols", "[%s, %s]", genes, means);
+char *start = call("head", "[%s, 3]", with_mean);
+print_rows(start, "gene", NULL, "mean %.2f\n", "mean");</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">with_mean = genes.assign(mean=genes[["sample1", "sample2", "sample3"]].mean(axis=1))
+for r in with_mean.head(3).itertuples():
+    print(f"{r.gene} mean {r.mean:.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">samples &lt;- c("sample1", "sample2", "sample3")
+genes$mean &lt;- rowMeans(as.matrix(genes[, samples]))
+cat(sprintf("%s mean %.2f\n", genes$gene[1:3], genes$mean[1:3]), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">BRCA1 mean 12.50
+TP53 mean 8.33
+EGFR mean 15.20</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Group and summarize</h2>
+        <p>Split the table by the <code>condition</code> column, then describe each group: how many genes it has, their mean and the highest one.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">const char *groups[] = {"control", "treatment"};
+for (int g = 0; g &lt; 2; g++) {
+    char *group = call("filter_by", "[%s, \"condition\", \"==\", \"%s\"]", with_mean, groups[g]);
+    char *in_group = column(group, "mean");
+    printf("%s genes %.0f mean %.2f highest %.2f\n", groups[g], number("len", in_group),
+           number("mean", in_group), number("max", in_group));
+    free(in_group);
+    free(group);
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">for name, values in with_mean.groupby("condition")["mean"]:
+    print(f"{name} genes {len(values)} mean {values.mean():.2f} highest {values.max():.2f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">by_condition &lt;- split(genes$mean, genes$condition)
+for (name in names(by_condition)) {
+  values &lt;- by_condition[[name]]
+  cat(sprintf("%s genes %d mean %.2f highest %.2f\n", name, length(values), mean(values), max(values)))
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">control genes 4 mean 5.27 highest 7.50
+treatment genes 6 mean 13.16 highest 22.20</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Join two tables</h2>
+        <p>A second table says which chromosome three of the genes are on. An inner join puts the two together and keeps the genes that are in both. An anti join does the opposite: it keeps the genes the second table does not have.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">const char *places =
+    "{\"$table\": {\"columns\": [\"gene\", \"chromosome\"],"
+    " \"rows\": [[\"BRCA1\", \"chr17\"], [\"TP53\", \"chr17\"], [\"EGFR\", \"chr7\"]]}}";
+char *joined = call("inner_join", "[%s, %s, \"gene\"]", genes, places);
+print_rows(joined, "gene", "chromosome", "%.1f\n", "sample1");
+char *others = call("anti_join", "[%s, %s, \"gene\"]", genes, places);
+printf("no chromosome %.0f\n", number("nrow", others));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">places = pd.DataFrame({"gene": ["BRCA1", "TP53", "EGFR"], "chromosome": ["chr17", "chr17", "chr7"]})
+for r in genes.merge(places, on="gene").itertuples():
+    print(f"{r.gene} {r.chromosome} {r.sample1:.1f}")
+print(f"no chromosome {(~genes['gene'].isin(places['gene'])).sum()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">places &lt;- DataFrame(gene = c("BRCA1", "TP53", "EGFR"), chromosome = c("chr17", "chr17", "chr7"))
+joined &lt;- merge(genes, places, by = "gene", sort = FALSE)
+cat(sprintf("%s %s %.1f\n", joined$gene, joined$chromosome, joined$sample1), sep = "")
+cat(sprintf("no chromosome %d\n", sum(!genes$gene %in% places$gene)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">BRCA1 chr17 12.5
+TP53 chr17 8.3
+EGFR chr7 15.1
+no chromosome 7</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: One row for each measurement, and back</h2>
+        <p>Many plots and tests want one measurement in each row, not one sample in each column. Ten genes in three samples become 30 rows. Then turn it back into 10.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *lengthened = call("pivot_longer", "[%s, [\"sample1\", \"sample2\", \"sample3\"], \"sample\", \"expression\"]", genes);
+printf("long rows %.0f\n", number("nrow", lengthened));
+char *first = call("head", "[%s, 3]", lengthened);
+print_rows(first, "gene", "sample", "%.1f\n", "expression");
+char *widened = call("pivot_wider", "[%s, \"sample\", \"expression\"]", lengthened);
+printf("wide rows %.0f\n", number("nrow", widened));</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">samples = ["sample1", "sample2", "sample3"]
+long = genes.melt(id_vars=["gene"], value_vars=samples, var_name="sample", value_name="expression")
+print(f"long rows {len(long)}")
+for r in long[long["gene"] == "BRCA1"].itertuples():
+    print(f"{r.gene} {r.sample} {r.expression:.1f}")
+print(f"wide rows {len(long.pivot(index='gene', columns='sample', values='expression'))}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">long &lt;- stack(as.data.frame(genes[, samples]))
+long$gene &lt;- rep(genes$gene, length(samples))
+cat(sprintf("long rows %d\n", nrow(long)))
+first &lt;- long[long$gene == "BRCA1", ]
+cat(sprintf("%s %s %.1f\n", first$gene, first$ind, first$values), sep = "")
+cat(sprintf("wide rows %d\n", nrow(reshape(long, idvar = "gene", timevar = "ind", direction = "wide"))))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">long rows 30
+BRCA1 sample1 12.5
+BRCA1 sample2 11.8
+BRCA1 sample3 13.2
+wide rows 10</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Put it together and save</h2>
+        <p>Take the treated genes, highest mean first, keep three columns and save them as a CSV file. Read it back to check.</p>
+        <p>Every value from <code>call</code> is yours to free.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *treated = call("filter_by", "[%s, \"condition\", \"==\", \"treatment\"]", with_mean);
+char *ordered = call("arrange", "[%s, \"-mean\"]", treated);
+char *result = call("select", "[%s, \"gene\", \"mean\", \"pvalue\"]", ordered);
+char *written = call("write_csv", "[%s, \"treated.csv\"]", result);
+char *saved = call("read_csv", "[\"treated.csv\"]");
+char *best = column(saved, "gene");
+printf("saved %.0f rows, highest %s\n", number("nrow", saved), item(best, 0, text));
+
+char *all[] = {genes, names, values, conditions, chosen, renamed, control, high, sorted, top, samples[0], samples[1],
+               samples[2], with_mean, start, joined, others, lengthened, first, widened, treated, ordered, result,
+               written, saved, best};
+for (size_t i = 0; i &lt; sizeof all / sizeof *all; i++) free(all[i]);
+bl_session_close(bl);
+return 0;
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="pandas">
+            <pre><code class="language-python">treated = with_mean[with_mean["condition"] == "treatment"]
+result = treated.sort_values("mean", ascending=False)[["gene", "mean", "pvalue"]]
+result.to_csv("treated.csv", index=False)
+saved = pd.read_csv("treated.csv")
+print(f"saved {len(saved)} rows, highest {saved['gene'][0]}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">treated &lt;- genes[genes$condition == "treatment", ]
+result &lt;- treated[order(-treated$mean), c("gene", "mean", "pvalue")]
+write.csv(as.data.frame(result), "treated.csv", row.names = FALSE)
+saved &lt;- read.csv("treated.csv")
+cat(sprintf("saved %d rows, highest %s\n", nrow(saved), saved$gene[1]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">saved 6 rows, highest MYC</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="variant-analysis.html" class="text-violet-400 hover:underline">Variant Analysis</a>, written in BioLang.</li>
+            <li><a href="../tools/c.html" class="text-violet-400 hover:underline">The C guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/c-builtins.html" class="text-violet-400 hover:underline">Every function you can call from C</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="fastq-pipeline-c.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; FASTQ quality control</a>
+        <a href="variant-analysis.html" class="text-violet-400 hover:text-violet-300 text-sm">Variant Analysis &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
