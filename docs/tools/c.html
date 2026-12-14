@@ -157,7 +157,7 @@ int main(void) {
 gcc hello.c -Ibiolang-c-windows-x64/include biolang.dll -o hello.exe
 .\hello.exe</code></pre>
         <p>It prints:</p>
-        <pre><code class="language-text">BioLang 1.9.0, interface 1
+        <pre><code class="language-text">BioLang 1.9.1, interface 1
 {"ok":true,"value":0.6666666666666666,"output":""}
 {"ok":true,"value":{"$table":{"columns":["gene","count"],"rows":[["TP53",120],["EGFR",300]]}},"output":"filtering\n"}
 {"ok":false,"error":{"kind":"TypeError","message":"gc_content() requires DNA or RNA, got Int"},"output":""}
@@ -249,7 +249,7 @@ gcc hello.c -Ibiolang-c-windows-x64/include biolang.dll -o hello.exe
 
         <h2>Versions and where it runs</h2>
         <p>
-          <code>bl_version()</code> is the engine's version, 1.9.0 today. <code>bl_interface_version()</code>
+          <code>bl_version()</code> is the engine's version, 1.9.1 today. <code>bl_interface_version()</code>
           is a separate number, 1 today, that goes up only when a function or the wire format changes in
           a way an older caller would misread. Adding a function does not change it. Check it before the
           first call.

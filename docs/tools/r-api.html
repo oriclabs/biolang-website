@@ -29,7 +29,7 @@
 <h1>R API reference</h1>
 <p>
   Every public name of the R SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/crates/bl-r/R/biolang.R"><code>crates/bl-r/R/biolang.R</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/crates/bl-r/NAMESPACE"><code>crates/bl-r/NAMESPACE</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/crates/bl-r/DESCRIPTION"><code>crates/bl-r/DESCRIPTION</code></a>),
+  This page is generated from the BioLang 1.9.1 source (<a href="https://github.com/oriclabs/biolang/blob/main/crates/bl-r/R/biolang.R"><code>crates/bl-r/R/biolang.R</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/crates/bl-r/NAMESPACE"><code>crates/bl-r/NAMESPACE</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/crates/bl-r/DESCRIPTION"><code>crates/bl-r/DESCRIPTION</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -100,6 +100,7 @@ bl_eval(&quot;gc_content(seq)&quot;, bindings = list(seq = bl_dna(&quot;ATGC&quo
 <h3><code>bl_call</code></h3>
 <pre><code class="language-r">bl_call(function_name, ..., session = NULL)</code></pre>
 <p>Call a BioLang builtin, or a function a session defined, with R values</p>
+<p>A single whole number is sent as a BioLang Int, so \code{2} works where a count is needed and \code{2L} is not necessary. The numbers in a vector or a data frame keep their R type.</p>
 <p><strong>Parameters</strong></p>
 <ul>
 <li><code>function_name</code>: The builtin's or function's name, as a string.</li>

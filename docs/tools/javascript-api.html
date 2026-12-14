@@ -29,7 +29,7 @@
 <h1>JavaScript API reference</h1>
 <p>
   Every public name of the JavaScript SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/npm/index.d.ts"><code>npm/index.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/browser.d.ts"><code>npm/browser.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/session.d.ts"><code>npm/session.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/values.d.ts"><code>npm/values.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/somer.d.ts"><code>npm/somer.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/dsl.d.ts"><code>npm/dsl.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/objects.d.ts"><code>npm/objects.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/expressions.d.ts"><code>npm/expressions.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/mcp.d.ts"><code>npm/mcp.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/generated-session-builtins.d.ts"><code>npm/generated-session-builtins.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/package.json"><code>npm/package.json</code></a>),
+  This page is generated from the BioLang 1.9.1 source (<a href="https://github.com/oriclabs/biolang/blob/main/npm/index.d.ts"><code>npm/index.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/browser.d.ts"><code>npm/browser.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/session.d.ts"><code>npm/session.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/values.d.ts"><code>npm/values.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/somer.d.ts"><code>npm/somer.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/dsl.d.ts"><code>npm/dsl.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/objects.d.ts"><code>npm/objects.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/expressions.d.ts"><code>npm/expressions.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/mcp.d.ts"><code>npm/mcp.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/generated-session-builtins.d.ts"><code>npm/generated-session-builtins.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/package.json"><code>npm/package.json</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -66,7 +66,7 @@
 <li><a href="#expressions">biolang/expressions</a>: <a href="#expressions-reexport-0"><code>dna, protein, range, rna, set, slice</code></a></li>
 <li><a href="#mcp">MCP tools</a>: <a href="#mcp-toolinputschema"><code>ToolInputSchema</code></a>, <a href="#mcp-tooldefinition"><code>ToolDefinition</code></a>, <a href="#mcp-tool-definitions"><code>TOOL_DEFINITIONS</code></a>, <a href="#mcp-reset-refused"><code>RESET_REFUSED</code></a>, <a href="#mcp-toolcontent"><code>ToolContent</code></a>, <a href="#mcp-toolresult"><code>ToolResult</code></a>, <a href="#mcp-toolsoptions"><code>ToolsOptions</code></a>, <a href="#mcp-serveoptions"><code>ServeOptions</code></a>, <a href="#mcp-biolangtools"><code>BioLangTools</code></a>, <a href="#mcp-tools"><code>tools</code></a>, <a href="#mcp-serve"><code>serve</code></a></li>
 </ul>
-<p>419 names in all.</p>
+<p>422 names in all.</p>
 <h2 id="node">Loading the engine (Node)</h2>
 <p>From <code>import { BioLang } from "biolang"</code> in Node.</p>
 <section id="node-biolangoptions">
@@ -405,7 +405,7 @@ bl.run(&quot;1 + 2&quot;).value;   // &quot;3&quot;</code></pre>
 <section id="biovalueoptions-maximuminlinebytes">
 <h4><code>maximumInlineBytes</code></h4>
 <pre><code class="language-typescript">maximumInlineBytes?: number</code></pre>
-<p>Maximum copied payload before the value remains in Rust as a handle.</p>
+<p>Maximum copied payload before the value remains in Rust as a handle. A text is always copied.</p>
 </section>
 </section>
 <section id="sessions-biocallbacktype">
@@ -520,7 +520,7 @@ bl.run(&quot;1 + 2&quot;).value;   // &quot;3&quot;</code></pre>
 <section id="biolangsession-evalvalue">
 <h4><code>evalValue</code></h4>
 <pre><code class="language-typescript">evalValue(source: BioLangSource, options?: BioValueOptions): BioJsValue</code></pre>
-<p>Runs BioLang code and returns its last value as JavaScript data (see <code>BioJsValue</code>): an Int is a number, or a bigint past 2 to the 53rd; a table is a <code>BioTableValue</code>. A value larger than <code>maximumInlineBytes</code> (1 MiB by default) stays in the session as a <code>BioValueHandle</code>. Printing goes to <code>onOutput</code>.</p>
+<p>Runs BioLang code and returns its last value as JavaScript data (see <code>BioJsValue</code>): an Int is a number, or a bigint past 2 to the 53rd; a table is a <code>BioTableValue</code>. A value larger than <code>maximumInlineBytes</code> (1 MiB by default) stays in the session as a <code>BioValueHandle</code>, unless it is a text. Printing goes to <code>onOutput</code>.</p>
 </section>
 <section id="biolangsession-callvalue">
 <h4><code>callValue</code></h4>
@@ -1082,7 +1082,7 @@ m.at(1, 0);   // 3</code></pre>
 <section id="values-biovaluehandle">
 <h3><code>BioValueHandle</code></h3>
 <pre><code class="language-typescript">export class BioValueHandle</code></pre>
-<p>A value that stays in its session, because it is larger than <code>maximumInlineBytes</code> or cannot be copied (a function, for one). Pass it back to <code>callValue()</code> or a builtin method as it is; read parts of it with <code>field()</code> and <code>page()</code>. Reading a property it does not have reads that field: <code>handle.gene</code> is <code>handle.field(&quot;gene&quot;)</code>. A handle stops working when its session is reset or disposed, or when it is disposed itself.</p>
+<p>A value that stays in its session, because it is larger than <code>maximumInlineBytes</code> or cannot be copied (a function, for one). Pass it back to <code>callValue()</code> or a builtin method as it is. A table has <code>toRows()</code> and <code>column()</code>, as a small one does, and a table or list can be used in <code>for...of</code>; read parts of a value with <code>field()</code> and <code>page()</code>. Reading a property it does not have reads that field: <code>handle.gene</code> is <code>handle.field(&quot;gene&quot;)</code>. A handle stops working when its session is reset or disposed, or when it is disposed itself.</p>
 <section id="biovaluehandle-session">
 <h4><code>session</code></h4>
 <pre><code class="language-typescript">readonly session: number</code></pre>
@@ -1141,7 +1141,22 @@ m.at(1, 0);   // 3</code></pre>
 <section id="biovaluehandle-page">
 <h4><code>page</code></h4>
 <pre><code class="language-typescript">page(options?: BioValuePageOptions): BioJsValue</code></pre>
-<p>Some rows of a table or items of a list, copied: by default the first 100.</p>
+<p>Some rows of a table or items of a list, copied. **Only the first 100 unless <code>limit</code> asks for more**; <code>toRows()</code> gives every row.</p>
+</section>
+<section id="biovaluehandle-torows">
+<h4><code>toRows</code></h4>
+<pre><code class="language-typescript">toRows(): Array&lt;Record&lt;string, BioJsValue&gt;&gt;</code></pre>
+<p>Every row of a table as an object, copied.</p>
+</section>
+<section id="biovaluehandle-column">
+<h4><code>column</code></h4>
+<pre><code class="language-typescript">column(name: string): BioJsValue[]</code></pre>
+<p>One whole column of a table, copied.</p>
+</section>
+<section id="biovaluehandle-symbol-iterator">
+<h4><code>[Symbol.iterator]</code></h4>
+<pre><code class="language-typescript">[Symbol.iterator](): Iterator&lt;any&gt;</code></pre>
+<p>The rows of a table as objects, or the items of a list, a part at a time.</p>
 </section>
 <section id="biovaluehandle-tofloat64array">
 <h4><code>toFloat64Array</code></h4>

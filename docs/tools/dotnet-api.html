@@ -29,7 +29,7 @@
 <h1>.NET API reference</h1>
 <p>
   Every public name of the .NET SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Native.cs"><code>sdk/dotnet/BioLang/Native.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/ReturnType.cs"><code>sdk/dotnet/BioLang/ReturnType.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Session.cs"><code>sdk/dotnet/BioLang/Session.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Values.cs"><code>sdk/dotnet/BioLang/Values.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Builtins.g.cs"><code>sdk/dotnet/BioLang/Builtins.g.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/BioLang.csproj"><code>sdk/dotnet/BioLang/BioLang.csproj</code></a>),
+  This page is generated from the BioLang 1.9.1 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Native.cs"><code>sdk/dotnet/BioLang/Native.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/ReturnType.cs"><code>sdk/dotnet/BioLang/ReturnType.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Session.cs"><code>sdk/dotnet/BioLang/Session.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Values.cs"><code>sdk/dotnet/BioLang/Values.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/Builtins.g.cs"><code>sdk/dotnet/BioLang/Builtins.g.cs</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/dotnet/BioLang/BioLang.csproj"><code>sdk/dotnet/BioLang/BioLang.csproj</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -45,7 +45,7 @@
 <li><a href="#values">Values</a>: <a href="#dna"><code>Dna</code></a>, <a href="#rna"><code>Rna</code></a>, <a href="#protein"><code>Protein</code></a>, <a href="#table"><code>Table</code></a></li>
 <li><a href="#wire-values">Wire values</a>: <a href="#wire"><code>Wire</code></a></li>
 </ul>
-<p>49 names in all.</p>
+<p>50 names in all.</p>
 <h2 id="sessions">Sessions</h2>
 <section id="session">
 <h3><code>Session</code></h3>
@@ -101,6 +101,11 @@
 <h4><code>Release</code></h4>
 <pre><code class="language-csharp">public Result Release(JsonNode? value)</code></pre>
 <p><code>Release(ulong)</code> for the value a call gave back: an object with a <code>$handle</code>.</p>
+</section>
+<section id="session-releaseall">
+<h4><code>ReleaseAll</code></h4>
+<pre><code class="language-csharp">public int ReleaseAll(JsonNode? value)</code></pre>
+<p>Releases every value sent out by handle in a result: a batch of variants or reads from <code>StreamTake</code>, an array or an object. Returns how many it released, and passes over those that were released before.</p>
 </section>
 <section id="session-onoutput">
 <h4><code>OnOutput</code></h4>

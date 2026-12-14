@@ -84,7 +84,7 @@ Console.WriteLine(rc!.ToJsonString());            // {"$dna":"GCAT"}
 var protein = session.Translate(Wire.Dna("ATGGCCTAA"));
 Console.WriteLine(protein);                       // MA
 
-Console.WriteLine(Session.EngineVersion);         // 1.9.0</code></pre>
+Console.WriteLine(Session.EngineVersion);         // 1.9.1</code></pre>
         <p>
           Every builtin is a method on the session, named in PascalCase
           (<code>gc_content</code> is <code>GcContent</code>), with its signature and summary in
@@ -279,7 +279,7 @@ Console.WriteLine(session.Eval("nrow(counts)").ValueOrThrow());     // 3</code><
         </p>
         <h2>Versions and where it runs</h2>
         <p>
-          The package's version is the engine's: <code>BioLang</code> 1.9.0 runs engine 1.9.0. It needs
+          The package's version is the engine's: <code>BioLang</code> 1.9.1 runs engine 1.9.1. It needs
           .NET 8 or later, and carries the native library for Windows x64, Linux x64 and arm64 (glibc
           2.28 or later), and macOS on Intel and Apple Silicon. <code>new Session()</code> throws if the
           library it loads speaks a different interface version.

@@ -144,19 +144,13 @@ ggsave("histogram.png", picture, width = 8, height = 6)</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Draw a volcano plot</h2>
         <p>Each point is a gene. Right of the middle it went up, left of it down, and the higher it is, the harder it is to explain by chance. The colours mark the genes that at least doubled or halved with an adjusted p-value below 0.05. Those are the genes that the program counts.</p>
-        <p>A value over 1 MB stays in BioLang's memory unless you ask for more, and this picture has 14,981 points. <code>callValue()</code> calls a function by name and takes that limit.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/visualization/steroid_plots.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">const certain = bl.filterBy(results, "padj", "&lt;", 0.05);
 const up = bl.filterBy(certain, "log2fc", "&gt;=", 1);
 const down = bl.filterBy(certain, "log2fc", "&lt;=", -1);
 console.log(`up ${bl.nrow(up)}, down ${bl.nrow(down)}`);
-// The picture is over 1 MB, which a session keeps for itself unless asked for more.
-const volcano = bl.callValue(
-  "volcano",
-  [results, { p: "padj", title: "With the steroid, against without" }],
-  { maximumInlineBytes: 10_000_000 },
-);
+const volcano = bl.volcano(results, { p: "padj", title: "With the steroid, against without" });
 writeFileSync("volcano.svg", volcano);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas and Matplotlib">
@@ -281,7 +275,7 @@ PER1 treated: median 5.98</code></pre>
         <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
           <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
           <ul class="text-slate-400 text-sm">
-            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li>Next: <a href="multispecies-javascript.html" class="text-violet-400 hover:underline">Comparing species in JavaScript</a>: one gene of six primates, and the tree it gives.</li>
             <li><a href="../tools/javascript.html" class="text-violet-400 hover:underline">The JavaScript guide</a>: values, errors and a small analysis.</li>
             <li><a href="../tools/javascript-builtins.html" class="text-violet-400 hover:underline">Every function you can call from JavaScript</a></li>
             <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
@@ -292,7 +286,7 @@ PER1 treated: median 5.98</code></pre>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="enrichment-javascript.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Enrichment</a>
-        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+        <a href="multispecies-javascript.html" class="text-violet-400 hover:text-violet-300 text-sm">Comparing species &rarr;</a>
       </nav>
     </main>
   </div>

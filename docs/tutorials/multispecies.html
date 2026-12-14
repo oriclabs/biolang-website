@@ -36,6 +36,11 @@
           dotplot visualization, and rendering phylogenetic trees from Newick strings.
         </p>
 
+        <p>
+          <strong>Choose your language:</strong>
+          <strong>BioLang</strong>, <a href="multispecies-python.html">Python</a>, <a href="multispecies-r.html">R</a>, <a href="multispecies-javascript.html">JavaScript</a>, <a href="multispecies-csharp.html">C#</a>, <a href="multispecies-go.html">Go</a>, <a href="multispecies-dart.html">Dart</a>, <a href="multispecies-c.html">C</a>
+        </p>
+
         <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-6 mb-8">
           <h3 class="text-white font-semibold mb-3">What you will learn</h3>
           <ul class="space-y-1 text-slate-400 text-sm">
@@ -357,9 +362,10 @@ for c in cds_data {
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9 — Visualizing a Phylogenetic Tree</h2>
         <p>
           BioLang can render phylogenetic trees from Newick-format strings using
-          <code>phylo_tree()</code>. The tree itself must be computed externally
-          (e.g., using MEGA, RAxML, IQ-TREE, or FastTree) or obtained from a
-          published source.
+          <code>phylo_tree()</code>. Here the tree comes from published work. BioLang can also
+          build one from aligned sequences with <code>distance_matrix()</code> and
+          <code>neighbor_joining()</code>, as <a href="multispecies-python.html">the version of this
+          tutorial for other languages</a> does.
         </p>
         <pre><code class="language-biolang"># Known phylogeny of our study species (from published data)
 # This Newick string encodes the accepted vertebrate phylogeny
@@ -375,13 +381,12 @@ println("\nPhylogenetic tree saved to results/tp53_phylogeny.svg")</code></pre>
         <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-6 mt-4 mb-8">
           <h3 class="text-white font-semibold mb-2">Note: Phylogenetic inference</h3>
           <p class="text-slate-400 text-sm">
-            BioLang's <code>phylo_tree()</code> function <em>visualizes</em> trees from
-            Newick strings &mdash; it does not compute phylogenetic inference. For full
-            phylogenetic analysis (neighbor-joining, maximum likelihood, Bayesian), export
+            BioLang builds trees from distances, with <code>neighbor_joining()</code> and
+            <code>upgma()</code>. For maximum likelihood or Bayesian trees, export
             your sequences with <code>write_fasta()</code> and use dedicated tools like
             <strong>MEGA</strong>, <strong>RAxML</strong>, <strong>IQ-TREE</strong>, or
             <strong>MrBayes</strong>. You can then load the resulting Newick file back
-            into BioLang for visualization.
+            into BioLang to draw it.
           </p>
         </div>
 
