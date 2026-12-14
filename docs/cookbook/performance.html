@@ -161,7 +161,8 @@ let results_seq = map(proteins, |p| len(p.seq))
 
 # Parallel (uses all available cores)
 let results_par = par_map(proteins, |p| len(p.seq))
-# par_map starts one thread per CPU core; there is no setting to change it</code></pre>
+# par_map starts one thread per CPU core. To set the number, declare the
+# function with @parallel(workers: 4) and use map</code></pre>
 
         <h3>Parallel file processing</h3>
         <pre><code class="language-biolang"># Process multiple files in parallel
