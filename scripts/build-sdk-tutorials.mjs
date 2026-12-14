@@ -38,7 +38,7 @@ const LANGUAGES = [
     needs: "You need R 4.5 or later.",
     install: () => ["r", 'install.packages("biolang",\n  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))'], run: (t) => ["bash", `Rscript ${t.file}.R`] },
   { key: "javascript", name: "JavaScript", hl: "javascript", source: (t) => `javascript/${t.area}/${t.file}.mjs`, download: (t) => `${t.file}.mjs`,
-    needs: (t) => `You need Node.js 18 or later. ${t.javascript}`,
+    needs: (t) => `You need Node.js 18 or later. ${t.javascript ?? "It also works in TypeScript and in a web page."}`,
     install: (t) => ["bash", `mkdir ${t.project}\ncd ${t.project}\nnpm init -y\nnpm install biolang`],
     place: (t) => `Save the program as <code>${t.file}.mjs</code> in that folder and run it. The name must end in <code>.mjs</code>: in a <code>.js</code> file, Node stops with <em>Cannot use import statement outside a module</em>, unless you first run <code>npm pkg set type=module</code>.`, run: (t) => ["bash", `node ${t.file}.mjs`] },
   { key: "csharp", name: "C#", hl: "csharp", source: (t) => `dotnet/${pascal(t.area)}/${pascal(t.file)}.cs`, download: (t) => `${pascal(t.file)}.cs`,
