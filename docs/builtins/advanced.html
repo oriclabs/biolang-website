@@ -29,28 +29,25 @@
 
         <section class="mb-12" id="par_map">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">par_map</span></h2>
-          <p class="text-slate-400 mt-2">Parallel version of <code>map</code>. Distributes work across multiple threads. Order is preserved.</p>
+          <p class="text-slate-400 mt-2">Parallel version of <code>map</code>. It uses one thread for each processor core, and the results keep the order of the list.</p>
           <pre><code class="language-text">par_map(list, fn) -> list</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">list</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Input list</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">fn</td><td class="py-2 px-3">function</td><td class="py-2 px-3">Transformation (must be side-effect free)</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">threads</td><td class="py-2 px-3">int (optional)</td><td class="py-2 px-3">Thread count (default: CPU count)</td></tr>
             </tbody>
           </table>
-          <pre><code class="language-biolang"># Process FASTQ files in parallel
-let files = glob("raw_data/*.fastq.gz")
-let stats = par_map(files, |f| {
-  let lines = read_lines(f)
-  let n_reads = len(lines) / 4
-  {"file": f, "reads": n_reads}
+          <pre><code class="language-biolang"># Summarise FASTQ files, several at once
+let stats = par_map(glob("raw_data/*.fastq.gz"), |file| {
+  let reads = read_fastq(file)
+  {file: basename(file), reads: len(reads)}
 })
+println(stats)
 
-# Parallel checksums
-let checksums = par_map(glob("*.bam"), |f| {
-  {"file": f, "sha256": sha256(read_text(f))}
-})</code></pre>
+# The function may be one you named
+fn square(n) { n * n }
+println(par_map([1, 2, 3, 4], square))   # [1, 4, 9, 16]</code></pre>
         </section>
 
         <section class="mb-12" id="par_filter">
