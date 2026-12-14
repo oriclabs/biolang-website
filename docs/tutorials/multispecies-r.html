@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparing species in R — BioLang</title>
+  <meta name="description" content="Find our closest relative among the apes in R: compare one gene of six primates, translate it and build a tree, in seven short steps checked against Biopython and ape.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/multispecies"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="multispecies.html" class="hover:text-violet-400">Multi-species Comparative Analysis</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-400/20 text-orange-400">Advanced</span>
+          <span class="text-sm text-slate-500">~35 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Comparing species in R</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Species that split recently have had less time to become different. So the same gene, read in several species,
+          tells you how they are related. In seven steps you compare one gene of a human, four apes and a macaque, and
+          build the tree.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="multispecies.html">BioLang</a>, <a href="multispecies-python.html">Python</a>, <strong>R</strong>, <a href="multispecies-javascript.html">JavaScript</a>, <a href="multispecies-csharp.html">C#</a>, <a href="multispecies-go.html">Go</a>, <a href="multispecies-dart.html">Dart</a>, <a href="multispecies-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/apes.R" download class="text-emerald-400 hover:underline">apes.R</a> and the genes,
+            <a href="scripts/primate_cytb.fa" download class="text-emerald-400 hover:underline">primate_cytb.fa</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/sequences/apes.R" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need R 4.5 or later.</p>
+        <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>
+          The program reads <a href="scripts/primate_cytb.fa" download>primate_cytb.fa</a>, the cytochrome b gene of six primates, from the RefSeq database. Put it in the folder you run the program from.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>apes.R</code> and run it:</p>
+        <pre><code class="language-bash">Rscript apes.R</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same seven steps are also written with Biopython, and with Biostrings and ape in R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the R program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-r"># Comparing species: which ape is our closest relative? From R.
+# https://biolang.dev/docs/tutorials/multispecies.html
+library(biolang)</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the same gene of six species</h2>
+        <p>Cytochrome b helps cells to make energy from food. Its gene is in the mitochondria, which have DNA of their own. That DNA changes faster than the rest, so even close relatives differ. In all six species the gene has the same length, and its letters line up without gaps.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">genes &lt;- bl$read_fasta("primate_cytb.fa")
+human &lt;- genes$seq[[1]]
+bases &lt;- genes$length[1]
+cat(sprintf("species %d, bases %d\n", nrow(genes), bases))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">import re
+from io import StringIO
+
+import matplotlib
+from Bio import AlignIO, Phylo
+from Bio.Phylo.TreeConstruction import DistanceCalculator, DistanceTreeConstructor
+
+matplotlib.use("Agg")
+
+genes = AlignIO.read("primate_cytb.fa", "fasta")
+human = genes[0].seq
+print(f"species {len(genes)}, bases {len(human)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">suppressPackageStartupMessages({
+  library(Biostrings)
+  library(ape)
+})
+
+genes &lt;- readDNAStringSet("primate_cytb.fa")
+names(genes) &lt;- sub(" .*", "", names(genes))
+bases &lt;- width(genes)[1]
+cat(sprintf("species %d, bases %d\n", length(genes), bases))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">species 6, bases 1140</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Compare each gene with the human one</h2>
+        <p>Count the places where the letters differ. The chimpanzee is closest, with the gorilla not far behind. The macaque is a monkey and not an ape, and it differs the most.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">for (i in 2:6) {
+  differences &lt;- bl$hamming_distance(human, genes$seq[[i]])
+  same &lt;- 100 * (1 - differences / bases)
+  cat(sprintf("%s %d differences, %.1f%% the same\n", genes$id[i], differences, same))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">def differ(a, b):
+    return sum(x != y for x, y in zip(a, b))
+
+
+for gene in genes[1:]:
+    differences = differ(human, gene.seq)
+    same = 100 * (1 - differences / len(human))
+    print(f"{gene.id} {differences} differences, {same:.1f}% the same")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">for (name in names(genes)[-1]) {
+  differences &lt;- neditAt(genes[["human"]], genes[[name]])
+  same &lt;- 100 * (1 - differences / bases)
+  cat(sprintf("%s %d differences, %.1f%% the same\n", name, differences, same))
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">chimpanzee 132 differences, 88.4% the same
+gorilla 142 differences, 87.5% the same
+orangutan 169 differences, 85.2% the same
+gibbon 188 differences, 83.5% the same
+macaque 241 differences, 78.9% the same</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Translate the genes</h2>
+        <p>Mitochondria read the genetic code a little differently: TGA stands for an amino acid, not for a stop. NCBI calls this code table 2. With the standard code the protein ends after 29 letters, which is how you notice the mistake.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">proteins &lt;- lapply(genes$seq, function(seq) bl$translate(seq, list(table = 2L)))
+letters &lt;- bl$len(proteins[[1]])
+cat(sprintf("mitochondrial code %d letters, standard code %d\n", letters, bl$len(bl$translate(human))))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">proteins = [gene.seq.translate(table=2, to_stop=True) for gene in genes]
+print(f"mitochondrial code {len(proteins[0])} letters, standard code {len(human.translate(to_stop=True))}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">proteins &lt;- translate(genes, getGeneticCode("2"))
+standard &lt;- as.character(translate(genes[["human"]]))
+cat(sprintf("mitochondrial code %d letters, standard code %d\n", width(proteins)[1], regexpr("*", standard, fixed = TRUE) - 1))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">mitochondrial code 380 letters, standard code 29</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Compare the proteins</h2>
+        <p>Here the gibbon looks closer to us than the orangutan, although the DNA says otherwise. A protein is shorter, and many changes in the DNA do not show in it. One list of differences is weak evidence.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">counts &lt;- sapply(proteins[-1], function(protein) bl$hamming_distance(proteins[[1]], protein))
+cat(paste(genes$id[-1], counts, collapse = ", "))
+cat("\n")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">print(", ".join(f"{gene.id} {differ(proteins[0], protein)}" for gene, protein in zip(genes[1:], proteins[1:])))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">counts &lt;- sapply(names(genes)[-1], function(name) neditAt(proteins[["human"]], proteins[[name]]))
+cat(paste(names(counts), counts, collapse = ", "))
+cat("\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">chimpanzee 25, gorilla 27, orangutan 45, gibbon 42, macaque 72</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Measure every pair</h2>
+        <p>So far you only compared with the human. A distance matrix has the share of differing letters for every pair of species: 15 pairs instead of five.</p>
+        <p>The result is an R matrix, with rows numbered from 1. The chimpanzee and the gorilla are 2 and 3.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">distances &lt;- bl$distance_matrix(bl$read_alignment("primate_cytb.fa"))
+cat(sprintf("chimpanzee to gorilla %.4f\n", distances[2, 3]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">distances = DistanceCalculator("identity").get_distance(genes)
+print(f"chimpanzee to gorilla {distances['chimpanzee', 'gorilla']:.4f}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">distances &lt;- dist.dna(as.DNAbin(genes), model = "raw")
+cat(sprintf("chimpanzee to gorilla %.4f\n", as.matrix(distances)["chimpanzee", "gorilla"]))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">chimpanzee to gorilla 0.1175</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Build the tree</h2>
+        <p>Neighbour joining looks at all the pairs, and joins two branches at a time. It does not say where the tree begins, so put the root on the macaque, which is known to have split off first. Each pair of brackets is a group: human and chimpanzee are together in the innermost one.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">joined &lt;- bl$tree_reroot(bl$neighbor_joining(distances), "macaque")
+tree &lt;- bl$to_newick(bl$tree_ladderize(joined))
+cat(gsub(":[0-9.]+", "", tree))
+cat("\n")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">tree = DistanceTreeConstructor().nj(distances)
+tree.root_with_outgroup("macaque")
+tree.ladderize()
+for node in tree.get_nonterminals():
+    node.name = None
+text = StringIO()
+Phylo.write(tree, text, "newick")
+print(re.sub(":[0-9.]+", "", text.getvalue().strip()))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">tree &lt;- ladderize(root(nj(distances), "macaque", resolve.root = TRUE), right = FALSE)
+cat(gsub(":[0-9.]+", "", write.tree(tree)))
+cat("\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">(macaque,(gibbon,(orangutan,(gorilla,(human,chimpanzee)))));</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Draw the tree</h2>
+        <p>The longer a line from left to right, the more the gene has changed. The short lines in the middle mean that the human, the chimpanzee and the gorilla split within a short time. One gene cannot settle such an order. Whole genomes agree with this tree, but <a href="https://doi.org/10.1038/nature10842">in about 30% of the genome</a> the gorilla is closer to us or to the chimpanzee than we two are to each other.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">picture &lt;- bl$phylo_tree(tree, list(title = "Cytochrome b of six primates"))
+invisible(bl$save_svg(picture, "tree.svg"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">Phylo.draw(tree, do_show=False)
+matplotlib.pyplot.savefig("tree.svg")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biostrings and ape">
+            <pre><code class="language-r">svg("tree.svg")
+plot(tree, main = "Cytochrome b of six primates")
+invisible(dev.off())</code></pre>
+          </div>
+        </div>
+        <p>It draws:</p>
+        <p><img src="img/primate-tree.png" alt="Tree of six primates: the macaque branches off first, then the gibbon, the orangutan and the gorilla; human and chimpanzee are a pair" width="600" height="400" loading="lazy" class="w-full h-auto rounded"></p>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li><a href="../tools/r.html" class="text-violet-400 hover:underline">The R guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/r-builtins.html" class="text-violet-400 hover:underline">Every function you can call from R</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="visualization-r.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Plots</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

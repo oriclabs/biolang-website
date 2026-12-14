@@ -428,8 +428,8 @@ const TUTORIALS = [
     checkedMore: "That test is about the numbers. Matplotlib and ggplot2 draw in their own style, but BioLang draws exactly the same file in every language.",
     before: (lang) => dataNote(lang, "steroid_results.csv", "the results of the RNA-seq tutorial for every gene", "steroid_levels.csv", "how active the 20 genes at its top are in each sample"),
     back: (key) => [`enrichment-${key}.html`, "Enrichment"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key, name) => `Next: <a href="multispecies-${key}.html" class="text-violet-400 hover:underline">Comparing species in ${name}</a>: one gene of six primates, and the tree it gives.`,
+    forward: (key) => [`multispecies-${key}.html`, "Comparing species"],
     steps: [
       ["Read the results for every gene", 1, "Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. A change of 1 means twice as much RNA with the steroid, and -1 half as much."],
       ["Draw a histogram of the changes", 1, "Look at this first. A histogram counts how many genes lie in each range of change. A drug should leave most genes alone, so expect one tall peak at 0. A peak anywhere else often means that the samples were not made comparable."],
@@ -457,6 +457,43 @@ const TUTORIALS = [
       c: { 1: "<code>call</code>, <code>number</code>, <code>column</code> and <code>save</code> are in the setup. Every result is JSON text.",
         2: "A picture is a JSON text too, so it goes to <code>save_svg</code> as it is.",
         5: "<code>layered_plot</code> draws one layer on top of another, here points on boxes." },
+    },
+  },
+  {
+    slug: "multispecies", title: "Comparing species", area: "sequences", file: "apes", project: "apes", data: "primate_cytb.fa", dataName: "the genes",
+    description: (name) => `Find our closest relative among the apes in ${name}: compare one gene of six primates, translate it and build a tree, in seven short steps checked against Biopython and ape.`,
+    javascript: "The package has no distance matrix of its own, so you fill one in two lines, and Node saves the picture.",
+    intro: `Species that split recently have had less time to become different. So the same gene, read in several species,
+          tells you how they are related. In seven steps you compare one gene of a human, four apes and a macaque, and
+          build the tree.`,
+    count: "seven", pythonTool: "Biopython", rTool: "Biostrings and ape",
+    checkedWith: "Biopython, and with Biostrings and ape in R",
+    before: (lang) => dataNote(lang, "primate_cytb.fa", "the cytochrome b gene of six primates, from the RefSeq database"),
+    back: (key) => [`visualization-${key}.html`, "Plots"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Read the same gene of six species", 1, "Cytochrome b helps cells to make energy from food. Its gene is in the mitochondria, which have DNA of their own. That DNA changes faster than the rest, so even close relatives differ. In all six species the gene has the same length, and its letters line up without gaps."],
+      ["Compare each gene with the human one", 5, "Count the places where the letters differ. The chimpanzee is closest, with the gorilla not far behind. The macaque is a monkey and not an ape, and it differs the most."],
+      ["Translate the genes", 1, "Mitochondria read the genetic code a little differently: TGA stands for an amino acid, not for a stop. NCBI calls this code table 2. With the standard code the protein ends after 29 letters, which is how you notice the mistake."],
+      ["Compare the proteins", 1, "Here the gibbon looks closer to us than the orangutan, although the DNA says otherwise. A protein is shorter, and many changes in the DNA do not show in it. One list of differences is weak evidence."],
+      ["Measure every pair", 1, "So far you only compared with the human. A distance matrix has the share of differing letters for every pair of species: 15 pairs instead of five."],
+      ["Build the tree", 1, "Neighbour joining looks at all the pairs, and joins two branches at a time. It does not say where the tree begins, so put the root on the macaque, which is known to have split off first. Each pair of brackets is a group: human and chimpanzee are together in the innermost one."],
+      ["Draw the tree", 0, "The longer a line from left to right, the more the gene has changed. The short lines in the middle mean that the human, the chimpanzee and the gorilla split within a short time. One gene cannot settle such an order. Whole genomes agree with this tree, but <a href=\"https://doi.org/10.1038/nature10842\">in about 30% of the genome</a> the gorilla is closer to us or to the chimpanzee than we two are to each other."],
+    ],
+    figures: {
+      7: ["primate-tree.png", 600, 400, "Tree of six primates: the macaque branches off first, then the gibbon, the orangutan and the gorilla; human and chimpanzee are a pair"],
+    },
+    notes: {
+      python: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      r: { 5: "The result is an R matrix, with rows numbered from 1. The chimpanzee and the gorilla are 2 and 3." },
+      javascript: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      csharp: { 1: "A gene is JSON with its letters under <code>$dna</code>. You can pass it on as it is.",
+        5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      go: { 1: "<code>must</code> is in the setup.", 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      dart: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      c: { 1: "<code>call</code>, <code>number</code>, <code>item</code>, <code>text_of</code> and <code>differ</code> are in the setup. Every result is JSON text.",
+        5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
     },
   },
 ];
@@ -490,7 +527,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot|tree)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
@@ -500,8 +537,8 @@ const chooser = (t, current) => `<p>
         </p>`;
 
 /** The picture a step draws, as [file in docs/tutorials/img, width, height, what it shows]. */
-const figure = (picture) => picture ? `
-        <p>And it draws:</p>
+const figure = (picture, prints) => picture ? `
+        <p>${prints ? "And it" : "It"} draws:</p>
         <p><img src="img/${picture[0]}" alt="${picture[3]}" width="${picture[1]}" height="${picture[2]}" loading="lazy" class="w-full h-auto rounded"></p>` : "";
 
 function page(t, lang, code, expected, references) {
@@ -524,7 +561,7 @@ ${t.notes[lang.key][i + 1] ? `        <p>${t.notes[lang.key][i + 1]}</p>\n` : ""
 ${panes}
         </div>${count ? `
         <p>It prints:</p>
-        ${pre("plaintext", output)}` : ""}${figure(t.figures?.[i + 1])}`;
+        ${pre("plaintext", output)}` : ""}${figure(t.figures?.[i + 1], count)}`;
   }).join("\n\n");
 
   const head = shell.slice(0, shell.indexOf('        <h1 class='))
