@@ -29,7 +29,7 @@
 <h1>Go API reference</h1>
 <p>
   Every public name of the Go SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/biolang.go"><code>sdk/go/biolang.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/values.go"><code>sdk/go/values.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/native.go"><code>sdk/go/native.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/returns.go"><code>sdk/go/returns.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/builtins_gen.go"><code>sdk/go/builtins_gen.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/go.mod"><code>sdk/go/go.mod</code></a>),
+  This page is generated from the BioLang 1.9.1 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/biolang.go"><code>sdk/go/biolang.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/values.go"><code>sdk/go/values.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/native.go"><code>sdk/go/native.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/returns.go"><code>sdk/go/returns.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/builtins_gen.go"><code>sdk/go/builtins_gen.go</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/go/go.mod"><code>sdk/go/go.mod</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -57,7 +57,7 @@ v, err := s.Call(&quot;double&quot;, 21)                           // int64(42)<
 <li><a href="#values">Values</a>: <a href="#dna"><code>DNA</code></a>, <a href="#rna"><code>RNA</code></a>, <a href="#protein"><code>Protein</code></a>, <a href="#set"><code>Set</code></a>, <a href="#tuple"><code>Tuple</code></a>, <a href="#table"><code>Table</code></a>, <a href="#matrix"><code>Matrix</code></a>, <a href="#opaque"><code>Opaque</code></a></li>
 <li><a href="#errors">Errors</a>: <a href="#error"><code>Error</code></a></li>
 </ul>
-<p>28 names in all.</p>
+<p>29 names in all.</p>
 <h2 id="loading">Loading the library</h2>
 <section id="interfaceversion">
 <h3><code>InterfaceVersion</code></h3>
@@ -130,6 +130,11 @@ v, err := s.Call(&quot;double&quot;, 21)                           // int64(42)<
 <h4><code>Release</code></h4>
 <pre><code class="language-go">func (s *Session) Release(value Opaque) error</code></pre>
 <p>Release lets the session forget a value it sent out as an Opaque, so its memory can go before the session closes. Sending that Opaque back afterwards is an error, as is releasing it twice (an *Error of kind ArgumentError).</p>
+</section>
+<section id="session-releaseall">
+<h4><code>ReleaseAll</code></h4>
+<pre><code class="language-go">func (s *Session) ReleaseAll(value any) (int, error)</code></pre>
+<p>ReleaseAll releases every Opaque in a value: a batch of variants or reads from StreamTake, a list, a map or a Table. It returns how many it released, and passes over those that were released before. The other values stay usable.</p>
 </section>
 <section id="session-set">
 <h4><code>Set</code></h4>

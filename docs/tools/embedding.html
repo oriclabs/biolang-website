@@ -86,7 +86,7 @@ node scripts/build-wasm.mjs --target core    # core, into target/wasm-targets/co
           <code>runtime_version()</code>. To pin a release, build from its tag:
         </p>
         <pre><code class="language-bash">git clone https://github.com/oriclabs/biolang && cd biolang
-git checkout v1.9.0
+git checkout v1.9.1
 node scripts/build-wasm.mjs --target core</code></pre>
 
         <h2 id="builds">Full and core builds</h2>
@@ -136,14 +136,14 @@ node scripts/build-wasm.mjs --target core</code></pre>
         <pre><code class="language-javascript">const bytes = await (await fetch("./bl_wasm_bg.wasm")).arrayBuffer();
 const [label] = WebAssembly.Module.customSections(new WebAssembly.Module(bytes), "biolang-build");
 console.log(JSON.parse(new TextDecoder().decode(label)));
-// { target: "core", version: "1.9.0", features: [], description: "...", builtAt: "..." }</code></pre>
+// { target: "core", version: "1.9.1", features: [], description: "...", builtAt: "..." }</code></pre>
         <p>
           The same label is written beside the module as <code>build-info.json</code>. Once the
           module is running, <code>build_info()</code> reports what it was compiled with &mdash;
           taken from the code itself, so it cannot disagree with what runs:
         </p>
         <pre><code class="language-javascript">JSON.parse(build_info());
-// { version: "1.9.0", groups: [], extras: [], builtins: 731 }</code></pre>
+// { version: "1.9.1", groups: [], extras: [], builtins: 731 }</code></pre>
 
         <h3>Building another set</h3>
         <p>

@@ -99,7 +99,7 @@ gcs_upload("results.bam", "gs://my-project-data/outputs/sample1.bam")</code></pr
           <pre><code class="language-biolang">rsync("user@hpc.lab.edu:/data/project/", "local_data/", {
   exclude: ["*.tmp", "*.log"],
   compress: true,
-  dry_run: false
+  dry_run: true      # list what would be copied, and copy nothing
 })</code></pre>
         </section>
 

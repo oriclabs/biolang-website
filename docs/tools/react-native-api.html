@@ -29,7 +29,7 @@
 <h1>React Native API reference</h1>
 <p>
   Every public name of the React Native SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.0 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/index.ts"><code>sdk/react-native/src/index.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/session.ts"><code>sdk/react-native/src/session.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/values.ts"><code>sdk/react-native/src/values.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/wire.ts"><code>sdk/react-native/src/wire.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/builtins.g.ts"><code>sdk/react-native/src/builtins.g.ts</code></a>),
+  This page is generated from the BioLang 1.9.1 source (<a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/index.ts"><code>sdk/react-native/src/index.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/session.ts"><code>sdk/react-native/src/session.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/values.ts"><code>sdk/react-native/src/values.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/wire.ts"><code>sdk/react-native/src/wire.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/sdk/react-native/src/builtins.g.ts"><code>sdk/react-native/src/builtins.g.ts</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -45,7 +45,7 @@
 <li><a href="#values">Values</a>: <a href="#rn-biojsvalue"><code>BioJsValue</code></a>, <a href="#rn-biosequencevalue"><code>BioSequenceValue</code></a>, <a href="#rn-biotablevalue"><code>BioTableValue</code></a>, <a href="#rn-biomatrixvalue"><code>BioMatrixValue</code></a>, <a href="#rn-bioopaquevalue"><code>BioOpaqueValue</code></a>, <a href="#rn-biofloat"><code>BioFloat</code></a>, <a href="#rn-dna"><code>dna</code></a>, <a href="#rn-rna"><code>rna</code></a>, <a href="#rn-protein"><code>protein</code></a>, <a href="#rn-float"><code>float</code></a>, <a href="#rn-table"><code>table</code></a></li>
 <li><a href="#wire">The wire format</a>: <a href="#rn-interface-version"><code>INTERFACE_VERSION</code></a>, <a href="#rn-biolangnative"><code>BioLangNative</code></a>, <a href="#rn-decoderesult"><code>decodeResult</code></a>, <a href="#rn-encode"><code>encode</code></a>, <a href="#rn-parsejson"><code>parseJson</code></a>, <a href="#rn-wireresult"><code>WireResult</code></a></li>
 </ul>
-<p>91 names in all.</p>
+<p>92 names in all.</p>
 <h2 id="sessions">Sessions</h2>
 <p>Open a session with <code>await BioLang.create()</code>. It also has one method per builtin: see <a href="react-native-builtins.html">React Native builtins</a>.</p>
 <section id="rn-biolang">
@@ -122,6 +122,11 @@
 <h4><code>release</code></h4>
 <pre><code class="language-typescript">release(value: BioOpaqueValue): void</code></pre>
 <p>Lets the session forget a value it gave out as a BioOpaqueValue, freeing it before dispose() would. Using the value afterwards, or releasing it again, fails with kind &quot;ArgumentError&quot;.</p>
+</section>
+<section id="biolang-releaseall">
+<h4><code>releaseAll</code></h4>
+<pre><code class="language-typescript">releaseAll(value: unknown): number</code></pre>
+<p>Releases every BioOpaqueValue in a value: a batch of variants or reads from streamTake(), an array, an object, a Map or a table. Returns how many it released, and passes over those that were released before.</p>
 </section>
 <section id="biolang-dispose">
 <h4><code>dispose</code></h4>

@@ -117,10 +117,9 @@ cat(sprintf("genes %d samples %d\n", nrow(counts), ncol(counts)))</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Leave out genes with hardly any reads</h2>
         <p>Most of the 63,677 genes are silent in these cells. They can tell you nothing, and each one tested makes the correction in step 6 harder. Keep those with at least 10 reads in at least four samples, as there are four samples of each kind.</p>
-        <p>Write <code>10L</code> and <code>4L</code>, with the L that makes a whole number in R. In version 1.9.0 a plain <code>4</code> is ignored here, and you get the default of two samples.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
           <div class="code-tab-pane" data-lang="R">
-            <pre><code class="language-r">counts &lt;- bl$filter_low_counts(counts, 10L, 4L) # at least 10 reads in at least 4 samples
+            <pre><code class="language-r">counts &lt;- bl$filter_low_counts(counts, 10, 4) # at least 10 reads in at least 4 samples
 cat(sprintf("genes left %d\n", nrow(counts)))</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="SciPy">

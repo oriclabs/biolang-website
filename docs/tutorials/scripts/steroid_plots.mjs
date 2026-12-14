@@ -19,12 +19,7 @@ const certain = bl.filterBy(results, "padj", "<", 0.05);
 const up = bl.filterBy(certain, "log2fc", ">=", 1);
 const down = bl.filterBy(certain, "log2fc", "<=", -1);
 console.log(`up ${bl.nrow(up)}, down ${bl.nrow(down)}`);
-// The picture is over 1 MB, which a session keeps for itself unless asked for more.
-const volcano = bl.callValue(
-  "volcano",
-  [results, { p: "padj", title: "With the steroid, against without" }],
-  { maximumInlineBytes: 10_000_000 },
-);
+const volcano = bl.volcano(results, { p: "padj", title: "With the steroid, against without" });
 writeFileSync("volcano.svg", volcano);
 
 // Step 4: draw a heatmap of the top genes
