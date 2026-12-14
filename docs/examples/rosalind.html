@@ -68,6 +68,14 @@
         fail; it never prints the code. The badge below is the status of that whole workflow on its default branch.</p>
         <p class="not-prose"><a href="https://github.com/oriclabs/biolang/actions/workflows/ci.yml" target="_blank" rel="noopener" class="text-violet-400 hover:text-violet-300"><img src="https://github.com/oriclabs/biolang/actions/workflows/ci.yml/badge.svg" alt="BioLang CI workflow status" loading="lazy"></a></p>
 
+        <h2 id="sdks">The same problems through the SDKs</h2>
+        <p>14 of the 15 <a href="rosalind-armory.html" class="text-violet-400 hover:text-violet-300">Armory</a> problems are also solved in
+        Python, R, JavaScript, React Native, C#, Go and Dart, each with the methods of that <a href="../tools/sdks.html" class="text-violet-400 hover:text-violet-300">SDK</a> and no BioLang code.
+        The track's page marks them. CI builds each SDK from the commit, runs all 14 in it and compares
+        12 answers with Rosalind's. GBK and FRMT read NCBI records
+        that change, so they run against recorded responses and have no lasting answer to compare. The React Native solutions run in Node over the same C library, not on a phone.
+        They need BioLang 1.10.</p>
+
         <h2>Why the code is not here</h2>
         <p>Rosalind's FAQ, under &ldquo;Can I post my solutions somewhere?&rdquo;, says:</p>
         <blockquote><p>&ldquo;Please do not publish your code outside of the Rosalind website.&rdquo;</p></blockquote>

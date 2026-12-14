@@ -103,6 +103,7 @@ const tracks = TRACKS.map((track) => {
     asserted: count((p) => p.asserted),
     notAsserted: count((p) => !p.asserted),
     network: count((p) => p.network),
+    sdks: count((p) => p.sdks),
   };
 });
 
@@ -120,6 +121,9 @@ const partials = all.filter((p) => p.status !== "solved");
 const unasserted = all.filter((p) => !p.asserted);
 const network = all.filter((p) => p.network);
 const hermetic = all.filter((p) => p.asserted && !p.network);
+const inSdks = all.filter((p) => p.sdks);
+const sdkTracks = tracks.filter((t) => t.sdks);
+const SDK_NAMES = "Python, R, JavaScript, React Native, C#, Go and Dart";
 const statementsLicense = tracks[0].manifest.pack.statements_license;
 
 const idList = (problems) => problems.map((p) => p.id).join(", ").replace(/, ([^,]*)$/, " and $1");
@@ -237,6 +241,14 @@ ${unassertedItems}
         fail; it never prints the code. The badge below is the status of that whole workflow on its default branch.</p>
         <p class="not-prose">${link(CI_URL, `<img src="${CI_BADGE}" alt="BioLang CI workflow status" loading="lazy">`, true)}</p>
 
+        <h2 id="sdks">The same problems through the SDKs</h2>
+        <p>${sdkTracks.map((t) => `${t.sdks} of the ${t.total} ${link(`${t.id}.html`, esc(t.short))} problems`).join(" and ")} are also solved in
+        ${SDK_NAMES}, each with the methods of that ${link("../tools/sdks.html", "SDK")} and no BioLang code.
+        The track's page marks them. CI builds each SDK from the commit, runs all ${inSdks.length} in it and compares
+        ${inSdks.filter((p) => p.asserted).length} answers with Rosalind's. ${idList(inSdks.filter((p) => !p.asserted))} read NCBI records
+        that change, so they run against recorded responses and have no lasting answer to compare. The React Native solutions run in Node over the same C library, not on a phone.
+        They need BioLang 1.10.</p>
+
         <h2>Why the code is not here</h2>
         <p>Rosalind's FAQ, under &ldquo;Can I post my solutions somewhere?&rdquo;, says:</p>
         <blockquote><p>&ldquo;${esc(FAQ_SENTENCE.charAt(0).toUpperCase() + FAQ_SENTENCE.slice(1))}&rdquo;</p></blockquote>
@@ -293,17 +305,18 @@ function trackPage(track, index) {
       link(p.url, esc(p.title), true),
       p.status === "solved" ? '<span class="text-emerald-300">solved</span>' : `<span class="text-amber-300">${esc(p.status)}</span>`,
       checkedCell(p),
+      ...(track.sdks ? [p.sdks ? "all seven" : "no"] : []),
       `<span class="text-slate-400">${inline([note, unassertedNote].filter(Boolean).join(" "))}</span>`,
     ];
   });
 
   const body = `        <h1>Rosalind: ${esc(track.name)}</h1>
         <p>The ${link(track.manifest.pack.list_url ?? "https://rosalind.info", esc(track.name), true)} track:
-        ${esc(statusLine)}. ${esc(assertedLine)} CI runs every solution on each commit.</p>
+        ${esc(statusLine)}. ${esc(assertedLine)} CI runs every solution on each commit.${track.sdks ? ` ${track.sdks} are also solved in ${SDK_NAMES}, with the methods of each ${link("rosalind.html#sdks", "SDK")}.` : ""}</p>
         <p>The solutions are not published: Rosalind asks that they not be posted outside its site.
         ${link("rosalind.html", "The Rosalind page")} explains how they are checked and how to ask for one.</p>
 
-${table(["ID", "Problem", "Status", "Checked against the answer", "Notes"], rows)}
+${table(["ID", "Problem", "Status", "Checked against the answer", ...(track.sdks ? [link("rosalind.html#sdks", "SDKs")] : []), "Notes"], rows)}
 
         <p class="text-sm text-slate-500">${esc(statementsLicense)}</p>`;
 
