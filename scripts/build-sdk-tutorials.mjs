@@ -507,8 +507,8 @@ const TUTORIALS = [
     checkedWith: "Biopython, and with ShortRead in R",
     before: (lang) => dataNote(lang, "many_reads.fastq", "20,000 made-up reads, about 3 MB. That is small enough to download, and the steps stay the same for a file of 100 GB"),
     back: (key) => [`multispecies-${key}.html`, "Comparing species"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key) => `Next: <a href="databases-${key}.html" class="text-violet-400 hover:underline">Databases</a>, where you follow one mutation through NCBI, Ensembl, UniProt, KEGG and PDB.`,
+    forward: (key) => [`databases-${key}.html`, "Databases"],
     steps: [
       ["Open the file and take a few reads", 2, "Opening reads nothing yet. Each time you ask for reads, only those come from the file. The stream remembers its place, so the next read is the fourth."],
       ["Go through the whole file in batches", 2, "Take 2,000 reads, add up what you need, and take the next 2,000 until none come. Only one batch is in memory at a time, so a longer file takes longer but needs no more memory."],
@@ -525,6 +525,43 @@ const TUTORIALS = [
       go: { 1: "<code>must</code> and <code>inBatches</code> are in the setup. A read is a <code>map[string]any</code>.", 4: "Return <code>false</code> to stop." },
       dart: { 1: "<code>batchesOf</code>, in the setup, gives one batch after another. A read is a <code>Map</code>.", 4: "<code>break</code> ends the loop, and no more batches are read." },
       c: { 1: "C reads the file itself, four lines for each read, so it needs no stream. <code>next</code> and the other helpers are in the setup.", 3: "One read is in memory at a time, so there are no batches, only a count up to 2,000." },
+    },
+  },
+  {
+    slug: "databases", title: "Databases", area: "formats", file: "databases", project: "databases",
+    description: (name) => `Query NCBI, Ensembl, UniProt, KEGG and PDB from ${name}: follow the mutation behind sickle cell from the gene to the protein's structure, in ten short steps checked against Biopython and Bioconductor.`,
+    javascript: "The package has no functions for databases, so you ask their web addresses with <code>fetch</code>, and BioLang translates the sequences.",
+    intro: `What is known about a gene is spread over many public databases. In ten steps you follow one mutation through them:
+          the change of a single base that causes sickle cell disease. You start with a gene's name, and end with the structure
+          of the changed protein and the paper of 1956 that found the difference. You need an internet connection.`,
+    count: "ten", pythonTool: "Biopython", rTool: "Bioconductor",
+    checkedWith: "Biopython, and with Bioconductor in R",
+    tested: "All of them\n          were run on 14 December 2026, and",
+    checkedMore: "The databases grow, so one day a line can differ.",
+    before: () => "",
+    back: (key) => [`streaming-${key}.html`, "Streaming"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Find the gene at NCBI", 2, "<code>HBB</code> is the gene for beta globin, a part of haemoglobin. The search gives numbers, and a second question gives what they stand for. Two genes are found, because <code>HBB</code> was once also a name for a keratin gene. So always look at what a search found."],
+      ["See where it is in the genome", 2, "Ensembl knows the gene's place, and its main transcript: the version of the gene that most work refers to. The gene is on the reverse strand, so its letters are the opposite ones of those in the genome. You need that in step 7."],
+      ["Get the bases that code for the protein", 1, "A coding sequence starts with <code>ATG</code>, ends with a stop codon (here <code>TAA</code>), and its length can be divided by three: 444 bases are 148 codons."],
+      ["Translate them, and compare with UniProt", 1, "The 147 amino acids are the same as those of entry P68871 in UniProt, letter for letter. So the two databases mean the same protein, and you can use them together."],
+      ["See what the protein does", 2, "It carries oxygen from the lungs to the rest of the body."],
+      ["Change one base", 2, "In sickle cell disease, the <code>A</code> in the middle of codon 7 is a <code>T</code>. That one letter turns glutamic acid (<code>E</code>) into valine (<code>V</code>). Older books say position 6, because they don't count the <code>M</code> at the start."],
+      ["See what Ensembl predicts", 1, "The same change, written as a place in the genome: chromosome 11, base 5,227,002, from <code>T</code> to <code>A</code>. It is <code>T</code> to <code>A</code> here and <code>A</code> to <code>T</code> in the gene, because the gene is on the reverse strand. Ensembl calls it a missense variant: it changes an amino acid. The effect is only &ldquo;moderate&rdquo;, as the prediction knows the kind of change and not the disease."],
+      ["See what is known about that place", 4, "UniProt lists four variants at position 7. Two of them are called <code>rs334</code>, since that name stands for a place in the genome and not for one change. <code>SKCA</code> is sickle cell disease. One copy of the gene with this change protects against malaria, which is why it is common where malaria is."],
+      ["Find its pathways", 2, "KEGG has the gene in two pathways, and one of them is malaria."],
+      ["See the structure, and the paper", 2, "Entry 2HBS in the Protein Data Bank is the structure of haemoglobin with the change. And in 1956 Vernon Ingram showed that the two forms of haemoglobin differ in one small piece. A year later he knew which amino acid it was."],
+    ],
+    notes: {
+      python: { 1: "<code>bl.ncbi_summary</code> gives a list of dicts, with the fields NCBI sends.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein." },
+      r: { 1: "<code>bl$ncbi_summary</code> gives a list with one list for each gene.", 5: "<code>function</code> is a word of R itself, so write <code>entry[[\"function\"]]</code>." },
+      javascript: { 1: "<code>ask</code> and <code>json</code>, in the setup, fetch an address. The search gives its numbers in <code>esearchresult.idlist</code>.", 2: "Ensembl adds a version to the name of a transcript, such as <code>.4</code>. The other databases don't want it.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein.", 9: "KEGG answers with text, not JSON, so read it line by line." },
+      csharp: { 1: "The answers are JSON: <code>item[\"name\"]</code> gives a field.", 4: "<code>bl.Dna</code> makes a sequence of the letters, and <code>bl.Translate</code> a protein." },
+      go: { 1: "<code>must</code> is in the setup. A gene is a <code>map[string]any</code>.", 4: "<code>biolang.DNA</code> makes a sequence of the letters, and <code>Translate</code> a protein." },
+      dart: { 1: "The answers are lists of maps.", 4: "<code>Dna</code> makes a sequence of the letters, and <code>translate</code> a protein." },
+      c: { 1: "The answers are JSON text. <code>call</code> and <code>text_of</code>, in the setup, ask a question and take one field out.", 7: "One transcript after another is looked at, until it is the main one of step 2." },
     },
   },
 ];
@@ -634,9 +671,8 @@ ${lang.install ? `        ${pre(...lang.install(t))}\n` : ""}${lang.after ? `   
 ${lang.more ? `        <p>${lang.more}</p>\n` : ""}
         ${H2}How the answers are checked</h2>
         <p>
-          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. A test
-          runs all of them on Windows, macOS and Linux, and the ${lang.name} program must print exactly
-          <a href="${answers}">what those two print</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
+          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. ${t.tested ?? "A test\n          runs all of them on Windows, macOS and Linux, and"} the ${lang.name} program ${t.tested ? "printed" : "must print"} exactly
+          <a href="${answers}">what those two ${t.tested ? "printed" : "print"}</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
         </p>
 
         ${H2}Setup</h2>
