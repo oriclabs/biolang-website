@@ -240,6 +240,48 @@ fn apply_n(f, x, n) {
   result
 }
 println(apply_n(|x| x * 2, 1, 10))   # 1024</code></pre>
+
+        <h2 id="decorators">Decorators</h2>
+        <p>A line that starts with <code>@</code> above a function changes how it is called.</p>
+
+        <h3 id="parallel">@parallel</h3>
+        <p>
+          <code>map</code>, <code>filter</code>, <code>flat_map</code> and <code>each</code> call the
+          function for several items at once, when they go over a list or a table.
+        </p>
+        <pre><code class="language-biolang">@parallel
+fn count_reads(file) {
+  {file: basename(file), reads: len(read_fastq(file))}
+}
+
+let counts = glob("samples/*.fastq.gz") |&gt; map(count_reads)
+println(counts)</code></pre>
+        <p>
+          It uses one thread for each processor core. <code>@parallel(workers: 4)</code> uses four, which
+          helps when every item needs much memory. The results are the same as without
+          <code>@parallel</code>, and in the same order:
+        </p>
+        <ul>
+          <li>After <code>set_seed()</code>, random numbers repeat, however many threads there are.</li>
+          <li>When an item fails, the error is that of the first one in the list that does.</li>
+          <li>Each thread has a copy of the variables. What the function assigns outside itself is lost, so
+            return what you need.</li>
+          <li>Streams go on one item after another, and so does everything in the browser and in the
+            JavaScript package.</li>
+        </ul>
+        <p>For a function without a name, use <a href="../builtins/advanced.html#par_map"><code>par_map</code></a>.</p>
+
+        <h3 id="other-decorators">The others</h3>
+        <table class="w-full text-sm mb-4 mt-2">
+          <thead class="border-b border-slate-800 text-left"><tr><th class="py-2 px-3">Decorator</th><th class="py-2 px-3">What it does</th></tr></thead>
+          <tbody>
+            <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>@memoize</code></td><td class="py-2 px-3">Remembers the result for each set of arguments</td></tr>
+            <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>@vectorize</code></td><td class="py-2 px-3">Given a list as its first argument, calls the function for each element</td></tr>
+            <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>@once</code></td><td class="py-2 px-3">Runs once, and gives that result again after</td></tr>
+            <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>@validate</code></td><td class="py-2 px-3">Checks the arguments against the types in the declaration</td></tr>
+            <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>@time_it</code></td><td class="py-2 px-3">Prints how long each call took</td></tr>
+          </tbody>
+        </table>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="pipes.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">

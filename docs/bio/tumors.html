@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tumors — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="bio/tumors"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Bio Reference</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Tumors</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Tumors</h1>
+        <p>
+          Two scores describe a tumor as a whole: how many mutations it carries for the size of what was
+          sequenced, and how many of its short repeats have changed length. These functions are for
+          research. They have not been validated for decisions about patients.
+        </p>
+
+        <section id="mutation-burden">
+          <h2><code>mutation_burden(variants, target, options?)</code></h2>
+          <p>
+            Mutations per megabase, for each sample. <code>variants</code> is the table of
+            <code>read_maf()</code> or <code>read_vcf()</code> with the somatic mutations of the tumor.
+            <code>target</code> is the size of the sequenced regions in megabases, or a table of them
+            such as <code>read_bed()</code> gives. With a table, regions that overlap count once and
+            mutations outside them are left out.
+          </p>
+          <pre><code class="language-biolang">let mutations = read_maf("cohort.maf")
+let burden = mutation_burden(mutations, read_bed("targets.bed"))
+println(burden |&gt; arrange("burden", "desc"))
+
+# The size alone, and only mutations that the reads support well
+println(mutation_burden(mutations, 32.1, {min_depth: 25, min_alt: 3, min_vaf: 0.05}))</code></pre>
+          <p>The result is a table with the columns <code>sample</code>, <code>mutations</code>,
+            <code>megabases</code> and <code>burden</code>. A sample is there only if the table has at least
+            one line for it.</p>
+          <h3>What counts</h3>
+          <p>
+            By default, mutations that change the protein: missense, nonsense, splice site, start and stop
+            changes, and small insertions and deletions. That is the rule of the
+            <a href="https://doi.org/10.1136/jitc-2019-000147">Friends of Cancer Research harmonization
+            project</a>. <code>{count: "coding"}</code> adds the silent ones, as some gene panels do, and
+            <code>{count: "all"}</code> takes every one.
+          </p>
+          <p>
+            What a mutation does is read from the column <code>Variant_Classification</code> of a MAF file,
+            or from a column <code>consequence</code> with the terms of VEP, SnpEff or bcftools csq. A VCF
+            table without one gives an error unless <code>count</code> is <code>"all"</code>. Leave out
+            calls that failed the caller's own filters first, with <code>filter_pass()</code>.
+          </p>
+          <table class="w-full text-sm mb-4 mt-2">
+            <thead class="border-b border-slate-800 text-left"><tr><th class="py-2 px-3">Option</th><th class="py-2 px-3">Meaning</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>min_depth</code></td><td class="py-2 px-3">Fewest reads at the position (column <code>t_depth</code> or <code>depth</code>)</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>min_alt</code></td><td class="py-2 px-3">Fewest reads with the mutation (<code>t_alt_count</code> or <code>alt_count</code>)</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>min_vaf</code></td><td class="py-2 px-3">Lowest share of reads with the mutation (<code>vaf</code>, or worked out from the two above)</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Burdens from different panels and pipelines are not the same number. Compare a sample with
+            others that were sequenced and counted the same way.
+          </p>
+        </section>
+
+        <section id="msi-score">
+          <h2><code>msi_score(tumor, normal, sites, options?)</code></h2>
+          <p>
+            Microsatellite instability: the percent of short repeats whose length differs between a tumor
+            and the normal tissue of the same person. <code>tumor</code> and <code>normal</code> are BAM
+            files aligned to the same genome. They are read from start to end, one read at a time, and
+            need no index.
+          </p>
+          <pre><code class="language-biolang">let sites = microsatellites("genome.fa") |&gt; intersect(read_bed("targets.bed"))
+let msi = msi_score("tumor.bam", "normal.bam", sites)
+
+println(f"{msi.unstable} of {msi.tested} repeats differ: {round(msi.score, 1)}%")
+println(msi.sites |&gt; filter(|s| s.unstable) |&gt; select("chrom", "start", "unit", "normal_length", "tumor_length", "padj"))</code></pre>
+          <p>
+            At each repeat, the lengths seen in the two samples are compared with a chi-square test, and
+            the p-values are adjusted for the number of repeats (Benjamini-Hochberg). A repeat is unstable
+            when its adjusted p-value is below 0.05. This is the approach of
+            <a href="https://doi.org/10.1093/bioinformatics/btt755">MSIsensor</a>. The program has not been
+            compared with it read for read, so use your own samples of known status to choose a limit.
+          </p>
+          <table class="w-full text-sm mb-4 mt-2">
+            <thead class="border-b border-slate-800 text-left"><tr><th class="py-2 px-3">Option</th><th class="py-2 px-3">Default</th><th class="py-2 px-3">Meaning</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>min_reads</code></td><td class="py-2 px-3">20</td><td class="py-2 px-3">Fewest reads over a repeat, in each sample, to test it</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>flank</code></td><td class="py-2 px-3">5</td><td class="py-2 px-3">Bases a read must cover on both sides of the repeat</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>min_mapq</code></td><td class="py-2 px-3">20</td><td class="py-2 px-3">Lowest mapping quality of a read</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>fdr</code></td><td class="py-2 px-3">0.05</td><td class="py-2 px-3">Adjusted p-value below which a repeat is unstable</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Duplicates, secondary and supplementary alignments and reads that failed quality checks do not
+            count, and two mates over the same repeat count once. When no repeat has enough reads,
+            <code>score</code> is <code>nil</code> and there is a warning.
+          </p>
+        </section>
+
+        <section id="microsatellites">
+          <h2><code>microsatellites(reference, options?)</code></h2>
+          <p>
+            Finds the repeats for <code>msi_score()</code> in a FASTA file, or in records from
+            <code>read_fasta()</code> or <code>fasta()</code>. A single base counts from 10 copies on and
+            units of 2 to 5 bases from 5. Change that with <code>min_homopolymer</code>,
+            <code>min_repeats</code> and <code>max_unit</code>. The table has the columns
+            <code>chrom</code>, <code>start</code>, <code>end</code>, <code>unit</code> and
+            <code>copies</code>, with positions as in a BED file.
+          </p>
+          <pre><code class="language-biolang">let found = microsatellites([{id: "example", seq: "CCATATATATATGG"}])
+println(found)</code></pre>
+        </section>
+      </article>
+          </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
