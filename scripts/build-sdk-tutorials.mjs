@@ -470,8 +470,8 @@ const TUTORIALS = [
     checkedWith: "Biopython, and with Biostrings and ape in R",
     before: (lang) => dataNote(lang, "primate_cytb.fa", "the cytochrome b gene of six primates, from the RefSeq database"),
     back: (key) => [`visualization-${key}.html`, "Plots"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key, name) => `Next: <a href="streaming-${key}.html" class="text-violet-400 hover:underline">Streaming in ${name}</a>: files that are too big to load.`,
+    forward: (key) => [`streaming-${key}.html`, "Streaming"],
     steps: [
       ["Read the same gene of six species", 1, "Cytochrome b helps cells to make energy from food. Its gene is in the mitochondria, which have DNA of their own. That DNA changes faster than the rest, so even close relatives differ. In all six species the gene has the same length, and its letters line up without gaps."],
       ["Compare each gene with the human one", 5, "Count the places where the letters differ. The chimpanzee is closest, with the gorilla not far behind. The macaque is a monkey and not an ape, and it differs the most."],
@@ -494,6 +494,37 @@ const TUTORIALS = [
       dart: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
       c: { 1: "<code>call</code>, <code>number</code>, <code>item</code>, <code>text_of</code> and <code>differ</code> are in the setup. Every result is JSON text.",
         5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+    },
+  },
+  {
+    slug: "streaming", title: "Streaming", area: "formats", file: "big_fastq", project: "big-fastq", data: "many_reads.fastq", dataName: "the reads",
+    description: (name) => `Go through a FASTQ file that is too big to load in ${name}: read it in batches, stop early, and filter from file to file, in six short steps checked against Biopython and ShortRead.`,
+    javascript: "The package cannot write files, so you filter each batch yourself and Node saves it.",
+    intro: `A sequencing run can be larger than your computer's memory. You can still work with it if you never load it whole:
+          take some reads, use them, let them go, and take the next ones. In six steps you go through a file in batches,
+          stop early, and filter it into a new file.`,
+    count: "six", pythonTool: "Biopython", rTool: "ShortRead",
+    checkedWith: "Biopython, and with ShortRead in R",
+    before: (lang) => dataNote(lang, "many_reads.fastq", "20,000 made-up reads, about 3 MB. That is small enough to download, and the steps stay the same for a file of 100 GB"),
+    back: (key) => [`multispecies-${key}.html`, "Comparing species"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Open the file and take a few reads", 2, "Opening reads nothing yet. Each time you ask for reads, only those come from the file. The stream remembers its place, so the next read is the fourth."],
+      ["Go through the whole file in batches", 2, "Take 2,000 reads, add up what you need, and take the next 2,000 until none come. Only one batch is in memory at a time, so a longer file takes longer but needs no more memory."],
+      ["Does anything change along the file?", 10, "Reads are in the order the machine made them, so a change along the file can show a problem with the run. Here the quality stays the same, but the GC content climbs from 36% to 63%. In a real file that would be a reason to stop and look. These reads were made that way on purpose."],
+      ["Stop as soon as you have the answer", 1, "To find one read you don't have to read them all. When you stop asking, the rest of the file is never read."],
+      ["Keep the good reads, from file to file", 2, "Keep the reads with at least 60 bases and a mean quality of at least 25. They go straight into a new file, so even the result never has to fit in memory. A read that is too short is counted as short, whatever its quality."],
+      ["Check the new file", 1, "Read the new file back and compare: as many reads as you kept, and none shorter than 60 bases."],
+    ],
+    notes: {
+      python: { 1: "<code>bl.stream_take</code> gives a list of dicts.", 4: "A stream also works in a <code>for</code> loop, one read at a time." },
+      r: { 1: "<code>bl$stream_take</code> gives a list with one list for each read. Write whole numbers as <code>3L</code>.", 4: "R asks for 1,000 reads at a time here, because a call for every read would be slow." },
+      javascript: { 1: "A read is an object, with its letters in <code>seq</code>. BioLang keeps the stream until you call <code>dispose</code>.", 2: "The generator <code>batchesOf</code> is used in every step after this one. Its <code>finally</code> also runs when a loop stops early. Results over 1 MB stay inside BioLang and come back as a handle, so keep the batches small enough: 2,000 reads of 75 bases are about half of that.", 5: "BioLang runs as WebAssembly here and cannot write files. So you check each batch, and Node adds the good reads to the file." },
+      csharp: { 1: "<code>BatchesOf</code>, in the setup, gives one batch after another. A read is JSON.", 4: "<code>First</code> stops asking for batches when it has found its read." },
+      go: { 1: "<code>must</code> and <code>inBatches</code> are in the setup. A read is a <code>map[string]any</code>.", 4: "Return <code>false</code> to stop." },
+      dart: { 1: "<code>batchesOf</code>, in the setup, gives one batch after another. A read is a <code>Map</code>.", 4: "<code>break</code> ends the loop, and no more batches are read." },
+      c: { 1: "C reads the file itself, four lines for each read, so it needs no stream. <code>next</code> and the other helpers are in the setup.", 3: "One read is in memory at a time, so there are no batches, only a count up to 2,000." },
     },
   },
 ];
@@ -527,7 +558,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot|tree)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|good|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot|tree)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>

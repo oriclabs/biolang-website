@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Streaming in C — BioLang</title>
+  <meta name="description" content="Go through a FASTQ file that is too big to load in C: read it in batches, stop early, and filter from file to file, in six short steps checked against Biopython and ShortRead.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/streaming"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="streaming.html" class="hover:text-violet-400">Streaming Large Files</a><span class="mx-2">/</span>
+        <span class="text-slate-300">C</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~25 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Streaming in C</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          A sequencing run can be larger than your computer's memory. You can still work with it if you never load it whole:
+          take some reads, use them, let them go, and take the next ones. In six steps you go through a file in batches,
+          stop early, and filter it into a new file.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="streaming.html">BioLang</a>, <a href="streaming-python.html">Python</a>, <a href="streaming-r.html">R</a>, <a href="streaming-javascript.html">JavaScript</a>, <a href="streaming-csharp.html">C#</a>, <a href="streaming-go.html">Go</a>, <a href="streaming-dart.html">Dart</a>, <strong>C</strong>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/big_fastq.c" download class="text-emerald-400 hover:underline">big_fastq.c</a> and the reads,
+            <a href="scripts/many_reads.fastq" download class="text-emerald-400 hover:underline">many_reads.fastq</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/c/formats/big_fastq.c" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need a C compiler.</p>
+        <p>Go to the <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> and download
+          <code>biolang-c-windows-x64.zip</code>, <code>biolang-c-macos-arm64.tar.gz</code> or
+          <code>biolang-c-linux-x64.tar.gz</code>. Unpack it next to your program.</p>
+        <p>
+          The program reads <a href="scripts/many_reads.fastq" download>many_reads.fastq</a>, 20,000 made-up reads, about 3 MB. That is small enough to download, and the steps stay the same for a file of 100 GB. Put it in the folder you run the program from.
+          A file of your own works too, if its name in step 1 is changed, though the numbers below will be different.
+        </p>
+        <p>Save the program as <code>big_fastq.c</code>, compile it and run it. This is for Linux; on macOS use the macOS folder name:</p>
+        <pre><code class="language-bash">cc big_fastq.c -Ibiolang-c-linux-x64/include -Lbiolang-c-linux-x64/lib -lbiolang \
+   -Wl,-rpath,"$PWD/biolang-c-linux-x64/lib" -o big_fastq
+./big_fastq</code></pre>
+        <p>For Windows, see <a href="../tools/c.html">the C guide</a>.</p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same six steps are also written with Biopython, and with ShortRead in R. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the C program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-c">/*
+ * A big FASTQ file: go through it in batches, without loading it, from C.
+ * https://biolang.dev/docs/tutorials/streaming.html
+ *
+ * C reads the file itself, four lines for each read, and keeps one read at a
+ * time. It calls BioLang for the biology. Values cross as JSON text.
+ */
+#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+#include "biolang.h"
+
+#define PATH "many_reads.fastq"
+#define MAX_LINE 512 /* raise this for longer reads */
+
+typedef struct {
+    char id[MAX_LINE], seq[MAX_LINE], quality[MAX_LINE];
+} Read;
+
+static uint64_t bl; /* the session */
+
+/*
+ * Calls a builtin and returns its value, as JSON text. The library answers
+ * {"ok":true,"value":...}; free the whole answer with bl_string_free(*answer).
+ */
+static const char *call(const char *name, const char *arguments, char **answer) {
+    *answer = bl_call(bl, name, arguments);
+    const char *value = *answer ? strstr(*answer, "\"value\":") : NULL;
+    if (!value || strstr(*answer, "\"ok\":false")) {
+        fprintf(stderr, "%s failed: %s\n", name, *answer ? *answer : "no result");
+        exit(1);
+    }
+    return value + strlen("\"value\":");
+}
+
+/* A whole number from a record, such as 13343 from {"passed":13343}. */
+static int number(const char *record, const char *key) {
+    char name[64];
+    snprintf(name, sizeof name, "\"%s\":", key);
+    const char *at = strstr(record, name);
+    return at ? atoi(at + strlen(name)) : -1;
+}
+
+static double mean_quality(const char *quality) {
+    char text[2 * MAX_LINE + 8], *to = text, *answer;
+    to += sprintf(to, "[\"");
+    for (const char *c = quality; *c; c++) { /* a quality can hold " and \ */
+        if (*c == '"' || *c == '\\') *to++ = '\\';
+        *to++ = *c;
+    }
+    strcpy(to, "\"]");
+    double mean = atof(call("mean_phred", text, &amp;answer));
+    bl_string_free(answer);
+    return mean;
+}
+
+static double gc_content(const char *seq) {
+    char text[MAX_LINE + 32], *answer;
+    snprintf(text, sizeof text, "[{\"$dna\": \"%s\"}]", seq);
+    double gc = atof(call("gc_content", text, &amp;answer));
+    bl_string_free(answer);
+    return gc;
+}
+
+/* One line of the file, without its line ending; 0 at the end of the file. */
+static int line(FILE *file, char out[MAX_LINE]) {
+    if (!fgets(out, MAX_LINE, file)) return 0;
+    if (!strchr(out, '\n') &amp;&amp; !feof(file)) {
+        fprintf(stderr, "a line is longer than MAX_LINE, %d\n", MAX_LINE);
+        exit(1);
+    }
+    out[strcspn(out, "\r\n")] = '\0';
+    return 1;
+}
+
+/* The next read of the file; 0 at the end. */
+static int next(FILE *file, Read *read) {
+    char header[MAX_LINE], plus[MAX_LINE];
+    if (!line(file, header)) return 0;
+    if (!line(file, read-&gt;seq) || !line(file, plus) || !line(file, read-&gt;quality)) {
+        fprintf(stderr, "the file ends inside a read\n");
+        exit(1);
+    }
+    return sscanf(header, "@%511s", read-&gt;id) == 1;
+}
+
+static FILE *open_reads(void) {
+    FILE *file = fopen(PATH, "r");
+    if (!file) {
+        perror(PATH);
+        exit(1);
+    }
+    return file;
+}
+
+int main(void) {
+    bl = bl_session_open();
+    Read read;</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Open the file and take a few reads</h2>
+        <p>Opening reads nothing yet. Each time you ask for reads, only those come from the file. The stream remembers its place, so the next read is the fourth.</p>
+        <p>C reads the file itself, four lines for each read, so it needs no stream. <code>next</code> and the other helpers are in the setup.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">FILE *file = open_reads();
+for (int i = 0; i &lt; 3 &amp;&amp; next(file, &amp;read); i++) printf("%s%s", i ? ", " : "first ", read.id);
+next(file, &amp;read);
+printf("\nnext %s\n", read.id);
+fclose(file);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">from itertools import batched, islice
+from statistics import fmean
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+path = "many_reads.fastq"
+
+
+def mean_quality(read):
+    return fmean(read.letter_annotations["phred_quality"])
+
+reads = SeqIO.parse(path, "fastq")
+print(f"first {', '.join(r.id for r in islice(reads, 3))}")
+print(f"next {next(reads).id}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ShortRead">
+            <pre><code class="language-r">suppressPackageStartupMessages(library(ShortRead))
+
+path &lt;- "many_reads.fastq"
+
+# Calls `use` with the file's reads, n at a time, until it returns FALSE.
+in_batches &lt;- function(file, n, use) {
+  streamer &lt;- FastqStreamer(file, n = n)
+  on.exit(close(streamer))
+  while (length(batch &lt;- yield(streamer))) if (isFALSE(use(batch))) break
+}
+mean_quality &lt;- function(batch) alphabetScore(quality(batch)) / width(batch)
+gc &lt;- function(batch) as.vector(letterFrequency(sread(batch), "GC")) / width(batch)
+
+con &lt;- file(path, "r")
+read_ids &lt;- function(n) sub("^@", "", readLines(con, n = 4 * n)[seq(1, 4 * n, by = 4)])
+cat(sprintf("first %s\n", paste(read_ids(3), collapse = ", ")))
+cat(sprintf("next %s\n", read_ids(1)))
+close(con)</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">first many00001, many00002, many00003
+next many00004</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Go through the whole file in batches</h2>
+        <p>Take 2,000 reads, add up what you need, and take the next 2,000 until none come. Only one batch is in memory at a time, so a longer file takes longer but needs no more memory.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">int reads = 0, bases = 0;
+file = open_reads();
+while (next(file, &amp;read)) {
+    reads++;
+    bases += (int)strlen(read.seq);
+}
+fclose(file);
+printf("batches %d\n", (reads + 1999) / 2000);
+printf("reads %d bases %d\n", reads, bases);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">batches = count = bases = 0
+for batch in batched(SeqIO.parse(path, "fastq"), 2000):
+    batches += 1
+    count += len(batch)
+    bases += sum(len(r) for r in batch)
+print(f"batches {batches}")
+print(f"reads {count} bases {bases}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ShortRead">
+            <pre><code class="language-r">batches &lt;- reads &lt;- bases &lt;- 0
+in_batches(path, 2000, function(batch) {
+  batches &lt;&lt;- batches + 1
+  reads &lt;&lt;- reads + length(batch)
+  bases &lt;&lt;- bases + sum(width(batch))
+})
+cat(sprintf("batches %d\n", batches))
+cat(sprintf("reads %d bases %d\n", reads, bases))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">batches 10
+reads 20000 bases 1401819</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Does anything change along the file?</h2>
+        <p>Reads are in the order the machine made them, so a change along the file can show a problem with the run. Here the quality stays the same, but the GC content climbs from 36% to 63%. In a real file that would be a reason to stop and look. These reads were made that way on purpose.</p>
+        <p>One read is in memory at a time, so there are no batches, only a count up to 2,000.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">int n = 0, batch = 0;
+double quality = 0, gc = 0;
+file = open_reads();
+for (int more = next(file, &amp;read); more;) {
+    quality += mean_quality(read.quality);
+    gc += gc_content(read.seq);
+    n++;
+    more = next(file, &amp;read);
+    if (n == 2000 || !more) {
+        printf("batch %d mean quality %.2f GC %.1f%%\n", ++batch, quality / n, gc / n * 100);
+        n = 0;
+        quality = gc = 0;
+    }
+}
+fclose(file);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">for number, batch in enumerate(batched(SeqIO.parse(path, "fastq"), 2000), start=1):
+    quality = fmean(mean_quality(r) for r in batch)
+    gc = fmean(gc_fraction(r.seq) for r in batch)
+    print(f"batch {number} mean quality {quality:.2f} GC {gc * 100:.1f}%")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ShortRead">
+            <pre><code class="language-r">number &lt;- 0
+in_batches(path, 2000, function(batch) {
+  number &lt;&lt;- number + 1
+  cat(sprintf("batch %d mean quality %.2f GC %.1f%%\n", number, mean(mean_quality(batch)), mean(gc(batch)) * 100))
+})</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">batch 1 mean quality 30.17 GC 36.2%
+batch 2 mean quality 30.18 GC 39.0%
+batch 3 mean quality 30.18 GC 42.2%
+batch 4 mean quality 30.19 GC 45.1%
+batch 5 mean quality 30.18 GC 48.2%
+batch 6 mean quality 30.18 GC 50.9%
+batch 7 mean quality 30.18 GC 54.0%
+batch 8 mean quality 30.18 GC 56.9%
+batch 9 mean quality 30.17 GC 59.9%
+batch 10 mean quality 30.17 GC 62.8%</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Stop as soon as you have the answer</h2>
+        <p>To find one read you don't have to read them all. When you stop asking, the rest of the file is never read.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">file = open_reads();
+while (next(file, &amp;read)) {
+    if (gc_content(read.seq) &gt;= 0.7) {
+        printf("first read with 70%% GC %s\n", read.id);
+        break;
+    }
+}
+fclose(file);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">rich = next(r for r in SeqIO.parse(path, "fastq") if gc_fraction(r.seq) &gt;= 0.7)
+print(f"first read with 70% GC {rich.id}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ShortRead">
+            <pre><code class="language-r">in_batches(path, 1000, function(batch) {
+  rich &lt;- which(gc(batch) &gt;= 0.7)
+  if (length(rich) == 0) return(TRUE)
+  cat(sprintf("first read with 70%% GC %s\n", as.character(id(batch))[rich[1]]))
+  FALSE
+})</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">first read with 70% GC many11434</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Keep the good reads, from file to file</h2>
+        <p>Keep the reads with at least 60 bases and a mean quality of at least 25. They go straight into a new file, so even the result never has to fit in memory. A read that is too short is counted as short, whatever its quality.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">char *answer;
+const char *result = call("filter_reads", "[\"" PATH "\", \"good.fastq\", {\"min_len\": 60, \"min_quality\": 25}]", &amp;answer);
+printf("kept %d of %d\n", number(result, "passed"), number(result, "total"));
+printf("too short %d low quality %d\n", number(result, "too_short"), number(result, "low_quality"));
+bl_string_free(answer);</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">total = short = low = 0
+
+
+def good_reads():
+    global total, short, low
+    for read in SeqIO.parse(path, "fastq"):
+        total += 1
+        if len(read) &lt; 60:
+            short += 1
+        elif mean_quality(read) &lt; 25:
+            low += 1
+        else:
+            yield read
+
+
+passed = SeqIO.write(good_reads(), "good.fastq", "fastq")
+print(f"kept {passed} of {total}")
+print(f"too short {short} low quality {low}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ShortRead">
+            <pre><code class="language-r">good_file &lt;- "good.fastq"
+unlink(good_file)
+short &lt;- low &lt;- 0
+in_batches(path, 2000, function(batch) {
+  long &lt;- width(batch) &gt;= 60
+  good &lt;- long &amp; mean_quality(batch) &gt;= 25
+  short &lt;&lt;- short + sum(!long)
+  low &lt;&lt;- low + sum(long &amp; !good)
+  writeFastq(batch[good], good_file, mode = "a", compress = FALSE)
+})
+cat(sprintf("kept %d of %d\n", reads - short - low, reads))
+cat(sprintf("too short %d low quality %d\n", short, low))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">kept 13343 of 20000
+too short 4783 low quality 1874</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Check the new file</h2>
+        <p>Read the new file back and compare: as many reads as you kept, and none shorter than 60 bases.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
+          <div class="code-tab-pane" data-lang="C">
+            <pre><code class="language-c">const char *stats = call("fastq_stats", "[\"good.fastq\"]", &amp;answer);
+printf("reads %d bases %d shortest %d\n", number(stats, "n_reads"), number(stats, "total_bases"), number(stats, "min_length"));
+bl_string_free(answer);
+
+bl_session_close(bl);
+return 0;
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">lengths = [len(r) for r in SeqIO.parse("good.fastq", "fastq")]
+print(f"reads {len(lengths)} bases {sum(lengths)} shortest {min(lengths)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="ShortRead">
+            <pre><code class="language-r">saved &lt;- integer(0)
+in_batches(good_file, 2000, function(batch) saved &lt;&lt;- c(saved, width(batch)))
+cat(sprintf("reads %d bases %d shortest %d\n", length(saved), sum(saved), min(saved)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">reads 13343 bases 1001045 shortest 60</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.</li>
+            <li><a href="../tools/c.html" class="text-violet-400 hover:underline">The C guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/c-builtins.html" class="text-violet-400 hover:underline">Every function you can call from C</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="multispecies-c.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Comparing species</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
