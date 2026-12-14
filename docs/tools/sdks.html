@@ -5,7 +5,7 @@
   <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BioLang from other languages &mdash; BioLang</title>
-  <meta name="description" content="Call BioLang from Python, R, Go, .NET, Dart, C and JavaScript. Every SDK runs the same engine.">
+  <meta name="description" content="Call BioLang from Python, R, JavaScript, React Native, .NET, Go, Dart, Flutter and C. Every SDK runs the same engine.">
   <link rel="icon" href="../../assets/favicon.svg">
   <link rel="stylesheet" href="../../assets/styles.css">
   <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
@@ -25,13 +25,14 @@
       <article class="prose prose-invert max-w-none">
         <h1>BioLang from other languages</h1>
         <p>
-          You can call BioLang from Python, R, Go, .NET, Dart and C, as well as from
-          <a href="javascript.html">JavaScript</a>. Each SDK lets you call any BioLang builtin with
+          You can call BioLang from Python, R, JavaScript, TypeScript, C#, F#, Go, Dart and C, and in
+          phone apps from Flutter and React Native. Each SDK lets you call any BioLang builtin with
           your own language's values, or run BioLang code in a session that keeps its variables and
           functions between calls.
         </p>
         <p>
           <a href="../examples/feature-comparison.html">What each SDK can do, next to Biopython and Bioconductor</a>.
+          <a href="large-data.html">How much memory each one needs for a large file</a>.
         </p>
 
         <p>
@@ -54,19 +55,20 @@ go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the rele
         <p>
           Every SDK runs the same Rust engine that <code>bl run</code> runs, so a script gives the same
           answer whichever language starts it. Python and R compile the engine into their package. Go,
-          .NET and Dart load it as a C library (<code>biolang.dll</code>, <code>libbiolang.so</code> or
+          .NET, Dart and React Native load it as a C library (<code>biolang.dll</code>, <code>libbiolang.so</code> or
           <code>libbiolang.dylib</code>) through a C interface of eleven functions, which C programs
           can also call directly. JavaScript runs the engine compiled to WebAssembly.
         </p>
         <p>
-          The Python, R, Go, .NET and Dart SDKs and the C interface all run the same 18 conformance
+          The Python, R, Go, .NET, Dart and React Native SDKs and the C interface all run the same 40 conformance
           cases (<code>sdk/conformance/cases.json</code>): evaluation, every value type in both
           directions, calls, variables, printing and errors. A change to the interface changes the
           cases.
         </p>
         <p>
           The same <a href="../examples/sdk-validation.html">sample programs</a> are written in every language, and each
-          one's output is compared with Biopython's or Bioconductor's on Windows, Linux and macOS.
+          one's output is compared with Biopython's or Bioconductor's on Windows, Linux and macOS. A
+          React Native app runs 31 of them on iPhone and Android.
         </p>
         <p>
           The correctness suite also runs 14 bioinformatics tasks through the Python, R, .NET, Go and
@@ -181,7 +183,7 @@ Where they differ:
 </table>
 </div>
 <p>
-<em>Shared cases</em> are the 18 conformance cases every SDK built on the engine runs
+<em>Shared cases</em> are the 40 conformance cases every SDK built on the engine runs
 (<code>sdk/conformance/cases.json</code>); <em>the 14 tasks</em> are the bioinformatics tasks
 compared with BioPython, Bioconductor, or plain Python and R, described above.
 </p>
@@ -217,7 +219,7 @@ reading and writing files and the bio APIs. The WebAssembly ones run a subset th
 Each guide has the full list of conversions under <em>Values</em>.
 </p>
 <h2>What they have in common</h2>
-        <p>The Python, R, Go, .NET, Dart and C SDKs share these behaviours:</p>
+        <p>The Python, R, Go, .NET, Dart, React Native and C SDKs share these behaviours:</p>
         <ul>
           <li>
             <strong>Sessions.</strong> A session keeps the variables and functions you define, runs on
@@ -232,6 +234,7 @@ Each guide has the full list of conversions under <em>Values</em>.
           <li>
             <strong>Interrupts.</strong> A running call can be stopped, and the session stays usable:
             with Ctrl-C in Python and R, and from another thread in Python, Go, .NET, Dart and C.
+            In React Native, <code>bl.interrupt()</code> stops a call made with an <code>Async</code> method.
           </li>
           <li>
             <strong>Packages.</strong> The packages a release ships with <code>bl</code> are compiled

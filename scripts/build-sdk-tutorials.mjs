@@ -427,8 +427,8 @@ const TUTORIALS = [
     checkedMore: "That test is about the numbers. Matplotlib and ggplot2 draw in their own style, but BioLang draws exactly the same file in every language.",
     before: (lang) => dataNote(lang, "steroid_results.csv", "the results of the RNA-seq tutorial for every gene", "steroid_levels.csv", "how active the 20 genes at its top are in each sample"),
     back: (key) => [`enrichment-${key}.html`, "Enrichment"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key, name) => `Next: <a href="multispecies-${key}.html" class="text-violet-400 hover:underline">Comparing species in ${name}</a>: one gene of six primates, and the tree it gives.`,
+    forward: (key) => [`multispecies-${key}.html`, "Comparing species"],
     steps: [
       ["Read the results for every gene", 1, "Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. A change of 1 means twice as much RNA with the steroid, and -1 half as much."],
       ["Draw a histogram of the changes", 1, "Look at this first. A histogram counts how many genes lie in each range of change. A drug should leave most genes alone, so expect one tall peak at 0. A peak anywhere else often means that the samples were not made comparable."],
@@ -455,6 +455,146 @@ const TUTORIALS = [
       c: { 1: "<code>call</code>, <code>number</code>, <code>column</code> and <code>save</code> are in the setup. Every result is JSON text.",
         2: "A picture is a JSON text too, so it goes to <code>save_svg</code> as it is.",
         5: "<code>layered_plot</code> draws one layer on top of another, here points on boxes." },
+    },
+  },
+  {
+    slug: "multispecies", title: "Comparing species", area: "sequences", file: "apes", project: "apes", data: "primate_cytb.fa", dataName: "the genes",
+    description: (name) => `Find our closest relative among the apes in ${name}: compare one gene of six primates, translate it and build a tree, in seven short steps checked against Biopython and ape.`,
+    javascript: "The package has no distance matrix of its own, so you fill one in two lines, and Node saves the picture.",
+    intro: `Species that split recently have had less time to become different. So the same gene, read in several species,
+          tells you how they are related. In seven steps you compare one gene of a human, four apes and a macaque, and
+          build the tree.`,
+    count: "seven", pythonTool: "Biopython", rTool: "Biostrings and ape",
+    checkedWith: "Biopython, and with Biostrings and ape in R",
+    before: (lang) => dataNote(lang, "primate_cytb.fa", "the cytochrome b gene of six primates, from the RefSeq database"),
+    back: (key) => [`visualization-${key}.html`, "Plots"],
+    next: (key, name) => `Next: <a href="streaming-${key}.html" class="text-violet-400 hover:underline">Streaming in ${name}</a>: files that are too big to load.`,
+    forward: (key) => [`streaming-${key}.html`, "Streaming"],
+    steps: [
+      ["Read the same gene of six species", 1, "Cytochrome b helps cells to make energy from food. Its gene is in the mitochondria, which have DNA of their own. That DNA changes faster than the rest, so even close relatives differ. In all six species the gene has the same length, and its letters line up without gaps."],
+      ["Compare each gene with the human one", 5, "Count the places where the letters differ. The chimpanzee is closest, with the gorilla not far behind. The macaque is a monkey and not an ape, and it differs the most."],
+      ["Translate the genes", 1, "Mitochondria read the genetic code a little differently: TGA stands for an amino acid, not for a stop. NCBI calls this code table 2. With the standard code the protein ends after 29 letters, which is how you notice the mistake."],
+      ["Compare the proteins", 1, "Here the gibbon looks closer to us than the orangutan, although the DNA says otherwise. A protein is shorter, and many changes in the DNA do not show in it. One list of differences is weak evidence."],
+      ["Measure every pair", 1, "So far you only compared with the human. A distance matrix has the share of differing letters for every pair of species: 15 pairs instead of five."],
+      ["Build the tree", 1, "Neighbour joining looks at all the pairs, and joins two branches at a time. It does not say where the tree begins, so put the root on the macaque, which is known to have split off first. Each pair of brackets is a group: human and chimpanzee are together in the innermost one."],
+      ["Draw the tree", 0, "The longer a line from left to right, the more the gene has changed. The short lines in the middle mean that the human, the chimpanzee and the gorilla split within a short time. One gene cannot settle such an order. Whole genomes agree with this tree, but <a href=\"https://doi.org/10.1038/nature10842\">in about 30% of the genome</a> the gorilla is closer to us or to the chimpanzee than we two are to each other."],
+    ],
+    figures: {
+      7: ["primate-tree.png", 600, 400, "Tree of six primates: the macaque branches off first, then the gibbon, the orangutan and the gorilla; human and chimpanzee are a pair"],
+    },
+    notes: {
+      python: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      r: { 5: "The result is an R matrix, with rows numbered from 1. The chimpanzee and the gorilla are 2 and 3." },
+      javascript: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      csharp: { 1: "A gene is JSON with its letters under <code>$dna</code>. You can pass it on as it is.",
+        5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      go: { 1: "<code>must</code> is in the setup.", 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      dart: { 5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+      c: { 1: "<code>call</code>, <code>number</code>, <code>item</code>, <code>text_of</code> and <code>differ</code> are in the setup. Every result is JSON text.",
+        5: "The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla." },
+    },
+  },
+  {
+    slug: "streaming", title: "Streaming", area: "formats", file: "big_fastq", project: "big-fastq", data: "many_reads.fastq", dataName: "the reads",
+    description: (name) => `Go through a FASTQ file that is too big to load in ${name}: read it in batches, stop early, and filter from file to file, in six short steps checked against Biopython and ShortRead.`,
+    javascript: "The package cannot write files, so you filter each batch yourself and Node saves it.",
+    intro: `A sequencing run can be larger than your computer's memory. You can still work with it if you never load it whole:
+          take some reads, use them, let them go, and take the next ones. In six steps you go through a file in batches,
+          stop early, and filter it into a new file.`,
+    count: "six", pythonTool: "Biopython", rTool: "ShortRead",
+    checkedWith: "Biopython, and with ShortRead in R",
+    before: (lang) => dataNote(lang, "many_reads.fastq", "20,000 made-up reads, about 3 MB. That is small enough to download, and the steps stay the same for a file of 100 GB"),
+    back: (key) => [`multispecies-${key}.html`, "Comparing species"],
+    next: (key) => `Next: <a href="databases-${key}.html" class="text-violet-400 hover:underline">Databases</a>, where you follow one mutation through NCBI, Ensembl, UniProt, KEGG and PDB.`,
+    forward: (key) => [`databases-${key}.html`, "Databases"],
+    steps: [
+      ["Open the file and take a few reads", 2, "Opening reads nothing yet. Each time you ask for reads, only those come from the file. The stream remembers its place, so the next read is the fourth."],
+      ["Go through the whole file in batches", 2, "Take 2,000 reads, add up what you need, and take the next 2,000 until none come. Only one batch is in memory at a time, so a longer file takes longer but needs no more memory."],
+      ["Does anything change along the file?", 10, "Reads are in the order the machine made them, so a change along the file can show a problem with the run. Here the quality stays the same, but the GC content climbs from 36% to 63%. In a real file that would be a reason to stop and look. These reads were made that way on purpose."],
+      ["Stop as soon as you have the answer", 1, "To find one read you don't have to read them all. When you stop asking, the rest of the file is never read."],
+      ["Keep the good reads, from file to file", 2, "Keep the reads with at least 60 bases and a mean quality of at least 25. They go straight into a new file, so even the result never has to fit in memory. A read that is too short is counted as short, whatever its quality."],
+      ["Check the new file", 1, "Read the new file back and compare: as many reads as you kept, and none shorter than 60 bases."],
+    ],
+    notes: {
+      python: { 1: "<code>bl.stream_take</code> gives a list of dicts.", 4: "A stream also works in a <code>for</code> loop, one read at a time." },
+      r: { 1: "<code>bl$stream_take</code> gives a list with one list for each read. Write whole numbers as <code>3L</code>.", 4: "R asks for 1,000 reads at a time here, because a call for every read would be slow." },
+      javascript: { 1: "A read is an object, with its letters in <code>seq</code>. BioLang keeps the stream until you call <code>dispose</code>.", 2: "The generator <code>batchesOf</code> is used in every step after this one. Its <code>finally</code> also runs when a loop stops early. Results over 1 MB stay inside BioLang and come back as a handle, so keep the batches small enough: 2,000 reads of 75 bases are about half of that.", 5: "BioLang runs as WebAssembly here and cannot write files. So you check each batch, and Node adds the good reads to the file." },
+      csharp: { 1: "<code>BatchesOf</code>, in the setup, gives one batch after another. A read is JSON.", 4: "<code>First</code> stops asking for batches when it has found its read." },
+      go: { 1: "<code>must</code> and <code>inBatches</code> are in the setup. A read is a <code>map[string]any</code>.", 4: "Return <code>false</code> to stop." },
+      dart: { 1: "<code>batchesOf</code>, in the setup, gives one batch after another. A read is a <code>Map</code>.", 4: "<code>break</code> ends the loop, and no more batches are read." },
+      c: { 1: "C reads the file itself, four lines for each read, so it needs no stream. <code>next</code> and the other helpers are in the setup.", 3: "One read is in memory at a time, so there are no batches, only a count up to 2,000." },
+    },
+  },
+  {
+    slug: "databases", title: "Databases", area: "formats", file: "databases", project: "databases",
+    description: (name) => `Query NCBI, Ensembl, UniProt, KEGG and PDB from ${name}: follow the mutation behind sickle cell from the gene to the protein's structure, in ten short steps checked against Biopython and Bioconductor.`,
+    javascript: "The package has no functions for databases, so you ask their web addresses with <code>fetch</code>, and BioLang translates the sequences.",
+    intro: `What is known about a gene is spread over many public databases. In ten steps you follow one mutation through them:
+          the change of a single base that causes sickle cell disease. You start with a gene's name, and end with the structure
+          of the changed protein and the paper of 1956 that found the difference. You need an internet connection.`,
+    count: "ten", pythonTool: "Biopython", rTool: "Bioconductor",
+    checkedWith: "Biopython, and with Bioconductor in R",
+    tested: "All of them\n          were run on 14 December 2026, and",
+    checkedMore: "The databases grow, so one day a line can differ.",
+    before: () => "",
+    back: (key) => [`streaming-${key}.html`, "Streaming"],
+    next: (key) => `Next: <a href="knowledge-graphs-${key}.html" class="text-violet-400 hover:underline">Knowledge graphs</a>, where you see what p53 holds together.`,
+    forward: (key) => [`knowledge-graphs-${key}.html`, "Knowledge graphs"],
+    steps: [
+      ["Find the gene at NCBI", 2, "<code>HBB</code> is the gene for beta globin, a part of haemoglobin. The search gives numbers, and a second question gives what they stand for. Two genes are found, because <code>HBB</code> was once also a name for a keratin gene. So always look at what a search found."],
+      ["See where it is in the genome", 2, "Ensembl knows the gene's place, and its main transcript: the version of the gene that most work refers to. The gene is on the reverse strand, so its letters are the opposite ones of those in the genome. You need that in step 7."],
+      ["Get the bases that code for the protein", 1, "A coding sequence starts with <code>ATG</code>, ends with a stop codon (here <code>TAA</code>), and its length can be divided by three: 444 bases are 148 codons."],
+      ["Translate them, and compare with UniProt", 1, "The 147 amino acids are the same as those of entry P68871 in UniProt, letter for letter. So the two databases mean the same protein, and you can use them together."],
+      ["See what the protein does", 2, "It carries oxygen from the lungs to the rest of the body."],
+      ["Change one base", 2, "In sickle cell disease, the <code>A</code> in the middle of codon 7 is a <code>T</code>. That one letter turns glutamic acid (<code>E</code>) into valine (<code>V</code>). Older books say position 6, because they don't count the <code>M</code> at the start."],
+      ["See what Ensembl predicts", 1, "The same change, written as a place in the genome: chromosome 11, base 5,227,002, from <code>T</code> to <code>A</code>. It is <code>T</code> to <code>A</code> here and <code>A</code> to <code>T</code> in the gene, because the gene is on the reverse strand. Ensembl calls it a missense variant: it changes an amino acid. The effect is only &ldquo;moderate&rdquo;, as the prediction knows the kind of change and not the disease."],
+      ["See what is known about that place", 4, "UniProt lists four variants at position 7. Two of them are called <code>rs334</code>, since that name stands for a place in the genome and not for one change. <code>SKCA</code> is sickle cell disease. One copy of the gene with this change protects against malaria, which is why it is common where malaria is."],
+      ["Find its pathways", 2, "KEGG has the gene in two pathways, and one of them is malaria."],
+      ["See the structure, and the paper", 2, "Entry 2HBS in the Protein Data Bank is the structure of haemoglobin with the change. And in 1956 Vernon Ingram showed that the two forms of haemoglobin differ in one small piece. A year later he knew which amino acid it was."],
+    ],
+    notes: {
+      python: { 1: "<code>bl.ncbi_summary</code> gives a list of dicts, with the fields NCBI sends.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein." },
+      r: { 1: "<code>bl$ncbi_summary</code> gives a list with one list for each gene.", 5: "<code>function</code> is a word of R itself, so write <code>entry[[\"function\"]]</code>." },
+      javascript: { 1: "<code>ask</code> and <code>json</code>, in the setup, fetch an address. The search gives its numbers in <code>esearchresult.idlist</code>.", 2: "Ensembl adds a version to the name of a transcript, such as <code>.4</code>. The other databases don't want it.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein.", 9: "KEGG answers with text, not JSON, so read it line by line." },
+      csharp: { 1: "The answers are JSON: <code>item[\"name\"]</code> gives a field.", 4: "<code>bl.Dna</code> makes a sequence of the letters, and <code>bl.Translate</code> a protein." },
+      go: { 1: "<code>must</code> is in the setup. A gene is a <code>map[string]any</code>.", 4: "<code>biolang.DNA</code> makes a sequence of the letters, and <code>Translate</code> a protein." },
+      dart: { 1: "The answers are lists of maps.", 4: "<code>Dna</code> makes a sequence of the letters, and <code>translate</code> a protein." },
+      c: { 1: "The answers are JSON text. <code>call</code> and <code>text_of</code>, in the setup, ask a question and take one field out.", 7: "One transcript after another is looked at, until it is the main one of step 2." },
+    },
+  },
+  {
+    slug: "knowledge-graphs", title: "Knowledge graphs", area: "workflows", file: "graphs", project: "graphs", data: "p53_interactions.tsv", dataName: "the interactions",
+    description: (name) => `Work with a protein network in ${name}: neighbours, hubs, shortest paths, and what falls apart without p53, in ten short steps checked against networkx and igraph.`,
+    intro: `Proteins work by touching each other, and a graph is the way to ask about that: who touches whom, how far apart two of
+          them are, and what one of them holds together. In ten steps you build the network around p53, the protein that is changed
+          in about half of all cancers, and then take p53 away.`,
+    count: "ten", pythonTool: "networkx", rTool: "igraph",
+    checkedWith: "networkx, and with igraph in R, the tools most people use for this",
+    before: () => `        <p>The file holds 29 interactions between 19 human proteins, from <a href="https://string-db.org/" class="text-violet-400 hover:underline">STRING</a> 12.0 (CC BY 4.0).
+          All of them are physical: the two proteins touch. The score says how sure STRING is, and here it is always 0.9 or more.</p>\n`,
+    back: (key) => [`databases-${key}.html`, "Databases"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Read which proteins touch each other", 1, "Each line of the file has two proteins and a score."],
+      ["Make a graph of the surest ones", 1, "With a score of at least 0.95, 22 interactions are left. Adding one also adds its two proteins, so the graph needs nothing else, and all 19 proteins are still in it."],
+      ["See what p53 touches", 2, "The gene of p53 is called <code>TP53</code>. BAX is not among the four, although p53 is known to switch it on: the graph holds what the file says and nothing more."],
+      ["Find the best connected", 3, "BRCA1, not p53, has the most partners here. How well connected a protein looks depends on which ones you ask about, and this set has many that repair DNA."],
+      ["Find a way through the network", 1, "The shortest way from RB1, which holds back the copying of DNA, to BAX, which starts the death of a cell. It goes through p53."],
+      ["Find the parts it is made of", 3, "Inside a part, every protein can be reached from every other. There are three. The first cuts up a dying cell, and the last one starts the copying of DNA."],
+      ["Look again with the less sure ones", 2, "With all 29, the part that cuts up the cell joins the large one, so a limit you choose can change the answer. CDKN1A is still not connected to p53, though it is one of the best known things p53 controls. p53 switches on its <em>gene</em>, and that is not two proteins touching."],
+      ["Take p53 away", 5, "The large part falls into three, and each has its own work: BRCA1 and its neighbours repair DNA, BAX and BCL2 decide whether the cell dies, and E2F1, MDM2 and RB1 control its growth. This is why losing p53 does so much harm."],
+      ["Look at one part by itself", 1, "Four proteins can have at most six interactions, and these four have all six. They work as one group to repair DNA that is broken right through."],
+      ["Ask who controls whom", 2, "Here the edges have a direction, and the script names them itself. p53 switches on CDKN1A, which stops CDK2, and so on down to CCNE1, which starts the copying of DNA. There is no way back: a signal goes along the arrows only."],
+    ],
+    notes: {
+      python: { 1: "<code>to_dicts</code> gives a list with one dict for each row.", 2: "A graph is a plain dict. <code>bl.add_edge</code> leaves it as it is and gives a new one, so keep what it gives." },
+      r: { 1: "<code>bl$read_tsv</code> gives a data frame.", 2: "A graph is a plain list. <code>bl$add_edge</code> leaves it as it is and gives a new one, so keep what it gives." },
+      javascript: { 1: "A table has <code>columns</code> and <code>rows</code>, and each row is an array.", 2: "A graph is a plain object. <code>bl.addEdge</code> leaves it as it is and gives a new one, which <code>reduce</code> hands to the next row." },
+      csharp: { 2: "A graph is a <code>JsonObject</code>. <code>bl.AddEdge</code> leaves it as it is and gives a new one, so keep what it gives." },
+      go: { 2: "<code>build</code> and <code>show</code> are in the setup. <code>AddEdge</code> leaves a graph as it is and gives a new one, so keep what it gives.", 10: "Where there is no way, <code>ShortestPath</code> gives <code>nil</code>." },
+      dart: { 2: "A graph is a plain map. <code>bl.addEdge</code> leaves it as it is and gives a new one, which <code>fold</code> hands to the next row." },
+      c: { 2: "<code>build</code>, <code>show</code> and <code>print_size</code> are in the setup. <code>add_edge</code> gives a new graph, so free the old one.", 10: "Where there is no way, <code>shortest_path</code> gives <code>null</code>." },
     },
   },
 ];
@@ -488,7 +628,7 @@ function csharpProgram(code) {
 }
 
 /** The script as a reader runs it: its files are beside it, not in this samples repository's folders. */
-const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot)\.\w+)/g, "$1");
+const ownFolder = (code) => code.replace(/\bdata\/([\w.]+)/g, "$1").replace(/\bout\/\w+-((?:clean|good|treated|kept|changed|proteins|pathways|histogram|volcano|heatmap|boxplot|tree)\.\w+)/g, "$1");
 
 const H2 = '<h2 class="text-2xl font-semibold text-white mt-10 mb-4">';
 const chooser = (t, current) => `<p>
@@ -498,8 +638,8 @@ const chooser = (t, current) => `<p>
         </p>`;
 
 /** The picture a step draws, as [file in docs/tutorials/img, width, height, what it shows]. */
-const figure = (picture) => picture ? `
-        <p>And it draws:</p>
+const figure = (picture, prints) => picture ? `
+        <p>${prints ? "And it" : "It"} draws:</p>
         <p><img src="img/${picture[0]}" alt="${picture[3]}" width="${picture[1]}" height="${picture[2]}" loading="lazy" class="w-full h-auto rounded"></p>` : "";
 
 function page(t, lang, code, expected, references) {
@@ -522,7 +662,7 @@ ${t.notes[lang.key][i + 1] ? `        <p>${t.notes[lang.key][i + 1]}</p>\n` : ""
 ${panes}
         </div>${count ? `
         <p>It prints:</p>
-        ${pre("plaintext", output)}` : ""}${figure(t.figures?.[i + 1])}`;
+        ${pre("plaintext", output)}` : ""}${figure(t.figures?.[i + 1], count)}`;
   }).join("\n\n");
 
   const head = shell.slice(0, shell.indexOf('        <h1 class='))
@@ -564,9 +704,8 @@ ${lang.install ? `        ${pre(...lang.install(t))}\n` : ""}${lang.after ? `   
 ${lang.more ? `        <p>${lang.more}</p>\n` : ""}
         ${H2}How the answers are checked</h2>
         <p>
-          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. A test
-          runs all of them on Windows, macOS and Linux, and the ${lang.name} program must print exactly
-          <a href="${answers}">what those two print</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
+          The same ${t.count} steps are also written with ${t.checkedWith ?? "Biopython and Bioconductor, the tools most people use\n          for this in Python and R"}. Every step below has a tab for each, so you can compare them. ${t.tested ?? "A test\n          runs all of them on Windows, macOS and Linux, and"} the ${lang.name} program ${t.tested ? "printed" : "must print"} exactly
+          <a href="${answers}">what those two ${t.tested ? "printed" : "print"}</a>.${t.checkedMore ? ` ${t.checkedMore}` : ""}
         </p>
 
         ${H2}Setup</h2>

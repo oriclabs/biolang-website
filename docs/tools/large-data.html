@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="How much memory each BioLang SDK needs for a large FASTQ, SAM, BAM, VCF or BED file, how to read one in pieces, and how that compares with Biopython and Bioconductor.">
+  <title>Large data and memory — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tools/large-data"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Large data and memory</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Large data and memory</h1>
+        <p>
+          There are two ways to read a file. <code>read_fastq(path)</code> and the other
+          <code>read_</code> functions give a table with every record, so the whole file has to fit in
+          memory. <code>fastq(path)</code>, <code>sam</code>, <code>bam</code>, <code>vcf</code> and
+          <code>bed</code> give a stream, which reads a record when you ask for it. A stream needs
+          about the same memory for a small file and a large one.
+        </p>
+        <p>
+          Use a table when the file is small next to your memory: a table often takes ten times the size
+          of the file, and can take much more. Otherwise use a stream. This page describes BioLang 1.9.1
+          and later.
+        </p>
+
+        <h2 id="pieces">Read a file in pieces</h2>
+        <p>
+          Each program below counts the reads and bases of a FASTQ file. In BioLang itself, a stream
+          goes through a pipe like a list does:
+        </p>
+        <pre><code class="language-biolang">let t = fastq("reads.fastq")
+  |&gt; reduce({reads: 0, bases: 0}, |t, r| {reads: t.reads + 1, bases: t.bases + r.length})
+println(t.reads, t.bases)</code></pre>
+        <p>
+          From another language, <code>stream_take</code> gives the next batch, and an empty one at the
+          end. A batch of 5,000 is much faster than asking for one record at a time.
+        </p>
+        <h3>Python</h3>
+        <p>A stream is also an iterator, which fetches batches behind the scenes:</p>
+        <pre><code class="language-python">import biolang as bl
+
+reads = bases = 0
+for record in bl.fastq("reads.fastq"):
+    reads += 1
+    bases += record["length"]
+print(reads, bases)</code></pre>
+        <h3>R</h3>
+        <pre><code class="language-r">library(biolang)
+
+stream &lt;- bl$fastq("reads.fastq")
+reads &lt;- 0
+bases &lt;- 0
+while (length(batch &lt;- bl$stream_take(stream, 5000L)) &gt; 0) {
+  reads &lt;- reads + length(batch)
+  bases &lt;- bases + sum(vapply(batch, function(r) r$length, 0))
+}
+cat(reads, bases, "\n")</code></pre>
+        <h3>JavaScript</h3>
+        <pre><code class="language-javascript">import { BioLang } from "biolang";
+
+const bl = await BioLang.create({ cwd: process.cwd() });
+const stream = bl.fastq("reads.fastq");
+let reads = 0;
+let bases = 0;
+for (;;) {
+  const batch = bl.streamTake(stream, 5000);
+  if (batch.length === 0) break;
+  reads += batch.length;
+  for (const record of batch) bases += record.length;
+  batch.dispose?.(); // frees a batch over 1 MB
+}
+console.log(reads, bases);</code></pre>
+        <h3>Go</h3>
+        <pre><code class="language-go">package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	biolang "github.com/oriclabs/biolang/sdk/go"
+)
+
+func main() {
+	bl, err := biolang.Open(os.Getenv("BIOLANG_LIBRARY"))
+	if err != nil {
+		log.Fatal(err)
+	}
+	s, err := bl.Session()
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer s.Close()
+
+	stream, err := s.Fastq("reads.fastq")
+	if err != nil {
+		log.Fatal(err)
+	}
+	reads, bases := 0, int64(0)
+	for {
+		batch, err := s.StreamTake(stream, 5000)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if len(batch) == 0 {
+			break
+		}
+		reads += len(batch)
+		for _, record := range batch {
+			bases += record.(map[string]any)["length"].(int64)
+		}
+	}
+	fmt.Println(reads, bases)
+}</code></pre>
+        <h3>C#</h3>
+        <pre><code class="language-csharp">using BioLang;
+
+using var bl = new Session();
+var stream = bl.Fastq(Path.GetFullPath("reads.fastq"));
+long reads = 0, bases = 0;
+while (true)
+{
+    var batch = bl.StreamTake(stream, 5000);
+    if (batch.Count == 0) break;
+    reads += batch.Count;
+    foreach (var record in batch) bases += (long)record!["length"]!;
+}
+Console.WriteLine($"{reads} {bases}");</code></pre>
+        <h3>Dart</h3>
+        <pre><code class="language-dart">import 'package:biolang/biolang.dart';
+
+void main() {
+  final bl = BioLang.open().session();
+  final stream = bl.fastq('reads.fastq');
+  var reads = 0;
+  var bases = 0;
+  while (true) {
+    final batch = bl.streamTake(stream, 5000);
+    if (batch.isEmpty) break;
+    reads += batch.length;
+    for (final record in batch) {
+      bases += (record as Map)['length'] as int;
+    }
+  }
+  print('$reads $bases');
+}</code></pre>
+        <h3 id="release">VCF, SAM and BAM in Go, C#, Dart and React Native</h3>
+        <p>
+          The session keeps each variant of a VCF, and the interval of each SAM or BAM read, so that you
+          can pass it back. Release each batch when you are done with it, or memory grows with the file:
+          <code>s.ReleaseAll(batch)</code> in Go, <code>bl.ReleaseAll(batch)</code> in C# and
+          <code>bl.releaseAll(batch)</code> in Dart and React Native. Python and R do this by
+          themselves.
+        </p>
+
+        <h2 id="memory">How much memory it takes</h2>
+        <p>
+          The most memory each program used, for files of 1,000,000 records: a FASTQ of 216 MB with
+          reads of 100 bases, the same reads aligned as a SAM of 244 MB and a BAM of 43 MB, a VCF of 41 MB
+          and a BED of 41 MB. The figures include the language itself; R on its own takes about
+          60 MB. Read in batches of 5,000:
+        </p>
+        <div class="not-prose overflow-x-auto my-6">
+          <table class="w-full text-sm border-collapse">
+            <thead><tr class="border-b border-slate-800 text-left"><th class="py-2 pr-4 font-semibold text-white">Format</th><th class="py-2 pr-4 font-semibold text-white">Python</th><th class="py-2 pr-4 font-semibold text-white">R</th><th class="py-2 pr-4 font-semibold text-white">JavaScript</th><th class="py-2 pr-4 font-semibold text-white">Go</th><th class="py-2 pr-4 font-semibold text-white">C#</th><th class="py-2 pr-4 font-semibold text-white">Dart</th></tr></thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">FASTQ</td><td class="py-2 pr-4">41&nbsp;MB</td><td class="py-2 pr-4">150&nbsp;MB</td><td class="py-2 pr-4">160&nbsp;MB</td><td class="py-2 pr-4">47&nbsp;MB</td><td class="py-2 pr-4">72&nbsp;MB</td><td class="py-2 pr-4">100&nbsp;MB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">SAM</td><td class="py-2 pr-4">81&nbsp;MB</td><td class="py-2 pr-4">630&nbsp;MB</td><td class="py-2 pr-4">210&nbsp;MB</td><td class="py-2 pr-4">110&nbsp;MB</td><td class="py-2 pr-4">190&nbsp;MB</td><td class="py-2 pr-4">110&nbsp;MB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">BAM</td><td class="py-2 pr-4">81&nbsp;MB</td><td class="py-2 pr-4">640&nbsp;MB</td><td class="py-2 pr-4">210&nbsp;MB</td><td class="py-2 pr-4">120&nbsp;MB</td><td class="py-2 pr-4">190&nbsp;MB</td><td class="py-2 pr-4">110&nbsp;MB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">VCF</td><td class="py-2 pr-4">33&nbsp;MB</td><td class="py-2 pr-4">580&nbsp;MB</td><td class="py-2 pr-4">120&nbsp;MB</td><td class="py-2 pr-4">65&nbsp;MB</td><td class="py-2 pr-4">160&nbsp;MB</td><td class="py-2 pr-4">95&nbsp;MB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">BED</td><td class="py-2 pr-4">39&nbsp;MB</td><td class="py-2 pr-4">140&nbsp;MB</td><td class="py-2 pr-4">210&nbsp;MB</td><td class="py-2 pr-4">34&nbsp;MB</td><td class="py-2 pr-4">56&nbsp;MB</td><td class="py-2 pr-4">96&nbsp;MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Read whole, as a table:</p>
+        <div class="not-prose overflow-x-auto my-6">
+          <table class="w-full text-sm border-collapse">
+            <thead><tr class="border-b border-slate-800 text-left"><th class="py-2 pr-4 font-semibold text-white">Format</th><th class="py-2 pr-4 font-semibold text-white">Python</th><th class="py-2 pr-4 font-semibold text-white">R</th><th class="py-2 pr-4 font-semibold text-white">JavaScript</th><th class="py-2 pr-4 font-semibold text-white">Go</th><th class="py-2 pr-4 font-semibold text-white">C#</th><th class="py-2 pr-4 font-semibold text-white">Dart</th></tr></thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">FASTQ</td><td class="py-2 pr-4">1.3&nbsp;GB</td><td class="py-2 pr-4">1.6&nbsp;GB</td><td class="py-2 pr-4">650&nbsp;MB</td><td class="py-2 pr-4">1.3&nbsp;GB</td><td class="py-2 pr-4">1.4&nbsp;GB</td><td class="py-2 pr-4">1.2&nbsp;GB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">SAM</td><td class="py-2 pr-4">3.3&nbsp;GB</td><td class="py-2 pr-4">3.0&nbsp;GB</td><td class="py-2 pr-4">1.6&nbsp;GB</td><td class="py-2 pr-4">3.6&nbsp;GB</td><td class="py-2 pr-4">4.0&nbsp;GB</td><td class="py-2 pr-4">2.8&nbsp;GB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">BAM</td><td class="py-2 pr-4">3.3&nbsp;GB</td><td class="py-2 pr-4">3.0&nbsp;GB</td><td class="py-2 pr-4">2.0&nbsp;GB</td><td class="py-2 pr-4">3.9&nbsp;GB</td><td class="py-2 pr-4">4.0&nbsp;GB</td><td class="py-2 pr-4">2.8&nbsp;GB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">VCF</td><td class="py-2 pr-4">740&nbsp;MB</td><td class="py-2 pr-4">1.3&nbsp;GB</td><td class="py-2 pr-4">490&nbsp;MB</td><td class="py-2 pr-4">5.0&nbsp;GB</td><td class="py-2 pr-4">3.1&nbsp;GB</td><td class="py-2 pr-4">3.0&nbsp;GB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">BED</td><td class="py-2 pr-4">1.2&nbsp;GB</td><td class="py-2 pr-4">1.0&nbsp;GB</td><td class="py-2 pr-4">650&nbsp;MB</td><td class="py-2 pr-4">880&nbsp;MB</td><td class="py-2 pr-4">890&nbsp;MB</td><td class="py-2 pr-4">880&nbsp;MB</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Chromosome 1 FASTA</td><td class="py-2 pr-4">760&nbsp;MB</td><td class="py-2 pr-4">810&nbsp;MB</td><td class="py-2 pr-4">600&nbsp;MB</td><td class="py-2 pr-4">1.0&nbsp;GB</td><td class="py-2 pr-4">1.0&nbsp;GB</td><td class="py-2 pr-4">760&nbsp;MB</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Measured on Windows 11. R, JavaScript, Go, C# and Dart free memory when they choose to, so with
+          more memory to spare they may use more. In R, <code>gc()</code> every ten batches or so brought the
+          SAM file down to 250 MB.
+        </p>
+
+        <h2 id="limits">The limits of each language</h2>
+        <p>The engine has no limit of its own. These come from the languages:</p>
+        <div class="not-prose overflow-x-auto my-6">
+          <table class="w-full text-sm border-collapse">
+            <thead><tr class="border-b border-slate-800 text-left"><th class="py-2 pr-4 font-semibold text-white">SDK</th><th class="py-2 pr-4 font-semibold text-white">Longest sequence or text</th><th class="py-2 pr-4 font-semibold text-white">Other limits</th></tr></thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Python, Go, Dart, C</td><td class="py-2 pr-4">As much as fits in memory</td><td class="py-2 pr-4">None of their own</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4">2,147,483,647 characters, R's longest text</td><td class="py-2 pr-4">None of its own</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">C#</td><td class="py-2 pr-4">1,073,741,791 characters, .NET's longest text</td><td class="py-2 pr-4">A result over 2 GB of JSON is a <code>MemoryError</code>. Reduce it in BioLang, or take it in batches</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript</td><td class="py-2 pr-4">536,870,888 characters in Node, V8's longest text</td><td class="py-2 pr-4">WebAssembly has 4 GB of memory for all the data in the engine. A result over 1 MB stays there, as a handle</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">React Native</td><td class="py-2 pr-4">Not measured</td><td class="py-2 pr-4">A phone allows an app a few hundred MB to a few GB, so go through files in pieces</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          To stay clear of them, give BioLang the path and not the data, and bring back only the
+          result. The engine then holds the sequence, at one byte a base, and your program holds a
+          number. With an index beside the file, the readers can also
+          <a href="../bio/formats.html#regions">read one region</a> and leave out the rest, though not in JavaScript.
+          <a href="../bio/formats.html#sdk-formats">Which formats each SDK reads</a> is on the formats page.
+        </p>
+
+        <h2 id="compare">Biopython and Bioconductor</h2>
+        <p>
+          The same files read with Biopython 1.87 and Bioconductor 3.22. Both can go through a
+          large FASTQ in pieces. They differ in which other formats they read, and how:
+        </p>
+        <div class="not-prose overflow-x-auto my-6">
+          <table class="w-full text-sm border-collapse">
+            <thead><tr class="border-b border-slate-800 text-left"><th class="py-2 pr-4 font-semibold text-white">File</th><th class="py-2 pr-4 font-semibold text-white">BioLang, in pieces (Python / R)</th><th class="py-2 pr-4 font-semibold text-white">Biopython</th><th class="py-2 pr-4 font-semibold text-white">Bioconductor</th></tr></thead>
+            <tbody class="align-top">
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">FASTQ</td><td class="py-2 pr-4">41&nbsp;MB / 150&nbsp;MB</td><td class="py-2 pr-4">41&nbsp;MB with <code>SeqIO.parse</code>; 2.1&nbsp;GB as a list</td><td class="py-2 pr-4">1.1&nbsp;GB with <code>FastqStreamer</code>; 1.1&nbsp;GB with <code>readFastq</code></td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">SAM</td><td class="py-2 pr-4">81&nbsp;MB / 630&nbsp;MB</td><td class="py-2 pr-4">41&nbsp;MB with <code>Align.parse</code>; 2.7&nbsp;GB as a list</td><td class="py-2 pr-4">Converted to BAM first, with <code>asBam</code></td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">BAM</td><td class="py-2 pr-4">81&nbsp;MB / 640&nbsp;MB</td><td class="py-2 pr-4">No reader. Most people use pysam</td><td class="py-2 pr-4">420&nbsp;MB with <code>scanBam</code> and <code>yieldSize</code>; 930&nbsp;MB whole</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">VCF</td><td class="py-2 pr-4">33&nbsp;MB / 580&nbsp;MB</td><td class="py-2 pr-4">No reader</td><td class="py-2 pr-4">1.4&nbsp;GB with <code>readVcf</code> and <code>yieldSize</code>, which needs a bgzip file with a tabix index; 1.4&nbsp;GB whole</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">BED</td><td class="py-2 pr-4">39&nbsp;MB / 140&nbsp;MB</td><td class="py-2 pr-4">41&nbsp;MB with <code>Align.parse</code></td><td class="py-2 pr-4">900&nbsp;MB with <code>rtracklayer::import</code>, which reads the whole file</td></tr>
+              <tr class="border-b border-slate-900"><td class="py-2 pr-4">Chromosome 1 FASTA</td><td class="py-2 pr-4">760&nbsp;MB / 810&nbsp;MB, whole</td><td class="py-2 pr-4">1.0&nbsp;GB with <code>SeqIO.read</code></td><td class="py-2 pr-4">510&nbsp;MB with <code>readDNAStringSet</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Most of Bioconductor's figure is its packages: before any data is read, loading Rsamtools takes
+          390 MB, ShortRead 780 MB and VariantAnnotation 900 MB. The data itself it holds compactly. A
+          million alignments with every field came to 930 MB in all, where BioLang's
+          <code>read_bam</code> table takes 3 GB. If you need all the reads in memory at once,
+          Bioconductor is the better choice.
+        </p>
+
+        <h2 id="errors">When memory runs out</h2>
+        <p>
+          Work that does not fit is an error of kind <code>MemoryError</code>. Your program goes on, and
+          so does the session. On Linux, the limit of a container or a batch job counts too.
+        </p>
+        <pre><code class="language-python">try:
+    reads = bl.read_fastq("reads.fastq")
+except bl.BioLangError as e:
+    if e.kind != "MemoryError":
+        raise
+    print("Too large for a table:", e)</code></pre>
+        <pre><code class="language-r">reads &lt;- tryCatch(
+  bl$read_fastq("reads.fastq"),
+  biolang_error = function(e) {
+    if (e$kind != "MemoryError") stop(e)
+    message("Too large for a table: ", conditionMessage(e))
+  }
+)</code></pre>
+        <p>
+          In rare cases, the memory runs out where the engine cannot continue. Then that session
+          is lost, and the error says so. Your program can open a new one.
+        </p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

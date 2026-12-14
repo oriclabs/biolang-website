@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Databases in R — BioLang</title>
+  <meta name="description" content="Query NCBI, Ensembl, UniProt, KEGG and PDB from R: follow the mutation behind sickle cell from the gene to the protein's structure, in ten short steps checked against Biopython and Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/databases"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="databases.html" class="hover:text-violet-400">Querying Databases</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~30 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Databases in R</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          What is known about a gene is spread over many public databases. In ten steps you follow one mutation through them:
+          the change of a single base that causes sickle cell disease. You start with a gene's name, and end with the structure
+          of the changed protein and the paper of 1956 that found the difference. You need an internet connection.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="databases.html">BioLang</a>, <a href="databases-python.html">Python</a>, <strong>R</strong>, <a href="databases-javascript.html">JavaScript</a>, <a href="databases-csharp.html">C#</a>, <a href="databases-go.html">Go</a>, <a href="databases-dart.html">Dart</a>, <a href="databases-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/databases.R" download class="text-emerald-400 hover:underline">databases.R</a>,
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/formats/databases.R" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need R 4.5 or later.</p>
+        <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>Save the program as <code>databases.R</code> and run it:</p>
+        <pre><code class="language-bash">Rscript databases.R</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same ten steps are also written with Biopython, and with Bioconductor in R. Every step below has a tab for each, so you can compare them. All of them
+          were run on 14 December 2026, and the R program printed exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">what those two printed</a>. The databases grow, so one day a line can differ.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-r"># Databases: one mutation, the one behind sickle cell, in six of them, from R.
+# https://biolang.dev/docs/tutorials/databases.html
+library(biolang)</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Find the gene at NCBI</h2>
+        <p><code>HBB</code> is the gene for beta globin, a part of haemoglobin. The search gives numbers, and a second question gives what they stand for. Two genes are found, because <code>HBB</code> was once also a name for a keratin gene. So always look at what a search found.</p>
+        <p><code>bl$ncbi_summary</code> gives a list with one list for each gene.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">found &lt;- bl$ncbi_search("gene", "HBB[sym] AND human[orgn]", 5L) # ids
+for (gene in bl$ncbi_summary(found, "gene")) {
+  cat(sprintf("%s %s %s %s\n", gene$uid, gene$name, gene$maplocation, gene$description))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python"># https://biolang.dev/docs/tutorials/databases.html
+import json
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+from Bio import Entrez, ExPASy, SwissProt
+from Bio.KEGG import REST
+from Bio.Seq import Seq
+
+
+def ask(address):
+    """The JSON a web address answers with."""
+    with urlopen(Request(address, headers={"Accept": "application/json"})) as answer:
+        return json.load(answer)
+
+
+def summaries(db, ids):
+    """NCBI's short descriptions. NCBI asks you to put your address in Entrez.email."""
+    with Entrez.esummary(db=db, id=ids, retmode="json") as answer:
+        result = json.load(answer)["result"]
+    return [result[uid] for uid in result["uids"]]
+
+with Entrez.esearch(db="gene", term="HBB[sym] AND human[orgn]", retmax=5) as answer:
+    found = Entrez.read(answer)["IdList"]
+for gene in summaries("gene", ",".join(found)):
+    print(f"{gene['uid']} {gene['name']} {gene['maplocation']} {gene['description']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># https://biolang.dev/docs/tutorials/databases.html
+suppressPackageStartupMessages({
+  library(Biostrings)
+  library(KEGGREST)
+  library(jsonlite)
+})
+ask &lt;- function(address) fromJSON(url(address, headers = c(Accept = "application/json")), simplifyVector = FALSE)
+ncbi &lt;- "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+summaries &lt;- function(db, ids) {
+  result &lt;- ask(sprintf("%s/esummary.fcgi?db=%s&amp;id=%s&amp;retmode=json", ncbi, db, paste(ids, collapse = ",")))$result
+  result[unlist(result$uids)]
+}
+
+term &lt;- URLencode("HBB[sym] AND human[orgn]", reserved = TRUE)
+found &lt;- ask(sprintf("%s/esearch.fcgi?db=gene&amp;term=%s&amp;retmax=5&amp;retmode=json", ncbi, term))$esearchresult$idlist
+for (gene in summaries("gene", found)) {
+  cat(sprintf("%s %s %s %s\n", gene$uid, gene$name, gene$maplocation, gene$description))
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">3043 HBB 11p15.4 hemoglobin subunit beta
+85344 KRT89P 12q13.13 keratin 89, pseudogene</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: See where it is in the genome</h2>
+        <p>Ensembl knows the gene's place, and its main transcript: the version of the gene that most work refers to. The gene is on the reverse strand, so its letters are the opposite ones of those in the genome. You need that in step 7.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">gene &lt;- bl$ensembl_symbol("human", "HBB")
+strand &lt;- if (gene$strand == 1) "forward" else "reverse"
+cat(sprintf("%s chromosome %s, %s strand\n", gene$id, gene$chromosome, strand))
+cat(sprintf("main transcript %s\n", gene$canonical_transcript))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">gene = ask("https://rest.ensembl.org/lookup/symbol/human/HBB")
+transcript = gene["canonical_transcript"].split(".")[0]
+print(f"{gene['id']} chromosome {gene['seq_region_name']}, {'forward' if gene['strand'] == 1 else 'reverse'} strand")
+print(f"main transcript {transcript}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">gene &lt;- ask("https://rest.ensembl.org/lookup/symbol/human/HBB")
+transcript &lt;- sub("[.].*", "", gene$canonical_transcript)
+strand &lt;- if (gene$strand == 1) "forward" else "reverse"
+cat(sprintf("%s chromosome %s, %s strand\n", gene$id, gene$seq_region_name, strand))
+cat(sprintf("main transcript %s\n", transcript))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">ENSG00000244734 chromosome 11, reverse strand
+main transcript ENST00000335295</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Get the bases that code for the protein</h2>
+        <p>A coding sequence starts with <code>ATG</code>, ends with a stop codon (here <code>TAA</code>), and its length can be divided by three: 444 bases are 148 codons.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">cds &lt;- bl$ensembl_sequence(gene$canonical_transcript, "cds")$seq
+cat(sprintf("%d bases %s ... %s\n", nchar(cds), substr(cds, 1, 21), substring(cds, nchar(cds) - 2)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">cds = Seq(ask(f"https://rest.ensembl.org/sequence/id/{transcript}?type=cds")["seq"])
+print(f"{len(cds)} bases {cds[:21]} ... {cds[-3:]}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cds &lt;- DNAString(ask(sprintf("https://rest.ensembl.org/sequence/id/%s?type=cds", transcript))$seq)
+cat(sprintf("%d bases %s ... %s\n", length(cds), subseq(cds, 1, 21), subseq(cds, -3)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">444 bases ATGGTGCATCTGACTCCTGAG ... TAA</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Translate them, and compare with UniProt</h2>
+        <p>The 147 amino acids are the same as those of entry P68871 in UniProt, letter for letter. So the two databases mean the same protein, and you can use them together.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">protein &lt;- sub("*", "", as.character(bl$translate(bl_dna(cds))), fixed = TRUE)
+fasta &lt;- strsplit(bl$uniprot_fasta("P68871"), "\n")[[1]]
+same &lt;- protein == paste(fasta[-1], collapse = "") # without the header line
+cat(sprintf("%d amino acids %s same as UniProt: %s\n", nchar(protein), substr(protein, 1, 10), if (same) "yes" else "no"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">protein = cds.translate(to_stop=True)
+with ExPASy.get_sprot_raw("P68871") as answer:
+    entry = SwissProt.read(answer)
+print(f"{len(protein)} amino acids {protein[:10]} same as UniProt: {'yes' if protein == entry.sequence else 'no'}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">protein &lt;- subseq(translate(cds), 1, length(cds) / 3 - 1)
+entry &lt;- ask("https://rest.uniprot.org/uniprotkb/P68871.json")
+same &lt;- as.character(protein) == entry$sequence$value
+cat(sprintf("%d amino acids %s same as UniProt: %s\n", length(protein), subseq(protein, 1, 10), if (same) "yes" else "no"))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">147 amino acids MVHLTPEEKS same as UniProt: yes</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: See what the protein does</h2>
+        <p>It carries oxygen from the lungs to the rest of the body.</p>
+        <p><code>function</code> is a word of R itself, so write <code>entry[["function"]]</code>.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">entry &lt;- bl$uniprot_entry("P68871")
+cat(sprintf("%s, %s\n", entry$name, entry$organism))
+cat(sprintf("%s\n", entry[["function"]]))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">name = entry.description.split("Full=")[1].split(";")[0].split(" {")[0]
+print(f"{name}, {entry.organism.split(' (')[0]}")
+function = next(text for text in entry.comments if text.startswith("FUNCTION: "))
+print(function.removeprefix("FUNCTION: ").split(" {")[0].split(". ")[0].rstrip("."))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("%s, %s\n", entry$proteinDescription$recommendedName$fullName$value, entry$organism$scientificName))
+role &lt;- Find(function(comment) comment$commentType == "FUNCTION", entry$comments)
+cat(sprintf("%s\n", role$texts[[1]]$value))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">Hemoglobin subunit beta, Homo sapiens
+Involved in oxygen transport from the lung to the various peripheral tissues</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Change one base</h2>
+        <p>In sickle cell disease, the <code>A</code> in the middle of codon 7 is a <code>T</code>. That one letter turns glutamic acid (<code>E</code>) into valine (<code>V</code>). Older books say position 6, because they don't count the <code>M</code> at the start.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">changed &lt;- cds
+substr(changed, 20, 20) &lt;- "T"
+sickle &lt;- as.character(bl$translate(bl_dna(changed)))
+cat(sprintf("codon 7 %s to %s\n", substr(cds, 19, 21), substr(changed, 19, 21)))
+cat(sprintf("amino acid 7 %s to %s\n", substr(protein, 7, 7), substr(sickle, 7, 7)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">changed = cds[:19] + "T" + cds[20:]
+sickle = changed.translate()
+print(f"codon 7 {cds[18:21]} to {changed[18:21]}")
+print(f"amino acid 7 {protein[6]} to {sickle[6]}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">changed &lt;- replaceLetterAt(cds, 20, "T")
+sickle &lt;- translate(changed)
+cat(sprintf("codon 7 %s to %s\n", subseq(cds, 19, 21), subseq(changed, 19, 21)))
+cat(sprintf("amino acid 7 %s to %s\n", subseq(protein, 7, 7), subseq(sickle, 7, 7)))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">codon 7 GAG to GTG
+amino acid 7 E to V</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: See what Ensembl predicts</h2>
+        <p>The same change, written as a place in the genome: chromosome 11, base 5,227,002, from <code>T</code> to <code>A</code>. It is <code>T</code> to <code>A</code> here and <code>A</code> to <code>T</code> in the gene, because the gene is on the reverse strand. Ensembl calls it a missense variant: it changes an amino acid. The effect is only &ldquo;moderate&rdquo;, as the prediction knows the kind of change and not the disease.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">variant &lt;- bl$ensembl_vep("11:g.5227002T&gt;A")[[1]]
+for (effect in variant$transcript_consequences) {
+  if (effect$transcript_id == gene$canonical_transcript) {
+    cat(sprintf("%s %s %s\n", variant$allele_string, paste(effect$consequences, collapse = ", "), effect$impact))
+  }
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">variant = ask(f"https://rest.ensembl.org/vep/human/hgvs/{quote('11:g.5227002T&gt;A')}")[0]
+for effect in variant["transcript_consequences"]:
+    if effect["transcript_id"] == transcript:
+        print(f"{variant['allele_string']} {', '.join(effect['consequence_terms'])} {effect['impact']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">variant &lt;- ask(paste0("https://rest.ensembl.org/vep/human/hgvs/", URLencode("11:g.5227002T&gt;A", reserved = TRUE)))[[1]]
+for (effect in variant$transcript_consequences) {
+  if (effect$transcript_id == transcript) {
+    cat(sprintf("%s %s %s\n", variant$allele_string, paste(effect$consequence_terms, collapse = ", "), effect$impact))
+  }
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">T/A missense_variant MODERATE</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: See what is known about that place</h2>
+        <p>UniProt lists four variants at position 7. Two of them are called <code>rs334</code>, since that name stands for a place in the genome and not for one change. <code>SKCA</code> is sickle cell disease. One copy of the gene with this change protects against malaria, which is why it is common where malaria is.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">for (feature in bl$uniprot_features("P68871")) {
+  if (feature$type == "Natural variant" &amp;&amp; feature$location == "7..7") cat(sprintf("%s\n", feature$description))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">for feature in entry.features:
+    if feature.type == "VARIANT" and (feature.location.start, feature.location.end) == (6, 7):
+        print(feature.qualifiers["note"].split("(", 1)[1].removesuffix(")"))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">for (feature in entry$features) {
+  if (feature$type == "Natural variant" &amp;&amp; feature$location$start$value == 7 &amp;&amp; feature$location$end$value == 7) {
+    cat(sprintf("%s\n", feature$description))
+  }
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">in G-Makassar; dbSNP:rs334
+in Hb C; confers resistance to severe malaria; dbSNP:rs33930165
+in Machida; dbSNP:rs33930165
+in SKCA; Hb S; at heterozygosity confers resistance to malaria; dbSNP:rs334</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Find its pathways</h2>
+        <p>KEGG has the gene in two pathways, and one of them is malaria.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">for (link in bl$kegg_link("pathway", "hsa:3043")) {
+  pathway &lt;- sub("path:", "", link$target)
+  name &lt;- strsplit(bl$kegg_get(pathway), "\n")[[1]][2] # the second line of the entry
+  cat(sprintf("%s %s\n", pathway, trimws(sub("NAME", "", name))))
+}</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">for line in REST.kegg_link("pathway", "hsa:3043").read().splitlines():
+    pathway = line.split("\t")[1].removeprefix("path:")
+    name = REST.kegg_get(pathway).read().splitlines()[1]
+    print(f"{pathway} {name.removeprefix('NAME').strip()}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">for (pathway in sub("path:", "", keggLink("pathway", "hsa:3043"))) {
+  cat(sprintf("%s %s\n", pathway, keggGet(pathway)[[1]]$NAME))
+}</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">hsa05143 African trypanosomiasis - Homo sapiens (human)
+hsa05144 Malaria - Homo sapiens (human)</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10: See the structure, and the paper</h2>
+        <p>Entry 2HBS in the Protein Data Bank is the structure of haemoglobin with the change. And in 1956 Vernon Ingram showed that the two forms of haemoglobin differ in one small piece. A year later he knew which amino acid it was.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">structure &lt;- bl$pdb_entry("2HBS")
+cat(sprintf("%s, %s angstrom\n", structure$title, structure$resolution))
+paper &lt;- bl$ncbi_summary("13369537", "pubmed")[[1]]
+cat(sprintf("%s %s: %s\n", paper$source, substr(paper$pubdate, 1, 4), paper$title))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Biopython">
+            <pre><code class="language-python">structure = ask("https://data.rcsb.org/rest/v1/core/entry/2HBS")
+print(f"{structure['struct']['title']}, {structure['rcsb_entry_info']['resolution_combined'][0]} angstrom")
+paper = summaries("pubmed", "13369537")[0]
+print(f"{paper['source']} {paper['pubdate'][:4]}: {paper['title']}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">structure &lt;- ask("https://data.rcsb.org/rest/v1/core/entry/2HBS")
+cat(sprintf("%s, %s angstrom\n", structure$struct$title, structure$rcsb_entry_info$resolution_combined[[1]]))
+paper &lt;- summaries("pubmed", "13369537")[[1]]
+cat(sprintf("%s %s: %s\n", paper$source, substr(paper$pubdate, 1, 4), paper$title))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">THE HIGH RESOLUTION CRYSTAL STRUCTURE OF DEOXYHEMOGLOBIN S, 2.05 angstrom
+Nature 1956: A specific chemical difference between the globins of normal human and sickle-cell anaemia haemoglobin.</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="knowledge-graphs-r.html" class="text-violet-400 hover:underline">Knowledge graphs</a>, where you see what p53 holds together.</li>
+            <li><a href="../tools/r.html" class="text-violet-400 hover:underline">The R guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/r-builtins.html" class="text-violet-400 hover:underline">Every function you can call from R</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="streaming-r.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Streaming</a>
+        <a href="knowledge-graphs-r.html" class="text-violet-400 hover:text-violet-300 text-sm">Knowledge graphs &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

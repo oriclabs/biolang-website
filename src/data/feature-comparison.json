@@ -73,7 +73,7 @@
     ] },
     { "title": "Gene expression", "rows": [
       { "feature": "t test for every gene, with adjusted p-values", "builtins": "diff_expr", "biopython": null, "other": "SciPy", "bioc": "genefilter::rowttests" },
-      { "feature": "Negative binomial models of counts", "note": "Tested on a small study. On a real one, airway (8 samples), BioLang 1.9.0 finds 5,361 genes where DESeq2 finds 4,000, because its standard errors are about 20% smaller. Use DESeq2 for results you depend on.", "builtins": "nb_fit nb_test", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::nbinomWaldTest" },
+      { "feature": "Negative binomial models of counts", "note": "Not the same program as DESeq2, so the gene lists differ a little: in airway (8 samples) BioLang finds 3,858 genes where DESeq2 finds 4,000, and in pasilla (7 samples) 1,064 where DESeq2 finds 1,080. Version 1.9.0 found too many, 5,361 and 1,329.", "builtins": "nb_fit nb_test", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::nbinomWaldTest" },
       { "feature": "Shrink fold changes", "builtins": "nb_shrink", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::lfcShrink" },
       { "feature": "Variance-stabilised counts", "builtins": "vst", "biopython": null, "other": "PyDESeq2", "bioc": "DESeq2::varianceStabilizingTransformation" },
       { "feature": "Moderated linear models", "builtins": "gene_lm_fit gene_lm_test", "biopython": null, "bioc": "limma::eBayes" },
