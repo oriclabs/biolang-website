@@ -540,8 +540,8 @@ const TUTORIALS = [
     checkedMore: "The databases grow, so one day a line can differ.",
     before: () => "",
     back: (key) => [`streaming-${key}.html`, "Streaming"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key) => `Next: <a href="knowledge-graphs-${key}.html" class="text-violet-400 hover:underline">Knowledge graphs</a>, where you see what p53 holds together.`,
+    forward: (key) => [`knowledge-graphs-${key}.html`, "Knowledge graphs"],
     steps: [
       ["Find the gene at NCBI", 2, "<code>HBB</code> is the gene for beta globin, a part of haemoglobin. The search gives numbers, and a second question gives what they stand for. Two genes are found, because <code>HBB</code> was once also a name for a keratin gene. So always look at what a search found."],
       ["See where it is in the genome", 2, "Ensembl knows the gene's place, and its main transcript: the version of the gene that most work refers to. The gene is on the reverse strand, so its letters are the opposite ones of those in the genome. You need that in step 7."],
@@ -562,6 +562,41 @@ const TUTORIALS = [
       go: { 1: "<code>must</code> is in the setup. A gene is a <code>map[string]any</code>.", 4: "<code>biolang.DNA</code> makes a sequence of the letters, and <code>Translate</code> a protein." },
       dart: { 1: "The answers are lists of maps.", 4: "<code>Dna</code> makes a sequence of the letters, and <code>translate</code> a protein." },
       c: { 1: "The answers are JSON text. <code>call</code> and <code>text_of</code>, in the setup, ask a question and take one field out.", 7: "One transcript after another is looked at, until it is the main one of step 2." },
+    },
+  },
+  {
+    slug: "knowledge-graphs", title: "Knowledge graphs", area: "workflows", file: "graphs", project: "graphs", data: "p53_interactions.tsv", dataName: "the interactions",
+    description: (name) => `Work with a protein network in ${name}: neighbours, hubs, shortest paths, and what falls apart without p53, in ten short steps checked against networkx and igraph.`,
+    intro: `Proteins work by touching each other, and a graph is the way to ask about that: who touches whom, how far apart two of
+          them are, and what one of them holds together. In ten steps you build the network around p53, the protein that is changed
+          in about half of all cancers, and then take p53 away.`,
+    count: "ten", pythonTool: "networkx", rTool: "igraph",
+    checkedWith: "networkx, and with igraph in R, the tools most people use for this",
+    before: () => `        <p>The file holds 29 interactions between 19 human proteins, from <a href="https://string-db.org/" class="text-violet-400 hover:underline">STRING</a> 12.0 (CC BY 4.0).
+          All of them are physical: the two proteins touch. The score says how sure STRING is, and here it is always 0.9 or more.</p>\n`,
+    back: (key) => [`databases-${key}.html`, "Databases"],
+    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Read which proteins touch each other", 1, "Each line of the file has two proteins and a score."],
+      ["Make a graph of the surest ones", 1, "With a score of at least 0.95, 22 interactions are left. Adding one also adds its two proteins, so the graph needs nothing else, and all 19 proteins are still in it."],
+      ["See what p53 touches", 2, "The gene of p53 is called <code>TP53</code>. BAX is not among the four, although p53 is known to switch it on: the graph holds what the file says and nothing more."],
+      ["Find the best connected", 3, "BRCA1, not p53, has the most partners here. How well connected a protein looks depends on which ones you ask about, and this set has many that repair DNA."],
+      ["Find a way through the network", 1, "The shortest way from RB1, which holds back the copying of DNA, to BAX, which starts the death of a cell. It goes through p53."],
+      ["Find the parts it is made of", 3, "Inside a part, every protein can be reached from every other. There are three. The first cuts up a dying cell, and the last one starts the copying of DNA."],
+      ["Look again with the less sure ones", 2, "With all 29, the part that cuts up the cell joins the large one, so a limit you choose can change the answer. CDKN1A is still not connected to p53, though it is one of the best known things p53 controls. p53 switches on its <em>gene</em>, and that is not two proteins touching."],
+      ["Take p53 away", 5, "The large part falls into three, and each has its own work: BRCA1 and its neighbours repair DNA, BAX and BCL2 decide whether the cell dies, and E2F1, MDM2 and RB1 control its growth. This is why losing p53 does so much harm."],
+      ["Look at one part by itself", 1, "Four proteins can have at most six interactions, and these four have all six. They work as one group to repair DNA that is broken right through."],
+      ["Ask who controls whom", 2, "Here the edges have a direction, and the script names them itself. p53 switches on CDKN1A, which stops CDK2, and so on down to CCNE1, which starts the copying of DNA. There is no way back: a signal goes along the arrows only."],
+    ],
+    notes: {
+      python: { 1: "<code>to_dicts</code> gives a list with one dict for each row.", 2: "A graph is a plain dict. <code>bl.add_edge</code> leaves it as it is and gives a new one, so keep what it gives." },
+      r: { 1: "<code>bl$read_tsv</code> gives a data frame.", 2: "A graph is a plain list. <code>bl$add_edge</code> leaves it as it is and gives a new one, so keep what it gives." },
+      javascript: { 1: "A table has <code>columns</code> and <code>rows</code>, and each row is an array.", 2: "A graph is a plain object. <code>bl.addEdge</code> leaves it as it is and gives a new one, which <code>reduce</code> hands to the next row." },
+      csharp: { 2: "A graph is a <code>JsonObject</code>. <code>bl.AddEdge</code> leaves it as it is and gives a new one, so keep what it gives." },
+      go: { 2: "<code>build</code> and <code>show</code> are in the setup. <code>AddEdge</code> leaves a graph as it is and gives a new one, so keep what it gives.", 10: "Where there is no way, <code>ShortestPath</code> gives <code>nil</code>." },
+      dart: { 2: "A graph is a plain map. <code>bl.addEdge</code> leaves it as it is and gives a new one, which <code>fold</code> hands to the next row." },
+      c: { 2: "<code>build</code>, <code>show</code> and <code>print_size</code> are in the setup. <code>add_edge</code> gives a new graph, so free the old one.", 10: "Where there is no way, <code>shortest_path</code> gives <code>null</code>." },
     },
   },
 ];
