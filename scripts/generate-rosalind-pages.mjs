@@ -242,11 +242,14 @@ ${unassertedItems}
         <p class="not-prose">${link(CI_URL, `<img src="${CI_BADGE}" alt="BioLang CI workflow status" loading="lazy">`, true)}</p>
 
         <h2 id="sdks">The same problems through the SDKs</h2>
-        <p>${sdkTracks.map((t) => `${t.sdks} of the ${t.total} ${link(`${t.id}.html`, esc(t.short))} problems`).join(" and ")} are also solved in
-        ${SDK_NAMES}, each with the methods of that ${link("../tools/sdks.html", "SDK")} and no BioLang code.
-        The track's page marks them. CI builds each SDK from the commit, runs all ${inSdks.length} in it and compares
-        ${inSdks.filter((p) => p.asserted).length} answers with Rosalind's. ${idList(inSdks.filter((p) => !p.asserted))} read NCBI records
-        that change, so they run against recorded responses and have no lasting answer to compare. The React Native solutions run in Node over the same C library, not on a phone.
+        <p>${inSdks.length} of the ${totals.total} problems are also solved in ${SDK_NAMES}, each with the methods of that
+        ${link("../tools/sdks.html", "SDK")} and no BioLang code:
+        ${sdkTracks.map((t) => `${t.sdks} in ${link(`${t.id}.html`, `the ${esc(t.short)}`)}`).join(", ").replace(/, ([^,]*)$/, " and $1")}.
+        They are the ones where BioLang's biology functions do the work, and each track's page marks them.</p>
+        <p>CI builds each SDK from the commit, runs all ${inSdks.length} in it and compares ${inSdks.filter((p) => p.asserted).length}
+        answers with Rosalind's, on the score alone where several alignments or paths are equally good.
+        ${idList(inSdks.filter((p) => !p.asserted))} read NCBI records that change, so they run against recorded
+        responses and have no lasting answer to compare. The React Native solutions run in Node over the same C library, not on a phone.
         They need BioLang 1.10.</p>
 
         <h2>Why the code is not here</h2>
@@ -305,7 +308,7 @@ function trackPage(track, index) {
       link(p.url, esc(p.title), true),
       p.status === "solved" ? '<span class="text-emerald-300">solved</span>' : `<span class="text-amber-300">${esc(p.status)}</span>`,
       checkedCell(p),
-      ...(track.sdks ? [p.sdks ? "all seven" : "no"] : []),
+      ...(track.sdks ? [p.sdks ? "all seven" : ""] : []),
       `<span class="text-slate-400">${inline([note, unassertedNote].filter(Boolean).join(" "))}</span>`,
     ];
   });
