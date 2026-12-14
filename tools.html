@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>Tools — BioLang</title>
-  <meta name="description" content="BioLang browser tools: Studio, Notebook, Playground, BioPeek, and BioGist. Run locally with WebAssembly — no account or uploads.">
+  <meta name="description" content="BioLang browser tools: Studio, Notebook, Playground, BioPeek, and BioGist, the bl command line, and SDKs for Python, R, JavaScript, React Native, C#, Go, Dart and C.">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
 </head>
@@ -279,10 +279,6 @@
         <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">Embed in a web app</h3>
         <p class="text-xs text-slate-500">Run the interpreter in your own page or app as WebAssembly: two files, no server.</p>
       </a>
-      <a href="docs/tools/javascript.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
-        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">JavaScript SDK</h3>
-        <p class="text-xs text-slate-500">Sessions, decoded values and a method per builtin, on top of the WebAssembly module.</p>
-      </a>
       <a href="docs/tools/compiler.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
         <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">Compiler &amp; JIT (experimental)</h3>
         <p class="text-xs text-slate-500">A bytecode compiler and Cranelift JIT in development; not in the released bl.</p>
@@ -290,6 +286,43 @@
       <a href="docs/tools/plugins.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
         <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">Plugins</h3>
         <p class="text-xs text-slate-500">Extend BioLang with Python, R, Deno, or native subprocess plugins.</p>
+      </a>
+    </div>
+
+    <h2 class="text-2xl font-bold text-white mt-16 mb-3">SDKs</h2>
+    <p class="text-slate-400 mb-6">Call BioLang&rsquo;s functions from the language you already use. Every SDK runs the same engine and gives the same answers. <a href="docs/tools/sdks.html" class="text-violet-400 hover:text-violet-300">How they compare</a></p>
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="docs/tools/python.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">Python</h3>
+        <p class="text-xs text-slate-500">pip install biolang</p>
+      </a>
+      <a href="docs/tools/r.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">R</h3>
+        <p class="text-xs text-slate-500">install.packages("biolang") from R-universe</p>
+      </a>
+      <a href="docs/tools/javascript.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">JavaScript, TypeScript</h3>
+        <p class="text-xs text-slate-500">npm install biolang</p>
+      </a>
+      <a href="docs/tools/react-native.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">React Native</h3>
+        <p class="text-xs text-slate-500">npm install @biolang/react-native</p>
+      </a>
+      <a href="docs/tools/dotnet.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">C#, F#</h3>
+        <p class="text-xs text-slate-500">dotnet add package BioLang</p>
+      </a>
+      <a href="docs/tools/go.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">Go</h3>
+        <p class="text-xs text-slate-500">go get the module, plus the C library</p>
+      </a>
+      <a href="docs/tools/dart.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">Dart, Flutter</h3>
+        <p class="text-xs text-slate-500">dart pub add biolang</p>
+      </a>
+      <a href="docs/tools/c.html" class="group bg-slate-800/30 border border-slate-700/50 hover:border-violet-500/40 rounded-xl p-5 transition-all">
+        <h3 class="text-sm font-bold text-white group-hover:text-violet-400 mb-1">C</h3>
+        <p class="text-xs text-slate-500">biolang.h and the library</p>
       </a>
     </div>
   </main>
