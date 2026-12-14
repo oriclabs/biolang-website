@@ -55,7 +55,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files itself, so Node saves the result.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir proteins
 cd proteins
 npm init -y
@@ -80,10 +80,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// Proteins: haemoglobin, and the one change behind sickle cell, from JavaScript.
 // https://biolang.dev/docs/tutorials/protein-analysis.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();</code></pre>
+const bl = await BioLang.create({ write: true });</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the proteins</h2>
         <p>A FASTA file has a name and a sequence for each protein, with one letter for each amino acid. UniProt puts three things in the name, with bars between them; the last is the one to read. The file holds the human alpha and beta chains and the beta chain of a mouse.</p>
@@ -316,9 +315,8 @@ first differences P6D E7A S10A T13S A14C</code></pre>
         <p>Put the names and weights in a table, write it to a CSV file, and read it back to check.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/haemoglobin.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = names.map((name, i) =&gt; `${name},${properties[i].molecular_weight}`);
-writeFileSync("proteins.csv", ["name,weight", ...lines].join("\n") + "\n");
+            <pre><code class="language-javascript">const table = bl.table({ name: names, weight: properties.map((p) =&gt; p.molecular_weight) });
+bl.writeCsv(table, "proteins.csv");
 console.log(`saved ${bl.nrow(bl.readCsv("proteins.csv"))} rows`);
 bl.dispose();</code></pre>
           </div>

@@ -247,7 +247,12 @@ for (i in seq_len(ncol(matrix))) {
           a base never seen at a position costs about 8 bits. <code>pwm_scan</code> returns a list
           of <code>{pos, score}</code> records for the windows scoring at least the threshold. The
           threshold is in bits, not a fraction of the best score, and defaults to <code>0</code>.
-          The PWM should be built from sites of equal length:
+          The PWM should be built from sites of equal length.
+        </p>
+        <p>
+          A PWM of your own is a list with a record <code>{A, C, G, T}</code> for each position. Up to
+          BioLang 1.9.1 a frequency written as a whole number, <code>1</code> instead of
+          <code>1.0</code>, scored nothing.
         </p>
         <pre><code class="language-biolang"># Build a PWM from known binding sites (aligned, all the same length)
 let sites = [

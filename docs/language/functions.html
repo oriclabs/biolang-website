@@ -258,14 +258,17 @@ let counts = glob("samples/*.fastq.gz") |&gt; map(count_reads)
 println(counts)</code></pre>
         <p>
           It uses one thread for each processor core. <code>@parallel(workers: 4)</code> uses four, which
-          helps when every item needs much memory. The results are the same as without
-          <code>@parallel</code>, and in the same order:
+          helps when every item needs much memory. The results come in the order of the list, and do not
+          depend on how many threads there are:
         </p>
         <ul>
           <li>After <code>set_seed()</code>, random numbers repeat, however many threads there are.</li>
           <li>When an item fails, the error is that of the first one in the list that does.</li>
-          <li>Each thread has a copy of the variables. What the function assigns outside itself is lost, so
-            return what you need.</li>
+          <li>Every item starts with the variables as they are at the call. What the function assigns
+            outside itself is lost after the item, so return what you need. A counter outside the function
+            does not count.</li>
+          <li>The function cannot return a function it made. Return the values, and make the function from
+            them afterwards.</li>
           <li>Streams go on one item after another, and so does everything in the browser and in the
             JavaScript package.</li>
         </ul>

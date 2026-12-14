@@ -56,7 +56,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package has no reader for pathway files and no ready-made enrichment test, so Node reads the file and you write the test yourself, in a few lines.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir enrichment
 cd enrichment
 npm init -y
@@ -80,10 +80,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// Enrichment: which pathways does a steroid turn down? From JavaScript.
 // https://biolang.dev/docs/tutorials/enrichment.html
-import { readFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();</code></pre>
+const bl = await BioLang.create({ write: true });</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the results for every gene</h2>
         <p>Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. You need every gene that was measured, not only those that changed, as step 4 shows.</p>
@@ -131,14 +130,12 @@ cat(sprintf("turned down %d\n", nrow(down)))</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Read the pathways</h2>
         <p>A GMT file has a pathway on each line: its name, an identifier, and its genes, with tabs between them. Most collections of gene sets come in this format, so you can use another one in the same way.</p>
+        <p><code>readGmt()</code> gives an object with an array of genes for each pathway.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// The npm package has no reader for this format. Each line is a name, an id and the genes.
-const pathways = new Map();
-for (const line of readFileSync("reactome.gmt", "utf8").trimEnd().split("\n")) {
-  const [name, , ...genes] = line.split("\t");
-  pathways.set(name, genes);
-}
+            <pre><code class="language-javascript">// The file is large, so its genes stay in BioLang until a name asks for them.
+const file = bl.readGmt("reactome.gmt");
+const pathways = new Map(bl.keys(file).map((name) =&gt; [name, file.field(name)]));
 console.log(`pathways ${pathways.size}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="SciPy">
@@ -160,18 +157,19 @@ cat(sprintf("pathways %d\n", length(pathways)))</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: Keep only what could have been found</h2>
         <p>This is the step people most often get wrong. A gene that is silent in these cells could never be on your list, so it must not count. The background is the genes that were measured and are in at least one pathway. Then leave out very small pathways, which say little, and very large ones, which are too general.</p>
+        <p>A <code>Set</code> makes looking up a gene fast.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">const known = new Set([...pathways.values()].flat());
 const background = new Set(bl.col(results, "gene").filter((gene) =&gt; known.has(gene)));
 const hits = new Set(bl.col(down, "gene").filter((gene) =&gt; background.has(gene)));
-const sets = new Map();
+const sets = {};
 for (const [name, all] of pathways) {
   const genes = all.filter((gene) =&gt; background.has(gene));
-  if (genes.length &gt;= 10 &amp;&amp; genes.length &lt;= 500) sets.set(name, genes);
+  if (genes.length &gt;= 10 &amp;&amp; genes.length &lt;= 500) sets[name] = genes;
 }
 console.log(`genes in a pathway ${background.size}, turned down ${hits.size}`);
-console.log(`pathways to test ${sets.size}`);</code></pre>
+console.log(`pathways to test ${Object.keys(sets).length}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="SciPy">
             <pre><code class="language-python">background = set(results["gene"]) &amp; set().union(*pathways.values())
@@ -198,7 +196,7 @@ pathways to test 1567</code></pre>
         <p>Interleukins 4 and 13 are signals of the immune system that take part in asthma. Of the 74 genes of their pathway, 10 are on your list. If the list had been drawn by chance, you would expect one or two.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const one = sets.get("Interleukin-4 and Interleukin-13 signaling");
+            <pre><code class="language-javascript">const one = sets["Interleukin-4 and Interleukin-13 signaling"];
 const found = one.filter((gene) =&gt; hits.has(gene)).length;
 console.log(`found ${found} of ${one.length}, by chance ${((one.length * hits.size) / background.size).toFixed(1)}`);</code></pre>
           </div>
@@ -220,8 +218,8 @@ cat(sprintf("found %d of %d, by chance %.1f\n", found, length(one), length(one) 
         <p>Think of a bag with 7,985 balls, 74 of them red. Draw 144. How likely are 10 red ones or more? That is the hypergeometric test. <code>phyper</code> gives the chance of at most so many, so ask for 9 and take the answer from 1.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const luck = (overlap, size) =&gt; 1 - bl.phyper(overlap - 1, size, background.size - size, hits.size);
-console.log(`p ${luck(found, one.length).toFixed(7)}`);</code></pre>
+            <pre><code class="language-javascript">const p = 1 - bl.phyper(found - 1, one.length, background.size - one.length, hits.size);
+console.log(`p ${p.toFixed(7)}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="SciPy">
             <pre><code class="language-python">p = stats.hypergeom.sf(found - 1, len(background), len(one), len(hits))
@@ -237,17 +235,11 @@ cat(sprintf("p %.7f\n", p))</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Test every pathway</h2>
         <p>With 1,567 tests, about 80 would have a p-value below 0.05 by chance alone. The adjusted p-value, called <code>fdr</code> here, allows for that.</p>
-        <p><code>pAdjust()</code> with <code>"bh"</code> is the Benjamini-Hochberg correction.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const enriched = [...sets].map(([term, genes]) =&gt; {
-  const overlap = genes.filter((gene) =&gt; hits.has(gene)).length;
-  return { term, size: genes.length, overlap, p: luck(overlap, genes.length) };
-});
-bl.pAdjust(enriched.map((r) =&gt; r.p), "bh").forEach((fdr, i) =&gt; (enriched[i].fdr = fdr));
-enriched.sort((a, b) =&gt; a.p - b.p);
-const significant = enriched.filter((r) =&gt; r.fdr &lt; 0.05);
-console.log(`significant ${significant.length}`);</code></pre>
+            <pre><code class="language-javascript">const enriched = bl.enrich([...hits], sets, background.size);
+const significant = bl.filterBy(enriched, "fdr", "&lt;", 0.05);
+console.log(`significant ${bl.nrow(significant)}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="SciPy">
             <pre><code class="language-python">enriched = pd.DataFrame({"genes": {n: len(g) for n, g in sets.items()}, "overlap": {n: len(g &amp; hits) for n, g in sets.items()}})
@@ -273,8 +265,8 @@ cat(sprintf("significant %d\n", nrow(significant)))</code></pre>
         <p>The first three overlap: each lies inside the one before, so they are one finding and not three. The fourth is the pathway of step 5. A newer asthma medicine, <a href="https://doi.org/10.1056/NEJMoa1804092">dupilumab</a>, blocks it on purpose. Enrichment tells you where to look. It does not prove that a pathway is switched off.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">for (const r of enriched.slice(0, 5)) {
-  console.log(`${r.term}: ${r.overlap} of ${r.size}, adjusted p ${r.fdr.toFixed(6)}`);
+            <pre><code class="language-javascript">for (const r of bl.head(enriched, 5).toRows()) {
+  console.log(`${r.term}: ${r.overlap} of ${sets[r.term].length}, adjusted p ${r.fdr.toFixed(6)}`);
 }</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="SciPy">
@@ -297,9 +289,7 @@ GPCR downstream signalling: 19 of 286, adjusted p 0.000247</code></pre>
         <p>Write them to a CSV file, which a spreadsheet can open, and read it back to check.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/pathways.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = significant.map((r) =&gt; `"${r.term}",${r.size},${r.overlap},${r.p},${r.fdr}`);
-writeFileSync("pathways.csv", ["term,size,overlap,p_value,fdr", ...lines].join("\n") + "\n");
+            <pre><code class="language-javascript">bl.writeCsv(significant, "pathways.csv");
 console.log(`saved ${bl.nrow(bl.readCsv("pathways.csv"))} pathways`);
 bl.dispose();</code></pre>
           </div>

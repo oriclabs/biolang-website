@@ -1,9 +1,8 @@
 // FASTQ quality control: check, trim, filter and save sequencing reads, from JavaScript.
 // https://biolang.dev/docs/tutorials/fastq-pipeline.html
-import { readFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 
 // Step 1: read the file
@@ -14,7 +13,7 @@ console.log(`first ${first.id} length ${first.length}`);
 console.log(`starts ${String(first.seq).slice(0, 20)}`);
 
 // Step 2: the quality letters are scores
-const scores = Array.from(first.quality, (letter) => letter.charCodeAt(0) - 33);
+const scores = bl.parseQual(first.quality);
 console.log(`letters ${first.quality.slice(0, 10)}`);
 console.log(`scores ${scores.slice(0, 10).join(" ")}`);
 
@@ -57,9 +56,6 @@ const gc = bl.mean(kept.map((r) => bl.gcContent(bl.dna(r.seq))));
 console.log(`GC content ${(gc * 100).toFixed(2)}%`);
 
 // Step 9: save the clean reads
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const text = kept.map((r) => `@${r.id}\n${r.seq}\n+\n${r.quality}\n`).join("");
-writeFileSync("clean.fastq", text);
-const saved = readFileSync("clean.fastq", "utf8");
-console.log(`saved ${bl.fastqStats(saved).n_reads} reads`);
+bl.writeFastq(kept, "clean.fastq");
+console.log(`saved ${bl.nrow(bl.readFastq("clean.fastq"))} reads`);
 bl.dispose();

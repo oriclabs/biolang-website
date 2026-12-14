@@ -359,6 +359,11 @@ ora
               <code>leading_edge</code> (the core enrichment genes). No p-value is below 1/1001;
               <a href="#gsea_multilevel"><code>gsea_multilevel</code></a> estimates smaller ones.
             </p>
+            <p class="text-sm text-slate-400 mb-3">
+              Up to BioLang 1.9.1 the <code>p_value</code> and <code>fdr</code> of <code>gsea</code> were
+              about half of what they should be. Run it again on results you took from one of those. The
+              scores were right, and so was <code>gsea_multilevel</code>.
+            </p>
             <pre><code class="language-biolang"># Prepare ranked gene list (e.g., from differential expression)
 let de_results = read_tsv("de_results.tsv")
 let ranked = de_results

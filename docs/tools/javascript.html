@@ -247,13 +247,20 @@ bl.run(classify);</code></pre>
 
         <h2>Files, Node and the browser</h2>
         <p>
-          Under Node, relative paths resolve against <code>cwd</code> and network reads can be
-          switched off. In the browser there is no filesystem, so supply a synchronous reader over
-          files you prepared beforehand, and run the session in a Worker so a blocking read cannot
-          freeze the page.
+          In Node, relative paths are read from <code>cwd</code>. BioLang writes files only in a
+          session opened with <code>write: true</code>, and asks no databases or web addresses with
+          <code>network: false</code>. A call to a database, such as <code>bl.uniprotEntry("P68871")</code>,
+          goes through <code>curl</code> and waits for the answer.
+        </p>
+        <p>
+          In a browser there are no files on disk, so supply a synchronous reader over files you
+          prepared beforehand, and run the session in a Worker so a blocking read cannot freeze the
+          page. The page can ask databases too, where they let a page of another site read their
+          answers.
         </p>
         <pre><code class="language-javascript">// Node
-const bl = await BioLang.create({ cwd: "./data", network: false });
+const bl = await BioLang.create({ cwd: "./data", write: true });
+bl.filterReads("reads.fastq.gz", "kept.fastq.gz", { min_len: 50, min_quality: 20 });
 
 // Browser
 const files = new Map([["reads.fa", "&gt;a\nACGT\n"]]);

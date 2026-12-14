@@ -592,7 +592,7 @@ for (i in seq_along(reads)) {
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">mean_phred(q)</code></td><td class="py-2 px-3">Average Phred score across all positions</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">min_phred(q)</code></td><td class="py-2 px-3">Minimum Phred score</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">error_rate(q)</code></td><td class="py-2 px-3">Mean per-base error probability</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">trim_quality(q, min)</code></td><td class="py-2 px-3">Trim the 3' end until a 5-base window averages at least <code>min</code>; returns the trimmed Quality (or string, for a quality string)</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">trim_quality(q, min)</code></td><td class="py-2 px-3">Trim the 3' end until a 5-base window averages at least <code>min</code>; returns the trimmed Quality (or string, for a quality string). With a read, its sequence is trimmed too, and with a table every read is</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">trim_quality(input, output, min)</code></td><td class="py-2 px-3">CLI-only overload that trims a FASTQ file and writes the result</td></tr>
             </tbody>
           </table>

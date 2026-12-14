@@ -55,7 +55,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files itself, so Node saves the result.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir variants
 cd variants
 npm init -y
@@ -80,10 +80,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// Variants: read, count, filter, place in genes and save, from JavaScript.
 // https://biolang.dev/docs/tutorials/variant-analysis.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 // A list of {key, count} as text: "chr1 6, chr2 3".
 const counts = (list) =&gt; list.map((n) =&gt; `${n.key} ${n.count}`).join(", ");
 // A variant for each new allele of a table's rows: A&gt;C,G gives A&gt;C and A&gt;G.
@@ -338,14 +337,9 @@ GENE1 2, GENE2 2, GENE3 2, GENE4 1</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the good ones</h2>
         <p>Write the variants you kept to a new VCF file, and read it back to check.</p>
-        <p>A VCF file is lines of text with tabs between the values.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/patient_variants.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = kept.toRows().map((r) =&gt;
-  [r.chrom, r.pos, r.id, r.ref, r.alt, r.qual, r.filter, r.info, "GT", r.genotype].join("\t"));
-const header = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tpatient1\n";
-writeFileSync("kept.vcf", header + lines.join("\n") + "\n");
+            <pre><code class="language-javascript">bl.writeVcf(kept, "kept.vcf");
 console.log(`saved ${bl.readVcf("kept.vcf").length} variants`);
 bl.dispose();</code></pre>
           </div>

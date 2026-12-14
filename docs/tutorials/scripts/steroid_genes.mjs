@@ -1,9 +1,8 @@
 // RNA-seq: which genes does a steroid switch on or off? From JavaScript.
 // https://biolang.dev/docs/tutorials/rnaseq-de.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 
 // Step 1: read the counts and the samples
@@ -53,10 +52,6 @@ for (const [name, gene] of Object.entries(known)) {
 }
 
 // Step 9: save the genes that changed
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const header = ["gene", "log2fc", "pvalue", "padj"];
-const values = header.map((name) => bl.col(changed, name));
-const lines = values[0].map((_, row) => values.map((column) => column[row]).join(","));
-writeFileSync("changed.csv", [header.join(","), ...lines].join("\n") + "\n");
+bl.writeCsv(changed, "changed.csv");
 console.log(`saved ${bl.nrow(bl.readCsv("changed.csv"))} genes`);
 bl.dispose();

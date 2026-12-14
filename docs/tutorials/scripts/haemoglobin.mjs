@@ -1,9 +1,8 @@
 // Proteins: haemoglobin, and the one change behind sickle cell, from JavaScript.
 // https://biolang.dev/docs/tutorials/protein-analysis.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 
 // Step 1: read the proteins
 const proteins = bl.readFasta("haemoglobin.fasta");
@@ -50,8 +49,7 @@ console.log(`human and mouse score ${species.score}, same ${human.length - diffe
 console.log(`first differences ${differences.slice(0, 5).join(" ")}`);
 
 // Step 9: save a table
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = names.map((name, i) => `${name},${properties[i].molecular_weight}`);
-writeFileSync("proteins.csv", ["name,weight", ...lines].join("\n") + "\n");
+const table = bl.table({ name: names, weight: properties.map((p) => p.molecular_weight) });
+bl.writeCsv(table, "proteins.csv");
 console.log(`saved ${bl.nrow(bl.readCsv("proteins.csv"))} rows`);
 bl.dispose();

@@ -56,7 +56,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files, so Node saves the pictures.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir plots
 cd plots
 npm init -y
@@ -80,10 +80,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// Plots: see what a steroid does to 14,981 genes. From JavaScript.
 // https://biolang.dev/docs/tutorials/visualization.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();</code></pre>
+const bl = await BioLang.create({ write: true });</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the results for every gene</h2>
         <p>Each row is a gene: its name, its change as a logarithm to base 2, and its adjusted p-value. A change of 1 means twice as much RNA with the steroid, and -1 half as much.</p>
@@ -119,7 +118,7 @@ cat(sprintf("genes %d\n", nrow(results)))</code></pre>
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">const changes = bl.col(results, "log2fc");
 console.log(`less than doubled or halved ${changes.filter((x) =&gt; Math.abs(x) &lt; 1).length}`);
-writeFileSync("histogram.svg", bl.histogram(changes, { title: "Most genes hardly change" }));</code></pre>
+bl.saveSvg(bl.histogram(changes, { title: "Most genes hardly change" }), "histogram.svg");</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas and Matplotlib">
             <pre><code class="language-python">small = results[results["log2fc"].abs() &lt; 1]
@@ -151,7 +150,7 @@ const up = bl.filterBy(certain, "log2fc", "&gt;=", 1);
 const down = bl.filterBy(certain, "log2fc", "&lt;=", -1);
 console.log(`up ${bl.nrow(up)}, down ${bl.nrow(down)}`);
 const volcano = bl.volcano(results, { p: "padj", title: "With the steroid, against without" });
-writeFileSync("volcano.svg", volcano);</code></pre>
+bl.saveSvg(volcano, "volcano.svg");</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas and Matplotlib">
             <pre><code class="language-python">certain = results["padj"] &lt; 0.05
@@ -194,7 +193,7 @@ const samples = bl.columns(levels).slice(1);
 const scores = levels.toRows().map((row) =&gt; bl.normalize(samples.map((s) =&gt; row[s]), "zscore"));
 console.log(genes[0], ...scores[0].map((z) =&gt; z.toFixed(2)));
 const heatmap = bl.heatmap(scores, { row_labels: genes, col_labels: samples, title: "The top 20 genes" });
-writeFileSync("heatmap.svg", heatmap);</code></pre>
+bl.saveSvg(heatmap, "heatmap.svg");</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas and Matplotlib">
             <pre><code class="language-python">levels = pd.read_csv("steroid_levels.csv", index_col="gene")
@@ -239,7 +238,7 @@ for (const group of ["untreated", "treated"]) {
 }
 const layers = [{ geom: "boxplot" }, { geom: "point" }];
 const boxplot = bl.layeredPlot(one, { x: "group", y: "level", title: "PER1", layers });
-writeFileSync("boxplot.svg", boxplot);
+bl.saveSvg(boxplot, "boxplot.svg");
 bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas and Matplotlib">

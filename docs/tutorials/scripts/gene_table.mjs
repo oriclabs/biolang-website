@@ -1,9 +1,8 @@
 // Working with tables: choose, filter, sort, group, join and save, from JavaScript.
 // https://biolang.dev/docs/tutorials/tables.html
-import { readFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 
 // Step 1: read the file
 const genes = bl.readCsv("expression.csv");
@@ -59,9 +58,7 @@ console.log(`wide rows ${bl.nrow(bl.pivotWider(long, "sample", "expression"))}`)
 // Step 9: put it together and save
 const treated = bl.filter(withMean, (r) => r.condition === "treatment");
 const result = bl.select(bl.arrange(treated, "-mean"), "gene", "mean", "pvalue");
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = result.toRows().map((r) => `${r.gene},${r.mean},${r.pvalue}`);
-writeFileSync("treated.csv", ["gene,mean,pvalue", ...lines].join("\n") + "\n");
-const saved = readFileSync("treated.csv", "utf8").trimEnd().split("\n").slice(1);
-console.log(`saved ${saved.length} rows, highest ${saved[0].split(",")[0]}`);
+bl.writeCsv(result, "treated.csv");
+const saved = bl.readCsv("treated.csv");
+console.log(`saved ${bl.nrow(saved)} rows, highest ${bl.col(saved, "gene")[0]}`);
 bl.dispose();

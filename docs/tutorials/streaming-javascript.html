@@ -55,7 +55,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files, so you filter each batch yourself and Node saves it.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir big-fastq
 cd big-fastq
 npm init -y
@@ -78,10 +78,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// A big FASTQ file: go through it in batches, without loading it, from JavaScript.
 // https://biolang.dev/docs/tutorials/streaming.html
-import { appendFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 const path = "many_reads.fastq";</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Open the file and take a few reads</h2>
@@ -255,22 +254,11 @@ print(f"first read with 70% GC {rich.id}")</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Keep the good reads, from file to file</h2>
         <p>Keep the reads with at least 60 bases and a mean quality of at least 25. They go straight into a new file, so even the result never has to fit in memory. A read that is too short is counted as short, whatever its quality.</p>
-        <p>BioLang runs as WebAssembly here and cannot write files. So you check each batch, and Node adds the good reads to the file.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
-let passed = 0, short = 0, low = 0;
-writeFileSync("good.fastq", "");
-for (const batch of batchesOf(path)) {
-  const long = batch.filter((r) =&gt; r.length &gt;= 60);
-  const good = long.filter((r) =&gt; bl.meanPhred(r.quality) &gt;= 25);
-  short += batch.length - long.length;
-  low += long.length - good.length;
-  passed += good.length;
-  appendFileSync("good.fastq", good.map((r) =&gt; `@${r.id}\n${r.seq}\n+\n${r.quality}\n`).join(""));
-}
-console.log(`kept ${passed} of ${passed + short + low}`);
-console.log(`too short ${short} low quality ${low}`);</code></pre>
+            <pre><code class="language-javascript">const result = bl.filterReads(path, "good.fastq", { min_len: 60, min_quality: 25 });
+console.log(`kept ${result.passed} of ${result.total}`);
+console.log(`too short ${result.too_short} low quality ${result.low_quality}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">total = short = low = 0
@@ -315,15 +303,8 @@ too short 4783 low quality 1874</code></pre>
         <p>Read the new file back and compare: as many reads as you kept, and none shorter than 60 bases.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/big_fastq.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">let saved = 0, savedBases = 0, shortest = Infinity;
-for (const batch of batchesOf("good.fastq")) {
-  for (const read of batch) {
-    saved += 1;
-    savedBases += read.length;
-    shortest = Math.min(shortest, read.length);
-  }
-}
-console.log(`reads ${saved} bases ${savedBases} shortest ${shortest}`);
+            <pre><code class="language-javascript">const stats = bl.fastqStats("good.fastq");
+console.log(`reads ${stats.n_reads} bases ${stats.total_bases} shortest ${stats.min_length}`);
 bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">

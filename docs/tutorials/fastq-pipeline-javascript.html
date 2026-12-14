@@ -55,7 +55,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files itself, so Node saves the result.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir fastq-qc
 cd fastq-qc
 npm init -y
@@ -80,10 +80,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// FASTQ quality control: check, trim, filter and save sequencing reads, from JavaScript.
 // https://biolang.dev/docs/tutorials/fastq-pipeline.html
-import { readFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 const sum = (numbers) =&gt; numbers.reduce((a, b) =&gt; a + b, 0);</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
@@ -150,10 +149,9 @@ starts GGATTAAGGGAAAGAGTTAT</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: Quality letters are scores</h2>
         <p>Each quality letter stands for a number: its character code less 33. That number is called a Phred score, and a higher one is better.</p>
-        <p>JavaScript can do this one by itself.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const scores = Array.from(first.quality, (letter) =&gt; letter.charCodeAt(0) - 33);
+            <pre><code class="language-javascript">const scores = bl.parseQual(first.quality);
 console.log(`letters ${first.quality.slice(0, 10)}`);
 console.log(`scores ${scores.slice(0, 10).join(" ")}`);</code></pre>
           </div>
@@ -331,14 +329,10 @@ GC content 49.64%</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Save the clean reads</h2>
         <p>Write the reads you kept to a new FASTQ file, and read it back to check. This is the file you would use from here on.</p>
-        <p>A FASTQ file has four lines for each read: its name, its bases, a <code>+</code>, and its quality.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/fastq_qc.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const text = kept.map((r) =&gt; `@${r.id}\n${r.seq}\n+\n${r.quality}\n`).join("");
-writeFileSync("clean.fastq", text);
-const saved = readFileSync("clean.fastq", "utf8");
-console.log(`saved ${bl.fastqStats(saved).n_reads} reads`);
+            <pre><code class="language-javascript">bl.writeFastq(kept, "clean.fastq");
+console.log(`saved ${bl.nrow(bl.readFastq("clean.fastq"))} reads`);
 bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">

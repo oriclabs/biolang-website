@@ -1,9 +1,8 @@
 // Comparing species: which ape is our closest relative? From JavaScript.
 // https://biolang.dev/docs/tutorials/multispecies.html
-import { writeFileSync } from "node:fs";
-import { BioLang, BioMatrixValue } from "biolang";
+import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 
 // Step 1: read the same gene of six species
 const genes = bl.readFasta("primate_cytb.fa").toRows();
@@ -25,11 +24,7 @@ console.log(`mitochondrial code ${proteins[0].length} letters, standard code ${b
 console.log(others.map((gene, i) => `${gene.id} ${bl.hammingDistance(proteins[0], proteins[i + 1])}`).join(", "));
 
 // Step 5: measure every pair
-const names = genes.map((gene) => gene.id);
-const shares = genes.flatMap((a) => genes.map((b) => bl.hammingDistance(a.seq, b.seq) / a.seq.length));
-const distances = new BioMatrixValue({
-  nrow: 6, ncol: 6, data: Float64Array.from(shares), rowNames: names, columnNames: names,
-});
+const distances = bl.distanceMatrix(bl.readAlignment("primate_cytb.fa"));
 console.log(`chimpanzee to gorilla ${distances.at(1, 2).toFixed(4)}`);
 
 // Step 6: build the tree
@@ -37,5 +32,5 @@ const tree = bl.toNewick(bl.treeLadderize(bl.treeReroot(bl.neighborJoining(dista
 console.log(tree.replace(/:[0-9.]+/g, ""));
 
 // Step 7: draw the tree
-writeFileSync("tree.svg", bl.phyloTree(tree, { title: "Cytochrome b of six primates" }));
+bl.saveSvg(bl.phyloTree(tree, { title: "Cytochrome b of six primates" }), "tree.svg");
 bl.dispose();

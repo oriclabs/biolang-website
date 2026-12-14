@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tumor scores in R — BioLang</title>
+  <meta name="description" content="Score two tumors in R: microsatellite instability from BAM files and tumor mutational burden from a MAF file, in ten short steps checked against Bioconductor.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tutorials/tumor-scores"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Tutorials</a><span class="mx-2">/</span>
+        <a href="tumor-scores.html" class="hover:text-violet-400">Tumor scores</a><span class="mx-2">/</span>
+        <span class="text-slate-300">R</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~20 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Tumor scores in R</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Two numbers say a lot about a tumor: how many of its short repeats have changed length, and how many mutations it has.
+          In ten steps you work out both for two patients, from the reads and from a list of mutations. The patients are made up.
+          These functions are for learning and research, and not for decisions about a real patient.
+        </p>
+
+        <p>
+          <strong>Choose your language:</strong>
+          <a href="tumor-scores.html">BioLang</a>, <a href="tumor-scores-python.html">Python</a>, <strong>R</strong>, <a href="tumor-scores-javascript.html">JavaScript</a>, <a href="tumor-scores-csharp.html">C#</a>, <a href="tumor-scores-go.html">Go</a>, <a href="tumor-scores-dart.html">Dart</a>, <a href="tumor-scores-c.html">C</a>
+        </p>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="scripts/tumor.R" download class="text-emerald-400 hover:underline">tumor.R</a> and its files
+            (<a href="scripts/tumor_reference.fa" download class="text-emerald-400 hover:underline">tumor_reference.fa</a>,
+            <a href="scripts/tumor_a.bam" download class="text-emerald-400 hover:underline">tumor_a.bam</a>,
+            <a href="scripts/normal_a.bam" download class="text-emerald-400 hover:underline">normal_a.bam</a>,
+            <a href="scripts/tumor_b.bam" download class="text-emerald-400 hover:underline">tumor_b.bam</a>,
+            <a href="scripts/normal_b.bam" download class="text-emerald-400 hover:underline">normal_b.bam</a>,
+            <a href="scripts/tumor_mutations.maf" download class="text-emerald-400 hover:underline">tumor_mutations.maf</a>,
+            <a href="scripts/tumor_panel.bed" download class="text-emerald-400 hover:underline">tumor_panel.bed</a>),
+            follow the installing steps below, and run it. Or read it
+            <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/workflows/tumor.R" class="text-emerald-400 hover:underline">on GitHub</a>.
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
+        <p>You need R 4.5 or later.</p>
+        <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+        <p>The seven files together are about 90 KB, and they are made up. Patient A's tumor cannot repair copying errors, and patient B's can.</p>
+        <p>Save the program as <code>tumor.R</code> and run it:</p>
+        <pre><code class="language-bash">Rscript tumor.R</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">How the answers are checked</h2>
+        <p>
+          The same ten steps are also written with Biostrings and GenomicAlignments, from Bioconductor. Every step below has a tab for each, so you can compare them. A test
+          runs all of them on Windows, macOS and Linux, and the R program must print exactly
+          <a href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">what those two print</a>.
+        </p>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Setup</h2>
+        <p>The program begins with this. The steps follow it, in order.</p>
+        <pre><code class="language-r"># Two scores of a tumor, from R: how many of its repeats changed, and how many mutations it has.
+# https://biolang.dev/docs/tutorials/tumor-scores.html
+library(biolang)
+
+show &lt;- function(burdens) cat(sprintf("%s %d %.1f\n", burdens$sample, burdens$mutations, burdens$burden), sep = "")</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Find the short repeats</h2>
+        <p>A repeat is a short piece written many times in a row, such as <code>CACACACACA</code>. The machinery that copies DNA easily slips on one, and normally a repair system corrects it. Where that repair is broken, as in Lynch syndrome and some tumors, the repeats change length. The reference here is 30 short pieces with one repeat each.</p>
+        <p><code>bl$microsatellites</code> gives a data frame.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">sites &lt;- bl$microsatellites("tumor_reference.fa") # a data frame
+cat(sprintf("%d repeats\n", nrow(sites)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">suppressPackageStartupMessages({
+  library(Biostrings)
+  library(GenomicAlignments)
+})
+
+# The length of each read's letters over a repeat, for the reads that reach 5
+# bases past it on both sides.
+lengths_over &lt;- function(reads, name, start, end) {
+  reads &lt;- reads[seqnames(reads) == name &amp; start(reads) &lt;= start - 5 &amp; end(reads) &gt;= end + 5]
+  first &lt;- start - start(reads) + 1
+  changes &lt;- vapply(seq_along(reads), function(i) {
+    ops &lt;- explodeCigarOps(cigar(reads)[i])[[1]]
+    n &lt;- explodeCigarOpLengths(cigar(reads)[i])[[1]]
+    sum(n[ops == "I"]) - sum(n[ops == "D"])
+  }, 0)
+  end - start + 1 + changes
+}
+
+score &lt;- function(tumor_bam, normal_bam, sites) {
+  tumor &lt;- readGAlignments(tumor_bam)
+  normal &lt;- readGAlignments(normal_bam)
+  for (i in seq_len(nrow(sites))) {
+    s &lt;- sites[i, ]
+    a &lt;- lengths_over(tumor, s$chrom, s$start, s$end)
+    b &lt;- lengths_over(normal, s$chrom, s$start, s$end)
+    counts &lt;- table(rep(c("tumor", "normal"), c(length(a), length(b))), c(a, b))
+    sites$tumor[i] &lt;- mean(a)
+    sites$normal[i] &lt;- mean(b)
+    sites$p[i] &lt;- if (ncol(counts) &gt; 1) suppressWarnings(chisq.test(counts, correct = FALSE)$p.value) else 1
+  }
+  changed &lt;- p.adjust(sites$p, "BH") &lt; 0.05
+  list(sites = sites, unstable = sum(changed), tested = nrow(sites), score = 100 * mean(changed))
+}
+
+reference &lt;- readDNAStringSet("tumor_reference.fa")
+repeats &lt;- "([ACGT])\\1{9,}|([ACGT]{2})\\2{4,}|([ACGT]{3})\\3{4,}|([ACGT]{4})\\4{4,}|([ACGT]{5})\\5{4,}"
+sites &lt;- do.call(rbind, lapply(names(reference), function(name) {
+  hits &lt;- gregexpr(repeats, as.character(reference[[name]]), perl = TRUE)[[1]]
+  if (hits[1] &lt; 0) return(NULL)
+  units &lt;- apply(attr(hits, "capture.length"), 1, max)
+  starts &lt;- as.integer(hits)
+  data.frame(chrom = name, start = starts, end = starts + attr(hits, "match.length") - 1,
+             unit = substring(as.character(reference[[name]]), starts, starts + units - 1))
+}))
+cat(nrow(sites), "repeats\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">30 repeats</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: See how long their units are</h2>
+        <p>The repeated part, the unit, can be a single letter or a few. A single letter counts here from 10 copies on, and a longer unit from 5.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">cat(sprintf("unit of %d: %d\n", 1:4, tabulate(nchar(sites$unit), 4)), sep = "")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("unit of %d: %d\n", 1:4, tabulate(nchar(sites$unit), 4)), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">unit of 1: 14
+unit of 2: 11
+unit of 3: 2
+unit of 4: 3</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3: Compare the first tumor with blood</h2>
+        <p>Your repeats may be longer or shorter than the reference, so a tumor is compared with the blood of the same person. For each repeat the reads are sorted by how long it is in them, and a test says whether tumor and blood differ. The score is the percentage that changed.</p>
+        <p><code>bl$msi_score</code> gives a list. Its <code>sites</code> is a data frame with a row for each repeat.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">a &lt;- bl$msi_score("tumor_a.bam", "normal_a.bam", sites)
+cat(sprintf("patient A: %d of %d repeats changed, score %.1f\n", a$unstable, a$tested, a$score))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">a &lt;- score("tumor_a.bam", "normal_a.bam", sites)
+cat(sprintf("patient A: %d of %d repeats changed, score %.1f\n", a$unstable, a$tested, a$score))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">patient A: 13 of 30 repeats changed, score 43.3</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4: See what happened to them</h2>
+        <p>The average length in the blood, and then in the tumor. All three became shorter. The averages are not whole numbers because the cells of a tumor don't all have the same length, and some of them are normal cells.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">shortest &lt;- head(a$sites[order(a$sites$tumor_length - a$sites$normal_length), ], 3)
+cat(sprintf("%s %s: %.1f to %.1f bases\n", shortest$chrom, shortest$unit,
+            shortest$normal_length, shortest$tumor_length), sep = "")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">shortest &lt;- a$sites[order(a$sites$tumor - a$sites$normal), ][1:3, ]
+cat(sprintf("%s %s: %.1f to %.1f bases\n", shortest$chrom, shortest$unit, shortest$normal, shortest$tumor), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">repeat29 AGAT: 27.7 to 22.6 bases
+repeat28 AGAT: 19.7 to 15.4 bases
+repeat27 AAT: 17.8 to 14.0 bases</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5: Do the same for the second patient</h2>
+        <p>None changed, so the repair works in this tumor.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">b &lt;- bl$msi_score("tumor_b.bam", "normal_b.bam", sites)
+cat(sprintf("patient B: %d of %d repeats changed, score %.1f\n", b$unstable, b$tested, b$score))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">b &lt;- score("tumor_b.bam", "normal_b.bam", sites)
+cat(sprintf("patient B: %d of %d repeats changed, score %.1f\n", b$unstable, b$tested, b$score))</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">patient B: 0 of 30 repeats changed, score 0.0</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6: Read the mutations</h2>
+        <p>A MAF file has one line for each mutation, with the gene, what it does to the protein, and how many reads show it. This one has both tumors.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">mutations &lt;- bl$read_tsv("tumor_mutations.maf")
+cat(sprintf("%d mutations\n", nrow(mutations)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">mutations &lt;- read.delim("tumor_mutations.maf")
+cat(nrow(mutations), "mutations\n")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">88 mutations</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7: Count them for each million bases</h2>
+        <p>The number of mutations alone says little: the more you read, the more you find. So it is divided by the size of the regions that were read, here 1.1 million bases. Only mutations in those regions that change a protein count.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">panel &lt;- bl$read_bed("tumor_panel.bed")
+show(bl$mutation_burden(mutations, panel))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">bed &lt;- read.delim("tumor_panel.bed", header = FALSE)
+panel &lt;- reduce(GRanges(bed$V1, IRanges(bed$V2 + 1, bed$V3)))
+at &lt;- GRanges(mutations$Chromosome, IRanges(mutations$Start_Position, width = 1))
+mutations &lt;- mutations[at %over% panel, ]
+changes &lt;- c("Missense_Mutation", "Nonsense_Mutation", "Frame_Shift_Del")
+burden &lt;- function(rows) {
+  counts &lt;- table(factor(rows$Tumor_Sample_Barcode, c("A", "B")))
+  per_million &lt;- counts / (sum(width(panel)) / 1e6)
+  cat(sprintf("%s %d %.1f\n", names(counts), counts, per_million), sep = "")
+  invisible(per_million)
+}
+burden(mutations[mutations$Variant_Classification %in% changes, ])</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">A 57 51.8
+B 5 4.5</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8: Leave out the doubtful ones</h2>
+        <p>A mutation seen in two reads of 200 may be an error of the machine. With at least 25 reads at the place, and the change in 5% of them, 12 of patient A's are gone and none of patient B's. The limits change the result, so always give them with the number.</p>
+        <p>The options are a list.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">sure &lt;- bl$mutation_burden(mutations, panel, list(min_depth = 25, min_vaf = 0.05))
+show(sure)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">sure &lt;- mutations[mutations$t_depth &gt;= 25 &amp; mutations$t_alt_count / mutations$t_depth &gt;= 0.05, ]
+per_million &lt;- burden(sure[sure$Variant_Classification %in% changes, ])</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">A 45 40.9
+B 5 4.5</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Count the silent ones too</h2>
+        <p>Some laboratories also count mutations that leave the protein as it is, because they come from the same errors. Their numbers are higher, so compare a tumor only with others that were counted the same way.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">show(bl$mutation_burden(mutations, panel, list(count = "coding", min_depth = 25, min_vaf = 0.05)))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">burden(sure[sure$Variant_Classification %in% c(changes, "Silent"), ])</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">A 61 55.5
+B 5 4.5</code></pre>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 10: Put both together</h2>
+        <p>Many changed repeats and many mutations often go together: when the repair is broken, errors stay everywhere. Such tumors often respond to drugs that help the immune system to see them. The limit of 10 for both scores is a common one, but a laboratory chooses its own with samples it knows.</p>
+        <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/tumor.txt">
+          <div class="code-tab-pane" data-lang="R">
+            <pre><code class="language-r">cat(sprintf("patient %s: repeats %s, mutations %s\n", c("A", "B"),
+            ifelse(c(a$score, b$score) &gt;= 10, "unstable", "stable"),
+            ifelse(sure$burden &gt;= 10, "many", "few")), sep = "")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r">cat(sprintf("patient %s: repeats %s, mutations %s\n", c("A", "B"),
+            ifelse(c(a$score, b$score) &gt;= 10, "unstable", "stable"),
+            ifelse(per_million &gt;= 10, "many", "few")), sep = "")</code></pre>
+          </div>
+        </div>
+        <p>It prints:</p>
+        <pre><code class="language-plaintext">patient A: repeats unstable, mutations many
+patient B: repeats stable, mutations few</code></pre>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Want to know more?</h3>
+          <ul class="text-slate-400 text-sm">
+            <li>Next: <a href="../bio/tumors.html" class="text-violet-400 hover:underline">Tumor samples</a>, with every option of these functions.</li>
+            <li><a href="../tools/r.html" class="text-violet-400 hover:underline">The R guide</a>: values, errors and a small analysis.</li>
+            <li><a href="../tools/r-builtins.html" class="text-violet-400 hover:underline">Every function you can call from R</a></li>
+            <li><a href="https://github.com/oriclabs/biolang-samples#samples" class="text-violet-400 hover:underline">More than 30 samples</a>: file formats, statistics, differential expression and more.</li>
+            <li><a href="index.html" class="text-violet-400 hover:underline">More tutorials</a>, written in BioLang.</li>
+          </ul>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="knowledge-graphs-r.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Knowledge graphs</a>
+        <a href="index.html" class="text-violet-400 hover:text-violet-300 text-sm">All Tutorials &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

@@ -37,7 +37,7 @@
           <tbody>
             <tr><td><code>seq1</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>First sequence</td></tr>
             <tr><td><code>seq2</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>Second sequence</td></tr>
-            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code> (or <code>"sw"</code>), <code>"semiglobal"</code> (or <code>"sg"</code>; end gaps of both sequences are free), <code>"overlap"</code>, or <code>"fitting"</code> (all of <code>seq2</code> against a window of <code>seq1</code>). Any other string, <code>"semi"</code> included, runs a global alignment.</td></tr>
+            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code> (or <code>"sw"</code>), <code>"semiglobal"</code> (or <code>"sg"</code>; end gaps of both sequences are free), <code>"overlap"</code>, or <code>"fitting"</code> (all of <code>seq2</code> against a window of <code>seq1</code>). Any other string is an error.</td></tr>
             <tr><td><code>match</code></td><td>Int</td><td><code>2</code></td><td>Score for a matching base or residue</td></tr>
             <tr><td><code>mismatch</code></td><td>Int</td><td><code>-1</code></td><td>Score for a mismatch</td></tr>
             <tr><td><code>gap</code></td><td>Int</td><td><code>-2</code></td><td>Score for each gap position</td></tr>
@@ -45,6 +45,10 @@
             <tr><td><code>matrix</code></td><td>Str</td><td><code>nil</code></td><td><code>"blosum62"</code>, <code>"blosum45"</code> or <code>"pam250"</code>, used instead of <code>match</code> and <code>mismatch</code></td></tr>
           </tbody>
         </table>
+        <p>
+          The settings can also be a record, which names only those you change (from 1.10):
+        </p>
+        <pre><code class="language-biolang">align(protein"HEAGAWGHEE", protein"PAWHEAE", {matrix: "blosum62", gap: -1, gap_open: -10})</code></pre>
         <p>Returns a record:</p>
         <table>
           <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>

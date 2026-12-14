@@ -1,0 +1,46 @@
+# Two scores of a tumor: how many of its repeats changed, and how many mutations it has.
+# https://biolang.dev/docs/tutorials/tumor-scores.html
+
+# Step 1: the repeats of the reference
+let sites = microsatellites("tumor_reference.fa")
+println(f"{nrow(sites)} repeats")
+
+# Step 2: how long their units are
+for n in [1, 2, 3, 4] {
+  println(f"unit of {n}: {sites |> filter(|s| len(s.unit) == n) |> nrow()}")
+}
+
+# Step 3: patient A's tumor beside the same patient's blood
+let a = msi_score("tumor_a.bam", "normal_a.bam", sites)
+println(f"patient A: {a.unstable} of {a.tested} repeats changed, score {a.score:.1f}")
+
+# Step 4: the repeats that became shortest
+let shortened = a.sites |> mutate("lost", |s| s.normal_length - s.tumor_length) |> sort_by(|s| -s.lost)
+for s in shortened |> take(3) {
+  println(f"{s.chrom} {s.unit}: {s.normal_length:.1f} to {s.tumor_length:.1f} bases")
+}
+
+# Step 5: patient B
+let b = msi_score("tumor_b.bam", "normal_b.bam", sites)
+println(f"patient B: {b.unstable} of {b.tested} repeats changed, score {b.score:.1f}")
+
+# Step 6: the mutations found in both tumors
+let mutations = read_tsv("tumor_mutations.maf")
+println(f"{nrow(mutations)} mutations")
+
+# Step 7: mutations that change a protein, for each million bases read
+let show = |burdens| burdens |> each(|r| println(f"{r.sample} {r.mutations} {r.burden:.1f}"))
+let panel = read_bed("tumor_panel.bed")
+show(mutation_burden(mutations, panel))
+
+# Step 8: only those with enough reads to be sure
+let sure = mutation_burden(mutations, panel, {min_depth: 25, min_vaf: 0.05})
+show(sure)
+
+# Step 9: the silent ones as well, as some laboratories count
+show(mutation_burden(mutations, panel, {count: "coding", min_depth: 25, min_vaf: 0.05}))
+
+# Step 10: both scores together
+for [name, score, burden] in [["A", a.score, sure[0].burden], ["B", b.score, sure[1].burden]] {
+  println(f"patient {name}: repeats {if score >= 10 { "unstable" } else { "stable" }}, mutations {if burden >= 10 { "many" } else { "few" }}")
+}

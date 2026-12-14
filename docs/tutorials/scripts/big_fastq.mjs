@@ -1,9 +1,8 @@
 // A big FASTQ file: go through it in batches, without loading it, from JavaScript.
 // https://biolang.dev/docs/tutorials/streaming.html
-import { appendFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 const path = "many_reads.fastq";
 
 // Step 1: open the file and take a few reads
@@ -54,28 +53,11 @@ for (const batch of batchesOf(path)) {
 }
 
 // Step 5: keep the good reads, from file to file
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-let passed = 0, short = 0, low = 0;
-writeFileSync("good.fastq", "");
-for (const batch of batchesOf(path)) {
-  const long = batch.filter((r) => r.length >= 60);
-  const good = long.filter((r) => bl.meanPhred(r.quality) >= 25);
-  short += batch.length - long.length;
-  low += long.length - good.length;
-  passed += good.length;
-  appendFileSync("good.fastq", good.map((r) => `@${r.id}\n${r.seq}\n+\n${r.quality}\n`).join(""));
-}
-console.log(`kept ${passed} of ${passed + short + low}`);
-console.log(`too short ${short} low quality ${low}`);
+const result = bl.filterReads(path, "good.fastq", { min_len: 60, min_quality: 25 });
+console.log(`kept ${result.passed} of ${result.total}`);
+console.log(`too short ${result.too_short} low quality ${result.low_quality}`);
 
 // Step 6: check the new file
-let saved = 0, savedBases = 0, shortest = Infinity;
-for (const batch of batchesOf("good.fastq")) {
-  for (const read of batch) {
-    saved += 1;
-    savedBases += read.length;
-    shortest = Math.min(shortest, read.length);
-  }
-}
-console.log(`reads ${saved} bases ${savedBases} shortest ${shortest}`);
+const stats = bl.fastqStats("good.fastq");
+console.log(`reads ${stats.n_reads} bases ${stats.total_bases} shortest ${stats.min_length}`);
 bl.dispose();

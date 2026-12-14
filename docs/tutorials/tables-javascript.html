@@ -55,7 +55,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files itself, so Node saves the result.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir gene-table
 cd gene-table
 npm init -y
@@ -80,10 +80,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// Working with tables: choose, filter, sort, group, join and save, from JavaScript.
 // https://biolang.dev/docs/tutorials/tables.html
-import { readFileSync, writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();</code></pre>
+const bl = await BioLang.create({ write: true });</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the file</h2>
         <p>Each row is a gene. It has the gene's level in three samples, whether the gene belongs to the treatment or the control group, and two results of a test. Load the table and look at its size, its columns and its first row.</p>
@@ -307,16 +306,13 @@ wide rows 10</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Put it together and save</h2>
         <p>Take the treated genes, highest mean first, keep three columns and save them as a CSV file. Read it back to check.</p>
-        <p>A CSV file is lines of text with commas between the values.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/tables/gene_table.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">const treated = bl.filter(withMean, (r) =&gt; r.condition === "treatment");
 const result = bl.select(bl.arrange(treated, "-mean"), "gene", "mean", "pvalue");
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = result.toRows().map((r) =&gt; `${r.gene},${r.mean},${r.pvalue}`);
-writeFileSync("treated.csv", ["gene,mean,pvalue", ...lines].join("\n") + "\n");
-const saved = readFileSync("treated.csv", "utf8").trimEnd().split("\n").slice(1);
-console.log(`saved ${saved.length} rows, highest ${saved[0].split(",")[0]}`);
+bl.writeCsv(result, "treated.csv");
+const saved = bl.readCsv("treated.csv");
+console.log(`saved ${bl.nrow(saved)} rows, highest ${bl.col(saved, "gene")[0]}`);
 bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="pandas">

@@ -38,7 +38,7 @@ const LANGUAGES = [
     needs: "You need R 4.5 or later.",
     install: () => ["r", 'install.packages("biolang",\n  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))'], run: (t) => ["bash", `Rscript ${t.file}.R`] },
   { key: "javascript", name: "JavaScript", hl: "javascript", source: (t) => `javascript/${t.area}/${t.file}.mjs`, download: (t) => `${t.file}.mjs`,
-    needs: (t) => `You need Node.js 18 or later. ${t.javascript}`,
+    needs: (t) => `You need Node.js 18 or later. ${t.javascript ?? "It also works in TypeScript and in a web page."}`,
     install: (t) => ["bash", `mkdir ${t.project}\ncd ${t.project}\nnpm init -y\nnpm install biolang`],
     place: (t) => `Save the program as <code>${t.file}.mjs</code> in that folder and run it. The name must end in <code>.mjs</code>: in a <code>.js</code> file, Node stops with <em>Cannot use import statement outside a module</em>, unless you first run <code>npm pkg set type=module</code>.`, run: (t) => ["bash", `node ${t.file}.mjs`] },
   { key: "csharp", name: "C#", hl: "csharp", source: (t) => `dotnet/${pascal(t.area)}/${pascal(t.file)}.cs`, download: (t) => `${pascal(t.file)}.cs`,
@@ -123,7 +123,7 @@ const TUTORIALS = [
   {
     slug: "fastq-pipeline", title: "FASTQ quality control", area: "formats", file: "fastq_qc", project: "fastq-qc", data: "reads.fastq", dataName: "the reads", cLibraries: " -lm",
     description: (name) => `Check, trim, filter and save sequencing reads in ${name}, in nine short steps, with every answer checked against Biopython and Bioconductor.`,
-    javascript: "The package cannot write files itself, so Node saves the result.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `A sequencing machine reads millions of short pieces of DNA, and some of them come out badly. Before
           you use them, you check how good they are, cut off the bad ends and leave out the worst. In nine
           steps you do that for 200 reads and save the good ones to a new file.`,
@@ -147,9 +147,7 @@ const TUTORIALS = [
       python: { 1: "<code>read_fastq()</code> gives a table, and <code>to_dicts()</code> turns it into a list with one dictionary per read." },
       r: { 1: "<code>read_fastq()</code> gives an ordinary data frame, one row per read.",
         4: "<code>bl$mean_phred</code> is an R function, so <code>vapply()</code> can call it on every read; <code>numeric(1)</code> says that each answer is one number." },
-      javascript: { 1: "<code>toRows()</code> gives one object per read.",
-        2: "JavaScript can do this one by itself.",
-        9: "A FASTQ file has four lines for each read: its name, its bases, a <code>+</code>, and its quality." },
+      javascript: { 1: "<code>toRows()</code> gives one object per read." },
       csharp: { 1: "<code>ReadFastq</code> gives a table. Its columns hold JSON values, and a DNA sequence is <code>{\"$dna\": \"ATG\"}</code>.",
         9: "<code>Wire.Columns</code> makes a table from arrays." },
       go: { 1: "<code>Records()</code> gives one map per read. The program keeps them in a <code>read</code> struct, which the setup defines.",
@@ -165,7 +163,7 @@ const TUTORIALS = [
   {
     slug: "tables", title: "Working with tables", area: "tables", file: "gene_table", project: "gene-table", data: "expression.csv", dataName: "the table",
     description: (name) => `Choose, filter, sort, group, join, reshape and save a table of genes in ${name}, in nine short steps, with every answer checked against pandas and Bioconductor.`,
-    javascript: "The package cannot write files itself, so Node saves the result.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `Much of bioinformatics is tables: genes in the rows, samples in the columns. In nine steps you take a
           small table of ten genes and choose, filter, sort, group, join and reshape it, then save the
           genes you want to a new file.`,
@@ -194,8 +192,7 @@ const TUTORIALS = [
         5: "<code>row_means()</code> takes a matrix of numbers. <code>$</code> adds a column to a data frame, as always in R." },
       javascript: { 1: "<code>toRows()</code> gives one object per row.",
         3: "The rule is a function of your own. It gets one row at a time.",
-        5: "<code>mutate()</code> adds a column with what your function gives for each row.",
-        9: "A CSV file is lines of text with commas between the values." },
+        5: "<code>mutate()</code> adds a column with what your function gives for each row." },
       csharp: { 1: "<code>Print</code>, from the setup, writes a line for each row.",
         5: "<code>Wire.Columns</code> makes a table from arrays, and <code>BindCols</code> puts two tables side by side." },
       go: { 1: "<code>rows</code>, from the setup, gives one map per row. <code>ReadCsv</code> can return more than one type, so <code>.(biolang.Table)</code> says which one this is.",
@@ -251,7 +248,7 @@ const TUTORIALS = [
   {
     slug: "variant-analysis", title: "Variants", area: "formats", file: "patient_variants", project: "variants", data: "patient.vcf", dataName: "the variants",
     description: (name) => `Read a VCF file, count, filter, place variants in genes and save the good ones in ${name}, in nine short steps, with every answer checked against pandas and Bioconductor.`,
-    javascript: "The package cannot write files itself, so Node saves the result.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `A variant is a place where someone's DNA differs from the reference genome. A variant caller writes
           them to a VCF file, good and doubtful ones together. In nine steps you read such a file, keep the
           variants you can trust, and find the genes they are in.`,
@@ -280,8 +277,7 @@ const TUTORIALS = [
         8: "The <code>L</code> makes a whole number, which is what positions are." },
       javascript: { 1: "<code>toRows()</code> gives one object per row.",
         2: "<code>alleles</code>, in the setup, makes a variant for each new allele, and <code>isSnp()</code> and <code>isIndel()</code> say what it is.",
-        6: "<code>countBy()</code> gives an array of objects with a <code>key</code> and a <code>count</code>, most frequent first.",
-        9: "A VCF file is lines of text with tabs between the values." },
+        6: "<code>countBy()</code> gives an array of objects with a <code>key</code> and a <code>count</code>, most frequent first." },
       csharp: { 6: "<code>CountBy</code> gives records with a <code>key</code> and a <code>count</code>, most frequent first. <code>Counts</code>, in the setup, makes one line of them." },
       go: { 1: "<code>rows</code>, from the setup, gives one map per row.",
         6: "<code>CountBy</code> gives maps with a <code>key</code> and a <code>count</code>, most frequent first. <code>counts</code>, in the setup, makes one line of them.",
@@ -297,7 +293,7 @@ const TUTORIALS = [
   {
     slug: "rnaseq-de", title: "RNA-seq", area: "workflows", file: "steroid_genes", project: "rnaseq", data: "airway_counts.tsv", data2: "airway_samples.tsv", dataName: "the data", cLibraries: " -lm",
     description: (name) => `Find the genes a steroid switches on or off in a real RNA-seq study in ${name}, in nine short steps, with every answer checked against limma and SciPy.`,
-    javascript: "The package cannot write files itself, so Node saves the result.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `Many asthma inhalers contain a steroid. Which genes does it switch on or off in the muscle of the airways?
           <a href="https://doi.org/10.1371/journal.pone.0099625">Himes and colleagues (2014)</a> grew muscle cells from
           four people, treated half of each with the steroid dexamethasone, and counted the RNA of every gene. In nine
@@ -341,7 +337,7 @@ const TUTORIALS = [
   {
     slug: "protein-analysis", title: "Proteins", area: "sequences", file: "haemoglobin", project: "proteins", data: "haemoglobin.fasta", dataName: "the proteins",
     description: (name) => `Weigh a protein, find its cysteines, make the sickle cell change and compare human with mouse in ${name}, in nine short steps, with every answer checked against Biopython and Bioconductor.`,
-    javascript: "The package cannot write files itself, so Node saves the result.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `Haemoglobin carries oxygen in your blood. It is built from two alpha and two beta chains. In sickle cell
           disease a single amino acid of the beta chain is different. In nine steps you read the chains, measure them,
           make that change yourself, and compare them with each other and with a mouse's.`,
@@ -377,7 +373,7 @@ const TUTORIALS = [
   {
     slug: "enrichment", title: "Enrichment", area: "workflows", file: "pathways", project: "enrichment", data: "steroid_results.csv", data2: "reactome.gmt", dataName: "the data",
     description: (name) => `Find which of 1,567 pathways a steroid turns down in ${name}, with the hypergeometric test in nine short steps, every answer checked against SciPy and R.`,
-    javascript: "The package has no reader for pathway files and no ready-made enrichment test, so Node reads the file and you write the test yourself, in a few lines.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `The RNA-seq tutorial ended with a list of genes that a steroid changes in the muscle of the airways. A list
           of genes is hard to read. Enrichment asks which pathways it touches more often than chance would. In nine steps
           you test it against the pathways of <a href="https://reactome.org/">Reactome</a>.`,
@@ -403,7 +399,7 @@ const TUTORIALS = [
         7: "<code>enrich()</code> takes the genes, the pathways and the size of the background, and gives a table with the best first." },
       r: { 6: "The L in <code>1L</code> makes a whole number in R.",
         7: "<code>enrich()</code> takes the genes, the pathways and the size of the background, and gives a data frame with the best first." },
-      javascript: { 7: "<code>pAdjust()</code> with <code>\"bh\"</code> is the Benjamini-Hochberg correction." },
+      javascript: { 3: "<code>readGmt()</code> gives an object with an array of genes for each pathway.", 4: "A <code>Set</code> makes looking up a gene fast." },
       csharp: { 3: "A map is JSON with its values under <code>$map</code>.",
         7: "<code>Enrich</code> takes the genes, the pathways and the size of the background, and gives a table with the best first." },
       go: { 4: "<code>among</code> and <code>setOf</code> are in the setup.",
@@ -418,7 +414,7 @@ const TUTORIALS = [
   {
     slug: "visualization", title: "Plots", area: "visualization", file: "steroid_plots", project: "plots", data: "steroid_results.csv", data2: "steroid_levels.csv", dataName: "the data", cLibraries: " -lm",
     description: (name) => `Draw a histogram, a volcano plot, a heatmap and a box plot of a real RNA-seq study in ${name}, in five short steps, every number checked against pandas and R.`,
-    javascript: "The package cannot write files, so Node saves the pictures.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `A table of 14,981 genes is too much to read, but a picture of it is not. In five steps you draw the results of
           the RNA-seq tutorial four ways: a histogram, a volcano plot, a heatmap and a box plot. Each picture is an
           SVG file, which a browser opens and which stays sharp at any size.`,
@@ -460,7 +456,7 @@ const TUTORIALS = [
   {
     slug: "multispecies", title: "Comparing species", area: "sequences", file: "apes", project: "apes", data: "primate_cytb.fa", dataName: "the genes",
     description: (name) => `Find our closest relative among the apes in ${name}: compare one gene of six primates, translate it and build a tree, in seven short steps checked against Biopython and ape.`,
-    javascript: "The package has no distance matrix of its own, so you fill one in two lines, and Node saves the picture.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `Species that split recently have had less time to become different. So the same gene, read in several species,
           tells you how they are related. In seven steps you compare one gene of a human, four apes and a macaque, and
           build the tree.`,
@@ -497,7 +493,7 @@ const TUTORIALS = [
   {
     slug: "streaming", title: "Streaming", area: "formats", file: "big_fastq", project: "big-fastq", data: "many_reads.fastq", dataName: "the reads",
     description: (name) => `Go through a FASTQ file that is too big to load in ${name}: read it in batches, stop early, and filter from file to file, in six short steps checked against Biopython and ShortRead.`,
-    javascript: "The package cannot write files, so you filter each batch yourself and Node saves it.",
+    javascript: "BioLang writes files only in a session opened with <code>write: true</code>.",
     intro: `A sequencing run can be larger than your computer's memory. You can still work with it if you never load it whole:
           take some reads, use them, let them go, and take the next ones. In six steps you go through a file in batches,
           stop early, and filter it into a new file.`,
@@ -518,7 +514,7 @@ const TUTORIALS = [
     notes: {
       python: { 1: "<code>bl.stream_take</code> gives a list of dicts.", 4: "A stream also works in a <code>for</code> loop, one read at a time." },
       r: { 1: "<code>bl$stream_take</code> gives a list with one list for each read. Write whole numbers as <code>3L</code>.", 4: "R asks for 1,000 reads at a time here, because a call for every read would be slow." },
-      javascript: { 1: "A read is an object, with its letters in <code>seq</code>. BioLang keeps the stream until you call <code>dispose</code>.", 2: "The generator <code>batchesOf</code> is used in every step after this one. Its <code>finally</code> also runs when a loop stops early. Results over 1 MB stay inside BioLang and come back as a handle, so keep the batches small enough: 2,000 reads of 75 bases are about half of that.", 5: "BioLang runs as WebAssembly here and cannot write files. So you check each batch, and Node adds the good reads to the file." },
+      javascript: { 1: "A read is an object, with its letters in <code>seq</code>. BioLang keeps the stream until you call <code>dispose</code>.", 2: "The generator <code>batchesOf</code> is used in every step after this one. Its <code>finally</code> also runs when a loop stops early. Results over 1 MB stay inside BioLang and come back as a handle, so keep the batches small enough: 2,000 reads of 75 bases are about half of that." },
       csharp: { 1: "<code>BatchesOf</code>, in the setup, gives one batch after another. A read is JSON.", 4: "<code>First</code> stops asking for batches when it has found its read." },
       go: { 1: "<code>must</code> and <code>inBatches</code> are in the setup. A read is a <code>map[string]any</code>.", 4: "Return <code>false</code> to stop." },
       dart: { 1: "<code>batchesOf</code>, in the setup, gives one batch after another. A read is a <code>Map</code>.", 4: "<code>break</code> ends the loop, and no more batches are read." },
@@ -528,7 +524,7 @@ const TUTORIALS = [
   {
     slug: "databases", title: "Databases", area: "formats", file: "databases", project: "databases",
     description: (name) => `Query NCBI, Ensembl, UniProt, KEGG and PDB from ${name}: follow the mutation behind sickle cell from the gene to the protein's structure, in ten short steps checked against Biopython and Bioconductor.`,
-    javascript: "The package has no functions for databases, so you ask their web addresses with <code>fetch</code>, and BioLang translates the sequences.",
+    javascript: "BioLang asks the databases through <code>curl</code>, which Windows 10 and later, macOS and most Linux systems have.",
     intro: `What is known about a gene is spread over many public databases. In ten steps you follow one mutation through them:
           the change of a single base that causes sickle cell disease. You start with a gene's name, and end with the structure
           of the changed protein and the paper of 1956 that found the difference. You need an internet connection.`,
@@ -555,7 +551,7 @@ const TUTORIALS = [
     notes: {
       python: { 1: "<code>bl.ncbi_summary</code> gives a list of dicts, with the fields NCBI sends.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein." },
       r: { 1: "<code>bl$ncbi_summary</code> gives a list with one list for each gene.", 5: "<code>function</code> is a word of R itself, so write <code>entry[[\"function\"]]</code>." },
-      javascript: { 1: "<code>ask</code> and <code>json</code>, in the setup, fetch an address. The search gives its numbers in <code>esearchresult.idlist</code>.", 2: "Ensembl adds a version to the name of a transcript, such as <code>.4</code>. The other databases don't want it.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein.", 9: "KEGG answers with text, not JSON, so read it line by line." },
+      javascript: { 1: "<code>bl.ncbiSummary</code> gives an array of objects, with the fields NCBI sends.", 4: "<code>bl.dna</code> makes a sequence of the letters, and <code>bl.translate</code> a protein." },
       csharp: { 1: "The answers are JSON: <code>item[\"name\"]</code> gives a field.", 4: "<code>bl.Dna</code> makes a sequence of the letters, and <code>bl.Translate</code> a protein." },
       go: { 1: "<code>must</code> is in the setup. A gene is a <code>map[string]any</code>.", 4: "<code>biolang.DNA</code> makes a sequence of the letters, and <code>Translate</code> a protein." },
       dart: { 1: "The answers are lists of maps.", 4: "<code>Dna</code> makes a sequence of the letters, and <code>translate</code> a protein." },
@@ -573,8 +569,8 @@ const TUTORIALS = [
     before: () => `        <p>The file holds 29 interactions between 19 human proteins, from <a href="https://string-db.org/" class="text-violet-400 hover:underline">STRING</a> 12.0 (CC BY 4.0).
           All of them are physical: the two proteins touch. The score says how sure STRING is, and here it is always 0.9 or more.</p>\n`,
     back: (key) => [`databases-${key}.html`, "Databases"],
-    next: () => 'Next: more <a href="index.html" class="text-violet-400 hover:underline">tutorials</a>, written in BioLang.',
-    forward: () => ["index.html", "All Tutorials"],
+    next: (key) => `Next: <a href="tumor-scores-${key}.html" class="text-violet-400 hover:underline">Tumor scores</a>, where you score two tumors by their repeats and their mutations.`,
+    forward: (key) => [`tumor-scores-${key}.html`, "Tumor scores"],
     steps: [
       ["Read which proteins touch each other", 1, "Each line of the file has two proteins and a score."],
       ["Make a graph of the surest ones", 1, "With a score of at least 0.95, 22 interactions are left. Adding one also adds its two proteins, so the graph needs nothing else, and all 19 proteins are still in it."],
@@ -595,6 +591,40 @@ const TUTORIALS = [
       go: { 2: "<code>build</code> and <code>show</code> are in the setup. <code>AddEdge</code> leaves a graph as it is and gives a new one, so keep what it gives.", 10: "Where there is no way, <code>ShortestPath</code> gives <code>nil</code>." },
       dart: { 2: "A graph is a plain map. <code>bl.addEdge</code> leaves it as it is and gives a new one, which <code>fold</code> hands to the next row." },
       c: { 2: "<code>build</code>, <code>show</code> and <code>print_size</code> are in the setup. <code>add_edge</code> gives a new graph, so free the old one.", 10: "Where there is no way, <code>shortest_path</code> gives <code>null</code>." },
+    },
+  },
+  {
+    slug: "tumor-scores", title: "Tumor scores", area: "workflows", file: "tumor", project: "tumor-scores", data: "tumor_reference.fa",
+    files: ["tumor_a.bam", "normal_a.bam", "tumor_b.bam", "normal_b.bam", "tumor_mutations.maf", "tumor_panel.bed"],
+    description: (name) => `Score two tumors in ${name}: microsatellite instability from BAM files and tumor mutational burden from a MAF file, in ten short steps checked against Bioconductor.`,
+    intro: `Two numbers say a lot about a tumor: how many of its short repeats have changed length, and how many mutations it has.
+          In ten steps you work out both for two patients, from the reads and from a list of mutations. The patients are made up.
+          These functions are for learning and research, and not for decisions about a real patient.`,
+    count: "ten", rTool: "Bioconductor", pythonTool: null, checkedWith: "Biostrings and GenomicAlignments, from Bioconductor",
+    before: () => `        <p>The seven files together are about 90 KB, and they are made up. Patient A's tumor cannot repair copying errors, and patient B's can.</p>\n`,
+    back: (key) => [`knowledge-graphs-${key}.html`, "Knowledge graphs"],
+    next: () => 'Next: <a href="../bio/tumors.html" class="text-violet-400 hover:underline">Tumor samples</a>, with every option of these functions.',
+    forward: () => ["index.html", "All Tutorials"],
+    steps: [
+      ["Find the short repeats", 1, "A repeat is a short piece written many times in a row, such as <code>CACACACACA</code>. The machinery that copies DNA easily slips on one, and normally a repair system corrects it. Where that repair is broken, as in Lynch syndrome and some tumors, the repeats change length. The reference here is 30 short pieces with one repeat each."],
+      ["See how long their units are", 4, "The repeated part, the unit, can be a single letter or a few. A single letter counts here from 10 copies on, and a longer unit from 5."],
+      ["Compare the first tumor with blood", 1, "Your repeats may be longer or shorter than the reference, so a tumor is compared with the blood of the same person. For each repeat the reads are sorted by how long it is in them, and a test says whether tumor and blood differ. The score is the percentage that changed."],
+      ["See what happened to them", 3, "The average length in the blood, and then in the tumor. All three became shorter. The averages are not whole numbers because the cells of a tumor don't all have the same length, and some of them are normal cells."],
+      ["Do the same for the second patient", 1, "None changed, so the repair works in this tumor."],
+      ["Read the mutations", 1, "A MAF file has one line for each mutation, with the gene, what it does to the protein, and how many reads show it. This one has both tumors."],
+      ["Count them for each million bases", 2, "The number of mutations alone says little: the more you read, the more you find. So it is divided by the size of the regions that were read, here 1.1 million bases. Only mutations in those regions that change a protein count."],
+      ["Leave out the doubtful ones", 2, "A mutation seen in two reads of 200 may be an error of the machine. With at least 25 reads at the place, and the change in 5% of them, 12 of patient A's are gone and none of patient B's. The limits change the result, so always give them with the number."],
+      ["Count the silent ones too", 2, "Some laboratories also count mutations that leave the protein as it is, because they come from the same errors. Their numbers are higher, so compare a tumor only with others that were counted the same way."],
+      ["Put both together", 2, "Many changed repeats and many mutations often go together: when the repair is broken, errors stay everywhere. Such tumors often respond to drugs that help the immune system to see them. The limit of 10 for both scores is a common one, but a laboratory chooses its own with samples it knows."],
+    ],
+    notes: {
+      python: { 1: "A table from BioLang. <code>to_dicts</code> gives a list with one dict for each row.", 3: "<code>bl.msi_score</code> gives a dict. Its <code>sites</code> is a table with a row for each repeat.", 8: "The options are a dict." },
+      r: { 1: "<code>bl$microsatellites</code> gives a data frame.", 3: "<code>bl$msi_score</code> gives a list. Its <code>sites</code> is a data frame with a row for each repeat.", 8: "The options are a list." },
+      javascript: { 2: "<code>bl.col</code> gives one column as an array.", 3: "<code>bl.msiScore</code> gives an object. Its <code>sites</code> is a table with a row for each repeat.", 4: "<code>toRows</code> gives one object for each row." },
+      csharp: { 3: "<code>bl.MsiScore</code> gives JSON: <code>a[\"score\"]</code> is a field.", 4: "<code>bl.Col</code> gives one column of a table.", 8: "The options are a <code>JsonObject</code>." },
+      go: { 1: "<code>must</code>, <code>show</code> and <code>either</code> are in the setup.", 3: "<code>MsiScore</code> gives a <code>map[string]any</code>.", 4: "<code>Records</code> gives one map for each row.", 8: "The options are a map." },
+      dart: { 3: "<code>bl.msiScore</code> gives a map. Its <code>sites</code> is a table with a row for each repeat.", 8: "The options are a map." },
+      c: { 1: "A value is JSON text. <code>call</code>, <code>part</code> and <code>field</code>, in the setup, ask for one and take it apart. A table goes from one call straight to the next.", 8: "The options are a JSON object." },
     },
   },
 ];
@@ -678,13 +708,15 @@ ${panes}
   if (!foot.includes("js/code-tabs.js")) throw new Error(`${t.slug}.html has changed: no place for the tabs script`);
   const boxStart = shell.indexOf("<!-- Run this tutorial -->");
   let box = shell.slice(boxStart, shell.indexOf("</div>\n        </div>\n", boxStart)).trim() + "</div>\n        </div>";
-  box = box.replace(/Download\s+<a href="[^"]*"([^>]*)>[^<]*<\/a>[\s\S]*?<\/div>/, (_, a) => `Download
-            <a href="scripts/${download}" download${a}>${download}</a>${t.data ? ` and ${t.dataName},
+  box = box.replace(/Download\s+<a href="[^"]*"([^>]*)>[^<]*<\/a>[\s\S]*?<\/div>/, (_, all) => ((a) => `Download
+            <a href="scripts/${download}" download${a}>${download}</a>${t.files ? ` and its files
+            (${[t.data, ...t.files].map((f) => `<a href="scripts/${f}" download${a}>${f}</a>`).join(",\n            ")})`
+            : t.data ? ` and ${t.dataName},
             <a href="scripts/${t.data}" download${a}>${t.data}</a>${t.data2 ? ` and
             <a href="scripts/${t.data2}" download${a}>${t.data2}</a>` : ""}` : ""},
             follow the installing steps below, and run it. Or read it
             <a href="${GITHUB}${lang.source(t)}"${a}>on GitHub</a>.
-          </div>`);
+          </div>`)(all.replace(" download", "")));
   if (!box.includes(`scripts/${download}`)) throw new Error(`${t.slug}.html has changed: its download box no longer fits`);
   const guide = { csharp: "dotnet" }[lang.key] ?? lang.key;
 
@@ -734,8 +766,11 @@ ${foot.replace(/<nav class="mt-12[\s\S]*?<\/nav>/, `<nav class="mt-12 flex justi
 const stale = [];
 function put(file, text) {
   const target = path.join(repo, file);
-  const old = fs.existsSync(target) ? fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") : null;
-  if (old === text) return;
+  const binary = Buffer.isBuffer(text);
+  if (fs.existsSync(target)) {
+    const old = fs.readFileSync(target);
+    if (binary ? old.equals(text) : old.toString("utf8").replace(/\r\n/g, "\n") === text) return;
+  }
   stale.push(file);
   if (!check) {
     fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -745,14 +780,16 @@ function put(file, text) {
 for (const t of TUTORIALS) {
   const expected = read("expected", t.area, `${t.file}.txt`).trimEnd().split("\n");
   if (expected.length !== t.steps.reduce((n, s) => n + s[1], 0)) throw new Error(`${t.slug}: the expected output does not have the lines its steps say`);
-  const references = [[t.pythonTool ?? "Biopython", "python", `biopython/${t.area}/${t.file}.py`], [t.rTool ?? "Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
+  const references = [[t.pythonTool === undefined ? "Biopython" : t.pythonTool, "python", `biopython/${t.area}/${t.file}.py`], [t.rTool ?? "Bioconductor", "r", `bioconductor/${t.area}/${t.file}.R`]]
+    .filter(([name]) => name)
     .map(([name, hl, file]) => {
       const p = pieces(ownFolder(read(file)), file, t.steps.length);
       // Their small helper functions go with the first step.
       const setup = p.setup.replace(/^#.*\n#.*\n/, "").trim();
       return { name, hl, steps: [`${setup}\n\n${p.steps[0]}`, ...p.steps.slice(1)] };
     });
-  for (const file of [t.data, t.data2]) if (file) put(`docs/tutorials/scripts/${file}`, read("data", file));
+  for (const file of [t.data, t.data2, ...(t.files ?? [])])
+    if (file) put(`docs/tutorials/scripts/${file}`, file.endsWith(".bam") ? fs.readFileSync(path.join(samples, "data", file)) : read("data", file));
   for (const lang of LANGUAGES) {
     const source = ownFolder(read(...lang.source(t).split("/")));
     const code = lang.key === "csharp" ? csharpProgram(source) : source;

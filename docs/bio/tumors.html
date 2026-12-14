@@ -47,6 +47,13 @@ println(mutation_burden(mutations, 32.1, {min_depth: 25, min_alt: 3, min_vaf: 0.
           <p>The result is a table with the columns <code>sample</code>, <code>mutations</code>,
             <code>megabases</code> and <code>burden</code>. A sample is there only if the table has at least
             one line for it.</p>
+          <p>
+            The other columns say where the rest of the sample's lines went. <code>variants</code> is how
+            many it has, and these are not counted: <code>outside_target</code>, <code>below_limits</code>
+            (too few reads, or too small a share of them), <code>other_effect</code> (silent, for example),
+            <code>effect_unknown</code> and <code>repeated</code>, the same mutation listed again for a
+            second transcript.
+          </p>
           <h3>What counts</h3>
           <p>
             By default, mutations that change the protein: missense, nonsense, splice site, start and stop
@@ -123,6 +130,38 @@ println(msi.sites |&gt; filter(|s| s.unstable) |&gt; select("chrom", "start", "u
           </p>
           <pre><code class="language-biolang">let found = microsatellites([{id: "example", seq: "CCATATATATATGG"}])
 println(found)</code></pre>
+        </section>
+
+        <section id="copy-number">
+          <h2><code>cbs_segment(ratios, options?)</code> and <code>cn_call(segments, ploidy)</code></h2>
+          <p>
+            Copy number along a chromosome. <code>ratios</code> is a list with the log2 ratio of tumor to
+            normal for each bin, in the order of the chromosome. <code>cbs_segment()</code> cuts it where the
+            ratio changes, by circular binary segmentation, and cuts where
+            <a href="https://doi.org/10.1093/biostatistics/kxh008">DNAcopy</a> does. Work on one chromosome
+            at a time. <code>cn_call()</code> adds the number of copies, rounded to a whole number.
+          </p>
+          <pre><code class="language-biolang">let ratios = concat(repeat([0.02, -0.03, 0.01, 0.0], 15), repeat([0.61, 0.57, 0.6, 0.55], 10))
+println(cn_call(cbs_segment(ratios), 2) |&gt; select("start", "end", "copy_number"))</code></pre>
+          <p>
+            The table has a row for each segment: <code>start</code> and <code>end</code> count bins from 0,
+            with <code>end</code> not included, then <code>mean_ratio</code>, <code>n_bins</code> and
+            <code>copy_number</code>. A bin of <code>nil</code> has no ratio and is left out.
+            <code>cn_call()</code> takes the sample as pure tumor. With normal cells in it the ratios are
+            closer to 0, so look at <code>mean_ratio</code> as well.
+          </p>
+          <table class="w-full text-sm mb-4 mt-2">
+            <thead class="border-b border-slate-800 text-left"><tr><th class="py-2 px-3">Option</th><th class="py-2 px-3">Default</th><th class="py-2 px-3">Meaning</th></tr></thead>
+            <tbody>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>alpha</code></td><td class="py-2 px-3">0.01</td><td class="py-2 px-3">How unlikely a change must be by chance to cut there</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>min_width</code></td><td class="py-2 px-3">2</td><td class="py-2 px-3">Fewest bins in a segment</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code>seed</code></td><td class="py-2 px-3">1</td><td class="py-2 px-3">Start of the random numbers that the test shuffles with</td></tr>
+            </tbody>
+          </table>
+          <p>
+            Up to BioLang 1.9.1 <code>cbs_segment()</code> cut where only the noise changes. Run it again on
+            profiles you segmented with one of those.
+          </p>
         </section>
       </article>
           </main>

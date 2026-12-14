@@ -54,7 +54,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package has no functions for databases, so you ask their web addresses with <code>fetch</code>, and BioLang translates the sequences.</p>
+        <p>You need Node.js 18 or later. BioLang asks the databases through <code>curl</code>, which Windows 10 and later, macOS and most Linux systems have.</p>
         <pre><code class="language-bash">mkdir databases
 cd databases
 npm init -y
@@ -75,31 +75,16 @@ npm install biolang</code></pre>
 // https://biolang.dev/docs/tutorials/databases.html
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
-
-// The npm package has no functions for databases, so fetch asks their web
-// addresses, and BioLang works with the sequences.
-async function ask(address) {
-  const answer = await fetch(address, { headers: { Accept: "application/json" } });
-  if (!answer.ok) throw new Error(`${answer.status} from ${address}`);
-  return answer;
-}
-const json = async (address) =&gt; (await ask(address)).json();
-const lines = async (address) =&gt; (await (await ask(address)).text()).trim().split("\n");
-const ncbi = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
-const ensembl = "https://rest.ensembl.org";</code></pre>
+const bl = await BioLang.create();</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Find the gene at NCBI</h2>
         <p><code>HBB</code> is the gene for beta globin, a part of haemoglobin. The search gives numbers, and a second question gives what they stand for. Two genes are found, because <code>HBB</code> was once also a name for a keratin gene. So always look at what a search found.</p>
-        <p><code>ask</code> and <code>json</code>, in the setup, fetch an address. The search gives its numbers in <code>esearchresult.idlist</code>.</p>
+        <p><code>bl.ncbiSummary</code> gives an array of objects, with the fields NCBI sends.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const term = encodeURIComponent("HBB[sym] AND human[orgn]");
-const search = await json(`${ncbi}/esearch.fcgi?db=gene&amp;term=${term}&amp;retmax=5&amp;retmode=json`);
-const found = search.esearchresult.idlist;
-const genes = (await json(`${ncbi}/esummary.fcgi?db=gene&amp;id=${found}&amp;retmode=json`)).result;
-for (const id of found) {
-  console.log(`${id} ${genes[id].name} ${genes[id].maplocation} ${genes[id].description}`);
+            <pre><code class="language-javascript">const found = bl.ncbiSearch("gene", "HBB[sym] AND human[orgn]", 5); // an array of ids
+for (const gene of bl.ncbiSummary(found, "gene")) {
+  console.log(`${gene.uid} ${gene.name} ${gene.maplocation} ${gene.description}`);
 }</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -157,12 +142,11 @@ for (gene in summaries("gene", found)) {
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2: See where it is in the genome</h2>
         <p>Ensembl knows the gene's place, and its main transcript: the version of the gene that most work refers to. The gene is on the reverse strand, so its letters are the opposite ones of those in the genome. You need that in step 7.</p>
-        <p>Ensembl adds a version to the name of a transcript, such as <code>.4</code>. The other databases don't want it.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const gene = await json(`${ensembl}/lookup/symbol/human/HBB`);
-const transcript = gene.canonical_transcript.split(".")[0]; // without its version
-console.log(`${gene.id} chromosome ${gene.seq_region_name}, ${gene.strand === 1 ? "forward" : "reverse"} strand`);
+            <pre><code class="language-javascript">const gene = bl.ensemblSymbol("human", "HBB");
+const transcript = gene.canonical_transcript;
+console.log(`${gene.id} chromosome ${gene.chromosome}, ${gene.strand === 1 ? "forward" : "reverse"} strand`);
 console.log(`main transcript ${transcript}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -187,7 +171,7 @@ main transcript ENST00000335295</code></pre>
         <p>A coding sequence starts with <code>ATG</code>, ends with a stop codon (here <code>TAA</code>), and its length can be divided by three: 444 bases are 148 codons.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const cds = (await json(`${ensembl}/sequence/id/${transcript}?type=cds`)).seq;
+            <pre><code class="language-javascript">const cds = String(bl.ensemblSequence(transcript, "cds").seq);
 console.log(`${cds.length} bases ${cds.slice(0, 21)} ... ${cds.slice(-3)}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -208,8 +192,8 @@ cat(sprintf("%d bases %s ... %s\n", length(cds), subseq(cds, 1, 21), subseq(cds,
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
             <pre><code class="language-javascript">const protein = String(bl.translate(bl.dna(cds))).replace("*", "");
-const entry = await json("https://rest.uniprot.org/uniprotkb/P68871.json");
-const same = protein === entry.sequence.value;
+const fasta = bl.uniprotFasta("P68871");
+const same = protein === fasta.split("\n").slice(1).join(""); // without the header line
 console.log(`${protein.length} amino acids ${protein.slice(0, 10)} same as UniProt: ${same ? "yes" : "no"}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -232,8 +216,9 @@ cat(sprintf("%d amino acids %s same as UniProt: %s\n", length(protein), subseq(p
         <p>It carries oxygen from the lungs to the rest of the body.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">console.log(`${entry.proteinDescription.recommendedName.fullName.value}, ${entry.organism.scientificName}`);
-console.log(entry.comments.find((comment) =&gt; comment.commentType === "FUNCTION").texts[0].value);</code></pre>
+            <pre><code class="language-javascript">const entry = bl.uniprotEntry("P68871");
+console.log(`${entry.name}, ${entry.organism}`);
+console.log(entry.function);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
             <pre><code class="language-python">name = entry.description.split("Full=")[1].split(";")[0].split(" {")[0]
@@ -281,10 +266,10 @@ amino acid 7 E to V</code></pre>
         <p>The same change, written as a place in the genome: chromosome 11, base 5,227,002, from <code>T</code> to <code>A</code>. It is <code>T</code> to <code>A</code> here and <code>A</code> to <code>T</code> in the gene, because the gene is on the reverse strand. Ensembl calls it a missense variant: it changes an amino acid. The effect is only &ldquo;moderate&rdquo;, as the prediction knows the kind of change and not the disease.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const [variant] = await json(`${ensembl}/vep/human/hgvs/${encodeURIComponent("11:g.5227002T&gt;A")}`);
+            <pre><code class="language-javascript">const [variant] = bl.ensemblVep("11:g.5227002T&gt;A");
 for (const effect of variant.transcript_consequences) {
   if (effect.transcript_id === transcript) {
-    console.log(`${variant.allele_string} ${effect.consequence_terms.join(", ")} ${effect.impact}`);
+    console.log(`${variant.allele_string} ${effect.consequences.join(", ")} ${effect.impact}`);
   }
 }</code></pre>
           </div>
@@ -310,8 +295,8 @@ for (effect in variant$transcript_consequences) {
         <p>UniProt lists four variants at position 7. Two of them are called <code>rs334</code>, since that name stands for a place in the genome and not for one change. <code>SKCA</code> is sickle cell disease. One copy of the gene with this change protects against malaria, which is why it is common where malaria is.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">for (const { type, location, description } of entry.features) {
-  if (type === "Natural variant" &amp;&amp; location.start.value === 7 &amp;&amp; location.end.value === 7) console.log(description);
+            <pre><code class="language-javascript">for (const { type, location, description } of bl.uniprotFeatures("P68871")) {
+  if (type === "Natural variant" &amp;&amp; location === "7..7") console.log(description);
 }</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -335,12 +320,11 @@ in SKCA; Hb S; at heterozygosity confers resistance to malaria; dbSNP:rs334</cod
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9: Find its pathways</h2>
         <p>KEGG has the gene in two pathways, and one of them is malaria.</p>
-        <p>KEGG answers with text, not JSON, so read it line by line.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">for (const line of await lines("https://rest.kegg.jp/link/pathway/hsa:3043")) {
-  const pathway = line.split("\t")[1].replace("path:", "");
-  const name = (await lines(`https://rest.kegg.jp/get/${pathway}`))[1]; // the second line of the entry
+            <pre><code class="language-javascript">for (const link of bl.keggLink("pathway", "hsa:3043")) {
+  const pathway = link.target.replace("path:", "");
+  const name = bl.keggGet(pathway).split("\n")[1]; // the second line of the entry
   console.log(`${pathway} ${name.replace("NAME", "").trim()}`);
 }</code></pre>
           </div>
@@ -364,9 +348,9 @@ hsa05144 Malaria - Homo sapiens (human)</code></pre>
         <p>Entry 2HBS in the Protein Data Bank is the structure of haemoglobin with the change. And in 1956 Vernon Ingram showed that the two forms of haemoglobin differ in one small piece. A year later he knew which amino acid it was.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/formats/databases.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const structure = await json("https://data.rcsb.org/rest/v1/core/entry/2HBS");
-console.log(`${structure.struct.title}, ${structure.rcsb_entry_info.resolution_combined[0]} angstrom`);
-const paper = (await json(`${ncbi}/esummary.fcgi?db=pubmed&amp;id=13369537&amp;retmode=json`)).result["13369537"];
+            <pre><code class="language-javascript">const structure = bl.pdbEntry("2HBS");
+console.log(`${structure.title}, ${structure.resolution} angstrom`);
+const [paper] = bl.ncbiSummary("13369537", "pubmed");
 console.log(`${paper.source} ${paper.pubdate.slice(0, 4)}: ${paper.title}`);
 bl.dispose();</code></pre>
           </div>

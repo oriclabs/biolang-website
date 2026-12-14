@@ -57,7 +57,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package cannot write files itself, so Node saves the result.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir rnaseq
 cd rnaseq
 npm init -y
@@ -82,10 +82,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// RNA-seq: which genes does a steroid switch on or off? From JavaScript.
 // https://biolang.dev/docs/tutorials/rnaseq-de.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 const sum = (numbers) =&gt; numbers.reduce((a, b) =&gt; a + b, 0);</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the counts and the samples</h2>
@@ -304,11 +303,7 @@ CRISPLD2 6.0 times, adjusted p 0.00021</code></pre>
         <p>Write them to a CSV file, which a spreadsheet can open, and read it back to check.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/workflows/steroid_genes.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const header = ["gene", "log2fc", "pvalue", "padj"];
-const values = header.map((name) =&gt; bl.col(changed, name));
-const lines = values[0].map((_, row) =&gt; values.map((column) =&gt; column[row]).join(","));
-writeFileSync("changed.csv", [header.join(","), ...lines].join("\n") + "\n");
+            <pre><code class="language-javascript">bl.writeCsv(changed, "changed.csv");
 console.log(`saved ${bl.nrow(bl.readCsv("changed.csv"))} genes`);
 bl.dispose();</code></pre>
           </div>

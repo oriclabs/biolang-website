@@ -55,7 +55,7 @@
         </div>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Installing</h2>
-        <p>You need Node.js 18 or later. The package has no distance matrix of its own, so you fill one in two lines, and Node saves the picture.</p>
+        <p>You need Node.js 18 or later. BioLang writes files only in a session opened with <code>write: true</code>.</p>
         <pre><code class="language-bash">mkdir apes
 cd apes
 npm init -y
@@ -78,10 +78,9 @@ npm install biolang</code></pre>
         <p>The program begins with this. The steps follow it, in order.</p>
         <pre><code class="language-javascript">// Comparing species: which ape is our closest relative? From JavaScript.
 // https://biolang.dev/docs/tutorials/multispecies.html
-import { writeFileSync } from "node:fs";
-import { BioLang, BioMatrixValue } from "biolang";
+import { BioLang } from "biolang";
 
-const bl = await BioLang.create();</code></pre>
+const bl = await BioLang.create({ write: true });</code></pre>
 
         <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1: Read the same gene of six species</h2>
         <p>Cytochrome b helps cells to make energy from food. Its gene is in the mitochondria, which have DNA of their own. That DNA changes faster than the rest, so even close relatives differ. In all six species the gene has the same length, and its letters line up without gaps.</p>
@@ -198,11 +197,7 @@ cat("\n")</code></pre>
         <p>The rows are numbered from 0, so 1 and 2 are the chimpanzee and the gorilla.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">const names = genes.map((gene) =&gt; gene.id);
-const shares = genes.flatMap((a) =&gt; genes.map((b) =&gt; bl.hammingDistance(a.seq, b.seq) / a.seq.length));
-const distances = new BioMatrixValue({
-  nrow: 6, ncol: 6, data: Float64Array.from(shares), rowNames: names, columnNames: names,
-});
+            <pre><code class="language-javascript">const distances = bl.distanceMatrix(bl.readAlignment("primate_cytb.fa"));
 console.log(`chimpanzee to gorilla ${distances.at(1, 2).toFixed(4)}`);</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">
@@ -247,7 +242,7 @@ cat("\n")</code></pre>
         <p>The longer a line from left to right, the more the gene has changed. The short lines in the middle mean that the human, the chimpanzee and the gorilla split within a short time. One gene cannot settle such an order. Whole genomes agree with this tree, but <a href="https://doi.org/10.1038/nature10842">in about 30% of the genome</a> the gorilla is closer to us or to the chimpanzee than we two are to each other.</p>
         <div class="code-tabs" data-verified-note="same output, tested" data-verified-href="https://github.com/oriclabs/biolang-samples/blob/main/expected/sequences/apes.txt">
           <div class="code-tab-pane" data-lang="JavaScript">
-            <pre><code class="language-javascript">writeFileSync("tree.svg", bl.phyloTree(tree, { title: "Cytochrome b of six primates" }));
+            <pre><code class="language-javascript">bl.saveSvg(bl.phyloTree(tree, { title: "Cytochrome b of six primates" }), "tree.svg");
 bl.dispose();</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="Biopython">

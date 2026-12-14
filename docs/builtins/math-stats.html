@@ -698,7 +698,21 @@ let cox = cox_ph(times, events, covariates)
 println("Concordance:", cox.concordance)
 for i in range(0, len(cox.coefficients)) {
   println("HR:", cox.hazard_ratios[i], "p:", cox.pvalues[i])
-}</code></pre>
+}
+
+# Events at the same time, treated as R's coxph() and lifelines do
+let efron = cox_ph(times, events, covariates, {ties: "efron"})</code></pre>
+          <p class="text-slate-400 mb-4">
+            An event is <code class="text-cyan-400">1</code> or <code class="text-cyan-400">true</code>, and
+            <code class="text-cyan-400">0</code> or <code class="text-cyan-400">false</code> means that the person
+            left the study without one. Data from R often says 2 and 1 instead: recode it first, with
+            <code class="text-cyan-400">map(status, |s| s == 2)</code>. Up to BioLang 1.9.1 a 2 counted as an event
+            and so did a 1, so every person had one.
+          </p>
+          <p class="text-slate-400 mb-4">
+            When several events happen at the same time, <code class="text-cyan-400">cox_ph()</code> uses Breslow's
+            method. <code class="text-cyan-400">{ties: "efron"}</code> is more exact and gives the numbers of R.
+          </p>
         </section>
 
         <section id="formula-lm" class="mt-12">

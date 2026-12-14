@@ -1,9 +1,8 @@
 // Variants: read, count, filter, place in genes and save, from JavaScript.
 // https://biolang.dev/docs/tutorials/variant-analysis.html
-import { writeFileSync } from "node:fs";
 import { BioLang } from "biolang";
 
-const bl = await BioLang.create();
+const bl = await BioLang.create({ write: true });
 // A list of {key, count} as text: "chr1 6, chr2 3".
 const counts = (list) => list.map((n) => `${n.key} ${n.count}`).join(", ");
 // A variant for each new allele of a table's rows: A>C,G gives A>C and A>G.
@@ -63,10 +62,6 @@ console.log(`in a gene ${bl.nrow(hits)} of ${bl.nrow(kept)}`);
 console.log(counts(bl.countBy(hits, "b_gene")));
 
 // Step 9: save the good ones
-// BioLang runs as WebAssembly here and cannot write files, so Node does.
-const lines = kept.toRows().map((r) =>
-  [r.chrom, r.pos, r.id, r.ref, r.alt, r.qual, r.filter, r.info, "GT", r.genotype].join("\t"));
-const header = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tpatient1\n";
-writeFileSync("kept.vcf", header + lines.join("\n") + "\n");
+bl.writeVcf(kept, "kept.vcf");
 console.log(`saved ${bl.readVcf("kept.vcf").length} variants`);
 bl.dispose();
