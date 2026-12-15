@@ -1,0 +1,102 @@
+## read_gmt
+# Gene sets from a GMT file: set name to genes, the description column skipped.
+read_gmt("enrich-sets.gmt")
+
+## read_gmt
+# The size of each set.
+read_gmt("enrich-sets.gmt") |> keys() |> map(|k| {set: k, size: len(read_gmt("enrich-sets.gmt")[k])})
+
+## parse_gmt
+# GMT text read the same way.
+parse_gmt("SET_A\tnote\tTP53\tMYC\nSET_B\thttp://example.org\tEGFR\tKRAS\tBRAF\n")
+
+## enrich
+# Over-representation of 8 up-regulated genes in each set, against a background of 20,000 genes.
+let up = ["MKI67", "TOP2A", "CCNB1", "CDK1", "PLK1", "AURKA", "MYC", "GAPDH"]
+enrich(up, read_gmt("enrich-sets.gmt"), 20000)
+
+## enrich
+# Sets as a list of {name, genes} records.
+let sets = [{name: "DNA repair", genes: ["BRCA1", "BRCA2", "RAD51", "ATM", "ATR", "CHEK1"]}, {name: "Apoptosis", genes: ["BAX", "BCL2", "CASP3", "CASP9", "TP53"]}]
+enrich(["BRCA1", "RAD51", "ATM", "TP53", "GAPDH"], sets, 20000)
+
+## ora
+# The same test under its other name, here with a background of the 60 genes measured.
+let up = ["MKI67", "TOP2A", "CCNB1", "CDK1", "PLK1", "AURKA", "MYC", "GAPDH"]
+ora(up, read_gmt("enrich-sets.gmt"), 60)
+
+## go_enrichment
+# Gene symbols tested against the built-in GO Biological Process 2023 terms, offline.
+go_enrichment(["MKI67", "TOP2A", "CCNB1", "CDK1", "PLK1", "AURKA", "BUB1", "CDC20"]) |> head(5)
+
+## go_enrichment
+# Another library: KEGG_2021_Human.
+go_enrichment(["ISG15", "IFIT1", "MX1", "OAS1", "IRF7", "STAT1"], "KEGG_2021_Human") |> head(3)
+
+## gsea
+# Preranked GSEA with 1000 permutations: the cell-cycle set is at the top, interferon at the bottom.
+gsea(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt"))
+
+## gsea
+# A different `seed` changes the permutation p-values slightly.
+gsea(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt"), 7) |> select("term", "nes", "p_value")
+
+## gsea_multilevel
+# The fgsea multilevel method gives p-values below 1/1001; `min_size` lowered to 5 for these small sets.
+let r = gsea_multilevel(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt"), {min_size: 5})
+r.results |> select("term", "size", "es", "nes", "p_value", "fdr")
+
+## gsea_multilevel
+# Sets outside `min_size` and `max_size` are listed in left_out.
+gsea_multilevel(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt"), {min_size: 11}).left_out
+
+## gsea_multilevel
+# `weight: 0` for the unweighted (classic Kolmogorov-Smirnov) walk.
+gsea_multilevel(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt"), {min_size: 5, weight: 0}).results |> select("term", "es", "nes", "p_value")
+
+## running_enrichment
+# The running sum of one set over the ranking: the score, its position, and the leading edge.
+let r = running_enrichment(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt").HALLMARK_G2M_CHECKPOINT)
+{es: r.es, at: r.at, leading_edge: r.leading_edge}
+
+## running_enrichment
+# The curve is a table to plot.
+let r = running_enrichment(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt").HALLMARK_INTERFERON_ALPHA_RESPONSE)
+r.curve |> head(5)
+
+## running_enrichment
+# The curve drawn as a line.
+let r = running_enrichment(read_csv("enrich-ranked.csv"), read_gmt("enrich-sets.gmt").HALLMARK_INTERFERON_ALPHA_RESPONSE)
+plot(r.curve, {type: "line", title: "Interferon alpha response", xlabel: "Genes passed", ylabel: "Running enrichment score"})
+
+## gsea_score
+# The enrichment score of a set over a ranked list of genes. The steps are sqrt((N - Nh) / Nh) for a hit and sqrt(Nh / (N - Nh)) for a miss, so the score is not bounded by 1 as the es of gsea() is.
+let ranked = read_csv("enrich-ranked.csv") |> col("gene")
+[gsea_score(ranked, read_gmt("enrich-sets.gmt").HALLMARK_G2M_CHECKPOINT), gsea_score(ranked, read_gmt("enrich-sets.gmt").HALLMARK_INTERFERON_ALPHA_RESPONSE)]
+
+## gsea_score
+# A set at the very top of the list: two hits of sqrt(2) each.
+gsea_score(["A", "B", "C", "D", "E", "F"], ["A", "B"])
+
+## enrichment_score
+# The mean value of a set's genes over the mean of all genes.
+let fc = {MKI67: 8.0, TOP2A: 6.0, GAPDH: 1.0, ACTB: 1.0, ISG15: 0.5, MX1: 0.5}
+enrichment_score(fc, ["MKI67", "TOP2A"])
+
+## enrichment_score
+# Below 1 when the set is lower than average.
+let fc = {MKI67: 8.0, TOP2A: 6.0, GAPDH: 1.0, ACTB: 1.0, ISG15: 0.5, MX1: 0.5}
+enrichment_score(fc, ["ISG15", "MX1"])
+
+## network_enrichment
+# Is a DNA-damage set over-represented among the nodes of an interaction network?
+let edges = table({a: ["TP53", "TP53", "ATM", "CHEK2", "BRCA1", "MDM2"], b: ["MDM2", "ATM", "CHEK2", "BRCA1", "BARD1", "MDM4"]})
+network_enrichment(edges, ["ATM", "CHEK2", "BRCA1", "BARD1", "RAD51", "ATR"], 20000)
+
+## pathway_enrichment
+# Metabolites tested against pathways (one-sided Fisher test).
+let db = table({
+  pathway: ["Glycolysis", "Glycolysis", "Glycolysis", "Glycolysis", "TCA cycle", "TCA cycle", "TCA cycle", "TCA cycle", "Urea cycle", "Urea cycle", "Urea cycle"],
+  metabolite: ["glucose", "pyruvate", "lactate", "fructose-6-phosphate", "citrate", "succinate", "fumarate", "malate", "arginine", "ornithine", "citrulline"]
+})
+pathway_enrichment(["glucose", "pyruvate", "lactate", "citrate"], db)

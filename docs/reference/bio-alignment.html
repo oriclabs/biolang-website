@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Alignment</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <strong>Alignment</strong>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>12 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>12 builtins of BioLang 1.9.1, 12 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#align" class="text-violet-400 hover:text-violet-300"><code>align</code></a></div><div><a href="#aligned_read" class="text-violet-400 hover:text-violet-300"><code>aligned_read</code></a></div><div><a href="#alignment_text" class="text-violet-400 hover:text-violet-300"><code>alignment_text</code></a></div><div><a href="#alignments" class="text-violet-400 hover:text-violet-300"><code>alignments</code></a></div><div><a href="#blast" class="text-violet-400 hover:text-violet-300"><code>blast</code></a></div><div><a href="#msa" class="text-violet-400 hover:text-violet-300"><code>msa</code></a></div><div><a href="#parse_alignment" class="text-violet-400 hover:text-violet-300"><code>parse_alignment</code></a></div><div><a href="#parse_alignments" class="text-violet-400 hover:text-violet-300"><code>parse_alignments</code></a></div><div><a href="#parse_blast" class="text-violet-400 hover:text-violet-300"><code>parse_blast</code></a></div><div><a href="#parse_hmmer" class="text-violet-400 hover:text-violet-300"><code>parse_hmmer</code></a></div><div><a href="#score_matrix" class="text-violet-400 hover:text-violet-300"><code>score_matrix</code></a></div><div><a href="#substitution_score" class="text-violet-400 hover:text-violet-300"><code>substitution_score</code></a></div></nav>
 <section class="ref-entry" id="align">
 <h2 class="text-2xl font-bold text-white"><a href="#align" class="no-underline"><code>align</code></a></h2>
-<pre><code class="language-biolang">align(seq1, seq2, mode=&quot;global&quot;, match=2, mismatch=-1, gap=-2, gap_open=0, matrix?) → Record{score, identity, gaps, cigar, aligned1, aligned2, aligned_a, aligned_b}</code></pre>
+<pre><code class="language-text">align(seq1, seq2, mode=&quot;global&quot;, match=2, mismatch=-1, gap=-2, gap_open=0, matrix?) → Record{score, identity, gaps, cigar, aligned1, aligned2, aligned_a, aligned_b}</code></pre>
 <p>Aligns two sequences with affine gaps in global, local, semiglobal, overlap or fitting mode and returns score, identity, gaps, CIGAR and the gapped sequences; matrix names a substitution matrix such as &quot;blosum62&quot;.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/alignment.html#align">Sequence Alignment</a>.</p>
@@ -74,10 +74,112 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.align(seq1, seq2, [mode, match, mismatch, gap, gapOpen, matrix])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;align&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A global alignment with the default scores (match 2, mismatch -1, gap -2).</p>
+<pre data-standalone><code class="language-biolang">align(dna&quot;ACGTACGT&quot;, dna&quot;ACGTTACGT&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aligned1: &quot;ACG-TACGT&quot;,
+  aligned2: &quot;ACGTTACGT&quot;,
+  aligned_a: &quot;ACG-TACGT&quot;,
+  aligned_b: &quot;ACGTTACGT&quot;,
+  cigar: &quot;3M1I5M&quot;,
+  gaps: 1,
+  identity: 0.8888888888888888,
+  score: 14
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;local&quot;</code> finds the best matching region and ignores the flanks.</p>
+<pre data-standalone><code class="language-biolang">align(dna&quot;AAACGTACGTGGGGG&quot;, dna&quot;ACGTACGT&quot;, &quot;local&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aligned1: &quot;ACGTACGT&quot;,
+  aligned2: &quot;ACGTACGT&quot;,
+  aligned_a: &quot;ACGTACGT&quot;,
+  aligned_b: &quot;ACGTACGT&quot;,
+  cigar: &quot;8M&quot;,
+  gaps: 0,
+  identity: 1.0,
+  score: 16
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;semiglobal&quot;</code>: end gaps of both sequences are free.</p>
+<pre data-standalone><code class="language-biolang">align(dna&quot;TTTTACGTACGT&quot;, dna&quot;ACGTACGTAAAA&quot;, &quot;semiglobal&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aligned1: &quot;ACGTACGT&quot;,
+  aligned2: &quot;ACGTACGT&quot;,
+  aligned_a: &quot;ACGTACGT&quot;,
+  aligned_b: &quot;ACGTACGT&quot;,
+  cigar: &quot;8M&quot;,
+  gaps: 0,
+  identity: 1.0,
+  score: 16
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;fitting&quot;</code> places all of the second sequence in a window of the first.</p>
+<pre data-standalone><code class="language-biolang">align(dna&quot;GGGGATTACAGGGG&quot;, dna&quot;ATTACA&quot;, &quot;fitting&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aligned1: &quot;ATTACA&quot;,
+  aligned2: &quot;ATTACA&quot;,
+  aligned_a: &quot;ATTACA&quot;,
+  aligned_b: &quot;ATTACA&quot;,
+  cigar: &quot;6M&quot;,
+  gaps: 0,
+  identity: 1.0,
+  score: 12
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Own scores: match 1, mismatch -1, gap -2.</p>
+<pre data-standalone><code class="language-biolang">align(dna&quot;GATTACA&quot;, dna&quot;GCATGCT&quot;, &quot;global&quot;, 1, -1, -2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aligned1: &quot;GATTACA&quot;,
+  aligned2: &quot;GCATGCT&quot;,
+  aligned_a: &quot;GATTACA&quot;,
+  aligned_b: &quot;GCATGCT&quot;,
+  cigar: &quot;1M2X1M1X1M1X&quot;,
+  gaps: 0,
+  identity: 0.42857142857142855,
+  score: -1
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>gap_open</code> (the 7th argument) adds a cost for opening each gap, so the alignment uses fewer, longer gaps.</p>
+<pre data-standalone><code class="language-biolang">let a = dna&quot;ACGTAACCGGTTACGT&quot;
+let b = dna&quot;ACGTACGGTACGT&quot;
+[align(a, b, &quot;global&quot;, 2, -1, -1), align(a, b, &quot;global&quot;, 2, -1, -1, -4)] |&gt; map(|r| {score: r.score, cigar: r.cigar, aligned_b: r.aligned_b})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {aligned_b: &quot;ACGT-A-CGG-TACGT&quot;, cigar: &quot;4M1D1M1D3M1D5M&quot;, score: 23},
+  {aligned_b: &quot;ACGTA--CGG-TACGT&quot;, cigar: &quot;5M2D3M1D5M&quot;, score: 15}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Proteins scored with the BLOSUM62 <a href="matrix.html#matrix"><code>matrix</code></a> (the 8th argument) and a gap of -8.</p>
+<pre data-standalone><code class="language-biolang">align(protein&quot;HEAGAWGHEE&quot;, protein&quot;PAWHEAE&quot;, &quot;global&quot;, 0, 0, -8, 0, &quot;blosum62&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aligned1: &quot;HEAGAWGHEE&quot;,
+  aligned2: &quot;--P-AWHEAE&quot;,
+  aligned_a: &quot;HEAGAWGHEE&quot;,
+  aligned_b: &quot;--P-AWHEAE&quot;,
+  cigar: &quot;2D1X1D2M3X1M&quot;,
+  gaps: 3,
+  identity: 0.3,
+  score: -8
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="aligned_read">
 <h2 class="text-2xl font-bold text-white"><a href="#aligned_read" class="no-underline"><code>aligned_read</code></a></h2>
-<pre><code class="language-biolang">aligned_read(fields) → AlignedRead</code></pre>
+<pre><code class="language-text">aligned_read(fields) → AlignedRead</code></pre>
 <p>Returns an AlignedRead built from a record of SAM fields qname, flag (0-4095), rname, pos, mapq, cigar, rnext, pnext, tlen, seq and qual; missing fields default to empty or 0, and seq and qual must have equal length.</p>
 <p><strong>Returns</strong>: <code>AlignedRead</code>.</p>
 <table class="ref-calls not-prose">
@@ -90,10 +192,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.alignedRead(fields)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;aligned_read&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A read built from SAM fields; missing fields default to empty or 0.</p>
+<pre data-standalone><code class="language-biolang">aligned_read({qname: &quot;read1&quot;, flag: 99, rname: &quot;chr1&quot;, pos: 1000, mapq: 60, cigar: &quot;8M&quot;, seq: &quot;ACGTACGT&quot;, qual: &quot;IIIIIIII&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>AlignedRead</code>:</p>
+<pre class="ref-result"><code>read1 chr1:1000 8M</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Its fields can be read back.</p>
+<pre data-standalone><code class="language-biolang">let r = aligned_read({qname: &quot;read2&quot;, flag: 16, rname: &quot;chr2&quot;, pos: 500, mapq: 30, cigar: &quot;4M1I3M&quot;, seq: &quot;ACGTTACG&quot;, qual: &quot;FFFFFFFF&quot;})
+[r.qname, r.flag, r.rname, r.pos, r.cigar]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;read2&quot;, 16, &quot;chr2&quot;, 500, &quot;4M1I3M&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="alignment_text">
 <h2 class="text-2xl font-bold text-white"><a href="#alignment_text" class="no-underline"><code>alignment_text</code></a></h2>
-<pre><code class="language-biolang">alignment_text(alignment, {format, names, layout}?) → Str</code></pre>
+<pre><code class="language-text">alignment_text(alignment, {format, names, layout}?) → Str</code></pre>
 <p>Returns an alignment (a Record with names and sequences, from read_alignment or msa, or a List of them) as the text of a file. The format is {format: ...}, or else the one it was read from, or else Clustal. PHYLIP is written in blocks with names ended by a space, unless layout or names says otherwise. Stockholm's . is written as - in Clustal and PHYLIP, which have no other gap. Annotations are written where the format has a place for them: conservation in Clustal, and the annotation tables in Stockholm. Sequences of unequal length, names given twice and names the format cannot hold are errors; nothing is cut short to fit.</p>
 <p><strong>Options</strong>: <code>format</code>, <code>names</code>, <code>layout</code>.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
@@ -108,10 +224,60 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.alignmentText(alignment, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;alignment_text&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">An alignment record written as Clustal, the default.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGT-ACGT&quot;, &quot;ACGTTACGT&quot;, &quot;ACGT-ACGG&quot;]}
+alignment_text(aln)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>CLUSTAL multiple sequence alignment
+
+
+human      ACGT-ACGT
+mouse      ACGTTACGT
+rat        ACGT-ACGG
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>format: &quot;phylip&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGT-ACGT&quot;, &quot;ACGTTACGT&quot;, &quot;ACGT-ACGG&quot;]}
+alignment_text(aln, {format: &quot;phylip&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code> 3 9
+human     ACGT-ACGT
+mouse     ACGTTACGT
+rat       ACGT-ACGG
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>format: &quot;stockholm&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGT-ACGT&quot;, &quot;ACGTTACGT&quot;, &quot;ACGT-ACGG&quot;]}
+alignment_text(aln, {format: &quot;stockholm&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code># STOCKHOLM 1.0
+human ACGT-ACGT
+mouse ACGTTACGT
+rat   ACGT-ACGG
+//
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>format: &quot;fasta&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGT-ACGT&quot;, &quot;ACGTTACGT&quot;, &quot;ACGT-ACGG&quot;]}
+alignment_text(aln, {format: &quot;fasta&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>&gt;human
+ACGT-ACGT
+&gt;mouse
+ACGTTACGT
+&gt;rat
+ACGT-ACGG
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="alignments">
 <h2 class="text-2xl font-bold text-white"><a href="#alignments" class="no-underline"><code>alignments</code></a></h2>
-<pre><code class="language-biolang">alignments(path, {format, names, layout}?) → Stream[Record{names, sequences, n_seqs, length, format}]</code></pre>
+<pre><code class="language-text">alignments(path, {format, names, layout}?) → Stream[Record{names, sequences, n_seqs, length, format}]</code></pre>
 <p>Streams the alignments of a Clustal, Stockholm, PHYLIP or aligned FASTA file, plain or gzipped, each as read_alignment gives it. A Stockholm file is read one alignment at a time, so the whole of Pfam or Rfam can be gone through.</p>
 <p><strong>Options</strong>: <code>format</code>, <code>names</code>, <code>layout</code>.</p>
 <p><strong>Returns</strong>: <code>Stream</code>.</p>
@@ -126,10 +292,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.alignments(path, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;alignments&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams each alignment of a file; this one has two in Stockholm format.</p>
+<pre data-standalone><code class="language-biolang">write_text(&quot;families.sto&quot;, &quot;# STOCKHOLM 1.0\nhuman ACGT-ACGT\nmouse ACGTTACGT\n//\n# STOCKHOLM 1.0\nhuman GGCATT\nrat   GGCA-T\nfrog  GCCATT\n//\n&quot;)
+alignments(&quot;families.sto&quot;) |&gt; map(|a| {n_seqs: a.n_seqs, length: a.length, names: a.names}) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {length: 9, n_seqs: 2, names: [&quot;human&quot;, &quot;mouse&quot;]},
+  {length: 6, n_seqs: 3, names: [&quot;human&quot;, &quot;rat&quot;, &quot;frog&quot;]}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="string.html#format"><code>format</code></a> insists on one format.</p>
+<pre data-standalone><code class="language-biolang">write_text(&quot;pair.aln&quot;, &quot;CLUSTAL W\n\nhuman ACGT-ACGT\nmouse ACGTTACGT\n&quot;)
+alignments(&quot;pair.aln&quot;, {format: &quot;clustal&quot;}) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {
+    conservation: nil,
+    format: &quot;clustal&quot;,
+    length: 9,
+    n_seqs: 2,
+    names: [&quot;human&quot;, &quot;mouse&quot;],
+    sequences: [&quot;ACGT-ACGT&quot;, &quot;ACGTTACGT&quot;]
+  }
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="blast">
 <h2 class="text-2xl font-bold text-white"><a href="#blast" class="no-underline"><code>blast</code></a></h2>
-<pre><code class="language-biolang">blast(query, targets?) → List[Record]</code></pre>
+<pre><code class="language-text">blast(query, targets?) → List[Record]</code></pre>
 <p>Runs a local k-mer search (k = 11) of a query against a list of sequences or {id, sequence} records and returns the top 10 hits {id, score, identity, alignment_length} by shared k-mer fraction; targets are required in practice.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html#blast">File Formats</a>.</p>
@@ -143,10 +336,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.blast(query, [targets])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;blast&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A local k-mer search (k = 11) of a query against a few records.</p>
+<pre data-standalone><code class="language-biolang">let targets = [
+  {id: &quot;geneA&quot;, sequence: &quot;ATGGCGTACGTTAGCCTAGGCTAACGTTAGCATGCAT&quot;},
+  {id: &quot;geneB&quot;, sequence: &quot;ATGGCGTACGTTAGCCTTTTTTTTTTTTTTTTTTTTT&quot;},
+  {id: &quot;geneC&quot;, sequence: &quot;GGGGGGGGGGCCCCCCCCCCAAAAAAAAAATTTTTTT&quot;}
+]
+blast(&quot;ATGGCGTACGTTAGCCTAGGCTAACG&quot;, targets)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {alignment_length: 176, id: &quot;geneA&quot;, identity: 100.0, score: 1.0},
+  {alignment_length: 77, id: &quot;geneB&quot;, identity: 43.75, score: 0.4375}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="msa">
 <h2 class="text-2xl font-bold text-white"><a href="#msa" class="no-underline"><code>msa</code></a></h2>
-<pre><code class="language-biolang">msa(sequences) → Record{sequences, names, n_seqs, length}</code></pre>
+<pre><code class="language-text">msa(sequences) → Record{sequences, names, n_seqs, length}</code></pre>
 <p>Aligns two or more sequences with MAFFT or MUSCLE when installed, else by progressive alignment to a consensus, and returns the gapped sequences, names (seq1, seq2, ...), count and alignment length.</p>
 <p><strong>Returns</strong>: <code>Record{sequences, names, n_seqs, length}</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/alignment.html">Sequence Alignment</a>.</p>
@@ -160,10 +368,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.msa(sequences)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;msa&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Aligns sequences of different lengths; without MAFFT or MUSCLE installed it aligns progressively.</p>
+<pre data-standalone><code class="language-biolang">msa([&quot;ACGTACGTAC&quot;, &quot;ACGTTACGTAC&quot;, &quot;ACGACGTAC&quot;, &quot;ACGTACGTTAC&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  length: 11,
+  n_seqs: 4,
+  names: [&quot;seq1&quot;, &quot;seq2&quot;, &quot;seq3&quot;, &quot;seq4&quot;],
+  sequences: [&quot;ACG-TACGTAC&quot;, &quot;ACGTTACGTAC&quot;, &quot;ACG--ACGTAC&quot;, &quot;ACGTACGTTAC&quot;]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The names are seq1, seq2, ...; the gapped sequences all have the same length.</p>
+<pre data-standalone><code class="language-biolang">let aln = msa([&quot;MKTAYIAKQR&quot;, &quot;MKTAYIQR&quot;, &quot;MKSAYIAKQR&quot;])
+aln.names |&gt; zip(aln.sequences)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;seq1&quot;, &quot;MKTAYIAKQR&quot;], [&quot;seq2&quot;, &quot;MKTAYI--QR&quot;], [&quot;seq3&quot;, &quot;MKSAYIAKQR&quot;]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_alignment">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_alignment" class="no-underline"><code>parse_alignment</code></a></h2>
-<pre><code class="language-biolang">parse_alignment(text, {format, names, layout}?) → Record{names, sequences, n_seqs, length, format}</code></pre>
+<pre><code class="language-text">parse_alignment(text, {format, names, layout}?) → Record{names, sequences, n_seqs, length, format}</code></pre>
 <p>Reads the one alignment in a Clustal, Stockholm, PHYLIP or aligned FASTA string, as read_alignment does for a file.</p>
 <p><strong>Options</strong>: <code>format</code>, <code>names</code>, <code>layout</code>.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -178,10 +405,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseAlignment(text, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_alignment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Reads one alignment from text; the format is found from the text.</p>
+<pre data-standalone><code class="language-biolang">parse_alignment(&quot;CLUSTAL W\n\nhuman ACGT\nmouse AC-T\n&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  conservation: nil,
+  format: &quot;clustal&quot;,
+  length: 4,
+  n_seqs: 2,
+  names: [&quot;human&quot;, &quot;mouse&quot;],
+  sequences: [&quot;ACGT&quot;, &quot;AC-T&quot;]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Aligned FASTA.</p>
+<pre data-standalone><code class="language-biolang">parse_alignment(&quot;&gt;a\nACGT-ACGT\n&gt;b\nACGTTACGT\n&gt;c\nACGT-ACGG\n&quot;).sequences</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;ACGT-ACGT&quot;, &quot;ACGTTACGT&quot;, &quot;ACGT-ACGG&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A PHYLIP text read with <code>names: &quot;relaxed&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">parse_alignment(&quot;3 8\nhuman_long ACGTACGT\nmouse ACGTTCGT\nrat ACGAACGT\n&quot;, {format: &quot;phylip&quot;, names: &quot;relaxed&quot;}).names</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;human_long&quot;, &quot;mouse&quot;, &quot;rat&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_alignments">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_alignments" class="no-underline"><code>parse_alignments</code></a></h2>
-<pre><code class="language-biolang">parse_alignments(text, {format, names, layout}?) → List[Record]</code></pre>
+<pre><code class="language-text">parse_alignments(text, {format, names, layout}?) → List[Record]</code></pre>
 <p>Reads every alignment in a Clustal, Stockholm, PHYLIP or aligned FASTA string and returns the list of them, each as read_alignment gives it; empty text gives an empty list.</p>
 <p><strong>Options</strong>: <code>format</code>, <code>names</code>, <code>layout</code>.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
@@ -195,10 +448,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseAlignments(text, [options])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_alignments&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every alignment in a text, here two PHYLIP blocks.</p>
+<pre data-standalone><code class="language-biolang">parse_alignments(&quot; 2 4\na ACGT\nb ACGA\n 2 4\na TTGT\nb TTGA\n&quot;) |&gt; map(|a| a.sequences)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;ACGT&quot;, &quot;ACGA&quot;], [&quot;TTGT&quot;, &quot;TTGA&quot;]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Empty text gives an empty list.</p>
+<pre data-standalone><code class="language-biolang">parse_alignments(&quot;&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_blast">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_blast" class="no-underline"><code>parse_blast</code></a></h2>
-<pre><code class="language-biolang">parse_blast(text, {columns, no_hits}?) → Table</code></pre>
+<pre><code class="language-text">parse_blast(text, {columns, no_hits}?) → Table</code></pre>
 <p>Reads BLAST results in a string, as read_blast() reads a file. For text already in memory, as in a browser.</p>
 <p><strong>Options</strong>: <code>columns</code>, <code>no_hits</code>.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
@@ -212,10 +478,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseBlast(text, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_blast&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">BLAST tabular output (outfmt 6) as a table.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;q1\tP1\t98.2\t56\t1\t0\t3\t58\t11\t66\t2e-30\t104\nq1\tP7\t71.0\t40\t11\t1\t5\t44\t20\t59\t1e-8\t48\nq2\tP3\t88.5\t61\t7\t0\t1\t61\t1\t61\t5e-25\t90\n&quot;
+parse_blast(text)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 12 cols
+ qseqid | sseqid | pident | length | mismatch | gapopen | qstart | qend  | sstart | send  | evalue                           | bitscore
+ &lt;str&gt;  | &lt;str&gt;  | &lt;dbl&gt;  | &lt;int&gt;  | &lt;int&gt;    | &lt;int&gt;   | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt;  | &lt;int&gt; | &lt;dbl&gt;                            | &lt;dbl&gt;   
+ -------+--------+--------+--------+----------+---------+--------+-------+--------+-------+----------------------------------+---------
+ q1     | P1     | 98.2   | 56     | 1        | 0       | 3      | 58    | 11     | 66    | 0.000000000000000000000000000002 | 104.0   
+ q1     | P7     | 71.0   | 40     | 11       | 1       | 5      | 44    | 20     | 59    | 0.00000001                       | 48.0    
+ q2     | P3     | 88.5   | 61     | 7        | 0       | 1      | 61    | 1      | 61    | 0.0000000000000000000000005      | 90.0    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="table.html#columns"><code>columns</code></a> names the columns of a custom outfmt.</p>
+<pre data-standalone><code class="language-biolang">parse_blast(&quot;q1\tP1\t98.2\t2e-30\nq2\tP3\t88.5\t5e-25\n&quot;, {columns: [&quot;qseqid&quot;, &quot;sseqid&quot;, &quot;pident&quot;, &quot;evalue&quot;]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ qseqid | sseqid | pident | evalue                          
+ &lt;str&gt;  | &lt;str&gt;  | &lt;dbl&gt;  | &lt;dbl&gt;                           
+ -------+--------+--------+---------------------------------
+ q1     | P1     | 98.2   | 0.000000000000000000000000000002
+ q2     | P3     | 88.5   | 0.0000000000000000000000005     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_hmmer">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_hmmer" class="no-underline"><code>parse_hmmer</code></a></h2>
-<pre><code class="language-biolang">parse_hmmer(text) → Table</code></pre>
+<pre><code class="language-text">parse_hmmer(text) → Table</code></pre>
 <p>Reads a HMMER3 --tblout or --domtblout table in a string, as read_hmmer() reads a file.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -228,10 +521,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseHmmer(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_hmmer&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A HMMER3 --tblout table.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;#                                                               --- full sequence ---- --- best 1 domain ---- --- domain number estimation ----\n# target name        accession  query name           accession    E-value  score  bias   E-value  score  bias   exp reg clu  ov env dom rep inc description of target\n#------------------- ---------- -------------------- ---------- --------- ------ ----- --------- ------ -----   --- --- --- --- --- --- --- --- ---------------------\nsp|P69905|HBA_HUMAN  -          Globin               PF00042.25   2.1e-30  105.3   0.1   2.4e-30  105.1   0.1   1.0   1   0   0   1   1   1   1 Hemoglobin subunit alpha\nsp|P68871|HBB_HUMAN  -          Globin               PF00042.25   5.6e-28   97.6   0.0   6.3e-28   97.4   0.0   1.0   1   0   0   1   1   1   1 Hemoglobin subunit beta\n&quot;
+parse_hmmer(text)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 19 cols
+ target              | target_acc | query  | query_acc  | evalue                            | bitscore | bias  | best_evalue                       | best_bitscore | best_bias | exp   | reg   | clu   | ov    | env   | dom   | rep   | inc   | description             
+ &lt;str&gt;               | &lt;nil&gt;      | &lt;str&gt;  | &lt;str&gt;      | &lt;dbl&gt;                             | &lt;dbl&gt;    | &lt;dbl&gt; | &lt;dbl&gt;                             | &lt;dbl&gt;         | &lt;dbl&gt;     | &lt;dbl&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;                   
+ --------------------+------------+--------+------------+-----------------------------------+----------+-------+-----------------------------------+---------------+-----------+-------+-------+-------+-------+-------+-------+-------+-------+-------------------------
+ sp|P69905|HBA_HUMAN | nil        | Globin | PF00042.25 | 0.0000000000000000000000000000021 | 105.3    | 0.1   | 0.0000000000000000000000000000024 | 105.1         | 0.1       | 1.0   | 1     | 0     | 0     | 1     | 1     | 1     | 1     | Hemoglobin subunit alpha
+ sp|P68871|HBB_HUMAN | nil        | Globin | PF00042.25 | 0.00000000000000000000000000056   | 97.6     | 0.0   | 0.00000000000000000000000000063   | 97.4          | 0.0       | 1.0   | 1     | 0     | 0     | 1     | 1     | 1     | 1     | Hemoglobin subunit beta 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="score_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#score_matrix" class="no-underline"><code>score_matrix</code></a></h2>
-<pre><code class="language-biolang">score_matrix(name) → Matrix</code></pre>
+<pre><code class="language-text">score_matrix(name) → Matrix</code></pre>
 <p>Returns the BLOSUM62, BLOSUM45 or PAM250 substitution matrix as a 20x20 Matrix with amino-acid row and column names.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -244,10 +551,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.scoreMatrix(name)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;score_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">BLOSUM62 as a 20 x 20 matrix with amino-acid names.</p>
+<pre data-standalone><code class="language-biolang">score_matrix(&quot;blosum62&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 20x20
+ [4.0000, 0.0000, -2.0000, -1.0000, -2.0000, 0.0000, -2.0000, -1.0000, -1.0000, -1.0000, -1.0000, -2.0000, -1.0000, -1.0000, -1.0000, 1.0000, 0.0000, 0.0000, -3.0000, -2.0000]
+ [0.0000, 9.0000, -3.0000, -4.0000, -2.0000, -3.0000, -3.0000, -1.0000, -3.0000, -1.0000, -1.0000, -3.0000, -3.0000, -3.0000, -3.0000, -1.0000, -1.0000, -1.0000, -2.0000, -2.0000]
+ [-2.0000, -3.0000, 6.0000, 2.0000, -3.0000, -1.0000, -1.0000, -3.0000, -1.0000, -4.0000, -3.0000, 1.0000, -1.0000, 0.0000, -2.0000, 0.0000, -1.0000, -3.0000, -4.0000, -3.0000]
+ [-1.0000, -4.0000, 2.0000, 5.0000, -3.0000, -2.0000, 0.0000, -3.0000, 1.0000, -3.0000, -2.0000, 0.0000, -1.0000, 2.0000, 0.0000, 0.0000, -1.0000, -2.0000, -3.0000, -2.0000]
+ [-2.0000, -2.0000, -3.0000, -3.0000, 6.0000, -3.0000, -1.0000, 0.0000, -3.0000, 0.0000, 0.0000, -3.0000, -4.0000, -3.0000, -3.0000, -2.0000, -2.0000, -1.0000, 1.0000, 3.0000]
+ [0.0000, -3.0000, -1.0000, -2.0000, -3.0000, 6.0000, -2.0000, -4.0000, -2.0000, -4.0000, -3.0000, 0.0000, -2.0000, -2.0000, -2.0000, 0.0000, -2.0000, -3.0000, -2.0000, -3.0000]
+ [-2.0000, -3.0000, -1.0000, 0.0000, -1.0000, -2.0000, 8.0000, -3.0000, -1.0000, -3.0000, -2.0000, 1.0000, -2.0000, 0.0000, 0.0000, -1.0000, -2.0000, -3.0000, -2.0000, 2.0000]
+ [-1.0000, -1.0000, -3.0000, -3.0000, 0.0000, -4.0000, -3.0000, 4.0000, -3.0000, 2.0000, 1.0000, -3.0000, -3.0000, -3.0000, -3.0000, -2.0000, -1.0000, 3.0000, -3.0000, -1.0000]
+ [-1.0000, -3.0000, -1.0000, 1.0000, -3.0000, -2.0000, -1.0000, -3.0000, 5.0000, -2.0000, -1.0000, 0.0000, -1.0000, 1.0000, 2.0000, 0.0000, -1.0000, -2.0000, -3.0000, -2.0000]
+ [-1.0000, -1.0000, -4.0000, -3.0000, 0.0000, -4.0000, -3.0000, 2.0000, -2.0000, 4.0000, 2.0000, -3.0000, -3.0000, -2.0000, -2.0000, -2.0000, -1.0000, 1.0000, -2.0000, -1.0000]
+ # 10 more rows</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">PAM250.</p>
+<pre data-standalone><code class="language-biolang">let m = score_matrix(&quot;pam250&quot;)
+[substitution_score(m, &quot;W&quot;, &quot;W&quot;), substitution_score(m, &quot;A&quot;, &quot;S&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[17.0, 1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="substitution_score">
 <h2 class="text-2xl font-bold text-white"><a href="#substitution_score" class="no-underline"><code>substitution_score</code></a></h2>
-<pre><code class="language-biolang">substitution_score(matrix, a, b) → Float</code></pre>
+<pre><code class="language-text">substitution_score(matrix, a, b) → Float</code></pre>
 <p>Returns the score for residues a and b (case-insensitive) from a substitution matrix made by score_matrix, such as score_matrix(&quot;blosum62&quot;).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -260,6 +592,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.substitutionScore(matrix, a, b)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;substitution_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The score of a pair of residues from BLOSUM62.</p>
+<pre data-standalone><code class="language-biolang">let b62 = score_matrix(&quot;blosum62&quot;)
+[substitution_score(b62, &quot;W&quot;, &quot;W&quot;), substitution_score(b62, &quot;L&quot;, &quot;I&quot;), substitution_score(b62, &quot;W&quot;, &quot;G&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[11.0, 2.0, -2.0]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Case does not matter.</p>
+<pre data-standalone><code class="language-biolang">substitution_score(score_matrix(&quot;blosum45&quot;), &quot;k&quot;, &quot;R&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>3.0</code></pre>
+</div>
 </section>
       </article>
     </main>

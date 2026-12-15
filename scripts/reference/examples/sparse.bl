@@ -1,0 +1,48 @@
+## sparse_matrix
+# A sparse matrix from dense rows: three genes by four cells, mostly zeros.
+sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]])
+
+## sparse_matrix
+# From triplets: parallel `rows`, `cols` and `vals` lists with the shape.
+sparse_matrix({rows: [0, 1, 1, 2], cols: [1, 0, 3, 2], vals: [3, 1, 5, 2], nrow: 3, ncol: 4})
+
+## sparse_matrix
+# From the shape and a list of {row, col, val} records.
+sparse_matrix(3, 4, [{row: 0, col: 1, val: 3}, {row: 1, col: 0, val: 1}, {row: 1, col: 3, val: 5}, {row: 2, col: 2, val: 2}])
+
+## nnz
+# The number of stored non-zero entries.
+nnz(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))
+
+## normalize_sparse
+# `log1p_cpm`: ln(1 + value / column total x 1e6), with cells as columns; zeros stay zero.
+let s = sparse_matrix([[0, 30, 0, 12], [10, 0, 40, 5], [90, 70, 60, 0]])
+to_dense(normalize_sparse(s, "log1p_cpm"))
+
+## normalize_sparse
+# `scale` z-scores each row. In 1.9.1 the zeros are scaled as well, so every entry ends up stored: 6 non-zero entries become 12.
+let s = sparse_matrix([[0, 3, 0, 6], [1, 0, 4, 5], [0, 0, 2, 0]])
+let z = normalize_sparse(s, "scale")
+{nnz_before: nnz(s), nnz_after: nnz(z), scaled: to_dense(z)}
+
+## sparse_col_sums
+# Total counts per cell (column).
+sparse_col_sums(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))
+
+## sparse_get
+# A stored value, and an unstored one that reads as 0.
+let s = sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]])
+[sparse_get(s, 1, 3), sparse_get(s, 0, 0)]
+
+## sparse_row_sums
+# Total counts per gene (row).
+sparse_row_sums(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))
+
+## to_dense
+# Back to a dense matrix.
+to_dense(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))
+
+## to_sparse
+# A dense matrix stored as sparse; only the non-zero values are kept.
+let s = to_sparse(matrix([[0, 0, 7], [0, 2, 0]]))
+nnz(s)

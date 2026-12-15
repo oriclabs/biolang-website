@@ -153,9 +153,10 @@ read_fastq("data/reads.fastq")
         <h2>BED</h2>
         <p>
           BED files describe genomic regions. <code>read_bed</code> reads BED3 through BED12 files
-          and returns the first six columns (<code>chrom</code>, <code>start</code>, <code>end</code>,
-          <code>name</code>, <code>score</code>, <code>strand</code>), as many as the file has; the
-          BED12 columns after <code>strand</code> (thickStart through blockStarts) are not returned.
+          and returns the columns the file has: <code>chrom</code>, <code>start</code>, <code>end</code>,
+          <code>name</code>, <code>score</code>, <code>strand</code>, and for BED12
+          <code>thick_start</code>, <code>thick_end</code>, <code>item_rgb</code>,
+          <code>block_count</code>, <code>block_sizes</code> and <code>block_starts</code>.
           Coordinates are kept as written: 0-based start, end excluded:
         </p>
         <pre><code class="language-biolang"># Read a BED file into a table
@@ -439,7 +440,7 @@ let bases = read_fasta("genome.fa", "chr17:7661779-7661800")</code></pre>
           or a number, is an error and not a read of the whole file.
         </p>
         <p>
-          <code>read_*</code> returns a table, which holds every row of the region at once. For a region
+          <code>read_*</code> returns a table (for VCF, a list), which holds every row of the region at once. For a region
           too large for that, such as a whole chromosome of a whole-genome BAM, the streaming readers
           <code>bam</code>, <code>vcf</code>, <code>bed</code>, <code>gff</code> and <code>fasta</code> take
           the same region and return a stream that decodes each record as it is asked for:

@@ -24,7 +24,7 @@
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Collections &amp; Higher-Order Functions</h1>
         <p class="text-lg text-slate-400 mb-8">
-          24 functions for transforming, searching, and restructuring lists.
+          23 functions for transforming, searching, and restructuring lists.
           All collection functions are immutable &mdash; they return new lists rather than modifying the originals.
         </p>
 
@@ -324,9 +324,9 @@ if (all(quality_scores &gt;= 20)) {
         <!-- find / find_index -->
         <section class="mb-12" id="find">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">find</span> / <span class="text-violet-400 font-mono">find_index</span></h2>
-          <p class="text-slate-400 mt-2">Find the first element (or its index) that matches a predicate.</p>
+          <p class="text-slate-400 mt-2">Find the first element (or its index) that matches a predicate. <code>find</code> returns nil and <code>find_index</code> returns -1 when nothing matches.</p>
           <pre><code class="language-text">find(list, fn) -> value | nil
-find_index(list, fn) -> int | nil</code></pre>
+find_index(list, fn) -> int     # -1 if none</code></pre>
           <pre><code class="language-biolang">find([10, 25, 30], |x| x > 20)         # 25
 find_index([10, 25, 30], |x| x > 20)   # 1
 
@@ -358,14 +358,14 @@ let batches = chunk(reads, 100)   # 10 batches of 100</code></pre>
 # Sliding average of coverage
 let cov = [10, 12, 8, 15, 20, 18]
 window(cov, 3) |> map(|w| mean(w))
-# [10.0, 11.67, 14.33, 17.67]</code></pre>
+# [10.0, 11.666666666666666, 14.333333333333332, 17.666666666666668]</code></pre>
         </section>
 
         <!-- group_by -->
         <section class="mb-12" id="group_by">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">group_by</span></h2>
-          <p class="text-slate-400 mt-2">Group table rows by a named column for use with <code>summarize()</code>.</p>
-          <pre><code class="language-text">group_by(table, column) -> grouped table</code></pre>
+          <p class="text-slate-400 mt-2">Group table rows (or list items) by a named column or by a key function. Returns a Map of key to group, for use with <code>summarize()</code>.</p>
+          <pre><code class="language-text">group_by(table, column) -> Map</code></pre>
           <pre><code class="language-biolang">let values = table({
   parity: ["odd", "even", "odd", "even", "odd", "even"],
   value: [1, 2, 3, 4, 5, 6],

@@ -170,8 +170,9 @@ ids |> take(5) |> each(|id| {
           every kind (<code>schema_class</code> is Pathway, Reaction, Protein, Complex and
           so on) and from every species. <code>reactome_pathways(gene, [species])</code>
           returns <code>{id, name, species}</code> for pathways only; the species defaults
-          to <code>"Homo sapiens"</code>. <code>reactome_pathways</code> returns every pathway the search finds for the
-          gene, up to 250 (55 for TP53). <code>reactome_search</code> returns the first
+          to <code>"Homo sapiens"</code>. <code>reactome_pathways</code> asks Reactome's mapping service for every pathway
+          of the gene (a symbol or UniProt accession, or an Ensembl gene ID); a gene with no
+          pathways gives an empty list. <code>reactome_search</code> returns the first
           page of hits only.
         </p>
         <pre><code class="language-biolang"># Search Reactome for DNA repair pathways
@@ -198,9 +199,11 @@ genes |> each(|g| {
           <code>go_term</code>, <code>go_annotations</code>,
           <code>go_children</code>, <code>go_parents</code>,
           <code>go_ancestors</code>, and <code>go_descendants</code>.
-          <code>go_annotations</code> takes a gene product ID such as a UniProt accession
-          (<code>"P04637"</code>), not a gene symbol: <code>go_annotations("TP53")</code>
-          fails with HTTP 400.
+          <code>go_annotations(gene, [limit])</code> takes a gene product ID such as a UniProt
+          accession (<code>"P04637"</code>) or a human gene symbol, which is first looked up as
+          the reviewed human UniProt entry with that gene name; it returns up to
+          <code>limit</code> annotations (default 25), each
+          <code>{go_id, go_name, aspect, evidence, gene_product_id}</code>.
         </p>
         <pre><code class="language-biolang"># Look up a GO term by ID
 let term = go_term("GO:0006915")       # Apoptotic process
@@ -341,7 +344,7 @@ println(icon.categories)</code></pre>
             </thead>
             <tbody>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_term(id)</code></td><td class="py-2 px-3">Look up a term by GO ID — returns {id, name, aspect, definition, is_obsolete}; aspect is biological_process, molecular_function or cellular_component</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_annotations(id, [limit])</code></td><td class="py-2 px-3">GO annotations for a gene product ID such as a UniProt accession — returns a list of {go_id, go_name, aspect, evidence, gene_product_id}, 25 at most by default</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_annotations(id, [limit])</code></td><td class="py-2 px-3">GO annotations for a gene product ID such as a UniProt accession, or a human gene symbol — returns a list of {go_id, go_name, aspect, evidence, gene_product_id}, 25 at most by default</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_children(id)</code></td><td class="py-2 px-3">Direct child terms, as a list of the same records as go_term</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_parents(id)</code></td><td class="py-2 px-3">Direct parent terms</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">go_ancestors(id)</code></td><td class="py-2 px-3">All ancestor terms, not including the term itself</td></tr>

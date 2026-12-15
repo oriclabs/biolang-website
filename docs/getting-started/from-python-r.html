@@ -163,7 +163,7 @@ cat(sprintf("GC content: %.3f\n", sum(gc)))</code></pre>
 
         <h3>BioLang</h3>
         <pre><code class="language-biolang">dna"ATCGATCGATCGATCG" |> gc_content() |> println()
-# 0.500</code></pre>
+# 0.5</code></pre>
         <p>
           The three agree on a sequence of plain A, C, G and T. They differ when it holds
           <code>N</code> or another ambiguity code. <code>gc_content()</code> and Biopython's
@@ -213,7 +213,8 @@ print(seq.reverse_complement())  # CGATCGAT</code></pre>
         <h3>R</h3>
         <pre><code class="language-r">library(Biostrings)
 reverseComplement(DNAString("ATCGATCG"))
-# [1] "CGATCGAT"</code></pre>
+# 8-letter DNAString object
+# seq: CGATCGAT</code></pre>
 
         <h3>BioLang</h3>
         <pre><code class="language-biolang">dna"ATCGATCG" |> reverse_complement() |> println()
@@ -270,6 +271,11 @@ counts
   |> sort_by(|row| -row.count)
   |> take(5)
   |> each(|row| println(f"{row.kmer}: {row.count}"))</code></pre>
+        <p>
+          <code>kmer_count()</code> counts canonical k-mers: a k-mer and its reverse complement
+          are counted together, so this prints <code>ATC: 5</code> and <code>CGA: 5</code>, where
+          the Python and R versions count each strand's k-mers separately.
+        </p>
 
         <h2>Writing Output Files</h2>
         <h3>Python</h3>
@@ -310,7 +316,7 @@ write_text("results.json", json_pretty(results))</code></pre>
         return "poor"</code></pre>
 
         <h3>BioLang</h3>
-        <pre><code class="language-biolang">fn classify_quality(q: Float) -> String {
+        <pre><code class="language-biolang">fn classify_quality(q: Float) -> Str {
   if q >= 35.0 {
     "excellent"
   } else if q >= 25.0 {
@@ -344,7 +350,7 @@ fn analyze(r) { gc_content(r.seq) }
 
 let file_list = glob("data/*.fastq")
 let results = file_list
-  |> map(|path| {
+  |> par_map(|path| {
     read_fastq(path) |> map(|r| analyze(r))
   })</code></pre>
 
@@ -366,7 +372,7 @@ let results = file_list
           </li>
           <li>
             <strong>Type annotations are optional.</strong> You can write
-            <code>fn f(q: Float) -&gt; String</code> to document a function, but BioLang does not
+            <code>fn f(q: Float) -&gt; Str</code> to document a function, but BioLang does not
             check annotations before running: a value of the wrong type shows up as an error when
             the line that uses it runs.
           </li>
@@ -398,8 +404,8 @@ let results = file_list
             The <code>??</code> operator provides defaults. No silent <code>NA</code> propagation surprises.
           </li>
           <li>
-            <strong>String formatting uses <code>{}</code> not <code>%</code> or <code>f""</code>.</strong>
-            BioLang strings support interpolation with curly braces: <code>"value: {x}"</code>.
+            <strong>String formatting uses <code>f""</code>, as in Python, not <code>%</code>.</strong>
+            Only f-strings fill in curly braces: <code>f"value: {x}"</code>; a plain <code>"value: {x}"</code> keeps the braces as written.
           </li>
         </ul>
 

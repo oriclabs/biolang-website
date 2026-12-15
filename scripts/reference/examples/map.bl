@@ -1,0 +1,47 @@
+## has_key
+# Whether a record has a field.
+let sample = {id: "S1", reads: 1200}
+[has_key(sample, "reads"), has_key(sample, "tissue")]
+
+## has_key
+# The same test on a Map made by a map comprehension.
+let lengths = {g: len(g) for g in ["TP53", "BRCA1"]}
+has_key(lengths, "BRCA1")
+
+## keys
+# The field names of a record, sorted alphabetically.
+keys({sample: "S1", reads: 1200, mapped: 1150})
+
+## keys
+# The keys of a Map.
+keys({g: len(g) for g in ["TP53", "MYC", "BRCA1"]})
+
+## merge
+# Fields of both records; where both have one, the second wins.
+let defaults = {min_qual: 20, min_len: 50, adapter: "AGATCGGAAGAGC"}
+let user = {min_qual: 30}
+merge(defaults, user)
+
+## merge
+# Two Maps merge into a Map.
+let a = {g: 1 for g in ["TP53"]}
+let b = {g: 2 for g in ["MYC"]}
+merge(a, b)
+
+## remove_key
+# A copy without one field; the record itself is unchanged.
+let sample = {id: "S1", reads: 1200, notes: "rerun"}
+remove_key(sample, "notes")
+
+## remove_key
+# A key that is not there leaves the copy unchanged.
+remove_key({id: "S1"}, "notes")
+
+## values
+# The values, in the order of their keys sorted alphabetically (mapped, reads, sample).
+values({sample: "S1", reads: 1200, mapped: 1150})
+
+## values
+# Summing the counts held in a record.
+let counts = {A: 30, C: 21, G: 19, T: 30}
+sum(values(counts))

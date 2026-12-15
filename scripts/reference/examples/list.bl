@@ -1,0 +1,268 @@
+## binary_search
+# The 0-based index of a value in an ascending list.
+let positions = [120, 450, 980, 1500, 2300]
+binary_search(positions, 980)
+
+## binary_search
+# A value that is not there gives -1.
+binary_search([120, 450, 980, 1500], 500)
+
+## chunk
+# A list in pieces of a given size; the last piece is shorter.
+chunk(["S1", "S2", "S3", "S4", "S5"], 2)
+
+## chunk
+# A DNA sequence splits into DNA pieces: here into codons.
+chunk(dna"ATGGCCTTA", 3) |> map(|c| str(c))
+
+## chunk
+# A table splits into lists of row records.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+chunk(t, 2)
+
+## concat
+# Lists joined end to end, as many as are given.
+concat([1, 2], [3], [4, 5])
+
+## concat
+# Strings and sequences of one kind join the same way.
+[concat("chr", "17"), str(concat(dna"ATG", dna"GCC"))]
+
+## concat
+# Tables with the same columns are stacked.
+let a = from_records([{gene: "TP53", n: 12}])
+let b = from_records([{gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+concat(a, b)
+
+## contains
+# An item in a list, a substring in a string, or a key in a record.
+[contains(["TP53", "EGFR"], "EGFR"), contains("chr17", "17"), contains({gene: "TP53"}, "gene")]
+
+## contains
+# Membership in a Set.
+let panel = set(["BRCA1", "BRCA2", "TP53"])
+[contains(panel, "TP53"), contains(panel, "KRAS")]
+
+## difference
+# The genes of the first set that are not in the second.
+let tested = set(["TP53", "EGFR", "KRAS", "MYC"])
+let hits = set(["EGFR", "MYC"])
+difference(tested, hits)
+
+## drop
+# Without the first element by default.
+drop(["header", "r1", "r2"])
+
+## drop
+# Without the first n rows of a table.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+drop(t, 2)
+
+## enumerate
+# [index, value] pairs with 0-based indexes.
+enumerate(["TP53", "EGFR", "MYC"])
+
+## enumerate
+# Use the pairs in a loop to number the lines.
+for pair in enumerate(["TP53", "EGFR"]) {
+  println(f"{pair[0] + 1}. {pair[1]}")
+}
+
+## first
+# The first element of a list, or nil for an empty one.
+[first([7, 8, 9]), first([])]
+
+## first
+# The first row of a table, as a record.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}])
+first(t)
+
+## flatten
+# One level of nesting is removed; deeper lists stay.
+[flatten([[1, 2], [3], 4]), flatten([[1, [2]], [3]])]
+
+## frequencies
+# How often each item occurs, keyed by its text.
+frequencies(["A", "C", "A", "G", "A", "C"])
+
+## frequencies
+# Counting the bases of a sequence.
+frequencies(chars("ATGCGCGATA"))
+
+## head
+# The first five elements when n is left out.
+head([10, 20, 30, 40, 50, 60, 70])
+
+## head
+# The first n rows of a table.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+head(t, 2)
+
+## intersection
+# The genes found in both sets.
+let rep1 = set(["TP53", "EGFR", "MYC"])
+let rep2 = set(["EGFR", "MYC", "KRAS"])
+intersection(rep1, rep2)
+
+## is_subset
+# Whether every element of the first set is in the second.
+let panel = set(["BRCA1", "BRCA2", "TP53", "PTEN"])
+[is_subset(set(["TP53", "PTEN"]), panel), is_subset(set(["TP53", "KRAS"]), panel)]
+
+## is_superset
+# Whether the first set holds every element of the second.
+let panel = set(["BRCA1", "BRCA2", "TP53"])
+is_superset(panel, set(["BRCA1", "TP53"]))
+
+## jaccard
+# Shared distinct items over all distinct items: 2 shared of 4.
+jaccard(["TP53", "EGFR", "MYC"], ["EGFR", "MYC", "KRAS"])
+
+## jaccard
+# Repeats do not count twice, and two empty lists give 0.0.
+[jaccard(["a", "a", "b"], ["a", "b"]), jaccard([], [])]
+
+## join
+# Elements joined with a separator.
+["chr1", "1000", "2000"] |> join("\t")
+
+## join
+# Without a separator the elements are joined directly; numbers become text.
+[join(["A", "C", "G"]), join([1, 2, 3], "-")]
+
+## last
+# The last element of a list.
+last([7, 8, 9])
+
+## last
+# The last row of a table, as a record.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}])
+last(t)
+
+## permutations
+# Every ordering of three items: 3! = 6 lists.
+permutations(["A", "B", "C"])
+
+## pop
+# A copy without the last element; the list itself is unchanged.
+let xs = [1, 2, 3]
+let shorter = pop(xs)
+[shorter, xs]
+
+## push
+# A copy with an item added; assign it back to grow a list.
+let genes = ["TP53"]
+genes = push(genes, "EGFR")
+genes = push(genes, "MYC")
+genes
+
+## reverse
+# A list or a string in reverse order.
+[reverse([1, 2, 3]), reverse("ACGT")]
+
+## reverse
+# A table's rows in reverse order.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+reverse(t)
+
+## sample
+# n items drawn without replacement; set_seed makes the draw repeatable.
+set_seed(42)
+sample(["S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8"], 3)
+
+## sample
+# Five items when n is not given.
+set_seed(7)
+sample(range(1, 21))
+
+## sample
+# n rows of a table.
+set_seed(42)
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}, {gene: "KRAS", n: 3}])
+sample(t, 2)
+
+## set
+# The distinct elements in first-seen order.
+set(["TP53", "EGFR", "TP53", "MYC", "EGFR"])
+
+## slice
+# Elements from a 0-based start up to but not including the end.
+slice([10, 20, 30, 40, 50], 1, 3)
+
+## slice
+# Without an end, to the end; an end past the length is clamped.
+[slice("chr17", 3), slice([1, 2, 3], 1, 10)]
+
+## slice
+# A DNA slice stays DNA.
+let s = slice(dna"ATGGCCTTAGGA", 3, 9)
+[type(s), str(s)]
+
+## slice
+# Rows of a table.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+slice(t, 1, 3)
+
+## sort
+# Smallest first; strings sort alphabetically.
+[sort([30, 4, 12]), sort(["TP53", "BRCA1", "EGFR"])]
+
+## sort
+# With a comparison function: here largest first.
+sort([30, 4, 12], |a, b| b - a)
+
+## swap
+# A copy with two positions exchanged.
+swap(["A", "B", "C", "D"], 0, 3)
+
+## symmetric_difference
+# The genes in exactly one of the two sets.
+symmetric_difference(set(["TP53", "EGFR", "MYC"]), set(["EGFR", "MYC", "KRAS"]))
+
+## tail
+# The last five elements when n is left out.
+tail([10, 20, 30, 40, 50, 60, 70])
+
+## tail
+# The last n rows of a table.
+let t = from_records([{gene: "TP53", n: 12}, {gene: "EGFR", n: 40}, {gene: "MYC", n: 7}])
+tail(t, 1)
+
+## take
+# The first n elements of a list.
+take(["TP53", "EGFR", "MYC", "KRAS"], 2)
+
+## take
+# The next n items of a stream; they are consumed, so the stream goes on after them.
+let s = to_stream([1, 2, 3, 4, 5])
+let a = take(s, 2)
+let b = take(s, 2)
+[a, b]
+
+## union
+# The elements of either set, those of the first set first.
+union(set(["TP53", "EGFR"]), set(["EGFR", "MYC"]))
+
+## unique
+# A list without repeats, keeping the first of each.
+unique([3, 1, 3, 2, 1])
+
+## window
+# Every run of consecutive elements, sliding by one.
+window([5, 8, 12, 7, 3], 3)
+
+## window
+# Sliding windows of a sequence are subsequences; here the GC content of each.
+window(dna"ATGCGCGATAT", 4) |> map(|w| gc_content(w))
+
+## window
+# A window longer than the list gives an empty list.
+window([1, 2], 3)
+
+## zip
+# Pairs from two lists, stopping at the shorter one.
+zip(["TP53", "EGFR", "MYC"], [12, 40])
+
+## zip
+# Pairing names with values to build records.
+zip(["TP53", "EGFR"], [12, 40]) |> map(|p| {gene: p[0], count: p[1]})

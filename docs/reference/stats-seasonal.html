@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Time series</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <a href="stats-adjustment.html">Multiple testing</a>, <a href="stats-models.html">Models</a>, <a href="stats-multivariate.html">Multivariate methods and clustering</a>, <a href="stats-resampling.html">Resampling and prediction</a>, <a href="stats-epidemiology.html">Epidemiology and agreement</a>, <a href="stats-power.html">Power and sample size</a>, <strong>Time series</strong>, <a href="stats-plots.html">Statistical plots</a>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>3 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>3 builtins of BioLang 1.9.1, 3 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#seasonal_components_plot" class="text-violet-400 hover:text-violet-300"><code>seasonal_components_plot</code></a></div><div><a href="#seasonal_forecast" class="text-violet-400 hover:text-violet-300"><code>seasonal_forecast</code></a></div><div><a href="#seasonal_forecast_plot" class="text-violet-400 hover:text-violet-300"><code>seasonal_forecast_plot</code></a></div></nav>
 <section class="ref-entry" id="seasonal_components_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#seasonal_components_plot" class="no-underline"><code>seasonal_components_plot</code></a></h2>
-<pre><code class="language-biolang">seasonal_components_plot(forecast, options?) → Str</code></pre>
+<pre><code class="language-text">seasonal_components_plot(forecast, options?) → Str</code></pre>
 <p>Calendar trend and one-year seasonal component panels.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.seasonalComponentsPlot(forecast, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;seasonal_components_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/seasonal_components_plot-1.svg?v=ba93c596cb0fcc0a" alt="Trend and one-year seasonal component panels." loading="lazy">
+<figcaption>Trend and one-year seasonal component panels.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 52})
+seasonal_components_plot(f)</code></pre></details></figcaption></figure>
+<figure><img src="figures/seasonal_components_plot-2.svg?v=7f5ffc86819d955f" alt="A custom title." loading="lazy">
+<figcaption>A custom title.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 52})
+seasonal_components_plot(f, {title: &quot;Flu: trend and season&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/seasonal_components_plot-3.svg?v=b6d35ce9ccfa5dff" alt="The `minimal` theme." loading="lazy">
+<figcaption>The <code>minimal</code> theme.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 52, fourier_order: 3})
+seasonal_components_plot(f, {theme: &quot;minimal&quot;})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="seasonal_forecast">
 <h2 class="text-2xl font-bold text-white"><a href="#seasonal_forecast" class="no-underline"><code>seasonal_forecast</code></a></h2>
-<pre><code class="language-biolang">seasonal_forecast(table, {date,value,periods,frequency_days,period_days,...}?) → Record{forecast,components}</code></pre>
+<pre><code class="language-text">seasonal_forecast(table, {date,value,periods,frequency_days,period_days,...}?) → Record{forecast,components}</code></pre>
 <p>Browser-safe additive forecast with piecewise trend, Fourier seasonality, robust residual intervals, and daily or observation-scaled periods.</p>
 <p><strong>Options</strong>: <code>date</code>, <code>value</code>, <code>periods</code>, <code>frequency_days</code>, <code>period_days</code>.</p>
 <p><strong>Returns</strong>: <code>Record{forecast,components}</code>.</p>
@@ -90,10 +105,60 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.seasonalForecast(table, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;seasonal_forecast&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Forecast three years of weekly flu cases one year ahead; <code>date</code> and <code>value</code> name the columns.</p>
+<pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 52})
+f.forecast |&gt; tail(5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 5 rows x 5 cols
+ date       | observed | yhat               | yhat_lower         | yhat_upper        
+ &lt;str&gt;      | &lt;nil&gt;    | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;             
+ -----------+----------+--------------------+--------------------+-------------------
+ 2025-11-24 | nil      | 227.11607454621534 | 212.1785979885035  | 242.0535511039272 
+ 2025-12-01 | nil      | 237.66914110214353 | 222.72930642987635 | 252.6089757744107 
+ 2025-12-08 | nil      | 240.22676857612277 | 225.28457616144806 | 255.16896099079747
+ 2025-12-15 | nil      | 237.0321049032459  | 222.08755511813536 | 251.97665468835646
+ 2025-12-22 | nil      | 233.97827992809852 | 219.03137314434778 | 248.92518671184925
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The components table holds the trend and the yearly pattern.</p>
+<pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 26})
+f.components |&gt; head(5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 5 rows x 5 cols
+ date       | trend              | trend_lower        | trend_upper        | yearly            
+ &lt;str&gt;      | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;             
+ -----------+--------------------+--------------------+--------------------+-------------------
+ 2022-01-03 | 116.63947501994757 | 116.26881946711299 | 117.01013057278215 | 54.797308011337336
+ 2022-01-10 | 117.09127052758274 | 116.72061497474816 | 117.46192608041731 | 56.053294294030906
+ 2022-01-17 | 117.5430660352179  | 117.17241048238333 | 117.91372158805248 | 55.68458200899774 
+ 2022-01-24 | 117.99486154285307 | 117.6242059900185  | 118.36551709568765 | 54.73561063809629 
+ 2022-01-31 | 118.44665705048824 | 118.07600149765366 | 118.81731260332282 | 53.99402012388849 
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>confidence: 0.8</code> narrows the interval; <code>fourier_order</code> sets how flexible the season is.</p>
+<pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 13, confidence: 0.8, fourier_order: 4})
+f.forecast |&gt; tail(3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 5 cols
+ date       | observed | yhat               | yhat_lower         | yhat_upper        
+ &lt;str&gt;      | &lt;nil&gt;    | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;             
+ -----------+----------+--------------------+--------------------+-------------------
+ 2025-03-10 | nil      | 192.9829232081647  | 182.12181210454006 | 203.84403431178933
+ 2025-03-17 | nil      | 186.33420943749917 | 175.47136347065708 | 197.19705540434126
+ 2025-03-24 | nil      | 179.97021697218136 | 169.1056364191459  | 190.83479752521683
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="seasonal_forecast_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#seasonal_forecast_plot" class="no-underline"><code>seasonal_forecast_plot</code></a></h2>
-<pre><code class="language-biolang">seasonal_forecast_plot(forecast, options?) → Str</code></pre>
+<pre><code class="language-text">seasonal_forecast_plot(forecast, options?) → Str</code></pre>
 <p>Calendar-scaled forecast line, observed points, and uncertainty band.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -106,6 +171,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.seasonalForecastPlot(forecast, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;seasonal_forecast_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/seasonal_forecast_plot-1.svg?v=2217bbd543be934b" alt="The forecast line, observed points and uncertainty band." loading="lazy">
+<figcaption>The forecast line, observed points and uncertainty band.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 52})
+seasonal_forecast_plot(f)</code></pre></details></figcaption></figure>
+<figure><img src="figures/seasonal_forecast_plot-2.svg?v=04298cd09099659b" alt="A title and axis labels." loading="lazy">
+<figcaption>A title and axis labels.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 52})
+seasonal_forecast_plot(f, {title: &quot;Weekly flu cases&quot;, x_label: &quot;Week&quot;, y_label: &quot;Cases&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/seasonal_forecast_plot-3.svg?v=d4ed5e21d7276c26" alt="The `classic` theme at a smaller size." loading="lazy">
+<figcaption>The <code>classic</code> theme at a smaller size.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let flu = read_csv(&quot;stats-seasonal-flu.csv&quot;)
+let f = seasonal_forecast(flu, {date: &quot;week&quot;, value: &quot;cases&quot;, periods: 26})
+seasonal_forecast_plot(f, {theme: &quot;classic&quot;, width: 640, height: 400})</code></pre></details></figcaption></figure>
+</div>
 </section>
       </article>
     </main>

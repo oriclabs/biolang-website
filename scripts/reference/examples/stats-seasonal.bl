@@ -1,0 +1,53 @@
+## seasonal_forecast
+# Forecast three years of weekly flu cases one year ahead; `date` and `value` name the columns.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 52})
+f.forecast |> tail(5)
+
+## seasonal_forecast
+# The components table holds the trend and the yearly pattern.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 26})
+f.components |> head(5)
+
+## seasonal_forecast
+# `confidence: 0.8` narrows the interval; `fourier_order` sets how flexible the season is.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 13, confidence: 0.8, fourier_order: 4})
+f.forecast |> tail(3)
+
+## seasonal_forecast_plot
+# The forecast line, observed points and uncertainty band.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 52})
+seasonal_forecast_plot(f)
+
+## seasonal_forecast_plot
+# A title and axis labels.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 52})
+seasonal_forecast_plot(f, {title: "Weekly flu cases", x_label: "Week", y_label: "Cases"})
+
+## seasonal_forecast_plot
+# The `classic` theme at a smaller size.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 26})
+seasonal_forecast_plot(f, {theme: "classic", width: 640, height: 400})
+
+## seasonal_components_plot
+# Trend and one-year seasonal component panels.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 52})
+seasonal_components_plot(f)
+
+## seasonal_components_plot
+# A custom title.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 52})
+seasonal_components_plot(f, {title: "Flu: trend and season"})
+
+## seasonal_components_plot
+# The `minimal` theme.
+let flu = read_csv("stats-seasonal-flu.csv")
+let f = seasonal_forecast(flu, {date: "week", value: "cases", periods: 52, fourier_order: 3})
+seasonal_components_plot(f, {theme: "minimal"})

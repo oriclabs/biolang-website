@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">K-mers</h1>
-<p>12 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>12 builtins of BioLang 1.9.1, 12 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#ani" class="text-violet-400 hover:text-violet-300"><code>ani</code></a></div><div><a href="#containment" class="text-violet-400 hover:text-violet-300"><code>containment</code></a></div><div><a href="#kmer_canonical" class="text-violet-400 hover:text-violet-300"><code>kmer_canonical</code></a></div><div><a href="#kmer_count" class="text-violet-400 hover:text-violet-300"><code>kmer_count</code></a></div><div><a href="#kmer_decode" class="text-violet-400 hover:text-violet-300"><code>kmer_decode</code></a></div><div><a href="#kmer_distinct" class="text-violet-400 hover:text-violet-300"><code>kmer_distinct</code></a></div><div><a href="#kmer_encode" class="text-violet-400 hover:text-violet-300"><code>kmer_encode</code></a></div><div><a href="#kmer_index" class="text-violet-400 hover:text-violet-300"><code>kmer_index</code></a></div><div><a href="#kmer_rc" class="text-violet-400 hover:text-violet-300"><code>kmer_rc</code></a></div><div><a href="#kmer_spectrum" class="text-violet-400 hover:text-violet-300"><code>kmer_spectrum</code></a></div><div><a href="#kmers" class="text-violet-400 hover:text-violet-300"><code>kmers</code></a></div><div><a href="#minimizers" class="text-violet-400 hover:text-violet-300"><code>minimizers</code></a></div></nav>
 <section class="ref-entry" id="ani">
 <h2 class="text-2xl font-bold text-white"><a href="#ani" class="no-underline"><code>ani</code></a></h2>
-<pre><code class="language-biolang">ani(seq1, seq2) → Float</code></pre>
+<pre><code class="language-text">ani(seq1, seq2) → Float</code></pre>
 <p>Returns the Jaccard similarity (0-1) of the two sequences' distinct 21-mer sets, a quick ANI proxy; 0.0 when either is shorter than 21 bases.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ani(seq1, seq2)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ani&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The share of 21-mers two sequences have in common; one base change removes up to 21 of them.</p>
+<pre data-standalone><code class="language-biolang">let a = dna&quot;ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGATCGATCGATTTAGCGC&quot;
+let b = dna&quot;ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGTTCGATCGATTTAGCGC&quot;
+[ani(a, a), ani(a, b)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 0.3333333333333333]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A sequence shorter than 21 bases gives 0.0.</p>
+<pre data-standalone><code class="language-biolang">ani(dna&quot;ACGTACGT&quot;, dna&quot;ACGTACGT&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="containment">
 <h2 class="text-2xl font-bold text-white"><a href="#containment" class="no-underline"><code>containment</code></a></h2>
-<pre><code class="language-biolang">containment(query, reference) → Float</code></pre>
+<pre><code class="language-text">containment(query, reference) → Float</code></pre>
 <p>Returns the fraction of the query's distinct 21-mers that also occur in the reference (0-1); 0.0 when either is shorter than 21 bases.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -88,10 +103,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.containment(query, reference)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;containment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The fraction of the query's 21-mers found in the reference: a fragment is fully contained in its source.</p>
+<pre data-standalone><code class="language-biolang">let reference = dna&quot;ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGATCGATCGATTTAGCGC&quot;
+let fragment = dna&quot;ATGCGCGATATCGATCGATCGTAGCTAG&quot;
+[containment(fragment, reference), containment(reference, fragment)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 0.23529411764705882]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_canonical">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_canonical" class="no-underline"><code>kmer_canonical</code></a></h2>
-<pre><code class="language-biolang">kmer_canonical(kmer) → Kmer</code></pre>
+<pre><code class="language-text">kmer_canonical(kmer) → Kmer</code></pre>
 <p>Returns the canonical form of a Kmer: whichever of the k-mer and its reverse complement sorts first.</p>
 <p><strong>Returns</strong>: <code>Kmer</code>.</p>
 <table class="ref-calls not-prose">
@@ -104,10 +128,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerCanonical(kmer)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_canonical&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The k-mer or its reverse complement, whichever sorts first.</p>
+<pre data-standalone><code class="language-biolang">[kmer_canonical(kmer_encode(dna&quot;GGTAC&quot;, 5)), kmer_canonical(kmer_encode(dna&quot;TTTAC&quot;, 5))] |&gt; map(|k| kmer_decode(k))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;GGTAC&quot;, &quot;GTAAA&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_count">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_count" class="no-underline"><code>kmer_count</code></a></h2>
-<pre><code class="language-biolang">kmer_count(seq, k, top_n?) → Table|Stream{kmer, count}</code></pre>
+<pre><code class="language-text">kmer_count(seq, k, top_n?) → Table|Stream{kmer, count}</code></pre>
 <p>Count the canonical k-mers of length k in DNA or RNA, as a table of kmer and count: a k-mer and its reverse complement count together, under whichever sorts first, and U counts as T. Windows with N or another ambiguity code are skipped. Pass top_n to keep only the most frequent. k is 1 to 32.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/kmers.html">K-mer Analysis</a>.</p>
@@ -121,10 +152,42 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerCount(seq, k, [topN])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_count&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Canonical k-mer counts: a k-mer and its reverse complement are counted together (ATC with GAT, CGA with TCG).</p>
+<pre data-standalone><code class="language-biolang">dna&quot;ATCGATCG&quot; |&gt; kmer_count(3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ kmer  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ ATC   | 3    
+ CGA   | 3    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>top_n</code> keeps only the most frequent k-mers.</p>
+<pre data-standalone><code class="language-biolang">dna&quot;ATCGATCGAAAAAGGCC&quot; |&gt; kmer_count(2, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ kmer  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ AA    | 4    
+ GA    | 4    
+ AT    | 2    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Windows with N are skipped, and RNA counts with U read as T.</p>
+<pre data-standalone><code class="language-biolang">[kmer_count(dna&quot;ACGNACG&quot;, 3) |&gt; nrow(), kmer_count(rna&quot;AUCGAUCG&quot;, 3) |&gt; col(&quot;kmer&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1, [&quot;ATC&quot;, &quot;CGA&quot;]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_decode">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_decode" class="no-underline"><code>kmer_decode</code></a></h2>
-<pre><code class="language-biolang">kmer_decode(kmer) → Str</code></pre>
+<pre><code class="language-text">kmer_decode(kmer) → Str</code></pre>
 <p>Returns the bases of a 2-bit encoded Kmer as a string.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +200,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerDecode(kmer)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_decode&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The bases of an encoded k-mer as a string.</p>
+<pre data-standalone><code class="language-biolang">kmer_decode(kmer_encode(dna&quot;GATTACA&quot;, 7))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>GATTACA</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_distinct">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_distinct" class="no-underline"><code>kmer_distinct</code></a></h2>
-<pre><code class="language-biolang">kmer_distinct(seqs, k) → Int</code></pre>
+<pre><code class="language-text">kmer_distinct(seqs, k) → Int</code></pre>
 <p>Returns the number of distinct canonical k-mers in a sequence, list of sequences, table with a seq column, or stream of records; windows containing non-ACGT bases are skipped.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +223,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerDistinct(seqs, k)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_distinct&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The number of distinct canonical k-mers in one sequence.</p>
+<pre data-standalone><code class="language-biolang">kmer_distinct(dna&quot;ATCGATCG&quot;, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Across a list of sequences, or a table with a seq column.</p>
+<pre data-standalone><code class="language-biolang">let reads = from_records([{id: &quot;r1&quot;, seq: &quot;ATCGATCG&quot;}, {id: &quot;r2&quot;, seq: &quot;GGGCCCAA&quot;}])
+[kmer_distinct([dna&quot;ATCG&quot;, dna&quot;CGAT&quot;, dna&quot;GGGG&quot;], 3), kmer_distinct(reads, 3)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 6]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_encode">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_encode" class="no-underline"><code>kmer_encode</code></a></h2>
-<pre><code class="language-biolang">kmer_encode(seq, k) → Kmer|List</code></pre>
+<pre><code class="language-text">kmer_encode(seq, k) → Kmer|List</code></pre>
 <p>Returns the sequence as one 2-bit encoded Kmer when its length equals k, otherwise a list of every k-mer by sliding window (k up to 32; windows with non-ACGT bases are skipped).</p>
 <p><strong>Returns</strong>: <code>Kmer|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +253,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerEncode(seq, k)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_encode&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A sequence as long as k gives one encoded Kmer.</p>
+<pre data-standalone><code class="language-biolang">kmer_encode(dna&quot;GGTAC&quot;, 5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Kmer</code>:</p>
+<pre class="ref-result"><code>Kmer(GGTAC)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A longer sequence gives every k-mer by sliding window; windows with N are skipped.</p>
+<pre data-standalone><code class="language-biolang">kmer_encode(dna&quot;ACGNACGT&quot;, 3) |&gt; map(|k| kmer_decode(k))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;ACG&quot;, &quot;ACG&quot;, &quot;CGT&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_index">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_index" class="no-underline"><code>kmer_index</code></a></h2>
-<pre><code class="language-biolang">kmer_index(seq, k) → Record</code></pre>
+<pre><code class="language-text">kmer_index(seq, k) → Record</code></pre>
 <p>Returns a record mapping each k-mer in the sequence to the list of its 0-based start positions; empty when k is 0 or longer than the sequence.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/kmers.html">K-mer Analysis</a>.</p>
@@ -186,10 +283,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerIndex(seq, k)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_index&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Each k-mer with its 0-based start positions. The record's field order is not fixed, so the keys are listed sorted here.</p>
+<pre data-standalone><code class="language-biolang">let idx = kmer_index(dna&quot;ATCGATCG&quot;, 3)
+keys(idx) |&gt; map(|k| [k, idx[k]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;ATC&quot;, [0, 4]], [&quot;CGA&quot;, [2]], [&quot;GAT&quot;, [3]], [&quot;TCG&quot;, [1, 5]]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Looking up where a seed occurs.</p>
+<pre data-standalone><code class="language-biolang">let idx = kmer_index(dna&quot;GATTACAGATTACA&quot;, 4)
+idx[&quot;TACA&quot;]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 10]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_rc">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_rc" class="no-underline"><code>kmer_rc</code></a></h2>
-<pre><code class="language-biolang">kmer_rc(kmer) → Kmer</code></pre>
+<pre><code class="language-text">kmer_rc(kmer) → Kmer</code></pre>
 <p>Returns the reverse complement of a Kmer.</p>
 <p><strong>Returns</strong>: <code>Kmer</code>.</p>
 <table class="ref-calls not-prose">
@@ -202,10 +314,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerRc(kmer)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_rc&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The reverse complement of an encoded k-mer.</p>
+<pre data-standalone><code class="language-biolang">kmer_decode(kmer_rc(kmer_encode(dna&quot;AACGG&quot;, 5)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>CCGTT</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmer_spectrum">
 <h2 class="text-2xl font-bold text-white"><a href="#kmer_spectrum" class="no-underline"><code>kmer_spectrum</code></a></h2>
-<pre><code class="language-biolang">kmer_spectrum(counts) → Table{frequency, count}</code></pre>
+<pre><code class="language-text">kmer_spectrum(counts) → Table{frequency, count}</code></pre>
 <p>Returns the k-mer frequency spectrum of a k-mer count table (its second column): for each occurrence count, how many k-mers occur that many times, sorted by frequency.</p>
 <p><strong>Returns</strong>: <code>Table{frequency, count}</code>.</p>
 <table class="ref-calls not-prose">
@@ -218,10 +337,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmerSpectrum(counts)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmer_spectrum&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">For each count, how many k-mers occur that many times.</p>
+<pre data-standalone><code class="language-biolang">dna&quot;ATCGATCGAAAAAGGCC&quot; |&gt; kmer_count(2) |&gt; kmer_spectrum()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ frequency | count
+ &lt;int&gt;     | &lt;int&gt;
+ ----------+------
+ 1         | 2    
+ 2         | 3    
+ 4         | 2    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmers">
 <h2 class="text-2xl font-bold text-white"><a href="#kmers" class="no-underline"><code>kmers</code></a></h2>
-<pre><code class="language-biolang">kmers(seq, k) → List[Str]</code></pre>
+<pre><code class="language-text">kmers(seq, k) → List[Str]</code></pre>
 <p>Returns every overlapping k-mer of a DNA, RNA or protein sequence in order, duplicates included (step 1); empty when k is 0 or longer than the sequence. A plain Str is an error.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -234,10 +367,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmers(seq, k)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmers&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every overlapping k-mer, in order, duplicates included.</p>
+<pre data-standalone><code class="language-biolang">kmers(dna&quot;ACGTACG&quot;, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;ACG&quot;, &quot;CGT&quot;, &quot;GTA&quot;, &quot;TAC&quot;, &quot;ACG&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Protein sequences work too; a plain string is an error.</p>
+<pre data-standalone><code class="language-biolang">[kmers(protein&quot;MKVLA&quot;, 2), try_call(|| kmers(&quot;ACGT&quot;, 2)).ok]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;MK&quot;, &quot;KV&quot;, &quot;VL&quot;, &quot;LA&quot;], false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="minimizers">
 <h2 class="text-2xl font-bold text-white"><a href="#minimizers" class="no-underline"><code>minimizers</code></a></h2>
-<pre><code class="language-biolang">minimizers(seq, k, w) → List[Record{kmer, pos}]</code></pre>
+<pre><code class="language-text">minimizers(seq, k, w) → List[Record{kmer, pos}]</code></pre>
 <p>Returns the canonical minimizer k-mer of each window of w consecutive k-mers, with its 0-based position; consecutive windows sharing a minimizer give one entry.</p>
 <p><strong>Returns</strong>: <code>List[Record{kmer, pos}]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/kmers.html">K-mer Analysis</a>.</p>
@@ -251,6 +397,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.minimizers(seq, k, w)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;minimizers&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The minimizer of each window of 4 consecutive 3-mers, with its 0-based position.</p>
+<pre data-standalone><code class="language-biolang">minimizers(dna&quot;ATCGATCGAAAATTTGC&quot;, 3, 4) |&gt; map(|m| {kmer: kmer_decode(m.kmer), pos: m.pos})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {kmer: &quot;ATC&quot;, pos: 0},
+  {kmer: &quot;ATC&quot;, pos: 3},
+  {kmer: &quot;ATC&quot;, pos: 4},
+  {kmer: &quot;AAA&quot;, pos: 8},
+  {kmer: &quot;AAA&quot;, pos: 9},
+  {kmer: &quot;AAA&quot;, pos: 12}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Larger windows give fewer minimizers.</p>
+<pre data-standalone><code class="language-biolang">let s = dna&quot;ATCGATCGAAAATTTGCGCGTATAGCATGCA&quot;
+[len(minimizers(s, 3, 2)), len(minimizers(s, 3, 8))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[20, 6]</code></pre>
+</div>
 </section>
       </article>
     </main>

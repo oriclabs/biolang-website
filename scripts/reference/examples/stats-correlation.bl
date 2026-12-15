@@ -1,0 +1,50 @@
+## cor
+# Pearson correlation between gene length and read count.
+cor([1.2, 2.3, 3.1, 4.8, 5.0, 6.7], [110, 205, 290, 460, 480, 650])
+
+## cor
+# A constant input has no correlation and gives NaN.
+cor([1, 2, 3, 4], [5, 5, 5, 5])
+
+## pearson_correlation
+# The Pearson coefficient of two equal-length lists.
+pearson_correlation([2.1, 3.4, 1.9, 5.6, 4.2], [8.0, 9.5, 7.2, 13.1, 11.0])
+
+## pearson_correlation
+# A perfect negative relationship gives -1.
+pearson_correlation([1, 2, 3, 4], [8, 6, 4, 2])
+
+## spearman
+# Rank correlation with its p-value: expression of two genes across eight samples.
+spearman([2.1, 3.4, 1.9, 5.6, 4.2, 6.3, 2.8, 4.9], [8.0, 9.5, 7.2, 10.1, 11.0, 13.4, 7.9, 12.2])
+
+## spearman
+# `exact: true` gives the exact p-value for a small sample.
+spearman([1, 2, 3, 4, 5, 6, 7], [2, 1, 4, 3, 7, 5, 6], {exact: true})
+
+## kendall
+# Kendall's tau between two rankings of the same samples.
+kendall([1, 2, 3, 4, 5, 6, 7], [2, 1, 4, 3, 7, 5, 6])
+
+## kendall
+# `exact: true` gives the exact p-value.
+kendall([1, 2, 3, 4, 5, 6, 7], [2, 1, 4, 3, 7, 5, 6], {exact: true})
+
+## mutual_information
+# Mutual information picks up a relationship that is not a straight line.
+let x = [-3, -2, -1, 0, 1, 2, 3, -3, -2, -1, 0, 1, 2, 3]
+let y = x |> map(|v| v * v)
+{mi: mutual_information(x, y), pearson: cor(x, y)}
+
+## mutual_information
+# Unrelated values share little information.
+mutual_information([1, 2, 1, 2, 1, 2, 1, 2], [1, 1, 2, 2, 1, 1, 2, 2])
+
+## mahalanobis
+# Squared distance of each sample from the centre of the points; the last one is unusual.
+let pts = [[1.0, 2.0], [2.0, 3.1], [3.0, 3.9], [4.0, 5.2], [2.5, 3.4], [3.5, 1.0]]
+mahalanobis(pts)
+
+## mahalanobis
+# Distance from a given centre and covariance.
+mahalanobis([[0.0, 0.0], [1.0, 1.0], [2.0, 0.0]], [0.0, 0.0], [[1.0, 0.0], [0.0, 4.0]])

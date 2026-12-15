@@ -1,0 +1,32 @@
+## guide_counts
+# Guide count text as a table: guide, gene, then Int counts per sample.
+let text = "sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n"
+guide_counts(text)
+
+## crispr_qc
+# Guide and gene counts, guides with no reads, and the Gini coefficient of guide totals.
+let text = "sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,0,0,0,0\n"
+guide_counts(text) |> crispr_qc()
+
+## lfc_guides
+# Per-guide log2 fold change after median-ratio normalisation; columns 2-3 are control, 4-5 treated.
+let text = "sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n"
+lfc_guides(guide_counts(text), [2, 3], [4, 5])
+
+## mageck_score
+# Genes ranked by a simplified RRA score, most depleted first.
+let text = "sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n"
+mageck_score(guide_counts(text), [2, 3], [4, 5])
+
+## essential_genes
+# The first rows of a gene score table.
+let text = "sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n"
+mageck_score(guide_counts(text), [2, 3], [4, 5]) |> essential_genes(1)
+
+## guide_gc
+# The GC fraction of a guide.
+guide_gc("GACCGGTTACAGCTAGCTTA")
+
+## guide_gc
+# Guides outside 40-70% GC, a common design filter.
+["GACCGGTTACAGCTAGCTTA", "GCGCGGCCGCGGCGCCGGCG", "ATATTTAAATATTTAAATAT"] |> map(|g| {guide: g, gc: guide_gc(g), ok: guide_gc(g) >= 0.4 && guide_gc(g) <= 0.7})

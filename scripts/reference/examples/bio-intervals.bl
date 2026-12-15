@@ -1,0 +1,106 @@
+## interval
+# A genomic interval on the plus strand, 0-based with the end left out.
+interval("chr1", 1000, 2000, "+")
+
+## interval
+# Without a strand the strand is unknown, shown as `.`.
+let iv = interval("chr7", 55019017, 55211628)
+{chrom: iv.chrom, start: iv.start, end: iv.end, strand: iv.strand}
+
+## interval_overlap
+# Pairs each peak with the genes it overlaps; the gene columns get the suffix `_subject`.
+let peaks = table([{chrom: "chr1", start: 900, end: 1100, name: "p1"}, {chrom: "chr1", start: 2500, end: 2600, name: "p2"}, {chrom: "chr1", start: 3900, end: 4100, name: "p3"}])
+let genes = table([{chrom: "chr1", start: 1000, end: 2000, name: "ALPHA"}, {chrom: "chr1", start: 3000, end: 4200, name: "BETA"}])
+interval_overlap(peaks, genes)
+
+## windows
+# Windows of 4 bases moved 2 at a time; only whole windows are returned.
+windows(dna"ATGCGTACGTTA", 4, 2)
+
+## windows
+# Without a step the window moves one base at a time.
+windows("ACGTAC", 3)
+
+## promoters
+# Promoter windows around each gene's TSS, strand-aware: 2,000 bases upstream and 200 downstream.
+promoters(parse_gtf(read_text("bio-files-genes.gtf")))
+
+## promoters
+# `upstream` 500 and `downstream` 100 give narrower windows.
+promoters(parse_gtf(read_text("bio-files-genes.gtf")), 500, 100)
+
+## gene_bodies
+# One span per gene, from its smallest start to its largest end.
+gene_bodies(parse_gtf(read_text("bio-files-genes.gtf")))
+
+## transform_coords
+# Moves points by the rotation and shift that superpose found.
+let mobile = [[0, 0, 0], [1, 0, 0], [0, 2, 0]]
+transform_coords(mobile, superpose(mobile, [[5, 5, 5], [5, 6, 5], [3, 5, 5]]))
+
+## ref norun
+# Reads ~/.biolang/references.toml in your home folder, so the answer depends on your machine: the FASTA path of the GRCh38 build.
+ref("GRCh38", "fasta")
+
+## ref_builds norun
+# Reads ~/.biolang/references.toml in your home folder, so the answer depends on your machine: the names of the builds set up there.
+ref_builds()
+
+## genome
+# A built-in genome with its chromosome lengths.
+let g = genome("GRCh38")
+{name: g.name, species: g.species, n_chromosomes: len(g.chromosomes), chr1: g.chromosomes[0]}
+
+## genome
+# A custom genome from a record.
+let g = genome({name: "toy1", species: "Demo organism", assembly: "toy1", chromosomes: [{name: "c1", length: 5000}, {name: "c2", length: 3000}]})
+{name: g.name, species: g.species, chromosomes: g.chromosomes}
+
+## gene
+# A Gene from a symbol alone; nothing is looked up, so it has no location.
+gene("TP53")
+
+## gene
+# A Gene from a record with its location.
+let g = gene({symbol: "TP53", gene_id: "ENSG00000141510", chrom: "chr17", start: 7661779, end: 7687538, strand: "-", biotype: "protein_coding"})
+{symbol: g.symbol, chrom: g.chrom, start: g.start, end: g.end, strand: g.strand}
+
+## feature_group
+# LC-MS features with nearly the same m/z and retention time get one group_id.
+let feats = table([{mz: 301.1410, rt: 5.20}, {mz: 301.1420, rt: 5.25}, {mz: 455.2900, rt: 7.80}, {mz: 301.1412, rt: 9.10}])
+feature_group(feats)
+
+## feature_group
+# A wider `rt_tol` of 5 minutes also joins the late feature with the same m/z.
+let feats = table([{mz: 301.1410, rt: 5.20}, {mz: 301.1420, rt: 5.25}, {mz: 455.2900, rt: 7.80}, {mz: 301.1412, rt: 9.10}])
+feature_group(feats, 5.0, 5.0)
+
+## feature_seq
+# The bases of a CDS feature on the minus strand, read along that strand.
+let rec = read_genbank("bio-files-plasmid.gb")[0]
+let cds = rec.features |> filter(|f| f.type == "CDS")
+feature_seq(rec, cds[1])
+
+## feature_seq
+# A location written as text works too.
+let rec = {id: "X", seq: dna"ATGAAACCCTAG"}
+feature_seq(rec, "complement(1..6)")
+
+## feature_translate
+# The protein of each CDS of a GenBank record; the final stop is dropped.
+let rec = read_genbank("bio-files-plasmid.gb")[0]
+rec.features |> filter(|f| f.type == "CDS") |> map(|f| feature_translate(rec, f))
+
+## feature_translate
+# /transl_table=11 lets GTG start a protein, read as M.
+let rec = {id: "X", seq: dna"GTGAAACCCTAG"}
+feature_translate(rec, {type: "CDS", location: "1..12", qualifiers: {transl_table: "11"}})
+
+## feature_translate
+# `cds: false` translates plainly: the start GTG is read as V and the stop stays as `*`.
+let rec = {id: "X", seq: dna"GTGAAACCCTAG"}
+feature_translate(rec, {type: "CDS", location: "1..12", qualifiers: {transl_table: "11"}}, {cds: false})
+
+## gene_id_map
+# One gene_id and name per gene of an annotation.
+gene_id_map(parse_gtf(read_text("bio-files-genes.gtf")))

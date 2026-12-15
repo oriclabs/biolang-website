@@ -1,0 +1,233 @@
+## lm
+# Simple regression of two lists: slope, intercept, R squared and p-value.
+let dose = [0, 1, 2, 3, 4, 5]
+let response = [1.1, 2.9, 5.2, 6.8, 9.1, 10.8]
+lm(dose, response)
+
+## lm
+# A formula with two predictors, fitted on a table.
+let t = table({
+  expr: [5.2, 6.1, 7.4, 6.8, 8.9, 9.5, 10.2, 11.8],
+  dose: [0, 1, 2, 2, 3, 4, 4, 5],
+  age: [30, 45, 38, 52, 41, 60, 35, 55]
+})
+lm("expr ~ dose + age", t)
+
+## lm
+# A text column is coded as categories, compared with the first level.
+let t = table({
+  expr: [5.1, 5.4, 4.9, 7.2, 7.6, 6.9, 9.0, 8.7, 9.3],
+  group: ["ctrl", "ctrl", "ctrl", "low", "low", "low", "high", "high", "high"]
+})
+lm("expr ~ group", t)
+
+## lm
+# `reference` picks the level the others are compared with.
+let t = table({
+  expr: [5.1, 5.4, 4.9, 7.2, 7.6, 6.9, 9.0, 8.7, 9.3],
+  group: ["ctrl", "ctrl", "ctrl", "low", "low", "low", "high", "high", "high"]
+})
+let m = lm("expr ~ group", t, {reference: {group: "low"}})
+{terms: m.terms, coefficients: m.coefficients}
+
+## lm
+# `a * b` fits both predictors and their interaction.
+let t = table({
+  y: [20, 22, 19, 25, 27, 26, 30, 29, 31, 24, 23, 25],
+  fert: ["lo", "lo", "lo", "lo", "lo", "lo", "hi", "hi", "hi", "hi", "hi", "hi"],
+  variety: ["a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b", "b"]
+})
+let m = lm("y ~ fert * variety", t)
+{terms: m.terms, coefficients: m.coefficients, p_values: m.p_values}
+
+## glm
+# Logistic regression (the default binomial family): response by dose.
+let t = table({
+  responded: [0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1],
+  dose: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]
+})
+glm("responded ~ dose", t)
+
+## glm
+# `poisson` family for counts; the result gives rate ratios.
+let t = table({
+  cases: [2, 3, 6, 7, 8, 9, 10, 12, 15, 20],
+  exposure: [0, 0, 1, 1, 1, 2, 2, 2, 3, 3]
+})
+glm("cases ~ exposure", t, "poisson")
+
+## glm
+# Rates: pass `exposure` with the person-years column.
+let t = table({
+  deaths: [12, 18, 25, 40],
+  smoker: ["no", "yes", "no", "yes"],
+  age: ["young", "young", "old", "old"],
+  person_years: [5000, 3000, 2500, 1800]
+})
+let m = glm("deaths ~ smoker + age", t, {family: "poisson", exposure: "person_years"})
+{terms: m.terms, rate_ratios: m.rate_ratios}
+
+## glm
+# `gaussian` family is ordinary least squares; with one predictor it reports slope and intercept as lm does.
+let t = table({y: [1.1, 2.9, 5.2, 6.8, 9.1, 10.8], x: [0, 1, 2, 3, 4, 5]})
+glm("y ~ x", t, "gaussian")
+
+## lmer
+# Random intercept per subject in a repeated-measures trial.
+let trial = read_csv("stats-models-trial.csv")
+let m = lmer("score ~ arm * visit + (1 | subject)", trial)
+{terms: m.terms, coefficients: m.coefficients, df: m.df, p_values: m.p_values}
+
+## lmer
+# Correlated random intercepts and slopes with `(visit | subject)`.
+let trial = read_csv("stats-models-trial.csv")
+let m = lmer("score ~ arm * visit + (visit | subject)", trial)
+{sigma: m.sigma, singular: m.singular, aic: m.aic}
+
+## lmer
+# `reml: false` fits by maximum likelihood, for comparing fixed effects.
+let trial = read_csv("stats-models-trial.csv")
+let m = lmer("score ~ arm * visit + (1 | subject)", trial, {reml: false})
+{log_likelihood: m.log_likelihood, aic: m.aic, bic: m.bic}
+
+## glmer
+# Infection by vaccination, with a random intercept per household.
+let cohort = read_csv("stats-models-households.csv")
+let m = glmer("infected ~ vaccinated + (1 | household)", cohort, "binomial")
+{terms: m.terms, odds_ratios: m.odds_ratios, p_values: m.p_values}
+
+## glmer
+# The full result record, with an extra fixed effect.
+let cohort = read_csv("stats-models-households.csv")
+glmer("infected ~ vaccinated + age + (1 | household)", cohort)
+
+## nls
+# Fit an exponential decay y = a * exp(-k x) from starting values.
+let x = [0, 1, 2, 3, 4, 5, 6]
+let y = [10.1, 6.0, 3.8, 2.2, 1.4, 0.8, 0.5]
+let m = nls(x, y, |x, p| p.a * exp(-p.k * x), {a: 8, k: 0.3})
+{params: m.params, std_errors: m.std_errors, rss: m.rss, converged: m.converged}
+
+## nls
+# A Michaelis-Menten curve; `max_iter` and `tol` control the iterations.
+let s = [0.5, 1, 2, 4, 8, 16]
+let v = [1.9, 3.1, 4.6, 6.1, 7.0, 7.6]
+let m = nls(s, v, |x, p| p.vmax * x / (p.km + x), {vmax: 8, km: 2}, {max_iter: 200, tol: 1e-8})
+{params: m.params, iterations: m.iterations}
+
+## cox_ph
+# Hazard ratios for treatment and age, with covariates given as a table (event 1 = died, 0 = censored).
+let times = [6, 7, 10, 15, 19, 25, 3, 4, 5, 8, 9, 12]
+let events = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1]
+let covariates = table({
+  treated: [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0],
+  age: [61, 55, 70, 48, 52, 66, 63, 71, 58, 69, 50, 62]
+})
+cox_ph(times, events, covariates)
+
+## cox_ph
+# A single covariate can be a plain list.
+let times = [6, 7, 10, 15, 19, 25, 3, 4, 5, 8, 9, 12]
+let events = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1]
+cox_ph(times, events, [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0])
+
+## model_matrix
+# The design matrix of batch and group, coded as R codes it.
+let samples = table({
+  sample: ["s1", "s2", "s3", "s4", "s5", "s6"],
+  batch: ["a", "a", "b", "b", "a", "b"],
+  group: ["control", "treated", "control", "treated", "treated", "control"]
+})
+model_matrix(samples, "~ batch + group")
+
+## model_matrix
+# `rows` names the rows from a column; `reference` changes the baseline.
+let samples = table({
+  sample: ["s1", "s2", "s3", "s4", "s5", "s6"],
+  batch: ["a", "a", "b", "b", "a", "b"],
+  group: ["control", "treated", "control", "treated", "treated", "control"]
+})
+model_matrix(samples, "~ group", {rows: "sample", reference: {group: "treated"}})
+
+## model_matrix
+# `0 +` drops the intercept, giving one column per group.
+let samples = table({group: ["control", "treated", "control", "treated"]})
+model_matrix(samples, "~ 0 + group")
+
+## aic
+# AIC from a log-likelihood and the number of parameters.
+aic(-120.5, 3)
+
+## aic
+# Comparing two fits of the same data: the lower AIC wins.
+set_seed(42)
+let x = rgamma(100, 2, 0.5)
+let g = fit_distribution(x, "gamma")
+let e = fit_distribution(x, "exponential")
+{gamma: aic(g.log_likelihood, 2), exponential: aic(e.log_likelihood, 1)}
+
+## bic
+# BIC also penalises by the sample size.
+bic(-120.5, 3, 100)
+
+## lda
+# Linear discriminant analysis of two cell types from two markers.
+let pts = [[2.0, 3.5], [2.8, 4.1], [3.1, 3.0], [2.4, 2.8], [3.3, 2.6], [3.9, 3.2], [2.9, 2.4], [4.1, 2.0]]
+let labels = ["T", "T", "T", "T", "B", "B", "B", "B"]
+let m = lda(pts, labels)
+{classes: m.classes, means: m.means, predicted: m.predicted, accuracy: m.accuracy}
+
+## lda
+# `priors` sets the prior probability of each class, in the order of `classes` (here B, then T).
+let pts = [[2.0, 3.5], [2.8, 4.1], [3.1, 3.0], [2.4, 2.8], [3.3, 2.6], [3.9, 3.2], [2.9, 2.4], [4.1, 2.0]]
+let labels = ["T", "T", "T", "T", "B", "B", "B", "B"]
+let m = lda(pts, labels, [0.8, 0.2])
+let flat = lda(pts, labels)
+{priors: m.priors, predicted: m.predicted, predicted_equal_priors: flat.predicted, posterior: m.posterior}
+
+## lda_predict
+# Classify new cells with a fitted model.
+let pts = [[2.0, 3.5], [2.8, 4.1], [3.1, 3.0], [2.4, 2.8], [3.3, 2.6], [3.9, 3.2], [2.9, 2.4], [4.1, 2.0]]
+let labels = ["T", "T", "T", "T", "B", "B", "B", "B"]
+let m = lda(pts, labels)
+lda_predict(m, [[2.0, 4.8], [4.2, 2.0], [3.1, 3.5]])
+
+## fit_dose_response
+# A four-parameter log-logistic curve (LL.4) for cell viability.
+let doses = [0.01, 0.1, 0.3, 1, 3, 10, 30, 100]
+let viability = [99, 97, 92, 78, 50, 24, 10, 6]
+fit_dose_response(doses, viability)
+
+## fit_dose_response
+# `model: "LL.5"` adds an asymmetry parameter.
+let doses = [0.01, 0.1, 0.3, 1, 3, 10, 30, 100]
+let viability = [99, 97, 92, 78, 50, 24, 10, 6]
+let f = fit_dose_response(doses, viability, {model: "LL.5"})
+{coefficients: f.coefficients, ed50: f.ed50, rse: f.rse}
+
+## fit_dose_response
+# `fixed: {c: 0}` holds the lower limit at 0.
+let doses = [0.01, 0.1, 0.3, 1, 3, 10, 30, 100]
+let viability = [99, 97, 92, 78, 50, 24, 10, 6]
+let f = fit_dose_response(doses, viability, {fixed: {c: 0}})
+{b: f.b, c: f.c, d: f.d, e: f.e, ed50: f.ed50}
+
+## predict_dose_response
+# The fitted curve with a confidence interval at new doses.
+let f = fit_dose_response([0.01, 0.1, 0.3, 1, 3, 10, 30, 100], [99, 97, 92, 78, 50, 24, 10, 6])
+predict_dose_response(f, [0.5, 2, 5, 20])
+
+## effective_dose
+# ED10, ED50 and ED90 with delta-method intervals.
+let f = fit_dose_response([0.01, 0.1, 0.3, 1, 3, 10, 30, 100], [99, 97, 92, 78, 50, 24, 10, 6])
+effective_dose(f, [10, 50, 90])
+
+## effective_dose
+# `type: "absolute"` asks for the doses giving these response values.
+let f = fit_dose_response([0.01, 0.1, 0.3, 1, 3, 10, 30, 100], [99, 97, 92, 78, 50, 24, 10, 6])
+effective_dose(f, [75, 25], {type: "absolute"})
+
+## predict_dose_response
+# `level: 0.9` gives 90% intervals.
+let f = fit_dose_response([0.01, 0.1, 0.3, 1, 3, 10, 30, 100], [99, 97, 92, 78, 50, 24, 10, 6])
+predict_dose_response(f, [0.5, 2, 5, 20], {level: 0.9})

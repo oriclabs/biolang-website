@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Power and sample size</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <a href="stats-adjustment.html">Multiple testing</a>, <a href="stats-models.html">Models</a>, <a href="stats-multivariate.html">Multivariate methods and clustering</a>, <a href="stats-resampling.html">Resampling and prediction</a>, <a href="stats-epidemiology.html">Epidemiology and agreement</a>, <strong>Power and sample size</strong>, <a href="stats-seasonal.html">Time series</a>, <a href="stats-plots.html">Statistical plots</a>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>6 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>6 builtins of BioLang 1.9.1, 6 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#power_analysis" class="text-violet-400 hover:text-violet-300"><code>power_analysis</code></a></div><div><a href="#power_anova" class="text-violet-400 hover:text-violet-300"><code>power_anova</code></a></div><div><a href="#power_cluster" class="text-violet-400 hover:text-violet-300"><code>power_cluster</code></a></div><div><a href="#power_prop_test" class="text-violet-400 hover:text-violet-300"><code>power_prop_test</code></a></div><div><a href="#power_survival" class="text-violet-400 hover:text-violet-300"><code>power_survival</code></a></div><div><a href="#power_t_test" class="text-violet-400 hover:text-violet-300"><code>power_t_test</code></a></div></nav>
 <section class="ref-entry" id="power_analysis">
 <h2 class="text-2xl font-bold text-white"><a href="#power_analysis" class="no-underline"><code>power_analysis</code></a></h2>
-<pre><code class="language-biolang">power_analysis(effect_size, alpha, power?, n?) → Record</code></pre>
+<pre><code class="language-text">power_analysis(effect_size, alpha, power?, n?) → Record</code></pre>
 <p>Two-sample t-test planning from a standardised effect size: give power to get n per group, or n to get power.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.powerAnalysis(effectSize, alpha, [power, n])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;power_analysis&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Samples per group for a medium effect (d = 0.5) at 80% power.</p>
+<pre data-standalone><code class="language-biolang">power_analysis(0.5, 0.05, 0.8)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  effect_size: 0.5,
+  n: 64,
+  note: &quot;n is per group (two-sample t-test)&quot;,
+  power: 0.8
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Give n instead to get the power reached with 20 per group.</p>
+<pre data-standalone><code class="language-biolang">power_analysis(0.5, 0.05, nil, 20)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  effect_size: 0.5,
+  n: 20,
+  note: &quot;power is achieved power for given n (two-sample t-test)&quot;,
+  power: 0.3379390289250418
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="power_anova">
 <h2 class="text-2xl font-bold text-white"><a href="#power_anova" class="no-underline"><code>power_anova</code></a></h2>
-<pre><code class="language-biolang">power_anova(k, f, options) → Record</code></pre>
+<pre><code class="language-text">power_anova(k, f, options) → Record</code></pre>
 <p>One-way ANOVA with k equal groups and Cohen's f, as R's pwr.anova.test: pass {n: ...} per group for the power, or {power: ...} for n per group.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +114,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.powerAnova(k, f, options)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;power_anova&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Power of a four-group ANOVA with 20 per group and a medium effect (f = 0.25).</p>
+<pre data-standalone><code class="language-biolang">power_anova(4, 0.25, {n: 20})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  effect_size: 0.25,
+  k: 4,
+  method: &quot;one_way_anova_noncentral_f&quot;,
+  n: 20,
+  n_raw: 20.0,
+  note: &quot;n is per group&quot;,
+  power: 0.420390090377043
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>power: 0.8</code> gives the samples needed per group instead.</p>
+<pre data-standalone><code class="language-biolang">power_anova(4, 0.25, {power: 0.8})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  effect_size: 0.25,
+  k: 4,
+  method: &quot;one_way_anova_noncentral_f&quot;,
+  n: 45,
+  n_raw: 44.59927430609993,
+  note: &quot;n is per group&quot;,
+  power: 0.8
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="power_cluster">
 <h2 class="text-2xl font-bold text-white"><a href="#power_cluster" class="no-underline"><code>power_cluster</code></a></h2>
-<pre><code class="language-biolang">power_cluster(delta, sd, cluster_size, icc, options) → Record</code></pre>
+<pre><code class="language-text">power_cluster(delta, sd, cluster_size, icc, options) → Record</code></pre>
 <p>Cluster randomised trial comparing means, as CRTSize's n4means: power_cluster(delta, sd, cluster_size, icc, {power: 0.8}) gives clusters per arm, inflated by the design effect; pass {clusters: ...} for the power.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +161,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.powerCluster(delta, sd, clusterSize, icc, options)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;power_cluster&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Clusters per arm to detect a 5-point difference (SD 10) with 20 patients per clinic and ICC 0.05.</p>
+<pre data-standalone><code class="language-biolang">power_cluster(5, 10, 20, 0.05, {power: 0.8})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  clusters: 8,
+  clusters_control: 8,
+  clusters_raw: 7.165122022296677,
+  clusters_treatment: 8,
+  delta: 5.0,
+  design_effect: 1.9500000000000002,
+  icc: 0.05,
+  m: 20,
+  method: &quot;cluster_means_n4means&quot;,
+  power: 0.8,
+  sd: 10.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>clusters</code> gives the power reached with 8 clinics per arm.</p>
+<pre data-standalone><code class="language-biolang">power_cluster(5, 10, 20, 0.05, {clusters: 8})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  clusters: 8,
+  clusters_control: 8,
+  clusters_raw: 8.0,
+  clusters_treatment: 8,
+  delta: 5.0,
+  design_effect: 1.9500000000000002,
+  icc: 0.05,
+  m: 20,
+  method: &quot;cluster_means_n4means&quot;,
+  power: 0.845965835389737,
+  sd: 10.0
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="power_prop_test">
 <h2 class="text-2xl font-bold text-white"><a href="#power_prop_test" class="no-underline"><code>power_prop_test</code></a></h2>
-<pre><code class="language-biolang">power_prop_test(p1, p2, options) → Record</code></pre>
+<pre><code class="language-text">power_prop_test(p1, p2, options) → Record</code></pre>
 <p>Comparing two proportions: pass {n: ...} for the power, or {power: ...} for the sample size per group. alpha defaults to 0.05.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +216,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.powerPropTest(p1, p2, options)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;power_prop_test&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Power to tell a 30% response rate from 50% with 60 per group.</p>
+<pre data-standalone><code class="language-biolang">power_prop_test(0.3, 0.5, {n: 60})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  method: &quot;two_sample_proportions_normal&quot;,
+  n: 60,
+  n_raw: 60.0,
+  note: &quot;n is per group&quot;,
+  p1: 0.3,
+  p2: 0.5,
+  power: 0.6110444976877304
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>power: 0.9</code> gives the sample size per group.</p>
+<pre data-standalone><code class="language-biolang">power_prop_test(0.3, 0.5, {power: 0.9})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  method: &quot;two_sample_proportions_normal&quot;,
+  n: 124,
+  n_raw: 123.99862994966682,
+  note: &quot;n is per group&quot;,
+  p1: 0.3,
+  p2: 0.5,
+  power: 0.9
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="power_survival">
 <h2 class="text-2xl font-bold text-white"><a href="#power_survival" class="no-underline"><code>power_survival</code></a></h2>
-<pre><code class="language-biolang">power_survival(hr, options) → Record</code></pre>
+<pre><code class="language-text">power_survival(hr, options) → Record</code></pre>
 <p>Two-arm survival trial by the log-rank test: {power: 0.8} gives the events needed (Schoenfeld, or method: &quot;freedman&quot;); add p_event for subjects per arm, or pass events or n_treatment and n_control for the power. ratio is treatment:control.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +263,70 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.powerSurvival(hr, options)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;power_survival&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Events needed to detect a hazard ratio of 0.7 with 80% power (Schoenfeld).</p>
+<pre data-standalone><code class="language-biolang">power_survival(0.7, {power: 0.8})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  events: 247,
+  events_raw: 246.7871045473581,
+  hr: 0.7,
+  method: &quot;schoenfeld&quot;,
+  power: 0.8,
+  ratio: 1.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>p_event</code> adds subjects per arm when 40% of subjects have an event.</p>
+<pre data-standalone><code class="language-biolang">power_survival(0.7, {power: 0.8, p_event: 0.4})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  events: 247,
+  events_raw: 246.7871045473581,
+  hr: 0.7,
+  method: &quot;schoenfeld&quot;,
+  n: 618,
+  n_control: 309,
+  n_treatment: 309,
+  power: 0.8,
+  ratio: 1.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>method: &quot;freedman&quot;</code> uses Freedman's formula.</p>
+<pre data-standalone><code class="language-biolang">power_survival(0.7, {power: 0.8, method: &quot;freedman&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  events: 253,
+  events_raw: 252.0362492474314,
+  hr: 0.7,
+  method: &quot;freedman&quot;,
+  power: 0.8,
+  ratio: 1.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>events</code> gives the power reached with 150 events.</p>
+<pre data-standalone><code class="language-biolang">power_survival(0.7, {events: 150})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  events: 150,
+  events_raw: 150.0,
+  hr: 0.7,
+  method: &quot;schoenfeld&quot;,
+  power: 0.5887050161073797,
+  ratio: 1.0
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="power_t_test">
 <h2 class="text-2xl font-bold text-white"><a href="#power_t_test" class="no-underline"><code>power_t_test</code></a></h2>
-<pre><code class="language-biolang">power_t_test(effect_size, alpha?, power?, options?) → Record</code></pre>
+<pre><code class="language-text">power_t_test(effect_size, alpha?, power?, options?) → Record</code></pre>
 <p>Sample size per group for a two-sample t-test, by the noncentral t as R's power.t.test. Pass {n: 20} to get the power achieved instead.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/math-stats.html#power_t_test">Math &amp; Statistics</a>.</p>
@@ -154,6 +340,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.powerTTest(effectSize, [alpha, power, options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;power_t_test&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Samples per group for d = 0.5 at 80% power, by the noncentral t.</p>
+<pre data-standalone><code class="language-biolang">power_t_test(0.5, 0.05, 0.8)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  effect_size: 0.5,
+  method: &quot;noncentral_t&quot;,
+  n: 64,
+  n_raw: 63.76561019095226,
+  power: 0.8,
+  strict: true
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>n: 20</code> gives the power instead.</p>
+<pre data-standalone><code class="language-biolang">power_t_test(0.5, 0.05, nil, {n: 20})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alpha: 0.05,
+  effect_size: 0.5,
+  method: &quot;noncentral_t&quot;,
+  n: 20.0,
+  n_raw: 20.0,
+  power: 0.3379390289250418,
+  strict: true
+}</code></pre>
+</div>
 </section>
       </article>
     </main>

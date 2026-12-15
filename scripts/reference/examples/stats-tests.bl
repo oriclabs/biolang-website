@@ -1,3 +1,266 @@
 ## ttest
 # Welch test of two small groups.
 ttest([1, 2, 3, 4], [3, 4, 5, 6])
+
+## ttest
+# Expression of one gene in wild-type and knockout samples, Welch test by default.
+let wt = [8.2, 7.9, 8.5, 8.1, 8.4]
+let ko = [6.9, 7.3, 7.1, 6.8, 7.4]
+ttest(wt, ko)
+
+## ttest
+# `variance: "pooled"` gives the Student test with equal variances.
+ttest([8.2, 7.9, 8.5, 8.1, 8.4], [6.9, 7.3, 7.1, 6.8, 7.4], {variance: "pooled"})
+
+## ttest
+# `alternative: "greater"` tests whether the first group is larger.
+ttest([8.2, 7.9, 8.5, 8.1, 8.4], [6.9, 7.3, 7.1, 6.8, 7.4], {alternative: "greater"})
+
+## ttest
+# `confidence: 0.99` widens the interval for the difference.
+let r = ttest([8.2, 7.9, 8.5, 8.1, 8.4], [6.9, 7.3, 7.1, 6.8, 7.4], {confidence: 0.99})
+r.confidence_interval
+
+## ttest_one
+# Is the mean GC content different from 0.5?
+ttest_one([0.48, 0.52, 0.47, 0.49, 0.46, 0.50], 0.5)
+
+## ttest_one
+# One-sided: is the mean less than 0.5?
+ttest_one([0.48, 0.52, 0.47, 0.49, 0.46, 0.50], 0.5, {alternative: "less"})
+
+## ttest_paired
+# Blood pressure in the same patients before and after treatment.
+let before = [142, 138, 150, 145, 160, 155]
+let after = [135, 136, 141, 140, 152, 149]
+ttest_paired(before, after)
+
+## ttest_paired
+# `confidence: 0.9` gives a 90% interval for the mean difference.
+ttest_paired([142, 138, 150, 145, 160, 155], [135, 136, 141, 140, 152, 149], {confidence: 0.9})
+
+## pairwise_ttest
+# All pairs of three doses (control, low, high), Welch tests with Holm correction.
+let groups = [[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 5.9, 5.4, 5.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]]
+pairwise_ttest(groups)
+
+## pairwise_ttest
+# Pooled variance and Bonferroni adjustment instead.
+let groups = [[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 5.9, 5.4, 5.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]]
+pairwise_ttest(groups, {variance: "pooled", adjust: "bonferroni"})
+
+## wilcoxon
+# Mann-Whitney test of two small groups; exact when there are no ties.
+wilcoxon([1.1, 2.3, 1.8, 2.0, 1.5], [3.2, 2.9, 3.8, 2.6, 3.5])
+
+## wilcoxon
+# `method: "normal"` forces the normal approximation.
+wilcoxon([1.1, 2.3, 1.8, 2.0, 1.5], [3.2, 2.9, 3.8, 2.6, 3.5], {method: "normal"})
+
+## wilcoxon
+# `alternative: "less"` tests whether the first group is smaller.
+wilcoxon([1.1, 2.3, 1.8, 2.0, 1.5], [3.2, 2.9, 3.8, 2.6, 3.5], {alternative: "less"})
+
+## wilcoxon_paired
+# Signed-rank test of paired measurements.
+let before = [142, 138, 150, 145, 160, 155, 149, 151]
+let after = [135, 136, 141, 140, 152, 149, 150, 144]
+wilcoxon_paired(before, after)
+
+## wilcoxon_paired
+# `method: "exact"` uses the exact distribution; it needs distinct, non-zero differences.
+let before = [142, 138, 150, 145, 160, 155, 149, 151]
+let after = [135, 136, 141, 140, 152, 151, 150, 148]
+wilcoxon_paired(before, after, {method: "exact"})
+
+## wilcoxon_paired
+# `continuity: true` adds the continuity correction to the normal approximation.
+let before = [142, 138, 150, 145, 160, 155, 149, 151]
+let after = [135, 136, 141, 140, 152, 149, 150, 144]
+wilcoxon_paired(before, after, {continuity: true})
+
+## chi_square
+# Do base counts depart from equal frequencies?
+chi_square([310, 190, 260, 240], [250, 250, 250, 250])
+
+## chi_square
+# Genotype counts against Hardy-Weinberg expectations.
+chi_square([360, 480, 160], [360, 480, 160])
+
+## chi_square_contingency
+# Smoking by case status, a 2x2 table with Yates' correction.
+chi_square_contingency([[30, 70], [15, 85]])
+
+## chi_square_contingency
+# `correct: false` turns off Yates' correction.
+chi_square_contingency([[30, 70], [15, 85]], {correct: false})
+
+## chi_square_contingency
+# A 2x3 table of genotype by group.
+chi_square_contingency([[40, 45, 15], [25, 50, 25]])
+
+## fisher_exact
+# A small 2x2 table: 8 of 10 treated responded, 1 of 6 controls.
+fisher_exact(8, 2, 1, 5)
+
+## fisher_exact
+# `confidence: 0.9` gives 90% intervals for the odds ratios.
+fisher_exact(8, 2, 1, 5, {confidence: 0.9})
+
+## mcnemar_test
+# Paired test results before and after training; only discordant pairs count.
+mcnemar_test([[45, 12], [4, 39]])
+
+## mcnemar_test
+# Without the continuity correction.
+mcnemar_test([[45, 12], [4, 39]], false)
+
+## anova
+# One-way ANOVA of three groups.
+let groups = [[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 5.9, 5.4, 5.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]]
+anova(groups)
+
+## anova
+# `variance: "welch"` for unequal variances.
+let groups = [[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 6.9, 4.4, 6.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]]
+anova(groups, {variance: "welch"})
+
+## anova_rm
+# Five subjects measured under three conditions; rows are subjects.
+let m = [
+  [45, 50, 55],
+  [42, 42, 45],
+  [36, 41, 43],
+  [39, 35, 40],
+  [51, 55, 59]
+]
+anova_rm(m)
+
+## anova_two_way
+# Yield by fertiliser and variety, with interaction; type 3 sums of squares by default.
+let y = [20, 22, 19, 25, 27, 26, 30, 29, 31, 24, 23, 25]
+let fert = ["lo", "lo", "lo", "lo", "lo", "lo", "hi", "hi", "hi", "hi", "hi", "hi"]
+let variety = ["a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b", "b"]
+anova_two_way(y, fert, variety)
+
+## anova_two_way
+# `type: 1` gives R's sequential sums of squares; `names` labels the factors.
+let y = [20, 22, 19, 25, 27, 26, 30, 29, 31, 24, 23]
+let fert = ["lo", "lo", "lo", "lo", "lo", "lo", "hi", "hi", "hi", "hi", "hi"]
+let variety = ["a", "a", "a", "b", "b", "b", "a", "a", "a", "b", "b"]
+anova_two_way(y, fert, variety, {type: 1, names: ["fertiliser", "variety"]})
+
+## kruskal_wallis
+# Rank test across three groups of expression values.
+kruskal_wallis([[1.2, 1.5, 1.1, 1.4, 1.3], [2.1, 2.4, 2.2, 2.6, 2.0], [1.6, 1.9, 1.7, 1.5, 1.8]])
+
+## friedman_test
+# Rank test for repeated conditions; rows are subjects.
+let m = [
+  [45, 50, 55],
+  [42, 42, 45],
+  [36, 41, 43],
+  [39, 35, 40],
+  [51, 55, 59]
+]
+friedman_test(m)
+
+## dunn_test
+# Pairwise mean-rank comparisons after Kruskal-Wallis, Holm by default.
+dunn_test([[1.2, 1.5, 1.1, 1.4, 1.3], [2.1, 2.4, 2.2, 2.6, 2.0], [1.6, 1.9, 1.7, 1.5, 1.8]])
+
+## dunn_test
+# `method: "bh"` adjusts with Benjamini-Hochberg.
+dunn_test([[1.2, 1.5, 1.1, 1.4, 1.3], [2.1, 2.4, 2.2, 2.6, 2.0], [1.6, 1.9, 1.7, 1.5, 1.8]], {method: "bh"})
+
+## tukey_hsd
+# All-pairs comparison with family-wise confidence intervals.
+tukey_hsd([[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 5.9, 5.4, 5.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]])
+
+## tukey_hsd
+# `confidence: 0.99` widens the simultaneous intervals.
+let r = tukey_hsd([[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 5.9, 5.4, 5.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]], {confidence: 0.99})
+r.comparisons |> map(|c| {contrast: c.contrast, lower: c.confidence_lower, upper: c.confidence_upper})
+
+## levene_test
+# Equal spread across groups, the Brown-Forsythe form (median centre).
+levene_test([[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 6.9, 4.4, 6.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]])
+
+## levene_test
+# `"mean"` gives Levene's original test.
+levene_test([[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 6.9, 4.4, 6.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]], "mean")
+
+## bartlett_test
+# Bartlett's test of equal variances.
+bartlett_test([[5.1, 4.8, 5.3, 5.0, 4.9], [5.6, 6.9, 4.4, 6.8, 5.7], [6.8, 7.1, 6.5, 6.9, 7.2]])
+
+## shapiro_wilk
+# Normality test of a small sample.
+shapiro_wilk([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 4.7, 5.5])
+
+## shapiro_wilk
+# Skewed data give a small p-value.
+shapiro_wilk([1, 1, 1, 2, 2, 3, 4, 6, 9, 15, 24, 40])
+
+## ks_test
+# Do two samples come from the same distribution?
+ks_test([0.61, 0.29, 0.06, 0.59, -1.73, -0.74, 0.51, -0.56, 0.39, 1.64], [2.20, 1.66, 1.38, 0.20, 1.36, 0.00, 0.94, 2.10, 1.17, 1.02])
+
+## hotelling_t2
+# Two groups measured on height and weight at once; rows are observations.
+let a = [[170, 65], [165, 60], [180, 78], [175, 70], [172, 68]]
+let b = [[160, 55], [158, 52], [168, 61], [162, 57], [165, 58]]
+hotelling_t2(a, b)
+
+## permutation_test
+# Difference in means judged against 5000 random relabelings.
+set_seed(42)
+permutation_test([8.2, 7.9, 8.5, 8.1, 8.4], [6.9, 7.3, 7.1, 6.8, 7.4], "mean_diff", 5000)
+
+## permutation_test
+# The `median_diff` statistic.
+set_seed(42)
+permutation_test([8.2, 7.9, 8.5, 8.1, 12.4], [6.9, 7.3, 7.1, 6.8, 7.4], "median_diff", 2000)
+
+## cor_test
+# Pearson correlation with its confidence interval.
+let x = [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4]
+let y = [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]
+cor_test(x, y)
+
+## cor_test
+# `method: "spearman"` for a rank correlation.
+let x = [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4]
+let y = [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]
+cor_test(x, y, {method: "spearman"})
+
+## cor_test
+# `method: "kendall"` for Kendall's tau (two-sided only).
+let x = [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4]
+let y = [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]
+cor_test(x, y, {method: "kendall"})
+
+## cor_test
+# A one-sided Pearson test with `alternative: "greater"` and a 90% interval via `conf_level`.
+let x = [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4]
+let y = [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]
+cor_test(x, y, {alternative: "greater", conf_level: 0.9})
+
+## breslow_day_test
+# Is the odds ratio the same in two strata? Tarone-adjusted by default.
+breslow_day_test([[[4, 5], [5, 103]], [[10, 3], [5, 43]]])
+
+## breslow_day_test
+# `tarone: false` reports the unadjusted Breslow-Day statistic.
+breslow_day_test([[[4, 5], [5, 103]], [[10, 3], [5, 43]]], {tarone: false})
+
+## log_rank_test
+# Survival times with a group label per subject (event 1 = died, 0 = censored).
+let times = [6, 7, 10, 15, 19, 25, 3, 4, 5, 8, 9, 12]
+let events = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1]
+let groups = ["drug", "drug", "drug", "drug", "drug", "drug", "placebo", "placebo", "placebo", "placebo", "placebo", "placebo"]
+log_rank_test(times, events, groups)
+
+## log_rank_test
+# The same test with each group's times and events given separately.
+log_rank_test([6, 7, 10, 15, 19, 25], [1, 0, 1, 1, 0, 1], [3, 4, 5, 8, 9, 12], [1, 1, 1, 1, 0, 1])

@@ -179,7 +179,20 @@ function wrapped(code) {
   const tail = [
     `let __t = type(__v)`,
     `println("\\u{1e}BLREF " + __t)`,
-    `if __t == "Record" || __t == "List" || __t == "Map" { println(json_stringify(__v)) } else { println(__v) }`,
+    // Floats go through JSON as marked text, so 2.0 keeps its ".0" and each
+    // number reads as BioLang writes it.
+    `fn __mark(v) {`,
+    `  let t = type(v)`,
+    `  if t == "Float" { return "\\u{1f}F" + str(v) }`,
+    `  if t == "List" { return v |> map(|x| __mark(x)) }`,
+    `  if t == "Record" || t == "Map" {`,
+    `    let out = {}`,
+    `    for k in keys(v) { out[k] = __mark(v[k]) }`,
+    `    return out`,
+    `  }`,
+    `  v`,
+    `}`,
+    `if __t == "Record" || __t == "List" || __t == "Map" { println(json_stringify(__mark(__v))) } else { println(__v) }`,
   ];
   if (at < 0) return `${code}\nprintln("\\u{1e}BLREF -")\n`;
   return [...lines.slice(0, at), `let __v = ${lines[at]}`, ...lines.slice(at + 1), ...tail].join("\n") + "\n";
@@ -300,7 +313,7 @@ function literal(v, indent = "") {
   const LIST_MAX = 12;
   const inner = indent + "  ";
   if (v === null) return "nil";
-  if (typeof v === "string") return JSON.stringify(v);
+  if (typeof v === "string") return v.startsWith("\u001fF") ? v.slice(2) : JSON.stringify(v);
   if (typeof v !== "object") return String(v);
   if (Array.isArray(v)) {
     const shown = v.slice(0, LIST_MAX).map((x) => literal(x, inner));
@@ -469,7 +482,7 @@ function exampleHtml(ex) {
   const r = results[ex.id] || {};
   const parts = [];
   if (ex.caption) parts.push(`<p class="mb-1">${linkNames(inline(ex.caption))}</p>`);
-  parts.push(`<pre><code class="language-biolang">${esc(ex.code)}</code></pre>`);
+  parts.push(`<pre data-standalone><code class="language-biolang">${esc(ex.code)}</code></pre>`);
   if (ex.norun) return `<div class="ref-example">\n${parts.join("\n")}\n</div>`;
   if (r.printed) parts.push(`<p class="text-sm text-slate-400 mb-1">Prints:</p>\n<pre class="ref-result"><code>${esc(r.printed)}</code></pre>`);
   if (r.figure) {
@@ -492,7 +505,7 @@ function examplesHtml(b) {
     out.push(`<div class="ref-gallery not-prose">\n${figures.map((ex) => {
       const r = results[ex.id];
       return `<figure><img src="figures/${r.figure}?v=${r.figureHash}" alt="${esc(ex.caption || ex.name)}" loading="lazy">
-<figcaption>${linkNames(inline(ex.caption || ""))}<details><summary>Code</summary><pre><code class="language-biolang">${esc(ex.code)}</code></pre></details></figcaption></figure>`;
+<figcaption>${linkNames(inline(ex.caption || ""))}<details><summary>Code</summary><pre data-standalone><code class="language-biolang">${esc(ex.code)}</code></pre></details></figcaption></figure>`;
     }).join("\n")}\n</div>`);
   } else {
     for (const ex of list) out.push(exampleHtml(ex));
@@ -503,7 +516,7 @@ function examplesHtml(b) {
 function entryHtml(b) {
   const parts = [`<section class="ref-entry" id="${b.name}">`];
   parts.push(`<h2 class="text-2xl font-bold text-white"><a href="#${b.name}" class="no-underline"><code>${esc(b.name)}</code></a></h2>`);
-  parts.push(`<pre><code class="language-biolang">${esc(b.signature)}</code></pre>`);
+  parts.push(`<pre><code class="language-text">${esc(b.signature)}</code></pre>`);
   parts.push(summaryHtml(b.summary));
   const opts = optionsOf(b);
   if (opts.length) parts.push(`<p><strong>Options</strong>: ${opts.map((o) => `<code>${esc(o)}</code>`).join(", ")}.</p>`);

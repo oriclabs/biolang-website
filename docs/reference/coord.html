@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Coordinates</h1>
-<p>26 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>26 builtins of BioLang 1.9.1, 26 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#add_chr" class="text-violet-400 hover:text-violet-300"><code>add_chr</code></a></div><div><a href="#bulk_overlaps" class="text-violet-400 hover:text-violet-300"><code>bulk_overlaps</code></a></div><div><a href="#center_interval" class="text-violet-400 hover:text-violet-300"><code>center_interval</code></a></div><div><a href="#closest" class="text-violet-400 hover:text-violet-300"><code>closest</code></a></div><div><a href="#coord_bed" class="text-violet-400 hover:text-violet-300"><code>coord_bed</code></a></div><div><a href="#coord_check" class="text-violet-400 hover:text-violet-300"><code>coord_check</code></a></div><div><a href="#coord_convert" class="text-violet-400 hover:text-violet-300"><code>coord_convert</code></a></div><div><a href="#coord_gff" class="text-violet-400 hover:text-violet-300"><code>coord_gff</code></a></div><div><a href="#coord_sam" class="text-violet-400 hover:text-violet-300"><code>coord_sam</code></a></div><div><a href="#coord_system" class="text-violet-400 hover:text-violet-300"><code>coord_system</code></a></div><div><a href="#coord_vcf" class="text-violet-400 hover:text-violet-300"><code>coord_vcf</code></a></div><div><a href="#count_overlaps" class="text-violet-400 hover:text-violet-300"><code>count_overlaps</code></a></div><div><a href="#coverage" class="text-violet-400 hover:text-violet-300"><code>coverage</code></a></div><div><a href="#extend_interval" class="text-violet-400 hover:text-violet-300"><code>extend_interval</code></a></div><div><a href="#flank" class="text-violet-400 hover:text-violet-300"><code>flank</code></a></div><div><a href="#genomic_bins" class="text-violet-400 hover:text-violet-300"><code>genomic_bins</code></a></div><div><a href="#intersect" class="text-violet-400 hover:text-violet-300"><code>intersect</code></a></div><div><a href="#interval_tree" class="text-violet-400 hover:text-violet-300"><code>interval_tree</code></a></div><div><a href="#merge_intervals" class="text-violet-400 hover:text-violet-300"><code>merge_intervals</code></a></div><div><a href="#normalize_chrom" class="text-violet-400 hover:text-violet-300"><code>normalize_chrom</code></a></div><div><a href="#query_nearest" class="text-violet-400 hover:text-violet-300"><code>query_nearest</code></a></div><div><a href="#query_overlaps" class="text-violet-400 hover:text-violet-300"><code>query_overlaps</code></a></div><div><a href="#strip_chr" class="text-violet-400 hover:text-violet-300"><code>strip_chr</code></a></div><div><a href="#subtract" class="text-violet-400 hover:text-violet-300"><code>subtract</code></a></div><div><a href="#tile_genome" class="text-violet-400 hover:text-violet-300"><code>tile_genome</code></a></div><div><a href="#to_interval" class="text-violet-400 hover:text-violet-300"><code>to_interval</code></a></div></nav>
 <section class="ref-entry" id="add_chr">
 <h2 class="text-2xl font-bold text-white"><a href="#add_chr" class="no-underline"><code>add_chr</code></a></h2>
-<pre><code class="language-biolang">add_chr(name) → Str|Interval|Table</code></pre>
+<pre><code class="language-text">add_chr(name) → Str|Interval|Table</code></pre>
 <p>Returns a chromosome name with a chr prefix added unless it already starts with chr (1 gives chr1); an Interval gets its chrom prefixed, and a table its chrom, chr or seqid column.</p>
 <p><strong>Returns</strong>: <code>Str|Interval|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.addChr(name)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;add_chr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A chr prefix is added unless the name already has one.</p>
+<pre data-standalone><code class="language-biolang">[&quot;1&quot;, &quot;X&quot;, &quot;chrX&quot;, &quot;MT&quot;] |&gt; map(|c| add_chr(c))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr1&quot;, &quot;chrX&quot;, &quot;chrX&quot;, &quot;chrMT&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">For a table, the chrom column is renamed in every row.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{chrom: &quot;1&quot;, start: 1000, end: 2000}, {chrom: &quot;17&quot;, start: 7661779, end: 7687538}])
+add_chr(t)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ chrom | start   | end    
+ &lt;str&gt; | &lt;int&gt;   | &lt;int&gt;  
+ ------+---------+--------
+ chr1  | 1000    | 2000   
+ chr17 | 7661779 | 7687538
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An Interval gets its chrom prefixed.</p>
+<pre data-standalone><code class="language-biolang">str(add_chr(interval(&quot;7&quot;, 55019017, 55211628)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>chr7:55019017-55211628(.)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bulk_overlaps">
 <h2 class="text-2xl font-bold text-white"><a href="#bulk_overlaps" class="no-underline"><code>bulk_overlaps</code></a></h2>
-<pre><code class="language-biolang">bulk_overlaps(tree, queries) → Int</code></pre>
+<pre><code class="language-text">bulk_overlaps(tree, queries) → Int</code></pre>
 <p>Returns the total number of overlaps between an interval_tree and all rows of a query table with chrom, start and end columns (half-open: start &lt; query end and end &gt; query start); warns once on a chr-naming mismatch.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -88,10 +114,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bulkOverlaps(tree, queries)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bulk_overlaps&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The total number of overlaps between all query rows and an indexed table: only the first peak overlaps a gene.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;},
+  {chrom: &quot;chr2&quot;, start: 300, end: 900, name: &quot;GENE_C&quot;}
+])
+let peaks = from_records([
+  {chrom: &quot;chr1&quot;, start: 4500, end: 4800},
+  {chrom: &quot;chr1&quot;, start: 6000, end: 6500},
+  {chrom: &quot;chr2&quot;, start: 100, end: 200}
+])
+bulk_overlaps(interval_tree(genes), peaks)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>1</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="center_interval">
 <h2 class="text-2xl font-bold text-white"><a href="#center_interval" class="no-underline"><code>center_interval</code></a></h2>
-<pre><code class="language-biolang">center_interval(intervals) → Record|List</code></pre>
+<pre><code class="language-text">center_interval(intervals) → Record|List</code></pre>
 <p>Returns each interval record replaced by a 2-base interval around its midpoint (start = mid - 1, end = mid + 1, mid = (start + end) / 2 rounded down); other fields are kept.</p>
 <p><strong>Returns</strong>: <code>Record|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -104,10 +147,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.centerInterval(intervals)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;center_interval&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A 2-base interval around the midpoint; other fields are kept.</p>
+<pre data-standalone><code class="language-biolang">center_interval({chrom: &quot;chr1&quot;, start: 1000, end: 2000, name: &quot;peak1&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr1&quot;, end: 1501, name: &quot;peak1&quot;, start: 1499}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of records gives a list, for example peak summits to centre motif searches on.</p>
+<pre data-standalone><code class="language-biolang">center_interval([{chrom: &quot;chr1&quot;, start: 100, end: 200}, {chrom: &quot;chr2&quot;, start: 5000, end: 5301}])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{chrom: &quot;chr1&quot;, end: 151, start: 149}, {chrom: &quot;chr2&quot;, end: 5151, start: 5149}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="closest">
 <h2 class="text-2xl font-bold text-white"><a href="#closest" class="no-underline"><code>closest</code></a></h2>
-<pre><code class="language-biolang">closest(table_a, table_b) → Table</code></pre>
+<pre><code class="language-text">closest(table_a, table_b) → Table</code></pre>
 <p>Returns table_a with a distance column: the distance between each interval's midpoint and the nearest midpoint in table_b on the same chromosome (nil if none), so overlapping intervals can be nonzero.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -121,10 +177,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.closest(tableA, tableB)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;closest&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The distance from each peak's midpoint to the nearest gene midpoint on the same chromosome.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;},
+  {chrom: &quot;chr2&quot;, start: 300, end: 900, name: &quot;GENE_C&quot;}
+])
+let peaks = from_records([
+  {chrom: &quot;chr1&quot;, start: 4500, end: 4800},
+  {chrom: &quot;chr1&quot;, start: 6000, end: 6500},
+  {chrom: &quot;chr2&quot;, start: 100, end: 200},
+  {chrom: &quot;chr3&quot;, start: 100, end: 200}
+])
+closest(peaks, genes)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ chrom | start | end   | distance
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;   
+ ------+-------+-------+---------
+ chr1  | 4500  | 4800  | 1650    
+ chr1  | 6000  | 6500  | 3250    
+ chr2  | 100   | 200   | 450     
+ chr3  | 100   | 200   | nil     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_bed">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_bed" class="no-underline"><code>coord_bed</code></a></h2>
-<pre><code class="language-biolang">coord_bed(region) → Record</code></pre>
+<pre><code class="language-text">coord_bed(region) → Record</code></pre>
 <p>Returns a copy of a record, or an Interval converted to a record with chrom, start, end and strand, tagged __coord_system bed (0-based half-open); the coordinates are not changed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +219,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordBed(region)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_bed&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Tags a record as BED (0-based, end excluded); the numbers are not changed.</p>
+<pre data-standalone><code class="language-biolang">coord_bed({chrom: &quot;chr1&quot;, start: 100, end: 200})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;bed&quot;, chrom: &quot;chr1&quot;, end: 200, start: 100}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An Interval becomes a tagged record with its strand.</p>
+<pre data-standalone><code class="language-biolang">coord_bed(interval(&quot;chr1&quot;, 100, 200, &quot;+&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;bed&quot;, chrom: &quot;chr1&quot;, end: 200, start: 100, strand: &quot;+&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_check">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_check" class="no-underline"><code>coord_check</code></a></h2>
-<pre><code class="language-biolang">coord_check(a, b) → Bool</code></pre>
+<pre><code class="language-text">coord_check(a, b) → Bool</code></pre>
 <p>Returns true if two tagged records use the same coordinate base (both 0-based or both 1-based) or either is untagged; bed against vcf, gff or sam gives false.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +248,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordCheck(a, b)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_check&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">BED against VCF gives false: one counts from 0, the other from 1.</p>
+<pre data-standalone><code class="language-biolang">let peak = coord_bed({chrom: &quot;chr1&quot;, start: 100, end: 200})
+let snv = coord_vcf({chrom: &quot;chr1&quot;, start: 150, end: 150})
+coord_check(peak, snv)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>false</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Two 1-based systems agree, and an untagged record matches anything.</p>
+<pre data-standalone><code class="language-biolang">let exon = coord_gff({chrom: &quot;chr1&quot;, start: 101, end: 200})
+let snv = coord_vcf({chrom: &quot;chr1&quot;, start: 150, end: 150})
+[coord_check(exon, snv), coord_check({chrom: &quot;chr1&quot;, start: 1, end: 2}, snv)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_convert">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_convert" class="no-underline"><code>coord_convert</code></a></h2>
-<pre><code class="language-biolang">coord_convert(region, to_system) → Record</code></pre>
+<pre><code class="language-text">coord_convert(region, to_system) → Record</code></pre>
 <p>Returns a copy of a tagged record with start converted to to_system (bed, vcf, gff or sam) and the tag updated: 1-based to bed subtracts 1, bed to 1-based adds 1; end is unchanged and an untagged record counts as bed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +281,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordConvert(region, toSystem)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_convert&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A GFF record (1-based) converted to BED: the start goes down by 1, the end stays.</p>
+<pre data-standalone><code class="language-biolang">coord_convert(coord_gff({chrom: &quot;chr1&quot;, start: 101, end: 200}), &quot;bed&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;bed&quot;, chrom: &quot;chr1&quot;, end: 200, start: 100}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An untagged record counts as BED, so converting it to VCF adds 1 to the start.</p>
+<pre data-standalone><code class="language-biolang">coord_convert({chrom: &quot;chr1&quot;, start: 100, end: 200}, &quot;vcf&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;vcf&quot;, chrom: &quot;chr1&quot;, end: 200, start: 101}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_gff">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_gff" class="no-underline"><code>coord_gff</code></a></h2>
-<pre><code class="language-biolang">coord_gff(region) → Record</code></pre>
+<pre><code class="language-text">coord_gff(region) → Record</code></pre>
 <p>Returns a copy of a record, or an Interval converted to a record with chrom, start, end and strand, tagged __coord_system gff (1-based closed); the coordinates are not changed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -185,10 +310,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordGff(region)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_gff&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Tags a record as GFF (1-based, end included); the numbers are not changed.</p>
+<pre data-standalone><code class="language-biolang">coord_gff({chrom: &quot;chr1&quot;, start: 101, end: 200})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;gff&quot;, chrom: &quot;chr1&quot;, end: 200, start: 101}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_sam">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_sam" class="no-underline"><code>coord_sam</code></a></h2>
-<pre><code class="language-biolang">coord_sam(region) → Record</code></pre>
+<pre><code class="language-text">coord_sam(region) → Record</code></pre>
 <p>Returns a copy of a record, or an Interval converted to a record with chrom, start, end and strand, tagged __coord_system sam (1-based closed); the coordinates are not changed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -201,10 +333,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordSam(region)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_sam&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Tags a record as SAM (1-based, end included).</p>
+<pre data-standalone><code class="language-biolang">coord_sam({chrom: &quot;chr1&quot;, start: 101, end: 200})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;sam&quot;, chrom: &quot;chr1&quot;, end: 200, start: 101}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_system">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_system" class="no-underline"><code>coord_system</code></a></h2>
-<pre><code class="language-biolang">coord_system(region) → Str</code></pre>
+<pre><code class="language-text">coord_system(region) → Str</code></pre>
 <p>Returns the __coord_system tag of a record (bed, vcf, gff or sam), or unknown for an untagged record or any other value.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -217,10 +356,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordSystem(region)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_system&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The tag of a record, or unknown for an untagged record or another value.</p>
+<pre data-standalone><code class="language-biolang">[coord_system(coord_sam({chrom: &quot;chr1&quot;, start: 101, end: 200})), coord_system({chrom: &quot;chr1&quot;}), coord_system(5)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;sam&quot;, &quot;unknown&quot;, &quot;unknown&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coord_vcf">
 <h2 class="text-2xl font-bold text-white"><a href="#coord_vcf" class="no-underline"><code>coord_vcf</code></a></h2>
-<pre><code class="language-biolang">coord_vcf(region) → Record</code></pre>
+<pre><code class="language-text">coord_vcf(region) → Record</code></pre>
 <p>Returns a copy of a record, or an Interval converted to a record with chrom, start, end and strand, tagged __coord_system vcf (1-based closed); the coordinates are not changed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -233,10 +379,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coordVcf(region)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coord_vcf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Tags a record as VCF (1-based).</p>
+<pre data-standalone><code class="language-biolang">coord_vcf({chrom: &quot;chr17&quot;, start: 7674220, end: 7674220})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{__coord_system: &quot;vcf&quot;, chrom: &quot;chr17&quot;, end: 7674220, start: 7674220}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="count_overlaps">
 <h2 class="text-2xl font-bold text-white"><a href="#count_overlaps" class="no-underline"><code>count_overlaps</code></a></h2>
-<pre><code class="language-biolang">count_overlaps(tree, chrom, start, end) → Int</code></pre>
+<pre><code class="language-text">count_overlaps(tree, chrom, start, end) → Int</code></pre>
 <p>Returns how many intervals of an interval_tree on chrom overlap the half-open range start-end (interval start &lt; end and interval end &gt; start); 0 for an unknown chrom.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -249,10 +402,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.countOverlaps(tree, chrom, start, end)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;count_overlaps&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">How many indexed intervals overlap a range; an unknown chromosome gives 0.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;}
+])
+let tree = interval_tree(genes)
+[count_overlaps(tree, &quot;chr1&quot;, 4000, 9000), count_overlaps(tree, &quot;chr1&quot;, 5000, 8000), count_overlaps(tree, &quot;chr9&quot;, 0, 100)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, 0, 0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="coverage">
 <h2 class="text-2xl font-bold text-white"><a href="#coverage" class="no-underline"><code>coverage</code></a></h2>
-<pre><code class="language-biolang">coverage(tree_or_intervals, chrom?, start?, end?) → Table|Nil</code></pre>
+<pre><code class="language-text">coverage(tree_or_intervals, chrom?, start?, end?) → Table|Nil</code></pre>
 <p>Returns a table of chrom, start, end and depth for each run of non-zero depth in an interval_tree; given a list of [start, end] pairs it instead prints an ASCII depth sparkline (chrom label and region optional) and returns nil.</p>
 <p><strong>Returns</strong>: <code>Table|Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -265,10 +430,40 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.coverage(treeOrIntervals, [chrom, start, end])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;coverage&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Runs of non-zero depth over an indexed table: overlapping reads give depth 2 where they meet.</p>
+<pre data-standalone><code class="language-biolang">let reads = from_records([
+  {chrom: &quot;chr1&quot;, start: 100, end: 250},
+  {chrom: &quot;chr1&quot;, start: 200, end: 350},
+  {chrom: &quot;chr1&quot;, start: 500, end: 600}
+])
+coverage(interval_tree(reads))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ chrom | start | end   | depth
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;
+ ------+-------+-------+------
+ chr1  | 100   | 200   | 1    
+ chr1  | 200   | 250   | 2    
+ chr1  | 250   | 350   | 1    
+ chr1  | 500   | 600   | 1    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of [start, end] pairs prints a depth sparkline instead, with an optional label and region; the result is nil.</p>
+<pre data-standalone><code class="language-biolang">coverage([[0, 10], [5, 15], [12, 20]], &quot;chr1&quot;, 0, 20)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>  chr1:0-20
+  ▁▁▁▁▁█████▁▁███▁▁▁▁▁
+  max_depth=2  mean_depth=1.4  intervals=3</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="extend_interval">
 <h2 class="text-2xl font-bold text-white"><a href="#extend_interval" class="no-underline"><code>extend_interval</code></a></h2>
-<pre><code class="language-biolang">extend_interval(intervals, upstream, downstream) → Record|List</code></pre>
+<pre><code class="language-text">extend_interval(intervals, upstream, downstream) → Record|List</code></pre>
 <p>Returns interval records with start moved upstream and end moved downstream by the given bases, swapped for strand &quot;-&quot; so upstream stays 5'; start is clamped at 0 and other fields are kept.</p>
 <p><strong>Returns</strong>: <code>Record|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -281,10 +476,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.extendInterval(intervals, upstream, downstream)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;extend_interval&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The start moves upstream and the end downstream.</p>
+<pre data-standalone><code class="language-biolang">extend_interval({chrom: &quot;chr1&quot;, start: 1000, end: 2000, strand: &quot;+&quot;}, 200, 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr1&quot;, end: 2050, start: 800, strand: &quot;+&quot;}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">On the minus strand upstream is to the right, so the 200 bases go on the end.</p>
+<pre data-standalone><code class="language-biolang">extend_interval({chrom: &quot;chr1&quot;, start: 1000, end: 2000, strand: &quot;-&quot;}, 200, 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr1&quot;, end: 2200, start: 950, strand: &quot;-&quot;}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A start that would go below 0 is clamped.</p>
+<pre data-standalone><code class="language-biolang">extend_interval({chrom: &quot;chr1&quot;, start: 100, end: 300}, 500, 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr1&quot;, end: 300, start: 0}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="flank">
 <h2 class="text-2xl font-bold text-white"><a href="#flank" class="no-underline"><code>flank</code></a></h2>
-<pre><code class="language-biolang">flank(intervals, size, side=&quot;both&quot;) → Record|List|Table</code></pre>
+<pre><code class="language-text">flank(intervals, size, side=&quot;both&quot;) → Record|List|Table</code></pre>
 <p>Returns flanking intervals of size bases for an interval record or list of records: side &quot;left&quot;, &quot;right&quot;, &quot;5'&quot; or &quot;3'&quot; (strand-aware) gives one, &quot;both&quot; two; start is clamped at 0 and other fields are kept.</p>
 <p><strong>Returns</strong>: <code>Record|List|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -298,10 +512,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.flank(intervals, size, [side])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;flank&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Both flanks by default, one each side.</p>
+<pre data-standalone><code class="language-biolang">flank({chrom: &quot;chr1&quot;, start: 1000, end: 2000, strand: &quot;+&quot;, name: &quot;GENE_A&quot;}, 100)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {chrom: &quot;chr1&quot;, end: 1000, name: &quot;GENE_A&quot;, start: 900, strand: &quot;+&quot;},
+  {chrom: &quot;chr1&quot;, end: 2100, name: &quot;GENE_A&quot;, start: 2000, strand: &quot;+&quot;}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>side</code> &quot;left&quot; or &quot;right&quot; gives one flank by position.</p>
+<pre data-standalone><code class="language-biolang">flank({chrom: &quot;chr1&quot;, start: 1000, end: 2000, strand: &quot;-&quot;}, 100, &quot;left&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr1&quot;, end: 1000, start: 900, strand: &quot;-&quot;}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>side</code> &quot;5'&quot; follows the strand: a promoter-side flank on the minus strand is to the right.</p>
+<pre data-standalone><code class="language-biolang">[flank({chrom: &quot;chr1&quot;, start: 1000, end: 2000, strand: &quot;+&quot;}, 500, &quot;5'&quot;), flank({chrom: &quot;chr1&quot;, start: 1000, end: 2000, strand: &quot;-&quot;}, 500, &quot;5'&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {chrom: &quot;chr1&quot;, end: 1000, start: 500, strand: &quot;+&quot;},
+  {chrom: &quot;chr1&quot;, end: 2500, start: 2000, strand: &quot;-&quot;}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="genomic_bins">
 <h2 class="text-2xl font-bold text-white"><a href="#genomic_bins" class="no-underline"><code>genomic_bins</code></a></h2>
-<pre><code class="language-biolang">genomic_bins(chrom_sizes, bin_size) → Table</code></pre>
+<pre><code class="language-text">genomic_bins(chrom_sizes, bin_size) → Table</code></pre>
 <p>Splits each chromosome of a size map or list of {chrom, size} records into consecutive bins and returns a Table {chrom, start, end, bin_id}, 0-based half-open, the last bin clipped to the chromosome end.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -314,10 +553,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genomicBins(chromSizes, binSize)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;genomic_bins&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Fixed-size bins over each chromosome; the last bin is clipped.</p>
+<pre data-standalone><code class="language-biolang">genomic_bins({chr1: 2500, chr2: 1000}, 1000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ chrom | start | end   | bin_id
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; 
+ ------+-------+-------+-------
+ chr1  | 0     | 1000  | 0     
+ chr1  | 1000  | 2000  | 1     
+ chr1  | 2000  | 2500  | 2     
+ chr2  | 0     | 1000  | 3     
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Sizes as a list of {chrom, size} records.</p>
+<pre data-standalone><code class="language-biolang">genomic_bins([{chrom: &quot;chrM&quot;, size: 16569}], 5000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ chrom | start | end   | bin_id
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; 
+ ------+-------+-------+-------
+ chrM  | 0     | 5000  | 0     
+ chrM  | 5000  | 10000 | 1     
+ chrM  | 10000 | 15000 | 2     
+ chrM  | 15000 | 16569 | 3     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="intersect">
 <h2 class="text-2xl font-bold text-white"><a href="#intersect" class="no-underline"><code>intersect</code></a></h2>
-<pre><code class="language-biolang">intersect(table_a, table_b) → Table</code></pre>
+<pre><code class="language-text">intersect(table_a, table_b) → Table</code></pre>
 <p>Returns the rows of table_a whose interval overlaps any interval in table_b (chrom or seqid, start, end; half-open overlap), unclipped; warns when chromosome naming or BED/GFF conventions differ.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -331,10 +599,32 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.intersect(tableA, tableB)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;intersect&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The genes that overlap any peak, whole and once each.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;},
+  {chrom: &quot;chr2&quot;, start: 300, end: 900, name: &quot;GENE_C&quot;}
+])
+let peaks = from_records([
+  {chrom: &quot;chr1&quot;, start: 4500, end: 4800},
+  {chrom: &quot;chr1&quot;, start: 4900, end: 5200},
+  {chrom: &quot;chr2&quot;, start: 100, end: 200}
+])
+intersect(genes, peaks)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ chrom | start | end   | name  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------
+ chr1  | 1000  | 5000  | GENE_A
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="interval_tree">
 <h2 class="text-2xl font-bold text-white"><a href="#interval_tree" class="no-underline"><code>interval_tree</code></a></h2>
-<pre><code class="language-biolang">interval_tree(intervals) → Record</code></pre>
+<pre><code class="language-text">interval_tree(intervals) → Record</code></pre>
 <p>Indexes a table with chrom (or chr), start and end columns, or a list of Intervals or such records, into an interval_tree record for query_overlaps, count_overlaps, bulk_overlaps, query_nearest and coverage.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -348,10 +638,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.intervalTree(intervals)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;interval_tree&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">An index over a table for repeated overlap queries.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;}
+])
+let tree = interval_tree(genes)
+query_overlaps(tree, &quot;chr1&quot;, 4500, 8500)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ chrom | start | end   | name  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------
+ chr1  | 1000  | 5000  | GENE_A
+ chr1  | 8000  | 12000 | GENE_B
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of Intervals can be indexed too.</p>
+<pre data-standalone><code class="language-biolang">let tree = interval_tree([interval(&quot;chr1&quot;, 100, 200), interval(&quot;chr1&quot;, 150, 400), interval(&quot;chr2&quot;, 0, 50)])
+count_overlaps(tree, &quot;chr1&quot;, 160, 170)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="merge_intervals">
 <h2 class="text-2xl font-bold text-white"><a href="#merge_intervals" class="no-underline"><code>merge_intervals</code></a></h2>
-<pre><code class="language-biolang">merge_intervals(table) → Table</code></pre>
+<pre><code class="language-text">merge_intervals(table) → Table</code></pre>
 <p>Returns a Table {chrom, start, end} with overlapping and book-ended intervals of the input merged per chromosome, sorted; other columns are dropped.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -365,10 +680,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mergeIntervals(table)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;merge_intervals&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Overlapping and touching intervals are joined; other columns are dropped.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([
+  {chrom: &quot;chr1&quot;, start: 500, end: 600, name: &quot;d&quot;},
+  {chrom: &quot;chr1&quot;, start: 100, end: 200, name: &quot;a&quot;},
+  {chrom: &quot;chr1&quot;, start: 150, end: 300, name: &quot;b&quot;},
+  {chrom: &quot;chr1&quot;, start: 300, end: 400, name: &quot;c&quot;}
+])
+merge_intervals(t)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ chrom | start | end  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt;
+ ------+-------+------
+ chr1  | 100   | 400  
+ chr1  | 500   | 600  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="normalize_chrom">
 <h2 class="text-2xl font-bold text-white"><a href="#normalize_chrom" class="no-underline"><code>normalize_chrom</code></a></h2>
-<pre><code class="language-biolang">normalize_chrom(name) → Str|Interval</code></pre>
+<pre><code class="language-text">normalize_chrom(name) → Str|Interval</code></pre>
 <p>Returns a chromosome name in UCSC style: any chr/Chr/CHR prefix becomes lowercase chr and MT becomes M (&quot;1&quot; gives chr1, &quot;MT&quot; gives chrM); an Interval gets its chrom normalized.</p>
 <p><strong>Returns</strong>: <code>Str|Interval</code>.</p>
 <table class="ref-calls not-prose">
@@ -381,10 +715,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.normalizeChrom(name)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;normalize_chrom&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Names in UCSC style: a chr prefix, and MT becomes chrM.</p>
+<pre data-standalone><code class="language-biolang">[&quot;1&quot;, &quot;Chr5&quot;, &quot;CHRX&quot;, &quot;MT&quot;, &quot;chrM&quot;] |&gt; map(|c| normalize_chrom(c))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr1&quot;, &quot;chr5&quot;, &quot;chrX&quot;, &quot;chrM&quot;, &quot;chrM&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="query_nearest">
 <h2 class="text-2xl font-bold text-white"><a href="#query_nearest" class="no-underline"><code>query_nearest</code></a></h2>
-<pre><code class="language-biolang">query_nearest(tree, chrom, pos, k?) → Table</code></pre>
+<pre><code class="language-text">query_nearest(tree, chrom, pos, k?) → Table</code></pre>
 <p>Returns the k (default 1) rows of an interval_tree's table nearest to pos on chrom, closest first; an interval containing pos has distance 0, and an unknown chrom gives an empty table.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -398,10 +739,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.queryNearest(tree, chrom, pos, [k])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;query_nearest&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The nearest indexed interval to a position.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;}
+])
+query_nearest(interval_tree(genes), &quot;chr1&quot;, 6000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ chrom | start | end   | name  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------
+ chr1  | 1000  | 5000  | GENE_A
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The k nearest, closest first.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;},
+  {chrom: &quot;chr1&quot;, start: 20000, end: 21000, name: &quot;GENE_D&quot;}
+])
+query_nearest(interval_tree(genes), &quot;chr1&quot;, 7000, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ chrom | start | end   | name  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------
+ chr1  | 8000  | 12000 | GENE_B
+ chr1  | 1000  | 5000  | GENE_A
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="query_overlaps">
 <h2 class="text-2xl font-bold text-white"><a href="#query_overlaps" class="no-underline"><code>query_overlaps</code></a></h2>
-<pre><code class="language-biolang">query_overlaps(tree, chrom, start, end) → Table</code></pre>
+<pre><code class="language-text">query_overlaps(tree, chrom, start, end) → Table</code></pre>
 <p>Returns the rows of an interval_tree's table on chrom that overlap the half-open range start-end (interval start &lt; end and interval end &gt; start).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -415,10 +789,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.queryOverlaps(tree, chrom, start, end)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;query_overlaps&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The indexed rows that overlap a range; end is excluded, so a gene ending at 5000 does not overlap 5000-6000.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;}
+])
+let tree = interval_tree(genes)
+[nrow(query_overlaps(tree, &quot;chr1&quot;, 4000, 9000)), nrow(query_overlaps(tree, &quot;chr1&quot;, 5000, 6000))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, 0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="strip_chr">
 <h2 class="text-2xl font-bold text-white"><a href="#strip_chr" class="no-underline"><code>strip_chr</code></a></h2>
-<pre><code class="language-biolang">strip_chr(name) → Str|Interval|Table</code></pre>
+<pre><code class="language-text">strip_chr(name) → Str|Interval|Table</code></pre>
 <p>Returns a chromosome name without a leading chr (chr1 gives 1); an Interval gets its chrom stripped, and a table its chrom, chr or seqid column.</p>
 <p><strong>Returns</strong>: <code>Str|Interval|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -431,10 +817,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.stripChr(name)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;strip_chr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The chr prefix removed.</p>
+<pre data-standalone><code class="language-biolang">[&quot;chr1&quot;, &quot;chrX&quot;, &quot;7&quot;] |&gt; map(|c| strip_chr(c))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;1&quot;, &quot;X&quot;, &quot;7&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">For a table, every row's chrom.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{chrom: &quot;chr1&quot;, start: 1000, end: 2000}, {chrom: &quot;chr17&quot;, start: 7661779, end: 7687538}])
+strip_chr(t)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ chrom | start   | end    
+ &lt;str&gt; | &lt;int&gt;   | &lt;int&gt;  
+ ------+---------+--------
+ 1     | 1000    | 2000   
+ 17    | 7661779 | 7687538
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="subtract">
 <h2 class="text-2xl font-bold text-white"><a href="#subtract" class="no-underline"><code>subtract</code></a></h2>
-<pre><code class="language-biolang">subtract(table_a, table_b) → Table</code></pre>
+<pre><code class="language-text">subtract(table_a, table_b) → Table</code></pre>
 <p>Returns the rows of table_a whose interval overlaps no interval in table_b; whole rows are dropped, not trimmed.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -448,10 +854,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.subtract(tableA, tableB)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;subtract&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The genes that overlap no peak; an overlapping gene is dropped whole.</p>
+<pre data-standalone><code class="language-biolang">let genes = from_records([
+  {chrom: &quot;chr1&quot;, start: 1000, end: 5000, name: &quot;GENE_A&quot;},
+  {chrom: &quot;chr1&quot;, start: 8000, end: 12000, name: &quot;GENE_B&quot;},
+  {chrom: &quot;chr2&quot;, start: 300, end: 900, name: &quot;GENE_C&quot;}
+])
+let peaks = from_records([{chrom: &quot;chr1&quot;, start: 4500, end: 4800}])
+subtract(genes, peaks)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ chrom | start | end   | name  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------
+ chr1  | 8000  | 12000 | GENE_B
+ chr2  | 300   | 900   | GENE_C
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tile_genome">
 <h2 class="text-2xl font-bold text-white"><a href="#tile_genome" class="no-underline"><code>tile_genome</code></a></h2>
-<pre><code class="language-biolang">tile_genome(chrom_sizes, tile_size, overlap=0) → Table</code></pre>
+<pre><code class="language-text">tile_genome(chrom_sizes, tile_size, overlap=0) → Table</code></pre>
 <p>Tiles each chromosome with windows of tile_size stepped by tile_size - overlap and returns a Table {chrom, start, end, bin_id}, 0-based half-open, tiles clipped at the chromosome end.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -464,10 +889,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tileGenome(chromSizes, tileSize, [overlap])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tile_genome&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Windows of a fixed size, clipped at the chromosome end.</p>
+<pre data-standalone><code class="language-biolang">tile_genome({chr1: 2500}, 1000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ chrom | start | end   | bin_id
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; 
+ ------+-------+-------+-------
+ chr1  | 0     | 1000  | 0     
+ chr1  | 1000  | 2000  | 1     
+ chr1  | 2000  | 2500  | 2     
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With <code>overlap</code>, each window starts tile_size - overlap after the one before.</p>
+<pre data-standalone><code class="language-biolang">tile_genome({chr1: 2500}, 1000, 200)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ chrom | start | end   | bin_id
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; 
+ ------+-------+-------+-------
+ chr1  | 0     | 1000  | 0     
+ chr1  | 800   | 1800  | 1     
+ chr1  | 1600  | 2500  | 2     
+ chr1  | 2400  | 2500  | 3     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_interval">
 <h2 class="text-2xl font-bold text-white"><a href="#to_interval" class="no-underline"><code>to_interval</code></a></h2>
-<pre><code class="language-biolang">to_interval(record_or_table) → Interval|List</code></pre>
+<pre><code class="language-text">to_interval(record_or_table) → Interval|List</code></pre>
 <p>Returns an Interval from a record with chrom (or seqid), start, end and optional strand, or a list of Intervals from such a table; start and end are copied unchanged, with no BED/GFF conversion.</p>
 <p><strong>Returns</strong>: <code>Interval|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -480,6 +933,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toInterval(recordOrTable)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_interval&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A record with chrom, start, end and strand to an Interval.</p>
+<pre data-standalone><code class="language-biolang">str(to_interval({chrom: &quot;chr1&quot;, start: 100, end: 200, strand: &quot;-&quot;}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>chr1:100-200(-)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A table gives a list of Intervals; a seqid column works as chrom.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{seqid: &quot;chr1&quot;, start: 4500, end: 4800}, {seqid: &quot;chr2&quot;, start: 100, end: 200}])
+to_interval(t) |&gt; map(|i| str(i))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr1:4500-4800(.)&quot;, &quot;chr2:100-200(.)&quot;]</code></pre>
+</div>
 </section>
       </article>
     </main>

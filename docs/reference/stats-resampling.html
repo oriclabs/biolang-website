@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Resampling and prediction</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <a href="stats-adjustment.html">Multiple testing</a>, <a href="stats-models.html">Models</a>, <a href="stats-multivariate.html">Multivariate methods and clustering</a>, <strong>Resampling and prediction</strong>, <a href="stats-epidemiology.html">Epidemiology and agreement</a>, <a href="stats-power.html">Power and sample size</a>, <a href="stats-seasonal.html">Time series</a>, <a href="stats-plots.html">Statistical plots</a>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>8 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>8 builtins of BioLang 1.9.1, 8 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#bootstrap" class="text-violet-400 hover:text-violet-300"><code>bootstrap</code></a></div><div><a href="#bootstrap_ci" class="text-violet-400 hover:text-violet-300"><code>bootstrap_ci</code></a></div><div><a href="#kfold" class="text-violet-400 hover:text-violet-300"><code>kfold</code></a></div><div><a href="#predictive_compare" class="text-violet-400 hover:text-violet-300"><code>predictive_compare</code></a></div><div><a href="#predictive_importance_plot" class="text-violet-400 hover:text-violet-300"><code>predictive_importance_plot</code></a></div><div><a href="#predictive_predict" class="text-violet-400 hover:text-violet-300"><code>predictive_predict</code></a></div><div><a href="#predictive_resample_plot" class="text-violet-400 hover:text-violet-300"><code>predictive_resample_plot</code></a></div><div><a href="#predictive_train" class="text-violet-400 hover:text-violet-300"><code>predictive_train</code></a></div></nav>
 <section class="ref-entry" id="bootstrap">
 <h2 class="text-2xl font-bold text-white"><a href="#bootstrap" class="no-underline"><code>bootstrap</code></a></h2>
-<pre><code class="language-biolang">bootstrap(x, statistic, n_samples = 1000) → Record</code></pre>
+<pre><code class="language-text">bootstrap(x, statistic, n_samples = 1000) → Record</code></pre>
 <p>Resample x to estimate the standard error and 95% interval of a statistic: mean, median, sd or var.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,67 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bootstrap(x, statistic, [nSamples])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bootstrap&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Standard error and 95% interval of the mean by resampling.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+bootstrap([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], &quot;mean&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_95_lower: 4.99,
+  ci_95_upper: 5.6499999999999995,
+  estimates: [
+    5.0600000000000005,
+    5.909999999999999,
+    5.33,
+    5.58,
+    5.24,
+    5.1899999999999995,
+    4.99,
+    5.41,
+    5.05,
+    5.069999999999999,
+    5.659999999999998,
+    5.56,
+    … 988 more
+  ],
+  mean: 5.268790000000002,
+  n_samples: 1000,
+  observed: 5.28,
+  se: 0.16967741843370399
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The <a href="stats-summaries.html#median"><code>median</code></a>, with 2000 resamples.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+let b = bootstrap([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], &quot;median&quot;, 2000)
+{observed: b.observed, se: b.se, ci_95_lower: b.ci_95_lower, ci_95_upper: b.ci_95_upper, n_samples: b.n_samples}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_95_lower: 4.9,
+  ci_95_upper: 5.4,
+  n_samples: 2000,
+  observed: 5.15,
+  se: 0.1413082588244788
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The <code>sd</code>.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+let b = bootstrap([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], &quot;sd&quot;)
+{observed: b.observed, se: b.se, ci_95_lower: b.ci_95_lower, ci_95_upper: b.ci_95_upper}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_95_lower: 0.2013840995599094,
+  ci_95_upper: 0.852186729667989,
+  observed: 0.6014796569941312,
+  se: 0.20388967712419948
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bootstrap_ci">
 <h2 class="text-2xl font-bold text-white"><a href="#bootstrap_ci" class="no-underline"><code>bootstrap_ci</code></a></h2>
-<pre><code class="language-biolang">bootstrap_ci(values, n_bootstrap=1000, confidence=0.95) → Table</code></pre>
+<pre><code class="language-text">bootstrap_ci(values, n_bootstrap=1000, confidence=0.95) → Table</code></pre>
 <p>Returns a one-row table (mean, lower, upper, std_err) with a percentile bootstrap confidence interval for the mean; resampling uses a fixed seed so results repeat, and n_bootstrap is capped at 10000.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +146,33 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bootstrapCi(values, [nBootstrap, confidence])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bootstrap_ci&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Percentile interval for the mean as a one-row table.</p>
+<pre data-standalone><code class="language-biolang">bootstrap_ci([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ mean  | lower | upper | std_err            
+ &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt;              
+ ------+-------+-------+--------------------
+ 5.28  | 5.0   | 5.6   | 0.15078395140067105
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">5000 resamples and a 90% interval.</p>
+<pre data-standalone><code class="language-biolang">bootstrap_ci([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], 5000, 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ mean  | lower             | upper | std_err            
+ &lt;dbl&gt; | &lt;dbl&gt;             | &lt;dbl&gt; | &lt;dbl&gt;              
+ ------+-------------------+-------+--------------------
+ 5.28  | 5.040000000000001 | 5.54  | 0.15193946162863617
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kfold">
 <h2 class="text-2xl font-bold text-white"><a href="#kfold" class="no-underline"><code>kfold</code></a></h2>
-<pre><code class="language-biolang">kfold(n, k) → List[Record]</code></pre>
+<pre><code class="language-text">kfold(n, k) → List[Record]</code></pre>
 <p>kfold(n, k): row indices for k-fold cross-validation, as a list of {fold, train, test}. Shuffle the rows first if their order carries information.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +185,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kfold(n, k)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kfold&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Row indices for 3-fold cross-validation of 9 rows.</p>
+<pre data-standalone><code class="language-biolang">kfold(9, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {fold: 0, test: [0, 3, 6], train: [1, 2, 4, 5, 7, 8]},
+  {fold: 1, test: [1, 4, 7], train: [0, 2, 3, 5, 6, 8]},
+  {fold: 2, test: [2, 5, 8], train: [0, 1, 3, 4, 6, 7]}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Train on each fold's training rows and score on its test rows.</p>
+<pre data-standalone><code class="language-biolang">let x = [1, 2, 3, 4, 5, 6, 7, 8]
+let y = [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 16.1]
+kfold(len(x), 4) |&gt; map(|f| {
+  let fit = lm(f.train |&gt; map(|i| x[i]), f.train |&gt; map(|i| y[i]))
+  let errs = f.test |&gt; map(|i| abs(y[i] - (fit.intercept + fit.slope * x[i])))
+  {fold: f.fold, mean_abs_error: mean(errs)}
+})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {fold: 0, mean_abs_error: 0.15714285714285814},
+  {fold: 1, mean_abs_error: 0.19399999999999928},
+  {fold: 2, mean_abs_error: 0.1760000000000006},
+  {fold: 3, mean_abs_error: 0.11190476190476151}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="predictive_compare">
 <h2 class="text-2xl font-bold text-white"><a href="#predictive_compare" class="no-underline"><code>predictive_compare</code></a></h2>
-<pre><code class="language-biolang">predictive_compare(models) → Record{summary,resamples,best_model}</code></pre>
+<pre><code class="language-text">predictive_compare(models) → Record{summary,resamples,best_model}</code></pre>
 <p>Aligned accuracy and Cohen-kappa summaries across predictive models fitted with the same bootstrap seed.</p>
 <p><strong>Returns</strong>: <code>Record{summary,resamples,best_model}</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +229,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.predictiveCompare(models)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;predictive_compare&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Compare three methods fitted with the same bootstrap seed.</p>
+<pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let models = [&quot;random_forest&quot;, &quot;elastic_net&quot;, &quot;knn&quot;] |&gt; map(|meth| predictive_train(t, {target: &quot;outcome&quot;, method: meth, resamples: 10, trees: 50}))
+let c = predictive_compare(models)
+{summary: c.summary, best_model: c.best_model}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  best_model: &quot;elastic_net&quot;,
+  summary: [
+    {model: &quot;elastic_net&quot;, accuracy: 0.8066331639375118, kappa: 0.6094192713982681},
+    {model: &quot;random_forest&quot;, accuracy: 0.7649303594955769, kappa: 0.5274988980904275},
+    {model: &quot;knn&quot;, accuracy: 0.6406676077545643, kappa: 0.2798937418956907}
+  ]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="predictive_importance_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#predictive_importance_plot" class="no-underline"><code>predictive_importance_plot</code></a></h2>
-<pre><code class="language-biolang">predictive_importance_plot(model_or_table, options?) → Str</code></pre>
+<pre><code class="language-text">predictive_importance_plot(model_or_table, options?) → Str</code></pre>
 <p>Caret-style scaled permutation-importance lollipop plot.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +262,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.predictiveImportancePlot(modelOrTable, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;predictive_importance_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/predictive_importance_plot-1.svg?v=7d1d5eba660ffa44" alt="Permutation importance of each predictor." loading="lazy">
+<figcaption>Permutation importance of each predictor.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, resamples: 10, trees: 50})
+predictive_importance_plot(m)</code></pre></details></figcaption></figure>
+<figure><img src="figures/predictive_importance_plot-2.svg?v=68edbcca9c26c647" alt="A custom `title` and size." loading="lazy">
+<figcaption>A custom <code>title</code> and size.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, method: &quot;elastic_net&quot;, resamples: 10})
+predictive_importance_plot(m, {title: &quot;Marker importance (elastic net)&quot;, width: 600, height: 360})</code></pre></details></figcaption></figure>
+<figure><img src="figures/predictive_importance_plot-3.svg?v=08e65b319fca6213" alt="The `classic` theme." loading="lazy">
+<figcaption>The <code>classic</code> theme.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, method: &quot;knn&quot;, resamples: 10})
+predictive_importance_plot(m, {theme: &quot;classic&quot;})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="predictive_predict">
 <h2 class="text-2xl font-bold text-white"><a href="#predictive_predict" class="no-underline"><code>predictive_predict</code></a></h2>
-<pre><code class="language-biolang">predictive_predict(model, table, {type: &quot;class&quot;|&quot;prob&quot;|&quot;both&quot;}?) → List|Table</code></pre>
+<pre><code class="language-text">predictive_predict(model, table, {type: &quot;class&quot;|&quot;prob&quot;|&quot;both&quot;}?) → List|Table</code></pre>
 <p>Class labels and/or class probabilities from a serializable model returned by predictive_train().</p>
 <p><strong>Options</strong>: <code>type</code>.</p>
 <p><strong>Returns</strong>: <code>List|Table</code>.</p>
@@ -154,10 +294,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.predictivePredict(model, table, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;predictive_predict&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Class labels for new samples.</p>
+<pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, method: &quot;elastic_net&quot;, resamples: 10})
+let new = table({marker1: [3.6, 6.1, 4.8], marker2: [2.9, 1.7, 2.3], marker3: [3.0, 3.2, 2.5], age: [50, 61, 72]})
+predictive_predict(m, new)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;normal&quot;, &quot;tumour&quot;, &quot;tumour&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>type: &quot;both&quot;</code> adds class probabilities.</p>
+<pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, method: &quot;elastic_net&quot;, resamples: 10})
+let new = table({marker1: [3.6, 6.1, 4.8], marker2: [2.9, 1.7, 2.3], marker3: [3.0, 3.2, 2.5], age: [50, 61, 72]})
+predictive_predict(m, new, {type: &quot;both&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ prediction | normal              | tumour             
+ &lt;str&gt;      | &lt;dbl&gt;               | &lt;dbl&gt;              
+ -----------+---------------------+--------------------
+ normal     | 0.8404926771179866  | 0.15950732288201347
+ tumour     | 0.16196488121034525 | 0.8380351187896548 
+ tumour     | 0.4390523753976847  | 0.5609476246023153 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="predictive_resample_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#predictive_resample_plot" class="no-underline"><code>predictive_resample_plot</code></a></h2>
-<pre><code class="language-biolang">predictive_resample_plot(comparison_or_table, options?) → Str</code></pre>
+<pre><code class="language-text">predictive_resample_plot(comparison_or_table, options?) → Str</code></pre>
 <p>Side-by-side accuracy and kappa boxplots across aligned bootstrap resamples.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -170,10 +336,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.predictiveResamplePlot(comparisonOrTable, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;predictive_resample_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/predictive_resample_plot-1.svg?v=a9dfff54ccc263cd" alt="Accuracy and kappa across the shared bootstrap resamples." loading="lazy">
+<figcaption>Accuracy and kappa across the shared bootstrap resamples.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let models = [&quot;random_forest&quot;, &quot;elastic_net&quot;, &quot;knn&quot;] |&gt; map(|meth| predictive_train(t, {target: &quot;outcome&quot;, method: meth, resamples: 10, trees: 50}))
+predictive_resample_plot(predictive_compare(models))</code></pre></details></figcaption></figure>
+<figure><img src="figures/predictive_resample_plot-2.svg?v=77d93ffdb93633c8" alt="A custom `title` with the `minimal` theme." loading="lazy">
+<figcaption>A custom <code>title</code> with the <code>minimal</code> theme.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let models = [&quot;elastic_net&quot;, &quot;knn&quot;] |&gt; map(|meth| predictive_train(t, {target: &quot;outcome&quot;, method: meth, resamples: 10}))
+predictive_resample_plot(predictive_compare(models), {title: &quot;Elastic net against kNN&quot;, theme: &quot;minimal&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/predictive_resample_plot-3.svg?v=300cb512d4d1d8cd" alt="The `okabe_ito` palette." loading="lazy">
+<figcaption>The <code>okabe_ito</code> palette.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let models = [&quot;random_forest&quot;, &quot;gradient_boosting&quot;, &quot;elastic_net&quot;] |&gt; map(|meth| predictive_train(t, {target: &quot;outcome&quot;, method: meth, resamples: 10, trees: 50}))
+predictive_resample_plot(predictive_compare(models), {palette: &quot;okabe_ito&quot;})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="predictive_train">
 <h2 class="text-2xl font-bold text-white"><a href="#predictive_train" class="no-underline"><code>predictive_train</code></a></h2>
-<pre><code class="language-biolang">predictive_train(table, {target,method,seed,resamples,...}?) → Record{parameters,metrics,tuning,resamples,importance}</code></pre>
+<pre><code class="language-text">predictive_train(table, {target,method,seed,resamples,...}?) → Record{parameters,metrics,tuning,resamples,importance}</code></pre>
 <p>Deterministic bootstrap tuning and final fitting for random forest, gradient boosting, elastic-net logistic regression, or distance-weighted kNN.</p>
 <p><strong>Options</strong>: <code>target</code>, <code>method</code>, <code>seed</code>, <code>resamples</code>.</p>
 <p><strong>Returns</strong>: <code>Record{parameters,metrics,tuning,resamples,importance}</code>.</p>
@@ -187,6 +368,64 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.predictiveTrain(table, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;predictive_train&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A random forest (the default) predicting <code>outcome</code> from every other column.</p>
+<pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, resamples: 10, trees: 50})
+{method: m.method, metrics: m.metrics, importance: m.importance}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  importance: [
+    {predictor: &quot;marker2&quot;, importance: 100},
+    {predictor: &quot;marker1&quot;, importance: 80.73572605000125},
+    {predictor: &quot;marker3&quot;, importance: 45.77584346138454},
+    {predictor: &quot;age&quot;, importance: 20.0898768553491}
+  ],
+  method: &quot;random_forest&quot;,
+  metrics: {
+    accuracy: 0.7649303594955769,
+    kappa: 0.5274988980904275,
+    predictor_count: 4,
+    resamples: 10,
+    samples: 60
+  }
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>method: &quot;elastic_net&quot;</code> on chosen <code>predictors</code>, with a fixed <code>seed</code>.</p>
+<pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, method: &quot;elastic_net&quot;, predictors: [&quot;marker1&quot;, &quot;marker2&quot;], seed: 1, resamples: 10})
+{parameters: m.parameters, metrics: m.metrics}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  metrics: {
+    accuracy: 0.7481093144328438,
+    kappa: 0.4957203838090788,
+    predictor_count: 2,
+    resamples: 10,
+    samples: 60
+  },
+  parameters: {first: 0.1, label: &quot;alpha=0.10, lambda=0.039077&quot;, second: 0.039077, trees: 100}
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>method: &quot;knn&quot;</code>, distance-weighted nearest neighbours.</p>
+<pre data-standalone><code class="language-biolang">let t = read_csv(&quot;stats-resampling-tumours.csv&quot;)
+let m = predictive_train(t, {target: &quot;outcome&quot;, method: &quot;knn&quot;, resamples: 10})
+{parameters: m.parameters, metrics: m.metrics}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  metrics: {
+    accuracy: 0.6406676077545643,
+    kappa: 0.2798937418956907,
+    predictor_count: 4,
+    resamples: 10,
+    samples: 60
+  },
+  parameters: {first: 5.0, label: &quot;k=5&quot;, second: 0.0, trees: 100}
+}</code></pre>
+</div>
 </section>
       </article>
     </main>

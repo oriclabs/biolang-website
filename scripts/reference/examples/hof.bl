@@ -1,0 +1,219 @@
+## all
+# True when every element passes; here every read is at least 50 bases.
+let lengths = [151, 150, 148, 151]
+all(lengths, |n| n >= 50)
+
+## all
+# An empty list gives true.
+all([], |n| n > 0)
+
+## any
+# True when at least one element passes.
+let pvalues = [0.2, 0.04, 0.6]
+any(pvalues, |p| p < 0.05)
+
+## any
+# An empty list gives false.
+any([], |p| p < 0.05)
+
+## await_all
+# Calls of an async function give futures; await_all runs them in parallel and returns their values in order.
+async fn gc_of(seq) { gc_content(seq) }
+let jobs = [dna"ATGC", dna"GGGC", dna"ATAT"] |> map(|s| gc_of(s))
+await_all(jobs)
+
+## await_all
+# Items that are not futures pass through unchanged.
+async fn double(x) { x * 2 }
+await_all([double(4), 10])
+
+## bench
+# Times a function over several calls; the timings vary from run to run, so only the fields are shown here.
+let r = bench(|s| gc_content(s), [dna"ATGCGCGATA"], 100)
+[r.iterations, keys(r)]
+
+## case_when
+# The value paired with the first true predicate.
+let pvalue = 0.003
+case_when(pvalue < 0.001, "***", pvalue < 0.01, "**", pvalue < 0.05, "*", true, "ns")
+
+## case_when
+# Function predicates are called with the subject, given by a pipe.
+-2.4 |> case_when(|fc| fc > 1, "up", |fc| fc < -1, "down", true, "unchanged")
+
+## case_when
+# When no predicate holds, the result is nil.
+case_when(false, "never")
+
+## count_if
+# How many elements pass.
+count_if([0.2, 0.04, 0.001, 0.6], |p| p < 0.05)
+
+## each
+# Calls a function on each element for its effect; it returns nil.
+each(["TP53", "EGFR"], |g| println("gene:", g))
+
+## filter
+# The elements for which the function returns true.
+[12, 40, 7, 25] |> filter(|n| n >= 10)
+
+## filter
+# The rows of a table that pass.
+let t = from_records([{gene: "TP53", pvalue: 0.001}, {gene: "EGFR", pvalue: 0.2}, {gene: "MYC", pvalue: 0.03}])
+t |> filter(|r| r.pvalue < 0.05)
+
+## find
+# The first element that passes, or nil if none does.
+let genes = ["ACTB", "BRCA1", "BRCA2", "TP53"]
+[find(genes, |g| starts_with(g, "BRCA")), find(genes, |g| starts_with(g, "KRAS"))]
+
+## find_index
+# The 0-based index of the first element that passes, or -1.
+let quals = [38, 37, 22, 15, 36]
+[find_index(quals, |q| q < 20), find_index(quals, |q| q < 10)]
+
+## flat_map
+# Each element gives a list; the lists are joined into one.
+["chr1:100", "chr2:200"] |> flat_map(|s| split(s, ":"))
+
+## flat_map
+# Over a table, each row is a record.
+let t = from_records([{gene: "TP53", exons: 11}, {gene: "MYC", exons: 3}])
+t |> flat_map(|r| [r.gene, r.exons])
+
+## group_apply
+# One result per group of rows sharing the key column; group order is not fixed, so here they are sorted.
+let t = from_records([
+  {gene: "TP53", count: 12, tissue: "liver"},
+  {gene: "EGFR", count: 40, tissue: "lung"},
+  {gene: "MYC", count: 7, tissue: "liver"}
+])
+group_apply(t, "tissue", |k, rows| {tissue: k, total: sum(rows |> map(|r| r.count))})
+  |> sort_by(|r| r.tissue)
+
+## inspect
+# Alias of tap.
+[3, 1, 2] |> inspect(|xs| println("before sort:", xs)) |> sort()
+
+## map
+# A function applied to every element.
+[1, 2, 3] |> map(|x| x * 2)
+
+## map
+# Over a table, the function gets each row as a record.
+let t = from_records([{gene: "TP53", count: 12}, {gene: "EGFR", count: 40}])
+t |> map(|r| f"{r.gene}={r.count}")
+
+## memoize
+# Remembers results by argument; the function body runs once per distinct argument.
+let slow_len = memoize(|s| {
+  println("computing", s)
+  len(s)
+})
+[slow_len("BRCA1"), slow_len("BRCA1"), slow_len("TP53")]
+
+## mutate
+# Adds a column computed from each row.
+let t = from_records([{gene: "TP53", treated: 240, control: 60}, {gene: "MYC", treated: 30, control: 60}])
+t |> mutate("log2fc", |r| log2(r.treated / r.control))
+
+## mutate
+# Giving an existing column name replaces that column.
+let t = from_records([{gene: "tp53", count: 12}, {gene: "myc", count: 7}])
+t |> mutate("gene", |r| upper(r.gene))
+
+## none
+# True when no element passes.
+none([151, 150, 148], |n| n < 50)
+
+## once
+# The function runs on the first call; later calls return that first result.
+let load = once(|| {
+  println("loading reference")
+  3100000000
+})
+[load(), load()]
+
+## par_filter
+# Like filter, with the test run in parallel threads; the order is kept.
+range(1, 21) |> par_filter(|n| n % 3 == 0)
+
+## par_map
+# Like map, run in parallel threads; the order is kept.
+[dna"ATGC", dna"GGGC", dna"ATAT", dna"CCGG"] |> par_map(|s| gc_content(s))
+
+## partition
+# Elements that pass, then the rest.
+partition([0.2, 0.04, 0.001, 0.6], |p| p < 0.05)
+
+## pipe_fuse
+# Each item goes through every function in turn, in one pass.
+pipe_fuse(["  tp53 ", "myc"], |s| trim(s), |s| upper(s), |s| s + "_HUMAN")
+
+## prop_test
+# A property that holds for every generated input.
+prop_test(|s| len(reverse(s)) == len(s), |i| repeat("ACGT", i), 20)
+
+## prop_test
+# The first input that breaks the property is reported.
+prop_test(|n| n < 10, |i| i * 3, 50)
+
+## reduce
+# Folding a list into one value, starting from the first element.
+[3, 8, 1] |> reduce(|acc, x| acc + x)
+
+## reduce
+# With an initial value.
+["TP53", "MYC", "EGFR"] |> reduce(|acc, g| acc + len(g), 0)
+
+## scan
+# The running total after each element.
+scan([12, 40, 7], 0, |acc, x| acc + x)
+
+## scan
+# The initial value and the function may come in either order.
+scan([2, 3, 4], |acc, x| acc * x, 1)
+
+## scatter_by
+# Elements grouped by a key; the keys become strings.
+scatter_by(["TP53", "BRCA1", "MYC", "BRCA2", "KRAS"], |g| len(g))
+
+## sort_by
+# Ordered by a key function.
+["ccc", "a", "bb"] |> sort_by(|s| len(s))
+
+## sort_by
+# Table rows ordered by a column; a minus sign sorts largest first.
+let t = from_records([{gene: "TP53", count: 12}, {gene: "EGFR", count: 40}, {gene: "MYC", count: 7}])
+t |> sort_by(|r| -r.count)
+
+## sort_by
+# A two-argument function compares pairs instead.
+[5, 1, 4] |> sort_by(|a, b| b - a)
+
+## summarize
+# One row per group made by group_by.
+let t = from_records([
+  {gene: "TP53", count: 12, tissue: "liver"},
+  {gene: "EGFR", count: 40, tissue: "lung"},
+  {gene: "MYC", count: 7, tissue: "liver"}
+])
+t |> group_by("tissue") |> summarize(|k, rows| {tissue: k, genes: nrow(rows), total: sum(col(rows, "count"))})
+
+## take_while
+# The leading elements that pass, stopping at the first that does not.
+take_while([38, 37, 36, 22, 37], |q| q >= 30)
+
+## tap
+# Calls a function for its effect and passes the value on.
+[3, 1, 2] |> tap(|xs| println("got", len(xs), "values")) |> sort()
+
+## time_it
+# A copy of a function that reports each call's time on stderr; the result is unchanged.
+let timed_gc = time_it(|s| gc_content(s))
+timed_gc(dna"ATGCGC")
+
+## where
+# where is a reserved word, so where(...) does not parse: it guards a function's arguments instead. To keep matching items, use filter.
+fn log_ratio(a, b) where a > 0 && b > 0 { log2(a / b) }
+[log_ratio(8, 2), try_call(|| log_ratio(0, 2)).ok, [1, 5, 12] |> filter(|x| x > 4)]

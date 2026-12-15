@@ -102,7 +102,7 @@ let bad = dna"ATCXGATCG"
           BioLang uses <code>let</code> to declare variables. Variables can be reassigned freely
           (without <code>let</code>). Types are inferred.
         </p>
-        <pre><code class="language-biolang">let name = "BioLang"          # String
+        <pre><code class="language-biolang">let name = "BioLang"          # Str
 let version = 0.1              # Float
 let bases = ["A", "T", "C", "G"]  # List
 let gc = true                  # Bool
@@ -115,7 +115,7 @@ let threshold = 30.0</code></pre>
 
         <h2>Working with Collections</h2>
         <p>
-          Lists and maps are the primary collection types. Both work seamlessly with pipes.
+          Lists and records are the primary collection types. Both work seamlessly with pipes.
         </p>
         <pre><code class="language-biolang"># Lists
 let scores = [38.5, 40.2, 35.1, 42.0, 37.8]
@@ -125,7 +125,7 @@ scores
   |> println()
 # 40.233...
 
-# Maps (key-value dictionaries)
+# Records (key-value pairs)
 let sample = {
   "id": "SAMPLE_001",
   "reads": 1_500_000,
@@ -134,7 +134,7 @@ let sample = {
 println(sample["id"])
 # SAMPLE_001
 
-# Map over a list of maps
+# Map over a list of records
 let samples = [
   { "id": "S1", "reads": 1_000_000 },
   { "id": "S2", "reads": 2_500_000 },

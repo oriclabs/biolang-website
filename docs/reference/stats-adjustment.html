@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Multiple testing</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <strong>Multiple testing</strong>, <a href="stats-models.html">Models</a>, <a href="stats-multivariate.html">Multivariate methods and clustering</a>, <a href="stats-resampling.html">Resampling and prediction</a>, <a href="stats-epidemiology.html">Epidemiology and agreement</a>, <a href="stats-power.html">Power and sample size</a>, <a href="stats-seasonal.html">Time series</a>, <a href="stats-plots.html">Statistical plots</a>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>4 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>4 builtins of BioLang 1.9.1, 4 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#bh_adjust" class="text-violet-400 hover:text-violet-300"><code>bh_adjust</code></a></div><div><a href="#bonferroni_adjust" class="text-violet-400 hover:text-violet-300"><code>bonferroni_adjust</code></a></div><div><a href="#genomic_inflation" class="text-violet-400 hover:text-violet-300"><code>genomic_inflation</code></a></div><div><a href="#p_adjust" class="text-violet-400 hover:text-violet-300"><code>p_adjust</code></a></div></nav>
 <section class="ref-entry" id="bh_adjust">
 <h2 class="text-2xl font-bold text-white"><a href="#bh_adjust" class="no-underline"><code>bh_adjust</code></a></h2>
-<pre><code class="language-biolang">bh_adjust(p_values) → List[Float]</code></pre>
+<pre><code class="language-text">bh_adjust(p_values) → List[Float]</code></pre>
 <p>Returns Benjamini-Hochberg (FDR) adjusted p-values in the original order, capped at 1; the same as p_adjust(p, &quot;bh&quot;).</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bhAdjust(pValues)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bh_adjust&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">FDR-adjusted p-values, the same as p_adjust(p, &quot;bh&quot;).</p>
+<pre data-standalone><code class="language-biolang">bh_adjust([0.01, 0.04, 0.03, 0.20, 0.002])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.025, 0.05, 0.049999999999999996, 0.2, 0.01]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Keep the genes with adjusted p below 0.05.</p>
+<pre data-standalone><code class="language-biolang">let t = table({gene: [&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;, &quot;KRAS&quot;, &quot;BRCA1&quot;], p: [0.01, 0.04, 0.03, 0.20, 0.002]})
+let adj = bh_adjust(t.p)
+zip(t.gene, adj) |&gt; filter(|g| g[1] &lt; 0.05) |&gt; map(|g| g[0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;, &quot;EGFR&quot;, &quot;BRCA1&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bonferroni_adjust">
 <h2 class="text-2xl font-bold text-white"><a href="#bonferroni_adjust" class="no-underline"><code>bonferroni_adjust</code></a></h2>
-<pre><code class="language-biolang">bonferroni_adjust(p_values) → List[Float]</code></pre>
+<pre><code class="language-text">bonferroni_adjust(p_values) → List[Float]</code></pre>
 <p>Returns Bonferroni-adjusted p-values: each p-value times the number of tests, capped at 1.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +104,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bonferroniAdjust(pValues)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bonferroni_adjust&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Each p-value times the number of tests, capped at 1.</p>
+<pre data-standalone><code class="language-biolang">bonferroni_adjust([0.01, 0.04, 0.03, 0.20, 0.002])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.05, 0.2, 0.15, 1.0, 0.01]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="genomic_inflation">
 <h2 class="text-2xl font-bold text-white"><a href="#genomic_inflation" class="no-underline"><code>genomic_inflation</code></a></h2>
-<pre><code class="language-biolang">genomic_inflation(p_values) → Float</code></pre>
+<pre><code class="language-text">genomic_inflation(p_values) → Float</code></pre>
 <p>Returns the genomic inflation factor lambda: the median 1-df chi-square implied by the p-values divided by 0.4549, its expected value under the null (1.0 for an empty list).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +127,16 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genomicInflation(pValues)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;genomic_inflation&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Not run here: in 1.9.1 this builtin turns each p-value into a chi-square value with the one-sided z, so its lambda is too low (0.5 gives almost 0 instead of 1). Use <a href="bio-variants.html#lambda_gc"><code>lambda_gc()</code></a>, which gives the right value, until the fix is released. Uniform p-values, as from a study with no true signal, should give lambda near 1.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+genomic_inflation(runif(2000))</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="p_adjust">
 <h2 class="text-2xl font-bold text-white"><a href="#p_adjust" class="no-underline"><code>p_adjust</code></a></h2>
-<pre><code class="language-biolang">p_adjust(p_values, method) → List[Float]</code></pre>
+<pre><code class="language-text">p_adjust(p_values, method) → List[Float]</code></pre>
 <p>Adjusts a list of p-values for multiple testing with method bh (or fdr), by, bonferroni, holm, hochberg or hommel, keeping the original order.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,6 +149,44 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pAdjust(pValues, method)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;p_adjust&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Benjamini-Hochberg adjustment of p-values from five genes; the order is kept.</p>
+<pre data-standalone><code class="language-biolang">p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], &quot;bh&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.025, 0.05, 0.049999999999999996, 0.2, 0.01]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>holm</code> controls the family-wise error rate.</p>
+<pre data-standalone><code class="language-biolang">p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], &quot;holm&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.04, 0.09, 0.09, 0.2, 0.01]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>by</code> (Benjamini-Yekutieli) is valid under any dependence.</p>
+<pre data-standalone><code class="language-biolang">p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], &quot;by&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  0.05708333333333333,
+  0.11416666666666667,
+  0.11416666666666665,
+  0.45666666666666667,
+  0.022833333333333334
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>hochberg</code> and <code>hommel</code> side by side.</p>
+<pre data-standalone><code class="language-biolang">let p = [0.01, 0.04, 0.03, 0.20, 0.002]
+{hochberg: p_adjust(p, &quot;hochberg&quot;), hommel: p_adjust(p, &quot;hommel&quot;)}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{hochberg: [0.04, 0.08, 0.08, 0.2, 0.01], hommel: [0.04, 0.08, 0.06, 0.2, 0.01]}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>bonferroni</code> multiplies by the number of tests.</p>
+<pre data-standalone><code class="language-biolang">p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], &quot;bonferroni&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.05, 0.2, 0.15, 1.0, 0.01]</code></pre>
+</div>
 </section>
       </article>
     </main>

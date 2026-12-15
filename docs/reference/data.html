@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Data files</h1>
-<p>33 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>33 builtins of BioLang 1.9.1, 33 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#add_edge" class="text-violet-400 hover:text-violet-300"><code>add_edge</code></a></div><div><a href="#add_node" class="text-violet-400 hover:text-violet-300"><code>add_node</code></a></div><div><a href="#connected_components" class="text-violet-400 hover:text-violet-300"><code>connected_components</code></a></div><div><a href="#degree" class="text-violet-400 hover:text-violet-300"><code>degree</code></a></div><div><a href="#edge_count" class="text-violet-400 hover:text-violet-300"><code>edge_count</code></a></div><div><a href="#edges" class="text-violet-400 hover:text-violet-300"><code>edges</code></a></div><div><a href="#eulerian_cycle" class="text-violet-400 hover:text-violet-300"><code>eulerian_cycle</code></a></div><div><a href="#eulerian_path" class="text-violet-400 hover:text-violet-300"><code>eulerian_path</code></a></div><div><a href="#graph" class="text-violet-400 hover:text-violet-300"><code>graph</code></a></div><div><a href="#has_edge" class="text-violet-400 hover:text-violet-300"><code>has_edge</code></a></div><div><a href="#has_node" class="text-violet-400 hover:text-violet-300"><code>has_node</code></a></div><div><a href="#json_keys" class="text-violet-400 hover:text-violet-300"><code>json_keys</code></a></div><div><a href="#json_parse" class="text-violet-400 hover:text-violet-300"><code>json_parse</code></a></div><div><a href="#json_pretty" class="text-violet-400 hover:text-violet-300"><code>json_pretty</code></a></div><div><a href="#json_stringify" class="text-violet-400 hover:text-violet-300"><code>json_stringify</code></a></div><div><a href="#neighbors" class="text-violet-400 hover:text-violet-300"><code>neighbors</code></a></div><div><a href="#node_attr" class="text-violet-400 hover:text-violet-300"><code>node_attr</code></a></div><div><a href="#node_count" class="text-violet-400 hover:text-violet-300"><code>node_count</code></a></div><div><a href="#nodes" class="text-violet-400 hover:text-violet-300"><code>nodes</code></a></div><div><a href="#parse_json" class="text-violet-400 hover:text-violet-300"><code>parse_json</code></a></div><div><a href="#read_json" class="text-violet-400 hover:text-violet-300"><code>read_json</code></a></div><div><a href="#remove_edge" class="text-violet-400 hover:text-violet-300"><code>remove_edge</code></a></div><div><a href="#remove_node" class="text-violet-400 hover:text-violet-300"><code>remove_node</code></a></div><div><a href="#shortest_path" class="text-violet-400 hover:text-violet-300"><code>shortest_path</code></a></div><div><a href="#sql" class="text-violet-400 hover:text-violet-300"><code>sql</code></a></div><div><a href="#sql_close" class="text-violet-400 hover:text-violet-300"><code>sql_close</code></a></div><div><a href="#sql_insert" class="text-violet-400 hover:text-violet-300"><code>sql_insert</code></a></div><div><a href="#sql_schema" class="text-violet-400 hover:text-violet-300"><code>sql_schema</code></a></div><div><a href="#sql_tables" class="text-violet-400 hover:text-violet-300"><code>sql_tables</code></a></div><div><a href="#sqlite" class="text-violet-400 hover:text-violet-300"><code>sqlite</code></a></div><div><a href="#subgraph" class="text-violet-400 hover:text-violet-300"><code>subgraph</code></a></div><div><a href="#topological_sort" class="text-violet-400 hover:text-violet-300"><code>topological_sort</code></a></div><div><a href="#write_json" class="text-violet-400 hover:text-violet-300"><code>write_json</code></a></div></nav>
 <section class="ref-entry" id="add_edge">
 <h2 class="text-2xl font-bold text-white"><a href="#add_edge" class="no-underline"><code>add_edge</code></a></h2>
-<pre><code class="language-biolang">add_edge(graph, from, to, attrs?) → Record{_graph, nodes, edges, directed}</code></pre>
+<pre><code class="language-text">add_edge(graph, from, to, attrs?) → Record{_graph, nodes, edges, directed}</code></pre>
 <p>Returns a copy of the graph with an edge between node ids from and to appended, creating missing nodes; fields of attrs, such as weight, are stored on the edge.</p>
 <p><strong>Returns</strong>: <code>Record{_graph, nodes, edges, directed}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#add_edge">Knowledge Graphs</a>.</p>
@@ -73,10 +73,33 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.addEdge(graph, from, to, [attrs])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;add_edge&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Add edges; missing nodes are created. <code>weight</code> is stored on the edge.</p>
+<pre data-standalone><code class="language-biolang">let g = graph()
+  |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;, {weight: 0.9})
+  |&gt; add_edge(&quot;TP53&quot;, &quot;CDKN1A&quot;)
+edges(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ from  | to     | weight
+ &lt;str&gt; | &lt;str&gt;  | &lt;dbl&gt; 
+ ------+--------+-------
+ TP53  | MDM2   | 0.9   
+ TP53  | CDKN1A | 1.0   
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">In a directed graph the edge goes one way.</p>
+<pre data-standalone><code class="language-biolang">let g = graph(true) |&gt; add_edge(&quot;TF1&quot;, &quot;GENE1&quot;)
+[has_edge(g, &quot;TF1&quot;, &quot;GENE1&quot;), has_edge(g, &quot;GENE1&quot;, &quot;TF1&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="add_node">
 <h2 class="text-2xl font-bold text-white"><a href="#add_node" class="no-underline"><code>add_node</code></a></h2>
-<pre><code class="language-biolang">add_node(graph, id, attrs?) → Record{_graph, nodes, edges, directed}</code></pre>
+<pre><code class="language-text">add_node(graph, id, attrs?) → Record{_graph, nodes, edges, directed}</code></pre>
 <p>Returns a copy of the graph with node id added, or its attributes replaced, using attrs (default an empty record).</p>
 <p><strong>Returns</strong>: <code>Record{_graph, nodes, edges, directed}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#add_node">Knowledge Graphs</a>.</p>
@@ -90,10 +113,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.addNode(graph, id, [attrs])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;add_node&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Add a node with attributes.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_node(&quot;TP53&quot;, {type: &quot;tumor suppressor&quot;})
+nodes(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="connected_components">
 <h2 class="text-2xl font-bold text-white"><a href="#connected_components" class="no-underline"><code>connected_components</code></a></h2>
-<pre><code class="language-biolang">connected_components(graph) → List[List[Str]]</code></pre>
+<pre><code class="language-text">connected_components(graph) → List[List[Str]]</code></pre>
 <p>Returns the graph's connected components as lists of node ids, ignoring edge direction.</p>
 <p><strong>Returns</strong>: <code>List[List[Str]]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#connected_components">Knowledge Graphs</a>.</p>
@@ -107,10 +138,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.connectedComponents(graph)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;connected_components&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Groups of connected nodes, ignoring edge direction.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;) |&gt; add_edge(&quot;EGFR&quot;, &quot;GRB2&quot;) |&gt; add_node(&quot;MYC&quot;)
+connected_components(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;TP53&quot;, &quot;MDM2&quot;, &quot;MDM4&quot;], [&quot;EGFR&quot;, &quot;GRB2&quot;], [&quot;MYC&quot;]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="degree">
 <h2 class="text-2xl font-bold text-white"><a href="#degree" class="no-underline"><code>degree</code></a></h2>
-<pre><code class="language-biolang">degree(graph, id) → Int</code></pre>
+<pre><code class="language-text">degree(graph, id) → Int</code></pre>
 <p>Returns the number of edges at a node; in a directed graph only outgoing edges are counted.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#degree">Knowledge Graphs</a>.</p>
@@ -124,10 +163,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.degree(graph, id)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;degree&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The number of edges at a node.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;TP53&quot;, &quot;CDKN1A&quot;) |&gt; add_edge(&quot;BAX&quot;, &quot;TP53&quot;)
+degree(g, &quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>3</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">In a directed graph, outgoing edges only.</p>
+<pre data-standalone><code class="language-biolang">let g = graph(true) |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;TP53&quot;, &quot;CDKN1A&quot;) |&gt; add_edge(&quot;BAX&quot;, &quot;TP53&quot;)
+degree(g, &quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="edge_count">
 <h2 class="text-2xl font-bold text-white"><a href="#edge_count" class="no-underline"><code>edge_count</code></a></h2>
-<pre><code class="language-biolang">edge_count(graph) → Int</code></pre>
+<pre><code class="language-text">edge_count(graph) → Int</code></pre>
 <p>Returns the number of edges in a graph.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -140,10 +194,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.edgeCount(graph)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;edge_count&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The number of edges.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;)
+edge_count(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="edges">
 <h2 class="text-2xl font-bold text-white"><a href="#edges" class="no-underline"><code>edges</code></a></h2>
-<pre><code class="language-biolang">edges(graph) → Table</code></pre>
+<pre><code class="language-text">edges(graph) → Table</code></pre>
 <p>Returns a graph's edges as a table with from, to and weight (1.0 when the edge has none).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#edges">Knowledge Graphs</a>.</p>
@@ -157,10 +219,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.edges(graph)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;edges&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The edges as a table of from, to and weight (1.0 when the edge has none).</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;, {weight: 0.9}) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;)
+edges(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ from  | to    | weight
+ &lt;str&gt; | &lt;str&gt; | &lt;dbl&gt; 
+ ------+-------+-------
+ TP53  | MDM2  | 0.9   
+ MDM2  | MDM4  | 1.0   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="eulerian_cycle">
 <h2 class="text-2xl font-bold text-white"><a href="#eulerian_cycle" class="no-underline"><code>eulerian_cycle</code></a></h2>
-<pre><code class="language-biolang">eulerian_cycle(adjacency, start?) → List[Str]</code></pre>
+<pre><code class="language-text">eulerian_cycle(adjacency, start?) → List[Str]</code></pre>
 <p>Returns an Eulerian cycle (first node repeated at the end) through a directed graph given as a record of node to target list, starting at start if given; errors when no cycle exists.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -173,10 +249,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.eulerianCycle(adjacency, [start])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;eulerian_cycle&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A cycle through every edge from <code>start</code>, the first node repeated at the end.</p>
+<pre data-standalone><code class="language-biolang">eulerian_cycle({&quot;A&quot;: [&quot;B&quot;], &quot;B&quot;: [&quot;C&quot;], &quot;C&quot;: [&quot;A&quot;]}, &quot;B&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;B&quot;, &quot;C&quot;, &quot;A&quot;, &quot;B&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Without <code>start</code> the cycle may begin at any node, so this checks its length and that it closes.</p>
+<pre data-standalone><code class="language-biolang">let c = eulerian_cycle({&quot;A&quot;: [&quot;B&quot;], &quot;B&quot;: [&quot;C&quot;], &quot;C&quot;: [&quot;A&quot;]})
+{length: len(c), closed: c[0] == c[len(c) - 1]}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{closed: true, length: 4}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="eulerian_path">
 <h2 class="text-2xl font-bold text-white"><a href="#eulerian_path" class="no-underline"><code>eulerian_path</code></a></h2>
-<pre><code class="language-biolang">eulerian_path(adjacency) → List[Str]</code></pre>
+<pre><code class="language-text">eulerian_path(adjacency) → List[Str]</code></pre>
 <p>Returns an Eulerian path as node names through a directed graph given as a record of node to target list; errors when no such path exists.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -189,10 +279,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.eulerianPath(adjacency)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;eulerian_path&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A path that uses every edge once, through a graph given as node to targets.</p>
+<pre data-standalone><code class="language-biolang">eulerian_path({&quot;AT&quot;: [&quot;TG&quot;], &quot;TG&quot;: [&quot;GC&quot;], &quot;GC&quot;: [&quot;CA&quot;], &quot;CA&quot;: []})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;AT&quot;, &quot;TG&quot;, &quot;GC&quot;, &quot;CA&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Assembling a sequence from overlapping 3-mers: edges are k-mers, nodes their 2-base ends.</p>
+<pre data-standalone><code class="language-biolang">let path = eulerian_path({&quot;GG&quot;: [&quot;GA&quot;], &quot;GA&quot;: [&quot;AC&quot;, &quot;AT&quot;], &quot;AC&quot;: [&quot;CG&quot;], &quot;CG&quot;: [&quot;GA&quot;], &quot;AT&quot;: []})
+path[0] + join(map(path[1:], |n| n[1]), &quot;&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>GGACGAT</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="graph">
 <h2 class="text-2xl font-bold text-white"><a href="#graph" class="no-underline"><code>graph</code></a></h2>
-<pre><code class="language-biolang">graph(directed?) → Record{_graph, nodes, edges, directed}</code></pre>
+<pre><code class="language-text">graph(directed?) → Record{_graph, nodes, edges, directed}</code></pre>
 <p>Creates an empty graph value; pass true or {directed: true} for a directed graph.</p>
 <p><strong>Returns</strong>: <code>Record{_graph, nodes, edges, directed}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#graph">Knowledge Graphs</a>.</p>
@@ -206,10 +310,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.graph([directed])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;graph&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">An empty undirected graph.</p>
+<pre data-standalone><code class="language-biolang">graph()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{_graph: true, directed: false, edges: [], nodes: {}}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>directed: true</code> makes a directed graph.</p>
+<pre data-standalone><code class="language-biolang">graph({directed: true}).directed</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="has_edge">
 <h2 class="text-2xl font-bold text-white"><a href="#has_edge" class="no-underline"><code>has_edge</code></a></h2>
-<pre><code class="language-biolang">has_edge(graph, from, to) → Bool</code></pre>
+<pre><code class="language-text">has_edge(graph, from, to) → Bool</code></pre>
 <p>Returns true when the graph stores an edge from node from to node to.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#has_edge">Knowledge Graphs</a>.</p>
@@ -223,10 +340,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hasEdge(graph, from, to)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;has_edge&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Whether an edge is stored from one node to another.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;)
+has_edge(g, &quot;TP53&quot;, &quot;MDM4&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>false</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="has_node">
 <h2 class="text-2xl font-bold text-white"><a href="#has_node" class="no-underline"><code>has_node</code></a></h2>
-<pre><code class="language-biolang">has_node(graph, id) → Bool</code></pre>
+<pre><code class="language-text">has_node(graph, id) → Bool</code></pre>
 <p>Returns true when the graph contains node id.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#has_node">Knowledge Graphs</a>.</p>
@@ -240,10 +365,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hasNode(graph, id)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;has_node&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Whether a node is in the graph.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;)
+[has_node(g, &quot;TP53&quot;), has_node(g, &quot;EGFR&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="json_keys">
 <h2 class="text-2xl font-bold text-white"><a href="#json_keys" class="no-underline"><code>json_keys</code></a></h2>
-<pre><code class="language-biolang">json_keys(value) → List[Str]</code></pre>
+<pre><code class="language-text">json_keys(value) → List[Str]</code></pre>
 <p>Returns the keys of a record or map, or of the top-level object in a JSON string, in their stored order.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/json.html#json_keys">JSON</a>.</p>
@@ -257,10 +390,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.jsonKeys(value)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;json_keys&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The keys of a record, in their stored order.</p>
+<pre data-standalone><code class="language-biolang">json_keys({sample: &quot;S1&quot;, reads: 1520000, paired: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;sample&quot;, &quot;reads&quot;, &quot;paired&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The keys of the top-level object of a JSON string.</p>
+<pre data-standalone><code class="language-biolang">json_keys(&quot;{\&quot;assembly\&quot;: \&quot;GRCh38\&quot;, \&quot;source\&quot;: \&quot;Ensembl\&quot;, \&quot;release\&quot;: 112}&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;assembly&quot;, &quot;source&quot;, &quot;release&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="json_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#json_parse" class="no-underline"><code>json_parse</code></a></h2>
-<pre><code class="language-biolang">json_parse(text) → Value</code></pre>
+<pre><code class="language-text">json_parse(text) → Value</code></pre>
 <p>Parses a JSON string into BioLang values: objects become records, arrays lists, null nil, and numbers Int or Float.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/json.html#json_parse">JSON</a>.</p>
@@ -274,10 +420,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.jsonParse(text)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;json_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Objects become records, arrays lists, null nil.</p>
+<pre data-standalone><code class="language-biolang">json_parse(&quot;{\&quot;gene\&quot;: \&quot;TP53\&quot;, \&quot;exons\&quot;: 11, \&quot;tpm\&quot;: 5.2, \&quot;aliases\&quot;: [\&quot;p53\&quot;, \&quot;LFS1\&quot;], \&quot;note\&quot;: null}&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{aliases: [&quot;p53&quot;, &quot;LFS1&quot;], exons: 11, gene: &quot;TP53&quot;, note: nil, tpm: 5.2}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="json_pretty">
 <h2 class="text-2xl font-bold text-white"><a href="#json_pretty" class="no-underline"><code>json_pretty</code></a></h2>
-<pre><code class="language-biolang">json_pretty(value) → Str</code></pre>
+<pre><code class="language-text">json_pretty(value) → Str</code></pre>
 <p>Returns indented JSON text for a value, or re-indents a JSON string; tables become arrays of row objects.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -290,10 +443,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.jsonPretty(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;json_pretty&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Indented JSON for a value.</p>
+<pre data-standalone><code class="language-biolang">json_pretty([{sample: &quot;S1&quot;, qc: &quot;pass&quot;}, {sample: &quot;S2&quot;, qc: &quot;fail&quot;}])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>[
+  {
+    &quot;sample&quot;: &quot;S1&quot;,
+    &quot;qc&quot;: &quot;pass&quot;
+  },
+  {
+    &quot;sample&quot;: &quot;S2&quot;,
+    &quot;qc&quot;: &quot;fail&quot;
+  }
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A compact JSON string is re-indented.</p>
+<pre data-standalone><code class="language-biolang">json_pretty(&quot;{\&quot;run\&quot;:\&quot;R7\&quot;,\&quot;lanes\&quot;:[1,2]}&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>{
+  &quot;run&quot;: &quot;R7&quot;,
+  &quot;lanes&quot;: [
+    1,
+    2
+  ]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="json_stringify">
 <h2 class="text-2xl font-bold text-white"><a href="#json_stringify" class="no-underline"><code>json_stringify</code></a></h2>
-<pre><code class="language-biolang">json_stringify(value) → Str</code></pre>
+<pre><code class="language-text">json_stringify(value) → Str</code></pre>
 <p>Serializes a value to JSON text, indented over several lines; tables become arrays of row objects, matrices arrays of rows without their names, and sequences strings.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/json.html#json_stringify">JSON</a>.</p>
@@ -307,10 +488,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.jsonStringify(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;json_stringify&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A record as JSON text, indented over several lines.</p>
+<pre data-standalone><code class="language-biolang">json_stringify({gene: &quot;TP53&quot;, chrom: &quot;chr17&quot;, exons: 11, coding: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>{
+  &quot;gene&quot;: &quot;TP53&quot;,
+  &quot;chrom&quot;: &quot;chr17&quot;,
+  &quot;exons&quot;: 11,
+  &quot;coding&quot;: true
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A table becomes an array of row objects.</p>
+<pre data-standalone><code class="language-biolang">json_stringify(table({gene: [&quot;TP53&quot;, &quot;BRCA1&quot;], count: [120, 45]}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>[
+  {
+    &quot;gene&quot;: &quot;TP53&quot;,
+    &quot;count&quot;: 120
+  },
+  {
+    &quot;gene&quot;: &quot;BRCA1&quot;,
+    &quot;count&quot;: 45
+  }
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="neighbors">
 <h2 class="text-2xl font-bold text-white"><a href="#neighbors" class="no-underline"><code>neighbors</code></a></h2>
-<pre><code class="language-biolang">neighbors(graph, id) → List[Str]</code></pre>
+<pre><code class="language-text">neighbors(graph, id) → List[Str]</code></pre>
 <p>Returns the sorted, unique ids adjacent to a node; in a directed graph only its successors.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#neighbors">Knowledge Graphs</a>.</p>
@@ -324,10 +532,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.neighbors(graph, id)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;neighbors&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The ids adjacent to a node, sorted.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;TP53&quot;, &quot;CDKN1A&quot;) |&gt; add_edge(&quot;BAX&quot;, &quot;TP53&quot;)
+neighbors(g, &quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;BAX&quot;, &quot;CDKN1A&quot;, &quot;MDM2&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">In a directed graph, only successors.</p>
+<pre data-standalone><code class="language-biolang">let g = graph(true) |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;TP53&quot;, &quot;CDKN1A&quot;) |&gt; add_edge(&quot;BAX&quot;, &quot;TP53&quot;)
+neighbors(g, &quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;CDKN1A&quot;, &quot;MDM2&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="node_attr">
 <h2 class="text-2xl font-bold text-white"><a href="#node_attr" class="no-underline"><code>node_attr</code></a></h2>
-<pre><code class="language-biolang">node_attr(graph, id) → Value</code></pre>
+<pre><code class="language-text">node_attr(graph, id) → Value</code></pre>
 <p>Returns a node's attribute record, or nil when the node is absent.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#node_attr">Knowledge Graphs</a>.</p>
@@ -341,10 +564,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nodeAttr(graph, id)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;node_attr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A node's attribute record.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_node(&quot;TP53&quot;, {chrom: &quot;chr17&quot;, role: &quot;tumor suppressor&quot;})
+node_attr(g, &quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr17&quot;, role: &quot;tumor suppressor&quot;}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">nil when the node is absent.</p>
+<pre data-standalone><code class="language-biolang">node_attr(graph(), &quot;EGFR&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="node_count">
 <h2 class="text-2xl font-bold text-white"><a href="#node_count" class="no-underline"><code>node_count</code></a></h2>
-<pre><code class="language-biolang">node_count(graph) → Int</code></pre>
+<pre><code class="language-text">node_count(graph) → Int</code></pre>
 <p>Returns the number of nodes in a graph.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -357,10 +594,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nodeCount(graph)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;node_count&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The number of nodes.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;)
+node_count(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>3</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nodes">
 <h2 class="text-2xl font-bold text-white"><a href="#nodes" class="no-underline"><code>nodes</code></a></h2>
-<pre><code class="language-biolang">nodes(graph) → List[Str]</code></pre>
+<pre><code class="language-text">nodes(graph) → List[Str]</code></pre>
 <p>Returns the graph's node ids, sorted.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#nodes">Knowledge Graphs</a>.</p>
@@ -374,10 +619,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nodes(graph)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nodes&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The node ids, sorted.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;)
+nodes(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;MDM2&quot;, &quot;MDM4&quot;, &quot;TP53&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_json">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_json" class="no-underline"><code>parse_json</code></a></h2>
-<pre><code class="language-biolang">parse_json(text) → Value</code></pre>
+<pre><code class="language-text">parse_json(text) → Value</code></pre>
 <p>Returns the value a JSON string encodes: objects become records, arrays lists, null nil, and numbers Int or Float. Errors on invalid JSON.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -390,10 +643,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseJson(text)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_json&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The value a JSON string encodes.</p>
+<pre data-standalone><code class="language-biolang">parse_json(&quot;[{\&quot;sample\&quot;: \&quot;S1\&quot;, \&quot;reads\&quot;: 1520000}, {\&quot;sample\&quot;: \&quot;S2\&quot;, \&quot;reads\&quot;: 1710000}]&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{reads: 1520000, sample: &quot;S1&quot;}, {reads: 1710000, sample: &quot;S2&quot;}]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Invalid JSON is an error, which <code>try</code> catches here.</p>
+<pre data-standalone><code class="language-biolang">try { parse_json(&quot;{gene: TP53}&quot;) } catch e { &quot;invalid JSON&quot; }</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>invalid JSON</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_json">
 <h2 class="text-2xl font-bold text-white"><a href="#read_json" class="no-underline"><code>read_json</code></a></h2>
-<pre><code class="language-biolang">read_json(path) → Value</code></pre>
+<pre><code class="language-text">read_json(path) → Value</code></pre>
 <p>Reads a JSON file and returns its contents as BioLang values (objects as records, arrays as lists).</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/json.html#read_json">JSON</a>.</p>
@@ -407,10 +673,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readJson(path)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_json&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Read a JSON file back into BioLang values.</p>
+<pre data-standalone><code class="language-biolang">write_json({run: &quot;R7&quot;, samples: [{id: &quot;S1&quot;, reads: 1520000}, {id: &quot;S2&quot;, reads: 1710000}]}, &quot;run.json&quot;)
+read_json(&quot;run.json&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{run: &quot;R7&quot;, samples: [{id: &quot;S1&quot;, reads: 1520000}, {id: &quot;S2&quot;, reads: 1710000}]}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="remove_edge">
 <h2 class="text-2xl font-bold text-white"><a href="#remove_edge" class="no-underline"><code>remove_edge</code></a></h2>
-<pre><code class="language-biolang">remove_edge(graph, from, to) → Record{_graph, nodes, edges, directed}</code></pre>
+<pre><code class="language-text">remove_edge(graph, from, to) → Record{_graph, nodes, edges, directed}</code></pre>
 <p>Returns a copy of the graph with the first edge stored as from, to removed.</p>
 <p><strong>Returns</strong>: <code>Record{_graph, nodes, edges, directed}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#remove_edge">Knowledge Graphs</a>.</p>
@@ -424,10 +698,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.removeEdge(graph, from, to)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;remove_edge&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Remove an edge; the nodes stay.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;)
+let g2 = remove_edge(g, &quot;MDM2&quot;, &quot;MDM4&quot;)
+{edges: edge_count(g2), nodes: nodes(g2)}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{edges: 1, nodes: [&quot;MDM2&quot;, &quot;MDM4&quot;, &quot;TP53&quot;]}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="remove_node">
 <h2 class="text-2xl font-bold text-white"><a href="#remove_node" class="no-underline"><code>remove_node</code></a></h2>
-<pre><code class="language-biolang">remove_node(graph, id) → Record{_graph, nodes, edges, directed}</code></pre>
+<pre><code class="language-text">remove_node(graph, id) → Record{_graph, nodes, edges, directed}</code></pre>
 <p>Returns a copy of the graph without node id and every edge that touches it.</p>
 <p><strong>Returns</strong>: <code>Record{_graph, nodes, edges, directed}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#remove_node">Knowledge Graphs</a>.</p>
@@ -441,10 +724,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.removeNode(graph, id)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;remove_node&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Remove a node and every edge that touches it.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;TP53&quot;, &quot;MDM2&quot;) |&gt; add_edge(&quot;MDM2&quot;, &quot;MDM4&quot;) |&gt; add_edge(&quot;TP53&quot;, &quot;CDKN1A&quot;)
+let g2 = remove_node(g, &quot;MDM2&quot;)
+{nodes: nodes(g2), edges: edge_count(g2)}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{edges: 1, nodes: [&quot;CDKN1A&quot;, &quot;MDM4&quot;, &quot;TP53&quot;]}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="shortest_path">
 <h2 class="text-2xl font-bold text-white"><a href="#shortest_path" class="no-underline"><code>shortest_path</code></a></h2>
-<pre><code class="language-biolang">shortest_path(graph, from, to) → List[Str]|Nil</code></pre>
+<pre><code class="language-text">shortest_path(graph, from, to) → List[Str]|Nil</code></pre>
 <p>Returns the node ids along a fewest-edges path from node from to node to (breadth-first, edge weights ignored), or nil when to is unreachable.</p>
 <p><strong>Returns</strong>: <code>List[Str]|Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#shortest_path">Knowledge Graphs</a>.</p>
@@ -458,10 +750,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.shortestPath(graph, from, to)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;shortest_path&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A fewest-edges path between two nodes.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;A&quot;, &quot;B&quot;) |&gt; add_edge(&quot;B&quot;, &quot;C&quot;) |&gt; add_edge(&quot;C&quot;, &quot;D&quot;) |&gt; add_edge(&quot;A&quot;, &quot;E&quot;) |&gt; add_edge(&quot;E&quot;, &quot;D&quot;)
+shortest_path(g, &quot;A&quot;, &quot;D&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;A&quot;, &quot;E&quot;, &quot;D&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">nil when the target cannot be reached.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;A&quot;, &quot;B&quot;) |&gt; add_node(&quot;Z&quot;)
+shortest_path(g, &quot;A&quot;, &quot;Z&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sql">
 <h2 class="text-2xl font-bold text-white"><a href="#sql" class="no-underline"><code>sql</code></a></h2>
-<pre><code class="language-biolang">sql(db, query, params?) → Table|Int</code></pre>
+<pre><code class="language-text">sql(db, query, params?) → Table|Int</code></pre>
 <p>Runs a SQL statement on a SQLite handle with ? placeholders bound from params (a list or one value); SELECT, WITH, PRAGMA and EXPLAIN return a Table, other statements the number of rows changed.</p>
 <p><strong>Returns</strong>: <code>Table|Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#sql">SQLite</a>.</p>
@@ -475,10 +782,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sql(db, query, [params])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sql&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">CREATE and INSERT return the number of rows changed; SELECT returns a table.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE genes (symbol TEXT, chrom TEXT, length INTEGER)&quot;)
+sql(db, &quot;INSERT INTO genes VALUES ('TP53', 'chr17', 25768), ('BRCA1', 'chr17', 125951), ('EGFR', 'chr7', 188307)&quot;)
+sql(db, &quot;SELECT symbol, length FROM genes WHERE chrom = 'chr17' ORDER BY length&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ symbol | length
+ &lt;str&gt;  | &lt;int&gt; 
+ -------+-------
+ TP53   | 25768 
+ BRCA1  | 125951
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>?</code> placeholders are bound from a list of parameters.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE genes (symbol TEXT, chrom TEXT, length INTEGER)&quot;)
+sql(db, &quot;INSERT INTO genes VALUES ('TP53', 'chr17', 25768), ('BRCA1', 'chr17', 125951), ('EGFR', 'chr7', 188307)&quot;)
+sql(db, &quot;SELECT symbol FROM genes WHERE chrom = ? AND length &gt; ?&quot;, [&quot;chr17&quot;, 50000])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 1 cols
+ symbol
+ &lt;str&gt; 
+ ------
+ BRCA1 
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An UPDATE gives the number of rows changed.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE samples (id TEXT, qc TEXT)&quot;)
+sql(db, &quot;INSERT INTO samples VALUES ('S1', 'pending'), ('S2', 'pending'), ('S3', 'fail')&quot;)
+sql(db, &quot;UPDATE samples SET qc = 'pass' WHERE qc = ?&quot;, &quot;pending&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sql_close">
 <h2 class="text-2xl font-bold text-white"><a href="#sql_close" class="no-underline"><code>sql_close</code></a></h2>
-<pre><code class="language-biolang">sql_close(db) → Nil</code></pre>
+<pre><code class="language-text">sql_close(db) → Nil</code></pre>
 <p>Returns nil; a no-op kept for clarity, since the connection closes when the last reference to the handle goes away.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#sql_close">SQLite</a>.</p>
@@ -492,10 +838,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sqlClose(db)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sql_close&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Returns nil; the connection closes when the handle is no longer used.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql_close(db)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sql_insert">
 <h2 class="text-2xl font-bold text-white"><a href="#sql_insert" class="no-underline"><code>sql_insert</code></a></h2>
-<pre><code class="language-biolang">sql_insert(db, table_name, rows) → Int</code></pre>
+<pre><code class="language-text">sql_insert(db, table_name, rows) → Int</code></pre>
 <p>Inserts the rows of a Table or a list of records into an existing SQLite table in one transaction and returns the number of rows inserted.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#sql_insert">SQLite</a>.</p>
@@ -509,10 +863,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sqlInsert(db, tableName, rows)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sql_insert&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Insert the rows of a table into an existing SQLite table.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE counts (gene TEXT, sample TEXT, count INTEGER)&quot;)
+let t = table({gene: [&quot;TP53&quot;, &quot;BRCA1&quot;, &quot;TP53&quot;], sample: [&quot;S1&quot;, &quot;S1&quot;, &quot;S2&quot;], count: [120, 45, 98]})
+sql_insert(db, &quot;counts&quot;, t)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>3</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of records works too; then query the table.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE samples (id TEXT, reads INTEGER)&quot;)
+sql_insert(db, &quot;samples&quot;, [{id: &quot;S1&quot;, reads: 1520000}, {id: &quot;S2&quot;, reads: 1710000}])
+sql(db, &quot;SELECT SUM(reads) AS total FROM samples&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 1 cols
+ total  
+ &lt;int&gt;  
+ -------
+ 3230000
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sql_schema">
 <h2 class="text-2xl font-bold text-white"><a href="#sql_schema" class="no-underline"><code>sql_schema</code></a></h2>
-<pre><code class="language-biolang">sql_schema(db, table_name) → Table</code></pre>
+<pre><code class="language-text">sql_schema(db, table_name) → Table</code></pre>
 <p>Returns the columns of a SQLite table as a Table with cid, name, type, notnull and pk.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#sql_schema">SQLite</a>.</p>
@@ -526,10 +904,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sqlSchema(db, tableName)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sql_schema&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The columns of a table: cid, name, type, notnull and pk.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE variants (id TEXT PRIMARY KEY, chrom TEXT NOT NULL, pos INTEGER, qual REAL)&quot;)
+sql_schema(db, &quot;variants&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 5 cols
+ cid   | name  | type    | notnull | pk    
+ &lt;int&gt; | &lt;str&gt; | &lt;str&gt;   | &lt;bool&gt;  | &lt;bool&gt;
+ ------+-------+---------+---------+-------
+ 0     | id    | TEXT    | false   | true  
+ 1     | chrom | TEXT    | true    | false 
+ 2     | pos   | INTEGER | false   | false 
+ 3     | qual  | REAL    | false   | false 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sql_tables">
 <h2 class="text-2xl font-bold text-white"><a href="#sql_tables" class="no-underline"><code>sql_tables</code></a></h2>
-<pre><code class="language-biolang">sql_tables(db) → List[Str]</code></pre>
+<pre><code class="language-text">sql_tables(db) → List[Str]</code></pre>
 <p>Returns the names of the tables in a SQLite database, sorted.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#sql_tables">SQLite</a>.</p>
@@ -543,10 +938,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sqlTables(db)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sql_tables&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The names of the tables, sorted.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE variants (id TEXT)&quot;)
+sql(db, &quot;CREATE TABLE samples (id TEXT)&quot;)
+sql_tables(db)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;samples&quot;, &quot;variants&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sqlite">
 <h2 class="text-2xl font-bold text-white"><a href="#sqlite" class="no-underline"><code>sqlite</code></a></h2>
-<pre><code class="language-biolang">sqlite(path?) → Value (database handle)</code></pre>
+<pre><code class="language-text">sqlite(path?) → Value (database handle)</code></pre>
 <p>Opens or creates a SQLite database file (in memory when no path is given) in WAL mode and returns a handle for sql() and friends.</p>
 <p><strong>Returns</strong>: <code>Value (database handle)</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#sqlite">SQLite</a>.</p>
@@ -560,10 +965,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sqlite([path])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sqlite&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">An in-memory database when no path is given.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+sql(db, &quot;CREATE TABLE genes (symbol TEXT, chrom TEXT)&quot;)
+sql_tables(db)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;genes&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A database file in the work folder, created if needed.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite(&quot;study.db&quot;)
+sql(db, &quot;CREATE TABLE IF NOT EXISTS samples (id TEXT, reads INTEGER)&quot;)
+file_exists(&quot;study.db&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="subgraph">
 <h2 class="text-2xl font-bold text-white"><a href="#subgraph" class="no-underline"><code>subgraph</code></a></h2>
-<pre><code class="language-biolang">subgraph(graph, node_ids) → Record{_graph, nodes, edges, directed}</code></pre>
+<pre><code class="language-text">subgraph(graph, node_ids) → Record{_graph, nodes, edges, directed}</code></pre>
 <p>Returns the subgraph induced by the listed node ids: those nodes and the edges between them.</p>
 <p><strong>Returns</strong>: <code>Record{_graph, nodes, edges, directed}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html#subgraph">Knowledge Graphs</a>.</p>
@@ -577,10 +999,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.subgraph(graph, nodeIds)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;subgraph&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The listed nodes and the edges between them.</p>
+<pre data-standalone><code class="language-biolang">let g = graph() |&gt; add_edge(&quot;A&quot;, &quot;B&quot;) |&gt; add_edge(&quot;B&quot;, &quot;C&quot;) |&gt; add_edge(&quot;C&quot;, &quot;D&quot;) |&gt; add_edge(&quot;A&quot;, &quot;C&quot;)
+edges(subgraph(g, [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ from  | to    | weight
+ &lt;str&gt; | &lt;str&gt; | &lt;dbl&gt; 
+ ------+-------+-------
+ A     | B     | 1.0   
+ B     | C     | 1.0   
+ A     | C     | 1.0   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="topological_sort">
 <h2 class="text-2xl font-bold text-white"><a href="#topological_sort" class="no-underline"><code>topological_sort</code></a></h2>
-<pre><code class="language-biolang">topological_sort(graph) → List[Str]</code></pre>
+<pre><code class="language-text">topological_sort(graph) → List[Str]</code></pre>
 <p>Returns node ids in topological order (Kahn's algorithm, ties broken alphabetically), treating edges as directed; returns an empty list when the graph has a cycle.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -593,10 +1030,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.topologicalSort(graph)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;topological_sort&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Steps of a pipeline in an order that respects every dependency.</p>
+<pre data-standalone><code class="language-biolang">let g = graph(true)
+  |&gt; add_edge(&quot;fastqc&quot;, &quot;multiqc&quot;)
+  |&gt; add_edge(&quot;trim&quot;, &quot;align&quot;)
+  |&gt; add_edge(&quot;align&quot;, &quot;count&quot;)
+  |&gt; add_edge(&quot;count&quot;, &quot;multiqc&quot;)
+topological_sort(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;fastqc&quot;, &quot;trim&quot;, &quot;align&quot;, &quot;count&quot;, &quot;multiqc&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An empty list when the graph has a cycle.</p>
+<pre data-standalone><code class="language-biolang">let g = graph(true) |&gt; add_edge(&quot;A&quot;, &quot;B&quot;) |&gt; add_edge(&quot;B&quot;, &quot;A&quot;)
+topological_sort(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_json">
 <h2 class="text-2xl font-bold text-white"><a href="#write_json" class="no-underline"><code>write_json</code></a></h2>
-<pre><code class="language-biolang">write_json(value, path) → Nil</code></pre>
+<pre><code class="language-text">write_json(value, path) → Nil</code></pre>
 <p>Writes a value to a file as indented JSON and returns nil; tables become arrays of row objects.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -609,6 +1065,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeJson(value, path)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_json&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Write a value as indented JSON, then read the text back.</p>
+<pre data-standalone><code class="language-biolang">write_json({sample: &quot;S1&quot;, lanes: [1, 2]}, &quot;sample.json&quot;)
+read_text(&quot;sample.json&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>{
+  &quot;sample&quot;: &quot;S1&quot;,
+  &quot;lanes&quot;: [
+    1,
+    2
+  ]
+}</code></pre>
+</div>
 </section>
       </article>
     </main>

@@ -207,10 +207,10 @@ export NCBI_API_KEY="your-key-here"</code></pre>
         <h3>HTTP proxy configuration (with authentication)</h3>
         <p>
           University, hospital, and corporate networks often require an authenticated proxy.
-          BioLang's API clients (NCBI, Ensembl, UniProt, UCSC, etc.) and HTTP builtins use the
-          first of <code>ALL_PROXY</code>, <code>HTTPS_PROXY</code> or <code>HTTP_PROXY</code>
-          that is set. The value must start with <code>http://</code> or have no scheme; any
-          other value is ignored and the connection goes direct.
+          BioLang's API clients (NCBI, Ensembl, UniProt, UCSC, etc.) and HTTP builtins use
+          <code>HTTPS_PROXY</code>, <code>ALL_PROXY</code> or <code>HTTP_PROXY</code>, in the
+          order given below. The value must start with <code>http://</code> or have no scheme; a
+          value with another scheme is skipped with a warning and the next variable is tried.
         </p>
         <pre><code class="language-bash"># Basic proxy (no auth)
 export HTTP_PROXY="http://proxy.example.com:8080"

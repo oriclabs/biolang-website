@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Immune repertoires</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <strong>Immune repertoires</strong>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>6 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>6 builtins of BioLang 1.9.1, 6 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#cdr3_length_dist" class="text-violet-400 hover:text-violet-300"><code>cdr3_length_dist</code></a></div><div><a href="#clonal_expansion" class="text-violet-400 hover:text-violet-300"><code>clonal_expansion</code></a></div><div><a href="#clonotype_diversity" class="text-violet-400 hover:text-violet-300"><code>clonotype_diversity</code></a></div><div><a href="#parse_vdj" class="text-violet-400 hover:text-violet-300"><code>parse_vdj</code></a></div><div><a href="#shared_clones" class="text-violet-400 hover:text-violet-300"><code>shared_clones</code></a></div><div><a href="#vj_usage" class="text-violet-400 hover:text-violet-300"><code>vj_usage</code></a></div></nav>
 <section class="ref-entry" id="cdr3_length_dist">
 <h2 class="text-2xl font-bold text-white"><a href="#cdr3_length_dist" class="no-underline"><code>cdr3_length_dist</code></a></h2>
-<pre><code class="language-biolang">cdr3_length_dist(repertoire) → Table</code></pre>
+<pre><code class="language-text">cdr3_length_dist(repertoire) → Table</code></pre>
 <p>Returns the CDR3 length distribution (length in characters, count, fraction) over non-empty cdr3 values, sorted by length.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cdr3LengthDist(repertoire)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cdr3_length_dist&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">How many CDR3s have each length.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; cdr3_length_dist()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 3 cols
+ length | count | fraction
+ &lt;int&gt;  | &lt;int&gt; | &lt;dbl&gt;   
+ -------+-------+---------
+ 10     | 2     | 0.1     
+ 11     | 3     | 0.15    
+ 12     | 2     | 0.1     
+ 13     | 8     | 0.4     
+ 14     | 4     | 0.2     
+ 16     | 1     | 0.05    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="clonal_expansion">
 <h2 class="text-2xl font-bold text-white"><a href="#clonal_expansion" class="no-underline"><code>clonal_expansion</code></a></h2>
-<pre><code class="language-biolang">clonal_expansion(repertoire, threshold=0.01) → Record{n_expanded, n_total_clones, expanded_fraction, top_clone_fraction}</code></pre>
+<pre><code class="language-text">clonal_expansion(repertoire, threshold=0.01) → Record{n_expanded, n_total_clones, expanded_fraction, top_clone_fraction}</code></pre>
 <p>Counts clonotypes (distinct cdr3) whose frequency exceeds threshold and returns n_expanded, n_total_clones, expanded_fraction and top_clone_fraction.</p>
 <p><strong>Returns</strong>: <code>Record{n_expanded, n_total_clones, expanded_fraction, top_clone_fraction}</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +106,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.clonalExpansion(repertoire, [threshold])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;clonal_expansion&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Clonotypes above 1% of the repertoire (the default threshold).</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; clonal_expansion()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{expanded_fraction: 1.0, n_expanded: 9, n_total_clones: 9, top_clone_fraction: 0.3}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A threshold of 0.1 counts only the large clones.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; clonal_expansion(0.1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  expanded_fraction: 0.3333333333333333,
+  n_expanded: 3,
+  n_total_clones: 9,
+  top_clone_fraction: 0.3
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="clonotype_diversity">
 <h2 class="text-2xl font-bold text-white"><a href="#clonotype_diversity" class="no-underline"><code>clonotype_diversity</code></a></h2>
-<pre><code class="language-biolang">clonotype_diversity(repertoire) → Record{shannon, simpson, chao1, richness, total_cells, total_sequences}</code></pre>
+<pre><code class="language-text">clonotype_diversity(repertoire) → Record{shannon, simpson, chao1, richness, total_cells, total_sequences}</code></pre>
 <p>Returns repertoire diversity over cdr3 clonotypes: Shannon entropy (natural log), Gini-Simpson index, Chao1, richness, distinct barcodes and the number of sequences.</p>
 <p><strong>Returns</strong>: <code>Record{shannon, simpson, chao1, richness, total_cells, total_sequences}</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +140,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.clonotypeDiversity(repertoire)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;clonotype_diversity&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Shannon, Gini-Simpson, Chao1 and richness over CDR3 clonotypes.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; clonotype_diversity()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chao1: 21.5,
+  richness: 9,
+  shannon: 1.9468389992053852,
+  simpson: 0.825,
+  total_cells: 20,
+  total_sequences: 20
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A repertoire of one clone has no diversity.</p>
+<pre data-standalone><code class="language-biolang">clonotype_diversity(table({barcode: [&quot;a&quot;, &quot;b&quot;, &quot;c&quot;], cdr3: [&quot;CASSLGQAYEQYF&quot;, &quot;CASSLGQAYEQYF&quot;, &quot;CASSLGQAYEQYF&quot;]}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chao1: 1.0,
+  richness: 1,
+  shannon: -0.0,
+  simpson: 0.0,
+  total_cells: 3,
+  total_sequences: 3
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_vdj">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_vdj" class="no-underline"><code>parse_vdj</code></a></h2>
-<pre><code class="language-biolang">parse_vdj(text) → Table</code></pre>
+<pre><code class="language-text">parse_vdj(text) → Table</code></pre>
 <p>Parses 10x VDJ contig annotation text (CSV or TSV) into a table of the known columns present (barcode, raw_clonotype_id, chain, v_gene, d_gene, j_gene, cdr3, cdr3_nt, reads, umis); None and NA become nil.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +183,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseVdj(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_vdj&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">10x VDJ contig annotations as a table of the known columns; &quot;None&quot; becomes nil.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; head(5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 5 rows x 10 cols
+ barcode            | chain | v_gene  | d_gene | j_gene  | cdr3          | cdr3_nt                                 | reads | umis  | raw_clonotype_id
+ &lt;str&gt;              | &lt;str&gt; | &lt;str&gt;   | &lt;nil&gt;  | &lt;str&gt;   | &lt;str&gt;         | &lt;str&gt;                                   | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;           
+ -------------------+-------+---------+--------+---------+---------------+-----------------------------------------+-------+-------+-----------------
+ GGATCACAGTCTACAC-1 | TRB   | TRBV7-9 | nil    | TRBJ2-7 | CASSLGQAYEQYF | CCGTAATGCCTTTCCCTAACAGAGTTTTTCGAACTCGTG | 2877  | 30    | clonotype1      
+ TGCTCACTCCAACCCC-1 | TRB   | TRBV7-9 | nil    | TRBJ2-7 | CASSLGQAYEQYF | TGTCGAGCGACGGAATTAGATCAGTTAAATGGCAGAAAA | 2470  | 13    | clonotype1      
+ GGCCCCTGAGTCCGAG-1 | TRB   | TRBV7-9 | nil    | TRBJ2-7 | CASSLGQAYEQYF | GCAGGGCTTTTAGTCGTGGGATGATCAGTGGGTAAAGGT | 3227  | 23    | clonotype1      
+ GAGAGGGTGCTTCAGA-1 | TRB   | TRBV7-9 | nil    | TRBJ2-7 | CASSLGQAYEQYF | GCGCGGGGTAACGCGCGCTAAGGCTCAGCTGCAACGCGG | 3336  | 15    | clonotype1      
+ GTATGTATACCACTGG-1 | TRB   | TRBV7-9 | nil    | TRBJ2-7 | CASSLGQAYEQYF | CTGGTGTGTTATCCATTCATGGCAGACAACTAATACGCA | 2999  | 17    | clonotype1      
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Tab-separated text works too.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(&quot;barcode\tchain\tv_gene\tj_gene\tcdr3\treads\nAAACGGGT-1\tTRA\tTRAV12-2\tTRAJ42\tCAVNGGSQGNLIF\t1200\nAAACGGGT-1\tTRB\tTRBV7-9\tTRBJ2-7\tCASSLGQAYEQYF\t2300\n&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 6 cols
+ barcode    | chain | v_gene   | j_gene  | cdr3          | reads
+ &lt;str&gt;      | &lt;str&gt; | &lt;str&gt;    | &lt;str&gt;   | &lt;str&gt;         | &lt;int&gt;
+ -----------+-------+----------+---------+---------------+------
+ AAACGGGT-1 | TRA   | TRAV12-2 | TRAJ42  | CAVNGGSQGNLIF | 1200 
+ AAACGGGT-1 | TRB   | TRBV7-9  | TRBJ2-7 | CASSLGQAYEQYF | 2300 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="shared_clones">
 <h2 class="text-2xl font-bold text-white"><a href="#shared_clones" class="no-underline"><code>shared_clones</code></a></h2>
-<pre><code class="language-biolang">shared_clones(repertoires) → Table</code></pre>
+<pre><code class="language-text">shared_clones(repertoires) → Table</code></pre>
 <p>Returns the CDR3 sequences found in at least two of a list of repertoire tables, with columns cdr3 and n_samples, most shared first.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +227,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sharedClones(repertoires)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;shared_clones&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">CDR3s found in at least two of three repertoires.</p>
+<pre data-standalone><code class="language-biolang">let a = table({cdr3: [&quot;CASSLGQAYEQYF&quot;, &quot;CASSPDRGNTEAFF&quot;, &quot;CASRGTGELFF&quot;]})
+let b = table({cdr3: [&quot;CASSLGQAYEQYF&quot;, &quot;CASSQETQYF&quot;]})
+let c = table({cdr3: [&quot;CASSLGQAYEQYF&quot;, &quot;CASSPDRGNTEAFF&quot;, &quot;CAWSVGQNTLYF&quot;]})
+shared_clones([a, b, c])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ cdr3           | n_samples
+ &lt;str&gt;          | &lt;int&gt;    
+ ---------------+----------
+ CASSLGQAYEQYF  | 3        
+ CASSPDRGNTEAFF | 2        
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="vj_usage">
 <h2 class="text-2xl font-bold text-white"><a href="#vj_usage" class="no-underline"><code>vj_usage</code></a></h2>
-<pre><code class="language-biolang">vj_usage(repertoire, segment=&quot;v&quot;) → Table</code></pre>
+<pre><code class="language-text">vj_usage(repertoire, segment=&quot;v&quot;) → Table</code></pre>
 <p>Returns gene usage for one segment column (v, d, j or c; default v) as gene, count and fraction, sorted by count descending.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,6 +259,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.vjUsage(repertoire, [segment])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;vj_usage&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">V gene usage, most used first.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; vj_usage()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 8 rows x 3 cols
+ gene     | count | fraction
+ &lt;str&gt;    | &lt;int&gt; | &lt;dbl&gt;   
+ ---------+-------+---------
+ TRBV7-9  | 6     | 0.3     
+ TRBV20-1 | 5     | 0.25    
+ TRBV5-1  | 3     | 0.15    
+ TRBV4-1  | 2     | 0.1     
+ TRBV2    | 1     | 0.05    
+ TRBV30   | 1     | 0.05    
+ TRBV6-5  | 1     | 0.05    
+ TRBV7-2  | 1     | 0.05    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;j&quot;</code> for the J genes.</p>
+<pre data-standalone><code class="language-biolang">parse_vdj(read_text(&quot;bio-immune-contigs.csv&quot;)) |&gt; vj_usage(&quot;j&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 8 rows x 3 cols
+ gene    | count | fraction
+ &lt;str&gt;   | &lt;int&gt; | &lt;dbl&gt;   
+ --------+-------+---------
+ TRBJ2-7 | 6     | 0.3     
+ TRBJ1-1 | 4     | 0.2     
+ TRBJ2-2 | 3     | 0.15    
+ TRBJ1-2 | 2     | 0.1     
+ TRBJ2-5 | 2     | 0.1     
+ TRBJ1-4 | 1     | 0.05    
+ TRBJ2-3 | 1     | 0.05    
+ TRBJ2-4 | 1     | 0.05    
+</code></pre>
+</div>
 </section>
       </article>
     </main>

@@ -50,7 +50,7 @@ let result = stat.explore(values, {name: "protein concentration"})
 
 println(stat.explain(result))
 println(stat.distribution_ascii(values))
-result.review_flags</code></pre>
+result.outliers   # values outside the Tukey fences, flagged for review</code></pre>
         <p class="text-sm text-slate-500">The examples on this page are copyable package examples. The raw <code>stats_*</code> names shown in the tables are implementation-level builtins; application code should normally use <code>stat.*</code>.</p>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-4">A short analysis that still explains itself</h2>

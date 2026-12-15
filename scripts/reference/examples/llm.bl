@@ -1,0 +1,25 @@
+## llm_models
+# The environment variables that choose a provider; this list is the same on every machine.
+llm_models().env_vars
+
+## llm_models norun
+# Reads environment variables, so the result depends on the machine: {configured, provider, model, base_url, env_vars}, provider and model nil when none is set.
+llm_models()
+
+## chat norun
+# Needs an LLM key (or a local Ollama model): sends a question and returns the reply as text.
+chat("What is the function of BRCA1?")
+
+## chat norun
+# Needs an LLM key: a context value is appended to the message; records, lists and tables are turned into text.
+let calls = [{chrom: "chr17", pos: 43094464, ref: "G", alt: "A", qual: 500}]
+chat("Which gene is this variant in?", calls)
+
+## chat_code norun
+# Needs an LLM key: asks for BioLang code and returns only the code, as a Str.
+chat_code("Read a FASTQ file and plot the mean quality at each position")
+
+## chat_code norun
+# Needs an LLM key: context, here the columns of a table, helps the model write code that fits the data.
+let de = table({gene: ["TP53"], log2fc: [2.1], padj: [0.001]})
+chat_code("Keep genes with padj below 0.05 and sort by log2fc", colnames(de))

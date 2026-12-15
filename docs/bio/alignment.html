@@ -37,7 +37,7 @@
           <tbody>
             <tr><td><code>seq1</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>First sequence</td></tr>
             <tr><td><code>seq2</code></td><td>DNA / RNA / Protein / Str</td><td>—</td><td>Second sequence</td></tr>
-            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code> (or <code>"sw"</code>), <code>"semiglobal"</code> (or <code>"sg"</code>; end gaps of both sequences are free), <code>"overlap"</code>, or <code>"fitting"</code> (all of <code>seq2</code> against a window of <code>seq1</code>). Any other string, <code>"semi"</code> included, runs a global alignment.</td></tr>
+            <tr><td><code>mode</code></td><td>Str</td><td><code>"global"</code></td><td><code>"global"</code>, <code>"local"</code> (or <code>"sw"</code>), <code>"semiglobal"</code> (or <code>"sg"</code>; end gaps of both sequences are free), <code>"overlap"</code>, or <code>"fitting"</code> (all of <code>seq2</code> against a window of <code>seq1</code>). Any other string, <code>"semi"</code> included, is an error.</td></tr>
             <tr><td><code>match</code></td><td>Int</td><td><code>2</code></td><td>Score for a matching base or residue</td></tr>
             <tr><td><code>mismatch</code></td><td>Int</td><td><code>-1</code></td><td>Score for a mismatch</td></tr>
             <tr><td><code>gap</code></td><td>Int</td><td><code>-2</code></td><td>Score for each gap position</td></tr>

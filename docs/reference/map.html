@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Maps and records</h1>
-<p>5 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>5 builtins of BioLang 1.9.1, 5 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#has_key" class="text-violet-400 hover:text-violet-300"><code>has_key</code></a></div><div><a href="#keys" class="text-violet-400 hover:text-violet-300"><code>keys</code></a></div><div><a href="#merge" class="text-violet-400 hover:text-violet-300"><code>merge</code></a></div><div><a href="#remove_key" class="text-violet-400 hover:text-violet-300"><code>remove_key</code></a></div><div><a href="#values" class="text-violet-400 hover:text-violet-300"><code>values</code></a></div></nav>
 <section class="ref-entry" id="has_key">
 <h2 class="text-2xl font-bold text-white"><a href="#has_key" class="no-underline"><code>has_key</code></a></h2>
-<pre><code class="language-biolang">has_key(map, key) → Bool</code></pre>
+<pre><code class="language-text">has_key(map, key) → Bool</code></pre>
 <p>Returns true if the map or record has the given key.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hasKey(map, key)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;has_key&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Whether a record has a field.</p>
+<pre data-standalone><code class="language-biolang">let sample = {id: &quot;S1&quot;, reads: 1200}
+[has_key(sample, &quot;reads&quot;), has_key(sample, &quot;tissue&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The same test on a Map made by a map comprehension.</p>
+<pre data-standalone><code class="language-biolang">let lengths = {g: len(g) for g in [&quot;TP53&quot;, &quot;BRCA1&quot;]}
+has_key(lengths, &quot;BRCA1&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="keys">
 <h2 class="text-2xl font-bold text-white"><a href="#keys" class="no-underline"><code>keys</code></a></h2>
-<pre><code class="language-biolang">keys(map_or_record) → List[Str]</code></pre>
+<pre><code class="language-text">keys(map_or_record) → List[Str]</code></pre>
 <p>Returns the keys of a map or record as a list of strings, sorted alphabetically.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../apis/nfcore.html">nf-core Pipeline Catalog</a>.</p>
@@ -89,10 +104,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.keys(mapOrRecord)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;keys&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The field names of a record, sorted alphabetically.</p>
+<pre data-standalone><code class="language-biolang">keys({sample: &quot;S1&quot;, reads: 1200, mapped: 1150})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;mapped&quot;, &quot;reads&quot;, &quot;sample&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The keys of a Map.</p>
+<pre data-standalone><code class="language-biolang">keys({g: len(g) for g in [&quot;TP53&quot;, &quot;MYC&quot;, &quot;BRCA1&quot;]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;BRCA1&quot;, &quot;MYC&quot;, &quot;TP53&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="merge">
 <h2 class="text-2xl font-bold text-white"><a href="#merge" class="no-underline"><code>merge</code></a></h2>
-<pre><code class="language-biolang">merge(a, b) → Map|Record</code></pre>
+<pre><code class="language-text">merge(a, b) → Map|Record</code></pre>
 <p>A record with the fields of both inputs; where both have a field, the second one's value wins. Neither input changes.</p>
 <p><strong>Returns</strong>: <code>Map|Record</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -106,10 +134,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.merge(a, b)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;merge&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Fields of both records; where both have one, the second wins.</p>
+<pre data-standalone><code class="language-biolang">let defaults = {min_qual: 20, min_len: 50, adapter: &quot;AGATCGGAAGAGC&quot;}
+let user = {min_qual: 30}
+merge(defaults, user)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{adapter: &quot;AGATCGGAAGAGC&quot;, min_len: 50, min_qual: 30}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Two Maps merge into a Map.</p>
+<pre data-standalone><code class="language-biolang">let a = {g: 1 for g in [&quot;TP53&quot;]}
+let b = {g: 2 for g in [&quot;MYC&quot;]}
+merge(a, b)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Map</code>:</p>
+<pre class="ref-result"><code>{MYC: 2, TP53: 1}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="remove_key">
 <h2 class="text-2xl font-bold text-white"><a href="#remove_key" class="no-underline"><code>remove_key</code></a></h2>
-<pre><code class="language-biolang">remove_key(map_or_record, key) → Map|Record</code></pre>
+<pre><code class="language-text">remove_key(map_or_record, key) → Map|Record</code></pre>
 <p>Returns a copy of the map or record without the given key; a missing key leaves it unchanged.</p>
 <p><strong>Returns</strong>: <code>Map|Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -122,10 +167,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.removeKey(mapOrRecord, key)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;remove_key&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A copy without one field; the record itself is unchanged.</p>
+<pre data-standalone><code class="language-biolang">let sample = {id: &quot;S1&quot;, reads: 1200, notes: &quot;rerun&quot;}
+remove_key(sample, &quot;notes&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{id: &quot;S1&quot;, reads: 1200}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A key that is not there leaves the copy unchanged.</p>
+<pre data-standalone><code class="language-biolang">remove_key({id: &quot;S1&quot;}, &quot;notes&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{id: &quot;S1&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="values">
 <h2 class="text-2xl font-bold text-white"><a href="#values" class="no-underline"><code>values</code></a></h2>
-<pre><code class="language-biolang">values(map_or_record) → List</code></pre>
+<pre><code class="language-text">values(map_or_record) → List</code></pre>
 <p>Returns the values of a map or record as a list, ordered by their keys sorted alphabetically.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../apis/nfcore.html">nf-core Pipeline Catalog</a>.</p>
@@ -139,6 +198,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.values(mapOrRecord)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;values&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The values, in the order of their keys sorted alphabetically (mapped, reads, sample).</p>
+<pre data-standalone><code class="language-biolang">values({sample: &quot;S1&quot;, reads: 1200, mapped: 1150})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1150, 1200, &quot;S1&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Summing the counts held in a record.</p>
+<pre data-standalone><code class="language-biolang">let counts = {A: 30, C: 21, G: 19, T: 30}
+sum(values(counts))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>100</code></pre>
+</div>
 </section>
       </article>
     </main>

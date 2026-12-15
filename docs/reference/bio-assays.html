@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Drug response and qPCR</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <strong>Drug response and qPCR</strong>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>10 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>10 builtins of BioLang 1.9.1, 10 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#auc_response" class="text-violet-400 hover:text-violet-300"><code>auc_response</code></a></div><div><a href="#bliss_synergy" class="text-violet-400 hover:text-violet-300"><code>bliss_synergy</code></a></div><div><a href="#delta_ct" class="text-violet-400 hover:text-violet-300"><code>delta_ct</code></a></div><div><a href="#delta_delta_ct" class="text-violet-400 hover:text-violet-300"><code>delta_delta_ct</code></a></div><div><a href="#dose_response_curve" class="text-violet-400 hover:text-violet-300"><code>dose_response_curve</code></a></div><div><a href="#drug_rank" class="text-violet-400 hover:text-violet-300"><code>drug_rank</code></a></div><div><a href="#fit_ic50" class="text-violet-400 hover:text-violet-300"><code>fit_ic50</code></a></div><div><a href="#genorm_stability" class="text-violet-400 hover:text-violet-300"><code>genorm_stability</code></a></div><div><a href="#loewe_synergy" class="text-violet-400 hover:text-violet-300"><code>loewe_synergy</code></a></div><div><a href="#pcr_efficiency" class="text-violet-400 hover:text-violet-300"><code>pcr_efficiency</code></a></div></nav>
 <section class="ref-entry" id="auc_response">
 <h2 class="text-2xl font-bold text-white"><a href="#auc_response" class="no-underline"><code>auc_response</code></a></h2>
-<pre><code class="language-biolang">auc_response(concentrations, responses) → Float</code></pre>
+<pre><code class="language-text">auc_response(concentrations, responses) → Float</code></pre>
 <p>Returns the trapezoid area under the dose-response curve over log10 concentration divided by the log10 range (a mean response); 0 when lengths differ or there are fewer than 2 points.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.aucResponse(concentrations, responses)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;auc_response&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The mean response over log10 concentration (trapezoids).</p>
+<pre data-standalone><code class="language-biolang">auc_response([0.01, 0.1, 1.0, 10.0], [98.0, 90.0, 50.0, 8.0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>64.33333333333333</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bliss_synergy">
 <h2 class="text-2xl font-bold text-white"><a href="#bliss_synergy" class="no-underline"><code>bliss_synergy</code></a></h2>
-<pre><code class="language-biolang">bliss_synergy(viability_a, viability_b, viability_combo) → Float</code></pre>
+<pre><code class="language-text">bliss_synergy(viability_a, viability_b, viability_combo) → Float</code></pre>
 <p>Returns the Bliss excess in percentage points: expected combined viability (a x b / 100, viabilities in percent) minus the observed; positive means synergy.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +96,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.blissSynergy(viabilityA, viabilityB, viabilityCombo)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bliss_synergy&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Bliss excess in percentage points: expected 60 x 70 / 100 = 42% viability, observed 30%.</p>
+<pre data-standalone><code class="language-biolang">bliss_synergy(60.0, 70.0, 30.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>12.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A combination no better than expected gives about 0.</p>
+<pre data-standalone><code class="language-biolang">bliss_synergy(60.0, 70.0, 42.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="delta_ct">
 <h2 class="text-2xl font-bold text-white"><a href="#delta_ct" class="no-underline"><code>delta_ct</code></a></h2>
-<pre><code class="language-biolang">delta_ct(sample_ct, reference_ct) → Float|List[Float]</code></pre>
+<pre><code class="language-text">delta_ct(sample_ct, reference_ct) → Float|List[Float]</code></pre>
 <p>Returns sample Ct minus reference Ct, for two numbers or element-wise for two equal-length lists.</p>
 <p><strong>Returns</strong>: <code>Float|List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +125,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.deltaCt(sampleCt, referenceCt)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;delta_ct&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Sample Ct minus reference (housekeeping) Ct.</p>
+<pre data-standalone><code class="language-biolang">delta_ct(24.8, 18.2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>6.600000000000001</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Element-wise for lists of replicates.</p>
+<pre data-standalone><code class="language-biolang">delta_ct([24.8, 25.1, 24.6], [18.2, 18.4, 18.1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[6.600000000000001, 6.700000000000003, 6.5]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="delta_delta_ct">
 <h2 class="text-2xl font-bold text-white"><a href="#delta_delta_ct" class="no-underline"><code>delta_delta_ct</code></a></h2>
-<pre><code class="language-biolang">delta_delta_ct(sample_delta_ct, control_delta_ct) → Float|List[Float]</code></pre>
+<pre><code class="language-text">delta_delta_ct(sample_delta_ct, control_delta_ct) → Float|List[Float]</code></pre>
 <p>Returns the 2^-ddCt fold change, 2^-(sample_delta_ct - control_delta_ct), for two numbers or element-wise for two equal-length lists.</p>
 <p><strong>Returns</strong>: <code>Float|List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +154,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.deltaDeltaCt(sampleDeltaCt, controlDeltaCt)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;delta_delta_ct&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The 2^-ddCt fold change of treated against control.</p>
+<pre data-standalone><code class="language-biolang">delta_delta_ct(4.5, 6.6)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>4.287093850145172</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Element-wise for lists.</p>
+<pre data-standalone><code class="language-biolang">delta_delta_ct([4.5, 5.0, 6.6], [6.6, 6.6, 6.6])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[4.287093850145172, 3.0314331330207955, 1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="dose_response_curve">
 <h2 class="text-2xl font-bold text-white"><a href="#dose_response_curve" class="no-underline"><code>dose_response_curve</code></a></h2>
-<pre><code class="language-biolang">dose_response_curve(concentrations, ic50, slope, top, bottom) → List[Float]</code></pre>
+<pre><code class="language-text">dose_response_curve(concentrations, ic50, slope, top, bottom) → List[Float]</code></pre>
 <p>Evaluates the four-parameter logistic bottom + (top - bottom) / (1 + (c / ic50)^slope) at each concentration; a concentration of 0 or less gives top.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +183,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.doseResponseCurve(concentrations, ic50, slope, top, bottom)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;dose_response_curve&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The logistic curve at each concentration for given parameters.</p>
+<pre data-standalone><code class="language-biolang">dose_response_curve([0.1, 1.0, 10.0, 100.0], 1.0, 1.0, 100.0, 0.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[90.9090909090909, 50.0, 9.090909090909092, 0.9900990099009901]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A steeper <code>slope</code> gives a sharper drop around the IC50.</p>
+<pre data-standalone><code class="language-biolang">[0.5, 1.0, 2.0] |&gt; map(|c| {conc: c, slope_1: dose_response_curve([c], 1.0, 1.0, 100.0, 0.0)[0], slope_4: dose_response_curve([c], 1.0, 4.0, 100.0, 0.0)[0]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {conc: 0.5, slope_1: 66.66666666666667, slope_4: 94.11764705882354},
+  {conc: 1.0, slope_1: 50.0, slope_4: 50.0},
+  {conc: 2.0, slope_1: 33.333333333333336, slope_4: 5.882352941176471}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="drug_rank">
 <h2 class="text-2xl font-bold text-white"><a href="#drug_rank" class="no-underline"><code>drug_rank</code></a></h2>
-<pre><code class="language-biolang">drug_rank(table, ascending=true) → Table</code></pre>
+<pre><code class="language-text">drug_rank(table, ascending=true) → Table</code></pre>
 <p>Sorts a table by its ic50 column (ascending by default) and appends a 1-based rank column.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +216,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.drugRank(table, [ascending])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;drug_rank&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Drugs sorted by IC50 with a rank column.</p>
+<pre data-standalone><code class="language-biolang">drug_rank(table({drug: [&quot;cisplatin&quot;, &quot;olaparib&quot;, &quot;paclitaxel&quot;, &quot;gemcitabine&quot;], ic50: [4.2, 12.5, 0.008, 0.05]}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ drug        | ic50  | rank 
+ &lt;str&gt;       | &lt;dbl&gt; | &lt;int&gt;
+ ------------+-------+------
+ paclitaxel  | 0.008 | 1    
+ gemcitabine | 0.05  | 2    
+ cisplatin   | 4.2   | 3    
+ olaparib    | 12.5  | 4    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>false</code> sorts the highest IC50 first.</p>
+<pre data-standalone><code class="language-biolang">drug_rank(table({drug: [&quot;cisplatin&quot;, &quot;olaparib&quot;, &quot;paclitaxel&quot;, &quot;gemcitabine&quot;], ic50: [4.2, 12.5, 0.008, 0.05]}), false)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ drug        | ic50  | rank 
+ &lt;str&gt;       | &lt;dbl&gt; | &lt;int&gt;
+ ------------+-------+------
+ olaparib    | 12.5  | 1    
+ cisplatin   | 4.2   | 2    
+ gemcitabine | 0.05  | 3    
+ paclitaxel  | 0.008 | 4    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="fit_ic50">
 <h2 class="text-2xl font-bold text-white"><a href="#fit_ic50" class="no-underline"><code>fit_ic50</code></a></h2>
-<pre><code class="language-biolang">fit_ic50(concentrations, responses) → Record{ic50, slope, top, bottom, r2}</code></pre>
+<pre><code class="language-text">fit_ic50(concentrations, responses) → Record{ic50, slope, top, bottom, r2}</code></pre>
 <p>Fits a four-parameter logistic curve by Levenberg-Marquardt (at least four distinct non-zero concentrations) and returns ic50, slope, top, bottom and r2.</p>
 <p><strong>Returns</strong>: <code>Record{ic50, slope, top, bottom, r2}</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +261,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.fitIc50(concentrations, responses)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;fit_ic50&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A four-parameter logistic fit of a dose-response series.</p>
+<pre data-standalone><code class="language-biolang">let conc = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0]
+let viability = [98.0, 97.0, 92.0, 78.0, 52.0, 25.0, 9.0, 4.0]
+fit_ic50(conc, viability)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  bottom: 1.107419607128238,
+  ic50: 1.0562673956741695,
+  r2: 0.999890446961233,
+  slope: 1.0688470683828482,
+  top: 98.90417698176553
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="genorm_stability">
 <h2 class="text-2xl font-bold text-white"><a href="#genorm_stability" class="no-underline"><code>genorm_stability</code></a></h2>
-<pre><code class="language-biolang">genorm_stability(ct_table, ref_rows) → Table</code></pre>
+<pre><code class="language-text">genorm_stability(ct_table, ref_rows) → Table</code></pre>
 <p>Returns the geNorm M stability score of each candidate reference gene (0-based rows of a genes-by-samples Ct table, at least 2) as gene_idx, m_score, most stable (lowest M) first.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -185,10 +292,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genormStability(ctTable, refRows)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;genorm_stability&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">geNorm M of three candidate reference genes across five samples, most stable first; the table holds Ct values only, one row per gene (0 GAPDH, 1 ACTB, 2 B2M).</p>
+<pre data-standalone><code class="language-biolang">let ct = table({s1: [18.2, 17.1, 21.0], s2: [18.4, 17.3, 22.4], s3: [18.1, 17.0, 20.3], s4: [18.6, 17.6, 22.9], s5: [18.3, 17.2, 21.5]})
+genorm_stability(ct, [0, 1, 2])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ gene_idx | m_score            
+ &lt;int&gt;    | &lt;dbl&gt;              
+ ---------+--------------------
+ 1        | 0.4382933666367056 
+ 0        | 0.45247694312712883
+ 2        | 0.8460489502138387 
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Gene names joined back by row number.</p>
+<pre data-standalone><code class="language-biolang">let genes = [&quot;GAPDH&quot;, &quot;ACTB&quot;, &quot;B2M&quot;]
+let ct = table({s1: [18.2, 17.1, 21.0], s2: [18.4, 17.3, 22.4], s3: [18.1, 17.0, 20.3], s4: [18.6, 17.6, 22.9], s5: [18.3, 17.2, 21.5]})
+genorm_stability(ct, [0, 1, 2]) |&gt; map(|r| {gene: genes[r.gene_idx], m_score: round(r.m_score, 3)})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {gene: &quot;ACTB&quot;, m_score: 0.438},
+  {gene: &quot;GAPDH&quot;, m_score: 0.452},
+  {gene: &quot;B2M&quot;, m_score: 0.846}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="loewe_synergy">
 <h2 class="text-2xl font-bold text-white"><a href="#loewe_synergy" class="no-underline"><code>loewe_synergy</code></a></h2>
-<pre><code class="language-biolang">loewe_synergy(ic50_a, ic50_b, conc_a, conc_b, effect) → Float</code></pre>
+<pre><code class="language-text">loewe_synergy(ic50_a, ic50_b, conc_a, conc_b, effect) → Float</code></pre>
 <p>Returns 1 minus the Loewe combination index for an observed percent inhibition (strictly between 0 and 100), assuming slope-1 median-effect curves; positive means synergy.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -201,10 +335,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.loeweSynergy(ic50A, ic50B, concA, concB, effect)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;loewe_synergy&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">1 minus the Loewe combination index at 50% inhibition; positive means synergy.</p>
+<pre data-standalone><code class="language-biolang">loewe_synergy(1.0, 2.0, 0.25, 0.5, 50.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.5</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Doses that add up exactly give 0.</p>
+<pre data-standalone><code class="language-biolang">loewe_synergy(1.0, 2.0, 0.5, 1.0, 50.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pcr_efficiency">
 <h2 class="text-2xl font-bold text-white"><a href="#pcr_efficiency" class="no-underline"><code>pcr_efficiency</code></a></h2>
-<pre><code class="language-biolang">pcr_efficiency(cts, log10_dilutions) → Table</code></pre>
+<pre><code class="language-text">pcr_efficiency(cts, log10_dilutions) → Table</code></pre>
 <p>Fits Ct against log10 dilution and returns one row with efficiency (10^(-1/slope) - 1, as a fraction clamped to 0-1.5) and slope.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -217,6 +364,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pcrEfficiency(cts, log10Dilutions)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pcr_efficiency&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Efficiency from a 10-fold dilution series; a slope near -3.32 means about 100%.</p>
+<pre data-standalone><code class="language-biolang">pcr_efficiency([15.1, 18.4, 21.8, 25.1, 28.4], [0, -1, -2, -3, -4])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 2 cols
+ efficiency         | slope              
+ &lt;dbl&gt;              | &lt;dbl&gt;              
+ -------------------+--------------------
+ 0.9966424501097941 | -3.3299999999999996
+</code></pre>
+</div>
 </section>
       </article>
     </main>

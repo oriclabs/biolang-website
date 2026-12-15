@@ -1,0 +1,258 @@
+## json_parse
+# Objects become records, arrays lists, null nil.
+json_parse("{\"gene\": \"TP53\", \"exons\": 11, \"tpm\": 5.2, \"aliases\": [\"p53\", \"LFS1\"], \"note\": null}")
+
+## parse_json
+# The value a JSON string encodes.
+parse_json("[{\"sample\": \"S1\", \"reads\": 1520000}, {\"sample\": \"S2\", \"reads\": 1710000}]")
+
+## parse_json
+# Invalid JSON is an error, which `try` catches here.
+try { parse_json("{gene: TP53}") } catch e { "invalid JSON" }
+
+## json_stringify
+# A record as JSON text, indented over several lines.
+json_stringify({gene: "TP53", chrom: "chr17", exons: 11, coding: true})
+
+## json_stringify
+# A table becomes an array of row objects.
+json_stringify(table({gene: ["TP53", "BRCA1"], count: [120, 45]}))
+
+## json_pretty
+# Indented JSON for a value.
+json_pretty([{sample: "S1", qc: "pass"}, {sample: "S2", qc: "fail"}])
+
+## json_pretty
+# A compact JSON string is re-indented.
+json_pretty("{\"run\":\"R7\",\"lanes\":[1,2]}")
+
+## json_keys
+# The keys of a record, in their stored order.
+json_keys({sample: "S1", reads: 1520000, paired: true})
+
+## json_keys
+# The keys of the top-level object of a JSON string.
+json_keys("{\"assembly\": \"GRCh38\", \"source\": \"Ensembl\", \"release\": 112}")
+
+## write_json
+# Write a value as indented JSON, then read the text back.
+write_json({sample: "S1", lanes: [1, 2]}, "sample.json")
+read_text("sample.json")
+
+## read_json
+# Read a JSON file back into BioLang values.
+write_json({run: "R7", samples: [{id: "S1", reads: 1520000}, {id: "S2", reads: 1710000}]}, "run.json")
+read_json("run.json")
+
+## graph
+# An empty undirected graph.
+graph()
+
+## graph
+# `directed: true` makes a directed graph.
+graph({directed: true}).directed
+
+## add_node
+# Add a node with attributes.
+let g = graph() |> add_node("TP53", {type: "tumor suppressor"})
+nodes(g)
+
+## add_edge
+# Add edges; missing nodes are created. `weight` is stored on the edge.
+let g = graph()
+  |> add_edge("TP53", "MDM2", {weight: 0.9})
+  |> add_edge("TP53", "CDKN1A")
+edges(g)
+
+## add_edge
+# In a directed graph the edge goes one way.
+let g = graph(true) |> add_edge("TF1", "GENE1")
+[has_edge(g, "TF1", "GENE1"), has_edge(g, "GENE1", "TF1")]
+
+## nodes
+# The node ids, sorted.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4")
+nodes(g)
+
+## edges
+# The edges as a table of from, to and weight (1.0 when the edge has none).
+let g = graph() |> add_edge("TP53", "MDM2", {weight: 0.9}) |> add_edge("MDM2", "MDM4")
+edges(g)
+
+## node_count
+# The number of nodes.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4")
+node_count(g)
+
+## edge_count
+# The number of edges.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4")
+edge_count(g)
+
+## has_node
+# Whether a node is in the graph.
+let g = graph() |> add_edge("TP53", "MDM2")
+[has_node(g, "TP53"), has_node(g, "EGFR")]
+
+## has_edge
+# Whether an edge is stored from one node to another.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4")
+has_edge(g, "TP53", "MDM4")
+
+## node_attr
+# A node's attribute record.
+let g = graph() |> add_node("TP53", {chrom: "chr17", role: "tumor suppressor"})
+node_attr(g, "TP53")
+
+## node_attr
+# nil when the node is absent.
+node_attr(graph(), "EGFR")
+
+## neighbors
+# The ids adjacent to a node, sorted.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("TP53", "CDKN1A") |> add_edge("BAX", "TP53")
+neighbors(g, "TP53")
+
+## neighbors
+# In a directed graph, only successors.
+let g = graph(true) |> add_edge("TP53", "MDM2") |> add_edge("TP53", "CDKN1A") |> add_edge("BAX", "TP53")
+neighbors(g, "TP53")
+
+## degree
+# The number of edges at a node.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("TP53", "CDKN1A") |> add_edge("BAX", "TP53")
+degree(g, "TP53")
+
+## degree
+# In a directed graph, outgoing edges only.
+let g = graph(true) |> add_edge("TP53", "MDM2") |> add_edge("TP53", "CDKN1A") |> add_edge("BAX", "TP53")
+degree(g, "TP53")
+
+## remove_edge
+# Remove an edge; the nodes stay.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4")
+let g2 = remove_edge(g, "MDM2", "MDM4")
+{edges: edge_count(g2), nodes: nodes(g2)}
+
+## remove_node
+# Remove a node and every edge that touches it.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4") |> add_edge("TP53", "CDKN1A")
+let g2 = remove_node(g, "MDM2")
+{nodes: nodes(g2), edges: edge_count(g2)}
+
+## subgraph
+# The listed nodes and the edges between them.
+let g = graph() |> add_edge("A", "B") |> add_edge("B", "C") |> add_edge("C", "D") |> add_edge("A", "C")
+edges(subgraph(g, ["A", "B", "C"]))
+
+## connected_components
+# Groups of connected nodes, ignoring edge direction.
+let g = graph() |> add_edge("TP53", "MDM2") |> add_edge("MDM2", "MDM4") |> add_edge("EGFR", "GRB2") |> add_node("MYC")
+connected_components(g)
+
+## shortest_path
+# A fewest-edges path between two nodes.
+let g = graph() |> add_edge("A", "B") |> add_edge("B", "C") |> add_edge("C", "D") |> add_edge("A", "E") |> add_edge("E", "D")
+shortest_path(g, "A", "D")
+
+## shortest_path
+# nil when the target cannot be reached.
+let g = graph() |> add_edge("A", "B") |> add_node("Z")
+shortest_path(g, "A", "Z")
+
+## topological_sort
+# Steps of a pipeline in an order that respects every dependency.
+let g = graph(true)
+  |> add_edge("fastqc", "multiqc")
+  |> add_edge("trim", "align")
+  |> add_edge("align", "count")
+  |> add_edge("count", "multiqc")
+topological_sort(g)
+
+## topological_sort
+# An empty list when the graph has a cycle.
+let g = graph(true) |> add_edge("A", "B") |> add_edge("B", "A")
+topological_sort(g)
+
+## eulerian_path
+# A path that uses every edge once, through a graph given as node to targets.
+eulerian_path({"AT": ["TG"], "TG": ["GC"], "GC": ["CA"], "CA": []})
+
+## eulerian_path
+# Assembling a sequence from overlapping 3-mers: edges are k-mers, nodes their 2-base ends.
+let path = eulerian_path({"GG": ["GA"], "GA": ["AC", "AT"], "AC": ["CG"], "CG": ["GA"], "AT": []})
+path[0] + join(map(path[1:], |n| n[1]), "")
+
+## eulerian_cycle
+# A cycle through every edge from `start`, the first node repeated at the end.
+eulerian_cycle({"A": ["B"], "B": ["C"], "C": ["A"]}, "B")
+
+## eulerian_cycle
+# Without `start` the cycle may begin at any node, so this checks its length and that it closes.
+let c = eulerian_cycle({"A": ["B"], "B": ["C"], "C": ["A"]})
+{length: len(c), closed: c[0] == c[len(c) - 1]}
+
+## sqlite
+# An in-memory database when no path is given.
+let db = sqlite()
+sql(db, "CREATE TABLE genes (symbol TEXT, chrom TEXT)")
+sql_tables(db)
+
+## sqlite
+# A database file in the work folder, created if needed.
+let db = sqlite("study.db")
+sql(db, "CREATE TABLE IF NOT EXISTS samples (id TEXT, reads INTEGER)")
+file_exists("study.db")
+
+## sql
+# CREATE and INSERT return the number of rows changed; SELECT returns a table.
+let db = sqlite()
+sql(db, "CREATE TABLE genes (symbol TEXT, chrom TEXT, length INTEGER)")
+sql(db, "INSERT INTO genes VALUES ('TP53', 'chr17', 25768), ('BRCA1', 'chr17', 125951), ('EGFR', 'chr7', 188307)")
+sql(db, "SELECT symbol, length FROM genes WHERE chrom = 'chr17' ORDER BY length")
+
+## sql
+# `?` placeholders are bound from a list of parameters.
+let db = sqlite()
+sql(db, "CREATE TABLE genes (symbol TEXT, chrom TEXT, length INTEGER)")
+sql(db, "INSERT INTO genes VALUES ('TP53', 'chr17', 25768), ('BRCA1', 'chr17', 125951), ('EGFR', 'chr7', 188307)")
+sql(db, "SELECT symbol FROM genes WHERE chrom = ? AND length > ?", ["chr17", 50000])
+
+## sql
+# An UPDATE gives the number of rows changed.
+let db = sqlite()
+sql(db, "CREATE TABLE samples (id TEXT, qc TEXT)")
+sql(db, "INSERT INTO samples VALUES ('S1', 'pending'), ('S2', 'pending'), ('S3', 'fail')")
+sql(db, "UPDATE samples SET qc = 'pass' WHERE qc = ?", "pending")
+
+## sql_insert
+# Insert the rows of a table into an existing SQLite table.
+let db = sqlite()
+sql(db, "CREATE TABLE counts (gene TEXT, sample TEXT, count INTEGER)")
+let t = table({gene: ["TP53", "BRCA1", "TP53"], sample: ["S1", "S1", "S2"], count: [120, 45, 98]})
+sql_insert(db, "counts", t)
+
+## sql_insert
+# A list of records works too; then query the table.
+let db = sqlite()
+sql(db, "CREATE TABLE samples (id TEXT, reads INTEGER)")
+sql_insert(db, "samples", [{id: "S1", reads: 1520000}, {id: "S2", reads: 1710000}])
+sql(db, "SELECT SUM(reads) AS total FROM samples")
+
+## sql_tables
+# The names of the tables, sorted.
+let db = sqlite()
+sql(db, "CREATE TABLE variants (id TEXT)")
+sql(db, "CREATE TABLE samples (id TEXT)")
+sql_tables(db)
+
+## sql_schema
+# The columns of a table: cid, name, type, notnull and pk.
+let db = sqlite()
+sql(db, "CREATE TABLE variants (id TEXT PRIMARY KEY, chrom TEXT NOT NULL, pos INTEGER, qual REAL)")
+sql_schema(db, "variants")
+
+## sql_close
+# Returns nil; the connection closes when the handle is no longer used.
+let db = sqlite()
+sql_close(db)

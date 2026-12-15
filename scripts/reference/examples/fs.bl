@@ -1,0 +1,247 @@
+## write_text
+# Write a string to a file, then read it back.
+write_text("notes.txt", "S1 passed QC\nS2 failed QC\n")
+read_text("notes.txt")
+
+## write_text
+# Writing again replaces the contents.
+write_text("status.txt", "running")
+write_text("status.txt", "done")
+read_text("status.txt")
+
+## read_text
+# The whole contents of a text file as one string.
+write_text("primer.txt", "ACGTGGTCAAGCTTGA")
+read_text("primer.txt")
+
+## append_text
+# Add text to the end of a file; no newline is added.
+write_text("log.txt", "trim\n")
+append_text("log.txt", "align\n")
+append_text("log.txt", "count\n")
+read_text("log.txt")
+
+## append_text
+# It creates the file when it does not exist.
+append_text("new.log", "first line")
+read_text("new.log")
+
+## write_lines
+# Each item on its own line; values are turned into text.
+write_lines("samples.txt", ["S1", "S2", 3, true])
+read_text("samples.txt")
+
+## read_lines
+# A file's lines as a list, without line endings.
+write_text("ids.txt", "ENSG00000141510\nENSG00000012048\r\nENSG00000146648\n")
+read_lines("ids.txt")
+
+## file_exists
+# Whether a file or folder exists.
+write_text("done.flag", "")
+[file_exists("done.flag"), file_exists("missing.flag")]
+
+## is_file
+# True for a regular file, false for a folder.
+mkdir("results")
+write_text("results/summary.txt", "ok")
+[is_file("results/summary.txt"), is_file("results")]
+
+## is_dir
+# True for a folder, false for a file.
+mkdir("results")
+write_text("results/summary.txt", "ok")
+[is_dir("results"), is_dir("results/summary.txt")]
+
+## file_size
+# The size of a file in bytes.
+write_text("seq.txt", "ACGTACGTAC")
+file_size("seq.txt")
+
+## mkdir
+# Make a folder and any missing parents; nothing happens if it exists.
+mkdir("project/data/raw")
+mkdir("project/data/raw")
+is_dir("project/data/raw")
+
+## list_dir
+# One record per entry with its name, size in bytes and whether it is a folder (sorted by name here).
+mkdir("run1")
+write_text("run1/S1.fastq", "@r1\nACGT\n+\nIIII\n")
+write_text("run1/S2.fastq", "@r1\nGGCC\n+\nIIII\n@r2\nTTAA\n+\nIIII\n")
+list_dir("run1") |> sort_by(|e| e.name)
+
+## list_dir
+# Folders are listed too, with is_dir true.
+mkdir("project/raw")
+mkdir("project/results")
+write_text("project/README.txt", "")
+list_dir("project") |> sort_by(|e| e.name) |> map(|e| {name: e.name, is_dir: e.is_dir})
+
+## glob
+# Paths matching a pattern, in sorted order (shown by file name here, since the separator differs between systems).
+mkdir("reads")
+write_text("reads/S1_R1.fastq", "")
+write_text("reads/S1_R2.fastq", "")
+write_text("reads/S2_R1.fastq", "")
+write_text("reads/notes.txt", "")
+glob("reads/*_R1.fastq") |> map(|p| basename(p))
+
+## glob
+# `**` matches folders at any depth.
+mkdir("study/batch1")
+mkdir("study/batch2/extra")
+write_text("study/batch1/a.bed", "")
+write_text("study/batch2/extra/b.bed", "")
+write_text("study/batch2/c.vcf", "")
+glob("study/**/*.bed") |> map(|p| basename(p))
+
+## glob
+# An empty list when nothing matches.
+glob("*.cram")
+
+## copy_file
+# Copy a file; it returns the destination.
+write_text("counts.tsv", "gene\tcount\nTP53\t120\n")
+copy_file("counts.tsv", "counts.backup.tsv")
+read_text("counts.backup.tsv")
+
+## rename_file
+# Move or rename a file; the old name is gone.
+write_text("draft.txt", "results")
+rename_file("draft.txt", "final.txt")
+[file_exists("draft.txt"), read_text("final.txt")]
+
+## remove
+# Delete a file.
+write_text("tmp.txt", "scratch")
+remove("tmp.txt")
+file_exists("tmp.txt")
+
+## remove
+# A folder is deleted with everything in it.
+mkdir("cache/index")
+write_text("cache/index/a.idx", "1")
+remove("cache")
+file_exists("cache")
+
+## remove_dir
+# Delete an empty folder.
+mkdir("empty")
+remove_dir("empty")
+is_dir("empty")
+
+## remove_dir
+# `recursive` true deletes a folder that still holds files.
+mkdir("work/tmp")
+write_text("work/tmp/part1.bam", "")
+remove_dir("work", true)
+file_exists("work")
+
+## path_join
+# Join path segments with the system's separator; here used to write and read a file.
+mkdir("results")
+write_text(path_join("results", "summary.txt"), "3 samples passed")
+read_text(path_join("results", "summary.txt"))
+
+## path_join
+# An absolute later segment replaces what came before.
+path_join("data", "/ref/hg38.fa")
+
+## basename
+# The last part of a path, with its extension.
+basename("data/raw/S1_R1.fastq.gz")
+
+## dirname
+# The folder part of a path.
+dirname("data/raw/S1_R1.fastq.gz")
+
+## dirname
+# An empty string when the path has no folder part.
+dirname("reads.fastq")
+
+## extension
+# The last extension, without the dot.
+extension("data/raw/S1_R1.fastq.gz")
+
+## extension
+# An empty string when there is none.
+extension("Makefile")
+
+## abs_path
+# The absolute path of an existing file, with `..` resolved (its file name shown here; the folder depends on the machine).
+mkdir("data/raw")
+write_text("data/raw/S1.fastq", "")
+basename(abs_path("data/raw/../raw/S1.fastq"))
+
+## abs_path
+# A path that does not exist is an error.
+try { abs_path("no/such/file.txt") } catch e { "not found" }
+
+## cwd
+# The current working directory; here checked to be the folder the script writes to.
+write_text("here.txt", "x")
+file_exists(path_join(cwd(), "here.txt"))
+
+## temp_dir
+# A new empty folder in the system temp directory; it is not removed by itself, so this removes it.
+let d = temp_dir()
+let made = is_dir(d)
+remove_dir(d)
+[made, starts_with(basename(d), "bl_")]
+
+## temp_file
+# A new empty file in the system temp directory; removed here when done.
+let f = temp_file()
+write_text(f, "scratch")
+let size = file_size(f)
+remove(f)
+[size, file_exists(f)]
+
+## gzip
+# Compress a file with gzip, then decompress it to check the contents.
+write_text("reads.fastq", "@r1\nACGTACGT\n+\nIIIIIIII\n")
+gzip("reads.fastq", "reads.fastq.gz")
+gunzip("reads.fastq.gz", "copy.fastq")
+read_text("copy.fastq") == read_text("reads.fastq")
+
+## gunzip
+# Decompress a gzip file into another file.
+write_text("ids.txt", "ENSG00000141510\nENSG00000012048\n")
+gzip("ids.txt", "ids.txt.gz")
+gunzip("ids.txt.gz", "ids.out.txt")
+read_lines("ids.out.txt")
+
+## gunzip
+# BGZF files decompress too.
+write_text("peaks.bed", "chr1\t100\t500\nchr1\t900\t1200\n")
+bgzip("peaks.bed", "peaks.bed.gz")
+gunzip("peaks.bed.gz", "peaks.out.bed")
+read_lines("peaks.out.bed")
+
+## bgzip
+# Compress into BGZF, which tabix can index; it returns the output path.
+write_text("peaks.bed", "chr1\t100\t500\nchr1\t900\t1200\n")
+bgzip("peaks.bed", "peaks.bed.gz")
+
+## unzip
+# Extract a zip archive; every file lands under its base name, so folders are flattened.
+unzip("fs-run.zip", "run7") |> map(|p| basename(p)) |> sort()
+
+## unzip
+# `prefix` keeps only members whose name starts with it.
+unzip("fs-run.zip", "qc", "run7/qc/") |> map(|p| basename(p)) |> sort()
+
+## read_pdf
+# The text of a PDF file.
+read_pdf("fs-report.pdf")
+
+## write_markdown
+# Write a value as Markdown, then read the file.
+write_markdown(table({gene: ["TP53", "BRCA1"], count: [120, 45]}), "counts.md")
+read_text("counts.md")
+
+## write_html
+# Write a standalone HTML page; the table rows are in it.
+write_html(table({gene: ["TP53", "BRCA1"], count: [120, 45]}), "counts.html")
+read_lines("counts.html") |> filter(|l| starts_with(l, "<tr>"))

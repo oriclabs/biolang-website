@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Trees, distances and assembly</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <strong>Trees, distances and assembly</strong>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>20 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>20 builtins of BioLang 1.9.1, 20 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#de_bruijn_graph" class="text-violet-400 hover:text-violet-300"><code>de_bruijn_graph</code></a></div><div><a href="#distance_matrix" class="text-violet-400 hover:text-violet-300"><code>distance_matrix</code></a></div><div><a href="#neighbor_joining" class="text-violet-400 hover:text-violet-300"><code>neighbor_joining</code></a></div><div><a href="#nexus_tree" class="text-violet-400 hover:text-violet-300"><code>nexus_tree</code></a></div><div><a href="#nexus_trees" class="text-violet-400 hover:text-violet-300"><code>nexus_trees</code></a></div><div><a href="#nw_parse" class="text-violet-400 hover:text-violet-300"><code>nw_parse</code></a></div><div><a href="#nw_to_distance_matrix" class="text-violet-400 hover:text-violet-300"><code>nw_to_distance_matrix</code></a></div><div><a href="#patristic_distance" class="text-violet-400 hover:text-violet-300"><code>patristic_distance</code></a></div><div><a href="#reversal_distance" class="text-violet-400 hover:text-violet-300"><code>reversal_distance</code></a></div><div><a href="#robinson_foulds" class="text-violet-400 hover:text-violet-300"><code>robinson_foulds</code></a></div><div><a href="#sorting_reversals" class="text-violet-400 hover:text-violet-300"><code>sorting_reversals</code></a></div><div><a href="#to_newick" class="text-violet-400 hover:text-violet-300"><code>to_newick</code></a></div><div><a href="#to_nexus" class="text-violet-400 hover:text-violet-300"><code>to_nexus</code></a></div><div><a href="#tree_ladderize" class="text-violet-400 hover:text-violet-300"><code>tree_ladderize</code></a></div><div><a href="#tree_leaves" class="text-violet-400 hover:text-violet-300"><code>tree_leaves</code></a></div><div><a href="#tree_midpoint_root" class="text-violet-400 hover:text-violet-300"><code>tree_midpoint_root</code></a></div><div><a href="#tree_mrca" class="text-violet-400 hover:text-violet-300"><code>tree_mrca</code></a></div><div><a href="#tree_prune" class="text-violet-400 hover:text-violet-300"><code>tree_prune</code></a></div><div><a href="#tree_reroot" class="text-violet-400 hover:text-violet-300"><code>tree_reroot</code></a></div><div><a href="#upgma" class="text-violet-400 hover:text-violet-300"><code>upgma</code></a></div></nav>
 <section class="ref-entry" id="de_bruijn_graph">
 <h2 class="text-2xl font-bold text-white"><a href="#de_bruijn_graph" class="no-underline"><code>de_bruijn_graph</code></a></h2>
-<pre><code class="language-biolang">de_bruijn_graph(sequences, k) → Record{nodes, edges}</code></pre>
+<pre><code class="language-text">de_bruijn_graph(sequences, k) → Record{nodes, edges}</code></pre>
 <p>Builds a de Bruijn graph from a list of sequences: nodes are distinct (k-1)-mers and edges are {from, to, label} with one edge per k-mer occurrence.</p>
 <p><strong>Returns</strong>: <code>Record{nodes, edges}</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.deBruijnGraph(sequences, k)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;de_bruijn_graph&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Nodes are (k-1)-mers and each k-mer is an edge.</p>
+<pre data-standalone><code class="language-biolang">de_bruijn_graph([&quot;GAGG&quot;, &quot;CAGG&quot;, &quot;GGGG&quot;, &quot;GGGA&quot;, &quot;CAGG&quot;, &quot;AGGG&quot;, &quot;GGAG&quot;], 4)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  edges: [
+    {from: &quot;GAG&quot;, label: &quot;GAGG&quot;, to: &quot;AGG&quot;},
+    {from: &quot;CAG&quot;, label: &quot;CAGG&quot;, to: &quot;AGG&quot;},
+    {from: &quot;GGG&quot;, label: &quot;GGGG&quot;, to: &quot;GGG&quot;},
+    {from: &quot;GGG&quot;, label: &quot;GGGA&quot;, to: &quot;GGA&quot;},
+    {from: &quot;CAG&quot;, label: &quot;CAGG&quot;, to: &quot;AGG&quot;},
+    {from: &quot;AGG&quot;, label: &quot;AGGG&quot;, to: &quot;GGG&quot;},
+    {from: &quot;GGA&quot;, label: &quot;GGAG&quot;, to: &quot;GAG&quot;}
+  ],
+  nodes: [&quot;AGG&quot;, &quot;CAG&quot;, &quot;GAG&quot;, &quot;GGA&quot;, &quot;GGG&quot;]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The graph of one read with k = 3.</p>
+<pre data-standalone><code class="language-biolang">let g = de_bruijn_graph([&quot;ACGTACG&quot;], 3)
+g.edges |&gt; map(|e| e.from + &quot; -&gt; &quot; + e.to)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;AC -&gt; CG&quot;, &quot;CG -&gt; GT&quot;, &quot;GT -&gt; TA&quot;, &quot;TA -&gt; AC&quot;, &quot;AC -&gt; CG&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="distance_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#distance_matrix" class="no-underline"><code>distance_matrix</code></a></h2>
-<pre><code class="language-biolang">distance_matrix(alignment, {model}?) → Matrix</code></pre>
+<pre><code class="language-text">distance_matrix(alignment, {model}?) → Matrix</code></pre>
 <p>Returns the pairwise distance Matrix of aligned sequences (msa or read_alignment result, read_fasta table, or list) over the columns where neither has a gap (- or .), named by sequence. model: &quot;p_distance&quot; (default), &quot;hamming&quot;, &quot;jc&quot; (Jukes-Cantor), &quot;k80&quot; (Kimura two-parameter) or &quot;tn93&quot; (Tamura-Nei, with the base frequencies of all the sequences) for DNA; &quot;poisson&quot; or &quot;kimura_protein&quot; for protein. Sequences too different for the model are at distance infinity.</p>
 <p><strong>Options</strong>: <code>model</code>.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
@@ -91,10 +116,55 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.distanceMatrix(alignment, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;distance_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">p-distances (the default) between aligned sequences, named by sequence.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;chimp&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGTACGTACGTACGTACGT&quot;, &quot;ACGTACGTACGTACGAACGT&quot;, &quot;ACCTACGTTCGTACGAACTT&quot;, &quot;ACCTACGATCGTACGAACTT&quot;]}
+distance_matrix(aln)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 4x4
+ [0.0000, 0.0500, 0.2000, 0.2500]
+ [0.0500, 0.0000, 0.1500, 0.2000]
+ [0.2000, 0.1500, 0.0000, 0.0500]
+ [0.2500, 0.2000, 0.0500, 0.0000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>model: &quot;jc&quot;</code> corrects for multiple substitutions (Jukes-Cantor).</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;chimp&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGTACGTACGTACGTACGT&quot;, &quot;ACGTACGTACGTACGAACGT&quot;, &quot;ACCTACGTTCGTACGAACTT&quot;, &quot;ACCTACGATCGTACGAACTT&quot;]}
+distance_matrix(aln, {model: &quot;jc&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 4x4
+ [0.0000, 0.0517, 0.2326, 0.3041]
+ [0.0517, 0.0000, 0.1674, 0.2326]
+ [0.2326, 0.1674, 0.0000, 0.0517]
+ [0.3041, 0.2326, 0.0517, 0.0000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>model: &quot;k80&quot;</code> (Kimura two-parameter) on a plain list; gap columns are skipped.</p>
+<pre data-standalone><code class="language-biolang">distance_matrix([&quot;ACGTACGTAC&quot;, &quot;ACGTGCGTAC&quot;, &quot;AC-TGCGTAT&quot;], {model: &quot;k80&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [0.0000, 0.1116, 0.2939]
+ [0.1116, 0.0000, 0.1257]
+ [0.2939, 0.1257, 0.0000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>model: &quot;poisson&quot;</code> for proteins.</p>
+<pre data-standalone><code class="language-biolang">distance_matrix([&quot;MKTAYIAKQRQISFVKSHFSRQ&quot;, &quot;MKTAYIAKQRQLSFVKSHFSRQ&quot;, &quot;MKSAYVAKQRQLSFVKAHFSRE&quot;], {model: &quot;poisson&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [0.0000, 0.0465, 0.2578]
+ [0.0465, 0.0000, 0.2007]
+ [0.2578, 0.2007, 0.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="neighbor_joining">
 <h2 class="text-2xl font-bold text-white"><a href="#neighbor_joining" class="no-underline"><code>neighbor_joining</code></a></h2>
-<pre><code class="language-biolang">neighbor_joining(alignment_or_distances, {model}?) → List[Record{name, distance, children}]</code></pre>
+<pre><code class="language-text">neighbor_joining(alignment_or_distances, {model}?) → List[Record{name, distance, children}]</code></pre>
 <p>Builds a neighbor-joining tree from an alignment (msa or read_alignment result, a read_fasta table, or a list of aligned sequences; model as in distance_matrix()), or from a distance Matrix or list of lists. Returns its nodes as {name, distance, children}, children being indices into the list and the root last; leaves use the sequence or matrix row names, or node_i. tree_reroot() and to_newick() take it as it is. The place of the root means nothing, and a branch that comes out negative is 0.</p>
 <p><strong>Options</strong>: <code>model</code>.</p>
 <p><strong>Returns</strong>: <code>List[Record{name, distance, children}]</code>.</p>
@@ -109,10 +179,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.neighborJoining(alignmentOrDistances, [options])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;neighbor_joining&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A tree from an alignment: one node per row, children as indices, the root last.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;chimp&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGTACGTACGTACGTACGT&quot;, &quot;ACGTACGTACGTACGAACGT&quot;, &quot;ACCTACGTTCGTACGAACTT&quot;, &quot;ACCTACGATCGTACGAACTT&quot;]}
+neighbor_joining(aln)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {children: [], distance: 0.049999999999999996, name: &quot;human&quot;},
+  {children: [], distance: 0.000000000000000006938893903907228, name: &quot;chimp&quot;},
+  {children: [], distance: 0.000000000000000006938893903907228, name: &quot;mouse&quot;},
+  {children: [], distance: 0.049999999999999996, name: &quot;rat&quot;},
+  {children: [0, 1], distance: 0.075, name: &quot;internal_4&quot;},
+  {children: [2, 3], distance: 0.075, name: &quot;internal_5&quot;},
+  {children: [4, 5], distance: 0.0, name: &quot;root&quot;}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">From a distance matrix; leaves are named node_0, node_1, ...; to_newick gives the text.</p>
+<pre data-standalone><code class="language-biolang">neighbor_joining([[0, 5, 9, 9, 8], [5, 0, 10, 10, 9], [9, 10, 0, 8, 7], [9, 10, 8, 0, 3], [8, 9, 7, 3, 0]]) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((node_2:4,(node_0:2,node_1:3):3):1,(node_3:2,node_4:1):1);</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>model: &quot;k80&quot;</code> for the distances.</p>
+<pre data-standalone><code class="language-biolang">let aln = {names: [&quot;human&quot;, &quot;chimp&quot;, &quot;mouse&quot;, &quot;rat&quot;], sequences: [&quot;ACGTACGTACGTACGTACGT&quot;, &quot;ACGTACGTACGTACGAACGT&quot;, &quot;ACCTACGTTCGTACGAACTT&quot;, &quot;ACCTACGATCGTACGAACTT&quot;]}
+neighbor_joining(aln, {model: &quot;k80&quot;}) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((human:0.062668,chimp:0):0.094771,(mouse:0,rat:0.062668):0.094771);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nexus_tree">
 <h2 class="text-2xl font-bold text-white"><a href="#nexus_tree" class="no-underline"><code>nexus_tree</code></a></h2>
-<pre><code class="language-biolang">nexus_tree(nexus_text) → Str</code></pre>
+<pre><code class="language-text">nexus_tree(nexus_text) → Str</code></pre>
 <p>Returns the first tree in Nexus or BEAST text as a plain Newick string, with Translate-table tip keys replaced by names and [&amp;...] annotations removed. nexus_trees() gives all of them.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -125,10 +224,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nexusTree(nexusText)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nexus_tree&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The first tree of a Nexus text as Newick, with translate keys replaced by names.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;#NEXUS\nbegin trees;\n  translate 1 human, 2 chimp, 3 mouse;\n  tree t1 = [&amp;R] ((1:0.1,2:0.12):0.3,3:0.5);\n  tree t2 = [&amp;R] ((1:0.1,3:0.3):0.2,2:0.5);\nend;\n&quot;
+nexus_tree(text)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((human:0.1,chimp:0.12):0.3,mouse:0.5);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nexus_trees">
 <h2 class="text-2xl font-bold text-white"><a href="#nexus_trees" class="no-underline"><code>nexus_trees</code></a></h2>
-<pre><code class="language-biolang">nexus_trees(text) → List[Record{name, rooted, newick}]</code></pre>
+<pre><code class="language-text">nexus_trees(text) → List[Record{name, rooted, newick}]</code></pre>
 <p>Returns every tree in the text of a Nexus file as {name, rooted, newick}, with Translate-table keys replaced by names and comments removed. rooted is true for [&amp;R], false for [&amp;U] or utree, nil when the file does not say.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html#nexus_trees">Trees</a>.</p>
@@ -142,10 +249,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nexusTrees(text)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nexus_trees&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every tree, with its name and whether it is rooted.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;#NEXUS\nbegin trees;\n  translate 1 human, 2 chimp, 3 mouse;\n  tree t1 = [&amp;R] ((1:0.1,2:0.12):0.3,3:0.5);\n  tree t2 = [&amp;U] ((1:0.1,3:0.3):0.2,2:0.5);\nend;\n&quot;
+nexus_trees(text)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {name: &quot;t1&quot;, newick: &quot;((human:0.1,chimp:0.12):0.3,mouse:0.5);&quot;, rooted: true},
+  {name: &quot;t2&quot;, newick: &quot;((human:0.1,mouse:0.3):0.2,chimp:0.5);&quot;, rooted: false}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">What to_nexus writes reads back.</p>
+<pre data-standalone><code class="language-biolang">nexus_trees(to_nexus(&quot;((a,b),c);&quot;))[0].newick</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((a,b),c);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nw_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#nw_parse" class="no-underline"><code>nw_parse</code></a></h2>
-<pre><code class="language-biolang">nw_parse(newick) → Table</code></pre>
+<pre><code class="language-text">nw_parse(newick) → Table</code></pre>
 <p>Parses a Newick string into a node table with columns node (0 = root, preorder), parent (-1 for the root), label and branch_length; this table is the tree input of the other tree_ functions.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html#nw_parse">Trees</a>.</p>
@@ -159,10 +283,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nwParse(newick)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nw_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A Newick string as a node table: node 0 is the root, parent -1.</p>
+<pre data-standalone><code class="language-biolang">nw_parse(&quot;((human:0.1,chimp:0.12)ape:0.3,(mouse:0.35,rat:0.3):0.2);&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 7 rows x 4 cols
+ node  | parent | label | branch_length
+ &lt;int&gt; | &lt;int&gt;  | &lt;str&gt; | &lt;dbl&gt;        
+ ------+--------+-------+--------------
+ 0     | -1     |       | 0.0          
+ 1     | 0      | ape   | 0.3          
+ 2     | 1      | human | 0.1          
+ 3     | 1      | chimp | 0.12         
+ 4     | 0      |       | 0.2          
+ 5     | 4      | mouse | 0.35         
+ 6     | 4      | rat   | 0.3          
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nw_to_distance_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#nw_to_distance_matrix" class="no-underline"><code>nw_to_distance_matrix</code></a></h2>
-<pre><code class="language-biolang">nw_to_distance_matrix(tree) → Table</code></pre>
+<pre><code class="language-text">nw_to_distance_matrix(tree) → Table</code></pre>
 <p>Returns the tip-to-tip (patristic) distance matrix of a tree (nw_parse table, Newick text or neighbor_joining result), one column per labelled tip in the same order as the rows.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html">Trees</a>.</p>
@@ -176,10 +318,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nwToDistanceMatrix(tree)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nw_to_distance_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Tip-to-tip distances along the branches.</p>
+<pre data-standalone><code class="language-biolang">nw_to_distance_matrix(&quot;((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2);&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ human              | chimp              | mouse              | rat               
+ &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;             
+ -------------------+--------------------+--------------------+-------------------
+ 0.0                | 0.22               | 0.9500000000000001 | 0.9000000000000001
+ 0.22               | 0.0                | 0.97               | 0.9199999999999999
+ 0.9500000000000001 | 0.9700000000000001 | 0.0                | 0.6499999999999999
+ 0.9                | 0.92               | 0.6499999999999999 | 0.0               
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="patristic_distance">
 <h2 class="text-2xl font-bold text-white"><a href="#patristic_distance" class="no-underline"><code>patristic_distance</code></a></h2>
-<pre><code class="language-biolang">patristic_distance(tree, label_a, label_b) → Float</code></pre>
+<pre><code class="language-text">patristic_distance(tree, label_a, label_b) → Float</code></pre>
 <p>Returns the sum of branch lengths on the path between two labelled nodes of a tree (nw_parse table, Newick text or neighbor_joining result).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html#patristic_distance">Trees</a>.</p>
@@ -193,10 +350,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.patristicDistance(tree, labelA, labelB)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;patristic_distance&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The branch length between two tips.</p>
+<pre data-standalone><code class="language-biolang">patristic_distance(&quot;((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2);&quot;, &quot;human&quot;, &quot;mouse&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.9500000000000001</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Two close tips.</p>
+<pre data-standalone><code class="language-biolang">patristic_distance(nw_parse(&quot;((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2);&quot;), &quot;human&quot;, &quot;chimp&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.22</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="reversal_distance">
 <h2 class="text-2xl font-bold text-white"><a href="#reversal_distance" class="no-underline"><code>reversal_distance</code></a></h2>
-<pre><code class="language-biolang">reversal_distance(source, target) → Int</code></pre>
+<pre><code class="language-text">reversal_distance(source, target) → Int</code></pre>
 <p>Returns the fewest reversals that turn one permutation of the integers 1-255 into another of the same values.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -209,10 +379,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.reversalDistance(source, target)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;reversal_distance&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The fewest reversals between two orders of 1 to 10.</p>
+<pre data-standalone><code class="language-biolang">reversal_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3, 1, 5, 2, 7, 4, 9, 6, 10, 8])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>9</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">One reversal undoes a reversed block.</p>
+<pre data-standalone><code class="language-biolang">reversal_distance([1, 2, 3, 4, 5, 6], [1, 5, 4, 3, 2, 6])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>1</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="robinson_foulds">
 <h2 class="text-2xl font-bold text-white"><a href="#robinson_foulds" class="no-underline"><code>robinson_foulds</code></a></h2>
-<pre><code class="language-biolang">robinson_foulds(tree_a, tree_b, {rooted, shared_tips}?) → Record</code></pre>
+<pre><code class="language-text">robinson_foulds(tree_a, tree_b, {rooted, shared_tips}?) → Record</code></pre>
 <p>Distance between two trees with the same tips: the number of groups (splits) in one and not the other. Returns distance, normalized (0 to 1), shared, weighted (sum of the differences in branch length), branch_score (Kuhner-Felsenstein, over all branches; ape's &quot;score&quot; leaves out those to the tips), and only_first and only_second, the groups each has alone. The root is ignored unless {rooted: true}; {shared_tips: true} compares the tips both trees have.</p>
 <p><strong>Options</strong>: <code>rooted</code>, <code>shared_tips</code>.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -227,10 +410,53 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.robinsonFoulds(treeA, treeB, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;robinson_foulds&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Two trees that group the tips differently.</p>
+<pre data-standalone><code class="language-biolang">robinson_foulds(&quot;((a,b),(c,d));&quot;, &quot;((a,c),(b,d));&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  branch_score: 0.0,
+  distance: 2,
+  groups: [1, 1],
+  left_out: [],
+  normalized: 1.0,
+  only_first: [[&quot;c&quot;, &quot;d&quot;]],
+  only_second: [[&quot;b&quot;, &quot;d&quot;]],
+  rooted: false,
+  shared: 0,
+  tips: 4,
+  weighted: 0.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Branch-length differences as well, with lengths given.</p>
+<pre data-standalone><code class="language-biolang">robinson_foulds(&quot;((a:1,b:1):1,(c:1,d:1):1);&quot;, &quot;((a:1,b:2):1,(c:1,d:1):2);&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  branch_score: 1.4142135623730951,
+  distance: 0,
+  groups: [1, 1],
+  left_out: [],
+  normalized: 0.0,
+  only_first: [],
+  only_second: [],
+  rooted: false,
+  shared: 1,
+  tips: 4,
+  weighted: 2.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>shared_tips: true</code> compares the tips both trees have.</p>
+<pre data-standalone><code class="language-biolang">robinson_foulds(&quot;((a,b),(c,(d,e)));&quot;, &quot;((a,b),(c,d));&quot;, {shared_tips: true}).distance</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sorting_reversals">
 <h2 class="text-2xl font-bold text-white"><a href="#sorting_reversals" class="no-underline"><code>sorting_reversals</code></a></h2>
-<pre><code class="language-biolang">sorting_reversals(source, target) → List</code></pre>
+<pre><code class="language-text">sorting_reversals(source, target) → List</code></pre>
 <p>Returns one shortest series of reversals turning source into target, each as a [from, to] pair of 1-based inclusive positions.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -243,10 +469,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sortingReversals(source, target)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sorting_reversals&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">One shortest series of reversals, as 1-based [from, to] pairs.</p>
+<pre data-standalone><code class="language-biolang">sorting_reversals([3, 4, 1, 2], [1, 2, 3, 4])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[2, 4], [1, 3]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_newick">
 <h2 class="text-2xl font-bold text-white"><a href="#to_newick" class="no-underline"><code>to_newick</code></a></h2>
-<pre><code class="language-biolang">to_newick(tree) → Str</code></pre>
+<pre><code class="language-text">to_newick(tree) → Str</code></pre>
 <p>Returns the Newick text of a neighbor_joining tree or of a tree table from nw_parse or the tree_ functions. A table keeps its inner names, and nw_parse() of the text gives the same table back; a name with spaces or punctuation is written in quotes. Branch lengths are left out when all are 0.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html#to_newick">Trees</a>.</p>
@@ -260,10 +493,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toNewick(tree)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_newick&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A tree table written back as Newick, inner names kept.</p>
+<pre data-standalone><code class="language-biolang">nw_parse(&quot;((human:0.1,chimp:0.12)ape:0.3,(mouse:0.35,rat:0.3):0.2);&quot;) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((human:0.1,chimp:0.12)ape:0.3,(mouse:0.35,rat:0.3):0.2);</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A name with spaces is written in quotes; lengths are left out when all are 0.</p>
+<pre data-standalone><code class="language-biolang">nw_parse(&quot;(('Homo sapiens','Pan troglodytes'),'Mus musculus');&quot;) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(('Homo sapiens','Pan troglodytes'),'Mus musculus');</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_nexus">
 <h2 class="text-2xl font-bold text-white"><a href="#to_nexus" class="no-underline"><code>to_nexus</code></a></h2>
-<pre><code class="language-biolang">to_nexus(trees, {translate, rooted}?) → Str</code></pre>
+<pre><code class="language-text">to_nexus(trees, {translate, rooted}?) → Str</code></pre>
 <p>Writes Nexus text with a taxa block and a trees block from one tree, a List of trees, a Map of names to trees, or a nexus_trees() result. A tree is an nw_parse table, Newick text or a neighbor_joining result.</p>
 <p>Options: translate (true; number the tips and list their names once) and rooted (mark the trees [&amp;R] or [&amp;U]; each tree's own mark, or rooted, when not given).</p>
 <p><strong>Options</strong>: <code>translate</code>, <code>rooted</code>.</p>
@@ -279,10 +525,56 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toNexus(trees, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_nexus&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Two named trees in one Nexus text, tips numbered once in a translate table.</p>
+<pre data-standalone><code class="language-biolang">to_nexus({before: &quot;((a,b),c);&quot;, after: &quot;(a,(b,c));&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>#NEXUS
+
+begin taxa;
+  dimensions ntax=3;
+  taxlabels
+    a
+    b
+    c
+  ;
+end;
+
+begin trees;
+  translate
+    1 a,
+    2 b,
+    3 c;
+  tree before = [&amp;R] ((1,2),3);
+  tree after = [&amp;R] (1,(2,3));
+end;
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>translate: false</code> writes the names in the trees; <code>rooted: true</code> marks them [&amp;R].</p>
+<pre data-standalone><code class="language-biolang">to_nexus(&quot;((human:0.1,chimp:0.12):0.3,mouse:0.5);&quot;, {translate: false, rooted: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>#NEXUS
+
+begin taxa;
+  dimensions ntax=3;
+  taxlabels
+    human
+    chimp
+    mouse
+  ;
+end;
+
+begin trees;
+  tree tree_1 = [&amp;R] ((human:0.1,chimp:0.12):0.3,mouse:0.5);
+end;
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tree_ladderize">
 <h2 class="text-2xl font-bold text-white"><a href="#tree_ladderize" class="no-underline"><code>tree_ladderize</code></a></h2>
-<pre><code class="language-biolang">tree_ladderize(tree, {largest_first}?) → Table</code></pre>
+<pre><code class="language-text">tree_ladderize(tree, {largest_first}?) → Table</code></pre>
 <p>Orders the branches at each node by the number of tips below them, fewest first ({largest_first: true} for the other way), and returns an nw_parse table.</p>
 <p><strong>Options</strong>: <code>largest_first</code>.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
@@ -297,10 +589,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.treeLadderize(tree, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tree_ladderize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Smallest clades first at each node.</p>
+<pre data-standalone><code class="language-biolang">tree_ladderize(&quot;(((a,b),c),d);&quot;) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(d,(c,(a,b)));</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>largest_first: true</code> for the other way.</p>
+<pre data-standalone><code class="language-biolang">tree_ladderize(&quot;(((a,b),c),d);&quot;, {largest_first: true}) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(((a,b),c),d);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tree_leaves">
 <h2 class="text-2xl font-bold text-white"><a href="#tree_leaves" class="no-underline"><code>tree_leaves</code></a></h2>
-<pre><code class="language-biolang">tree_leaves(tree) → List[Str]</code></pre>
+<pre><code class="language-text">tree_leaves(tree) → List[Str]</code></pre>
 <p>Returns the labels of the tips (nodes with no children) of a tree table from nw_parse, in table order.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html">Trees</a>.</p>
@@ -314,10 +619,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.treeLeaves(tree)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tree_leaves&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The tip labels in table order.</p>
+<pre data-standalone><code class="language-biolang">tree_leaves(nw_parse(&quot;((human,chimp),(mouse,rat),chicken);&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;human&quot;, &quot;chimp&quot;, &quot;mouse&quot;, &quot;rat&quot;, &quot;chicken&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tree_midpoint_root">
 <h2 class="text-2xl font-bold text-white"><a href="#tree_midpoint_root" class="no-underline"><code>tree_midpoint_root</code></a></h2>
-<pre><code class="language-biolang">tree_midpoint_root(tree) → Table</code></pre>
+<pre><code class="language-text">tree_midpoint_root(tree) → Table</code></pre>
 <p>Puts the root half way between the two tips furthest apart and returns the tree as an nw_parse table. Needs branch lengths, none negative.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html#tree_midpoint_root">Trees</a>.</p>
@@ -331,10 +643,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.treeMidpointRoot(tree)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tree_midpoint_root&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The root moved half way between the two tips furthest apart.</p>
+<pre data-standalone><code class="language-biolang">tree_midpoint_root(&quot;(a:1,b:2,(c:1,d:6):1);&quot;) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(d:4.5,(c:1,(a:1,b:2):1):1.5);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tree_mrca">
 <h2 class="text-2xl font-bold text-white"><a href="#tree_mrca" class="no-underline"><code>tree_mrca</code></a></h2>
-<pre><code class="language-biolang">tree_mrca(tree, tips) → Int</code></pre>
+<pre><code class="language-text">tree_mrca(tree, tips) → Int</code></pre>
 <p>Returns the ape/ggtree node number of the most recent common ancestor of two or more tip labels in a tree table from nw_parse (tips are 1..N, internal nodes N+1.. in preorder).</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html">Trees</a>.</p>
@@ -348,10 +667,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.treeMrca(tree, tips)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tree_mrca&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The node number (ape/ggtree numbering) of the common ancestor of tips.</p>
+<pre data-standalone><code class="language-biolang">let tree = nw_parse(&quot;((human,chimp),(mouse,rat),chicken);&quot;)
+[tree_mrca(tree, [&quot;human&quot;, &quot;chimp&quot;]), tree_mrca(tree, [&quot;mouse&quot;, &quot;rat&quot;]), tree_mrca(tree, [&quot;human&quot;, &quot;rat&quot;])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[7, 8, 6]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tree_prune">
 <h2 class="text-2xl font-bold text-white"><a href="#tree_prune" class="no-underline"><code>tree_prune</code></a></h2>
-<pre><code class="language-biolang">tree_prune(tree, tips, {keep}?) → Table</code></pre>
+<pre><code class="language-text">tree_prune(tree, tips, {keep}?) → Table</code></pre>
 <p>Removes tips (a name or a List) from a tree, or with {keep: true} all tips but those, and returns an nw_parse table. Nodes left with one child go, and the branch lengths on either side are added.</p>
 <p><strong>Options</strong>: <code>keep</code>.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
@@ -366,10 +693,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.treePrune(tree, tips, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tree_prune&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Removing a tip joins the branches on either side.</p>
+<pre data-standalone><code class="language-biolang">tree_prune(&quot;((a:1,b:1):1,c:2);&quot;, &quot;b&quot;) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(a:2,c:2);</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>keep: true</code> keeps only the named tips.</p>
+<pre data-standalone><code class="language-biolang">tree_prune(&quot;((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);&quot;, [&quot;human&quot;, &quot;mouse&quot;, &quot;chicken&quot;], {keep: true}) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(human:0.4,mouse:0.55,chicken:0.8);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tree_reroot">
 <h2 class="text-2xl font-bold text-white"><a href="#tree_reroot" class="no-underline"><code>tree_reroot</code></a></h2>
-<pre><code class="language-biolang">tree_reroot(tree, outgroup, {position}?) → Table</code></pre>
+<pre><code class="language-text">tree_reroot(tree, outgroup, {position}?) → Table</code></pre>
 <p>Puts the root on the branch between an outgroup (a tip name, or a List of tips that a branch separates from the rest) and the other tips, and returns the tree as an nw_parse table. position is the outgroup's share of that branch (0.5). Inner names that are all numbers are taken for support values and stay with their branches.</p>
 <p><strong>Options</strong>: <code>position</code>.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
@@ -384,10 +724,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.treeReroot(tree, outgroup, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tree_reroot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The root put on the branch to an outgroup.</p>
+<pre data-standalone><code class="language-biolang">tree_reroot(&quot;((a:1,b:1):1,(c:1,d:1):1);&quot;, &quot;c&quot;) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(c:0.5,(d:1,(a:1,b:1):2):0.5);</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of tips as the outgroup, with <code>position</code> its share of the branch.</p>
+<pre data-standalone><code class="language-biolang">tree_reroot(&quot;((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);&quot;, [&quot;chicken&quot;], {position: 0.25}) |&gt; to_newick()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>(chicken:0.2,((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2):0.6000000000000001);</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="upgma">
 <h2 class="text-2xl font-bold text-white"><a href="#upgma" class="no-underline"><code>upgma</code></a></h2>
-<pre><code class="language-biolang">upgma(labels, distances) → Str</code></pre>
+<pre><code class="language-text">upgma(labels, distances) → Str</code></pre>
 <p>Builds an ultrametric UPGMA tree from a list of labels and a square distance table (rows and columns in label order) and returns it as a Newick string with branch lengths.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/trees.html">Trees</a>.</p>
@@ -401,6 +754,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.upgma(labels, distances)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;upgma&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">An ultrametric tree from labels and a square distance table, as Newick.</p>
+<pre data-standalone><code class="language-biolang">upgma([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], table({A: [0, 2, 6, 6], B: [2, 0, 6, 6], C: [6, 6, 0, 4], D: [6, 6, 4, 0]}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((A:1.000000,B:1.000000):2.000000,(C:2.000000,D:2.000000):1.000000);</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The table from nw_to_distance_matrix works too.</p>
+<pre data-standalone><code class="language-biolang">let d = nw_to_distance_matrix(&quot;((human:0.1,chimp:0.1):0.4,(mouse:0.3,rat:0.3):0.2);&quot;)
+upgma([&quot;human&quot;, &quot;chimp&quot;, &quot;mouse&quot;, &quot;rat&quot;], d)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>((human:0.100000,chimp:0.100000):0.400000,(mouse:0.300000,rat:0.300000):0.200000);</code></pre>
+</div>
 </section>
       </article>
     </main>

@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">CRISPR screens</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <strong>CRISPR screens</strong>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>6 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>6 builtins of BioLang 1.9.1, 6 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#crispr_qc" class="text-violet-400 hover:text-violet-300"><code>crispr_qc</code></a></div><div><a href="#essential_genes" class="text-violet-400 hover:text-violet-300"><code>essential_genes</code></a></div><div><a href="#guide_counts" class="text-violet-400 hover:text-violet-300"><code>guide_counts</code></a></div><div><a href="#guide_gc" class="text-violet-400 hover:text-violet-300"><code>guide_gc</code></a></div><div><a href="#lfc_guides" class="text-violet-400 hover:text-violet-300"><code>lfc_guides</code></a></div><div><a href="#mageck_score" class="text-violet-400 hover:text-violet-300"><code>mageck_score</code></a></div></nav>
 <section class="ref-entry" id="crispr_qc">
 <h2 class="text-2xl font-bold text-white"><a href="#crispr_qc" class="no-underline"><code>crispr_qc</code></a></h2>
-<pre><code class="language-biolang">crispr_qc(counts) → Record{n_guides, n_genes, zero_count_guides, gini_coefficient}</code></pre>
+<pre><code class="language-text">crispr_qc(counts) → Record{n_guides, n_genes, zero_count_guides, gini_coefficient}</code></pre>
 <p>Summarises a guide count table (guide, gene, then sample columns): guide and gene counts, guides with a zero total and the Gini coefficient of per-guide totals.</p>
 <p><strong>Returns</strong>: <code>Record{n_guides, n_genes, zero_count_guides, gini_coefficient}</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.crisprQc(counts)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;crispr_qc&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Guide and gene counts, guides with no reads, and the Gini coefficient of guide totals.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,0,0,0,0\n&quot;
+guide_counts(text) |&gt; crispr_qc()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{gini_coefficient: 0.3653794582998123, n_genes: 3, n_guides: 6, zero_count_guides: 1}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="essential_genes">
 <h2 class="text-2xl font-bold text-white"><a href="#essential_genes" class="no-underline"><code>essential_genes</code></a></h2>
-<pre><code class="language-biolang">essential_genes(scores, top_n=20) → Table</code></pre>
+<pre><code class="language-text">essential_genes(scores, top_n=20) → Table</code></pre>
 <p>Returns the first top_n rows (default 20) of a gene score table such as mageck_score output, which is already sorted most depleted first.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +97,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.essentialGenes(scores, [topN])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;essential_genes&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The first rows of a gene score table.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n&quot;
+mageck_score(guide_counts(text), [2, 3], [4, 5]) |&gt; essential_genes(1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ gene  | n_guides | rra_score           | mean_lfc          
+ &lt;str&gt; | &lt;int&gt;    | &lt;dbl&gt;               | &lt;dbl&gt;             
+ ------+----------+---------------------+-------------------
+ RPL5  | 2        | 0.23570226039551587 | -2.894832847262885
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="guide_counts">
 <h2 class="text-2xl font-bold text-white"><a href="#guide_counts" class="no-underline"><code>guide_counts</code></a></h2>
-<pre><code class="language-biolang">guide_counts(text) → Table</code></pre>
+<pre><code class="language-text">guide_counts(text) → Table</code></pre>
 <p>Parses CSV or TSV guide count text into a table whose first two columns are named guide and gene and whose remaining sample columns hold Int counts.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +126,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.guideCounts(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;guide_counts&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Guide count text as a table: guide, gene, then Int counts per sample.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n&quot;
+guide_counts(text)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 6 cols
+ guide    | gene         | ctrl_1 | ctrl_2 | drug_1 | drug_2
+ &lt;str&gt;    | &lt;str&gt;        | &lt;int&gt;  | &lt;int&gt;  | &lt;int&gt;  | &lt;int&gt; 
+ ---------+--------------+--------+--------+--------+-------
+ sgTP53_1 | TP53         | 520    | 480    | 1210   | 1340  
+ sgTP53_2 | TP53         | 610    | 590    | 1420   | 1380  
+ sgRPL5_1 | RPL5         | 700    | 650    | 90     | 110   
+ sgRPL5_2 | RPL5         | 560    | 600    | 70     | 65    
+ sgNT_1   | NonTargeting | 500    | 530    | 510    | 495   
+ sgNT_2   | NonTargeting | 470    | 520    | 480    | 505   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="guide_gc">
 <h2 class="text-2xl font-bold text-white"><a href="#guide_gc" class="no-underline"><code>guide_gc</code></a></h2>
-<pre><code class="language-biolang">guide_gc(guide) → Float</code></pre>
+<pre><code class="language-text">guide_gc(guide) → Float</code></pre>
 <p>Returns the GC fraction (0-1) of a guide sequence given as a Str.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +160,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.guideGc(guide)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;guide_gc&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The GC fraction of a guide.</p>
+<pre data-standalone><code class="language-biolang">guide_gc(&quot;GACCGGTTACAGCTAGCTTA&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.5</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Guides outside 40-70% GC, a common design filter.</p>
+<pre data-standalone><code class="language-biolang">[&quot;GACCGGTTACAGCTAGCTTA&quot;, &quot;GCGCGGCCGCGGCGCCGGCG&quot;, &quot;ATATTTAAATATTTAAATAT&quot;] |&gt; map(|g| {guide: g, gc: guide_gc(g), ok: guide_gc(g) &gt;= 0.4 &amp;&amp; guide_gc(g) &lt;= 0.7})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {gc: 0.5, guide: &quot;GACCGGTTACAGCTAGCTTA&quot;, ok: true},
+  {gc: 1.0, guide: &quot;GCGCGGCCGCGGCGCCGGCG&quot;, ok: false},
+  {gc: 0.0, guide: &quot;ATATTTAAATATTTAAATAT&quot;, ok: false}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="lfc_guides">
 <h2 class="text-2xl font-bold text-white"><a href="#lfc_guides" class="no-underline"><code>lfc_guides</code></a></h2>
-<pre><code class="language-biolang">lfc_guides(counts, ctrl_cols, trt_cols) → Table</code></pre>
+<pre><code class="language-text">lfc_guides(counts, ctrl_cols, trt_cols) → Table</code></pre>
 <p>Returns per-guide mean_ctrl, mean_trt and lfc = log2((trt + 1) / (ctrl + 1)) after median-ratio depth normalisation; ctrl_cols and trt_cols are 0-based column indices.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +193,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.lfcGuides(counts, ctrlCols, trtCols)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;lfc_guides&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Per-guide log2 fold change after median-ratio normalisation; columns 2-3 are control, 4-5 treated.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n&quot;
+lfc_guides(guide_counts(text), [2, 3], [4, 5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 5 cols
+ guide    | gene         | mean_ctrl          | mean_trt           | lfc                  
+ &lt;str&gt;    | &lt;str&gt;        | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;                
+ ---------+--------------+--------------------+--------------------+----------------------
+ sgTP53_1 | TP53         | 497.61520283240634 | 1283.4662837344429 | 1.3651702445421183   
+ sgTP53_2 | TP53         | 596.5850499184475  | 1409.78681512346   | 1.2392840367826679   
+ sgRPL5_1 | RPL5         | 671.7014961836857  | 100.63770768437305 | -2.7265307243032857  
+ sgRPL5_2 | RPL5         | 575.5266382602333  | 67.9801082792374   | -3.0631349702224844  
+ sgNT_1   | NonTargeting | 511.1369669242594  | 506.01449305500086 | -0.014502711660826846
+ sgNT_2   | NonTargeting | 490.86883166667394 | 495.8379906716449  | 0.014501854857795782 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mageck_score">
 <h2 class="text-2xl font-bold text-white"><a href="#mageck_score" class="no-underline"><code>mageck_score</code></a></h2>
-<pre><code class="language-biolang">mageck_score(counts, ctrl_cols, trt_cols) → Table</code></pre>
+<pre><code class="language-text">mageck_score(counts, ctrl_cols, trt_cols) → Table</code></pre>
 <p>Ranks guides by normalised log2 fold change and scores each gene by the geometric mean of its guides' rank fractions (a simplified RRA), returning gene, n_guides, rra_score, mean_lfc sorted by rra_score.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,6 +227,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mageckScore(counts, ctrlCols, trtCols)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mageck_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Genes ranked by a simplified RRA score, most depleted first.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;sgRNA,Gene,ctrl_1,ctrl_2,drug_1,drug_2\nsgTP53_1,TP53,520,480,1210,1340\nsgTP53_2,TP53,610,590,1420,1380\nsgRPL5_1,RPL5,700,650,90,110\nsgRPL5_2,RPL5,560,600,70,65\nsgNT_1,NonTargeting,500,530,510,495\nsgNT_2,NonTargeting,470,520,480,505\n&quot;
+mageck_score(guide_counts(text), [2, 3], [4, 5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ gene         | n_guides | rra_score           | mean_lfc                  
+ &lt;str&gt;        | &lt;int&gt;    | &lt;dbl&gt;               | &lt;dbl&gt;                     
+ -------------+----------+---------------------+---------------------------
+ RPL5         | 2        | 0.23570226039551587 | -2.894832847262885        
+ NonTargeting | 2        | 0.5773502691896257  | -0.00000042840151553199396
+ TP53         | 2        | 0.9128709291752769  | 1.302227140662393         
+</code></pre>
+</div>
 </section>
       </article>
     </main>

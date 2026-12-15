@@ -1,0 +1,57 @@
+## alpha_diversity
+# Shannon diversity (natural log) of one sample's taxon counts, the default.
+alpha_diversity([120, 85, 60, 30, 5, 0, 2])
+
+## alpha_diversity
+# The four methods side by side.
+let counts = [120, 85, 60, 30, 5, 0, 2, 1, 1]
+["shannon", "simpson", "chao1", "observed"] |> map(|m| {method: m, value: alpha_diversity(counts, m)})
+
+## alpha_diversity
+# An even community has a higher Shannon index than an uneven one.
+[alpha_diversity([25, 25, 25, 25]), alpha_diversity([97, 1, 1, 1])]
+
+## beta_diversity
+# Bray-Curtis distances between samples (rows) of a count table.
+let otu = table({sample: ["gut_1", "gut_2", "soil_1", "soil_2"], Bacteroides: [120, 100, 2, 0], Prevotella: [40, 55, 0, 1], Streptomyces: [0, 1, 80, 95], Bacillus: [5, 3, 60, 45]})
+beta_diversity(otu)
+
+## beta_diversity
+# `"jaccard"` uses presence and absence only.
+let otu = table({sample: ["gut_1", "gut_2", "soil_1", "soil_2"], Bacteroides: [120, 100, 2, 0], Prevotella: [40, 55, 0, 1], Streptomyces: [0, 1, 80, 95], Bacillus: [5, 3, 60, 45]})
+beta_diversity(otu, "jaccard")
+
+## rarefaction
+# Counts subsampled to 50 reads without replacement (seed 42, so the same each time).
+rarefaction([120, 85, 60, 30, 5], 50)
+
+## rarefaction
+# Rarefied richness at a few depths.
+let counts = [120, 85, 60, 30, 5, 3, 2, 1, 1]
+[10, 50, 100, 200] |> map(|d| {depth: d, observed: rarefaction(counts, d) |> filter(|c| c > 0) |> len()})
+
+## relative_abundance
+# Each count as a share of the total.
+relative_abundance([50, 30, 15, 5])
+
+## relative_abundance
+# All zeros stay zeros.
+relative_abundance([0, 0, 0])
+
+## taxonomic_collapse
+# Counts summed by genus from a p__/g__ taxonomy column.
+let t = table({
+  taxonomy: ["k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__fragilis", "k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__ovatus", "k__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Lactobacillaceae;g__Lactobacillus;s__reuteri", "k__Bacteria;p__Firmicutes;c__Clostridia"],
+  s1: [100, 40, 25, 10],
+  s2: [80, 60, 5, 30]
+})
+taxonomic_collapse(t, "genus")
+
+## taxonomic_collapse
+# By phylum, with the short level name `"p"`.
+let t = table({
+  taxonomy: ["k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__fragilis", "k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__ovatus", "k__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Lactobacillaceae;g__Lactobacillus;s__reuteri", "k__Bacteria;p__Firmicutes;c__Clostridia"],
+  s1: [100, 40, 25, 10],
+  s2: [80, 60, 5, 30]
+})
+taxonomic_collapse(t, "p")

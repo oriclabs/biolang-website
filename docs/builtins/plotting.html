@@ -183,52 +183,7 @@ heatmap(expr_matrix, {
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <div class="p-4 bg-slate-900/50 flex justify-center">
-    <svg class="max-w-full" viewBox="0 0 400 220" width="400" height="220" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="220" fill="#0f172a" rx="4"/>
-      <text x="200" y="22" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Gene Expression Heatmap</text>
-      <!-- Column labels -->
-      <text x="145" y="48" text-anchor="middle" fill="#94a3b8" font-size="10">S1</text>
-      <text x="210" y="48" text-anchor="middle" fill="#94a3b8" font-size="10">S2</text>
-      <text x="275" y="48" text-anchor="middle" fill="#94a3b8" font-size="10">S3</text>
-      <text x="340" y="48" text-anchor="middle" fill="#94a3b8" font-size="10">S4</text>
-      <!-- Row labels -->
-      <text x="105" y="82" text-anchor="end" fill="#94a3b8" font-size="10">BRCA1</text>
-      <text x="105" y="127" text-anchor="end" fill="#94a3b8" font-size="10">TP53</text>
-      <text x="105" y="172" text-anchor="end" fill="#94a3b8" font-size="10">EGFR</text>
-      <!-- Heatmap cells: BRCA1 row (medium values ~10) -->
-      <rect x="115" y="55" width="60" height="40" fill="#35b779" rx="2"/>
-      <rect x="180" y="55" width="60" height="40" fill="#26828e" rx="2"/>
-      <rect x="245" y="55" width="60" height="40" fill="#6ece58" rx="2"/>
-      <rect x="310" y="55" width="60" height="40" fill="#31688e" rx="2"/>
-      <!-- TP53 row (low values ~5) -->
-      <rect x="115" y="100" width="60" height="40" fill="#31688e" rx="2"/>
-      <rect x="180" y="100" width="60" height="40" fill="#2c528e" rx="2"/>
-      <rect x="245" y="100" width="60" height="40" fill="#35b779" rx="2"/>
-      <rect x="310" y="100" width="60" height="40" fill="#2c528e" rx="2"/>
-      <!-- EGFR row (high values ~20) -->
-      <rect x="115" y="145" width="60" height="40" fill="#b5de2b" rx="2"/>
-      <rect x="180" y="145" width="60" height="40" fill="#90d743" rx="2"/>
-      <rect x="245" y="145" width="60" height="40" fill="#fde725" rx="2"/>
-      <rect x="310" y="145" width="60" height="40" fill="#9ad93c" rx="2"/>
-      <!-- Cell value labels -->
-      <text x="145" y="80" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">10.2</text>
-      <text x="210" y="80" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">8.5</text>
-      <text x="275" y="80" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">12.1</text>
-      <text x="340" y="80" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">9.8</text>
-      <text x="145" y="125" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">5.3</text>
-      <text x="210" y="125" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">4.8</text>
-      <text x="275" y="125" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">5.9</text>
-      <text x="340" y="125" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="600">5.1</text>
-      <text x="145" y="170" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">20.1</text>
-      <text x="210" y="170" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">18.7</text>
-      <text x="275" y="170" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">22.3</text>
-      <text x="340" y="170" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="600">19.5</text>
-      <!-- Color scale -->
-      <defs><linearGradient id="viridis" x1="0" x2="1"><stop offset="0%" stop-color="#440154"/><stop offset="25%" stop-color="#31688e"/><stop offset="50%" stop-color="#35b779"/><stop offset="75%" stop-color="#90d743"/><stop offset="100%" stop-color="#fde725"/></linearGradient></defs>
-      <rect x="115" y="198" width="255" height="8" fill="url(#viridis)" rx="2"/>
-      <text x="115" y="215" fill="#64748b" font-size="8">Low</text>
-      <text x="370" y="215" text-anchor="end" fill="#64748b" font-size="8">High</text>
-    </svg>
+    <svg class="max-w-full" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 800 600" role="img" aria-label="Gene Expression Heatmap" data-biolang-theme="biolang" focusable="false"><title>Gene Expression Heatmap</title><desc>Heatmap with 3 rows and 4 columns. Rows are shown in input order.</desc><rect width="800" height="600" fill="#ffffff" /><rect x="75.0" y="45.0" width="161.2" height="161.7" fill="rgb(52,96,139)" data-label="BRCA1, S1" data-value="10.2"><title>BRCA1, S1: 10.2</title></rect><rect x="75.0" y="45.0" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="236.2" y="45.0" width="161.2" height="161.7" fill="rgb(60,69,130)" data-label="BRCA1, S2" data-value="8.5"><title>BRCA1, S2: 8.5</title></rect><rect x="236.2" y="45.0" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="397.5" y="45.0" width="161.2" height="161.7" fill="rgb(41,124,139)" data-label="BRCA1, S3" data-value="12.1"><title>BRCA1, S3: 12.1</title></rect><rect x="397.5" y="45.0" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="558.8" y="45.0" width="161.2" height="161.7" fill="rgb(55,91,139)" data-label="BRCA1, S4" data-value="9.8"><title>BRCA1, S4: 9.8</title></rect><rect x="558.8" y="45.0" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="75.0" y="206.7" width="161.2" height="161.7" fill="rgb(66,10,90)" data-label="TP53, S1" data-value="5.3"><title>TP53, S1: 5.3</title></rect><rect x="75.0" y="206.7" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="236.2" y="206.7" width="161.2" height="161.7" fill="rgb(68,1,84)" data-label="TP53, S2" data-value="4.8"><title>TP53, S2: 4.8</title></rect><rect x="236.2" y="206.7" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="397.5" y="206.7" width="161.2" height="161.7" fill="rgb(65,21,97)" data-label="TP53, S3" data-value="5.9"><title>TP53, S3: 5.9</title></rect><rect x="397.5" y="206.7" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="558.8" y="206.7" width="161.2" height="161.7" fill="rgb(67,6,87)" data-label="TP53, S4" data-value="5.1"><title>TP53, S4: 5.1</title></rect><rect x="558.8" y="206.7" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="75.0" y="368.3" width="161.2" height="161.7" fill="rgb(173,215,67)" data-label="EGFR, S1" data-value="20.1"><title>EGFR, S1: 20.1</title></rect><rect x="75.0" y="368.3" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="236.2" y="368.3" width="161.2" height="161.7" fill="rgb(122,206,87)" data-label="EGFR, S2" data-value="18.7"><title>EGFR, S2: 18.7</title></rect><rect x="236.2" y="368.3" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="397.5" y="368.3" width="161.2" height="161.7" fill="rgb(253,231,37)" data-label="EGFR, S3" data-value="22.3"><title>EGFR, S3: 22.3</title></rect><rect x="397.5" y="368.3" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><rect x="558.8" y="368.3" width="161.2" height="161.7" fill="rgb(151,211,76)" data-label="EGFR, S4" data-value="19.5"><title>EGFR, S4: 19.5</title></rect><rect x="558.8" y="368.3" width="161.2" height="161.7" fill="none" stroke="#eee" stroke-width="0.5" /><text x="155.6" y="540.0" text-anchor="start" font-size="10" font-family="sans-serif" fill="#111111" transform="rotate(45,155.6,540.0)">S1</text><text x="316.9" y="540.0" text-anchor="start" font-size="10" font-family="sans-serif" fill="#111111" transform="rotate(45,316.9,540.0)">S2</text><text x="478.1" y="540.0" text-anchor="start" font-size="10" font-family="sans-serif" fill="#111111" transform="rotate(45,478.1,540.0)">S3</text><text x="639.4" y="540.0" text-anchor="start" font-size="10" font-family="sans-serif" fill="#111111" transform="rotate(45,639.4,540.0)">S4</text><text x="69.0" y="129.8" text-anchor="end" font-size="10" font-family="sans-serif" font-weight="normal" fill="#111111">BRCA1</text><text x="69.0" y="291.5" text-anchor="end" font-size="10" font-family="sans-serif" font-weight="normal" fill="#111111">TP53</text><text x="69.0" y="453.2" text-anchor="end" font-size="10" font-family="sans-serif" font-weight="normal" fill="#111111">EGFR</text><rect x="735.0" y="45.0" width="15.0" height="4.5" fill="rgb(253,231,37)" /><rect x="735.0" y="49.0" width="15.0" height="4.5" fill="rgb(240,228,41)" /><rect x="735.0" y="53.0" width="15.0" height="4.5" fill="rgb(227,226,46)" /><rect x="735.0" y="57.0" width="15.0" height="4.5" fill="rgb(214,223,51)" /><rect x="735.0" y="61.0" width="15.0" height="4.5" fill="rgb(201,221,56)" /><rect x="735.0" y="65.0" width="15.0" height="4.5" fill="rgb(188,218,61)" /><rect x="735.0" y="69.0" width="15.0" height="4.5" fill="rgb(175,216,66)" /><rect x="735.0" y="73.0" width="15.0" height="4.5" fill="rgb(162,213,71)" /><rect x="735.0" y="77.0" width="15.0" height="4.5" fill="rgb(149,211,76)" /><rect x="735.0" y="81.0" width="15.0" height="4.5" fill="rgb(136,208,81)" /><rect x="735.0" y="85.0" width="15.0" height="4.5" fill="rgb(123,206,86)" /><rect x="735.0" y="89.0" width="15.0" height="4.5" fill="rgb(110,204,91)" /><rect x="735.0" y="93.0" width="15.0" height="4.5" fill="rgb(97,201,96)" /><rect x="735.0" y="97.0" width="15.0" height="4.5" fill="rgb(90,197,100)" /><rect x="735.0" y="101.0" width="15.0" height="4.5" fill="rgb(85,193,104)" /><rect x="735.0" y="105.0" width="15.0" height="4.5" fill="rgb(80,188,107)" /><rect x="735.0" y="109.0" width="15.0" height="4.5" fill="rgb(75,183,110)" /><rect x="735.0" y="113.0" width="15.0" height="4.5" fill="rgb(70,179,114)" /><rect x="735.0" y="117.0" width="15.0" height="4.5" fill="rgb(65,174,117)" /><rect x="735.0" y="121.0" width="15.0" height="4.5" fill="rgb(60,170,121)" /><rect x="735.0" y="125.0" width="15.0" height="4.5" fill="rgb(55,165,124)" /><rect x="735.0" y="129.0" width="15.0" height="4.5" fill="rgb(50,161,128)" /><rect x="735.0" y="133.0" width="15.0" height="4.5" fill="rgb(45,156,131)" /><rect x="735.0" y="137.0" width="15.0" height="4.5" fill="rgb(40,151,134)" /><rect x="735.0" y="141.0" width="15.0" height="4.5" fill="rgb(35,147,138)" /><rect x="735.0" y="145.0" width="15.0" height="4.5" fill="rgb(34,142,139)" /><rect x="735.0" y="149.0" width="15.0" height="4.5" fill="rgb(36,137,139)" /><rect x="735.0" y="153.0" width="15.0" height="4.5" fill="rgb(38,132,139)" /><rect x="735.0" y="157.0" width="15.0" height="4.5" fill="rgb(40,127,139)" /><rect x="735.0" y="161.0" width="15.0" height="4.5" fill="rgb(42,121,139)" /><rect x="735.0" y="165.0" width="15.0" height="4.5" fill="rgb(44,116,139)" /><rect x="735.0" y="169.0" width="15.0" height="4.5" fill="rgb(46,111,139)" /><rect x="735.0" y="173.0" width="15.0" height="4.5" fill="rgb(48,106,139)" /><rect x="735.0" y="177.0" width="15.0" height="4.5" fill="rgb(51,101,139)" /><rect x="735.0" y="181.0" width="15.0" height="4.5" fill="rgb(53,96,139)" /><rect x="735.0" y="185.0" width="15.0" height="4.5" fill="rgb(55,91,139)" /><rect x="735.0" y="189.0" width="15.0" height="4.5" fill="rgb(57,85,139)" /><rect x="735.0" y="193.0" width="15.0" height="4.5" fill="rgb(59,80,137)" /><rect x="735.0" y="197.0" width="15.0" height="4.5" fill="rgb(59,73,133)" /><rect x="735.0" y="201.0" width="15.0" height="4.5" fill="rgb(60,67,128)" /><rect x="735.0" y="205.0" width="15.0" height="4.5" fill="rgb(61,60,124)" /><rect x="735.0" y="209.0" width="15.0" height="4.5" fill="rgb(62,53,119)" /><rect x="735.0" y="213.0" width="15.0" height="4.5" fill="rgb(62,47,115)" /><rect x="735.0" y="217.0" width="15.0" height="4.5" fill="rgb(63,40,110)" /><rect x="735.0" y="221.0" width="15.0" height="4.5" fill="rgb(64,34,106)" /><rect x="735.0" y="225.0" width="15.0" height="4.5" fill="rgb(65,27,101)" /><rect x="735.0" y="229.0" width="15.0" height="4.5" fill="rgb(65,20,97)" /><rect x="735.0" y="233.0" width="15.0" height="4.5" fill="rgb(66,14,92)" /><rect x="735.0" y="237.0" width="15.0" height="4.5" fill="rgb(67,7,88)" /><rect x="735.0" y="241.0" width="15.0" height="4.5" fill="rgb(68,1,84)" /><rect x="735.0" y="45.0" width="15.0" height="200.0" fill="none" stroke="#333" stroke-width="0.5" /><text x="755.0" y="49.0" text-anchor="start" font-size="9" font-family="sans-serif" font-weight="normal" fill="#111111">22.30</text><text x="755.0" y="148.0" text-anchor="start" font-size="9" font-family="sans-serif" font-weight="normal" fill="#111111">13.55</text><text x="755.0" y="248.0" text-anchor="start" font-size="9" font-family="sans-serif" font-weight="normal" fill="#111111">4.80</text><text x="400.0" y="25.0" text-anchor="middle" font-size="16" font-family="sans-serif" font-weight="normal" fill="#111111">Gene Expression Heatmap</text></svg>
   </div>
 </div>
         </section>
@@ -241,39 +196,7 @@ histogram(quality_scores, {bins: 5, title: "Quality Score Distribution"})</code>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <div class="p-4 bg-slate-900/50 flex justify-center">
-    <svg class="max-w-full" viewBox="0 0 400 220" width="400" height="220" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="220" fill="#0f172a" rx="4"/>
-      <text x="200" y="22" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Variants by Region</text>
-      <!-- Y axis -->
-      <line x1="70" y1="35" x2="70" y2="185" stroke="#475569" stroke-width="1"/>
-      <line x1="70" y1="185" x2="370" y2="185" stroke="#475569" stroke-width="1"/>
-      <!-- Grid lines -->
-      <line x1="70" y1="147" x2="370" y2="147" stroke="#1e293b" stroke-width="0.5"/>
-      <line x1="70" y1="110" x2="370" y2="110" stroke="#1e293b" stroke-width="0.5"/>
-      <line x1="70" y1="72" x2="370" y2="72" stroke="#1e293b" stroke-width="0.5"/>
-      <line x1="70" y1="35" x2="370" y2="35" stroke="#1e293b" stroke-width="0.5"/>
-      <!-- Y tick labels -->
-      <text x="65" y="188" text-anchor="end" fill="#64748b" font-size="9">0</text>
-      <text x="65" y="150" text-anchor="end" fill="#64748b" font-size="9">12k</text>
-      <text x="65" y="113" text-anchor="end" fill="#64748b" font-size="9">24k</text>
-      <text x="65" y="75" text-anchor="end" fill="#64748b" font-size="9">36k</text>
-      <text x="65" y="38" text-anchor="end" fill="#64748b" font-size="9">48k</text>
-      <!-- Bars -->
-      <rect x="95" y="143" width="50" height="42" fill="#22d3ee" rx="2" opacity="0.85"/>
-      <rect x="170" y="35" width="50" height="150" fill="#22d3ee" rx="2" opacity="0.85"/>
-      <rect x="245" y="174" width="50" height="11" fill="#22d3ee" rx="2" opacity="0.85"/>
-      <rect x="320" y="156" width="50" height="29" fill="#22d3ee" rx="2" opacity="0.85"/>
-      <!-- Bar value labels -->
-      <text x="120" y="139" text-anchor="middle" fill="#94a3b8" font-size="9">12,500</text>
-      <text x="195" y="50" text-anchor="middle" fill="#94a3b8" font-size="9">45,000</text>
-      <text x="270" y="170" text-anchor="middle" fill="#94a3b8" font-size="9">3,200</text>
-      <text x="345" y="152" text-anchor="middle" fill="#94a3b8" font-size="9">8,900</text>
-      <!-- X labels -->
-      <text x="120" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">Exon</text>
-      <text x="195" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">Intron</text>
-      <text x="270" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">UTR</text>
-      <text x="345" y="200" text-anchor="middle" fill="#94a3b8" font-size="10">Intergenic</text>
-    </svg>
+    <svg class="max-w-full" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 800 600" role="img" aria-label="Quality Score Distribution" data-biolang-theme="ggplot" focusable="false"><title>Quality Score Distribution</title><desc>BioLang data visualization.</desc><rect width="800" height="600" fill="#ffffff" /><rect x="60.0" y="40.0" width="720.0" height="510.0" fill="#ebebeb" /><line x1="70.9" y1="40.0" x2="70.9" y2="550.0" stroke="#ffffff" stroke-width="1" /><line x1="289.1" y1="40.0" x2="289.1" y2="550.0" stroke="#ffffff" stroke-width="1" /><line x1="507.3" y1="40.0" x2="507.3" y2="550.0" stroke="#ffffff" stroke-width="1" /><line x1="725.5" y1="40.0" x2="725.5" y2="550.0" stroke="#ffffff" stroke-width="1" /><line x1="60.0" y1="550.0" x2="780.0" y2="550.0" stroke="#ffffff" stroke-width="1" /><line x1="60.0" y1="428.6" x2="780.0" y2="428.6" stroke="#ffffff" stroke-width="1" /><line x1="60.0" y1="307.1" x2="780.0" y2="307.1" stroke="#ffffff" stroke-width="1" /><line x1="60.0" y1="185.7" x2="780.0" y2="185.7" stroke="#ffffff" stroke-width="1" /><line x1="60.0" y1="64.3" x2="780.0" y2="64.3" stroke="#ffffff" stroke-width="1" /><rect x="92.7" y="428.6" width="130.9" height="121.4" fill="#595959" /><rect x="223.6" y="428.6" width="130.9" height="121.4" fill="#595959" /><rect x="354.5" y="550.0" width="130.9" height="0.0" fill="#595959" /><rect x="485.5" y="64.3" width="130.9" height="485.7" fill="#595959" /><rect x="616.4" y="64.3" width="130.9" height="485.7" fill="#595959" /><line x1="60.0" y1="550.0" x2="780.0" y2="550.0" stroke="#333333" stroke-width="0.8" /><line x1="289.1" y1="550.0" x2="289.1" y2="555.0" stroke="#333333" stroke-width="0.8" /><text x="289.1" y="568.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">30</text><line x1="507.3" y1="550.0" x2="507.3" y2="555.0" stroke="#333333" stroke-width="0.8" /><text x="507.3" y="568.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">35</text><line x1="725.5" y1="550.0" x2="725.5" y2="555.0" stroke="#333333" stroke-width="0.8" /><text x="725.5" y="568.0" text-anchor="middle" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">40</text><text x="420.0" y="586.0" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#333333" data-biolang-axis-title="x">Value</text><line x1="60.0" y1="40.0" x2="60.0" y2="550.0" stroke="#333333" stroke-width="0.8" /><line x1="55.0" y1="550.0" x2="60.0" y2="550.0" stroke="#333333" stroke-width="0.8" /><text x="52.0" y="554.0" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">0</text><line x1="55.0" y1="428.6" x2="60.0" y2="428.6" stroke="#333333" stroke-width="0.8" /><text x="52.0" y="432.6" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">1</text><line x1="55.0" y1="307.1" x2="60.0" y2="307.1" stroke="#333333" stroke-width="0.8" /><text x="52.0" y="311.1" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">2</text><line x1="55.0" y1="185.7" x2="60.0" y2="185.7" stroke="#333333" stroke-width="0.8" /><text x="52.0" y="189.7" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">3</text><line x1="55.0" y1="64.3" x2="60.0" y2="64.3" stroke="#333333" stroke-width="0.8" /><text x="52.0" y="68.3" text-anchor="end" font-size="11" font-family="Arial, Helvetica, sans-serif" font-weight="normal" fill="#333333">4</text><text x="15.0" y="295.0" text-anchor="middle" font-size="13" font-family="Arial, Helvetica, sans-serif" fill="#333333" data-biolang-axis-title="y" transform="rotate(-90,15.0,295.0)">Count</text><text x="60.0" y="24.0" text-anchor="start" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="600" fill="#333333">Quality Score Distribution</text></svg>
   </div>
 </div>
         </section>
@@ -305,58 +228,7 @@ volcano(de, {
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <div class="p-4 bg-slate-900/50 flex justify-center">
-    <svg class="max-w-full" viewBox="0 0 400 260" width="400" height="260" font-family="system-ui, sans-serif" xmlns="http://www.w3.org/2000/svg">
-      <rect width="400" height="260" fill="#0f172a" rx="4"/>
-      <text x="200" y="22" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="bold">Differential Expression</text>
-      <!-- Axes -->
-      <line x1="55" y1="30" x2="55" y2="220" stroke="#475569" stroke-width="1"/>
-      <line x1="55" y1="220" x2="380" y2="220" stroke="#475569" stroke-width="1"/>
-      <!-- Axis labels -->
-      <text x="217" y="248" text-anchor="middle" fill="#94a3b8" font-size="11">log2(Fold Change)</text>
-      <text x="16" y="125" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90,16,125)">-log10(p-value)</text>
-      <!-- Tick labels -->
-      <text x="55" y="234" text-anchor="middle" fill="#64748b" font-size="9">-4</text>
-      <text x="136" y="234" text-anchor="middle" fill="#64748b" font-size="9">-2</text>
-      <text x="217" y="234" text-anchor="middle" fill="#64748b" font-size="9">0</text>
-      <text x="298" y="234" text-anchor="middle" fill="#64748b" font-size="9">2</text>
-      <text x="380" y="234" text-anchor="middle" fill="#64748b" font-size="9">4</text>
-      <text x="50" y="223" text-anchor="end" fill="#64748b" font-size="9">0</text>
-      <text x="50" y="163" text-anchor="end" fill="#64748b" font-size="9">5</text>
-      <text x="50" y="103" text-anchor="end" fill="#64748b" font-size="9">10</text>
-      <text x="50" y="43" text-anchor="end" fill="#64748b" font-size="9">15</text>
-      <!-- Threshold lines -->
-      <line x1="55" y1="195" x2="380" y2="195" stroke="#ef4444" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.5"/>
-      <line x1="176" y1="30" x2="176" y2="220" stroke="#64748b" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.4"/>
-      <line x1="258" y1="30" x2="258" y2="220" stroke="#64748b" stroke-width="0.8" stroke-dasharray="4,3" opacity="0.4"/>
-      <text x="383" y="193" fill="#64748b" font-size="7">p=0.05</text>
-      <!-- Not significant dots (gray, center) -->
-      <circle cx="195" cy="210" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="205" cy="205" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="210" cy="208" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="225" cy="212" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="200" cy="200" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="215" cy="202" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="190" cy="198" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="230" cy="206" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="185" cy="204" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="240" cy="200" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="198" cy="196" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="222" cy="198" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="208" cy="203" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="182" cy="207" r="2.5" fill="#64748b" opacity="0.4"/>
-      <circle cx="235" cy="202" r="2.5" fill="#64748b" opacity="0.4"/><circle cx="192" cy="209" r="2.5" fill="#64748b" opacity="0.4"/>
-      <!-- Significant UP dots (violet, right side) -->
-      <circle cx="280" cy="180" r="3" fill="#8b5cf6" opacity="0.7"/><circle cx="295" cy="165" r="3" fill="#8b5cf6" opacity="0.7"/>
-      <circle cx="310" cy="145" r="3" fill="#8b5cf6" opacity="0.7"/><circle cx="270" cy="170" r="3" fill="#8b5cf6" opacity="0.7"/>
-      <circle cx="325" cy="120" r="3" fill="#8b5cf6" opacity="0.7"/><circle cx="340" cy="95" r="3" fill="#8b5cf6" opacity="0.7"/>
-      <circle cx="300" cy="155" r="3" fill="#8b5cf6" opacity="0.7"/><circle cx="350" cy="60" r="3.5" fill="#8b5cf6" opacity="0.9"/>
-      <circle cx="330" cy="75" r="3" fill="#8b5cf6" opacity="0.7"/><circle cx="285" cy="140" r="3" fill="#8b5cf6" opacity="0.7"/>
-      <circle cx="265" cy="185" r="3" fill="#8b5cf6" opacity="0.7"/><circle cx="315" cy="108" r="3" fill="#8b5cf6" opacity="0.7"/>
-      <!-- Significant DOWN dots (cyan, left side) -->
-      <circle cx="140" cy="175" r="3" fill="#22d3ee" opacity="0.7"/><circle cx="125" cy="160" r="3" fill="#22d3ee" opacity="0.7"/>
-      <circle cx="110" cy="140" r="3" fill="#22d3ee" opacity="0.7"/><circle cx="150" cy="185" r="3" fill="#22d3ee" opacity="0.7"/>
-      <circle cx="95" cy="110" r="3" fill="#22d3ee" opacity="0.7"/><circle cx="80" cy="85" r="3" fill="#22d3ee" opacity="0.7"/>
-      <circle cx="100" cy="130" r="3" fill="#22d3ee" opacity="0.7"/><circle cx="72" cy="50" r="3.5" fill="#22d3ee" opacity="0.9"/>
-      <circle cx="88" cy="95" r="3" fill="#22d3ee" opacity="0.7"/><circle cx="130" cy="150" r="3" fill="#22d3ee" opacity="0.7"/>
-      <!-- Gene labels -->
-      <text x="355" y="56" fill="#c4b5fd" font-size="8" font-weight="600">EGFR</text>
-      <text x="77" y="46" fill="#a5f3fc" font-size="8" font-weight="600">BRCA1</text>
-      <text x="345" y="91" fill="#c4b5fd" font-size="8" font-weight="600">MYC</text>
-      <text x="85" y="81" fill="#a5f3fc" font-size="8" font-weight="600">TP53</text>
-    </svg>
+    <svg class="max-w-full" xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 800 600" role="img" aria-label="Differential Expression" data-biolang-theme="biolang" focusable="false"><title>Differential Expression</title><desc>Volcano plot with 10 rendered of 10 rows; fold-change threshold 1 and p-value threshold 0.05.</desc><rect width="800" height="600" fill="#ffffff" /><line x1="311.8" y1="40.0" x2="311.8" y2="550.0" stroke="#ccc" stroke-width="1" /><line x1="528.2" y1="40.0" x2="528.2" y2="550.0" stroke="#ccc" stroke-width="1" /><line x1="60.0" y1="389.0" x2="780.0" y2="389.0" stroke="#ccc" stroke-width="1" /><circle cx="576.9" cy="215.9" r="3.0" fill="#e15759" opacity="0.70" data-label="BRCA1" data-value="log2fc 1.45, pvalue 0.002"><title>BRCA1: log2fc 1.45, pvalue 0.002</title></circle><circle cx="519.5" cy="324.2" r="3.0" fill="#999" opacity="0.70" data-label="TP53" data-value="log2fc 0.92, pvalue 0.015"><title>TP53: log2fc 0.92, pvalue 0.015</title></circle><circle cx="647.2" cy="178.6" r="3.0" fill="#e15759" opacity="0.70" data-label="EGFR" data-value="log2fc 2.1, pvalue 0.001"><title>EGFR: log2fc 2.1, pvalue 0.001</title></circle><circle cx="407.0" cy="507.1" r="3.0" fill="#999" opacity="0.70" data-label="KRAS" data-value="log2fc -0.12, pvalue 0.45"><title>KRAS: log2fc -0.12, pvalue 0.45</title></circle><circle cx="766.2" cy="54.9" r="3.0" fill="#e15759" opacity="0.70" data-label="MYC" data-value="log2fc 3.2, pvalue 1e-4"><title>MYC: log2fc 3.2, pvalue 1e-4</title></circle><circle cx="425.4" cy="524.3" r="3.0" fill="#999" opacity="0.70" data-label="PTEN" data-value="log2fc 0.05, pvalue 0.62"><title>PTEN: log2fc 0.05, pvalue 0.62</title></circle><circle cx="544.4" cy="290.4" r="3.0" fill="#e15759" opacity="0.70" data-label="BRAF" data-value="log2fc 1.15, pvalue 0.008"><title>BRAF: log2fc 1.15, pvalue 0.008</title></circle><circle cx="569.3" cy="237.7" r="3.0" fill="#e15759" opacity="0.70" data-label="PIK3CA" data-value="log2fc 1.38, pvalue 0.003"><title>PIK3CA: log2fc 1.38, pvalue 0.003</title></circle><circle cx="411.3" cy="536.6" r="3.0" fill="#999" opacity="0.70" data-label="APC" data-value="log2fc -0.08, pvalue 0.78"><title>APC: log2fc -0.08, pvalue 0.78</title></circle><circle cx="443.8" cy="493.6" r="3.0" fill="#999" opacity="0.70" data-label="RB1" data-value="log2fc 0.22, pvalue 0.35"><title>RB1: log2fc 0.22, pvalue 0.35</title></circle><line x1="60.0" y1="550.0" x2="780.0" y2="550.0" stroke="#333333" stroke-width="1" /><line x1="203.7" y1="550.0" x2="203.7" y2="555.0" stroke="#333333" stroke-width="1" /><text x="203.7" y="568.0" text-anchor="middle" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">-2</text><line x1="420.0" y1="550.0" x2="420.0" y2="555.0" stroke="#333333" stroke-width="1" /><text x="420.0" y="568.0" text-anchor="middle" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">0</text><line x1="636.3" y1="550.0" x2="636.3" y2="555.0" stroke="#333333" stroke-width="1" /><text x="636.3" y="568.0" text-anchor="middle" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">2</text><text x="420.0" y="595.0" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#111111" data-biolang-axis-title="x">log2(FC) [log2fc]</text><line x1="60.0" y1="40.0" x2="60.0" y2="550.0" stroke="#333333" stroke-width="1" /><line x1="55.0" y1="550.0" x2="60.0" y2="550.0" stroke="#333333" stroke-width="1" /><text x="52.0" y="554.0" text-anchor="end" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">0</text><line x1="55.0" y1="426.2" x2="60.0" y2="426.2" stroke="#333333" stroke-width="1" /><text x="52.0" y="430.2" text-anchor="end" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">1</text><line x1="55.0" y1="302.4" x2="60.0" y2="302.4" stroke="#333333" stroke-width="1" /><text x="52.0" y="306.4" text-anchor="end" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">2</text><line x1="55.0" y1="178.6" x2="60.0" y2="178.6" stroke="#333333" stroke-width="1" /><text x="52.0" y="182.6" text-anchor="end" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">3</text><line x1="55.0" y1="54.9" x2="60.0" y2="54.9" stroke="#333333" stroke-width="1" /><text x="52.0" y="58.9" text-anchor="end" font-size="11" font-family="sans-serif" font-weight="normal" fill="#111111">4</text><text x="15.0" y="295.0" text-anchor="middle" font-size="13" font-family="sans-serif" fill="#111111" data-biolang-axis-title="y" transform="rotate(-90,15.0,295.0)">-log10(p) [pvalue]</text><text x="400.0" y="25.0" text-anchor="middle" font-size="16" font-family="sans-serif" font-weight="normal" fill="#111111">Differential Expression</text></svg>
   </div>
 </div>
           <pre><code class="language-biolang">ma_plot(de |> mutate("mean", |r| (r.sample1 + r.sample2 + r.sample3) / 3), {
@@ -403,8 +275,8 @@ plot_grid([early, late], {columns: 2, widths: [2, 1], legend: "shared"}) |> save
         <section class="mb-12" id="save">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">save_svg</span></h2>
           <pre><code class="language-text">save_svg(svg, path) -> string</code></pre>
-          <pre><code class="language-biolang"># save_svg takes SVG markup, which plot() produces. scatter() is the ASCII
-# renderer and takes two lists of numbers, so it does not fit here.
+          <pre><code class="language-biolang"># save_svg takes SVG markup, which plot() and the other plots produce, and
+# returns the path it wrote.
 let data = table([
   {x: 1.0, y: 2.0},
   {x: 2.0, y: 4.1},

@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Sparse matrices</h1>
-<p>8 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>8 builtins of BioLang 1.9.1, 8 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#nnz" class="text-violet-400 hover:text-violet-300"><code>nnz</code></a></div><div><a href="#normalize_sparse" class="text-violet-400 hover:text-violet-300"><code>normalize_sparse</code></a></div><div><a href="#sparse_col_sums" class="text-violet-400 hover:text-violet-300"><code>sparse_col_sums</code></a></div><div><a href="#sparse_get" class="text-violet-400 hover:text-violet-300"><code>sparse_get</code></a></div><div><a href="#sparse_matrix" class="text-violet-400 hover:text-violet-300"><code>sparse_matrix</code></a></div><div><a href="#sparse_row_sums" class="text-violet-400 hover:text-violet-300"><code>sparse_row_sums</code></a></div><div><a href="#to_dense" class="text-violet-400 hover:text-violet-300"><code>to_dense</code></a></div><div><a href="#to_sparse" class="text-violet-400 hover:text-violet-300"><code>to_sparse</code></a></div></nav>
 <section class="ref-entry" id="nnz">
 <h2 class="text-2xl font-bold text-white"><a href="#nnz" class="no-underline"><code>nnz</code></a></h2>
-<pre><code class="language-biolang">nnz(sparse) → Int</code></pre>
+<pre><code class="language-text">nnz(sparse) → Int</code></pre>
 <p>Returns the number of stored non-zero entries in a SparseMatrix.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sparse.html#nnz">Sparse Matrix</a>.</p>
@@ -73,10 +73,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nnz(sparse)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nnz&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The number of stored non-zero entries.</p>
+<pre data-standalone><code class="language-biolang">nnz(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>4</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="normalize_sparse">
 <h2 class="text-2xl font-bold text-white"><a href="#normalize_sparse" class="no-underline"><code>normalize_sparse</code></a></h2>
-<pre><code class="language-biolang">normalize_sparse(sparse, method) → SparseMatrix</code></pre>
+<pre><code class="language-text">normalize_sparse(sparse, method) → SparseMatrix</code></pre>
 <p>Normalises a SparseMatrix: method 'log1p_cpm' gives ln(1 + value / column total x 1e6), method 'scale' z-scores each row; only stored non-zero values change.</p>
 <p><strong>Returns</strong>: <code>SparseMatrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sparse.html">Sparse Matrix</a>.</p>
@@ -90,10 +97,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.normalizeSparse(sparse, method)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;normalize_sparse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1"><code>log1p_cpm</code>: ln(1 + value / column total x 1e6), with cells as columns; zeros stay zero.</p>
+<pre data-standalone><code class="language-biolang">let s = sparse_matrix([[0, 30, 0, 12], [10, 0, 40, 5], [90, 70, 60, 0]])
+to_dense(normalize_sparse(s, &quot;log1p_cpm&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x4
+ [0.0000, 12.6115, 0.0000, 13.4672]
+ [11.5129, 0.0000, 12.8992, 12.5917]
+ [13.7102, 13.4588, 13.3047, 0.0000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>scale</code> z-scores each row. In 1.9.1 the zeros are scaled as well, so every entry ends up stored: 6 non-zero entries become 12.</p>
+<pre data-standalone><code class="language-biolang">let s = sparse_matrix([[0, 3, 0, 6], [1, 0, 4, 5], [0, 0, 2, 0]])
+let z = normalize_sparse(s, &quot;scale&quot;)
+{nnz_before: nnz(s), nnz_after: nnz(z), scaled: to_dense(z)}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  nnz_after: 12,
+  nnz_before: 6,
+  scaled: [
+    [-0.9045340337332909, 0.30151134457776363, -0.9045340337332909, 1.507556722888818],
+    [-0.7276068751089989, -1.212678125181665, 0.7276068751089989, 1.212678125181665],
+    [-0.5773502691896258, -0.5773502691896258, 1.7320508075688774, -0.5773502691896258]
+  ]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sparse_col_sums">
 <h2 class="text-2xl font-bold text-white"><a href="#sparse_col_sums" class="no-underline"><code>sparse_col_sums</code></a></h2>
-<pre><code class="language-biolang">sparse_col_sums(sparse) → List[Float]</code></pre>
+<pre><code class="language-text">sparse_col_sums(sparse) → List[Float]</code></pre>
 <p>Returns the sum of each column of a SparseMatrix.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -106,10 +141,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sparseColSums(sparse)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sparse_col_sums&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Total counts per cell (column).</p>
+<pre data-standalone><code class="language-biolang">sparse_col_sums(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 3.0, 2.0, 5.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sparse_get">
 <h2 class="text-2xl font-bold text-white"><a href="#sparse_get" class="no-underline"><code>sparse_get</code></a></h2>
-<pre><code class="language-biolang">sparse_get(sparse, i, j) → Float</code></pre>
+<pre><code class="language-text">sparse_get(sparse, i, j) → Float</code></pre>
 <p>Returns the value at 0-based row i and column j of a SparseMatrix, 0.0 for entries that are not stored.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sparse.html#sparse_get">Sparse Matrix</a>.</p>
@@ -123,10 +165,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sparseGet(sparse, i, j)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sparse_get&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A stored value, and an unstored one that reads as 0.</p>
+<pre data-standalone><code class="language-biolang">let s = sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]])
+[sparse_get(s, 1, 3), sparse_get(s, 0, 0)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[5.0, 0.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sparse_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#sparse_matrix" class="no-underline"><code>sparse_matrix</code></a></h2>
-<pre><code class="language-biolang">sparse_matrix(data_or_nrow, ncol?, entries?) → SparseMatrix</code></pre>
+<pre><code class="language-text">sparse_matrix(data_or_nrow, ncol?, entries?) → SparseMatrix</code></pre>
 <p>Builds a CSR SparseMatrix from nested dense row lists, from a record {rows, cols, vals, nrow, ncol} of triplets, or from nrow, ncol and a list of {row, col, val} records.</p>
 <p><strong>Returns</strong>: <code>SparseMatrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sparse.html#sparse_matrix">Sparse Matrix</a>.</p>
@@ -140,10 +190,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sparseMatrix(dataOrNrow, [ncol, entries])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sparse_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A sparse matrix from dense rows: three genes by four cells, mostly zeros.</p>
+<pre data-standalone><code class="language-biolang">sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>SparseMatrix</code>:</p>
+<pre class="ref-result"><code>SparseMatrix: 3x4 (4 non-zero, 66.7% sparse)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">From triplets: parallel <code>rows</code>, <code>cols</code> and <code>vals</code> lists with the shape.</p>
+<pre data-standalone><code class="language-biolang">sparse_matrix({rows: [0, 1, 1, 2], cols: [1, 0, 3, 2], vals: [3, 1, 5, 2], nrow: 3, ncol: 4})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>SparseMatrix</code>:</p>
+<pre class="ref-result"><code>SparseMatrix: 3x4 (4 non-zero, 66.7% sparse)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">From the shape and a list of {row, col, val} records.</p>
+<pre data-standalone><code class="language-biolang">sparse_matrix(3, 4, [{row: 0, col: 1, val: 3}, {row: 1, col: 0, val: 1}, {row: 1, col: 3, val: 5}, {row: 2, col: 2, val: 2}])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>SparseMatrix</code>:</p>
+<pre class="ref-result"><code>SparseMatrix: 3x4 (4 non-zero, 66.7% sparse)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sparse_row_sums">
 <h2 class="text-2xl font-bold text-white"><a href="#sparse_row_sums" class="no-underline"><code>sparse_row_sums</code></a></h2>
-<pre><code class="language-biolang">sparse_row_sums(sparse) → List[Float]</code></pre>
+<pre><code class="language-text">sparse_row_sums(sparse) → List[Float]</code></pre>
 <p>Returns the sum of each row of a SparseMatrix.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sparse.html">Sparse Matrix</a>.</p>
@@ -157,10 +226,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sparseRowSums(sparse)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sparse_row_sums&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Total counts per gene (row).</p>
+<pre data-standalone><code class="language-biolang">sparse_row_sums(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3.0, 6.0, 2.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_dense">
 <h2 class="text-2xl font-bold text-white"><a href="#to_dense" class="no-underline"><code>to_dense</code></a></h2>
-<pre><code class="language-biolang">to_dense(sparse) → Matrix</code></pre>
+<pre><code class="language-text">to_dense(sparse) → Matrix</code></pre>
 <p>Converts a SparseMatrix to a dense Matrix, keeping row and column names.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sparse.html">Sparse Matrix</a>.</p>
@@ -174,10 +250,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toDense(sparse)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_dense&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Back to a dense matrix.</p>
+<pre data-standalone><code class="language-biolang">to_dense(sparse_matrix([[0, 3, 0, 0], [1, 0, 0, 5], [0, 0, 2, 0]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x4
+ [0.0000, 3.0000, 0.0000, 0.0000]
+ [1.0000, 0.0000, 0.0000, 5.0000]
+ [0.0000, 0.0000, 2.0000, 0.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_sparse">
 <h2 class="text-2xl font-bold text-white"><a href="#to_sparse" class="no-underline"><code>to_sparse</code></a></h2>
-<pre><code class="language-biolang">to_sparse(matrix) → SparseMatrix</code></pre>
+<pre><code class="language-text">to_sparse(matrix) → SparseMatrix</code></pre>
 <p>Converts a dense Matrix to a CSR SparseMatrix, keeping row and column names.</p>
 <p><strong>Returns</strong>: <code>SparseMatrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -190,6 +277,14 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toSparse(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_sparse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A dense matrix stored as sparse; only the non-zero values are kept.</p>
+<pre data-standalone><code class="language-biolang">let s = to_sparse(matrix([[0, 0, 7], [0, 2, 0]]))
+nnz(s)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
       </article>
     </main>

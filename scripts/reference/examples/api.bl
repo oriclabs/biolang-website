@@ -1,0 +1,512 @@
+## api_endpoints
+# The base URL each database client uses; these are the defaults, with no BIOLANG_<SERVICE>_URL or apis.yaml override set.
+let e = api_endpoints()
+{ncbi: e.ncbi, ensembl: e.ensembl, uniprot: e.uniprot, kegg: e.kegg}
+
+## bio_icon
+# A bioicons.com search URL and the icon categories; no network request is made.
+bio_icon("mouse")
+
+## ncbi_search norun
+# Needs the network: runs an esearch on NCBI Gene and returns up to 20 matching IDs as strings.
+ncbi_search("gene", "BRCA1[sym] AND human[orgn]")
+
+## ncbi_search norun
+# Needs the network: `max` set to 5 returns at most five PubMed IDs.
+ncbi_search("pubmed", "CRISPR base editing", 5)
+
+## ncbi_gene norun
+# Needs the network: a bare symbol is tried as a human gene first; one hit gives {id, symbol, name, description, organism, chromosome, location, summary}.
+ncbi_gene("BRCA1")
+
+## ncbi_gene norun
+# Needs the network: a query with several hits gives a list of up to `max` Gene IDs.
+ncbi_gene("kinase AND human[orgn]", 5)
+
+## ncbi_fetch norun
+# Needs the network: fetches a nucleotide record; rettype defaults to fasta for nucleotide, so this returns FASTA text.
+ncbi_fetch("NM_000546", "nucleotide")
+
+## ncbi_fetch norun
+# Needs the network: several PubMed IDs with rettype abstract return the abstracts as plain text.
+ncbi_fetch(["33257863", "32015508"], "pubmed", "abstract")
+
+## ncbi_summary norun
+# Needs the network: one esummary record per ID, holding uid and every field NCBI sends.
+ncbi_summary(["672", "7157"], "gene")
+
+## ncbi_sequence norun
+# Needs the network: a nucleotide record by accession, as FASTA text.
+ncbi_sequence("NM_000546.6")
+
+## ncbi_pubmed norun
+# Needs the network: up to 10 PMIDs matching the query, as strings.
+ncbi_pubmed("TP53 Li-Fraumeni syndrome")
+
+## ncbi_pubmed norun
+# Needs the network: `max` set to 3.
+ncbi_pubmed("single-cell RNA-seq batch correction", 3)
+
+## pubmed_search norun
+# Needs the network: {count, ids}, the total number of hits and up to 10 PMIDs.
+pubmed_search("BRCA1 PARP inhibitor")
+
+## pubmed_search norun
+# Needs the network: `max` set to 25 returns up to 25 PMIDs.
+pubmed_search("long-read sequencing structural variants", 25)
+
+## pubmed_abstract norun
+# Needs the network: the citation, title, authors and abstract of one PubMed record as plain text.
+pubmed_abstract("17284678")
+
+## paper_score norun
+# Needs the network: a paper's metadata {pmid, title, journal, pub_date, doi, authors, pub_types} plus the study-design keywords found in quality_indicators.
+paper_score("17284678")
+
+## paper_score norun
+# Needs the network: a search query instead of a PMID uses the top PubMed hit.
+paper_score("randomized trial olaparib BRCA ovarian cancer")
+
+## cite norun
+# Needs the network: with no style, a record {title, authors, year, journal, doi} plus the citation in all five formats.
+cite("10.1038/nature12373")
+
+## cite norun
+# Needs the network: `style` bibtex returns the BibTeX entry as text (apa, vancouver, harvard and ris also work).
+cite("10.1038/nature12373", "bibtex")
+
+## datasets_gene norun
+# Needs the network: looks up a symbol in NCBI Datasets for human, returning records {gene_id, symbol, description, taxname, chromosome, gene_type}.
+datasets_gene("TP53")
+
+## datasets_gene norun
+# Needs the network: `taxon` set to mouse.
+datasets_gene("Trp53", "mouse")
+
+## fetch_sra norun
+# Needs the network: {accession, title, platform, strategy, source, organism, total_runs, total_bases, download_cmd} for an SRA accession.
+fetch_sra("SRR390728")
+
+## blast_remote norun
+# Needs the network: submits a nucleotide sequence to blastn against nt and returns {program, database, query_length, rid, submitted, status_url, results_url}; it does not wait for the results.
+blast_remote("ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTG")
+
+## blast_remote norun
+# Needs the network: a protein sequence is searched with blastp; `database` set to swissprot.
+blast_remote("MEEPQSDPSVEPPLSQETFSDLWKLLPENNVLSPLPSQAMDDLMLSPDDIEQWFTEDPGP", "swissprot")
+
+## clinvar_search norun
+# Needs the network: up to 20 ClinVar variants matching an Entrez query, as records {uid, variation_name, gene, clinical_significance, review_status, conditions, accessions}.
+clinvar_search("BRCA1[gene] AND single_gene[prop]")
+
+## clinvar_search norun
+# Needs the network: `max` set to 5.
+clinvar_search("CFTR[gene]", 5)
+
+## clinvar_gene norun
+# Needs the network: up to 20 ClinVar variants in a gene symbol.
+clinvar_gene("TP53")
+
+## clinvar_gene norun
+# Needs the network: `max` set to 50.
+clinvar_gene("MLH1", 50)
+
+## clinvar_pathogenic norun
+# Needs the network: up to 20 pathogenic or likely pathogenic variants in a gene.
+clinvar_pathogenic("BRCA2")
+
+## clinvar_pathogenic norun
+# Needs the network: `max` set to 10.
+clinvar_pathogenic("LDLR", 10)
+
+## clinvar_variant norun
+# Needs the network: one variant by variation ID, with its name, gene, clinical significance, review status, conditions and accessions.
+clinvar_variant("17661")
+
+## clinvar_lookup norun
+# Needs the network: the first ClinVar hit for a query as {id, title, clinical_significance, review_status, gene, conditions, variation_type}.
+clinvar_lookup("NM_007294.4(BRCA1):c.68_69del")
+
+## ensembl_gene norun
+# Needs the network: an Ensembl gene ID's symbol, description, species, biotype, chromosome, 1-based start and end, strand and canonical transcript.
+ensembl_gene("ENSG00000141510")
+
+## ensembl_symbol norun
+# Needs the network: the same record as ensembl_gene, looked up by species and symbol.
+ensembl_symbol("homo_sapiens", "BRCA1")
+
+## ensembl_symbol norun
+# Needs the network: another species, here mouse.
+ensembl_symbol("mus_musculus", "Trp53")
+
+## ensembl_sequence norun
+# Needs the network: the genomic sequence of a gene, as {id, seq, molecule}.
+ensembl_sequence("ENSG00000012048")
+
+## ensembl_sequence norun
+# Needs the network: `type` cds needs a transcript ID.
+ensembl_sequence("ENST00000357654", "cds")
+
+## ensembl_sequence norun
+# Needs the network: `type` protein on a transcript gives the protein sequence.
+ensembl_sequence("ENST00000269305", "protein")
+
+## ensembl_vep norun
+# Needs the network: runs VEP on an HGVS notation and returns records {allele_string, most_severe_consequence, transcript_consequences}.
+ensembl_vep("ENST00000269305.9:c.817C>T")
+
+## liftover norun
+# Needs the network: maps a region from GRCh37 to GRCh38 (the defaults), returning the input and mapped coordinates, strand and builds.
+liftover("17", 41196312, 41277500)
+
+## liftover norun
+# Needs the network: `from_build` and `to_build` set to map GRCh38 back to GRCh37.
+liftover("17", 43044295, 43125483, "GRCh38", "GRCh37")
+
+## biomart_query norun
+# Needs the network: an Ensembl BioMart query with attributes and [filter, value] pairs; each row comes back as a list of strings.
+biomart_query(
+  "hsapiens_gene_ensembl",
+  ["ensembl_gene_id", "external_gene_name", "gene_biotype"],
+  [["chromosome_name", "17"], ["start", "43044295"], ["end", "43170245"]]
+)
+
+## resolve norun
+# Needs the network: resolves a gene symbol to a record with input, type, symbol, name and IDs from other databases.
+resolve("TP53")
+
+## resolve norun
+# Needs the network: an Ensembl ID, resolved through Ensembl.
+resolve("ENSG00000141510", "ensembl")
+
+## uniprot_entry norun
+# Needs the network: a UniProtKB entry's protein name, organism, sequence length, gene names and function text.
+uniprot_entry("P04637")
+
+## uniprot_search norun
+# Needs the network: up to 10 matching entries as records {accession, name, organism, sequence_length, gene_names, function}.
+uniprot_search("gene:TP53 AND organism_id:9606")
+
+## uniprot_search norun
+# Needs the network: `limit` set to 3.
+uniprot_search("kinase AND organism_id:9606 AND reviewed:true", 3)
+
+## uniprot_fasta norun
+# Needs the network: a UniProtKB entry as FASTA text.
+uniprot_fasta("P38398")
+
+## uniprot_features norun
+# Needs the network: sequence features as records {type, location, description}, location a 1-based start..end string.
+uniprot_features("P04637")
+
+## uniprot_go norun
+# Needs the network: the entry's GO cross-references as records {id, term, aspect}.
+uniprot_go("P04637")
+
+## go_term norun
+# Needs the network: a GO term's name, aspect, definition and whether it is obsolete.
+go_term("GO:0006915")
+
+## go_parents norun
+# Needs the network: the direct parents of a GO term, as records {id, name, aspect, definition, is_obsolete}.
+go_parents("GO:0006915")
+
+## go_children norun
+# Needs the network: the direct children of a GO term.
+go_children("GO:0006915")
+
+## go_ancestors norun
+# Needs the network: every ancestor of a GO term.
+go_ancestors("GO:0006915")
+
+## go_descendants norun
+# Needs the network: every descendant of a GO term.
+go_descendants("GO:0097194")
+
+## go_annotations norun
+# Needs the network: up to 25 QuickGO annotations; a human symbol is resolved to its reviewed UniProt entry. Records {go_id, go_name, aspect, evidence, gene_product_id}.
+go_annotations("TP53")
+
+## go_annotations norun
+# Needs the network: a UniProt accession, with `limit` set to 100.
+go_annotations("P38398", 100)
+
+## kegg_find norun
+# Needs the network: searches a KEGG database for a keyword, returning records {id, description}.
+kegg_find("pathway", "apoptosis")
+
+## kegg_get norun
+# Needs the network: a KEGG entry's flat-file text.
+kegg_get("hsa:7157")
+
+## kegg_link norun
+# Needs the network: the pathways a KEGG gene links to, as records {source, target}.
+kegg_link("pathway", "hsa:672")
+
+## reactome_pathways norun
+# Needs the network: the lowest-level Reactome pathways a gene maps to in human, as records {id, name, species}.
+reactome_pathways("TP53")
+
+## reactome_pathways norun
+# Needs the network: `species` set to mouse.
+reactome_pathways("Trp53", "Mus musculus")
+
+## reactome_search norun
+# Needs the network: Reactome entries matching a text search, as records {id, name, schema_class, species}.
+reactome_search("DNA double-strand break repair")
+
+## string_network norun
+# Needs the network: STRING interactions among the proteins for human (taxon 9606), as records {protein_a, protein_b, score} with score from 0 to 1.
+string_network(["TP53", "MDM2", "CDKN1A", "BAX"], 9606)
+
+## string_enrichment norun
+# Needs the network: STRING functional enrichment of the proteins, as records {category, term, description, gene_count, p_value, fdr}.
+string_enrichment(["TP53", "MDM2", "CDKN1A", "BAX", "BBC3", "PMAIP1"], 9606)
+
+## gnomad_freq norun
+# Needs the network: gene, ref and alt alleles and gnomAD genome and exome allele frequencies for a variant ID, from myvariant.info.
+gnomad_freq("rs80357906")
+
+## gnomad_variant norun
+# Needs the network: a gnomAD variant's allele frequency, counts, homozygotes, consequence and LoF call, from gnomad_r4.
+gnomad_variant("17-43045712-T-C")
+
+## gnomad_variant norun
+# Needs the network: `dataset` set to gnomad_r3, the gnomAD v3 genomes.
+gnomad_variant("1-55051215-G-GA", "gnomad_r3")
+
+## gnomad_gene norun
+# Needs the network: every gnomAD variant in a gene as {gene_id, gene_name, variants}.
+gnomad_gene("PCSK9")
+
+## gnomad_populations norun
+# Needs the network: per-population allele frequencies as records {population, af, ac, an, n_homozygotes}.
+gnomad_populations("1-55051215-G-GA")
+
+## gtex_tissues norun
+# Needs the network: the GTEx tissues, as records {tissue_id, tissue_name, tissue_site, sample_count, color_hex}.
+gtex_tissues()
+
+## gtex_expression norun
+# Needs the network: the median TPM of a gene in every GTEx tissue; a symbol is resolved to its GENCODE ID first.
+gtex_expression("TP53")
+
+## gtex_top_tissues norun
+# Needs the network: the 10 tissues with the highest median TPM, highest first.
+gtex_top_tissues("ALB")
+
+## gtex_top_tissues norun
+# Needs the network: `n` set to 3.
+gtex_top_tissues("INS", 3)
+
+## gtex_eqtls norun
+# Needs the network: significant eQTLs for a versioned GENCODE ID in a tissue, as records {gencode_id, gene_symbol, tissue_id, variant_id, rs_id, chr, pos, nes, p_value, q_value}.
+gtex_eqtls("ENSG00000164308.16", "Whole_Blood")
+
+## geo_search norun
+# Needs the network: up to 20 GEO DataSets for a free-text query, as records {accession, title, summary, organism, n_samples, platform, pubmed_ids}.
+geo_search("breast cancer RNA-seq")
+
+## geo_search norun
+# Needs the network: `max` set to 5.
+geo_search("single-cell lung fibrosis", 5)
+
+## geo_series norun
+# Needs the network: a GEO series' title, summary, organism, sample count, platform and PubMed IDs.
+geo_series("GSE52778")
+
+## geo_samples norun
+# Needs the network: up to 50 samples of a series, as records {accession, title, source, organism, characteristics}.
+geo_samples("GSE52778")
+
+## geo_samples norun
+# Needs the network: `max` set to 4.
+geo_samples("GSE52778", 4)
+
+## geo_platforms norun
+# Needs the network: up to 20 GEO platforms for an organism, as records {accession, title, organism, technology, n_samples}.
+geo_platforms("Homo sapiens")
+
+## geo_platforms norun
+# Needs the network: `max` set to 5.
+geo_platforms("Mus musculus", 5)
+
+## cbio_studies norun
+# Needs the network: up to 50 cBioPortal studies, as records {study_id, name, description, cancer_type, reference_genome, n_samples}.
+cbio_studies()
+
+## cbio_studies norun
+# Needs the network: only studies matching a keyword.
+cbio_studies("glioblastoma")
+
+## cbio_mutations norun
+# Needs the network: the mutations in a gene for a study, with protein change, type, position and alleles.
+cbio_mutations("brca_tcga_pan_can_atlas_2018", "TP53")
+
+## cbio_expression norun
+# Needs the network: mRNA expression of a gene across up to 500 samples, as records {sample_id, gene, value}.
+cbio_expression("brca_tcga_pan_can_atlas_2018", "ERBB2")
+
+## cbio_expression norun
+# Needs the network: `max` set to 50.
+cbio_expression("brca_tcga_pan_can_atlas_2018", "ESR1", 50)
+
+## cbio_clinical norun
+# Needs the network: the clinical data of every sample in a study, one record {sample_id, patient_id, attribute, value} per attribute.
+cbio_clinical("acc_tcga_pan_can_atlas_2018")
+
+## cosmic_gene norun
+# Needs the network and a COSMIC_API_KEY: COSMIC mutations in a gene as records {id, gene, cds, aa, primary_site, mutation_type, count}.
+cosmic_gene("EGFR")
+
+## ot_target norun
+# Needs the network: an Open Targets target's approved symbol and name, biotype, chromosome and description.
+ot_target("ENSG00000141510")
+
+## ot_associations norun
+# Needs the network: up to 20 disease associations, highest score first, as records {disease_id, disease_name, score, datatypes_score}.
+ot_associations("ENSG00000146648")
+
+## ot_associations norun
+# Needs the network: `max` set to 5.
+ot_associations("ENSG00000012048", 5)
+
+## ot_drugs norun
+# Needs the network: known drugs for a target, as records {id, name, molecule_type, max_phase, max_stage, indication}.
+ot_drugs("ENSG00000146648")
+
+## ot_safety norun
+# Needs the network: a target's safety liabilities, as records {event, effects, sources}.
+ot_safety("ENSG00000146648")
+
+## pdb_search norun
+# Needs the network: up to 25 PDB IDs matching a full-text search.
+pdb_search("SARS-CoV-2 main protease")
+
+## pdb_entry norun
+# Needs the network: an entry's title, method, resolution in angstroms, release date and organism.
+pdb_entry("6LU7")
+
+## pdb_chains norun
+# Needs the network: one record per polymer entity, {entity_id, description, entity_type, polymer_type, chains, sequence}.
+pdb_chains("4HHB")
+
+## pdb_entity norun
+# Needs the network: one polymer entity by number.
+pdb_entity("4HHB", 1)
+
+## pdb_sequence norun
+# Needs the network: the sequence of a polymer entity, typed as Protein here.
+pdb_sequence("6LU7", 1)
+
+## ucsc_genomes norun
+# Needs the network: the UCSC Genome Browser assemblies, as records {name, description, organism}.
+ucsc_genomes()
+
+## ucsc_tracks norun
+# Needs the network: the annotation tracks of an assembly, sorted by name, as records {name, short_label, long_label, type}.
+ucsc_tracks("hg38")
+
+## ucsc_sequence norun
+# Needs the network: the DNA of a region as a Str; start is 0-based and end exclusive.
+ucsc_sequence("hg38", "chr17", 7661779, 7661879)
+
+## galaxy_categories norun
+# Needs the network: the Galaxy ToolShed categories, as records {name, description}.
+galaxy_categories()
+
+## galaxy_search norun
+# Needs the network: up to 25 ToolShed repositories matching a query, as records {name, owner, description, downloads, approved, last_updated, url}.
+galaxy_search("bwa")
+
+## galaxy_search norun
+# Needs the network: `limit` set to 5.
+galaxy_search("variant calling", 5)
+
+## galaxy_popular norun
+# Needs the network: the 20 most-downloaded ToolShed repositories.
+galaxy_popular()
+
+## galaxy_popular norun
+# Needs the network: `limit` set to 5.
+galaxy_popular(5)
+
+## galaxy_tool norun
+# Needs the network: one repository by owner and name, with its description, downloads, approval, URL and creation and update times.
+galaxy_tool("devteam", "bwa")
+
+## nfcore_list norun
+# Needs the network: every non-archived nf-core pipeline, most stars first, as records {name, description, stars, topics, latest_release}.
+nfcore_list()
+
+## nfcore_list norun
+# Needs the network: `sort_by` release (newest first) and `limit` 10.
+nfcore_list("release", 10)
+
+## nfcore_search norun
+# Needs the network: pipelines whose name, description or topics contain the query.
+nfcore_search("rna")
+
+## nfcore_search norun
+# Needs the network: `limit` set to 3.
+nfcore_search("variant", 3)
+
+## nfcore_info norun
+# Needs the network: a pipeline's GitHub details: description, stars, URL, licence, topics, open issues, creation and update times.
+nfcore_info("rnaseq")
+
+## nfcore_releases norun
+# Needs the network: every release of a pipeline, newest first, as records {tag, published_at}.
+nfcore_releases("sarek")
+
+## nfcore_params norun
+# Needs the network: each parameter group of the pipeline's schema, mapped to a list of {name, type, description, default}.
+nfcore_params("rnaseq")
+
+## http_get norun
+# Needs the network: sends a GET and returns {status, body, headers}; a 4xx or 5xx answer is an error.
+http_get("https://rest.ensembl.org/info/ping?content-type=application/json")
+
+## http_get norun
+# Needs the network: a headers record is sent with the request.
+http_get("https://rest.ensembl.org/lookup/symbol/homo_sapiens/TP53", {"Content-Type": "application/json"})
+
+## http_post norun
+# Needs the network: sends a POST with a string body and headers, returning {status, body, headers}.
+http_post("https://rest.ensembl.org/lookup/id", "{\"ids\": [\"ENSG00000141510\"]}", {"Content-Type": "application/json", "Accept": "application/json"})
+
+## notify norun
+# Sends a message through the provider named in BIOLANG_NOTIFY (slack, teams, telegram, discord or email), so it is not run here; with BIOLANG_NOTIFY unset it prints [notify] and the message to stderr. Returns nil.
+notify("Alignment complete: 24 samples processed")
+
+## slack norun
+# Needs the network and a Slack webhook (here from SLACK_WEBHOOK): posts a message and returns nil.
+slack("Variant calling finished: 1234 SNPs, 456 indels")
+
+## slack norun
+# Needs the network: the webhook given first, and a record that becomes Block Kit sections.
+slack("https://hooks.slack.com/services/T000/B000/XXXX", {title: "RNA-seq run 7", status: "success", message: "12 samples aligned", fields: {samples: 12, failed: 0}})
+
+## teams norun
+# Needs the network and a Teams webhook (here from TEAMS_WEBHOOK): posts a MessageCard and returns nil.
+teams("RNA-seq pipeline complete: 12 samples normalized")
+
+## discord norun
+# Needs the network and a Discord webhook (here from DISCORD_WEBHOOK): posts the message and returns nil.
+discord("FASTQ QC complete: 98% pass rate")
+
+## telegram norun
+# Needs the network and a bot: the token and chat ID come from TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. Returns nil.
+telegram("Alignment done: tumor.sorted.bam")
+
+## telegram norun
+# Needs the network: the token and chat ID given in the call.
+telegram("123456:ABC-DEF", "-1001234567890", "Analysis complete")
+
+## email norun
+# Needs an SMTP server (SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_FROM): sends the email and returns nil.
+email("lab@example.com", "Pipeline complete", "Variant calling finished for 24 samples.")
+
+## email norun
+# Needs an SMTP server: `cc` sends copies.
+email("lab@example.com", "QC report", "All samples passed QC.", {cc: ["pi@example.com", "core@example.com"]})

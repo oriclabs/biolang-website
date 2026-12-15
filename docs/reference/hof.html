@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Higher-order functions</h1>
-<p>32 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>32 builtins of BioLang 1.9.1, 32 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#all" class="text-violet-400 hover:text-violet-300"><code>all</code></a></div><div><a href="#any" class="text-violet-400 hover:text-violet-300"><code>any</code></a></div><div><a href="#await_all" class="text-violet-400 hover:text-violet-300"><code>await_all</code></a></div><div><a href="#bench" class="text-violet-400 hover:text-violet-300"><code>bench</code></a></div><div><a href="#case_when" class="text-violet-400 hover:text-violet-300"><code>case_when</code></a></div><div><a href="#count_if" class="text-violet-400 hover:text-violet-300"><code>count_if</code></a></div><div><a href="#each" class="text-violet-400 hover:text-violet-300"><code>each</code></a></div><div><a href="#filter" class="text-violet-400 hover:text-violet-300"><code>filter</code></a></div><div><a href="#find" class="text-violet-400 hover:text-violet-300"><code>find</code></a></div><div><a href="#find_index" class="text-violet-400 hover:text-violet-300"><code>find_index</code></a></div><div><a href="#flat_map" class="text-violet-400 hover:text-violet-300"><code>flat_map</code></a></div><div><a href="#group_apply" class="text-violet-400 hover:text-violet-300"><code>group_apply</code></a></div><div><a href="#inspect" class="text-violet-400 hover:text-violet-300"><code>inspect</code></a></div><div><a href="#map" class="text-violet-400 hover:text-violet-300"><code>map</code></a></div><div><a href="#memoize" class="text-violet-400 hover:text-violet-300"><code>memoize</code></a></div><div><a href="#mutate" class="text-violet-400 hover:text-violet-300"><code>mutate</code></a></div><div><a href="#none" class="text-violet-400 hover:text-violet-300"><code>none</code></a></div><div><a href="#once" class="text-violet-400 hover:text-violet-300"><code>once</code></a></div><div><a href="#par_filter" class="text-violet-400 hover:text-violet-300"><code>par_filter</code></a></div><div><a href="#par_map" class="text-violet-400 hover:text-violet-300"><code>par_map</code></a></div><div><a href="#partition" class="text-violet-400 hover:text-violet-300"><code>partition</code></a></div><div><a href="#pipe_fuse" class="text-violet-400 hover:text-violet-300"><code>pipe_fuse</code></a></div><div><a href="#prop_test" class="text-violet-400 hover:text-violet-300"><code>prop_test</code></a></div><div><a href="#reduce" class="text-violet-400 hover:text-violet-300"><code>reduce</code></a></div><div><a href="#scan" class="text-violet-400 hover:text-violet-300"><code>scan</code></a></div><div><a href="#scatter_by" class="text-violet-400 hover:text-violet-300"><code>scatter_by</code></a></div><div><a href="#sort_by" class="text-violet-400 hover:text-violet-300"><code>sort_by</code></a></div><div><a href="#summarize" class="text-violet-400 hover:text-violet-300"><code>summarize</code></a></div><div><a href="#take_while" class="text-violet-400 hover:text-violet-300"><code>take_while</code></a></div><div><a href="#tap" class="text-violet-400 hover:text-violet-300"><code>tap</code></a></div><div><a href="#time_it" class="text-violet-400 hover:text-violet-300"><code>time_it</code></a></div><div><a href="#where" class="text-violet-400 hover:text-violet-300"><code>where</code></a></div></nav>
 <section class="ref-entry" id="all">
 <h2 class="text-2xl font-bold text-white"><a href="#all" class="no-underline"><code>all</code></a></h2>
-<pre><code class="language-biolang">all(list, fn) → Bool</code></pre>
+<pre><code class="language-text">all(list, fn) → Bool</code></pre>
 <p>Returns true if fn returns a truthy value for every element of the list (true for an empty list), stopping at the first falsy result.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.all(list, fn)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;all&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">True when every element passes; here every read is at least 50 bases.</p>
+<pre data-standalone><code class="language-biolang">let lengths = [151, 150, 148, 151]
+all(lengths, |n| n &gt;= 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An empty list gives true.</p>
+<pre data-standalone><code class="language-biolang">all([], |n| n &gt; 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="any">
 <h2 class="text-2xl font-bold text-white"><a href="#any" class="no-underline"><code>any</code></a></h2>
-<pre><code class="language-biolang">any(list, fn) → Bool</code></pre>
+<pre><code class="language-text">any(list, fn) → Bool</code></pre>
 <p>Returns true if fn returns a truthy value for at least one element of the list (false for an empty list), stopping at the first match.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html#any">Collections &amp; Higher-Order Functions</a>.</p>
@@ -89,10 +103,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.any(list, fn)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;any&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">True when at least one element passes.</p>
+<pre data-standalone><code class="language-biolang">let pvalues = [0.2, 0.04, 0.6]
+any(pvalues, |p| p &lt; 0.05)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An empty list gives false.</p>
+<pre data-standalone><code class="language-biolang">any([], |p| p &lt; 0.05)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>false</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="await_all">
 <h2 class="text-2xl font-bold text-white"><a href="#await_all" class="no-underline"><code>await_all</code></a></h2>
-<pre><code class="language-biolang">await_all(futures) → List</code></pre>
+<pre><code class="language-text">await_all(futures) → List</code></pre>
 <p>Resolves a list of futures (results of calling async functions) on parallel threads and returns their values in the same order; items that are not futures pass through unchanged.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +133,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.awaitAll(futures)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;await_all&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Calls of an async function give futures; await_all runs them in parallel and returns their values in order.</p>
+<pre data-standalone><code class="language-biolang">async fn gc_of(seq) { gc_content(seq) }
+let jobs = [dna&quot;ATGC&quot;, dna&quot;GGGC&quot;, dna&quot;ATAT&quot;] |&gt; map(|s| gc_of(s))
+await_all(jobs)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.5, 1.0, 0.0]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Items that are not futures pass through unchanged.</p>
+<pre data-standalone><code class="language-biolang">async fn double(x) { x * 2 }
+await_all([double(4), 10])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[8, 10]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bench">
 <h2 class="text-2xl font-bold text-white"><a href="#bench" class="no-underline"><code>bench</code></a></h2>
-<pre><code class="language-biolang">bench(fn, args, iterations) → Record{mean_ns, min_ns, max_ns, iterations}</code></pre>
+<pre><code class="language-text">bench(fn, args, iterations) → Record{mean_ns, min_ns, max_ns, iterations}</code></pre>
 <p>Calls fn iterations times with args (a list of arguments, or a single non-list argument) and returns the mean, min and max wall time per call in nanoseconds.</p>
 <p><strong>Returns</strong>: <code>Record{mean_ns, min_ns, max_ns, iterations}</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +165,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bench(fn, args, iterations)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bench&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Times a function over several calls; the timings vary from run to run, so only the fields are shown here.</p>
+<pre data-standalone><code class="language-biolang">let r = bench(|s| gc_content(s), [dna&quot;ATGCGCGATA&quot;], 100)
+[r.iterations, keys(r)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[100, [&quot;iterations&quot;, &quot;max_ns&quot;, &quot;mean_ns&quot;, &quot;min_ns&quot;]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="case_when">
 <h2 class="text-2xl font-bold text-white"><a href="#case_when" class="no-underline"><code>case_when</code></a></h2>
-<pre><code class="language-biolang">case_when(predicate, value, more...) → Value</code></pre>
+<pre><code class="language-text">case_when(predicate, value, more...) → Value</code></pre>
 <p>Returns the value paired with the first truthy predicate in (predicate, value) pairs, or nil if none holds; a function predicate is called with the subject, given as an extra leading argument or by a pipe.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +189,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.caseWhen(predicate, value, [more])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;case_when&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The value paired with the first true predicate.</p>
+<pre data-standalone><code class="language-biolang">let pvalue = 0.003
+case_when(pvalue &lt; 0.001, &quot;***&quot;, pvalue &lt; 0.01, &quot;**&quot;, pvalue &lt; 0.05, &quot;*&quot;, true, &quot;ns&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>**</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Function predicates are called with the subject, given by a pipe.</p>
+<pre data-standalone><code class="language-biolang">-2.4 |&gt; case_when(|fc| fc &gt; 1, &quot;up&quot;, |fc| fc &lt; -1, &quot;down&quot;, true, &quot;unchanged&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>down</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">When no predicate holds, the result is nil.</p>
+<pre data-standalone><code class="language-biolang">case_when(false, &quot;never&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="count_if">
 <h2 class="text-2xl font-bold text-white"><a href="#count_if" class="no-underline"><code>count_if</code></a></h2>
-<pre><code class="language-biolang">count_if(list, fn) → Int</code></pre>
+<pre><code class="language-text">count_if(list, fn) → Int</code></pre>
 <p>Returns how many elements of a list or stream fn returns a truthy value for; a stream is consumed.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +225,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.countIf(list, fn)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;count_if&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">How many elements pass.</p>
+<pre data-standalone><code class="language-biolang">count_if([0.2, 0.04, 0.001, 0.6], |p| p &lt; 0.05)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="each">
 <h2 class="text-2xl font-bold text-white"><a href="#each" class="no-underline"><code>each</code></a></h2>
-<pre><code class="language-biolang">each(collection, fn) → Nil</code></pre>
+<pre><code class="language-text">each(collection, fn) → Nil</code></pre>
 <p>Call a function on every element for its effect, such as printing or writing. Returns nil; use map to collect results.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/graphs.html">Knowledge Graphs</a>.</p>
@@ -170,10 +249,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.each(collection, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;each&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Calls a function on each element for its effect; it returns nil.</p>
+<pre data-standalone><code class="language-biolang">each([&quot;TP53&quot;, &quot;EGFR&quot;], |g| println(&quot;gene:&quot;, g))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>gene: TP53
+gene: EGFR</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="filter">
 <h2 class="text-2xl font-bold text-white"><a href="#filter" class="no-underline"><code>filter</code></a></h2>
-<pre><code class="language-biolang">filter(list|table, fn) → List|Table|Stream</code></pre>
+<pre><code class="language-text">filter(list|table, fn) → List|Table|Stream</code></pre>
 <p>Keep the elements of a list, or the rows of a table, for which the function returns true; over a stream, a stream of the items that pass.</p>
 <p><strong>Returns</strong>: <code>List|Table|Stream</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html#filter">Collections &amp; Higher-Order Functions</a>.</p>
@@ -187,10 +276,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.filter(listOrTable, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;filter&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The elements for which the function returns true.</p>
+<pre data-standalone><code class="language-biolang">[12, 40, 7, 25] |&gt; filter(|n| n &gt;= 10)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[12, 40, 25]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The rows of a table that pass.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;TP53&quot;, pvalue: 0.001}, {gene: &quot;EGFR&quot;, pvalue: 0.2}, {gene: &quot;MYC&quot;, pvalue: 0.03}])
+t |&gt; filter(|r| r.pvalue &lt; 0.05)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ gene  | pvalue
+ &lt;str&gt; | &lt;dbl&gt; 
+ ------+-------
+ TP53  | 0.001 
+ MYC   | 0.03  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="find">
 <h2 class="text-2xl font-bold text-white"><a href="#find" class="no-underline"><code>find</code></a></h2>
-<pre><code class="language-biolang">find(list, fn) → Value</code></pre>
+<pre><code class="language-text">find(list, fn) → Value</code></pre>
 <p>Returns the first element of the list for which fn returns a truthy value, or nil if none does.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html#find">Collections &amp; Higher-Order Functions</a>.</p>
@@ -204,10 +313,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.find(list, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;find&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The first element that passes, or nil if none does.</p>
+<pre data-standalone><code class="language-biolang">let genes = [&quot;ACTB&quot;, &quot;BRCA1&quot;, &quot;BRCA2&quot;, &quot;TP53&quot;]
+[find(genes, |g| starts_with(g, &quot;BRCA&quot;)), find(genes, |g| starts_with(g, &quot;KRAS&quot;))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;BRCA1&quot;, nil]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="find_index">
 <h2 class="text-2xl font-bold text-white"><a href="#find_index" class="no-underline"><code>find_index</code></a></h2>
-<pre><code class="language-biolang">find_index(list, fn) → Int</code></pre>
+<pre><code class="language-text">find_index(list, fn) → Int</code></pre>
 <p>Returns the 0-based index of the first element for which fn returns a truthy value, or -1 if none does.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -220,10 +337,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.findIndex(list, fn)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;find_index&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The 0-based index of the first element that passes, or -1.</p>
+<pre data-standalone><code class="language-biolang">let quals = [38, 37, 22, 15, 36]
+[find_index(quals, |q| q &lt; 20), find_index(quals, |q| q &lt; 10)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, -1]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="flat_map">
 <h2 class="text-2xl font-bold text-white"><a href="#flat_map" class="no-underline"><code>flat_map</code></a></h2>
-<pre><code class="language-biolang">flat_map(collection, fn) → List</code></pre>
+<pre><code class="language-text">flat_map(collection, fn) → List</code></pre>
 <p>Calls fn on each list element, table row (as a record) or stream item and joins the results one level deep: lists are spliced in, tables add their rows as records; a stream gives a lazy stream.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -236,10 +361,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.flatMap(collection, fn)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;flat_map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Each element gives a list; the lists are joined into one.</p>
+<pre data-standalone><code class="language-biolang">[&quot;chr1:100&quot;, &quot;chr2:200&quot;] |&gt; flat_map(|s| split(s, &quot;:&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr1&quot;, &quot;100&quot;, &quot;chr2&quot;, &quot;200&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Over a table, each row is a record.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;TP53&quot;, exons: 11}, {gene: &quot;MYC&quot;, exons: 3}])
+t |&gt; flat_map(|r| [r.gene, r.exons])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;, 11, &quot;MYC&quot;, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="group_apply">
 <h2 class="text-2xl font-bold text-white"><a href="#group_apply" class="no-underline"><code>group_apply</code></a></h2>
-<pre><code class="language-biolang">group_apply(data, key, fn) → List</code></pre>
+<pre><code class="language-text">group_apply(data, key, fn) → List</code></pre>
 <p>Groups table rows, or a list of records, by the key column and returns a list of fn(key, rows) results, one per group; key is passed as text and group order is not fixed.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -252,10 +391,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.groupApply(data, key, fn)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;group_apply&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">One result per group of rows sharing the key column; group order is not fixed, so here they are sorted.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([
+  {gene: &quot;TP53&quot;, count: 12, tissue: &quot;liver&quot;},
+  {gene: &quot;EGFR&quot;, count: 40, tissue: &quot;lung&quot;},
+  {gene: &quot;MYC&quot;, count: 7, tissue: &quot;liver&quot;}
+])
+group_apply(t, &quot;tissue&quot;, |k, rows| {tissue: k, total: sum(rows |&gt; map(|r| r.count))})
+  |&gt; sort_by(|r| r.tissue)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{tissue: &quot;liver&quot;, total: 19}, {tissue: &quot;lung&quot;, total: 40}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="inspect">
 <h2 class="text-2xl font-bold text-white"><a href="#inspect" class="no-underline"><code>inspect</code></a></h2>
-<pre><code class="language-biolang">inspect(value, fn) → Value</code></pre>
+<pre><code class="language-text">inspect(value, fn) → Value</code></pre>
 <p>Alias of <a href="hof.html#tap"><code>tap</code></a>. Call a function on a value for its effect, such as printing it partway through a pipeline, and pass the value on unchanged.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -268,10 +420,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.inspect(value, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;inspect&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Alias of tap.</p>
+<pre data-standalone><code class="language-biolang">[3, 1, 2] |&gt; inspect(|xs| println(&quot;before sort:&quot;, xs)) |&gt; sort()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>before sort: [3, 1, 2]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1, 2, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="map">
 <h2 class="text-2xl font-bold text-white"><a href="#map" class="no-underline"><code>map</code></a></h2>
-<pre><code class="language-biolang">map(list|table, fn) → List|Stream</code></pre>
+<pre><code class="language-text">map(list|table, fn) → List|Stream</code></pre>
 <p>Apply a function to every element of a list, or every row of a table, and return the results as a list; over a stream, a stream that applies it as items are read.</p>
 <p><strong>Returns</strong>: <code>List|Stream</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html#map">Collections &amp; Higher-Order Functions</a>.</p>
@@ -285,10 +446,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.map(listOrTable, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A function applied to every element.</p>
+<pre data-standalone><code class="language-biolang">[1, 2, 3] |&gt; map(|x| x * 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, 4, 6]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Over a table, the function gets each row as a record.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;TP53&quot;, count: 12}, {gene: &quot;EGFR&quot;, count: 40}])
+t |&gt; map(|r| f&quot;{r.gene}={r.count}&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53=12&quot;, &quot;EGFR=40&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="memoize">
 <h2 class="text-2xl font-bold text-white"><a href="#memoize" class="no-underline"><code>memoize</code></a></h2>
-<pre><code class="language-biolang">memoize(fn) → Function</code></pre>
+<pre><code class="language-text">memoize(fn) → Function</code></pre>
 <p>A copy of a function that remembers its result for each set of arguments and returns it instead of running again.</p>
 <p><strong>Returns</strong>: <code>Function</code>.</p>
 <table class="ref-calls not-prose">
@@ -301,10 +476,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.memoize(fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;memoize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Remembers results by argument; the function body runs once per distinct argument.</p>
+<pre data-standalone><code class="language-biolang">let slow_len = memoize(|s| {
+  println(&quot;computing&quot;, s)
+  len(s)
+})
+[slow_len(&quot;BRCA1&quot;), slow_len(&quot;BRCA1&quot;), slow_len(&quot;TP53&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>computing BRCA1
+computing TP53</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[5, 5, 4]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mutate">
 <h2 class="text-2xl font-bold text-white"><a href="#mutate" class="no-underline"><code>mutate</code></a></h2>
-<pre><code class="language-biolang">mutate(table, col, fn) → Table</code></pre>
+<pre><code class="language-text">mutate(table, col, fn) → Table</code></pre>
 <p>Add a column, or replace one, computed from each row: mutate(table, &quot;name&quot;, |row| ...).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/tables.html#mutate">Table Operations</a>.</p>
@@ -318,10 +507,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mutate(table, col, fn)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mutate&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Adds a column computed from each row.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;TP53&quot;, treated: 240, control: 60}, {gene: &quot;MYC&quot;, treated: 30, control: 60}])
+t |&gt; mutate(&quot;log2fc&quot;, |r| log2(r.treated / r.control))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ gene  | treated | control | log2fc
+ &lt;str&gt; | &lt;int&gt;   | &lt;int&gt;   | &lt;dbl&gt; 
+ ------+---------+---------+-------
+ TP53  | 240     | 60      | 2.0   
+ MYC   | 30      | 60      | -1.0  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Giving an existing column name replaces that column.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;tp53&quot;, count: 12}, {gene: &quot;myc&quot;, count: 7}])
+t |&gt; mutate(&quot;gene&quot;, |r| upper(r.gene))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ gene  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ TP53  | 12   
+ MYC   | 7    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="none">
 <h2 class="text-2xl font-bold text-white"><a href="#none" class="no-underline"><code>none</code></a></h2>
-<pre><code class="language-biolang">none(list, predicate) → Bool</code></pre>
+<pre><code class="language-text">none(list, predicate) → Bool</code></pre>
 <p>Returns true if the predicate is false for every element of the list (true for an empty list).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -334,10 +550,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.none(list, predicate)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;none&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True when no element passes.</p>
+<pre data-standalone><code class="language-biolang">none([151, 150, 148], |n| n &lt; 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="once">
 <h2 class="text-2xl font-bold text-white"><a href="#once" class="no-underline"><code>once</code></a></h2>
-<pre><code class="language-biolang">once(fn) → Function</code></pre>
+<pre><code class="language-text">once(fn) → Function</code></pre>
 <p>A copy of a function that runs on its first call and returns that first result on every later call.</p>
 <p><strong>Returns</strong>: <code>Function</code>.</p>
 <table class="ref-calls not-prose">
@@ -350,10 +573,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.once(fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;once&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The function runs on the first call; later calls return that first result.</p>
+<pre data-standalone><code class="language-biolang">let load = once(|| {
+  println(&quot;loading reference&quot;)
+  3100000000
+})
+[load(), load()]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>loading reference</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3100000000, 3100000000]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="par_filter">
 <h2 class="text-2xl font-bold text-white"><a href="#par_filter" class="no-underline"><code>par_filter</code></a></h2>
-<pre><code class="language-biolang">par_filter(list, predicate) → List</code></pre>
+<pre><code class="language-text">par_filter(list, predicate) → List</code></pre>
 <p>Returns the elements of a list for which the predicate is true, evaluating it in parallel threads over chunks of the list; order is preserved.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/advanced.html#par_filter">Advanced</a>.</p>
@@ -367,10 +603,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parFilter(list, predicate)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;par_filter&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Like filter, with the test run in parallel threads; the order is kept.</p>
+<pre data-standalone><code class="language-biolang">range(1, 21) |&gt; par_filter(|n| n % 3 == 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 6, 9, 12, 15, 18]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="par_map">
 <h2 class="text-2xl font-bold text-white"><a href="#par_map" class="no-underline"><code>par_map</code></a></h2>
-<pre><code class="language-biolang">par_map(list, fn) → List</code></pre>
+<pre><code class="language-text">par_map(list, fn) → List</code></pre>
 <p>Returns the results of applying the function to each element, evaluated in parallel threads over chunks of the list; order is preserved.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/advanced.html#par_map">Advanced</a>.</p>
@@ -384,10 +627,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parMap(list, fn)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;par_map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Like map, run in parallel threads; the order is kept.</p>
+<pre data-standalone><code class="language-biolang">[dna&quot;ATGC&quot;, dna&quot;GGGC&quot;, dna&quot;ATAT&quot;, dna&quot;CCGG&quot;] |&gt; par_map(|s| gc_content(s))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.5, 1.0, 0.0, 1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="partition">
 <h2 class="text-2xl font-bold text-white"><a href="#partition" class="no-underline"><code>partition</code></a></h2>
-<pre><code class="language-biolang">partition(list, predicate) → List[List]</code></pre>
+<pre><code class="language-text">partition(list, predicate) → List[List]</code></pre>
 <p>Returns a two-element list: the elements for which the predicate is true, then the rest, each in original order.</p>
 <p><strong>Returns</strong>: <code>List[List]</code>.</p>
 <table class="ref-calls not-prose">
@@ -400,10 +650,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.partition(list, predicate)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;partition&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Elements that pass, then the rest.</p>
+<pre data-standalone><code class="language-biolang">partition([0.2, 0.04, 0.001, 0.6], |p| p &lt; 0.05)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[0.04, 0.001], [0.2, 0.6]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pipe_fuse">
 <h2 class="text-2xl font-bold text-white"><a href="#pipe_fuse" class="no-underline"><code>pipe_fuse</code></a></h2>
-<pre><code class="language-biolang">pipe_fuse(list, ops...) → List</code></pre>
+<pre><code class="language-text">pipe_fuse(list, ops...) → List</code></pre>
 <p>Each item of a list through every function given, in turn, in one pass: the same as mapping with each, without the lists between.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -416,10 +673,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pipeFuse(list, ops, [more])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pipe_fuse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Each item goes through every function in turn, in one pass.</p>
+<pre data-standalone><code class="language-biolang">pipe_fuse([&quot;  tp53 &quot;, &quot;myc&quot;], |s| trim(s), |s| upper(s), |s| s + &quot;_HUMAN&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53_HUMAN&quot;, &quot;MYC_HUMAN&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="prop_test">
 <h2 class="text-2xl font-bold text-white"><a href="#prop_test" class="no-underline"><code>prop_test</code></a></h2>
-<pre><code class="language-biolang">prop_test(property_fn, generator_fn, iterations) → Record</code></pre>
+<pre><code class="language-text">prop_test(property_fn, generator_fn, iterations) → Record</code></pre>
 <p>Returns {passed: true, iterations} if property_fn holds for generator_fn(i) with i from 0 to iterations-1, else {passed: false, iteration, failing_input} for the first failure.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -432,10 +696,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.propTest(propertyFn, generatorFn, iterations)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;prop_test&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A property that holds for every generated input.</p>
+<pre data-standalone><code class="language-biolang">prop_test(|s| len(reverse(s)) == len(s), |i| repeat(&quot;ACGT&quot;, i), 20)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{iterations: 20, passed: true}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The first input that breaks the property is reported.</p>
+<pre data-standalone><code class="language-biolang">prop_test(|n| n &lt; 10, |i| i * 3, 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{failing_input: 12, iteration: 4, passed: false}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="reduce">
 <h2 class="text-2xl font-bold text-white"><a href="#reduce" class="no-underline"><code>reduce</code></a></h2>
-<pre><code class="language-biolang">reduce(list, fn, init?) → Value</code></pre>
+<pre><code class="language-text">reduce(list, fn, init?) → Value</code></pre>
 <p>Fold a list into one value. The function takes the running value and the next element; it starts from init, or from the first element when init is left out.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html#reduce">Collections &amp; Higher-Order Functions</a>.</p>
@@ -449,10 +726,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.reduce(list, fn, [init])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;reduce&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Folding a list into one value, starting from the first element.</p>
+<pre data-standalone><code class="language-biolang">[3, 8, 1] |&gt; reduce(|acc, x| acc + x)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>12</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With an initial value.</p>
+<pre data-standalone><code class="language-biolang">[&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;] |&gt; reduce(|acc, g| acc + len(g), 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>11</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="scan">
 <h2 class="text-2xl font-bold text-white"><a href="#scan" class="no-underline"><code>scan</code></a></h2>
-<pre><code class="language-biolang">scan(collection, initial, fn) → List|Stream</code></pre>
+<pre><code class="language-text">scan(collection, initial, fn) → List|Stream</code></pre>
 <p>Returns the running accumulations of fn(acc, item) starting from initial, one per element: a list for a list, a lazy stream for a stream; initial and fn may be given in either order.</p>
 <p><strong>Returns</strong>: <code>List|Stream</code>.</p>
 <table class="ref-calls not-prose">
@@ -465,10 +755,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.scan(collection, initial, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;scan&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The running total after each element.</p>
+<pre data-standalone><code class="language-biolang">scan([12, 40, 7], 0, |acc, x| acc + x)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[12, 52, 59]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The initial value and the function may come in either order.</p>
+<pre data-standalone><code class="language-biolang">scan([2, 3, 4], |acc, x| acc * x, 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, 6, 24]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="scatter_by">
 <h2 class="text-2xl font-bold text-white"><a href="#scatter_by" class="no-underline"><code>scatter_by</code></a></h2>
-<pre><code class="language-biolang">scatter_by(list, key_fn) → Map</code></pre>
+<pre><code class="language-text">scatter_by(list, key_fn) → Map</code></pre>
 <p>Returns a map from each key_fn result (as a string) to the list of elements with that key, in original order within each group.</p>
 <p><strong>Returns</strong>: <code>Map</code>.</p>
 <table class="ref-calls not-prose">
@@ -481,10 +784,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.scatterBy(list, keyFn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;scatter_by&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Elements grouped by a key; the keys become strings.</p>
+<pre data-standalone><code class="language-biolang">scatter_by([&quot;TP53&quot;, &quot;BRCA1&quot;, &quot;MYC&quot;, &quot;BRCA2&quot;, &quot;KRAS&quot;], |g| len(g))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Map</code>:</p>
+<pre class="ref-result"><code>{&quot;3&quot;: [&quot;MYC&quot;], &quot;4&quot;: [&quot;TP53&quot;, &quot;KRAS&quot;], &quot;5&quot;: [&quot;BRCA1&quot;, &quot;BRCA2&quot;]}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sort_by">
 <h2 class="text-2xl font-bold text-white"><a href="#sort_by" class="no-underline"><code>sort_by</code></a></h2>
-<pre><code class="language-biolang">sort_by(list, fn) → List|Table</code></pre>
+<pre><code class="language-text">sort_by(list, fn) → List|Table</code></pre>
 <p>A sorted copy of a list, or of a table's rows, ordered by a key function |x| key, or by a comparison |a, b| that returns a negative number, zero or a positive number.</p>
 <p><strong>Returns</strong>: <code>List|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html#sort_by">Collections &amp; Higher-Order Functions</a>.</p>
@@ -498,10 +808,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sortBy(list, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sort_by&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Ordered by a key function.</p>
+<pre data-standalone><code class="language-biolang">[&quot;ccc&quot;, &quot;a&quot;, &quot;bb&quot;] |&gt; sort_by(|s| len(s))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;a&quot;, &quot;bb&quot;, &quot;ccc&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Table rows ordered by a column; a minus sign sorts largest first.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;TP53&quot;, count: 12}, {gene: &quot;EGFR&quot;, count: 40}, {gene: &quot;MYC&quot;, count: 7}])
+t |&gt; sort_by(|r| -r.count)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ gene  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ EGFR  | 40   
+ TP53  | 12   
+ MYC   | 7    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A two-argument function compares pairs instead.</p>
+<pre data-standalone><code class="language-biolang">[5, 1, 4] |&gt; sort_by(|a, b| b - a)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[5, 4, 1]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="summarize">
 <h2 class="text-2xl font-bold text-white"><a href="#summarize" class="no-underline"><code>summarize</code></a></h2>
-<pre><code class="language-biolang">summarize(grouped, fn) → Table</code></pre>
+<pre><code class="language-text">summarize(grouped, fn) → Table</code></pre>
 <p>Reduce each group made by group_by to one row: the function gets the group's key and its rows and returns a record.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/collections.html">Collections &amp; Higher-Order Functions</a>.</p>
@@ -515,10 +852,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.summarize(grouped, fn)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;summarize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">One row per group made by group_by.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([
+  {gene: &quot;TP53&quot;, count: 12, tissue: &quot;liver&quot;},
+  {gene: &quot;EGFR&quot;, count: 40, tissue: &quot;lung&quot;},
+  {gene: &quot;MYC&quot;, count: 7, tissue: &quot;liver&quot;}
+])
+t |&gt; group_by(&quot;tissue&quot;) |&gt; summarize(|k, rows| {tissue: k, genes: nrow(rows), total: sum(col(rows, &quot;count&quot;))})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ tissue | genes | total
+ &lt;str&gt;  | &lt;int&gt; | &lt;int&gt;
+ -------+-------+------
+ liver  | 2     | 19   
+ lung   | 1     | 40   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="take_while">
 <h2 class="text-2xl font-bold text-white"><a href="#take_while" class="no-underline"><code>take_while</code></a></h2>
-<pre><code class="language-biolang">take_while(list, predicate) → List</code></pre>
+<pre><code class="language-text">take_while(list, predicate) → List</code></pre>
 <p>Returns the leading elements of the list for which the predicate is true, stopping at the first false.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -531,10 +886,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.takeWhile(list, predicate)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;take_while&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The leading elements that pass, stopping at the first that does not.</p>
+<pre data-standalone><code class="language-biolang">take_while([38, 37, 36, 22, 37], |q| q &gt;= 30)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[38, 37, 36]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tap">
 <h2 class="text-2xl font-bold text-white"><a href="#tap" class="no-underline"><code>tap</code></a></h2>
-<pre><code class="language-biolang">tap(value, fn) → Value</code></pre>
+<pre><code class="language-text">tap(value, fn) → Value</code></pre>
 <p>Call a function on a value for its effect, such as printing it partway through a pipeline, and pass the value on unchanged.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#tap">Core Functions</a>.</p>
@@ -548,10 +910,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tap(value, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tap&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Calls a function for its effect and passes the value on.</p>
+<pre data-standalone><code class="language-biolang">[3, 1, 2] |&gt; tap(|xs| println(&quot;got&quot;, len(xs), &quot;values&quot;)) |&gt; sort()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>got 3 values</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1, 2, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="time_it">
 <h2 class="text-2xl font-bold text-white"><a href="#time_it" class="no-underline"><code>time_it</code></a></h2>
-<pre><code class="language-biolang">time_it(fn) → Function</code></pre>
+<pre><code class="language-text">time_it(fn) → Function</code></pre>
 <p>A copy of a function that reports how long each call took, on stderr, and returns the result unchanged.</p>
 <p><strong>Returns</strong>: <code>Function</code>.</p>
 <table class="ref-calls not-prose">
@@ -564,10 +935,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.timeIt(fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;time_it&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A copy of a function that reports each call's time on stderr; the result is unchanged.</p>
+<pre data-standalone><code class="language-biolang">let timed_gc = time_it(|s| gc_content(s))
+timed_gc(dna&quot;ATGCGC&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.6666666666666666</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="where">
 <h2 class="text-2xl font-bold text-white"><a href="#where" class="no-underline"><code>where</code></a></h2>
-<pre><code class="language-biolang">where(collection, predicate) → Value</code></pre>
+<pre><code class="language-text">where(collection, predicate) → Value</code></pre>
 <p>Cannot be called: where is a reserved word, so where(...) is a parse error; use filter instead.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/tables.html#where">Table Operations</a>.</p>
@@ -581,6 +960,14 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.where(collection, predicate)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;where&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">where is a reserved word, so where(...) does not parse: it guards a function's arguments instead. To keep matching items, use filter.</p>
+<pre data-standalone><code class="language-biolang">fn log_ratio(a, b) where a &gt; 0 &amp;&amp; b &gt; 0 { log2(a / b) }
+[log_ratio(8, 2), try_call(|| log_ratio(0, 2)).ok, [1, 5, 12] |&gt; filter(|x| x &gt; 4)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.0, false, [5, 12]]</code></pre>
+</div>
 </section>
       </article>
     </main>

@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Clinical</h1>
-<p>6 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>6 builtins of BioLang 1.9.1, 6 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#atc_level" class="text-violet-400 hover:text-violet-300"><code>atc_level</code></a></div><div><a href="#charlson_index" class="text-violet-400 hover:text-violet-300"><code>charlson_index</code></a></div><div><a href="#elixhauser_index" class="text-violet-400 hover:text-violet-300"><code>elixhauser_index</code></a></div><div><a href="#icd_chapter" class="text-violet-400 hover:text-violet-300"><code>icd_chapter</code></a></div><div><a href="#icd_match" class="text-violet-400 hover:text-violet-300"><code>icd_match</code></a></div><div><a href="#icd_normalize" class="text-violet-400 hover:text-violet-300"><code>icd_normalize</code></a></div></nav>
 <section class="ref-entry" id="atc_level">
 <h2 class="text-2xl font-bold text-white"><a href="#atc_level" class="no-underline"><code>atc_level</code></a></h2>
-<pre><code class="language-biolang">atc_level(code, level) → Str|Nil</code></pre>
+<pre><code class="language-text">atc_level(code, level) → Str|Nil</code></pre>
 <p>Truncate an ATC drug code to a level: 1 &quot;N&quot;, 2 &quot;N02&quot;, 3 &quot;N02B&quot;, 4 &quot;N02BE&quot;, 5 &quot;N02BE01&quot;. nil when the code is not ATC or too short.</p>
 <p><strong>Returns</strong>: <code>Str|Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.atcLevel(code, level)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;atc_level&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Paracetamol's ATC code N02BE01 truncated to each level.</p>
+<pre data-standalone><code class="language-biolang">[1, 2, 3, 4, 5] |&gt; map(|l| atc_level(&quot;N02BE01&quot;, l))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;N&quot;, &quot;N02&quot;, &quot;N02B&quot;, &quot;N02BE&quot;, &quot;N02BE01&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A code that is not ATC gives nil.</p>
+<pre data-standalone><code class="language-biolang">atc_level(&quot;XYZ&quot;, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="charlson_index">
 <h2 class="text-2xl font-bold text-white"><a href="#charlson_index" class="no-underline"><code>charlson_index</code></a></h2>
-<pre><code class="language-biolang">charlson_index(codes, options?) → Record | Table</code></pre>
+<pre><code class="language-text">charlson_index(codes, options?) → Record | Table</code></pre>
 <p>Charlson comorbidity index from ICD-10 codes (Quan 2005 coding, checked against R's comorbidity). One patient's codes give {score, conditions, ...}; a long table with id and code columns gives one row per patient. weights: &quot;charlson&quot; (default), &quot;quan&quot; or &quot;none&quot;.</p>
 <p><strong>Returns</strong>: <code>Record | Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -88,10 +101,106 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.charlsonIndex(codes, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;charlson_index&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">One patient's ICD-10 codes: score and the conditions found.</p>
+<pre data-standalone><code class="language-biolang">charlson_index([&quot;I21.9&quot;, &quot;E11.9&quot;, &quot;C50.9&quot;, &quot;J44.1&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aids: false,
+  canc: true,
+  cevd: false,
+  chf: false,
+  conditions: [&quot;mi&quot;, &quot;cpd&quot;, &quot;diab&quot;, &quot;canc&quot;],
+  cpd: true,
+  dementia: false,
+  diab: true,
+  diabwc: false,
+  hp: false,
+  metacanc: false,
+  mi: true,
+  mld: false,
+  msld: false,
+  pud: false,
+  pvd: false,
+  rend: false,
+  rheumd: false,
+  score: 5
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>weights: &quot;quan&quot;</code> uses the Quan 2011 weights.</p>
+<pre data-standalone><code class="language-biolang">charlson_index([&quot;I21.9&quot;, &quot;E11.9&quot;, &quot;C50.9&quot;, &quot;J44.1&quot;], {weights: &quot;quan&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aids: false,
+  canc: true,
+  cevd: false,
+  chf: false,
+  conditions: [&quot;mi&quot;, &quot;cpd&quot;, &quot;diab&quot;, &quot;canc&quot;],
+  cpd: true,
+  dementia: false,
+  diab: true,
+  diabwc: false,
+  hp: false,
+  metacanc: false,
+  mi: true,
+  mld: false,
+  msld: false,
+  pud: false,
+  pvd: false,
+  rend: false,
+  rheumd: false,
+  score: 3
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A long table of patient codes gives one row per patient; <code>id</code> and <code>code</code> name the columns.</p>
+<pre data-standalone><code class="language-biolang">let dx = table({
+  patient: [&quot;p1&quot;, &quot;p1&quot;, &quot;p1&quot;, &quot;p2&quot;, &quot;p2&quot;, &quot;p3&quot;],
+  icd: [&quot;I21.9&quot;, &quot;E11.9&quot;, &quot;N18.4&quot;, &quot;C78.0&quot;, &quot;K70.3&quot;, &quot;J45.9&quot;]
+})
+charlson_index(dx, {id: &quot;patient&quot;, code: &quot;icd&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 19 cols
+ patient | mi    | chf   | pvd   | cevd  | dementia | cpd   | rheumd | pud   | mld   | diab  | diabwc | hp    | rend  | canc  | msld  | metacanc | aids  | score
+ &lt;str&gt;   | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;    | &lt;int&gt; | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;    | &lt;int&gt; | &lt;int&gt;
+ --------+-------+-------+-------+-------+----------+-------+--------+-------+-------+-------+--------+-------+-------+-------+-------+----------+-------+------
+ p1      | 1     | 0     | 0     | 0     | 0        | 0     | 0      | 0     | 0     | 1     | 0      | 0     | 1     | 0     | 0     | 0        | 0     | 4    
+ p2      | 0     | 0     | 0     | 0     | 0        | 0     | 0      | 0     | 1     | 0     | 0      | 0     | 0     | 0     | 0     | 1        | 0     | 7    
+ p3      | 0     | 0     | 0     | 0     | 0        | 1     | 0      | 0     | 0     | 0     | 0      | 0     | 0     | 0     | 0     | 0        | 0     | 1    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With <code>hierarchy: false</code>, a milder and a more severe form of the same condition both count.</p>
+<pre data-standalone><code class="language-biolang">charlson_index([&quot;E11.9&quot;, &quot;E11.2&quot;, &quot;C50.9&quot;, &quot;C78.0&quot;], {hierarchy: false})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aids: false,
+  canc: true,
+  cevd: false,
+  chf: false,
+  conditions: [&quot;diab&quot;, &quot;diabwc&quot;, &quot;canc&quot;, &quot;metacanc&quot;],
+  cpd: false,
+  dementia: false,
+  diab: true,
+  diabwc: true,
+  hp: false,
+  metacanc: true,
+  mi: false,
+  mld: false,
+  msld: false,
+  pud: false,
+  pvd: false,
+  rend: false,
+  rheumd: false,
+  score: 11
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="elixhauser_index">
 <h2 class="text-2xl font-bold text-white"><a href="#elixhauser_index" class="no-underline"><code>elixhauser_index</code></a></h2>
-<pre><code class="language-biolang">elixhauser_index(codes, options?) → Record | Table</code></pre>
+<pre><code class="language-text">elixhauser_index(codes, options?) → Record | Table</code></pre>
 <p>Elixhauser comorbidities from ICD-10 codes (Quan 2005 coding, checked against R's comorbidity), scored with van Walraven weights (&quot;vw&quot;, default) or &quot;none&quot; to count. Same inputs as charlson_index.</p>
 <p><strong>Returns</strong>: <code>Record | Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -104,10 +213,74 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.elixhauserIndex(codes, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;elixhauser_index&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Elixhauser comorbidities with van Walraven weights (the default).</p>
+<pre data-standalone><code class="language-biolang">elixhauser_index([&quot;I50.9&quot;, &quot;E11.9&quot;, &quot;F32.9&quot;, &quot;I10&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aids: false,
+  alcohol: false,
+  blane: false,
+  carit: false,
+  chf: true,
+  coag: false,
+  conditions: [&quot;chf&quot;, &quot;hypunc&quot;, &quot;diabunc&quot;, &quot;depre&quot;],
+  cpd: false,
+  dane: false,
+  depre: true,
+  diabc: false,
+  diabunc: true,
+  drug: false,
+  fed: false,
+  hypc: false,
+  hypothy: false,
+  hypunc: true,
+  ld: false,
+  lymph: false,
+  metacanc: false,
+  obes: false,
+  ond: false,
+  para: false,
+  pcd: false,
+  psycho: false,
+  pud: false,
+  pvd: false,
+  rf: false,
+  rheumd: false,
+  score: 4,
+  solidtum: false,
+  valv: false,
+  wloss: false
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>weights: &quot;none&quot;</code> counts the comorbidities: 3 here, where the van Walraven score is 4.</p>
+<pre data-standalone><code class="language-biolang">let codes = [&quot;I50.9&quot;, &quot;F32.9&quot;, &quot;I10&quot;]
+{vw: elixhauser_index(codes).score, count: elixhauser_index(codes, {weights: &quot;none&quot;}).score}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{count: 3, vw: 4}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">One row per patient from a long table.</p>
+<pre data-standalone><code class="language-biolang">let dx = table({
+  id: [&quot;p1&quot;, &quot;p1&quot;, &quot;p1&quot;, &quot;p2&quot;, &quot;p2&quot;],
+  code: [&quot;I50.9&quot;, &quot;E66.9&quot;, &quot;F32.9&quot;, &quot;C34.1&quot;, &quot;D50.9&quot;]
+})
+elixhauser_index(dx)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 33 cols
+ id    | chf   | carit | valv  | pcd   | pvd   | hypunc | hypc  | para  | ond   | cpd   | diabunc | diabc | hypothy | rf    | ld    | pud   | aids  | lymph | metacanc | solidtum | rheumd | coag  | obes  | wloss | fed   | blane | dane  | alcohol | drug  | psycho | depre | score
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;   | &lt;int&gt; | &lt;int&gt;   | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;    | &lt;int&gt;    | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;   | &lt;int&gt; | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt;
+ ------+-------+-------+-------+-------+-------+--------+-------+-------+-------+-------+---------+-------+---------+-------+-------+-------+-------+-------+----------+----------+--------+-------+-------+-------+-------+-------+-------+---------+-------+--------+-------+------
+ p1    | 1     | 0     | 0     | 0     | 0     | 0      | 0     | 0     | 0     | 0     | 0       | 0     | 0       | 0     | 0     | 0     | 0     | 0     | 0        | 0        | 0      | 0     | 1     | 0     | 0     | 0     | 0     | 0       | 0     | 0      | 1     | 0    
+ p2    | 0     | 0     | 0     | 0     | 0     | 0      | 0     | 0     | 0     | 0     | 0       | 0     | 0       | 0     | 0     | 0     | 0     | 0     | 0        | 1        | 0      | 0     | 0     | 0     | 0     | 0     | 1     | 0       | 0     | 0      | 0     | 2    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="icd_chapter">
 <h2 class="text-2xl font-bold text-white"><a href="#icd_chapter" class="no-underline"><code>icd_chapter</code></a></h2>
-<pre><code class="language-biolang">icd_chapter(code) → Record|Nil</code></pre>
+<pre><code class="language-text">icd_chapter(code) → Record|Nil</code></pre>
 <p>The ICD-10 chapter of a code: {chapter, roman, title, range}. Covers WHO ICD-10 and ICD-10-CM; nil for codes in no chapter.</p>
 <p><strong>Returns</strong>: <code>Record|Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -120,10 +293,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.icdChapter(code)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;icd_chapter&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The ICD-10 chapter of a code.</p>
+<pre data-standalone><code class="language-biolang">icd_chapter(&quot;E11.9&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chapter: 4,
+  range: &quot;E00-E90&quot;,
+  roman: &quot;IV&quot;,
+  title: &quot;Endocrine, nutritional and metabolic diseases&quot;
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A cancer code falls in chapter II.</p>
+<pre data-standalone><code class="language-biolang">icd_chapter(&quot;C50.9&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chapter: 2, range: &quot;C00-D49&quot;, roman: &quot;II&quot;, title: &quot;Neoplasms&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="icd_match">
 <h2 class="text-2xl font-bold text-white"><a href="#icd_match" class="no-underline"><code>icd_match</code></a></h2>
-<pre><code class="language-biolang">icd_match(code, patterns) → Bool</code></pre>
+<pre><code class="language-text">icd_match(code, patterns) → Bool</code></pre>
 <p>Case definitions: true when a code falls under any prefix (&quot;E11&quot;) or range (&quot;I20-I25&quot;, &quot;E11.0-E11.5&quot;). A list of codes gives a list of Bool.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -136,10 +327,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.icdMatch(code, patterns)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;icd_match&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Does a code fall under a case definition? Prefixes and ranges both work.</p>
+<pre data-standalone><code class="language-biolang">icd_match(&quot;I21.4&quot;, [&quot;I20-I25&quot;, &quot;E11&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of codes gives a list of Bool.</p>
+<pre data-standalone><code class="language-biolang">icd_match([&quot;E11.9&quot;, &quot;E10.1&quot;, &quot;I22.0&quot;, &quot;J45.0&quot;], [&quot;I20-I25&quot;, &quot;E11&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="icd_normalize">
 <h2 class="text-2xl font-bold text-white"><a href="#icd_normalize" class="no-underline"><code>icd_normalize</code></a></h2>
-<pre><code class="language-biolang">icd_normalize(code, options?) → Str|Nil</code></pre>
+<pre><code class="language-text">icd_normalize(code, options?) → Str|Nil</code></pre>
 <p>Clean an ICD-10 code: upper case, no spaces, a dot after the category (&quot;e119&quot; becomes &quot;E11.9&quot;; {dot: false} gives &quot;E119&quot;). nil when it is not ICD-10. Takes a code or a list.</p>
 <p><strong>Returns</strong>: <code>Str|Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -152,6 +356,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.icdNormalize(code, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;icd_normalize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Clean a messy code: upper case, no spaces, a dot after the category.</p>
+<pre data-standalone><code class="language-biolang">icd_normalize(&quot; e119 &quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>E11.9</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>dot: false</code> drops the dot; works on a list too, and gives nil for non-ICD text.</p>
+<pre data-standalone><code class="language-biolang">icd_normalize([&quot;e11.9&quot;, &quot;I 21 4&quot;, &quot;hello&quot;], {dot: false})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;E119&quot;, &quot;I214&quot;, nil]</code></pre>
+</div>
 </section>
       </article>
     </main>

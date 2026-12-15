@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Math</h1>
-<p>33 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>33 builtins of BioLang 1.9.1, 33 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#abs" class="text-violet-400 hover:text-violet-300"><code>abs</code></a></div><div><a href="#acos" class="text-violet-400 hover:text-violet-300"><code>acos</code></a></div><div><a href="#argmax" class="text-violet-400 hover:text-violet-300"><code>argmax</code></a></div><div><a href="#argmin" class="text-violet-400 hover:text-violet-300"><code>argmin</code></a></div><div><a href="#asin" class="text-violet-400 hover:text-violet-300"><code>asin</code></a></div><div><a href="#atan" class="text-violet-400 hover:text-violet-300"><code>atan</code></a></div><div><a href="#atan2" class="text-violet-400 hover:text-violet-300"><code>atan2</code></a></div><div><a href="#ceil" class="text-violet-400 hover:text-violet-300"><code>ceil</code></a></div><div><a href="#choose" class="text-violet-400 hover:text-violet-300"><code>choose</code></a></div><div><a href="#clamp" class="text-violet-400 hover:text-violet-300"><code>clamp</code></a></div><div><a href="#cos" class="text-violet-400 hover:text-violet-300"><code>cos</code></a></div><div><a href="#euler" class="text-violet-400 hover:text-violet-300"><code>euler</code></a></div><div><a href="#exp" class="text-violet-400 hover:text-violet-300"><code>exp</code></a></div><div><a href="#factorial" class="text-violet-400 hover:text-violet-300"><code>factorial</code></a></div><div><a href="#floor" class="text-violet-400 hover:text-violet-300"><code>floor</code></a></div><div><a href="#idiv" class="text-violet-400 hover:text-violet-300"><code>idiv</code></a></div><div><a href="#is_finite" class="text-violet-400 hover:text-violet-300"><code>is_finite</code></a></div><div><a href="#is_nan" class="text-violet-400 hover:text-violet-300"><code>is_nan</code></a></div><div><a href="#log" class="text-violet-400 hover:text-violet-300"><code>log</code></a></div><div><a href="#log10" class="text-violet-400 hover:text-violet-300"><code>log10</code></a></div><div><a href="#log2" class="text-violet-400 hover:text-violet-300"><code>log2</code></a></div><div><a href="#max" class="text-violet-400 hover:text-violet-300"><code>max</code></a></div><div><a href="#min" class="text-violet-400 hover:text-violet-300"><code>min</code></a></div><div><a href="#ode_solve" class="text-violet-400 hover:text-violet-300"><code>ode_solve</code></a></div><div><a href="#pi" class="text-violet-400 hover:text-violet-300"><code>pi</code></a></div><div><a href="#pow" class="text-violet-400 hover:text-violet-300"><code>pow</code></a></div><div><a href="#random" class="text-violet-400 hover:text-violet-300"><code>random</code></a></div><div><a href="#random_int" class="text-violet-400 hover:text-violet-300"><code>random_int</code></a></div><div><a href="#round" class="text-violet-400 hover:text-violet-300"><code>round</code></a></div><div><a href="#sign" class="text-violet-400 hover:text-violet-300"><code>sign</code></a></div><div><a href="#sin" class="text-violet-400 hover:text-violet-300"><code>sin</code></a></div><div><a href="#sqrt" class="text-violet-400 hover:text-violet-300"><code>sqrt</code></a></div><div><a href="#tan" class="text-violet-400 hover:text-violet-300"><code>tan</code></a></div></nav>
 <section class="ref-entry" id="abs">
 <h2 class="text-2xl font-bold text-white"><a href="#abs" class="no-underline"><code>abs</code></a></h2>
-<pre><code class="language-biolang">abs(n) → Int|Float</code></pre>
+<pre><code class="language-text">abs(n) → Int|Float</code></pre>
 <p>Returns the absolute value of a number, keeping its type (an Int stays Int, a Float stays Float).</p>
 <p><strong>Returns</strong>: <code>Int|Float</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#abs">Core Functions</a>.</p>
@@ -73,10 +73,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.abs(n)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;abs&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The distance from zero; an Int stays an Int and a Float stays a Float.</p>
+<pre data-standalone><code class="language-biolang">[abs(-3), abs(-2.5), abs(4)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 2.5, 4]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The size of a log2 fold change regardless of direction.</p>
+<pre data-standalone><code class="language-biolang">let fold = [2.1, -3.4, 0.2, -0.9]
+fold |&gt; map(|x| abs(x))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.1, 3.4, 0.2, 0.9]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="acos">
 <h2 class="text-2xl font-bold text-white"><a href="#acos" class="no-underline"><code>acos</code></a></h2>
-<pre><code class="language-biolang">acos(x) → Float</code></pre>
+<pre><code class="language-text">acos(x) → Float</code></pre>
 <p>Returns the arc cosine of x in radians (NaN when x is outside -1 to 1).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +103,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.acos(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;acos&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The arc cosine in radians: acos(0.5) is pi/3.</p>
+<pre data-standalone><code class="language-biolang">acos(0.5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1.0471975511965979</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Outside -1 to 1 the result is NaN.</p>
+<pre data-standalone><code class="language-biolang">acos(2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>NaN</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="argmax">
 <h2 class="text-2xl font-bold text-white"><a href="#argmax" class="no-underline"><code>argmax</code></a></h2>
-<pre><code class="language-biolang">argmax(x) → Int</code></pre>
+<pre><code class="language-text">argmax(x) → Int</code></pre>
 <p>Position of the largest value, counting from 0.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +132,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.argmax(x)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;argmax&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The 0-based position of the largest value: which sample has the most reads.</p>
+<pre data-standalone><code class="language-biolang">let samples = [&quot;S1&quot;, &quot;S2&quot;, &quot;S3&quot;, &quot;S4&quot;]
+let reads = [1200, 5400, 980, 3100]
+samples[argmax(reads)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>S2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="argmin">
 <h2 class="text-2xl font-bold text-white"><a href="#argmin" class="no-underline"><code>argmin</code></a></h2>
-<pre><code class="language-biolang">argmin(x) → Int</code></pre>
+<pre><code class="language-text">argmin(x) → Int</code></pre>
 <p>Position of the smallest value, counting from 0.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +157,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.argmin(x)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;argmin&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The 0-based position of the smallest value.</p>
+<pre data-standalone><code class="language-biolang">argmin([0.04, 0.001, 0.2, 0.03])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>1</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="asin">
 <h2 class="text-2xl font-bold text-white"><a href="#asin" class="no-underline"><code>asin</code></a></h2>
-<pre><code class="language-biolang">asin(x) → Float</code></pre>
+<pre><code class="language-text">asin(x) → Float</code></pre>
 <p>Returns the arc sine of x in radians (NaN when x is outside -1 to 1).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +180,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.asin(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;asin&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The arc sine in radians: asin(1) is pi/2.</p>
+<pre data-standalone><code class="language-biolang">asin(1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1.5707963267948966</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="atan">
 <h2 class="text-2xl font-bold text-white"><a href="#atan" class="no-underline"><code>atan</code></a></h2>
-<pre><code class="language-biolang">atan(x) → Float</code></pre>
+<pre><code class="language-text">atan(x) → Float</code></pre>
 <p>Returns the arc tangent of x in radians, between -pi/2 and pi/2.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +203,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.atan(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;atan&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The arc tangent in radians: atan(1) is pi/4.</p>
+<pre data-standalone><code class="language-biolang">atan(1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.7853981633974483</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="atan2">
 <h2 class="text-2xl font-bold text-white"><a href="#atan2" class="no-underline"><code>atan2</code></a></h2>
-<pre><code class="language-biolang">atan2(y, x) → Float</code></pre>
+<pre><code class="language-text">atan2(y, x) → Float</code></pre>
 <p>Returns the angle in radians (-pi to pi) of the point (x, y), taking the quadrant from the signs of both arguments.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +226,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.atan2(y, x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;atan2&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The angle of the point (x, y); the signs of both arguments pick the quadrant, so (-1, 1) is 3pi/4 while atan(1 / -1) would be -pi/4.</p>
+<pre data-standalone><code class="language-biolang">[atan2(1, -1), atan(1 / -1)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.356194490192345, -0.7853981633974483]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ceil">
 <h2 class="text-2xl font-bold text-white"><a href="#ceil" class="no-underline"><code>ceil</code></a></h2>
-<pre><code class="language-biolang">ceil(x) → Int</code></pre>
+<pre><code class="language-text">ceil(x) → Int</code></pre>
 <p>Returns the smallest Int greater than or equal to x.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -185,10 +249,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ceil(x)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ceil&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Rounds up to an Int; for negative numbers that is toward zero.</p>
+<pre data-standalone><code class="language-biolang">[ceil(2.1), ceil(-2.1), ceil(3)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, -2, 3]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">How many 100-base windows it takes to cover a 1,050-base region.</p>
+<pre data-standalone><code class="language-biolang">ceil(1050 / 100)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>11</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="choose">
 <h2 class="text-2xl font-bold text-white"><a href="#choose" class="no-underline"><code>choose</code></a></h2>
-<pre><code class="language-biolang">choose(n, k) → Int|Float</code></pre>
+<pre><code class="language-text">choose(n, k) → Int|Float</code></pre>
 <p>Number of ways to choose k items from n. Exact while it fits an integer.</p>
 <p><strong>Returns</strong>: <code>Int|Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -201,10 +278,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.choose(n, k)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;choose&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Ways to pick 2 samples out of 5 for a pairwise comparison.</p>
+<pre data-standalone><code class="language-biolang">choose(5, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>10</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Beyond the integer range the result is a Float.</p>
+<pre data-standalone><code class="language-biolang">choose(100, 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>100891344545564202071714955264.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="clamp">
 <h2 class="text-2xl font-bold text-white"><a href="#clamp" class="no-underline"><code>clamp</code></a></h2>
-<pre><code class="language-biolang">clamp(value, min, max) → Float</code></pre>
+<pre><code class="language-text">clamp(value, min, max) → Float</code></pre>
 <p>Returns value limited to the range min to max, always as a Float.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -217,10 +307,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.clamp(value, min, max)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;clamp&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Keeps a value inside a range; the result is always a Float.</p>
+<pre data-standalone><code class="language-biolang">clamp(15, 0, 10)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>10.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Capping Phred scores at 41.</p>
+<pre data-standalone><code class="language-biolang">[12, 38, 45, 60] |&gt; map(|q| clamp(q, 0, 41))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[12.0, 38.0, 41.0, 41.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cos">
 <h2 class="text-2xl font-bold text-white"><a href="#cos" class="no-underline"><code>cos</code></a></h2>
-<pre><code class="language-biolang">cos(radians) → Float</code></pre>
+<pre><code class="language-text">cos(radians) → Float</code></pre>
 <p>Returns the cosine of an angle given in radians.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -233,10 +336,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cos(radians)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cos&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The cosine of an angle in radians.</p>
+<pre data-standalone><code class="language-biolang">[cos(0), cos(pi())]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, -1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="euler">
 <h2 class="text-2xl font-bold text-white"><a href="#euler" class="no-underline"><code>euler</code></a></h2>
-<pre><code class="language-biolang">euler() → Float</code></pre>
+<pre><code class="language-text">euler() → Float</code></pre>
 <p>Returns Euler's number e (2.718281828...).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -249,10 +359,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.euler()</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;euler&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Euler's number e.</p>
+<pre data-standalone><code class="language-biolang">euler()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>2.718281828459045</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="exp">
 <h2 class="text-2xl font-bold text-white"><a href="#exp" class="no-underline"><code>exp</code></a></h2>
-<pre><code class="language-biolang">exp(x) → Float</code></pre>
+<pre><code class="language-text">exp(x) → Float</code></pre>
 <p>Returns e raised to the power x.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -265,10 +382,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.exp(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;exp&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">e raised to a power.</p>
+<pre data-standalone><code class="language-biolang">[exp(1), exp(0), exp(-1)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.718281828459045, 1.0, 0.36787944117144233]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="factorial">
 <h2 class="text-2xl font-bold text-white"><a href="#factorial" class="no-underline"><code>factorial</code></a></h2>
-<pre><code class="language-biolang">factorial(n) → Int|Float</code></pre>
+<pre><code class="language-text">factorial(n) → Int|Float</code></pre>
 <p>n factorial. Exact up to 20!, a float beyond.</p>
 <p><strong>Returns</strong>: <code>Int|Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -281,10 +405,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.factorial(n)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;factorial&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Exact as an Int up to 20!.</p>
+<pre data-standalone><code class="language-biolang">factorial(5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>120</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Above 20! the result is a Float.</p>
+<pre data-standalone><code class="language-biolang">factorial(25)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>15511210043330986055303168.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="floor">
 <h2 class="text-2xl font-bold text-white"><a href="#floor" class="no-underline"><code>floor</code></a></h2>
-<pre><code class="language-biolang">floor(x) → Int</code></pre>
+<pre><code class="language-text">floor(x) → Int</code></pre>
 <p>Returns the largest Int less than or equal to x.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -297,10 +434,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.floor(x)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;floor&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Rounds down to an Int; for negative numbers that is away from zero.</p>
+<pre data-standalone><code class="language-biolang">[floor(2.9), floor(-2.5), floor(7)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, -3, 7]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="idiv">
 <h2 class="text-2xl font-bold text-white"><a href="#idiv" class="no-underline"><code>idiv</code></a></h2>
-<pre><code class="language-biolang">idiv(a, b) → Int</code></pre>
+<pre><code class="language-text">idiv(a, b) → Int</code></pre>
 <p>Divide two Ints to an Int, rounding toward zero: idiv(7, 2) is 3 and idiv(-7, 2) is -3. <code>/</code> always gives a Float (7 / 2 is 3.5); idiv is for a whole-number quotient, such as a middle index. With %, idiv(a, b) * b + a % b == a.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -313,10 +457,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.idiv(a, b)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;idiv&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Integer division rounding toward zero; <code>/</code> would give a Float.</p>
+<pre data-standalone><code class="language-biolang">[idiv(7, 2), idiv(-7, 2), 7 / 2]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, -3, 3.5]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The middle index of a list.</p>
+<pre data-standalone><code class="language-biolang">let depths = [3, 8, 12, 15, 40]
+depths[idiv(len(depths), 2)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>12</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_finite">
 <h2 class="text-2xl font-bold text-white"><a href="#is_finite" class="no-underline"><code>is_finite</code></a></h2>
-<pre><code class="language-biolang">is_finite(x) → Bool</code></pre>
+<pre><code class="language-text">is_finite(x) → Bool</code></pre>
 <p>Returns true when a number is neither infinite nor NaN (always true for an Int).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -329,10 +487,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isFinite(x)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_finite&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">False for infinity and NaN; an Int is always finite.</p>
+<pre data-standalone><code class="language-biolang">[is_finite(2.5), is_finite(log(0)), is_finite(sqrt(-1)), is_finite(5)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_nan">
 <h2 class="text-2xl font-bold text-white"><a href="#is_nan" class="no-underline"><code>is_nan</code></a></h2>
-<pre><code class="language-biolang">is_nan(x) → Bool</code></pre>
+<pre><code class="language-text">is_nan(x) → Bool</code></pre>
 <p>Returns true when a Float is NaN (always false for an Int).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -345,10 +510,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isNan(x)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_nan&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True only for NaN, such as the square root of a negative number.</p>
+<pre data-standalone><code class="language-biolang">[is_nan(sqrt(-1)), is_nan(log(0)), is_nan(1.5)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="log">
 <h2 class="text-2xl font-bold text-white"><a href="#log" class="no-underline"><code>log</code></a></h2>
-<pre><code class="language-biolang">log(x) → Float</code></pre>
+<pre><code class="language-text">log(x) → Float</code></pre>
 <p>Returns the natural logarithm of x (-inf at 0, NaN for negative x).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -361,10 +533,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.log(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;log&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The natural logarithm.</p>
+<pre data-standalone><code class="language-biolang">[log(euler()), log(1), log(100)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 0.0, 4.605170185988092]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The logarithm of 0 is negative infinity.</p>
+<pre data-standalone><code class="language-biolang">log(0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>-inf</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="log10">
 <h2 class="text-2xl font-bold text-white"><a href="#log10" class="no-underline"><code>log10</code></a></h2>
-<pre><code class="language-biolang">log10(x) → Float</code></pre>
+<pre><code class="language-text">log10(x) → Float</code></pre>
 <p>Returns the base-10 logarithm of x (-inf at 0, NaN for negative x).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -377,10 +562,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.log10(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;log10&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The base-10 logarithm, as used for -log10 p-values.</p>
+<pre data-standalone><code class="language-biolang">let p = [0.05, 0.001, 0.00001]
+p |&gt; map(|x| -log10(x))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.3010299956639813, 3.0, 5.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="log2">
 <h2 class="text-2xl font-bold text-white"><a href="#log2" class="no-underline"><code>log2</code></a></h2>
-<pre><code class="language-biolang">log2(x) → Float</code></pre>
+<pre><code class="language-text">log2(x) → Float</code></pre>
 <p>Returns the base-2 logarithm of x (-inf at 0, NaN for negative x).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -393,10 +586,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.log2(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;log2&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The base-2 logarithm, as used for fold changes.</p>
+<pre data-standalone><code class="language-biolang">let treated = 240.0
+let control = 60.0
+log2(treated / control)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>2.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="max">
 <h2 class="text-2xl font-bold text-white"><a href="#max" class="no-underline"><code>max</code></a></h2>
-<pre><code class="language-biolang">max(values...) → Value</code></pre>
+<pre><code class="language-text">max(values...) → Value</code></pre>
 <p>Returns the largest element of a list, or of the arguments when given several; Int and Float compare together and strings compare alphabetically. Errors when empty.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#max">Core Functions</a>.</p>
@@ -410,10 +612,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.max(values, [more])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;max&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The largest element of a list.</p>
+<pre data-standalone><code class="language-biolang">max([3, 9.5, 2])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>9.5</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The largest of several arguments; Int and Float compare together.</p>
+<pre data-standalone><code class="language-biolang">max(3, 7.5, 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>7.5</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Strings compare alphabetically.</p>
+<pre data-standalone><code class="language-biolang">max([&quot;BRCA1&quot;, &quot;TP53&quot;, &quot;EGFR&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>TP53</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="min">
 <h2 class="text-2xl font-bold text-white"><a href="#min" class="no-underline"><code>min</code></a></h2>
-<pre><code class="language-biolang">min(values...) → Value</code></pre>
+<pre><code class="language-text">min(values...) → Value</code></pre>
 <p>Returns the smallest element of a list, or of the arguments when given several; Int and Float compare together and strings compare alphabetically. Errors when empty.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#min">Core Functions</a>.</p>
@@ -427,10 +648,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.min(values, [more])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;min&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The smallest element of a list.</p>
+<pre data-standalone><code class="language-biolang">min([0.04, 0.001, 0.2])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.001</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The smallest of several arguments.</p>
+<pre data-standalone><code class="language-biolang">min(30, 12, 41)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>12</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ode_solve">
 <h2 class="text-2xl font-bold text-white"><a href="#ode_solve" class="no-underline"><code>ode_solve</code></a></h2>
-<pre><code class="language-biolang">ode_solve(f, y0, t_span) → Record{t, y}</code></pre>
+<pre><code class="language-text">ode_solve(f, y0, t_span) → Record{t, y}</code></pre>
 <p>Integrates dy/dt = f(t, y) with fixed-step RK4 from y0 over t_span [start, end] or [start, end, dt] (default 100 steps), returning times t and values y (one list per variable when y0 has several).</p>
 <p><strong>Returns</strong>: <code>Record{t, y}</code>.</p>
 <table class="ref-calls not-prose">
@@ -443,10 +677,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.odeSolve(f, y0, tSpan)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ode_solve&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Exponential decay dy/dt = -0.5y from 100, with a step of 1 given as the third item of the time span.</p>
+<pre data-standalone><code class="language-biolang">ode_solve(|t, y| [-0.5 * y[0]], 100.0, [0, 4, 1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  t: [0.0, 1.0, 2.0, 3.0, 4.0],
+  y: [100.0, 60.677083333333336, 36.81708441840278, 22.339532993457937, 13.554977050717966]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Without a step the span is split into 100 steps; the last value is close to 100 * e^-2.</p>
+<pre data-standalone><code class="language-biolang">let sol = ode_solve(|t, y| [-0.5 * y[0]], 100.0, [0, 4])
+[len(sol.t), last(sol.y), 100 * exp(-2)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[101, 13.533528360357364, 13.53352832366127]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Two variables: a harmonic oscillator, y'' = -y written as y0' = y1, y1' = -y0. y holds one list per variable.</p>
+<pre data-standalone><code class="language-biolang">ode_solve(|t, y| [y[1], -y[0]], [1.0, 0.0], [0, 1, 0.5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  t: [0.0, 0.5, 1.0],
+  y: [
+    [1.0, 0.8776041666666666, 0.54058837890625],
+    [0.0, -0.47916666666666663, -0.8410373263888888]
+  ]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pi">
 <h2 class="text-2xl font-bold text-white"><a href="#pi" class="no-underline"><code>pi</code></a></h2>
-<pre><code class="language-biolang">pi() → Float</code></pre>
+<pre><code class="language-text">pi() → Float</code></pre>
 <p>Returns the constant pi (3.14159265...).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -459,10 +722,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pi()</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pi&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The constant pi.</p>
+<pre data-standalone><code class="language-biolang">pi()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>3.141592653589793</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The area of a circle of radius 2.</p>
+<pre data-standalone><code class="language-biolang">pi() * pow(2, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>12.566370614359172</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pow">
 <h2 class="text-2xl font-bold text-white"><a href="#pow" class="no-underline"><code>pow</code></a></h2>
-<pre><code class="language-biolang">pow(base, exponent) → Float</code></pre>
+<pre><code class="language-text">pow(base, exponent) → Float</code></pre>
 <p>Returns base raised to the power exponent, as a Float.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -475,10 +751,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pow(baseArg, exponent)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pow&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A power, always as a Float, even for whole numbers.</p>
+<pre data-standalone><code class="language-biolang">pow(2, 10)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1024.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Negative and fractional exponents.</p>
+<pre data-standalone><code class="language-biolang">[pow(10, -3), pow(9, 0.5)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.001, 3.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="random">
 <h2 class="text-2xl font-bold text-white"><a href="#random" class="no-underline"><code>random</code></a></h2>
-<pre><code class="language-biolang">random() → Float</code></pre>
+<pre><code class="language-text">random() → Float</code></pre>
 <p>Returns a pseudo-random Float in [0, 1); call set_seed first for a repeatable sequence.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -491,10 +780,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.random()</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;random&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A pseudo-random Float in [0, 1); set_seed makes the draws repeatable.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+[random(), random(), random()]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.981647092745951, 0.37027144205567675, 0.4073570105249572]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="random_int">
 <h2 class="text-2xl font-bold text-white"><a href="#random_int" class="no-underline"><code>random_int</code></a></h2>
-<pre><code class="language-biolang">random_int(lo, hi) → Int</code></pre>
+<pre><code class="language-text">random_int(lo, hi) → Int</code></pre>
 <p>Returns a pseudo-random Int from lo up to but not including hi (lo must be less than hi); set_seed makes it repeatable.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -507,10 +804,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.randomInt(lo, hi)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;random_int&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A die roll: from 1 up to but not including 7.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+range(5) |&gt; map(|i| random_int(1, 7))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[5, 3, 1, 6, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="round">
 <h2 class="text-2xl font-bold text-white"><a href="#round" class="no-underline"><code>round</code></a></h2>
-<pre><code class="language-biolang">round(n, digits?) → Int|Float</code></pre>
+<pre><code class="language-text">round(n, digits?) → Int|Float</code></pre>
 <p>Round to digits decimal places. With no digits, round to the nearest whole number and return an Int; halves round away from zero. The exact stored value decides: 2.675 is stored as 2.67499..., so round(2.675, 2) is 2.67.</p>
 <p><strong>Returns</strong>: <code>Int|Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -523,10 +828,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.round(n, [digits])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;round&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Without digits, the nearest Int; halves round away from zero.</p>
+<pre data-standalone><code class="language-biolang">[round(2.5), round(-2.5), round(2.4)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, -3, 2]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With digits, a Float rounded to that many decimal places.</p>
+<pre data-standalone><code class="language-biolang">round(3.14159, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>3.142</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The stored value decides: 2.675 is really 2.67499…, so it rounds down.</p>
+<pre data-standalone><code class="language-biolang">round(2.675, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>2.67</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sign">
 <h2 class="text-2xl font-bold text-white"><a href="#sign" class="no-underline"><code>sign</code></a></h2>
-<pre><code class="language-biolang">sign(x) → Int|Float</code></pre>
+<pre><code class="language-text">sign(x) → Int|Float</code></pre>
 <p>Returns -1, 0 or 1 by the sign of x: an Int for an Int argument, a Float for a Float (NaN stays NaN).</p>
 <p><strong>Returns</strong>: <code>Int|Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -539,13 +863,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sign(x)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sign&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">-1, 0 or 1; an Int for an Int and a Float for a Float.</p>
+<pre data-standalone><code class="language-biolang">[sign(-4), sign(0), sign(9)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[-1, 0, 1]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The direction of each fold change.</p>
+<pre data-standalone><code class="language-biolang">[2.1, -3.4, 0.7] |&gt; map(|x| sign(x))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, -1.0, 1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sin">
 <h2 class="text-2xl font-bold text-white"><a href="#sin" class="no-underline"><code>sin</code></a></h2>
-<pre><code class="language-biolang">sin(radians) → Float</code></pre>
+<pre><code class="language-text">sin(radians) → Float</code></pre>
 <p>Returns the sine of an angle given in radians.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
-<p class="text-sm">Guide: <a href="../builtins/visualization.html">ASCII Plots</a>.</p>
 <table class="ref-calls not-prose">
 <tr data-lang="python"><th scope="row">Python</th><td><code>bl.sin(radians)</code></td></tr>
 <tr data-lang="r"><th scope="row">R</th><td><code>bl$sin(radians)</code></td></tr>
@@ -556,10 +892,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sin(radians)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sin&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The sine of an angle in radians.</p>
+<pre data-standalone><code class="language-biolang">sin(pi() / 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sqrt">
 <h2 class="text-2xl font-bold text-white"><a href="#sqrt" class="no-underline"><code>sqrt</code></a></h2>
-<pre><code class="language-biolang">sqrt(x) → Float</code></pre>
+<pre><code class="language-text">sqrt(x) → Float</code></pre>
 <p>Returns the square root of x (NaN for negative x).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -572,10 +915,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sqrt(x)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sqrt&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The square root as a Float.</p>
+<pre data-standalone><code class="language-biolang">sqrt(16)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>4.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The standard error of a mean: the standard deviation over the square root of n.</p>
+<pre data-standalone><code class="language-biolang">let sd = 4.2
+let n = 25
+sd / sqrt(n)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.8400000000000001</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A negative number gives NaN.</p>
+<pre data-standalone><code class="language-biolang">sqrt(-1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>NaN</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tan">
 <h2 class="text-2xl font-bold text-white"><a href="#tan" class="no-underline"><code>tan</code></a></h2>
-<pre><code class="language-biolang">tan(radians) → Float</code></pre>
+<pre><code class="language-text">tan(radians) → Float</code></pre>
 <p>Returns the tangent of an angle given in radians.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -588,6 +952,13 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tan(radians)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tan&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The tangent of an angle in radians; tan(pi/4) is 1 up to rounding.</p>
+<pre data-standalone><code class="language-biolang">tan(pi() / 4)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.9999999999999999</code></pre>
+</div>
 </section>
       </article>
     </main>

@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Peaks, chromatin, methylation and Hi-C</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <strong>Peaks, chromatin, methylation and Hi-C</strong>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>24 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>24 builtins of BioLang 1.9.1, 24 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#annotate_peaks" class="text-violet-400 hover:text-violet-300"><code>annotate_peaks</code></a></div><div><a href="#atac_filter_peaks" class="text-violet-400 hover:text-violet-300"><code>atac_filter_peaks</code></a></div><div><a href="#atac_qc" class="text-violet-400 hover:text-violet-300"><code>atac_qc</code></a></div><div><a href="#beta_to_mvalue" class="text-violet-400 hover:text-violet-300"><code>beta_to_mvalue</code></a></div><div><a href="#consensus_peaks" class="text-violet-400 hover:text-violet-300"><code>consensus_peaks</code></a></div><div><a href="#conservation_scores" class="text-violet-400 hover:text-violet-300"><code>conservation_scores</code></a></div><div><a href="#contact_map" class="text-violet-400 hover:text-violet-300"><code>contact_map</code></a></div><div><a href="#differential_methylation" class="text-violet-400 hover:text-violet-300"><code>differential_methylation</code></a></div><div><a href="#distance_decay" class="text-violet-400 hover:text-violet-300"><code>distance_decay</code></a></div><div><a href="#dmr_find" class="text-violet-400 hover:text-violet-300"><code>dmr_find</code></a></div><div><a href="#epigenetic_age" class="text-violet-400 hover:text-violet-300"><code>epigenetic_age</code></a></div><div><a href="#expected_contacts" class="text-violet-400 hover:text-violet-300"><code>expected_contacts</code></a></div><div><a href="#fragment_size_dist" class="text-violet-400 hover:text-violet-300"><code>fragment_size_dist</code></a></div><div><a href="#frip_score" class="text-violet-400 hover:text-violet-300"><code>frip_score</code></a></div><div><a href="#ice_normalize" class="text-violet-400 hover:text-violet-300"><code>ice_normalize</code></a></div><div><a href="#insulation_score" class="text-violet-400 hover:text-violet-300"><code>insulation_score</code></a></div><div><a href="#merge_peaks" class="text-violet-400 hover:text-violet-300"><code>merge_peaks</code></a></div><div><a href="#mvalue_to_beta" class="text-violet-400 hover:text-violet-300"><code>mvalue_to_beta</code></a></div><div><a href="#nfr_enrichment" class="text-violet-400 hover:text-violet-300"><code>nfr_enrichment</code></a></div><div><a href="#nucleosome_fractions" class="text-violet-400 hover:text-violet-300"><code>nucleosome_fractions</code></a></div><div><a href="#peak_annotation" class="text-violet-400 hover:text-violet-300"><code>peak_annotation</code></a></div><div><a href="#tad_boundaries" class="text-violet-400 hover:text-violet-300"><code>tad_boundaries</code></a></div><div><a href="#tss_enrichment" class="text-violet-400 hover:text-violet-300"><code>tss_enrichment</code></a></div><div><a href="#tss_enrichment_score" class="text-violet-400 hover:text-violet-300"><code>tss_enrichment_score</code></a></div></nav>
 <section class="ref-entry" id="annotate_peaks">
 <h2 class="text-2xl font-bold text-white"><a href="#annotate_peaks" class="no-underline"><code>annotate_peaks</code></a></h2>
-<pre><code class="language-biolang">annotate_peaks(peaks, annotation) → Table</code></pre>
+<pre><code class="language-text">annotate_peaks(peaks, annotation) → Table</code></pre>
 <p>Adds nearest_gene_id, nearest_gene_name, distance_to_gene, distance_to_tss and annotation (Promoter within 2 kb of the TSS, Intragenic, Distal) to each peak, using the gene whose strand-aware TSS is nearest the peak midpoint; nil when no gene shares the chromosome.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.annotatePeaks(peaks, annotation)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;annotate_peaks&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The nearest gene of each peak and whether the peak is in its promoter, inside it or distal.</p>
+<pre data-standalone><code class="language-biolang">let peaks = table([{chrom: &quot;chr1&quot;, start: 900, end: 1100}, {chrom: &quot;chr1&quot;, start: 1600, end: 1700}, {chrom: &quot;chr1&quot;, start: 9000, end: 9200}, {chrom: &quot;chr3&quot;, start: 100, end: 200}])
+annotate_peaks(peaks, parse_gtf(read_text(&quot;bio-files-genes.gtf&quot;)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 8 cols
+ chrom | start | end   | nearest_gene_id | nearest_gene_name | distance_to_gene | distance_to_tss | annotation
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;           | &lt;str&gt;             | &lt;int&gt;            | &lt;int&gt;           | &lt;str&gt;     
+ ------+-------+-------+-----------------+-------------------+------------------+-----------------+-----------
+ chr1  | 900   | 1100  | G1              | ALPHA             | 0                | 0               | Promoter  
+ chr1  | 1600  | 1700  | G1              | ALPHA             | 0                | 650             | Promoter  
+ chr1  | 9000  | 9200  | G2              | BETA              | 4800             | 4900            | Distal    
+ chr3  | 100   | 200   | nil             | nil               | nil              | nil             | nil       
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="atac_filter_peaks">
 <h2 class="text-2xl font-bold text-white"><a href="#atac_filter_peaks" class="no-underline"><code>atac_filter_peaks</code></a></h2>
-<pre><code class="language-biolang">atac_filter_peaks(peaks, min_width=20, max_width=10000, blacklist?, standard_chromosomes=true) → Table</code></pre>
+<pre><code class="language-text">atac_filter_peaks(peaks, min_width=20, max_width=10000, blacklist?, standard_chromosomes=true) → Table</code></pre>
 <p>Keeps peaks whose width (end - start) is strictly between min_width and max_width, that lie on human standard chromosomes (1-22, X, Y, M) unless standard_chromosomes is false, and that overlap no blacklist interval.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +105,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.atacFilterPeaks(peaks, [minWidth, maxWidth, blacklist, standardChromosomes])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;atac_filter_peaks&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Drops a peak that is too narrow, one that is too wide and one on a non-standard contig.</p>
+<pre data-standalone><code class="language-biolang">let peaks = table([{chrom: &quot;chr1&quot;, start: 100, end: 400}, {chrom: &quot;chr1&quot;, start: 1000, end: 1010}, {chrom: &quot;chr2&quot;, start: 0, end: 20000}, {chrom: &quot;chrUn_KI270302v1&quot;, start: 50, end: 300}, {chrom: &quot;chrX&quot;, start: 700, end: 950}])
+atac_filter_peaks(peaks)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ chrom | start | end  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt;
+ ------+-------+------
+ chr1  | 100   | 400  
+ chrX  | 700   | 950  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A blacklist removes the peaks that overlap it; <code>standard_chromosomes: false</code> keeps other contigs.</p>
+<pre data-standalone><code class="language-biolang">let peaks = table([{chrom: &quot;chr1&quot;, start: 100, end: 400}, {chrom: &quot;chr1&quot;, start: 1000, end: 1010}, {chrom: &quot;chr2&quot;, start: 0, end: 20000}, {chrom: &quot;chrUn_KI270302v1&quot;, start: 50, end: 300}, {chrom: &quot;chrX&quot;, start: 700, end: 950}])
+let blacklist = table([{chrom: &quot;chrX&quot;, start: 800, end: 900}])
+atac_filter_peaks(peaks, 20, 10000, blacklist, false)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ chrom            | start | end  
+ &lt;str&gt;            | &lt;int&gt; | &lt;int&gt;
+ -----------------+-------+------
+ chr1             | 100   | 400  
+ chrUn_KI270302v1 | 50    | 300  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="atac_qc">
 <h2 class="text-2xl font-bold text-white"><a href="#atac_qc" class="no-underline"><code>atac_qc</code></a></h2>
-<pre><code class="language-biolang">atac_qc(lengths) → Record{n_fragments, nfr_fraction, mono_fraction, nfr_enrichment, median_fragment_size, fraction_large}</code></pre>
+<pre><code class="language-text">atac_qc(lengths) → Record{n_fragments, nfr_fraction, mono_fraction, nfr_enrichment, median_fragment_size, fraction_large}</code></pre>
 <p>Summarises a list of fragment lengths: count, fraction under 150 bp (NFR) and 150-299 bp (mono), the NFR/mono ratio, the median length and the fraction of 500 bp or longer.</p>
 <p><strong>Returns</strong>: <code>Record{n_fragments, nfr_fraction, mono_fraction, nfr_enrichment, median_fragment_size, fraction_large}</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +149,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.atacQc(lengths)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;atac_qc&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Fragment-length QC of an ATAC-seq library.</p>
+<pre data-standalone><code class="language-biolang">atac_qc([45, 60, 80, 95, 120, 140, 160, 190, 210, 250, 320, 380, 420, 520, 700])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  fraction_large: 0.13333333333333333,
+  median_fragment_size: 190.0,
+  mono_fraction: 0.26666666666666666,
+  n_fragments: 15,
+  nfr_enrichment: 1.5,
+  nfr_fraction: 0.4
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="beta_to_mvalue">
 <h2 class="text-2xl font-bold text-white"><a href="#beta_to_mvalue" class="no-underline"><code>beta_to_mvalue</code></a></h2>
-<pre><code class="language-biolang">beta_to_mvalue(betas) → List[Float]</code></pre>
+<pre><code class="language-text">beta_to_mvalue(betas) → List[Float]</code></pre>
 <p>Converts methylation beta values to M-values, log2(beta / (1 - beta)), clamping beta to [1e-6, 1 - 1e-6] first.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +179,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.betaToMvalue(betas)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;beta_to_mvalue&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Beta values to M-values; 0.5 is 0.</p>
+<pre data-standalone><code class="language-biolang">beta_to_mvalue([0.1, 0.5, 0.8, 0.99])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[-3.169925001442312, 0.0, 2.0000000000000004, 6.629356620079609]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="consensus_peaks">
 <h2 class="text-2xl font-bold text-white"><a href="#consensus_peaks" class="no-underline"><code>consensus_peaks</code></a></h2>
-<pre><code class="language-biolang">consensus_peaks(peak_tables, min_samples=2) → Table</code></pre>
+<pre><code class="language-text">consensus_peaks(peak_tables, min_samples=2) → Table</code></pre>
 <p>Merges the peaks of a list of tables and keeps merged regions overlapped by peaks in at least min_samples samples (capped at the number of samples), returning chrom, start, end, n_samples.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +202,40 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.consensusPeaks(peakTables, [minSamples])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;consensus_peaks&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Regions found in at least two of three samples.</p>
+<pre data-standalone><code class="language-biolang">let a = table([{chrom: &quot;chr1&quot;, start: 100, end: 200}, {chrom: &quot;chr1&quot;, start: 500, end: 600}])
+let b = table([{chrom: &quot;chr1&quot;, start: 150, end: 250}, {chrom: &quot;chr1&quot;, start: 900, end: 950}])
+let c = table([{chrom: &quot;chr1&quot;, start: 180, end: 220}, {chrom: &quot;chr1&quot;, start: 550, end: 650}])
+consensus_peaks([a, b, c])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ chrom | start | end   | n_samples
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;    
+ ------+-------+-------+----------
+ chr1  | 100   | 250   | 3        
+ chr1  | 500   | 650   | 2        
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>min_samples</code> 3 keeps only the region all three share.</p>
+<pre data-standalone><code class="language-biolang">let a = table([{chrom: &quot;chr1&quot;, start: 100, end: 200}, {chrom: &quot;chr1&quot;, start: 500, end: 600}])
+let b = table([{chrom: &quot;chr1&quot;, start: 150, end: 250}, {chrom: &quot;chr1&quot;, start: 900, end: 950}])
+let c = table([{chrom: &quot;chr1&quot;, start: 180, end: 220}, {chrom: &quot;chr1&quot;, start: 550, end: 650}])
+consensus_peaks([a, b, c], 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ chrom | start | end   | n_samples
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;    
+ ------+-------+-------+----------
+ chr1  | 100   | 250   | 3        
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="conservation_scores">
 <h2 class="text-2xl font-bold text-white"><a href="#conservation_scores" class="no-underline"><code>conservation_scores</code></a></h2>
-<pre><code class="language-biolang">conservation_scores(alignment) → List[Float]</code></pre>
+<pre><code class="language-text">conservation_scores(alignment) → List[Float]</code></pre>
 <p>Returns one conservation score per column of an alignment (msa or read_alignment result, read_fasta table, or list of gapped strings): 1 - Shannon entropy / log2(distinct residues), gaps (- and .) ignored, 1.0 for a single residue and 0.0 for an all-gap column.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/alignment.html#conservation_scores">Sequence Alignment</a>.</p>
@@ -154,10 +249,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.conservationScores(alignment)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;conservation_scores&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">One score per column of an alignment: 1 where every sequence agrees.</p>
+<pre data-standalone><code class="language-biolang">conservation_scores([&quot;ACDEFG&quot;, &quot;ACDEYG&quot;, &quot;ACNEFA&quot;, &quot;AC-EFG&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 1.0, 0.08170416594551044, 1.0, 0.18872187554086717, 0.18872187554086717]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An alignment read from a Stockholm file.</p>
+<pre data-standalone><code class="language-biolang">conservation_scores(read_alignment(&quot;bio-files-family.sto&quot;)) |&gt; map(|x| round(x, 3))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 1.0, 0.082, 1.0, 0.082, 1.0, 1.0, 1.0, 1.0, 0.082]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="contact_map">
 <h2 class="text-2xl font-bold text-white"><a href="#contact_map" class="no-underline"><code>contact_map</code></a></h2>
-<pre><code class="language-biolang">contact_map(coords, cutoff=8.0) → Table</code></pre>
+<pre><code class="language-text">contact_map(coords, cutoff=8.0) → Table</code></pre>
 <p>Returns every pair of points within cutoff (default 8 angstroms) as i, j (0-based, i &lt; j) and distance; coords is a list of [x, y, z] or a table with x, y, z columns.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html">Protein Structures</a>.</p>
@@ -171,10 +279,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.contactMap(coords, [cutoff])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;contact_map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Pairs of points closer than 8 angstroms.</p>
+<pre data-standalone><code class="language-biolang">contact_map([[0, 0, 0], [3.8, 0, 0], [7.6, 0, 0], [11.4, 0, 0], [3.8, 5, 0]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 8 rows x 3 cols
+ i     | j     | distance          
+ &lt;int&gt; | &lt;int&gt; | &lt;dbl&gt;             
+ ------+-------+-------------------
+ 0     | 1     | 3.8               
+ 0     | 2     | 7.6               
+ 0     | 4     | 6.2801273872430325
+ 1     | 2     | 3.8               
+ 1     | 3     | 7.6000000000000005
+ 1     | 4     | 5.0               
+ 2     | 3     | 3.8000000000000007
+ 2     | 4     | 6.2801273872430325
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A <code>cutoff</code> of 5 keeps only the closest pairs.</p>
+<pre data-standalone><code class="language-biolang">contact_map([[0, 0, 0], [3.8, 0, 0], [7.6, 0, 0], [11.4, 0, 0], [3.8, 5, 0]], 5.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ i     | j     | distance          
+ &lt;int&gt; | &lt;int&gt; | &lt;dbl&gt;             
+ ------+-------+-------------------
+ 0     | 1     | 3.8               
+ 1     | 2     | 3.8               
+ 1     | 4     | 5.0               
+ 2     | 3     | 3.8000000000000007
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="differential_methylation">
 <h2 class="text-2xl font-bold text-white"><a href="#differential_methylation" class="no-underline"><code>differential_methylation</code></a></h2>
-<pre><code class="language-biolang">differential_methylation(beta_matrix, group_a, group_b) → Table</code></pre>
+<pre><code class="language-text">differential_methylation(beta_matrix, group_a, group_b) → Table</code></pre>
 <p>Runs a Welch t-test per CpG (rows) between two groups of 0-based sample column indices and returns cpg_idx, mean_a, mean_b, delta_beta, t_stat, p_value.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -187,10 +328,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.differentialMethylation(betaMatrix, groupA, groupB)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;differential_methylation&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A Welch t-test per CpG (row) between samples 0-2 and 3-5.</p>
+<pre data-standalone><code class="language-biolang">let betas = [[0.10, 0.12, 0.09, 0.70, 0.75, 0.72], [0.50, 0.52, 0.49, 0.51, 0.48, 0.50], [0.80, 0.82, 0.79, 0.30, 0.28, 0.35]]
+differential_methylation(betas, [0, 1, 2], [3, 4, 5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 6 cols
+ cpg_idx | mean_a              | mean_b              | delta_beta           | t_stat             | p_value                
+ &lt;int&gt;   | &lt;dbl&gt;               | &lt;dbl&gt;               | &lt;dbl&gt;                | &lt;dbl&gt;              | &lt;dbl&gt;                  
+ --------+---------------------+---------------------+----------------------+--------------------+------------------------
+ 0       | 0.10333333333333333 | 0.7233333333333333  | -0.6199999999999999  | -36.4776011357022  | 0.000020532859787734975
+ 1       | 0.5033333333333333  | 0.49666666666666665 | 0.006666666666666654 | 0.5345224838248472 | 0.6213082950374992     
+ 2       | 0.8033333333333333  | 0.31                | 0.49333333333333335  | 21.821409510924795 | 0.00041299577331375546 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="distance_decay">
 <h2 class="text-2xl font-bold text-white"><a href="#distance_decay" class="no-underline"><code>distance_decay</code></a></h2>
-<pre><code class="language-biolang">distance_decay(contacts) → Table</code></pre>
+<pre><code class="language-text">distance_decay(contacts) → Table</code></pre>
 <p>Returns the mean contact at each diagonal offset of a square contact-matrix table, as columns distance (in bins) and mean_contact.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -203,10 +359,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.distanceDecay(contacts)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;distance_decay&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The mean contact at each distance from the diagonal.</p>
+<pre data-standalone><code class="language-biolang">let contacts = table({b0: [10.0, 4.0, 1.0, 0.5], b1: [4.0, 20.0, 6.0, 1.0], b2: [1.0, 6.0, 12.0, 3.0], b3: [0.5, 1.0, 3.0, 8.0]})
+distance_decay(contacts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 2 cols
+ distance | mean_contact     
+ &lt;int&gt;    | &lt;dbl&gt;            
+ ---------+------------------
+ 0        | 12.5             
+ 1        | 4.333333333333333
+ 2        | 1.0              
+ 3        | 0.5              
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="dmr_find">
 <h2 class="text-2xl font-bold text-white"><a href="#dmr_find" class="no-underline"><code>dmr_find</code></a></h2>
-<pre><code class="language-biolang">dmr_find(beta_matrix, group_a, group_b, min_cpgs=3) → Table</code></pre>
+<pre><code class="language-text">dmr_find(beta_matrix, group_a, group_b, min_cpgs=3) → Table</code></pre>
 <p>Finds runs of at least min_cpgs consecutive CpG rows whose group mean beta difference (a - b) is at least 0.1 in the same direction; returns start_idx, end_idx (0-based, inclusive), n_cpgs, mean_delta, direction (hyper/hypo).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -219,10 +391,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dmrFind(betaMatrix, groupA, groupB, [minCpgs])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;dmr_find&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Runs of at least three CpGs that differ by 0.1 or more in the same direction.</p>
+<pre data-standalone><code class="language-biolang">let betas = [[0.50, 0.50, 0.50, 0.50], [0.10, 0.12, 0.70, 0.72], [0.15, 0.10, 0.65, 0.70], [0.20, 0.18, 0.80, 0.75], [0.50, 0.52, 0.49, 0.51], [0.90, 0.88, 0.40, 0.42], [0.85, 0.90, 0.30, 0.35]]
+dmr_find(betas, [0, 1], [2, 3])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 5 cols
+ start_idx | end_idx | n_cpgs | mean_delta          | direction
+ &lt;int&gt;     | &lt;int&gt;   | &lt;int&gt;  | &lt;dbl&gt;               | &lt;str&gt;    
+ ----------+---------+--------+---------------------+----------
+ 1         | 3       | 3      | -0.5783333333333333 | hypo     
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With <code>min_cpgs</code> 2 the shorter run of two is found too.</p>
+<pre data-standalone><code class="language-biolang">let betas = [[0.50, 0.50, 0.50, 0.50], [0.10, 0.12, 0.70, 0.72], [0.15, 0.10, 0.65, 0.70], [0.20, 0.18, 0.80, 0.75], [0.50, 0.52, 0.49, 0.51], [0.90, 0.88, 0.40, 0.42], [0.85, 0.90, 0.30, 0.35]]
+dmr_find(betas, [0, 1], [2, 3], 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 5 cols
+ start_idx | end_idx | n_cpgs | mean_delta          | direction
+ &lt;int&gt;     | &lt;int&gt;   | &lt;int&gt;  | &lt;dbl&gt;               | &lt;str&gt;    
+ ----------+---------+--------+---------------------+----------
+ 1         | 3       | 3      | -0.5783333333333333 | hypo     
+ 5         | 6       | 2      | 0.515               | hyper    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="epigenetic_age">
 <h2 class="text-2xl font-bold text-white"><a href="#epigenetic_age" class="no-underline"><code>epigenetic_age</code></a></h2>
-<pre><code class="language-biolang">epigenetic_age(beta_matrix, cpg_ids) → error (no clock ships with BioLang)</code></pre>
+<pre><code class="language-text">epigenetic_age(beta_matrix, cpg_ids) → error (no clock ships with BioLang)</code></pre>
 <p>Not available: BioLang ships no epigenetic clock's coefficients, and this raises an error rather than return an age from made-up weights.</p>
 <p><strong>Returns</strong>: <code>error (no clock ships with BioLang)</code>.</p>
 <table class="ref-calls not-prose">
@@ -235,10 +433,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.epigeneticAge(betaMatrix, cpgIds)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;epigenetic_age&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">No epigenetic clock ships with BioLang, so this is always an error; the message says so.</p>
+<pre data-standalone><code class="language-biolang">try { epigenetic_age([[0.5, 0.6]], [&quot;cg00000029&quot;, &quot;cg00000108&quot;]) } catch e { e }</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>epigenetic_age() is not available: BioLang does not ship an epigenetic clock's coefficients, and the ages it used to return came from made-up weights. Use a clock package such as R's methylclock or dnaMethyAge, or apply a published clock's coefficients to your betas yourself</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="expected_contacts">
 <h2 class="text-2xl font-bold text-white"><a href="#expected_contacts" class="no-underline"><code>expected_contacts</code></a></h2>
-<pre><code class="language-biolang">expected_contacts(contacts) → Table</code></pre>
+<pre><code class="language-text">expected_contacts(contacts) → Table</code></pre>
 <p>Returns a contact-matrix table of the same shape in which each cell holds the mean contact at its diagonal distance (the distance-decay expectation).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -251,10 +456,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.expectedContacts(contacts)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;expected_contacts&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Each cell replaced by the mean contact at its distance from the diagonal.</p>
+<pre data-standalone><code class="language-biolang">let contacts = table({b0: [10.0, 4.0, 1.0], b1: [4.0, 20.0, 6.0], b2: [1.0, 6.0, 12.0]})
+expected_contacts(contacts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ b0    | b1    | b2   
+ &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt;
+ ------+-------+------
+ 14.0  | 5.0   | 1.0  
+ 5.0   | 14.0  | 5.0  
+ 1.0   | 5.0   | 14.0 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="fragment_size_dist">
 <h2 class="text-2xl font-bold text-white"><a href="#fragment_size_dist" class="no-underline"><code>fragment_size_dist</code></a></h2>
-<pre><code class="language-biolang">fragment_size_dist(lengths) → Table</code></pre>
+<pre><code class="language-text">fragment_size_dist(lengths) → Table</code></pre>
 <p>Bins fragment lengths into 10 bp bins from 0 to 1000 plus one overflow bin for 1000 and longer, returning bin_start, bin_end, count and fraction.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -267,10 +487,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.fragmentSizeDist(lengths)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;fragment_size_dist&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Fragment lengths in 10 bp bins; only the bins that hold fragments are shown.</p>
+<pre data-standalone><code class="language-biolang">fragment_size_dist([45, 48, 60, 62, 65, 180, 185, 190, 360, 1200]) |&gt; filter(|r| r.count &gt; 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 4 cols
+ bin_start | bin_end             | count | fraction
+ &lt;int&gt;     | &lt;int&gt;               | &lt;int&gt; | &lt;dbl&gt;   
+ ----------+---------------------+-------+---------
+ 40        | 50                  | 2     | 0.2     
+ 60        | 70                  | 3     | 0.3     
+ 180       | 190                 | 2     | 0.2     
+ 190       | 200                 | 1     | 0.1     
+ 360       | 370                 | 1     | 0.1     
+ 1000      | 9223372036854775807 | 1     | 0.1     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="frip_score">
 <h2 class="text-2xl font-bold text-white"><a href="#frip_score" class="no-underline"><code>frip_score</code></a></h2>
-<pre><code class="language-biolang">frip_score(reads_in_peaks, total_reads) → Float</code></pre>
+<pre><code class="language-text">frip_score(reads_in_peaks, total_reads) → Float</code></pre>
 <p>Fraction of reads in peaks: reads_in_peaks divided by total_reads.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -283,10 +520,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.fripScore(readsInPeaks, totalReads)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;frip_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The fraction of reads in peaks.</p>
+<pre data-standalone><code class="language-biolang">frip_score(3200000, 20000000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.16</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ice_normalize">
 <h2 class="text-2xl font-bold text-white"><a href="#ice_normalize" class="no-underline"><code>ice_normalize</code></a></h2>
-<pre><code class="language-biolang">ice_normalize(contacts) → Table</code></pre>
+<pre><code class="language-text">ice_normalize(contacts) → Table</code></pre>
 <p>Balances a square contact-matrix table by 30 rounds of alternating row and column normalisation (ICE), leaving all-zero rows untouched; the result is scaled so rows sum to about 1.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -299,10 +543,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.iceNormalize(contacts)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ice_normalize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Balances a contact matrix so its rows and columns sum about equally.</p>
+<pre data-standalone><code class="language-biolang">let contacts = table({b0: [10.0, 4.0, 1.0, 0.5], b1: [4.0, 20.0, 6.0, 1.0], b2: [1.0, 6.0, 12.0, 3.0], b3: [0.5, 1.0, 3.0, 8.0]})
+ice_normalize(contacts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ b0                   | b1                  | b2                   | b3                  
+ &lt;dbl&gt;                | &lt;dbl&gt;               | &lt;dbl&gt;                | &lt;dbl&gt;               
+ ---------------------+---------------------+----------------------+---------------------
+ 0.7230437948398787   | 0.17962536470060636 | 0.057027277458163265 | 0.040303562754171386
+ 0.17962536480641164  | 0.5578028587807823  | 0.21250881876956398  | 0.05006295755791234 
+ 0.057027277526669695 | 0.2125088188996744  | 0.5397366634894807   | 0.19072724016707773 
+ 0.04030356282703993  | 0.05006295761893704 | 0.19072724028279206  | 0.7189062395208385  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="insulation_score">
 <h2 class="text-2xl font-bold text-white"><a href="#insulation_score" class="no-underline"><code>insulation_score</code></a></h2>
-<pre><code class="language-biolang">insulation_score(contacts, window) → List</code></pre>
+<pre><code class="language-text">insulation_score(contacts, window) → List</code></pre>
 <p>Returns per-bin insulation scores: log2 of the contact sum in the window x window square across each bin over the mean such sum; nil at edges where the window does not fit.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -315,10 +575,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.insulationScore(contacts, window)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;insulation_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Insulation along an 8-bin matrix of two domains of 4 bins; the dip is at bin 4, where the second domain starts, and the edges are nil.</p>
+<pre data-standalone><code class="language-biolang">let n = 8
+let rows = range(0, n) |&gt; map(|i| range(0, n) |&gt; map(|j| if (i &lt; 4) == (j &lt; 4) { 10.0 / (1 + abs(i - j)) } else { 1.0 / (1 + abs(i - j)) }))
+insulation_score(table(matrix(rows)), 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  nil,
+  nil,
+  0.573972095662221,
+  -0.09395185407433371,
+  -2.7479559992251414,
+  -0.09395185407433404,
+  0.573972095662221,
+  nil
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="merge_peaks">
 <h2 class="text-2xl font-bold text-white"><a href="#merge_peaks" class="no-underline"><code>merge_peaks</code></a></h2>
-<pre><code class="language-biolang">merge_peaks(peaks) → Table</code></pre>
+<pre><code class="language-text">merge_peaks(peaks) → Table</code></pre>
 <p>Merges overlapping or touching chrom/start/end intervals and returns chrom, start, end and n_merged, sorted by chrom and start.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -331,10 +609,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mergePeaks(peaks)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;merge_peaks&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Overlapping and touching peaks become one; n_merged counts them.</p>
+<pre data-standalone><code class="language-biolang">merge_peaks(table([{chrom: &quot;chr1&quot;, start: 100, end: 200}, {chrom: &quot;chr1&quot;, start: 150, end: 300}, {chrom: &quot;chr1&quot;, start: 300, end: 350}, {chrom: &quot;chr1&quot;, start: 500, end: 600}, {chrom: &quot;chr2&quot;, start: 10, end: 50}]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ chrom | start | end   | n_merged
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;   
+ ------+-------+-------+---------
+ chr1  | 100   | 350   | 3       
+ chr1  | 500   | 600   | 1       
+ chr2  | 10    | 50    | 1       
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mvalue_to_beta">
 <h2 class="text-2xl font-bold text-white"><a href="#mvalue_to_beta" class="no-underline"><code>mvalue_to_beta</code></a></h2>
-<pre><code class="language-biolang">mvalue_to_beta(mvalues) → List[Float]</code></pre>
+<pre><code class="language-text">mvalue_to_beta(mvalues) → List[Float]</code></pre>
 <p>Converts methylation M-values to beta values, 2^M / (2^M + 1).</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -347,10 +639,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mvalueToBeta(mvalues)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mvalue_to_beta&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">M-values back to beta values.</p>
+<pre data-standalone><code class="language-biolang">mvalue_to_beta([-3.17, 0, 2, 6.63])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.09999532144379437, 0.5, 0.8, 0.9900044140094629]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nfr_enrichment">
 <h2 class="text-2xl font-bold text-white"><a href="#nfr_enrichment" class="no-underline"><code>nfr_enrichment</code></a></h2>
-<pre><code class="language-biolang">nfr_enrichment(lengths) → Float</code></pre>
+<pre><code class="language-text">nfr_enrichment(lengths) → Float</code></pre>
 <p>Returns the ratio of nucleosome-free (&lt;150 bp) to mononucleosomal (150-299 bp) fragment lengths, 0 when there are no mononucleosomal ones.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -363,10 +662,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nfrEnrichment(lengths)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nfr_enrichment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Fragments under 150 bp over those of 150 to 299 bp.</p>
+<pre data-standalone><code class="language-biolang">nfr_enrichment([45, 60, 80, 95, 120, 140, 160, 190, 210, 250, 320])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1.5</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nucleosome_fractions">
 <h2 class="text-2xl font-bold text-white"><a href="#nucleosome_fractions" class="no-underline"><code>nucleosome_fractions</code></a></h2>
-<pre><code class="language-biolang">nucleosome_fractions(lengths) → Record{sub_nfr, nfr, mono, di, tri, higher}</code></pre>
+<pre><code class="language-text">nucleosome_fractions(lengths) → Record{sub_nfr, nfr, mono, di, tri, higher}</code></pre>
 <p>Returns the fraction of fragment lengths in each class: sub_nfr (&lt;100 bp), nfr (100-149), mono (150-299), di (300-499), tri (500-749) and higher (750 and up).</p>
 <p><strong>Returns</strong>: <code>Record{sub_nfr, nfr, mono, di, tri, higher}</code>.</p>
 <table class="ref-calls not-prose">
@@ -379,10 +685,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nucleosomeFractions(lengths)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nucleosome_fractions&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The share of fragments in each nucleosome class.</p>
+<pre data-standalone><code class="language-biolang">nucleosome_fractions([45, 60, 80, 95, 120, 140, 160, 190, 210, 250, 320, 380, 520, 800])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  di: 0.14285714285714285,
+  higher: 0.07142857142857142,
+  mono: 0.2857142857142857,
+  nfr: 0.14285714285714285,
+  sub_nfr: 0.2857142857142857,
+  tri: 0.07142857142857142
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="peak_annotation">
 <h2 class="text-2xl font-bold text-white"><a href="#peak_annotation" class="no-underline"><code>peak_annotation</code></a></h2>
-<pre><code class="language-biolang">peak_annotation(peaks, genes) → Table</code></pre>
+<pre><code class="language-text">peak_annotation(peaks, genes) → Table</code></pre>
 <p>Adds nearest_gene and dist_to_tss columns to each peak, measured from the peak midpoint to the nearest tss in a genes table with chrom, tss and gene_name; '.' and -1 when no gene shares the chromosome.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -395,10 +715,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.peakAnnotation(peaks, genes)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;peak_annotation&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The nearest TSS of a genes table with chrom, tss and gene_name.</p>
+<pre data-standalone><code class="language-biolang">let peaks = table([{chrom: &quot;chr1&quot;, start: 900, end: 1100}, {chrom: &quot;chr1&quot;, start: 4300, end: 4400}, {chrom: &quot;chr3&quot;, start: 100, end: 200}])
+let genes = table([{chrom: &quot;chr1&quot;, tss: 1000, gene_name: &quot;ALPHA&quot;}, {chrom: &quot;chr1&quot;, tss: 4200, gene_name: &quot;BETA&quot;}])
+peak_annotation(peaks, genes)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 5 cols
+ chrom | start | end   | nearest_gene | dist_to_tss
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;        | &lt;int&gt;      
+ ------+-------+-------+--------------+------------
+ chr1  | 900   | 1100  | ALPHA        | 0          
+ chr1  | 4300  | 4400  | BETA         | 150        
+ chr3  | 100   | 200   | .            | -1         
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tad_boundaries">
 <h2 class="text-2xl font-bold text-white"><a href="#tad_boundaries" class="no-underline"><code>tad_boundaries</code></a></h2>
-<pre><code class="language-biolang">tad_boundaries(scores, min_delta) → List[Int]</code></pre>
+<pre><code class="language-text">tad_boundaries(scores, min_delta) → List[Int]</code></pre>
 <p>Returns the 0-based indices of local minima in an insulation-score list whose combined drop from both neighbours is at least 2 x min_delta; nil scores are never minima.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -411,10 +747,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tadBoundaries(scores, minDelta)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tad_boundaries&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The local minima of an insulation-score list that drop by at least 2 x 0.3.</p>
+<pre data-standalone><code class="language-biolang">tad_boundaries([nil, 0.4, 0.3, -0.8, 0.2, 0.5, 0.1, -0.2, 0.4, nil], 0.3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 7]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A larger <code>min_delta</code> of 0.5 keeps only the deeper dip.</p>
+<pre data-standalone><code class="language-biolang">tad_boundaries([nil, 0.4, 0.3, -0.8, 0.2, 0.5, 0.1, -0.2, 0.4, nil], 0.5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tss_enrichment">
 <h2 class="text-2xl font-bold text-white"><a href="#tss_enrichment" class="no-underline"><code>tss_enrichment</code></a></h2>
-<pre><code class="language-biolang">tss_enrichment(signal, flank) → Float</code></pre>
+<pre><code class="language-text">tss_enrichment(signal, flank) → Float</code></pre>
 <p>Returns the mean of a TSS-centred signal profile near the centre (up to 100 positions each side) over the mean of up to 200 positions at each end; the profile needs at least 2 x flank + 1 values.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -427,10 +776,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tssEnrichment(signal, flank)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tss_enrichment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A signal profile 2 x 300 + 1 positions long that peaks at its centre.</p>
+<pre data-standalone><code class="language-biolang">let flank = 300
+let profile = range(0, 2 * flank + 1) |&gt; map(|i| if abs(i - flank) &lt;= 100 { 8.0 } else { 1.0 })
+tss_enrichment(profile, flank)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>8.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tss_enrichment_score">
 <h2 class="text-2xl font-bold text-white"><a href="#tss_enrichment_score" class="no-underline"><code>tss_enrichment_score</code></a></h2>
-<pre><code class="language-biolang">tss_enrichment_score(lengths, distances, flank) → Float</code></pre>
+<pre><code class="language-text">tss_enrichment_score(lengths, distances, flank) → Float</code></pre>
 <p>Returns the number of nucleosome-free fragments (&lt;150 bp) within 100 bp of a TSS divided by the number in a 100 bp background window starting at -flank (flank at least 100), floored at 1.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -443,6 +801,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tssEnrichmentScore(lengths, distances, flank)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tss_enrichment_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Nucleosome-free fragments near TSSs over those in a background window.</p>
+<pre data-standalone><code class="language-biolang">let lengths = [80, 90, 120, 60, 140, 200, 85, 110, 95, 130]
+let distances = [10, -40, 75, 5, -90, 20, -1950, -1900, 30, -1980]
+tss_enrichment_score(lengths, distances, 2000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>2.0</code></pre>
+</div>
 </section>
       </article>
     </main>

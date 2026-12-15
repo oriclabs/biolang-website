@@ -1,0 +1,42 @@
+## parse_vdj
+# 10x VDJ contig annotations as a table of the known columns; "None" becomes nil.
+parse_vdj(read_text("bio-immune-contigs.csv")) |> head(5)
+
+## parse_vdj
+# Tab-separated text works too.
+parse_vdj("barcode\tchain\tv_gene\tj_gene\tcdr3\treads\nAAACGGGT-1\tTRA\tTRAV12-2\tTRAJ42\tCAVNGGSQGNLIF\t1200\nAAACGGGT-1\tTRB\tTRBV7-9\tTRBJ2-7\tCASSLGQAYEQYF\t2300\n")
+
+## clonotype_diversity
+# Shannon, Gini-Simpson, Chao1 and richness over CDR3 clonotypes.
+parse_vdj(read_text("bio-immune-contigs.csv")) |> clonotype_diversity()
+
+## clonotype_diversity
+# A repertoire of one clone has no diversity.
+clonotype_diversity(table({barcode: ["a", "b", "c"], cdr3: ["CASSLGQAYEQYF", "CASSLGQAYEQYF", "CASSLGQAYEQYF"]}))
+
+## clonal_expansion
+# Clonotypes above 1% of the repertoire (the default threshold).
+parse_vdj(read_text("bio-immune-contigs.csv")) |> clonal_expansion()
+
+## clonal_expansion
+# A threshold of 0.1 counts only the large clones.
+parse_vdj(read_text("bio-immune-contigs.csv")) |> clonal_expansion(0.1)
+
+## cdr3_length_dist
+# How many CDR3s have each length.
+parse_vdj(read_text("bio-immune-contigs.csv")) |> cdr3_length_dist()
+
+## vj_usage
+# V gene usage, most used first.
+parse_vdj(read_text("bio-immune-contigs.csv")) |> vj_usage()
+
+## vj_usage
+# `"j"` for the J genes.
+parse_vdj(read_text("bio-immune-contigs.csv")) |> vj_usage("j")
+
+## shared_clones
+# CDR3s found in at least two of three repertoires.
+let a = table({cdr3: ["CASSLGQAYEQYF", "CASSPDRGNTEAFF", "CASRGTGELFF"]})
+let b = table({cdr3: ["CASSLGQAYEQYF", "CASSQETQYF"]})
+let c = table({cdr3: ["CASSLGQAYEQYF", "CASSPDRGNTEAFF", "CAWSVGQNTLYF"]})
+shared_clones([a, b, c])

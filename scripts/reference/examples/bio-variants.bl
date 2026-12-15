@@ -1,0 +1,177 @@
+## variant
+# A variant from its chromosome, 1-based position, reference and alternate allele.
+variant("chr17", 7675088, "C", "T")
+
+## variant
+# A variant from a record, here with a genotype.
+let v = variant({chrom: "chr1", pos: 100, id: "rs101", ref: "A", alt: "G", quality: 50.0, filter: "PASS", info: {DP: 30}, genotype: "0/1"})
+{chrom: v.chrom, pos: v.pos, id: v.id, ref: v.ref, alt: v.alt, filter: v.filter, genotype: v.genotype}
+
+## variant_type
+# The class of each variant: a single base change, an insertion or deletion, and a change of several bases.
+[variant("chr1", 100, "A", "G"), variant("chr1", 200, "AT", "A"), variant("chr1", 300, "AC", "GT")] |> map(|v| variant_type(v))
+
+## variant_stats
+# Counts by class, transitions, transversions and multi-allelic sites of the variants of a VCF file.
+variant_stats(read_vcf("bio-files-calls.vcf"))
+
+## is_het
+# 0/1 has two different alleles.
+is_het(variant({chrom: "chr1", pos: 100, ref: "A", alt: "G", genotype: "0/1"}))
+
+## is_het
+# A variant without a genotype is never heterozygous.
+is_het(variant("chr1", 100, "A", "G"))
+
+## is_hom_alt
+# 1/1: both alleles are the alternate one.
+is_hom_alt(variant({chrom: "chr1", pos: 150, ref: "C", alt: "T", genotype: "1/1"}))
+
+## is_hom_ref
+# 0/0: both alleles are the reference.
+is_hom_ref(variant({chrom: "chr1", pos: 150, ref: "C", alt: "T", genotype: "0/0"}))
+
+## is_hom_ref
+# The genotype of each variant of a VCF file (the first sample's), classified.
+read_vcf("bio-files-calls.vcf") |> map(|v| {pos: v.pos, gt: v.genotype, hom_ref: is_hom_ref(v), het: is_het(v), hom_alt: is_hom_alt(v)})
+
+## is_indel
+# A deletion: ref and alt differ in length.
+is_indel(variant("chr1", 300, "AT", "A"))
+
+## is_multiallelic
+# The site with two alternate alleles (C and G) in a VCF file.
+read_vcf("bio-files-calls.vcf") |> map(|v| {pos: v.pos, alt: v.alt, multi: is_multiallelic(v)})
+
+## is_snp
+# A single base change is an SNP; a deletion is not.
+[is_snp(variant("chr1", 100, "A", "G")), is_snp(variant("chr1", 300, "AT", "A"))]
+
+## is_transition
+# A to G is a transition (purine to purine).
+is_transition(variant("chr1", 100, "A", "G"))
+
+## is_transversion
+# C to A is a transversion (pyrimidine to purine).
+is_transversion(variant("chr2", 50, "C", "A"))
+
+## vcf_filter
+# Variants with QUAL of at least 30 that passed the filters.
+read_vcf("bio-files-calls.vcf") |> vcf_filter(30.0, true) |> select("chrom", "pos", "ref", "alt", "qual", "filter")
+
+## vcf_filter
+# Only a QUAL threshold, here 45; FILTER is not checked.
+read_vcf("bio-files-calls.vcf") |> vcf_filter(45.0) |> select("chrom", "pos", "qual", "filter")
+
+## filter_pass
+# The variants whose FILTER is PASS.
+filter_pass(read_vcf("bio-files-calls.vcf")) |> select("chrom", "pos", "ref", "alt", "filter")
+
+## normalize_variant
+# Shared trailing and leading bases are trimmed; the position moves by the leading bases removed.
+normalize_variant(table([{chrom: "chr1", pos: 100, ref: "CAT", alt: "CGT"}, {chrom: "chr1", pos: 200, ref: "GATT", alt: "GT"}, {chrom: "chr1", pos: 300, ref: "A", alt: "G"}]))
+
+## decompose_mnp
+# A change of three bases, two of them different, becomes two SNPs.
+decompose_mnp(table([{chrom: "chr1", pos: 100, ref: "ACG", alt: "GCT"}, {chrom: "chr1", pos: 200, ref: "A", alt: "C"}]))
+
+## allele_freq
+# The AF of each variant of a VCF file; a multi-allelic site gives its first number.
+allele_freq(read_vcf("bio-files-calls.vcf"))
+
+## allele_freq
+# Another INFO field, here DP.
+allele_freq(read_vcf("bio-files-calls.vcf"), "DP")
+
+## allele_freq_spectrum
+# The folded site frequency spectrum of derived allele counts in 10 sequences.
+allele_freq_spectrum([1, 1, 2, 1, 3, 5, 2, 1, 4, 1], 10)
+
+## hwe_test
+# Genotype counts AA 50, AB 40, BB 10 fit Hardy-Weinberg proportions.
+hwe_test(50, 40, 10)
+
+## hwe_test
+# Too few heterozygotes for the allele frequencies: a small p-value.
+hwe_test(60, 10, 30)
+
+## hardy_weinberg
+# The same chi-square test, as a record with the expected counts.
+hardy_weinberg(60, 10, 30)
+
+## fst
+# Wright's FST from allele frequencies at four loci in two populations.
+fst([0.1, 0.5, 0.8, 0.3], [0.6, 0.5, 0.2, 0.35])
+
+## fst_weir_cockerham
+# Weir and Cockerham's FST from [reference count, total] allele counts per variant.
+fst_weir_cockerham([[90, 100], [50, 100], [20, 100]], [[30, 100], [55, 100], [75, 100]])
+
+## ld_r2
+# Two loci whose alleles always go together: r squared is 1.
+ld_r2([0, 0, 1, 1, 0, 1], [0, 0, 1, 1, 0, 1])
+
+## ld_r2
+# Loci with partly linked alleles.
+ld_r2([0, 0, 1, 1, 0, 1, 1, 0], [0, 1, 1, 1, 0, 0, 1, 0])
+
+## ld_decay
+# Variants given as `pos` and allele frequency `freq`; pairs are put in ten distance bins up to `window_bp`, here 1,000 bases.
+let snps = [{pos: 100, freq: 0.3}, {pos: 180, freq: 0.32}, {pos: 350, freq: 0.5}, {pos: 600, freq: 0.1}, {pos: 950, freq: 0.45}]
+ld_decay(snps, 1000)
+
+## tajima_d
+# Tajima's D from per-site pairwise difference counts in 10 sequences.
+tajima_d([9, 16, 21, 24, 9, 0, 0, 16], 10)
+
+## nucleotide_diversity
+# The mean number of differences per site between four aligned sequences.
+nucleotide_diversity(["ACGTACGTAC", "ACGTACGTTC", "ACGAACGTAC", "ACGTACGTAC"])
+
+## clump
+# Keeps the most significant SNP of each 250 kb stretch with p below 5e-8.
+let gwas = table([{chrom: "1", pos: 1000000, snp: "rs1", pval: 1e-12}, {chrom: "1", pos: 1100000, snp: "rs2", pval: 1e-9}, {chrom: "1", pos: 5000000, snp: "rs3", pval: 3e-8}, {chrom: "2", pos: 200000, snp: "rs4", pval: 2e-10}, {chrom: "2", pos: 900000, snp: "rs5", pval: 0.01}])
+clump(gwas)
+
+## clump
+# A `window_kb` of 50 keeps rs2, which is 100 kb from rs1.
+let gwas = table([{chrom: "1", pos: 1000000, snp: "rs1", pval: 1e-12}, {chrom: "1", pos: 1100000, snp: "rs2", pval: 1e-9}, {chrom: "1", pos: 5000000, snp: "rs3", pval: 3e-8}, {chrom: "2", pos: 200000, snp: "rs4", pval: 2e-10}, {chrom: "2", pos: 900000, snp: "rs5", pval: 0.01}])
+clump(gwas, 5e-8, 50)
+
+## manhattan_data
+# Positions laid end to end across chromosomes, with -log10 p.
+manhattan_data(parse_sumstats(read_text("bio-files-gwas.tsv")))
+
+## qq_data
+# Expected against observed -log10 p-values, most significant first.
+qq_data([0.0001, 0.003, 0.02, 0.2, 0.5, 0.8])
+
+## lambda_gc
+# Genomic inflation of a set of p-values; near 1 means little inflation.
+lambda_gc([0.01, 0.04, 0.2, 0.35, 0.5, 0.6, 0.75, 0.9])
+
+## top_loci
+# The rows with p at or below 5e-8, most significant first.
+top_loci(parse_sumstats(read_text("bio-files-gwas.tsv")))
+
+## top_loci
+# A looser threshold of 1e-6 keeps one more.
+top_loci(parse_sumstats(read_text("bio-files-gwas.tsv")), 1e-6) |> select("snp", "pval")
+
+## titv_ratio
+# Transitions over transversions of the SNPs of a VCF file; the multi-allelic site counts once per allele.
+titv_ratio(read_vcf("bio-files-calls.vcf"))
+
+## tstv_ratio
+# The same ratio by its other name.
+tstv_ratio(read_vcf("bio-files-calls.vcf"))
+
+## het_hom_ratio
+# Heterozygous over homozygous-alternate calls of the first sample.
+het_hom_ratio(read_vcf("bio-files-calls.vcf"))
+
+## mutational_signature norun
+# Not run here: in 1.9.1 the ten built-in signatures are placeholder values, so the weights would not mean anything yet. The call fits 96 trinucleotide counts in COSMIC order and returns `contributions` (signature and weight), `r_squared` and `total_mutations`.
+let counts = range(0, 96) |> map(|i| if i >= 32 && i < 48 && i % 4 == 2 { 60 } else { 2 })
+let fit = mutational_signature(counts)
+{top: fit.contributions |> sort_by(|c| -c.weight) |> head(3), r_squared: round(fit.r_squared, 3), total: fit.total_mutations}

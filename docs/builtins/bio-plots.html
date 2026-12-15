@@ -65,7 +65,7 @@
             <tbody>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">chrom</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Chromosome column name</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">pos</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Position column name</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">pvalue</td><td class="py-2 px-3">string</td><td class="py-2 px-3">P-value column name</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">p</td><td class="py-2 px-3">string</td><td class="py-2 px-3">P-value column name (default: pvalue)</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">threshold</td><td class="py-2 px-3">float</td><td class="py-2 px-3">Significance threshold (default: 5e-8)</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">label</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Column with the names to write on the plot</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">highlight</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Names of the variants to mark</td></tr>
@@ -73,7 +73,7 @@
           </table>
           <pre><code class="language-biolang">let gwas = read_csv("data/gwas.csv")
 manhattan(gwas, {
-  chrom: "chr", pos: "pos", pvalue: "pvalue",
+  chrom: "chr", pos: "pos", p: "pvalue",
   title: "GWAS Manhattan Plot"
 }) |> save_svg("manhattan.svg")</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
@@ -282,7 +282,7 @@ ideogram(table({
 
         <section class="mb-12" id="hic_map">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">hic_map</span></h2>
-          <p class="text-slate-400 mt-2">Hi-C contact map visualization. Renders chromatin interaction frequencies as a triangular or square heatmap.</p>
+          <p class="text-slate-400 mt-2">Hi-C contact map visualization. Renders chromatin interaction frequencies as an upper-triangle heatmap of a square contact matrix.</p>
           <pre><code class="language-text">hic_map(data, opts?) -> svg</code></pre>
           <pre><code class="language-biolang">hic_map(contact_matrix, {title: "Hi-C chr1, 10 kb bins"})</code></pre>
         </section>
@@ -347,9 +347,9 @@ oncoprint(muts, {
 
         <section class="mb-12" id="lollipop">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">lollipop</span></h2>
-          <p class="text-slate-400 mt-2">Protein mutation lollipop plot. Shows mutations along a protein domain diagram with frequency stems.</p>
+          <p class="text-slate-400 mt-2">Protein mutation lollipop plot. Shows mutations along a protein with frequency stems. <code>pos</code> names the position column; stem heights come from a column named <code>count</code> or <code>height</code>.</p>
           <pre><code class="language-text">lollipop(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">lollipop(mutations, {position: "aa_pos", label: "mutation", height: "count", length: 393, title: "TP53 Mutations"})</code></pre>
+          <pre><code class="language-biolang">lollipop(mutations, {pos: "aa_pos", label: "mutation", length: 393, title: "TP53 Mutations"})</code></pre>
         </section>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Statistical Plots</h2>
@@ -384,16 +384,16 @@ oncoprint(muts, {
 
         <section class="mb-12" id="roc_curve">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">roc_curve</span></h2>
-          <p class="text-slate-400 mt-2">ROC curve with AUC annotation. Visualizes classifier performance with true/false positive rate tradeoff.</p>
+          <p class="text-slate-400 mt-2">ROC curve with AUC annotation. Visualizes classifier performance with true/false positive rate tradeoff. Takes a table of scores and 0/1 labels (options <code>score</code> and <code>label</code> name the columns), or a table with precomputed <code>fpr</code> and <code>tpr</code> columns. The AUC is computed unless <code>auc</code> is given.</p>
           <pre><code class="language-text">roc_curve(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">roc_curve(predictions, {fpr: "fpr", tpr: "tpr", auc: 0.85, title: "Classifier Performance"})</code></pre>
+          <pre><code class="language-biolang">roc_curve(predictions, {score: "prob", label: "truth", title: "Classifier Performance"})</code></pre>
         </section>
 
         <section class="mb-12" id="pca_plot">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">pca_plot</span></h2>
-          <p class="text-slate-400 mt-2">PCA scatter plot with group coloring and variance explained annotations on each axis.</p>
+          <p class="text-slate-400 mt-2">Runs PCA on the numeric columns of a table or matrix and plots PC1 against PC2, colored by the <code>color</code> column, with variance explained on each axis. <code>precomputed: true</code> plots existing PC1/PC2 columns instead.</p>
           <pre><code class="language-text">pca_plot(data, opts?) -> svg</code></pre>
-          <pre><code class="language-biolang">pca_plot(pca_result, {group: "cell_type", title: "PCA of Samples"})</code></pre>
+          <pre><code class="language-biolang">pca_plot(samples, {color: "cell_type", title: "PCA of Samples"})</code></pre>
         </section>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">RNA &amp; Splicing</h2>

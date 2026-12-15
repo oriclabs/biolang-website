@@ -1,0 +1,737 @@
+## table
+# A table from a record of columns; columns keep the order they were written in.
+table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3], padj: [0.001, 0.02, 0.6]})
+
+## table
+# A table from a list of records, one record per row.
+table([{sample: "S1", reads: 1520000}, {sample: "S2", reads: 1710000}])
+
+## table
+# From a Matrix with row names: the names become a first column, `name`. Transposing a samples-by-genes matrix gives it gene row names.
+let expr = table({TP53: [5.2, 6.1, 4.8], BRCA1: [1.1, 1.4, 0.9]})
+let m = transpose(matrix_from_table(expr, ["TP53", "BRCA1"]))
+table(m)
+
+## to_table
+# Alias of `table`.
+to_table([{gene: "MYC", count: 42}, {gene: "KRAS", count: 17}])
+
+## from_records
+# Build a table from a list of records; the fields become columns.
+from_records([{chrom: "chr1", pos: 1200}, {chrom: "chr2", pos: 880}])
+
+## to_records
+# The rows as a list of records.
+let t = table({gene: ["TP53", "BRCA1"], count: [10, 4]})
+to_records(t)
+
+## from_table
+# Another name for `to_records`.
+from_table(table({sample: ["S1", "S2"], reads: [1520000, 1710000]}))
+
+## col
+# The values of one column as a list.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], tpm: [5.2, 0.0, 12.8]})
+col(t, "tpm")
+
+## col_values
+# The values of one column.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], tpm: [5.2, 0.0, 12.8]})
+col_values(t, "gene")
+
+## colnames
+# Column names, in order.
+colnames(table({gene: ["TP53"], chrom: ["chr17"], start: [7661779]}))
+
+## columns
+# The column names of a table.
+columns(table({gene: ["TP53"], chrom: ["chr17"], start: [7661779]}))
+
+## columns
+# It also gives the keys of a record.
+columns({sample: "S1", reads: 1520000, paired: true})
+
+## nrow
+# Number of rows.
+nrow(table({gene: ["TP53", "BRCA1", "EGFR"], count: [10, 4, 7]}))
+
+## ncol
+# Number of columns.
+ncol(table({gene: ["TP53", "BRCA1", "EGFR"], count: [10, 4, 7]}))
+
+## ncols
+# Alias of `ncol`.
+ncols(table({gene: ["TP53"], chrom: ["chr17"], start: [7661779]}))
+
+## count
+# The number of rows of a table.
+count(table({gene: ["TP53", "BRCA1", "EGFR"], count: [10, 4, 7]}))
+
+## count
+# The number of elements of a list.
+count(["S1", "S2", "S3", "S4"])
+
+## select
+# Keep the named columns, in the order given.
+let t = table({gene: ["TP53", "BRCA1"], count: [10, 4], length: [1200, 900]})
+select(t, "count", "gene")
+
+## drop_cols
+# Remove the named columns.
+let t = table({gene: ["TP53", "BRCA1"], count: [10, 4], length: [1200, 900]})
+drop_cols(t, "length")
+
+## rename
+# Rename one column.
+let t = table({gene: ["TP53", "BRCA1"], cnt: [10, 4]})
+rename(t, "cnt", "count")
+
+## arrange
+# Sort rows by a column, smallest first.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], padj: [0.04, 0.001, 0.2, 0.01]})
+arrange(t, "padj")
+
+## arrange
+# A `-` before the name sorts that column downwards.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], log2fc: [1.2, -2.5, 3.1, 0.4]})
+arrange(t, "-log2fc")
+
+## arrange
+# Several columns: by sample, then by count downwards within each sample.
+let t = table({sample: ["S2", "S1", "S1", "S2"], gene: ["TP53", "TP53", "EGFR", "EGFR"], count: [98, 120, 310, 275]})
+arrange(t, "sample", "-count")
+
+## distinct
+# Drop repeated rows.
+let t = table({gene: ["TP53", "TP53", "EGFR"], chrom: ["chr17", "chr17", "chr7"]})
+distinct(t)
+
+## distinct
+# With a column, keep the first row for each value of it.
+let t = table({gene: ["TP53", "TP53", "EGFR"], transcript: ["TP53-201", "TP53-202", "EGFR-201"]})
+distinct(t, "gene")
+
+## filter_by
+# Keep rows where a field compares true with a value.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], padj: [0.001, 0.02, 0.6]})
+filter_by(t, "padj", "<", 0.05)
+
+## filter_by
+# The `starts_with` operator matches the start of text.
+let t = table({gene: ["BRCA1", "BRCA2", "EGFR"], count: [45, 30, 310]})
+filter_by(t, "gene", "starts_with", "BRCA")
+
+## filter_by
+# It also filters a list of records.
+filter_by([{id: "rs1", af: 0.12}, {id: "rs2", af: 0.002}], "af", ">=", 0.05)
+
+## multi_filter_by
+# Several conditions at once; a row must meet all of them.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], log2fc: [2.1, -1.4, 0.3, 1.8], padj: [0.001, 0.02, 0.6, 0.3]})
+multi_filter_by(t, "padj", "<", 0.05, "log2fc", ">", 0)
+
+## count_where
+# Count the rows `filter_by` would keep.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], padj: [0.001, 0.02, 0.6, 0.3]})
+count_where(t, "padj", "<", 0.05)
+
+## drop_null
+# Drop rows that have a nil in any column.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [10, nil, 7], length: [1200, 900, nil]})
+drop_null(t)
+
+## drop_null
+# Only rows with a nil in the named column are dropped.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [10, nil, 7], length: [1200, 900, nil]})
+drop_null(t, "count")
+
+## fill_null
+# Replace every nil in the table with a value.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [10, nil, 7]})
+fill_null(t, 0)
+
+## table_cast
+# Convert a column to another type; values that cannot be converted become nil.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: ["10", "4", "n/a"]})
+table_cast(t, "count", "Int")
+
+## table_col_types
+# The type of each column, from its first non-nil value.
+table_col_types(table({gene: ["TP53"], count: [10], tpm: [5.2], expressed: [true]}))
+
+## table_schema
+# Column names, types and the size of the table.
+table_schema(table({gene: ["TP53", "BRCA1"], count: [10, 4]}))
+
+## table_set_col_type
+# Pair the table with a schema that wants `count` to be Int.
+let t = table({gene: ["TP53", "BRCA1"], count: [10, "4"]})
+table_set_col_type(t, "count", "Int").schema
+
+## table_validate
+# Check every cell against the schema: the text "4" is not an Int.
+let t = table({gene: ["TP53", "BRCA1"], count: [10, "4"]})
+table_validate(table_set_col_type(t, "count", "Int"))
+
+## bind_cols
+# Put tables with the same number of rows side by side.
+let genes = table({gene: ["TP53", "BRCA1"]})
+let counts = table({S1: [120, 45], S2: [98, 60]})
+bind_cols(genes, counts)
+
+## explode
+# Each item of a list column gets a row of its own; a row with an empty list is dropped.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], go: [["apoptosis", "DNA repair"], ["DNA repair"], []]})
+explode(t, "go")
+
+## unnest
+# As `explode`, but a row whose list is empty is kept, with nil.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], go: [["apoptosis", "DNA repair"], ["DNA repair"], []]})
+unnest(t, "go")
+
+## inner_join
+# Rows whose key appears in both tables, with the columns of both.
+let de = table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3]})
+let anno = table({gene: ["TP53", "BRCA1", "MYC"], chrom: ["chr17", "chr17", "chr8"]})
+inner_join(de, anno, "gene")
+
+## left_join
+# Every row of the left table; nil where the right table has no match.
+let de = table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3]})
+let anno = table({gene: ["TP53", "BRCA1", "MYC"], chrom: ["chr17", "chr17", "chr8"]})
+left_join(de, anno, "gene")
+
+## right_join
+# Every row of the right table; nil where the left table has no match.
+let de = table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3]})
+let anno = table({gene: ["TP53", "BRCA1", "MYC"], chrom: ["chr17", "chr17", "chr8"]})
+right_join(de, anno, "gene")
+
+## outer_join
+# Every row of both tables, matched on the key where possible.
+let de = table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3]})
+let anno = table({gene: ["TP53", "BRCA1", "MYC"], chrom: ["chr17", "chr17", "chr8"]})
+outer_join(de, anno, "gene")
+
+## semi_join
+# Rows of the left table whose key appears in the right; no columns are added.
+let de = table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3]})
+let panel = table({gene: ["TP53", "EGFR", "KRAS"], panel: ["onco", "onco", "onco"]})
+semi_join(de, panel, "gene")
+
+## anti_join
+# Rows of the left table whose key does not appear in the right.
+let de = table({gene: ["TP53", "BRCA1", "EGFR"], log2fc: [2.1, -1.4, 0.3]})
+let panel = table({gene: ["TP53", "EGFR", "KRAS"], panel: ["onco", "onco", "onco"]})
+anti_join(de, panel, "gene")
+
+## cross_join
+# Every row of the left paired with every row of the right.
+let samples = table({sample: ["S1", "S2"]})
+let genes = table({gene: ["TP53", "BRCA1", "EGFR"]})
+cross_join(samples, genes)
+
+## bio_join
+# Gene IDs match despite case and Ensembl version suffixes; the result is a list of records.
+let de = table({gene_id: ["ENSG00000141510.17", "ENSG00000012048.23"], log2fc: [2.1, -1.4]})
+let names = table({gene_id: ["ensg00000141510", "ENSG00000012048"], symbol: ["TP53", "BRCA1"]})
+bio_join(de, names, "gene_id")
+
+## bio_join
+# `how` set to left keeps unmatched rows of the left table.
+let de = table({gene_id: ["ENSG00000141510.17", "ENSG00000146648.20"], log2fc: [2.1, 0.3]})
+let names = table({gene_id: ["ENSG00000141510"], symbol: ["TP53"]})
+bio_join(de, names, "gene_id", "left")
+
+## pivot_wider
+# Long to wide: one column per sample, filled from count.
+let long = table({gene: ["TP53", "TP53", "BRCA1", "BRCA1"], sample: ["S1", "S2", "S1", "S2"], count: [120, 98, 45, 60]})
+pivot_wider(long, "sample", "count")
+
+## pivot_longer
+# Wide to long: stack the sample columns into `sample` and `count`.
+let wide = table({gene: ["TP53", "BRCA1"], S1: [120, 45], S2: [98, 60]})
+pivot_longer(wide, ["S1", "S2"], "sample", "count")
+
+## group_by
+# Split a table into groups by a column: a map from each value to its rows.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], sample: ["S1", "S1", "S2", "S2"], count: [120, 45, 310, 98]})
+let g = group_by(t, "sample")
+keys(g)
+
+## group_by
+# Group a list by what a function gives for each item.
+group_by(["chr1", "chr2", "chrX", "chr10"], |c| len(c))
+
+## group_stats
+# The mean count of each sample, from groups made by `group_by`: records of key and value, put in a table and sorted by key here.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], sample: ["S1", "S1", "S2", "S2"], count: [120, 45, 310, 98]})
+group_stats(group_by(t, "sample"), "count", "mean") |> table() |> arrange("key")
+
+## group_stats
+# `stat` set to max.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], sample: ["S1", "S1", "S2", "S2"], count: [120, 45, 310, 98]})
+group_stats(group_by(t, "sample"), "count", "max") |> table() |> arrange("key")
+
+## count_by
+# Rows for each value of a column, most frequent first.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS", "MYC"], chrom: ["chr17", "chr17", "chr7", "chr12", "chr8"]})
+count_by(t, "chrom")
+
+## value_counts
+# How often each value of a column occurs, most frequent first.
+let t = table({variant: ["rs1", "rs2", "rs3", "rs4"], impact: ["LOW", "HIGH", "LOW", "MODERATE"]})
+value_counts(t, "impact")
+
+## cross_tab
+# Counts of one column against another.
+let t = table({sample: ["S1", "S2", "S3", "S4", "S5"], sex: ["F", "M", "F", "F", "M"], group: ["case", "case", "control", "case", "control"]})
+cross_tab(t, "sex", "group")
+
+## cross_tab
+# `row_order` and `col_order` fix the order of the categories.
+let t = table({sample: ["S1", "S2", "S3", "S4", "S5"], sex: ["F", "M", "F", "F", "M"], group: ["case", "case", "control", "case", "control"]})
+cross_tab(t, "sex", "group", {row_order: ["M", "F"], col_order: ["control", "case"]})
+
+## describe
+# Count, mean, standard deviation, minimum and maximum of each numeric column.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], count: [120, 45, 310, 98], tpm: [5.2, 1.1, 12.8, 3.4]})
+describe(t)
+
+## glimpse
+# One line per column with its type and first values.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310], tpm: [5.2, 1.1, 12.8]})
+glimpse(t)
+
+## col_sum
+# Sum of a numeric column.
+col_sum(table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]}), "count")
+
+## col_mean
+# Mean of a numeric column; nil is left out.
+col_mean(table({gene: ["TP53", "BRCA1", "EGFR"], tpm: [5.2, nil, 12.8]}), "tpm")
+
+## col_mean
+# Declared missing codes are left out too: 999 here.
+let t = table({sample: ["S1", "S2", "S3"], age: [34, 999, 51]})
+col_mean(set_missing(t, "age", [999]), "age")
+
+## col_min
+# Smallest value of a numeric column.
+col_min(table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]}), "count")
+
+## col_max
+# Largest value of a numeric column.
+col_max(table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]}), "count")
+
+## col_stdev
+# Sample standard deviation of a numeric column.
+col_stdev(table({sample: ["S1", "S2", "S3", "S4"], ct: [21.4, 22.0, 20.9, 21.7]}), "ct")
+
+## row_number
+# Number the rows from 1.
+row_number(table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]}))
+
+## row_number
+# With `by`, numbering starts again in each group.
+let t = table({sample: ["S1", "S1", "S2", "S2", "S2"], gene: ["TP53", "EGFR", "TP53", "EGFR", "MYC"]})
+row_number(t, {by: "sample"})
+
+## rank
+# Add a rank column; ties share the lowest rank.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], padj: [0.04, 0.001, 0.04, 0.2]})
+rank(t, "padj")
+
+## rank
+# With `by`, ranks within each group.
+let t = table({sample: ["S1", "S1", "S2", "S2"], gene: ["TP53", "EGFR", "TP53", "EGFR"], count: [120, 310, 98, 275]})
+rank(t, "count", {by: "sample"})
+
+## rank
+# For a Matrix it gives the matrix rank.
+rank(matrix([[1, 2], [2, 4]]))
+
+## rank_col
+# Rank of each value; ties get the average rank by default.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], count: [120, 45, 120, 98]})
+rank_col(t, "count")
+
+## rank_col
+# `method` min gives ties the lowest rank.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], count: [120, 45, 120, 98]})
+rank_col(t, "count", "min")
+
+## rank_col
+# `method` first breaks ties by row order.
+let t = table({gene: ["TP53", "BRCA1", "EGFR", "KRAS"], count: [120, 45, 120, 98]})
+rank_col(t, "count", "first")
+
+## lag
+# The value from the row before.
+let t = table({day: [1, 2, 3, 4], od600: [0.05, 0.12, 0.31, 0.58]})
+lag(t, "od600")
+
+## lag
+# `n` set to 2: the value from two rows earlier.
+let t = table({day: [1, 2, 3, 4], od600: [0.05, 0.12, 0.31, 0.58]})
+lag(t, "od600", 2)
+
+## lag
+# With `by`, each culture is lagged on its own.
+let t = table({culture: ["A", "A", "A", "B", "B"], day: [1, 2, 3, 1, 2], od600: [0.05, 0.12, 0.31, 0.04, 0.09]})
+lag(t, "od600", 1, {by: "culture"})
+
+## lead
+# The value from the row after.
+let t = table({day: [1, 2, 3, 4], od600: [0.05, 0.12, 0.31, 0.58]})
+lead(t, "od600")
+
+## lead
+# With `by`, within each culture.
+let t = table({culture: ["A", "A", "A", "B", "B"], day: [1, 2, 3, 1, 2], od600: [0.05, 0.12, 0.31, 0.04, 0.09]})
+lead(t, "od600", 1, {by: "culture"})
+
+## cumsum_col
+# A running total of a column.
+let t = table({run: ["R1", "R2", "R3"], reads: [1200000, 900000, 1500000]})
+cumsum_col(t, "reads")
+
+## cummax
+# A running maximum.
+let t = table({day: [1, 2, 3, 4], temp: [37.1, 38.4, 37.9, 38.9]})
+cummax(t, "temp")
+
+## cummax
+# With `by`, within each patient.
+let t = table({patient: ["P1", "P1", "P1", "P2", "P2"], temp: [37.1, 38.4, 37.9, 36.8, 37.5]})
+cummax(t, "temp", {by: "patient"})
+
+## cummin
+# A running minimum; from the first missing value on it is missing, as in R.
+let t = table({day: [1, 2, 3, 4], ct: [24.1, 22.8, nil, 21.5]})
+cummin(t, "ct")
+
+## cummin
+# With `by`, within each patient.
+let t = table({patient: ["P1", "P1", "P2", "P2"], ct: [24.1, 22.8, 25.0, 25.3]})
+cummin(t, "ct", {by: "patient"})
+
+## rolling_mean
+# The mean over a window of 3 rows ending at each row; nil until the window is full.
+let t = table({pos: [100, 200, 300, 400, 500], depth: [30, 34, 29, 41, 38]})
+rolling_mean(t, "depth", 3)
+
+## rolling_mean
+# With `by`, the window stays within each chromosome.
+let t = table({chrom: ["chr1", "chr1", "chr1", "chr2", "chr2"], depth: [30, 34, 29, 41, 38]})
+rolling_mean(t, "depth", 2, {by: "chrom"})
+
+## rolling_sum
+# The sum over a window of 2 rows.
+let t = table({hour: [1, 2, 3, 4], reads: [1200, 900, 1500, 1100]})
+rolling_sum(t, "reads", 2)
+
+## rolling_sum
+# With `by`, within each flow cell.
+let t = table({flowcell: ["F1", "F1", "F1", "F2", "F2"], reads: [1200, 900, 1500, 800, 700]})
+rolling_sum(t, "reads", 2, {by: "flowcell"})
+
+## diff_table
+# Compare two versions of a table matched by gene: added, removed and changed rows.
+let old = table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]})
+let new = table({gene: ["TP53", "BRCA1", "MYC"], count: [120, 52, 88]})
+diff_table(old, new, "gene")
+
+## col_width
+# Print columns at most 8 characters wide.
+let t = table({gene: ["TP53"], description: ["tumor protein p53, a transcription factor"]})
+col_width(t, 8)
+
+## set_missing
+# Declare 99 a missing code in `age`; summaries then leave it out.
+let t = table({id: [1, 2, 3], age: [34, 99, 51]})
+describe(set_missing(t, "age", [99]))
+
+## apply_missing
+# Replace declared missing codes with nil.
+let t = table({id: [1, 2, 3], age: [34, 99, 51]})
+apply_missing(set_missing(t, "age", [99]))
+
+## set_value_labels
+# Name the codes of a column; `codebook` then lists them.
+let t = table({id: [1, 2, 3], sex: [1, 2, 2]})
+codebook(set_value_labels(t, "sex", {"1": "Male", "2": "Female"}))
+
+## decode_labels
+# Replace codes with their value labels.
+let t = table({id: [1, 2, 3], sex: [1, 2, 2]})
+decode_labels(set_value_labels(t, "sex", {"1": "Male", "2": "Female"}))
+
+## decode_labels
+# Only the listed columns are decoded.
+let t = table({sex: [1, 2], smoker: [0, 1]})
+  |> set_value_labels("sex", {"1": "Male", "2": "Female"})
+  |> set_value_labels("smoker", {"0": "No", "1": "Yes"})
+decode_labels(t, ["smoker"])
+
+## set_var_label
+# Label one column.
+let t = table({id: [1, 2], wt: [70.5, 55.0]})
+col_meta(set_var_label(t, "wt", "Body weight (kg)"), "wt")
+
+## set_var_label
+# A record in place of the column labels several columns at once.
+let t = table({id: [1, 2], wt: [70.5, 55.0], ht: [172, 160]})
+codebook(set_var_label(t, {wt: "Body weight (kg)", ht: "Height (cm)"}))
+
+## set_measure
+# Mark a numeric code column nominal.
+let t = table({id: [1, 2, 3], site: [10, 20, 10]})
+col_meta(set_measure(t, "site", "nominal"), "site")
+
+## set_dataset_label
+# Give the table a descriptive label; the rows and columns stay as they were.
+let t = table({id: [1, 2], age: [34, 51]})
+set_dataset_label(t, "Clinic survey, wave 1")
+
+## col_meta
+# The dictionary entry of one column, here read from an SPSS file.
+col_meta(read_sav("table-survey.sav"), "age")
+
+## codebook
+# One row per column: type, label, value labels, missing codes and measurement level.
+codebook(read_sav("table-survey.sav"))
+
+## read_csv
+# Read a comma-separated file into a table.
+read_csv("table-counts.csv")
+
+## read_csv
+# `comment` skips lines that start with "#".
+read_csv("table-plate.csv", {comment: "#"})
+
+## read_csv
+# `skip: 2` leaves out the first two lines.
+read_csv("table-plate.csv", {skip: 2})
+
+## read_csv
+# `sep` sets the separator and `header: false` reads the first row as data.
+read_csv("table-regions.txt", {sep: ";", header: false})
+
+## read_csv
+# `stream: true` reads row by row; take the first two rows.
+read_csv("table-counts.csv", {stream: true}) |> stream_take(2)
+
+## csv
+# Alias of `read_csv`.
+csv("table-counts.csv") |> nrow()
+
+## read_tsv
+# Read a tab-separated file.
+read_tsv("table-samples.tsv")
+
+## read_tsv
+# `header: false` keeps the first row as data.
+read_tsv("table-samples.tsv", {header: false})
+
+## tsv
+# Alias of `read_tsv`.
+tsv("table-samples.tsv") |> colnames()
+
+## write_csv
+# Write a table to a CSV file and read it back.
+let t = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+write_csv(t, "counts.csv")
+read_text("counts.csv")
+
+## write_csv
+# The result says how many rows and columns were written, and where.
+let t = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+write_csv(t, "counts.csv")
+
+## write_csv
+# `sep` and `header` change the separator and leave out the header.
+let t = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+write_csv(t, "counts.txt", {sep: ";", header: false})
+read_text("counts.txt")
+
+## write_tsv
+# Write a table to a tab-separated file.
+let t = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+write_tsv(t, "counts.tsv")
+read_lines("counts.tsv")
+
+## write_excel
+# Write one table as one sheet; it returns the path.
+let t = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+write_excel(t, "counts.xlsx")
+
+## write_excel
+# A record of tables writes one sheet each, named by the keys.
+let counts = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+let samples = table({sample: ["S1", "S2"], condition: ["control", "treated"]})
+write_excel({counts: counts, samples: samples}, "study.xlsx")
+excel_sheets("study.xlsx")
+
+## write_excel
+# `sheet` names the sheet of a single table.
+write_excel(table({gene: ["TP53"], count: [120]}), "de.xlsx", {sheet: "DE results"})
+excel_sheets("de.xlsx")
+
+## excel_sheets
+# The names of a workbook's sheets, in order.
+let t = table({x: [1]})
+write_excel({raw: t, normalised: t, qc: t}, "book.xlsx")
+excel_sheets("book.xlsx")
+
+## read_excel
+# Read the first sheet of a workbook.
+write_excel(table({gene: ["TP53", "BRCA1"], count: [120, 45]}), "counts.xlsx")
+read_excel("counts.xlsx")
+
+## read_excel
+# `sheet` picks a sheet by name (or by position from 1).
+let counts = table({gene: ["TP53", "BRCA1"], count: [120, 45]})
+let samples = table({sample: ["S1", "S2"], condition: ["control", "treated"]})
+write_excel({counts: counts, samples: samples}, "study.xlsx")
+read_excel("study.xlsx", {sheet: "samples"})
+
+## read_excel
+# `header: false` reads the first row as data.
+write_excel(table({gene: ["TP53", "BRCA1"], count: [120, 45]}), "counts.xlsx")
+read_excel("counts.xlsx", {header: false})
+
+## read_excel
+# `skip` leaves out rows above the header.
+write_excel(table({gene: ["TP53", "BRCA1"], count: [120, 45]}), "counts.xlsx")
+read_excel("counts.xlsx", {skip: 1, header: false})
+
+## write_parquet
+# Write a table to Parquet; the result gives rows, columns and the output path.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310], tpm: [5.2, 1.1, 12.8]})
+write_parquet(t, "counts.parquet")
+
+## write_parquet
+# `compression` set to zstd.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]})
+write_parquet(t, "counts.parquet", {compression: "zstd"})
+read_parquet("counts.parquet")
+
+## read_parquet
+# Read a Parquet file into a table.
+write_parquet([{sample: "S1", reads: 1520000, paired: true}, {sample: "S2", reads: 1710000, paired: false}], "samples.parquet")
+read_parquet("samples.parquet")
+
+## read_sav
+# Read an SPSS file; 99 is a declared missing code of `age`, kept until `apply_missing`.
+read_sav("table-survey.sav")
+
+## read_sav
+# The value labels come with it: `decode_labels` shows them.
+read_sav("table-survey.sav") |> apply_missing() |> decode_labels()
+
+## read_dta
+# Read a Stata file with its labels.
+read_dta("table-survey.dta")
+
+## read_dta
+# Its variable and value labels, as a codebook.
+codebook(read_dta("table-survey.dta"))
+
+## read_xpt
+# Read the first dataset of a SAS transport file.
+read_xpt("table-dm.xpt")
+
+## read_xpt
+# A dataset chosen by name; its labels come with it.
+codebook(read_xpt("table-dm.xpt", "DM"))
+
+## xpt_members
+# The names of the datasets in a SAS transport file.
+xpt_members("table-dm.xpt")
+
+## read_sas norun
+# Needs a SAS dataset (.sas7bdat), which the reference does not ship: the smallest such file is 128 KB. Returns a table with the variable labels; dates come as ISO text and SAS missing values as nil.
+let dm = read_sas("dm.sas7bdat")
+codebook(dm)
+
+## pzfx_tables
+# The titles of the tables in a GraphPad Prism file.
+pzfx_tables("table-assay.pzfx")
+
+## read_pzfx
+# The first table: replicate subcolumns become Viability_1, Viability_2; an excluded cell is nil.
+read_pzfx("table-assay.pzfx")
+
+## read_pzfx
+# A table by title: mean, SD and N subcolumns.
+read_pzfx("table-assay.pzfx", "IL-6 by day")
+
+## read_pzfx
+# `strike: "keep"` keeps excluded cells.
+read_pzfx("table-assay.pzfx", 1, {strike: "keep"})
+
+## read_mzml
+# One row per spectrum; a few of its columns (rt is in seconds).
+read_mzml("table-run.mzML") |> select("id", "ms_level", "rt", "n_peaks", "precursor_mz", "precursor_charge", "activation")
+
+## read_mzml
+# `ms_level: 2` keeps MS2 spectra; the peaks come as lists.
+read_mzml("table-run.mzML", {ms_level: 2}) |> select("id", "mz", "intensity")
+
+## read_mzml
+# `peaks: false` reads the headers only.
+read_mzml("table-run.mzML", {peaks: false}) |> select("id", "ms_level", "rt")
+
+## mzml_chromatograms
+# The chromatograms, with times in seconds and intensities as lists.
+mzml_chromatograms("table-run.mzML") |> select("id", "kind", "time", "intensity")
+
+## bed_intersect
+# One row for each overlap of a peak with a gene.
+let peaks = table({chrom: ["chr1", "chr1", "chr2"], start: [100, 900, 50], end: [400, 1200, 300]})
+let genes = table({chrom: ["chr1", "chr2"], start: [300, 1000], end: [1000, 2000], name: ["GENE1", "GENE2"]})
+bed_intersect(peaks, genes)
+
+## bed_intersect
+# `keep_b: true` adds the gene's columns, prefixed b_.
+let peaks = table({chrom: ["chr1", "chr1", "chr2"], start: [100, 900, 50], end: [400, 1200, 300]})
+let genes = table({chrom: ["chr1", "chr2"], start: [300, 1000], end: [1000, 2000], name: ["GENE1", "GENE2"]})
+bed_intersect(peaks, genes, {keep_b: true})
+
+## bed_merge
+# Merge intervals that overlap.
+let t = table({chrom: ["chr1", "chr1", "chr1", "chr2"], start: [100, 300, 800, 50], end: [400, 500, 900, 120]})
+bed_merge(t)
+
+## bed_merge
+# `gap` 300 also merges intervals up to 300 bases apart.
+let t = table({chrom: ["chr1", "chr1", "chr1", "chr2"], start: [100, 300, 800, 50], end: [400, 500, 900, 120]})
+bed_merge(t, 300)
+
+## bed_subtract
+# The parts of each interval that a blacklist region does not cover.
+let peaks = table({chrom: ["chr1", "chr1"], start: [100, 1000], end: [600, 1300]})
+let blacklist = table({chrom: ["chr1"], start: [200], end: [300]})
+bed_subtract(peaks, blacklist)
+
+## bed_closest
+# For each peak, the nearest gene on the same chromosome and its distance.
+let peaks = table({chrom: ["chr1", "chr1", "chr2"], start: [100, 5000, 700], end: [200, 5100, 800]})
+let genes = table({chrom: ["chr1", "chr1", "chr2"], start: [1000, 4000, 100], end: [2000, 4500, 300], name: ["A", "B", "C"]})
+bed_closest(peaks, genes)
+
+## classify_variants
+# Label each variant SNP, INDEL, MNP or OTHER by its first ALT allele.
+let v = table({chrom: ["chr1", "chr1", "chr2", "chr3"], pos: [100, 250, 400, 900], ref: ["A", "AT", "GC", "C"], alt: ["G", "A", "TA", "*"]})
+classify_variants(v)
+
+## variant_summary
+# Counts of SNPs and indels with their mean QUAL, by chromosome.
+let v = table({chrom: ["chr1", "chr1", "chr2", "chr2"], pos: [100, 250, 400, 900], ref: ["A", "AT", "G", "C"], alt: ["G", "A", "T", "CTT"], qual: [50.0, 30.0, 60.0, 40.0]})
+variant_summary(v)
+
+## variant_summary
+# Grouped by another column, here the sample.
+let v = table({chrom: ["chr1", "chr1", "chr2", "chr2"], pos: [100, 250, 400, 900], ref: ["A", "AT", "G", "C"], alt: ["G", "A", "T", "CTT"], qual: [50.0, 30.0, 60.0, 40.0], sample: ["S1", "S2", "S1", "S1"]})
+variant_summary(v, "sample")

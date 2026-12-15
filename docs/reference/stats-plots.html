@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Statistical plots</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <a href="stats-adjustment.html">Multiple testing</a>, <a href="stats-models.html">Models</a>, <a href="stats-multivariate.html">Multivariate methods and clustering</a>, <a href="stats-resampling.html">Resampling and prediction</a>, <a href="stats-epidemiology.html">Epidemiology and agreement</a>, <a href="stats-power.html">Power and sample size</a>, <a href="stats-seasonal.html">Time series</a>, <strong>Statistical plots</strong>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>4 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>4 builtins of BioLang 1.9.1, 4 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#grouped_bar_plot" class="text-violet-400 hover:text-violet-300"><code>grouped_bar_plot</code></a></div><div><a href="#grouped_boxplot_plot" class="text-violet-400 hover:text-violet-300"><code>grouped_boxplot_plot</code></a></div><div><a href="#grouped_density_plot" class="text-violet-400 hover:text-violet-300"><code>grouped_density_plot</code></a></div><div><a href="#scatterplot_matrix" class="text-violet-400 hover:text-violet-300"><code>scatterplot_matrix</code></a></div></nav>
 <section class="ref-entry" id="grouped_bar_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#grouped_bar_plot" class="no-underline"><code>grouped_bar_plot</code></a></h2>
-<pre><code class="language-biolang">grouped_bar_plot(categories, groups, {facets,...}?) → Str</code></pre>
+<pre><code class="language-text">grouped_bar_plot(categories, groups, {facets,...}?) → Str</code></pre>
 <p>Dodged group counts with optional small-multiple facets.</p>
 <p><strong>Options</strong>: <code>facets</code>.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
@@ -74,10 +74,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.groupedBarPlot(categories, groups, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;grouped_bar_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/grouped_bar_plot-1.svg?v=add6492b2dc1d8fe" alt="Counts of variant classes in tumour and normal samples, bars side by side." loading="lazy">
+<figcaption>Counts of variant classes in tumour and normal samples, bars side by side.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let class = [&quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;CNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;CNV&quot;, &quot;SNV&quot;, &quot;indel&quot;]
+let tissue = [&quot;tumour&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;normal&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;tumour&quot;]
+grouped_bar_plot(class, tissue)</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_bar_plot-2.svg?v=04f912e51138d20d" alt="`facets` splits the counts into small multiples, here by sequencing centre." loading="lazy">
+<figcaption><code>facets</code> splits the counts into small multiples, here by sequencing centre.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let class = [&quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;CNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;CNV&quot;, &quot;SNV&quot;, &quot;indel&quot;]
+let tissue = [&quot;tumour&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;normal&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;tumour&quot;]
+let centre = [&quot;A&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A&quot;, &quot;A&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;]
+grouped_bar_plot(class, tissue, {facets: centre, title: &quot;Variant classes by centre&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_bar_plot-3.svg?v=887728f07c254be8" alt="Custom `colors`, axis labels and legend title; a nil group shows as NA." loading="lazy">
+<figcaption>Custom <code>colors</code>, axis labels and legend title; a nil group shows as NA.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let class = [&quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;CNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;SNV&quot;]
+let tissue = [&quot;tumour&quot;, &quot;tumour&quot;, nil, &quot;normal&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;normal&quot;, &quot;tumour&quot;]
+grouped_bar_plot(class, tissue, {colors: [&quot;#1b9e77&quot;, &quot;#d95f02&quot;], x_label: &quot;Variant class&quot;, y_label: &quot;Variants&quot;, legend_title: &quot;Tissue&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_bar_plot-4.svg?v=f42de125211f7cad" alt="The `publication` theme." loading="lazy">
+<figcaption>The <code>publication</code> theme.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let class = [&quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;CNV&quot;, &quot;indel&quot;, &quot;SNV&quot;, &quot;SNV&quot;, &quot;indel&quot;, &quot;CNV&quot;]
+let tissue = [&quot;tumour&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;tumour&quot;, &quot;normal&quot;, &quot;normal&quot;, &quot;tumour&quot;, &quot;tumour&quot;, &quot;tumour&quot;]
+grouped_bar_plot(class, tissue, {theme: &quot;publication&quot;})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="grouped_boxplot_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#grouped_boxplot_plot" class="no-underline"><code>grouped_boxplot_plot</code></a></h2>
-<pre><code class="language-biolang">grouped_boxplot_plot(values, categories, groups, options?) → Str</code></pre>
+<pre><code class="language-text">grouped_boxplot_plot(values, categories, groups, options?) → Str</code></pre>
 <p>Dodged grouped boxplots with Tukey whiskers, outliers, and a legend.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -90,10 +110,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.groupedBoxplotPlot(values, categories, groups, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;grouped_boxplot_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/grouped_boxplot_plot-1.svg?v=5ffd62de45609c7b" alt="Expression of three genes in two conditions, boxes side by side." loading="lazy">
+<figcaption>Expression of three genes in two conditions, boxes side by side.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let genes = [&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;]
+let gene = range(0, 36) |&gt; map(|i| genes[i % 3])
+let cond = range(0, 36) |&gt; map(|i| if i &lt; 18 { &quot;control&quot; } else { &quot;treated&quot; })
+let expr = range(0, 36) |&gt; map(|i| 5 + (i % 3) + (if i &lt; 18 { 0 } else { 1.5 }) + rnorm(1)[0])
+grouped_boxplot_plot(expr, gene, cond)</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_boxplot_plot-2.svg?v=c14c3c244fae97ef" alt="Labels, a title and the `okabe_ito` palette." loading="lazy">
+<figcaption>Labels, a title and the <code>okabe_ito</code> palette.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let genes = [&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;]
+let gene = range(0, 36) |&gt; map(|i| genes[i % 3])
+let cond = range(0, 36) |&gt; map(|i| if i &lt; 18 { &quot;control&quot; } else { &quot;treated&quot; })
+let expr = range(0, 36) |&gt; map(|i| 5 + (i % 3) + (if i &lt; 18 { 0 } else { 1.5 }) + rnorm(1)[0])
+grouped_boxplot_plot(expr, gene, cond, {title: &quot;Expression by gene&quot;, y_label: &quot;log2 expression&quot;, x_label: &quot;Gene&quot;, legend_title: &quot;Condition&quot;, palette: &quot;okabe_ito&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_boxplot_plot-3.svg?v=8f3c0856aa0b7c72" alt="The `classic` theme with custom `colors`." loading="lazy">
+<figcaption>The <code>classic</code> theme with custom <code>colors</code>.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let genes = [&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;]
+let gene = range(0, 36) |&gt; map(|i| genes[i % 3])
+let cond = range(0, 36) |&gt; map(|i| if i &lt; 18 { &quot;control&quot; } else { &quot;treated&quot; })
+let expr = range(0, 36) |&gt; map(|i| 5 + (i % 3) + (if i &lt; 18 { 0 } else { 1.5 }) + rnorm(1)[0])
+grouped_boxplot_plot(expr, gene, cond, {theme: &quot;classic&quot;, colors: [&quot;#888888&quot;, &quot;#cc3311&quot;]})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="grouped_density_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#grouped_density_plot" class="no-underline"><code>grouped_density_plot</code></a></h2>
-<pre><code class="language-biolang">grouped_density_plot(values, groups, options?) → Str</code></pre>
+<pre><code class="language-text">grouped_density_plot(values, groups, options?) → Str</code></pre>
 <p>Overlaid density curves with grouped fill and an explicit missing-value legend level.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -106,10 +150,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.groupedDensityPlot(values, groups, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;grouped_density_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/grouped_density_plot-1.svg?v=b877b02df5129277" alt="Overlaid densities of insert sizes from two libraries." loading="lazy">
+<figcaption>Overlaid densities of insert sizes from two libraries.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let sizes = concat(rnorm(150, 300, 40), rnorm(150, 380, 55))
+let lib = concat(range(0, 150) |&gt; map(|i| &quot;lib1&quot;), range(0, 150) |&gt; map(|i| &quot;lib2&quot;))
+grouped_density_plot(sizes, lib)</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_density_plot-2.svg?v=200d5dd9b2e2ea5c" alt="Labels and a title; a nil group shows as its own NA level." loading="lazy">
+<figcaption>Labels and a title; a nil group shows as its own NA level.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let sizes = concat(rnorm(150, 300, 40), rnorm(150, 380, 55))
+let lib = concat(range(0, 140) |&gt; map(|i| &quot;lib1&quot;), range(0, 10) |&gt; map(|i| nil), range(0, 150) |&gt; map(|i| &quot;lib2&quot;))
+grouped_density_plot(sizes, lib, {title: &quot;Insert size&quot;, x_label: &quot;Insert size (bp)&quot;, legend_title: &quot;Library&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/grouped_density_plot-3.svg?v=56c5e60c09cc74d0" alt="The `viridis` palette with `points` set to 100 for a coarser curve." loading="lazy">
+<figcaption>The <code>viridis</code> palette with <code>points</code> set to 100 for a coarser curve.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let sizes = concat(rnorm(100, 300, 40), rnorm(100, 380, 55), rnorm(100, 450, 30))
+let lib = concat(range(0, 100) |&gt; map(|i| &quot;lib1&quot;), range(0, 100) |&gt; map(|i| &quot;lib2&quot;), range(0, 100) |&gt; map(|i| &quot;lib3&quot;))
+grouped_density_plot(sizes, lib, {palette: &quot;viridis&quot;, points: 100})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="scatterplot_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#scatterplot_matrix" class="no-underline"><code>scatterplot_matrix</code></a></h2>
-<pre><code class="language-biolang">scatterplot_matrix(table, options?) → Str</code></pre>
+<pre><code class="language-text">scatterplot_matrix(table, options?) → Str</code></pre>
 <p>Shared-scale scatterplot matrix with diagonal densities, optional boxed panels, and parameterized margin, panel gap, and padding.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -122,6 +184,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.scatterplotMatrix(table, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;scatterplot_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/scatterplot_matrix-1.svg?v=039a2effe92d538a" alt="Pairwise scatterplots of four measurements, densities on the diagonal." loading="lazy">
+<figcaption>Pairwise scatterplots of four measurements, densities on the diagonal.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let a = rnorm(60, 10, 2)
+let t = table({
+  length: a,
+  width: a |&gt; map(|v| v * 0.5 + rnorm(1, 0, 0.6)[0]),
+  mass: a |&gt; map(|v| v * v * 0.2 + rnorm(1, 0, 3)[0]),
+  gc: rnorm(60, 45, 4)
+})
+scatterplot_matrix(t)</code></pre></details></figcaption></figure>
+<figure><img src="figures/scatterplot_matrix-2.svg?v=84a5fbd9b508e267" alt="`columns` picks variables; `boxed_panels` draws square boxed panels." loading="lazy">
+<figcaption><a href="table.html#columns"><code>columns</code></a> picks variables; <code>boxed_panels</code> draws square boxed panels.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let a = rnorm(60, 10, 2)
+let t = table({
+  length: a,
+  width: a |&gt; map(|v| v * 0.5 + rnorm(1, 0, 0.6)[0]),
+  mass: a |&gt; map(|v| v * v * 0.2 + rnorm(1, 0, 3)[0]),
+  gc: rnorm(60, 45, 4)
+})
+scatterplot_matrix(t, {columns: [&quot;length&quot;, &quot;width&quot;, &quot;mass&quot;], boxed_panels: true})</code></pre></details></figcaption></figure>
+<figure><img src="figures/scatterplot_matrix-3.svg?v=0e8f4a9b66c57952" alt="Without the smooth curve or spread band, with a wider `panel_gap` and a title." loading="lazy">
+<figcaption>Without the smooth curve or spread band, with a wider <code>panel_gap</code> and a title.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">set_seed(42)
+let a = rnorm(60, 10, 2)
+let t = table({
+  length: a,
+  width: a |&gt; map(|v| v * 0.5 + rnorm(1, 0, 0.6)[0]),
+  mass: a |&gt; map(|v| v * v * 0.2 + rnorm(1, 0, 3)[0])
+})
+scatterplot_matrix(t, {smooth: false, spread: false, panel_gap: 20, title: &quot;Seed measurements&quot;})</code></pre></details></figcaption></figure>
+</div>
 </section>
       </article>
     </main>

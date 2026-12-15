@@ -240,7 +240,7 @@ println("Sites with excess heterozygosity:", len(excess_het))
               </tr>
             </thead>
             <tbody>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">fst_mean</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Mean FST across all informative loci</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">fst_mean</code></td><td class="py-2 px-3">Float</td><td class="py-2 px-3">Mean FST across all loci, monomorphic ones included</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">fst_per_locus</code></td><td class="py-2 px-3">List&lt;Float&gt;</td><td class="py-2 px-3">Per-locus FST values (same order as input)</td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3"><code class="text-cyan-400">n_loci</code></td><td class="py-2 px-3">Int</td><td class="py-2 px-3">Number of loci (all of them, monomorphic ones included)</td></tr>
             </tbody>
@@ -460,8 +460,8 @@ plot({
   x: decay |> map(|b| b.distance / 1000.0),
   y: decay |> map(|b| b.r2_mean),
   type: "line",
-  x_label: "Distance (kb)",
-  y_label: "Mean r²",
+  xlabel: "Distance (kb)",
+  ylabel: "Mean r²",
   title: "LD Decay — chr6"
 })</code></pre>
         </section>

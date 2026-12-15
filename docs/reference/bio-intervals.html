@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Intervals, genes and genomes</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <strong>Intervals, genes and genomes</strong>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>14 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>14 builtins of BioLang 1.9.1, 14 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#feature_group" class="text-violet-400 hover:text-violet-300"><code>feature_group</code></a></div><div><a href="#feature_seq" class="text-violet-400 hover:text-violet-300"><code>feature_seq</code></a></div><div><a href="#feature_translate" class="text-violet-400 hover:text-violet-300"><code>feature_translate</code></a></div><div><a href="#gene" class="text-violet-400 hover:text-violet-300"><code>gene</code></a></div><div><a href="#gene_bodies" class="text-violet-400 hover:text-violet-300"><code>gene_bodies</code></a></div><div><a href="#gene_id_map" class="text-violet-400 hover:text-violet-300"><code>gene_id_map</code></a></div><div><a href="#genome" class="text-violet-400 hover:text-violet-300"><code>genome</code></a></div><div><a href="#interval" class="text-violet-400 hover:text-violet-300"><code>interval</code></a></div><div><a href="#interval_overlap" class="text-violet-400 hover:text-violet-300"><code>interval_overlap</code></a></div><div><a href="#promoters" class="text-violet-400 hover:text-violet-300"><code>promoters</code></a></div><div><a href="#ref" class="text-violet-400 hover:text-violet-300"><code>ref</code></a></div><div><a href="#ref_builds" class="text-violet-400 hover:text-violet-300"><code>ref_builds</code></a></div><div><a href="#transform_coords" class="text-violet-400 hover:text-violet-300"><code>transform_coords</code></a></div><div><a href="#windows" class="text-violet-400 hover:text-violet-300"><code>windows</code></a></div></nav>
 <section class="ref-entry" id="feature_group">
 <h2 class="text-2xl font-bold text-white"><a href="#feature_group" class="no-underline"><code>feature_group</code></a></h2>
-<pre><code class="language-biolang">feature_group(features, mz_tol_ppm=5.0, rt_tol=0.1) → Table</code></pre>
+<pre><code class="language-text">feature_group(features, mz_tol_ppm=5.0, rt_tol=0.1) → Table</code></pre>
 <p>Groups LC-MS features whose mz agree within mz_tol_ppm (default 5 ppm) and rt within rt_tol (default 0.1), transitively, and returns the table with an added 0-based group_id column.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.featureGroup(features, [mzTolPpm, rtTol])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;feature_group&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">LC-MS features with nearly the same m/z and retention time get one group_id.</p>
+<pre data-standalone><code class="language-biolang">let feats = table([{mz: 301.1410, rt: 5.20}, {mz: 301.1420, rt: 5.25}, {mz: 455.2900, rt: 7.80}, {mz: 301.1412, rt: 9.10}])
+feature_group(feats)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ mz       | rt    | group_id
+ &lt;dbl&gt;    | &lt;dbl&gt; | &lt;int&gt;   
+ ---------+-------+---------
+ 301.141  | 5.2   | 0       
+ 301.142  | 5.25  | 0       
+ 455.29   | 7.8   | 1       
+ 301.1412 | 9.1   | 2       
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A wider <code>rt_tol</code> of 5 minutes also joins the late feature with the same m/z.</p>
+<pre data-standalone><code class="language-biolang">let feats = table([{mz: 301.1410, rt: 5.20}, {mz: 301.1420, rt: 5.25}, {mz: 455.2900, rt: 7.80}, {mz: 301.1412, rt: 9.10}])
+feature_group(feats, 5.0, 5.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ mz       | rt    | group_id
+ &lt;dbl&gt;    | &lt;dbl&gt; | &lt;int&gt;   
+ ---------+-------+---------
+ 301.141  | 5.2   | 0       
+ 301.142  | 5.25  | 0       
+ 455.29   | 7.8   | 1       
+ 301.1412 | 9.1   | 0       
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="feature_seq">
 <h2 class="text-2xl font-bold text-white"><a href="#feature_seq" class="no-underline"><code>feature_seq</code></a></h2>
-<pre><code class="language-biolang">feature_seq(record, feature, {references}?) → DNA|RNA|Protein</code></pre>
+<pre><code class="language-text">feature_seq(record, feature, {references}?) → DNA|RNA|Protein</code></pre>
 <p>Returns the sequence of a feature of a read_genbank() record, its parts joined in order and read along its strand. The feature may also be a location such as &quot;complement(join(1..5,8..9))&quot;, 1-based with the end included. A part on another sequence is taken from {references: {&quot;J00194.1&quot;: sequence}}, and is an error without it.</p>
 <p><strong>Options</strong>: <code>references</code>.</p>
 <p><strong>Returns</strong>: <code>DNA|RNA|Protein</code>.</p>
@@ -90,10 +121,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.featureSeq(record, feature, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;feature_seq&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The bases of a CDS feature on the minus strand, read along that strand.</p>
+<pre data-standalone><code class="language-biolang">let rec = read_genbank(&quot;bio-files-plasmid.gb&quot;)[0]
+let cds = rec.features |&gt; filter(|f| f.type == &quot;CDS&quot;)
+feature_seq(rec, cds[1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>DNA</code>:</p>
+<pre class="ref-result"><code>ATGACCATCACCATTACCACAGGTAACGGTGCGGGCTAA</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A location written as text works too.</p>
+<pre data-standalone><code class="language-biolang">let rec = {id: &quot;X&quot;, seq: dna&quot;ATGAAACCCTAG&quot;}
+feature_seq(rec, &quot;complement(1..6)&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>DNA</code>:</p>
+<pre class="ref-result"><code>TTTCAT</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="feature_translate">
 <h2 class="text-2xl font-bold text-white"><a href="#feature_translate" class="no-underline"><code>feature_translate</code></a></h2>
-<pre><code class="language-biolang">feature_translate(record, feature, {table, codon_start, to_stop, cds, references}?) → Protein</code></pre>
+<pre><code class="language-text">feature_translate(record, feature, {table, codon_start, to_stop, cds, references}?) → Protein</code></pre>
 <p>Translates a feature of a read_genbank() record in the genetic code of its /transl_table, from its /codon_start. A CDS gives the protein its /translation states: a start codon at a complete beginning is M, /transl_except residues such as selenocysteine are put in (Biopython leaves them out), and the final stop is dropped; a stop within it stays as *. {cds: true} makes anything but a complete coding sequence an error, {cds: false} translates plainly; table, codon_start, to_stop and references are options too.</p>
 <p><strong>Options</strong>: <code>table</code>, <code>codon_start</code>, <code>to_stop</code>, <code>cds</code>, <code>references</code>.</p>
 <p><strong>Returns</strong>: <code>Protein</code>.</p>
@@ -107,10 +154,32 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.featureTranslate(record, feature, [options])</code> <span class="text-slate-500">→ <code>Protein</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;feature_translate&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The protein of each CDS of a GenBank record; the final stop is dropped.</p>
+<pre data-standalone><code class="language-biolang">let rec = read_genbank(&quot;bio-files-plasmid.gb&quot;)[0]
+rec.features |&gt; filter(|f| f.type == &quot;CDS&quot;) |&gt; map(|f| feature_translate(rec, f))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;MKRISTTITTTITITTGNGAG&quot;, &quot;MTITITTGNGAG&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">/transl_table=11 lets GTG start a protein, read as M.</p>
+<pre data-standalone><code class="language-biolang">let rec = {id: &quot;X&quot;, seq: dna&quot;GTGAAACCCTAG&quot;}
+feature_translate(rec, {type: &quot;CDS&quot;, location: &quot;1..12&quot;, qualifiers: {transl_table: &quot;11&quot;}})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Protein</code>:</p>
+<pre class="ref-result"><code>MKP</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>cds: false</code> translates plainly: the start GTG is read as V and the stop stays as <code>*</code>.</p>
+<pre data-standalone><code class="language-biolang">let rec = {id: &quot;X&quot;, seq: dna&quot;GTGAAACCCTAG&quot;}
+feature_translate(rec, {type: &quot;CDS&quot;, location: &quot;1..12&quot;, qualifiers: {transl_table: &quot;11&quot;}}, {cds: false})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Protein</code>:</p>
+<pre class="ref-result"><code>VKP*</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gene">
 <h2 class="text-2xl font-bold text-white"><a href="#gene" class="no-underline"><code>gene</code></a></h2>
-<pre><code class="language-biolang">gene(symbol_or_fields) → Gene</code></pre>
+<pre><code class="language-text">gene(symbol_or_fields) → Gene</code></pre>
 <p>Returns a Gene from a symbol, or from a record with symbol (required), gene_id, chrom, start, end, strand, biotype and description; nothing is looked up.</p>
 <p><strong>Returns</strong>: <code>Gene</code>.</p>
 <table class="ref-calls not-prose">
@@ -123,10 +192,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.gene(symbolOrFields)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gene&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A Gene from a symbol alone; nothing is looked up, so it has no location.</p>
+<pre data-standalone><code class="language-biolang">gene(&quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Gene</code>:</p>
+<pre class="ref-result"><code>TP53 :0-0:+ []</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A Gene from a record with its location.</p>
+<pre data-standalone><code class="language-biolang">let g = gene({symbol: &quot;TP53&quot;, gene_id: &quot;ENSG00000141510&quot;, chrom: &quot;chr17&quot;, start: 7661779, end: 7687538, strand: &quot;-&quot;, biotype: &quot;protein_coding&quot;})
+{symbol: g.symbol, chrom: g.chrom, start: g.start, end: g.end, strand: g.strand}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr17&quot;, end: 7687538, start: 7661779, strand: &quot;-&quot;, symbol: &quot;TP53&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gene_bodies">
 <h2 class="text-2xl font-bold text-white"><a href="#gene_bodies" class="no-underline"><code>gene_bodies</code></a></h2>
-<pre><code class="language-biolang">gene_bodies(annotation) → Table</code></pre>
+<pre><code class="language-text">gene_bodies(annotation) → Table</code></pre>
 <p>Collapses annotation rows by gene_id into one span per gene (smallest start to largest end) and returns a table with gene_id, gene_name, chrom, start, end, strand sorted by gene_id.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -139,10 +222,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.geneBodies(annotation)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gene_bodies&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">One span per gene, from its smallest start to its largest end.</p>
+<pre data-standalone><code class="language-biolang">gene_bodies(parse_gtf(read_text(&quot;bio-files-genes.gtf&quot;)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 6 cols
+ gene_id | gene_name | chrom | start | end   | strand
+ &lt;str&gt;   | &lt;str&gt;     | &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ --------+-----------+-------+-------+-------+-------
+ G1      | ALPHA     | chr1  | 1000  | 2000  | +     
+ G2      | BETA      | chr1  | 3000  | 4200  | -     
+ G3      | GAMMA     | chr2  | 500   | 1500  | +     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gene_id_map">
 <h2 class="text-2xl font-bold text-white"><a href="#gene_id_map" class="no-underline"><code>gene_id_map</code></a></h2>
-<pre><code class="language-biolang">gene_id_map(annotation) → Table</code></pre>
+<pre><code class="language-text">gene_id_map(annotation) → Table</code></pre>
 <p>Returns a gene_id, gene_name table with one row per distinct gene_id (the first name seen), sorted by gene_id.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -155,10 +252,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.geneIdMap(annotation)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gene_id_map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">One gene_id and name per gene of an annotation.</p>
+<pre data-standalone><code class="language-biolang">gene_id_map(parse_gtf(read_text(&quot;bio-files-genes.gtf&quot;)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ gene_id | gene_name
+ &lt;str&gt;   | &lt;str&gt;    
+ --------+----------
+ G1      | ALPHA    
+ G2      | BETA     
+ G3      | GAMMA    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="genome">
 <h2 class="text-2xl font-bold text-white"><a href="#genome" class="no-underline"><code>genome</code></a></h2>
-<pre><code class="language-biolang">genome(name_or_fields) → Genome</code></pre>
+<pre><code class="language-text">genome(name_or_fields) → Genome</code></pre>
 <p>Returns a built-in Genome (GRCh38, GRCh37, T2T-CHM13 or GRCm39) with its chromosome lengths, or a custom one from a record with name, species, assembly and chromosomes (a list of {name, length}).</p>
 <p><strong>Returns</strong>: <code>Genome</code>.</p>
 <table class="ref-calls not-prose">
@@ -171,10 +282,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genome(nameOrFields)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;genome&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A built-in genome with its chromosome lengths.</p>
+<pre data-standalone><code class="language-biolang">let g = genome(&quot;GRCh38&quot;)
+{name: g.name, species: g.species, n_chromosomes: len(g.chromosomes), chr1: g.chromosomes[0]}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chr1: {length: 248956422, name: &quot;chr1&quot;},
+  n_chromosomes: 24,
+  name: &quot;GRCh38&quot;,
+  species: &quot;Homo sapiens&quot;
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A custom genome from a record.</p>
+<pre data-standalone><code class="language-biolang">let g = genome({name: &quot;toy1&quot;, species: &quot;Demo organism&quot;, assembly: &quot;toy1&quot;, chromosomes: [{name: &quot;c1&quot;, length: 5000}, {name: &quot;c2&quot;, length: 3000}]})
+{name: g.name, species: g.species, chromosomes: g.chromosomes}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chromosomes: [{length: 5000, name: &quot;c1&quot;}, {length: 3000, name: &quot;c2&quot;}],
+  name: &quot;toy1&quot;,
+  species: &quot;Demo organism&quot;
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="interval">
 <h2 class="text-2xl font-bold text-white"><a href="#interval" class="no-underline"><code>interval</code></a></h2>
-<pre><code class="language-biolang">interval(chrom, start, end, strand?) → Interval</code></pre>
+<pre><code class="language-text">interval(chrom, start, end, strand?) → Interval</code></pre>
 <p>Returns a genomic Interval; chrom must be non-empty, start non-negative and end &gt;= start, and a strand of + or - is kept (anything else is unknown, shown as .).</p>
 <p><strong>Returns</strong>: <code>Interval</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/intervals.html">Genomic Intervals</a>.</p>
@@ -188,10 +323,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.interval(chrom, start, end, [strand])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;interval&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A genomic interval on the plus strand, 0-based with the end left out.</p>
+<pre data-standalone><code class="language-biolang">interval(&quot;chr1&quot;, 1000, 2000, &quot;+&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Interval</code>:</p>
+<pre class="ref-result"><code>chr1:1000-2000(+)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Without a strand the strand is unknown, shown as <code>.</code>.</p>
+<pre data-standalone><code class="language-biolang">let iv = interval(&quot;chr7&quot;, 55019017, 55211628)
+{chrom: iv.chrom, start: iv.start, end: iv.end, strand: iv.strand}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr7&quot;, end: 55211628, start: 55019017, strand: &quot;.&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="interval_overlap">
 <h2 class="text-2xl font-bold text-white"><a href="#interval_overlap" class="no-underline"><code>interval_overlap</code></a></h2>
-<pre><code class="language-biolang">interval_overlap(query, subject) → Table</code></pre>
+<pre><code class="language-text">interval_overlap(query, subject) → Table</code></pre>
 <p>Joins two tables with chrom, start and end columns on overlapping intervals (start &lt; other end on both sides), returning one row per overlapping pair with the subject columns suffixed _subject.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -204,10 +353,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.intervalOverlap(query, subject)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;interval_overlap&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Pairs each peak with the genes it overlaps; the gene columns get the suffix <code>_subject</code>.</p>
+<pre data-standalone><code class="language-biolang">let peaks = table([{chrom: &quot;chr1&quot;, start: 900, end: 1100, name: &quot;p1&quot;}, {chrom: &quot;chr1&quot;, start: 2500, end: 2600, name: &quot;p2&quot;}, {chrom: &quot;chr1&quot;, start: 3900, end: 4100, name: &quot;p3&quot;}])
+let genes = table([{chrom: &quot;chr1&quot;, start: 1000, end: 2000, name: &quot;ALPHA&quot;}, {chrom: &quot;chr1&quot;, start: 3000, end: 4200, name: &quot;BETA&quot;}])
+interval_overlap(peaks, genes)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 8 cols
+ chrom | start | end   | name  | chrom_subject | start_subject | end_subject | name_subject
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; | &lt;str&gt;         | &lt;int&gt;         | &lt;int&gt;       | &lt;str&gt;       
+ ------+-------+-------+-------+---------------+---------------+-------------+-------------
+ chr1  | 900   | 1100  | p1    | chr1          | 1000          | 2000        | ALPHA       
+ chr1  | 3900  | 4100  | p3    | chr1          | 3000          | 4200        | BETA        
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="promoters">
 <h2 class="text-2xl font-bold text-white"><a href="#promoters" class="no-underline"><code>promoters</code></a></h2>
-<pre><code class="language-biolang">promoters(annotation, upstream=2000, downstream=200) → Table</code></pre>
+<pre><code class="language-text">promoters(annotation, upstream=2000, downstream=200) → Table</code></pre>
 <p>Returns a promoter window around the strand-aware TSS of each gene row (or each transcript row when there are no gene rows), with columns gene_id, gene_name, chrom, start, end, strand, tss; start is clamped to 1.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -220,10 +384,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.promoters(annotation, [upstream, downstream])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;promoters&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Promoter windows around each gene's TSS, strand-aware: 2,000 bases upstream and 200 downstream.</p>
+<pre data-standalone><code class="language-biolang">promoters(parse_gtf(read_text(&quot;bio-files-genes.gtf&quot;)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 7 cols
+ gene_id | gene_name | chrom | start | end   | strand | tss  
+ &lt;str&gt;   | &lt;str&gt;     | &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;  | &lt;int&gt;
+ --------+-----------+-------+-------+-------+--------+------
+ G1      | ALPHA     | chr1  | 1     | 1200  | +      | 1000 
+ G2      | BETA      | chr1  | 4000  | 6200  | -      | 4200 
+ G3      | GAMMA     | chr2  | 1     | 700   | +      | 500  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>upstream</code> 500 and <code>downstream</code> 100 give narrower windows.</p>
+<pre data-standalone><code class="language-biolang">promoters(parse_gtf(read_text(&quot;bio-files-genes.gtf&quot;)), 500, 100)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 7 cols
+ gene_id | gene_name | chrom | start | end   | strand | tss  
+ &lt;str&gt;   | &lt;str&gt;     | &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;  | &lt;int&gt;
+ --------+-----------+-------+-------+-------+--------+------
+ G1      | ALPHA     | chr1  | 500   | 1100  | +      | 1000 
+ G2      | BETA      | chr1  | 4100  | 4700  | -      | 4200 
+ G3      | GAMMA     | chr2  | 1     | 600   | +      | 500  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ref">
 <h2 class="text-2xl font-bold text-white"><a href="#ref" class="no-underline"><code>ref</code></a></h2>
-<pre><code class="language-biolang">ref(build, asset?) → Record|Str</code></pre>
+<pre><code class="language-text">ref(build, asset?) → Record|Str</code></pre>
 <p>Looks up a reference build in ~/.biolang/references.toml and returns its assets as a record of name to path, or the path of one asset such as fasta or gtf.</p>
 <p><strong>Returns</strong>: <code>Record|Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -236,10 +427,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ref(build, [asset])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ref&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Reads ~/.biolang/references.toml in your home folder, so the answer depends on your machine: the FASTA path of the GRCh38 build.</p>
+<pre data-standalone><code class="language-biolang">ref(&quot;GRCh38&quot;, &quot;fasta&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ref_builds">
 <h2 class="text-2xl font-bold text-white"><a href="#ref_builds" class="no-underline"><code>ref_builds</code></a></h2>
-<pre><code class="language-biolang">ref_builds() → List[Str]</code></pre>
+<pre><code class="language-text">ref_builds() → List[Str]</code></pre>
 <p>Returns the names of the reference builds configured in ~/.biolang/references.toml, or an empty list if there are none.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -252,10 +448,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.refBuilds()</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ref_builds&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Reads ~/.biolang/references.toml in your home folder, so the answer depends on your machine: the names of the builds set up there.</p>
+<pre data-standalone><code class="language-biolang">ref_builds()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="transform_coords">
 <h2 class="text-2xl font-bold text-white"><a href="#transform_coords" class="no-underline"><code>transform_coords</code></a></h2>
-<pre><code class="language-biolang">transform_coords(points, transform) → List|Table</code></pre>
+<pre><code class="language-text">transform_coords(points, transform) → List|Table</code></pre>
 <p>Turns and shifts points (a list of [x, y, z], or a table, which keeps its other columns) by the rotation and translation of a superpose() result.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html#transform_coords">Protein Structures</a>.</p>
@@ -269,10 +470,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.transformCoords(points, transform)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;transform_coords&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Moves points by the rotation and shift that superpose found.</p>
+<pre data-standalone><code class="language-biolang">let mobile = [[0, 0, 0], [1, 0, 0], [0, 2, 0]]
+transform_coords(mobile, superpose(mobile, [[5, 5, 5], [5, 6, 5], [3, 5, 5]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[5.0, 5.0, 5.0], [5.0, 6.0, 5.0], [2.9999999999999996, 5.0, 5.0]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="windows">
 <h2 class="text-2xl font-bold text-white"><a href="#windows" class="no-underline"><code>windows</code></a></h2>
-<pre><code class="language-biolang">windows(seq, size, step=1) → List[Record]</code></pre>
+<pre><code class="language-text">windows(seq, size, step=1) → List[Record]</code></pre>
 <p>Returns sliding windows of a sequence or string as {pos, end, seq, length}, 0-based half-open, keeping the sequence type; only whole windows are returned.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/advanced.html">Advanced Sequence Analysis</a>.</p>
@@ -286,6 +495,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.windows(seq, size, [step])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;windows&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Windows of 4 bases moved 2 at a time; only whole windows are returned.</p>
+<pre data-standalone><code class="language-biolang">windows(dna&quot;ATGCGTACGTTA&quot;, 4, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {end: 4, length: 4, pos: 0, seq: &quot;ATGC&quot;},
+  {end: 6, length: 4, pos: 2, seq: &quot;GCGT&quot;},
+  {end: 8, length: 4, pos: 4, seq: &quot;GTAC&quot;},
+  {end: 10, length: 4, pos: 6, seq: &quot;ACGT&quot;},
+  {end: 12, length: 4, pos: 8, seq: &quot;GTTA&quot;}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Without a step the window moves one base at a time.</p>
+<pre data-standalone><code class="language-biolang">windows(&quot;ACGTAC&quot;, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {end: 3, length: 3, pos: 0, seq: &quot;ACG&quot;},
+  {end: 4, length: 3, pos: 1, seq: &quot;CGT&quot;},
+  {end: 5, length: 3, pos: 2, seq: &quot;GTA&quot;},
+  {end: 6, length: 3, pos: 3, seq: &quot;TAC&quot;}
+]</code></pre>
+</div>
 </section>
       </article>
     </main>

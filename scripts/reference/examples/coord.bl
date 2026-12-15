@@ -1,0 +1,251 @@
+## add_chr
+# A chr prefix is added unless the name already has one.
+["1", "X", "chrX", "MT"] |> map(|c| add_chr(c))
+
+## add_chr
+# For a table, the chrom column is renamed in every row.
+let t = from_records([{chrom: "1", start: 1000, end: 2000}, {chrom: "17", start: 7661779, end: 7687538}])
+add_chr(t)
+
+## add_chr
+# An Interval gets its chrom prefixed.
+str(add_chr(interval("7", 55019017, 55211628)))
+
+## bulk_overlaps
+# The total number of overlaps between all query rows and an indexed table: only the first peak overlaps a gene.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"},
+  {chrom: "chr2", start: 300, end: 900, name: "GENE_C"}
+])
+let peaks = from_records([
+  {chrom: "chr1", start: 4500, end: 4800},
+  {chrom: "chr1", start: 6000, end: 6500},
+  {chrom: "chr2", start: 100, end: 200}
+])
+bulk_overlaps(interval_tree(genes), peaks)
+
+## center_interval
+# A 2-base interval around the midpoint; other fields are kept.
+center_interval({chrom: "chr1", start: 1000, end: 2000, name: "peak1"})
+
+## center_interval
+# A list of records gives a list, for example peak summits to centre motif searches on.
+center_interval([{chrom: "chr1", start: 100, end: 200}, {chrom: "chr2", start: 5000, end: 5301}])
+
+## closest
+# The distance from each peak's midpoint to the nearest gene midpoint on the same chromosome.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"},
+  {chrom: "chr2", start: 300, end: 900, name: "GENE_C"}
+])
+let peaks = from_records([
+  {chrom: "chr1", start: 4500, end: 4800},
+  {chrom: "chr1", start: 6000, end: 6500},
+  {chrom: "chr2", start: 100, end: 200},
+  {chrom: "chr3", start: 100, end: 200}
+])
+closest(peaks, genes)
+
+## coord_bed
+# Tags a record as BED (0-based, end excluded); the numbers are not changed.
+coord_bed({chrom: "chr1", start: 100, end: 200})
+
+## coord_bed
+# An Interval becomes a tagged record with its strand.
+coord_bed(interval("chr1", 100, 200, "+"))
+
+## coord_check
+# BED against VCF gives false: one counts from 0, the other from 1.
+let peak = coord_bed({chrom: "chr1", start: 100, end: 200})
+let snv = coord_vcf({chrom: "chr1", start: 150, end: 150})
+coord_check(peak, snv)
+
+## coord_check
+# Two 1-based systems agree, and an untagged record matches anything.
+let exon = coord_gff({chrom: "chr1", start: 101, end: 200})
+let snv = coord_vcf({chrom: "chr1", start: 150, end: 150})
+[coord_check(exon, snv), coord_check({chrom: "chr1", start: 1, end: 2}, snv)]
+
+## coord_convert
+# A GFF record (1-based) converted to BED: the start goes down by 1, the end stays.
+coord_convert(coord_gff({chrom: "chr1", start: 101, end: 200}), "bed")
+
+## coord_convert
+# An untagged record counts as BED, so converting it to VCF adds 1 to the start.
+coord_convert({chrom: "chr1", start: 100, end: 200}, "vcf")
+
+## coord_gff
+# Tags a record as GFF (1-based, end included); the numbers are not changed.
+coord_gff({chrom: "chr1", start: 101, end: 200})
+
+## coord_sam
+# Tags a record as SAM (1-based, end included).
+coord_sam({chrom: "chr1", start: 101, end: 200})
+
+## coord_system
+# The tag of a record, or unknown for an untagged record or another value.
+[coord_system(coord_sam({chrom: "chr1", start: 101, end: 200})), coord_system({chrom: "chr1"}), coord_system(5)]
+
+## coord_vcf
+# Tags a record as VCF (1-based).
+coord_vcf({chrom: "chr17", start: 7674220, end: 7674220})
+
+## count_overlaps
+# How many indexed intervals overlap a range; an unknown chromosome gives 0.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"}
+])
+let tree = interval_tree(genes)
+[count_overlaps(tree, "chr1", 4000, 9000), count_overlaps(tree, "chr1", 5000, 8000), count_overlaps(tree, "chr9", 0, 100)]
+
+## coverage
+# Runs of non-zero depth over an indexed table: overlapping reads give depth 2 where they meet.
+let reads = from_records([
+  {chrom: "chr1", start: 100, end: 250},
+  {chrom: "chr1", start: 200, end: 350},
+  {chrom: "chr1", start: 500, end: 600}
+])
+coverage(interval_tree(reads))
+
+## coverage
+# A list of [start, end] pairs prints a depth sparkline instead, with an optional label and region; the result is nil.
+coverage([[0, 10], [5, 15], [12, 20]], "chr1", 0, 20)
+
+## extend_interval
+# The start moves upstream and the end downstream.
+extend_interval({chrom: "chr1", start: 1000, end: 2000, strand: "+"}, 200, 50)
+
+## extend_interval
+# On the minus strand upstream is to the right, so the 200 bases go on the end.
+extend_interval({chrom: "chr1", start: 1000, end: 2000, strand: "-"}, 200, 50)
+
+## extend_interval
+# A start that would go below 0 is clamped.
+extend_interval({chrom: "chr1", start: 100, end: 300}, 500, 0)
+
+## flank
+# Both flanks by default, one each side.
+flank({chrom: "chr1", start: 1000, end: 2000, strand: "+", name: "GENE_A"}, 100)
+
+## flank
+# `side` "left" or "right" gives one flank by position.
+flank({chrom: "chr1", start: 1000, end: 2000, strand: "-"}, 100, "left")
+
+## flank
+# `side` "5'" follows the strand: a promoter-side flank on the minus strand is to the right.
+[flank({chrom: "chr1", start: 1000, end: 2000, strand: "+"}, 500, "5'"), flank({chrom: "chr1", start: 1000, end: 2000, strand: "-"}, 500, "5'")]
+
+## genomic_bins
+# Fixed-size bins over each chromosome; the last bin is clipped.
+genomic_bins({chr1: 2500, chr2: 1000}, 1000)
+
+## genomic_bins
+# Sizes as a list of {chrom, size} records.
+genomic_bins([{chrom: "chrM", size: 16569}], 5000)
+
+## intersect
+# The genes that overlap any peak, whole and once each.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"},
+  {chrom: "chr2", start: 300, end: 900, name: "GENE_C"}
+])
+let peaks = from_records([
+  {chrom: "chr1", start: 4500, end: 4800},
+  {chrom: "chr1", start: 4900, end: 5200},
+  {chrom: "chr2", start: 100, end: 200}
+])
+intersect(genes, peaks)
+
+## interval_tree
+# An index over a table for repeated overlap queries.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"}
+])
+let tree = interval_tree(genes)
+query_overlaps(tree, "chr1", 4500, 8500)
+
+## interval_tree
+# A list of Intervals can be indexed too.
+let tree = interval_tree([interval("chr1", 100, 200), interval("chr1", 150, 400), interval("chr2", 0, 50)])
+count_overlaps(tree, "chr1", 160, 170)
+
+## merge_intervals
+# Overlapping and touching intervals are joined; other columns are dropped.
+let t = from_records([
+  {chrom: "chr1", start: 500, end: 600, name: "d"},
+  {chrom: "chr1", start: 100, end: 200, name: "a"},
+  {chrom: "chr1", start: 150, end: 300, name: "b"},
+  {chrom: "chr1", start: 300, end: 400, name: "c"}
+])
+merge_intervals(t)
+
+## normalize_chrom
+# Names in UCSC style: a chr prefix, and MT becomes chrM.
+["1", "Chr5", "CHRX", "MT", "chrM"] |> map(|c| normalize_chrom(c))
+
+## query_nearest
+# The nearest indexed interval to a position.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"}
+])
+query_nearest(interval_tree(genes), "chr1", 6000)
+
+## query_nearest
+# The k nearest, closest first.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"},
+  {chrom: "chr1", start: 20000, end: 21000, name: "GENE_D"}
+])
+query_nearest(interval_tree(genes), "chr1", 7000, 2)
+
+## query_overlaps
+# The indexed rows that overlap a range; end is excluded, so a gene ending at 5000 does not overlap 5000-6000.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"}
+])
+let tree = interval_tree(genes)
+[nrow(query_overlaps(tree, "chr1", 4000, 9000)), nrow(query_overlaps(tree, "chr1", 5000, 6000))]
+
+## strip_chr
+# The chr prefix removed.
+["chr1", "chrX", "7"] |> map(|c| strip_chr(c))
+
+## strip_chr
+# For a table, every row's chrom.
+let t = from_records([{chrom: "chr1", start: 1000, end: 2000}, {chrom: "chr17", start: 7661779, end: 7687538}])
+strip_chr(t)
+
+## subtract
+# The genes that overlap no peak; an overlapping gene is dropped whole.
+let genes = from_records([
+  {chrom: "chr1", start: 1000, end: 5000, name: "GENE_A"},
+  {chrom: "chr1", start: 8000, end: 12000, name: "GENE_B"},
+  {chrom: "chr2", start: 300, end: 900, name: "GENE_C"}
+])
+let peaks = from_records([{chrom: "chr1", start: 4500, end: 4800}])
+subtract(genes, peaks)
+
+## tile_genome
+# Windows of a fixed size, clipped at the chromosome end.
+tile_genome({chr1: 2500}, 1000)
+
+## tile_genome
+# With `overlap`, each window starts tile_size - overlap after the one before.
+tile_genome({chr1: 2500}, 1000, 200)
+
+## to_interval
+# A record with chrom, start, end and strand to an Interval.
+str(to_interval({chrom: "chr1", start: 100, end: 200, strand: "-"}))
+
+## to_interval
+# A table gives a list of Intervals; a seqid column works as chrom.
+let t = from_records([{seqid: "chr1", start: 4500, end: 4800}, {seqid: "chr2", start: 100, end: 200}])
+to_interval(t) |> map(|i| str(i))

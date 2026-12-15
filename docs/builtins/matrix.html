@@ -81,7 +81,7 @@ solve(A, b)   # [1.0, 3.0]</code></pre>
               <tbody>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">eigenvalues</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">eigenvalues(m) -> {values: List, vectors: Matrix}</td><td class="py-2 px-3">Eigendecomposition of a symmetric matrix, largest eigenvalue first; column k of <code>vectors</code> belongs to value k</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">svd</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">svd(m) -> {u: Matrix, d: List, vt: Matrix}</td><td class="py-2 px-3">Singular value decomposition</td></tr>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">pca</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">pca(m, n_components) -> {scores, loadings, variance_explained}</td><td class="py-2 px-3">Principal component analysis</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">pca</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">pca(m, n_components?) -> {transformed, components, explained_variance, explained_variance_ratio}</td><td class="py-2 px-3">Principal component analysis, centred but not scaled. A table or a list of rows gives {scores, loadings, explained_variance, explained_variance_ratio, mean} instead</td></tr>
               </tbody>
             </table>
           </div>

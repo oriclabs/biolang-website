@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Motifs and hidden Markov models</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <strong>Motifs and hidden Markov models</strong>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>22 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>22 builtins of BioLang 1.9.1, 22 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#find_motif" class="text-violet-400 hover:text-violet-300"><code>find_motif</code></a></div><div><a href="#hmm_baum_welch" class="text-violet-400 hover:text-violet-300"><code>hmm_baum_welch</code></a></div><div><a href="#hmm_emission_probability" class="text-violet-400 hover:text-violet-300"><code>hmm_emission_probability</code></a></div><div><a href="#hmm_estimate" class="text-violet-400 hover:text-violet-300"><code>hmm_estimate</code></a></div><div><a href="#hmm_likelihood" class="text-violet-400 hover:text-violet-300"><code>hmm_likelihood</code></a></div><div><a href="#hmm_path_probability" class="text-violet-400 hover:text-violet-300"><code>hmm_path_probability</code></a></div><div><a href="#hmm_posterior" class="text-violet-400 hover:text-violet-300"><code>hmm_posterior</code></a></div><div><a href="#hmm_profile" class="text-violet-400 hover:text-violet-300"><code>hmm_profile</code></a></div><div><a href="#hmm_profile_align" class="text-violet-400 hover:text-violet-300"><code>hmm_profile_align</code></a></div><div><a href="#hmm_viterbi_learning" class="text-violet-400 hover:text-violet-300"><code>hmm_viterbi_learning</code></a></div><div><a href="#motif_consensus" class="text-violet-400 hover:text-violet-300"><code>motif_consensus</code></a></div><div><a href="#motif_count" class="text-violet-400 hover:text-violet-300"><code>motif_count</code></a></div><div><a href="#motif_enrichment" class="text-violet-400 hover:text-violet-300"><code>motif_enrichment</code></a></div><div><a href="#motif_find" class="text-violet-400 hover:text-violet-300"><code>motif_find</code></a></div><div><a href="#motif_profile" class="text-violet-400 hover:text-violet-300"><code>motif_profile</code></a></div><div><a href="#motif_score" class="text-violet-400 hover:text-violet-300"><code>motif_score</code></a></div><div><a href="#profile_most_probable" class="text-violet-400 hover:text-violet-300"><code>profile_most_probable</code></a></div><div><a href="#profile_probability" class="text-violet-400 hover:text-violet-300"><code>profile_probability</code></a></div><div><a href="#pwm" class="text-violet-400 hover:text-violet-300"><code>pwm</code></a></div><div><a href="#pwm_from_seqs" class="text-violet-400 hover:text-violet-300"><code>pwm_from_seqs</code></a></div><div><a href="#pwm_scan" class="text-violet-400 hover:text-violet-300"><code>pwm_scan</code></a></div><div><a href="#viterbi" class="text-violet-400 hover:text-violet-300"><code>viterbi</code></a></div></nav>
 <section class="ref-entry" id="find_motif">
 <h2 class="text-2xl font-bold text-white"><a href="#find_motif" class="no-underline"><code>find_motif</code></a></h2>
-<pre><code class="language-biolang">find_motif(seq, pattern) → List[Int]</code></pre>
+<pre><code class="language-text">find_motif(seq, pattern) → List[Int]</code></pre>
 <p>Every position where a pattern occurs in a sequence, counted from 0.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.findMotif(seq, pattern)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;find_motif&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every 0-based start of a pattern.</p>
+<pre data-standalone><code class="language-biolang">find_motif(dna&quot;GATATATGCATATACTT&quot;, &quot;ATAT&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1, 3, 9]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Overlapping matches are all found.</p>
+<pre data-standalone><code class="language-biolang">find_motif(&quot;AAAAA&quot;, &quot;AA&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0, 1, 2, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_baum_welch">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_baum_welch" class="no-underline"><code>hmm_baum_welch</code></a></h2>
-<pre><code class="language-biolang">hmm_baum_welch(observations, model, iterations) → Record{states, symbols, initial, transition, emission}</code></pre>
+<pre><code class="language-text">hmm_baum_welch(observations, model, iterations) → Record{states, symbols, initial, transition, emission}</code></pre>
 <p>Runs the given number of Baum-Welch (EM) iterations from a starting model record and returns the learned model in the same record shape.</p>
 <p><strong>Returns</strong>: <code>Record{states, symbols, initial, transition, emission}</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +102,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmBaumWelch(observations, model, iterations)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_baum_welch&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Ten Baum-Welch (EM) iterations from the same starting model.</p>
+<pre data-standalone><code class="language-biolang">let start = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.6, H: 0.4}, H: {L: 0.4, H: 0.6}},
+  emission: {L: {A: 0.3, C: 0.2, G: 0.2, T: 0.3}, H: {A: 0.2, C: 0.3, G: 0.3, T: 0.2}}
+}
+let learned = hmm_baum_welch(&quot;ATTATAATGCGCGGCCGCATATTA&quot;, start, 10)
+learned.transition</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  H: {H: 0.8999994639341743, L: 0.10000053606582565},
+  L: {H: 0.07692843611992245, L: 0.9230715638800775}
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_emission_probability">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_emission_probability" class="no-underline"><code>hmm_emission_probability</code></a></h2>
-<pre><code class="language-biolang">hmm_emission_probability(observations, path, model) → Float</code></pre>
+<pre><code class="language-text">hmm_emission_probability(observations, path, model) → Float</code></pre>
 <p>Returns P(observations | hidden path) from the model's emission matrix; observations and path must be the same length.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +135,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmEmissionProbability(observations, path, model)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_emission_probability&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">P(observations | path) from the emissions.</p>
+<pre data-standalone><code class="language-biolang">let model = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+hmm_emission_probability(&quot;ATGC&quot;, [&quot;L&quot;, &quot;L&quot;, &quot;H&quot;, &quot;H&quot;], model)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.025600000000000008</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_estimate">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_estimate" class="no-underline"><code>hmm_estimate</code></a></h2>
-<pre><code class="language-biolang">hmm_estimate(observations, path, model) → Record{states, symbols, initial, transition, emission}</code></pre>
+<pre><code class="language-text">hmm_estimate(observations, path, model) → Record{states, symbols, initial, transition, emission}</code></pre>
 <p>Estimates transition and emission matrices from observations and their known hidden path, given a model record that needs only states and symbols, and returns the full model record.</p>
 <p><strong>Returns</strong>: <code>Record{states, symbols, initial, transition, emission}</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +164,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmEstimate(observations, path, model)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_estimate&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Transition and emission matrices counted from observations with a known path.</p>
+<pre data-standalone><code class="language-biolang">hmm_estimate(&quot;ATTAGCGCAT&quot;, [&quot;L&quot;, &quot;L&quot;, &quot;L&quot;, &quot;L&quot;, &quot;H&quot;, &quot;H&quot;, &quot;H&quot;, &quot;H&quot;, &quot;L&quot;, &quot;L&quot;], {states: [&quot;L&quot;, &quot;H&quot;], symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  emission: {H: {A: 0.0, C: 0.5, G: 0.5, T: 0.0}, L: {A: 0.5, C: 0.0, G: 0.0, T: 0.5}},
+  initial: {H: 0.5, L: 0.5},
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {H: {H: 0.75, L: 0.25}, L: {H: 0.2, L: 0.8}}
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_likelihood">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_likelihood" class="no-underline"><code>hmm_likelihood</code></a></h2>
-<pre><code class="language-biolang">hmm_likelihood(observations, model) → Float</code></pre>
+<pre><code class="language-text">hmm_likelihood(observations, model) → Float</code></pre>
 <p>Returns P(observations) summed over every hidden path (forward algorithm); the start distribution is uniform unless the model gives initial.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +193,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmLikelihood(observations, model)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_likelihood&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">P(observations) summed over all paths (forward algorithm).</p>
+<pre data-standalone><code class="language-biolang">let model = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+[hmm_likelihood(&quot;ATTA&quot;, model), hmm_likelihood(&quot;AGTC&quot;, model)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.010125250000000008, 0.0019352499999999997]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_path_probability">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_path_probability" class="no-underline"><code>hmm_path_probability</code></a></h2>
-<pre><code class="language-biolang">hmm_path_probability(path, model) → Float</code></pre>
+<pre><code class="language-text">hmm_path_probability(path, model) → Float</code></pre>
 <p>Returns the probability of a hidden state path under the model's transitions (uniform start unless initial is given); emissions are not needed.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +222,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmPathProbability(path, model)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_path_probability&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The probability of a hidden path from the transitions alone.</p>
+<pre data-standalone><code class="language-biolang">let model = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+[hmm_path_probability([&quot;L&quot;, &quot;L&quot;, &quot;L&quot;, &quot;H&quot;], model), hmm_path_probability([&quot;L&quot;, &quot;H&quot;, &quot;L&quot;, &quot;H&quot;], model)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.04050000000000001, 0.0005000000000000001]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_posterior">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_posterior" class="no-underline"><code>hmm_posterior</code></a></h2>
-<pre><code class="language-biolang">hmm_posterior(observations, model) → List[Record]</code></pre>
+<pre><code class="language-text">hmm_posterior(observations, model) → List[Record]</code></pre>
 <p>Returns, for each position, a record of each state's posterior probability given the whole observation (forward-backward).</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +251,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmPosterior(observations, model)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_posterior&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Each state's probability at each position (forward-backward).</p>
+<pre data-standalone><code class="language-biolang">let model = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+hmm_posterior(&quot;ATGCGC&quot;, model)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {H: 0.2723983592270914, L: 0.7276016407729086},
+  {H: 0.3688237837132216, L: 0.6311762162867782},
+  {H: 0.8316854022218363, L: 0.1683145977781637},
+  {H: 0.9437756068591431, L: 0.056224393140856914},
+  {H: 0.9660544052963717, L: 0.033945594703628235},
+  {H: 0.9503896251451954, L: 0.04961037485480465}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_profile">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_profile" class="no-underline"><code>hmm_profile</code></a></h2>
-<pre><code class="language-biolang">hmm_profile(alignment, alphabet, threshold, pseudocount=0) → Record{states, symbols, initial, transition, emission}</code></pre>
+<pre><code class="language-text">hmm_profile(alignment, alphabet, threshold, pseudocount=0) → Record{states, symbols, initial, transition, emission}</code></pre>
 <p>Builds a profile HMM (states S, I0, M1, D1, I1, ..., E) from equal-length aligned strings; columns whose gap fraction is at or above threshold become insertions, and pseudocount smooths the matrices.</p>
 <p><strong>Returns</strong>: <code>Record{states, symbols, initial, transition, emission}</code>.</p>
 <table class="ref-calls not-prose">
@@ -185,10 +287,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmProfile(alignment, alphabet, threshold, [pseudocount])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_profile&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A profile HMM from aligned sequences; columns with 30% or more gaps become insertions.</p>
+<pre data-standalone><code class="language-biolang">let model = hmm_profile([&quot;ACG-T&quot;, &quot;ACGAT&quot;, &quot;AC--T&quot;, &quot;TCG-T&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;], 0.3)
+model.states</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;S&quot;, &quot;I0&quot;, &quot;M1&quot;, &quot;D1&quot;, &quot;I1&quot;, &quot;M2&quot;, &quot;D2&quot;, &quot;I2&quot;, &quot;M3&quot;, &quot;D3&quot;, &quot;I3&quot;, &quot;M4&quot;, … 3 more]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A pseudocount of 0.01 smooths the matrices.</p>
+<pre data-standalone><code class="language-biolang">let model = hmm_profile([&quot;ACG-T&quot;, &quot;ACGAT&quot;, &quot;AC--T&quot;, &quot;TCG-T&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;], 0.3, 0.01)
+model.emission.M1</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{A: 0.7307692307692307, C: 0.009615384615384616, G: 0.009615384615384616, T: 0.25}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_profile_align">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_profile_align" class="no-underline"><code>hmm_profile_align</code></a></h2>
-<pre><code class="language-biolang">hmm_profile_align(observations, profile) → List[Str]</code></pre>
+<pre><code class="language-text">hmm_profile_align(observations, profile) → List[Str]</code></pre>
 <p>Returns the most likely state path (M, I and silent D state names) of a sequence through a profile HMM built by hmm_profile.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -201,10 +318,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmProfileAlign(observations, profile)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_profile_align&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The best path of a sequence through the profile: match, insert and delete states.</p>
+<pre data-standalone><code class="language-biolang">let model = hmm_profile([&quot;ACG-T&quot;, &quot;ACGAT&quot;, &quot;AC--T&quot;, &quot;TCG-T&quot;], [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;], 0.3, 0.01)
+[hmm_profile_align(&quot;ACGT&quot;, model), hmm_profile_align(&quot;ACT&quot;, model), hmm_profile_align(&quot;ACGGT&quot;, model)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;M1&quot;, &quot;M2&quot;, &quot;M3&quot;, &quot;M4&quot;], [&quot;M1&quot;, &quot;M2&quot;, &quot;D3&quot;, &quot;M4&quot;], [&quot;M1&quot;, &quot;M2&quot;, &quot;M3&quot;, &quot;I3&quot;, &quot;M4&quot;]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmm_viterbi_learning">
 <h2 class="text-2xl font-bold text-white"><a href="#hmm_viterbi_learning" class="no-underline"><code>hmm_viterbi_learning</code></a></h2>
-<pre><code class="language-biolang">hmm_viterbi_learning(observations, model, iterations) → Record{states, symbols, initial, transition, emission}</code></pre>
+<pre><code class="language-text">hmm_viterbi_learning(observations, model, iterations) → Record{states, symbols, initial, transition, emission}</code></pre>
 <p>Runs the given number of Viterbi training rounds (decode the best path, re-estimate the matrices) and returns the learned model record.</p>
 <p><strong>Returns</strong>: <code>Record{states, symbols, initial, transition, emission}</code>.</p>
 <table class="ref-calls not-prose">
@@ -217,10 +342,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmmViterbiLearning(observations, model, iterations)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmm_viterbi_learning&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Five rounds of Viterbi training from a starting model.</p>
+<pre data-standalone><code class="language-biolang">let start = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.6, H: 0.4}, H: {L: 0.4, H: 0.6}},
+  emission: {L: {A: 0.3, C: 0.2, G: 0.2, T: 0.3}, H: {A: 0.2, C: 0.3, G: 0.3, T: 0.2}}
+}
+let learned = hmm_viterbi_learning(&quot;ATTATAATGCGCGGCCGCATATTA&quot;, start, 5)
+learned.emission</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{H: {A: 0.0, C: 0.5, G: 0.5, T: 0.0}, L: {A: 0.5, C: 0.0, G: 0.0, T: 0.5}}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="motif_consensus">
 <h2 class="text-2xl font-bold text-white"><a href="#motif_consensus" class="no-underline"><code>motif_consensus</code></a></h2>
-<pre><code class="language-biolang">motif_consensus(pwm) → Str</code></pre>
+<pre><code class="language-text">motif_consensus(pwm) → Str</code></pre>
 <p>Returns the IUPAC consensus of a PWM table with A, C, G, T columns (as from pwm_from_seqs), one letter per row coding the bases with a positive weight (N if none).</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -233,10 +372,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.motifConsensus(pwm)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;motif_consensus&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The IUPAC consensus of a weight table: letters with a positive weight.</p>
+<pre data-standalone><code class="language-biolang">pwm_from_seqs([&quot;TATAAT&quot;, &quot;TATAAT&quot;, &quot;TACAAT&quot;, &quot;TATACT&quot;, &quot;GATAAT&quot;]) |&gt; motif_consensus()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>TATAAT</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Two bases with positive weight give a two-base IUPAC code.</p>
+<pre data-standalone><code class="language-biolang">pwm_from_seqs([&quot;ACGT&quot;, &quot;ATGT&quot;, &quot;ACGA&quot;, &quot;ATGA&quot;]) |&gt; motif_consensus()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>AYGW</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="motif_count">
 <h2 class="text-2xl font-bold text-white"><a href="#motif_count" class="no-underline"><code>motif_count</code></a></h2>
-<pre><code class="language-biolang">motif_count(seq, pattern) → Int</code></pre>
+<pre><code class="language-text">motif_count(seq, pattern) → Int</code></pre>
 <p>Returns how many times an IUPAC pattern (e.g. NCG) occurs in a DNA, RNA or string sequence, case-insensitive and counting overlapping matches.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -249,10 +401,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.motifCount(seq, pattern)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;motif_count&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">How often an IUPAC pattern occurs; N matches any base.</p>
+<pre data-standalone><code class="language-biolang">motif_count(dna&quot;ACGTCGACGTCGA&quot;, &quot;NCG&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>4</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Case does not matter, and overlapping matches count.</p>
+<pre data-standalone><code class="language-biolang">motif_count(&quot;tttaaaTTTAAA&quot;, &quot;TTTA&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="motif_enrichment">
 <h2 class="text-2xl font-bold text-white"><a href="#motif_enrichment" class="no-underline"><code>motif_enrichment</code></a></h2>
-<pre><code class="language-biolang">motif_enrichment(fg_seqs, bg_seqs, pattern) → Record{fg_hits, fg_total, bg_hits, bg_total, odds_ratio, p_value}</code></pre>
+<pre><code class="language-text">motif_enrichment(fg_seqs, bg_seqs, pattern) → Record{fg_hits, fg_total, bg_hits, bg_total, odds_ratio, p_value}</code></pre>
 <p>Counts foreground and background sequences containing an IUPAC pattern and returns the counts, odds ratio and two-sided Fisher exact p-value.</p>
 <p><strong>Returns</strong>: <code>Record{fg_hits, fg_total, bg_hits, bg_total, odds_ratio, p_value}</code>.</p>
 <table class="ref-calls not-prose">
@@ -265,10 +430,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.motifEnrichment(fgSeqs, bgSeqs, pattern)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;motif_enrichment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Sequences with a CACGTG E-box among bound and background sequences, with a Fisher test.</p>
+<pre data-standalone><code class="language-biolang">let bound = [&quot;ACACGTGA&quot;, &quot;TTCACGTGG&quot;, &quot;CACGTGAA&quot;, &quot;GGCACGTG&quot;, &quot;ATATATAT&quot;, &quot;CCCACGTG&quot;]
+let background = [&quot;ATATATAT&quot;, &quot;GGGCCCAA&quot;, &quot;CACGTGTT&quot;, &quot;TTTTAAAA&quot;, &quot;ACGTACGT&quot;, &quot;GCGCGCGC&quot;, &quot;AAAACCCC&quot;, &quot;TTGGCCAA&quot;]
+motif_enrichment(bound, background, &quot;CACGTG&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  bg_hits: 1,
+  bg_total: 8,
+  fg_hits: 5,
+  fg_total: 6,
+  odds_ratio: 35.0,
+  p_value: 0.02564102564102567
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="motif_find">
 <h2 class="text-2xl font-bold text-white"><a href="#motif_find" class="no-underline"><code>motif_find</code></a></h2>
-<pre><code class="language-biolang">motif_find(seq, pattern) → List[Record{start, end, match}]</code></pre>
+<pre><code class="language-text">motif_find(seq, pattern) → List[Record{start, end, match}]</code></pre>
 <p>Returns every match of an IUPAC pattern in a sequence, overlapping and case-insensitive, as records with 0-based half-open start and end and the matched text.</p>
 <p><strong>Returns</strong>: <code>List[Record{start, end, match}]</code>.</p>
 <table class="ref-calls not-prose">
@@ -281,10 +462,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.motifFind(seq, pattern)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;motif_find&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Each match of an IUPAC pattern with its half-open start and end; W is A or T.</p>
+<pre data-standalone><code class="language-biolang">motif_find(dna&quot;GGTATAAAGGCTATATAAGG&quot;, &quot;TATAWA&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{end: 8, match: &quot;TATAAA&quot;, start: 2}, {end: 17, match: &quot;TATATA&quot;, start: 11}]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">R is A or G and Y is C or T.</p>
+<pre data-standalone><code class="language-biolang">motif_find(&quot;CAGGTAAGTCATGTGAGT&quot;, &quot;GTRAGY&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{end: 9, match: &quot;GTAAGT&quot;, start: 3}, {end: 18, match: &quot;GTGAGT&quot;, start: 12}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="motif_profile">
 <h2 class="text-2xl font-bold text-white"><a href="#motif_profile" class="no-underline"><code>motif_profile</code></a></h2>
-<pre><code class="language-biolang">motif_profile(motifs, pseudocount=0) → List[Record]</code></pre>
+<pre><code class="language-text">motif_profile(motifs, pseudocount=0) → List[Record]</code></pre>
 <p>Returns the position profile of equal-length motifs: one record per position giving the A, C, G, T frequencies, with pseudocount added to each count first (1 gives Laplace smoothing).</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -297,10 +491,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.motifProfile(motifs, [pseudocount])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;motif_profile&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Base frequencies at each position of equal-length motifs.</p>
+<pre data-standalone><code class="language-biolang">motif_profile([&quot;TCGGGGGT&quot;, &quot;CCGGTGAC&quot;, &quot;ACGGGGAT&quot;, &quot;TTGGGGAC&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {A: 0.25, C: 0.25, G: 0.0, T: 0.5},
+  {A: 0.0, C: 0.75, G: 0.0, T: 0.25},
+  {A: 0.0, C: 0.0, G: 1.0, T: 0.0},
+  {A: 0.0, C: 0.0, G: 1.0, T: 0.0},
+  {A: 0.0, C: 0.0, G: 0.75, T: 0.25},
+  {A: 0.0, C: 0.0, G: 1.0, T: 0.0},
+  {A: 0.75, C: 0.0, G: 0.25, T: 0.0},
+  {A: 0.0, C: 0.5, G: 0.0, T: 0.5}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A pseudocount of 1 (Laplace) keeps unseen bases above zero.</p>
+<pre data-standalone><code class="language-biolang">motif_profile([&quot;TCGG&quot;, &quot;CCGG&quot;, &quot;ACGG&quot;, &quot;TTGG&quot;], 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {A: 0.25, C: 0.25, G: 0.125, T: 0.375},
+  {A: 0.125, C: 0.5, G: 0.125, T: 0.25},
+  {A: 0.125, C: 0.125, G: 0.625, T: 0.125},
+  {A: 0.125, C: 0.125, G: 0.625, T: 0.125}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="motif_score">
 <h2 class="text-2xl font-bold text-white"><a href="#motif_score" class="no-underline"><code>motif_score</code></a></h2>
-<pre><code class="language-biolang">motif_score(motifs) → Int</code></pre>
+<pre><code class="language-text">motif_score(motifs) → Int</code></pre>
 <p>Returns the number of letters across equal-length motifs that differ from their column's most common base (0 when all motifs are identical).</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -313,10 +534,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.motifScore(motifs)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;motif_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Letters that differ from their column's most common base.</p>
+<pre data-standalone><code class="language-biolang">motif_score([&quot;TCGGGGGT&quot;, &quot;CCGGTGAC&quot;, &quot;ACGGGGAT&quot;, &quot;TTGGGGAC&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>7</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Identical motifs score 0.</p>
+<pre data-standalone><code class="language-biolang">motif_score([&quot;ACGT&quot;, &quot;ACGT&quot;, &quot;ACGT&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="profile_most_probable">
 <h2 class="text-2xl font-bold text-white"><a href="#profile_most_probable" class="no-underline"><code>profile_most_probable</code></a></h2>
-<pre><code class="language-biolang">profile_most_probable(text, k, profile) → Str</code></pre>
+<pre><code class="language-text">profile_most_probable(text, k, profile) → Str</code></pre>
 <p>Returns the k-mer of text most likely under a motif profile (list of A/C/G/T records, as from motif_profile), the leftmost on ties.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -329,10 +563,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.profileMostProbable(text, k, profile)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;profile_most_probable&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The k-mer of a text most likely under a profile.</p>
+<pre data-standalone><code class="language-biolang">let profile = motif_profile([&quot;TCGG&quot;, &quot;CCGG&quot;, &quot;ACGG&quot;, &quot;TTGG&quot;])
+profile_most_probable(&quot;AAATTGGCCTCGGAAA&quot;, 4, profile)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>TCGG</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="profile_probability">
 <h2 class="text-2xl font-bold text-white"><a href="#profile_probability" class="no-underline"><code>profile_probability</code></a></h2>
-<pre><code class="language-biolang">profile_probability(kmer, profile) → Float</code></pre>
+<pre><code class="language-text">profile_probability(kmer, profile) → Float</code></pre>
 <p>Returns the probability a motif profile (list of per-position A/C/G/T records) generates kmer: the product of each position's base frequency.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -345,10 +587,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.profileProbability(kmer, profile)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;profile_probability&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The probability that a profile generates a k-mer.</p>
+<pre data-standalone><code class="language-biolang">let profile = motif_profile([&quot;TCGG&quot;, &quot;CCGG&quot;, &quot;ACGG&quot;, &quot;TTGG&quot;])
+[profile_probability(&quot;TCGG&quot;, profile), profile_probability(&quot;ACGG&quot;, profile), profile_probability(&quot;AAAA&quot;, profile)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.375, 0.1875, 0.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pwm">
 <h2 class="text-2xl font-bold text-white"><a href="#pwm" class="no-underline"><code>pwm</code></a></h2>
-<pre><code class="language-biolang">pwm(sequences) → List[Record{A, C, G, T}]</code></pre>
+<pre><code class="language-text">pwm(sequences) → List[Record{A, C, G, T}]</code></pre>
 <p>Returns a position frequency matrix of aligned sequences: one record per position with the fraction (0-1) of sequences having A, C, G or T there (U counts as T).</p>
 <p><strong>Returns</strong>: <code>List[Record{A, C, G, T}]</code>.</p>
 <table class="ref-calls not-prose">
@@ -361,10 +611,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pwm(sequences)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pwm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A frequency matrix: one record per position.</p>
+<pre data-standalone><code class="language-biolang">pwm([&quot;TATAAT&quot;, &quot;TATAAT&quot;, &quot;TACAAT&quot;, &quot;TATACT&quot;, &quot;GATAAT&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {A: 0.0, C: 0.0, G: 0.2, T: 0.8},
+  {A: 1.0, C: 0.0, G: 0.0, T: 0.0},
+  {A: 0.0, C: 0.2, G: 0.0, T: 0.8},
+  {A: 1.0, C: 0.0, G: 0.0, T: 0.0},
+  {A: 0.8, C: 0.2, G: 0.0, T: 0.0},
+  {A: 0.0, C: 0.0, G: 0.0, T: 1.0}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pwm_from_seqs">
 <h2 class="text-2xl font-bold text-white"><a href="#pwm_from_seqs" class="no-underline"><code>pwm_from_seqs</code></a></h2>
-<pre><code class="language-biolang">pwm_from_seqs(seqs) → Table</code></pre>
+<pre><code class="language-text">pwm_from_seqs(seqs) → Table</code></pre>
 <p>Builds a position weight matrix from equal-length DNA strings and returns a table with pos (0-based) and log2-odds weights A, C, G, T against a uniform background (pseudocount 0.25).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -377,10 +641,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pwmFromSeqs(seqs)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pwm_from_seqs&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Log2-odds weights against a uniform background, pseudocount 0.25.</p>
+<pre data-standalone><code class="language-biolang">pwm_from_seqs([&quot;TATAAT&quot;, &quot;TATAAT&quot;, &quot;TACAAT&quot;, &quot;TATACT&quot;, &quot;GATAAT&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 5 cols
+ pos   | A                  | C                   | G                   | T                 
+ &lt;int&gt; | &lt;dbl&gt;              | &lt;dbl&gt;               | &lt;dbl&gt;               | &lt;dbl&gt;             
+ ------+--------------------+---------------------+---------------------+-------------------
+ 0     | -2.584962500721156 | -2.584962500721156  | -0.2630344058337938 | 1.5025003405291832
+ 1     | 1.8073549220576042 | -2.584962500721156  | -2.584962500721156  | -2.584962500721156
+ 2     | -2.584962500721156 | -0.2630344058337938 | -2.584962500721156  | 1.5025003405291832
+ 3     | 1.8073549220576042 | -2.584962500721156  | -2.584962500721156  | -2.584962500721156
+ 4     | 1.5025003405291832 | -0.2630344058337938 | -2.584962500721156  | -2.584962500721156
+ 5     | -2.584962500721156 | -2.584962500721156  | -2.584962500721156  | 1.8073549220576042
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pwm_scan">
 <h2 class="text-2xl font-bold text-white"><a href="#pwm_scan" class="no-underline"><code>pwm_scan</code></a></h2>
-<pre><code class="language-biolang">pwm_scan(seq, pwm, threshold?) → List[Record{pos, score}]|Table</code></pre>
+<pre><code class="language-text">pwm_scan(seq, pwm, threshold?) → List[Record{pos, score}]|Table</code></pre>
 <p>With a PWM table (as pwm_from_seqs makes), returns a table {start, end, score, fraction, subseq} of the windows scoring at least threshold (default 0.8) of the best possible score; with a list of per-position base frequencies, returns each window whose log2-odds score (frequency over 0.25 per base, floored at 0.001) is at least threshold (default 0), with its 0-based start.</p>
 <p><strong>Returns</strong>: <code>List[Record{pos, score}]|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -393,10 +674,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pwmScan(seq, pwm, [threshold])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pwm_scan&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Windows scoring at least 0.8 of the best possible score, with a table from pwm_from_seqs.</p>
+<pre data-standalone><code class="language-biolang">let m = pwm_from_seqs([&quot;TATAAT&quot;, &quot;TATAAT&quot;, &quot;TACAAT&quot;, &quot;TATACT&quot;, &quot;GATAAT&quot;])
+pwm_scan(&quot;GGCTATAATGCGTACAATCCTTTTTT&quot;, m)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 5 cols
+ start | end   | score             | fraction           | subseq
+ &lt;int&gt; | &lt;int&gt; | &lt;dbl&gt;             | &lt;dbl&gt;              | &lt;str&gt; 
+ ------+-------+-------------------+--------------------+-------
+ 3     | 9     | 9.929565787760362 | 1.0                | TATAAT
+ 12    | 18    | 8.164031041397385 | 0.8221941639644247 | TACAAT
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A higher <code>threshold</code> keeps only the best windows.</p>
+<pre data-standalone><code class="language-biolang">let m = pwm_from_seqs([&quot;TATAAT&quot;, &quot;TATAAT&quot;, &quot;TACAAT&quot;, &quot;TATACT&quot;, &quot;GATAAT&quot;])
+pwm_scan(&quot;GGCTATAATGCGTACAATCCTTTTTT&quot;, m, 0.95)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 5 cols
+ start | end   | score             | fraction | subseq
+ &lt;int&gt; | &lt;int&gt; | &lt;dbl&gt;             | &lt;dbl&gt;    | &lt;str&gt; 
+ ------+-------+-------------------+----------+-------
+ 3     | 9     | 9.929565787760362 | 1.0      | TATAAT
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a list of base frequencies (from pwm) it returns positions and log2-odds scores.</p>
+<pre data-standalone><code class="language-biolang">let freqs = pwm([&quot;TATAAT&quot;, &quot;TATAAT&quot;, &quot;TACAAT&quot;, &quot;TATACT&quot;, &quot;GATAAT&quot;])
+pwm_scan(&quot;GGCTATAATGCGTACAATCC&quot;, freqs, 3.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{pos: 3, score: 11.034215715337913}, {pos: 12, score: 9.034215715337913}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="viterbi">
 <h2 class="text-2xl font-bold text-white"><a href="#viterbi" class="no-underline"><code>viterbi</code></a></h2>
-<pre><code class="language-biolang">viterbi(observations, model) → List[Str]</code></pre>
+<pre><code class="language-text">viterbi(observations, model) → List[Str]</code></pre>
 <p>Returns the most likely hidden state path for observations (string or list of symbols) as a list of state names; the model is a record with states, symbols, transition, emission and optional initial.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -409,6 +723,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.viterbi(observations, model)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;viterbi&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The most likely hidden path through a two-state model of low-GC (L) and high-GC (H) DNA.</p>
+<pre data-standalone><code class="language-biolang">let model = {
+  states: [&quot;L&quot;, &quot;H&quot;],
+  symbols: [&quot;A&quot;, &quot;C&quot;, &quot;G&quot;, &quot;T&quot;],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+viterbi(&quot;ATTATAGCGCGGCCATAT&quot;, model) |&gt; join(&quot;&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>LLLLLLHHHHHHHHLLLL</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>initial</code> sets the start distribution (uniform when absent); observations can be a list.</p>
+<pre data-standalone><code class="language-biolang">let model = {
+  states: [&quot;fair&quot;, &quot;loaded&quot;],
+  symbols: [&quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;, &quot;6&quot;],
+  initial: {fair: 0.9, loaded: 0.1},
+  transition: {fair: {fair: 0.95, loaded: 0.05}, loaded: {fair: 0.1, loaded: 0.9}},
+  emission: {fair: {&quot;1&quot;: 0.167, &quot;2&quot;: 0.167, &quot;3&quot;: 0.167, &quot;4&quot;: 0.167, &quot;5&quot;: 0.166, &quot;6&quot;: 0.166}, loaded: {&quot;1&quot;: 0.1, &quot;2&quot;: 0.1, &quot;3&quot;: 0.1, &quot;4&quot;: 0.1, &quot;5&quot;: 0.1, &quot;6&quot;: 0.5}}
+}
+viterbi([&quot;3&quot;, &quot;1&quot;, &quot;6&quot;, &quot;6&quot;, &quot;6&quot;, &quot;2&quot;, &quot;6&quot;, &quot;6&quot;, &quot;4&quot;, &quot;1&quot;], model)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  &quot;fair&quot;,
+  &quot;fair&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;,
+  &quot;loaded&quot;
+]</code></pre>
+</div>
 </section>
       </article>
     </main>

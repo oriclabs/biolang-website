@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Types and conversion</h1>
-<p>30 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>30 builtins of BioLang 1.9.1, 30 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#is_aligned_read" class="text-violet-400 hover:text-violet-300"><code>is_aligned_read</code></a></div><div><a href="#is_bool" class="text-violet-400 hover:text-violet-300"><code>is_bool</code></a></div><div><a href="#is_db" class="text-violet-400 hover:text-violet-300"><code>is_db</code></a></div><div><a href="#is_dna" class="text-violet-400 hover:text-violet-300"><code>is_dna</code></a></div><div><a href="#is_enum" class="text-violet-400 hover:text-violet-300"><code>is_enum</code></a></div><div><a href="#is_float" class="text-violet-400 hover:text-violet-300"><code>is_float</code></a></div><div><a href="#is_function" class="text-violet-400 hover:text-violet-300"><code>is_function</code></a></div><div><a href="#is_future" class="text-violet-400 hover:text-violet-300"><code>is_future</code></a></div><div><a href="#is_gene" class="text-violet-400 hover:text-violet-300"><code>is_gene</code></a></div><div><a href="#is_genome" class="text-violet-400 hover:text-violet-300"><code>is_genome</code></a></div><div><a href="#is_int" class="text-violet-400 hover:text-violet-300"><code>is_int</code></a></div><div><a href="#is_interval" class="text-violet-400 hover:text-violet-300"><code>is_interval</code></a></div><div><a href="#is_kmer" class="text-violet-400 hover:text-violet-300"><code>is_kmer</code></a></div><div><a href="#is_list" class="text-violet-400 hover:text-violet-300"><code>is_list</code></a></div><div><a href="#is_map" class="text-violet-400 hover:text-violet-300"><code>is_map</code></a></div><div><a href="#is_matrix" class="text-violet-400 hover:text-violet-300"><code>is_matrix</code></a></div><div><a href="#is_nil" class="text-violet-400 hover:text-violet-300"><code>is_nil</code></a></div><div><a href="#is_num" class="text-violet-400 hover:text-violet-300"><code>is_num</code></a></div><div><a href="#is_protein" class="text-violet-400 hover:text-violet-300"><code>is_protein</code></a></div><div><a href="#is_quality" class="text-violet-400 hover:text-violet-300"><code>is_quality</code></a></div><div><a href="#is_range" class="text-violet-400 hover:text-violet-300"><code>is_range</code></a></div><div><a href="#is_record" class="text-violet-400 hover:text-violet-300"><code>is_record</code></a></div><div><a href="#is_regex" class="text-violet-400 hover:text-violet-300"><code>is_regex</code></a></div><div><a href="#is_rna" class="text-violet-400 hover:text-violet-300"><code>is_rna</code></a></div><div><a href="#is_set" class="text-violet-400 hover:text-violet-300"><code>is_set</code></a></div><div><a href="#is_sparse" class="text-violet-400 hover:text-violet-300"><code>is_sparse</code></a></div><div><a href="#is_str" class="text-violet-400 hover:text-violet-300"><code>is_str</code></a></div><div><a href="#is_stream" class="text-violet-400 hover:text-violet-300"><code>is_stream</code></a></div><div><a href="#is_table" class="text-violet-400 hover:text-violet-300"><code>is_table</code></a></div><div><a href="#is_variant" class="text-violet-400 hover:text-violet-300"><code>is_variant</code></a></div></nav>
 <section class="ref-entry" id="is_aligned_read">
 <h2 class="text-2xl font-bold text-white"><a href="#is_aligned_read" class="no-underline"><code>is_aligned_read</code></a></h2>
-<pre><code class="language-biolang">is_aligned_read(value) → Bool</code></pre>
+<pre><code class="language-text">is_aligned_read(value) → Bool</code></pre>
 <p>Returns true if the value is an AlignedRead, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isAlignedRead(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_aligned_read&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for an AlignedRead built by aligned_read(), false for a plain record with the same fields.</p>
+<pre data-standalone><code class="language-biolang">let fields = {qname: &quot;read1&quot;, flag: 0, rname: &quot;chr1&quot;, pos: 100, mapq: 60, cigar: &quot;4M&quot;, seq: &quot;ACGT&quot;, qual: &quot;IIII&quot;}
+[is_aligned_read(aligned_read(fields)), is_aligned_read(fields)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_bool">
 <h2 class="text-2xl font-bold text-white"><a href="#is_bool" class="no-underline"><code>is_bool</code></a></h2>
-<pre><code class="language-biolang">is_bool(value) → Bool</code></pre>
+<pre><code class="language-text">is_bool(value) → Bool</code></pre>
 <p>Returns true if the value is a Bool, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -88,10 +96,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isBool(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_bool&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Only true and false are Bools; 0 and &quot;true&quot; are not.</p>
+<pre data-standalone><code class="language-biolang">[is_bool(true), is_bool(false), is_bool(0), is_bool(&quot;true&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_db">
 <h2 class="text-2xl font-bold text-white"><a href="#is_db" class="no-underline"><code>is_db</code></a></h2>
-<pre><code class="language-biolang">is_db(value) → Bool</code></pre>
+<pre><code class="language-text">is_db(value) → Bool</code></pre>
 <p>Returns true if the value is a SQLite database handle from sqlite().</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/sqlite.html#is_db">SQLite</a>.</p>
@@ -105,10 +120,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isDb(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_db&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a database handle from sqlite(); here an in-memory one.</p>
+<pre data-standalone><code class="language-biolang">let db = sqlite()
+[is_db(db), is_db(&quot;counts.db&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_dna">
 <h2 class="text-2xl font-bold text-white"><a href="#is_dna" class="no-underline"><code>is_dna</code></a></h2>
-<pre><code class="language-biolang">is_dna(value) → Bool</code></pre>
+<pre><code class="language-text">is_dna(value) → Bool</code></pre>
 <p>Returns true if the value is a DNA sequence (a plain string gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/advanced.html">Advanced</a>.</p>
@@ -122,10 +145,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isDna(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_dna&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A dna&quot;…&quot; literal is DNA; the same letters in a plain string are not.</p>
+<pre data-standalone><code class="language-biolang">[is_dna(dna&quot;ACGT&quot;), is_dna(&quot;ACGT&quot;), is_dna(rna&quot;ACGU&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_enum">
 <h2 class="text-2xl font-bold text-white"><a href="#is_enum" class="no-underline"><code>is_enum</code></a></h2>
-<pre><code class="language-biolang">is_enum(value) → Bool</code></pre>
+<pre><code class="language-text">is_enum(value) → Bool</code></pre>
 <p>Returns true if the value is a variant of a declared enum, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -138,10 +168,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isEnum(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_enum&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a variant of a declared enum, with or without data.</p>
+<pre data-standalone><code class="language-biolang">enum Call { Snp, Indel(len) }
+[is_enum(Snp), is_enum(Indel(3)), is_enum(&quot;Snp&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_float">
 <h2 class="text-2xl font-bold text-white"><a href="#is_float" class="no-underline"><code>is_float</code></a></h2>
-<pre><code class="language-biolang">is_float(value) → Bool</code></pre>
+<pre><code class="language-text">is_float(value) → Bool</code></pre>
 <p>Returns true if the value is a Float (an Int gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -154,10 +192,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isFloat(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_float&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">An Int is not a Float, even when the values are equal.</p>
+<pre data-standalone><code class="language-biolang">[is_float(2.0), is_float(2), is_float(7 / 2)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_function">
 <h2 class="text-2xl font-bold text-white"><a href="#is_function" class="no-underline"><code>is_function</code></a></h2>
-<pre><code class="language-biolang">is_function(value) → Bool</code></pre>
+<pre><code class="language-text">is_function(value) → Bool</code></pre>
 <p>Returns true if the value is callable: a named function, lambda, builtin or plugin function.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -170,10 +215,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isFunction(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_function&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Named functions, lambdas and builtins are callable; their results are not.</p>
+<pre data-standalone><code class="language-biolang">fn double(x) { x * 2 }
+[is_function(double), is_function(|x| x + 1), is_function(mean), is_function(double(2))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_future">
 <h2 class="text-2xl font-bold text-white"><a href="#is_future" class="no-underline"><code>is_future</code></a></h2>
-<pre><code class="language-biolang">is_future(value) → Bool</code></pre>
+<pre><code class="language-text">is_future(value) → Bool</code></pre>
 <p>Returns true if the value is a future, as returned by calling an async function.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -186,10 +239,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isFuture(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_future&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Calling an async function gives a future; await_all turns it into its value.</p>
+<pre data-standalone><code class="language-biolang">async fn count_reads(n) { n * 1000 }
+let job = count_reads(4)
+[is_future(job), is_future(await_all([job])[0])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_gene">
 <h2 class="text-2xl font-bold text-white"><a href="#is_gene" class="no-underline"><code>is_gene</code></a></h2>
-<pre><code class="language-biolang">is_gene(value) → Bool</code></pre>
+<pre><code class="language-text">is_gene(value) → Bool</code></pre>
 <p>Returns true if the value is a Gene (as made by gene()), false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -202,10 +264,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isGene(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_gene&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a Gene from gene(); a gene symbol string is not one.</p>
+<pre data-standalone><code class="language-biolang">[is_gene(gene(&quot;TP53&quot;)), is_gene(&quot;TP53&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_genome">
 <h2 class="text-2xl font-bold text-white"><a href="#is_genome" class="no-underline"><code>is_genome</code></a></h2>
-<pre><code class="language-biolang">is_genome(value) → Bool</code></pre>
+<pre><code class="language-text">is_genome(value) → Bool</code></pre>
 <p>Returns true if the value is a Genome (as made by genome()), false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -218,10 +287,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isGenome(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_genome&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a Genome from genome(), such as the built-in GRCh38.</p>
+<pre data-standalone><code class="language-biolang">[is_genome(genome(&quot;GRCh38&quot;)), is_genome(&quot;GRCh38&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_int">
 <h2 class="text-2xl font-bold text-white"><a href="#is_int" class="no-underline"><code>is_int</code></a></h2>
-<pre><code class="language-biolang">is_int(value) → Bool</code></pre>
+<pre><code class="language-text">is_int(value) → Bool</code></pre>
 <p>Returns true if the value is an Int (a Float gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -234,10 +310,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isInt(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_int&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A Float is not an Int, even a whole one.</p>
+<pre data-standalone><code class="language-biolang">[is_int(42), is_int(42.0), is_int(&quot;42&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_interval">
 <h2 class="text-2xl font-bold text-white"><a href="#is_interval" class="no-underline"><code>is_interval</code></a></h2>
-<pre><code class="language-biolang">is_interval(value) → Bool</code></pre>
+<pre><code class="language-text">is_interval(value) → Bool</code></pre>
 <p>Returns true if the value is an Interval (as made by interval()), false otherwise; a record with chrom, start and end gives false.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -250,10 +333,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isInterval(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_interval&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for an Interval from interval(); a record with chrom, start and end is not one.</p>
+<pre data-standalone><code class="language-biolang">[is_interval(interval(&quot;chr1&quot;, 1000, 2000)), is_interval({chrom: &quot;chr1&quot;, start: 1000, end: 2000})]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_kmer">
 <h2 class="text-2xl font-bold text-white"><a href="#is_kmer" class="no-underline"><code>is_kmer</code></a></h2>
-<pre><code class="language-biolang">is_kmer(value) → Bool</code></pre>
+<pre><code class="language-text">is_kmer(value) → Bool</code></pre>
 <p>Returns true if the value is an encoded k-mer (as made by kmer_encode()), false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -266,10 +356,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isKmer(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_kmer&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for an encoded k-mer from kmer_encode(); the same bases as a string are not.</p>
+<pre data-standalone><code class="language-biolang">[is_kmer(kmer_encode(dna&quot;ACGTA&quot;, 5)), is_kmer(&quot;ACGTA&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_list">
 <h2 class="text-2xl font-bold text-white"><a href="#is_list" class="no-underline"><code>is_list</code></a></h2>
-<pre><code class="language-biolang">is_list(value) → Bool</code></pre>
+<pre><code class="language-text">is_list(value) → Bool</code></pre>
 <p>Returns true if the value is a List, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -282,10 +379,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isList(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_list&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Lists only; a Set, a Range and a string are not lists.</p>
+<pre data-standalone><code class="language-biolang">[is_list([1, 2]), is_list(set([1, 2])), is_list(1..3), is_list(&quot;ab&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_map">
 <h2 class="text-2xl font-bold text-white"><a href="#is_map" class="no-underline"><code>is_map</code></a></h2>
-<pre><code class="language-biolang">is_map(value) → Bool</code></pre>
+<pre><code class="language-text">is_map(value) → Bool</code></pre>
 <p>Returns true if the value is a Map (as made by a map comprehension); a record literal gives false.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -298,10 +402,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isMap(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A map comprehension gives a Map; a record literal is a Record, not a Map.</p>
+<pre data-standalone><code class="language-biolang">let lengths = {g: len(g) for g in [&quot;TP53&quot;, &quot;BRCA1&quot;]}
+[is_map(lengths), is_map({TP53: 4})]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#is_matrix" class="no-underline"><code>is_matrix</code></a></h2>
-<pre><code class="language-biolang">is_matrix(value) → Bool</code></pre>
+<pre><code class="language-text">is_matrix(value) → Bool</code></pre>
 <p>Returns true if the value is a dense Matrix, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -314,10 +426,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isMatrix(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a dense Matrix; a list of rows is not one until matrix() builds it.</p>
+<pre data-standalone><code class="language-biolang">let rows = [[1, 2], [3, 4]]
+[is_matrix(matrix(rows)), is_matrix(rows)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_nil">
 <h2 class="text-2xl font-bold text-white"><a href="#is_nil" class="no-underline"><code>is_nil</code></a></h2>
-<pre><code class="language-biolang">is_nil(value) → Bool</code></pre>
+<pre><code class="language-text">is_nil(value) → Bool</code></pre>
 <p>Returns true if the value is nil, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#is_nil">Core Functions</a>.</p>
@@ -331,10 +451,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isNil(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_nil&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Only nil is nil; 0, &quot;&quot; and empty lists are values.</p>
+<pre data-standalone><code class="language-biolang">[is_nil(nil), is_nil(0), is_nil(&quot;&quot;), is_nil([])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_num">
 <h2 class="text-2xl font-bold text-white"><a href="#is_num" class="no-underline"><code>is_num</code></a></h2>
-<pre><code class="language-biolang">is_num(value) → Bool</code></pre>
+<pre><code class="language-text">is_num(value) → Bool</code></pre>
 <p>Returns true if the value is an Int or a Float, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html">Core Functions</a>.</p>
@@ -348,10 +475,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isNum(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_num&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Ints and Floats are numbers; numeric strings are not.</p>
+<pre data-standalone><code class="language-biolang">[is_num(3), is_num(2.5), is_num(&quot;3&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_protein">
 <h2 class="text-2xl font-bold text-white"><a href="#is_protein" class="no-underline"><code>is_protein</code></a></h2>
-<pre><code class="language-biolang">is_protein(value) → Bool</code></pre>
+<pre><code class="language-text">is_protein(value) → Bool</code></pre>
 <p>Returns true if the value is a Protein sequence (a plain string gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -364,10 +498,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isProtein(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_protein&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A protein&quot;…&quot; literal is a Protein; a plain string is not.</p>
+<pre data-standalone><code class="language-biolang">[is_protein(protein&quot;MKTAYIAK&quot;), is_protein(&quot;MKTAYIAK&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_quality">
 <h2 class="text-2xl font-bold text-white"><a href="#is_quality" class="no-underline"><code>is_quality</code></a></h2>
-<pre><code class="language-biolang">is_quality(value) → Bool</code></pre>
+<pre><code class="language-text">is_quality(value) → Bool</code></pre>
 <p>Returns true if the value is a quality-score sequence (as from a qual literal); a quality string gives false.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -380,10 +521,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isQuality(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_quality&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A qual&quot;…&quot; literal is a quality-score sequence; the same text as a string is not.</p>
+<pre data-standalone><code class="language-biolang">[is_quality(qual&quot;IIII#&quot;), is_quality(&quot;IIII#&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_range">
 <h2 class="text-2xl font-bold text-white"><a href="#is_range" class="no-underline"><code>is_range</code></a></h2>
-<pre><code class="language-biolang">is_range(value) → Bool</code></pre>
+<pre><code class="language-text">is_range(value) → Bool</code></pre>
 <p>Returns true if the value is a Range such as 1..5, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -396,10 +544,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isRange(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_range&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">1..5 is a Range; range(1, 5) gives a List.</p>
+<pre data-standalone><code class="language-biolang">[is_range(1..5), is_range(range(1, 5))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_record">
 <h2 class="text-2xl font-bold text-white"><a href="#is_record" class="no-underline"><code>is_record</code></a></h2>
-<pre><code class="language-biolang">is_record(value) → Bool</code></pre>
+<pre><code class="language-text">is_record(value) → Bool</code></pre>
 <p>Returns true if the value is a record, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -412,10 +567,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isRecord(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_record&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Record literals and records made by functions are records; a Map is not.</p>
+<pre data-standalone><code class="language-biolang">[is_record({gene: &quot;TP53&quot;, count: 12}), is_record(to_record(interval(&quot;chr1&quot;, 0, 10))), is_record([1])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_regex">
 <h2 class="text-2xl font-bold text-white"><a href="#is_regex" class="no-underline"><code>is_regex</code></a></h2>
-<pre><code class="language-biolang">is_regex(value) → Bool</code></pre>
+<pre><code class="language-text">is_regex(value) → Bool</code></pre>
 <p>Returns true if the value is a regex literal such as /a+/, false otherwise (a plain string gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -428,10 +590,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isRegex(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_regex&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A /…/ literal is a regex; the same pattern in a string is not.</p>
+<pre data-standalone><code class="language-biolang">[is_regex(/^chr[0-9]+$/), is_regex(&quot;^chr[0-9]+$&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_rna">
 <h2 class="text-2xl font-bold text-white"><a href="#is_rna" class="no-underline"><code>is_rna</code></a></h2>
-<pre><code class="language-biolang">is_rna(value) → Bool</code></pre>
+<pre><code class="language-text">is_rna(value) → Bool</code></pre>
 <p>Returns true if the value is an RNA sequence, false otherwise (a plain string gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -444,10 +613,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isRna(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_rna&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">An rna&quot;…&quot; literal is RNA; DNA and plain strings are not.</p>
+<pre data-standalone><code class="language-biolang">[is_rna(rna&quot;ACGU&quot;), is_rna(dna&quot;ACGT&quot;), is_rna(&quot;ACGU&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_set">
 <h2 class="text-2xl font-bold text-white"><a href="#is_set" class="no-underline"><code>is_set</code></a></h2>
-<pre><code class="language-biolang">is_set(value) → Bool</code></pre>
+<pre><code class="language-text">is_set(value) → Bool</code></pre>
 <p>Returns true if the value is a Set, false otherwise (a list gives false).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -460,10 +636,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isSet(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_set&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">set() makes a Set; a list with distinct items is still a list.</p>
+<pre data-standalone><code class="language-biolang">[is_set(set([&quot;a&quot;, &quot;b&quot;])), is_set([&quot;a&quot;, &quot;b&quot;])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_sparse">
 <h2 class="text-2xl font-bold text-white"><a href="#is_sparse" class="no-underline"><code>is_sparse</code></a></h2>
-<pre><code class="language-biolang">is_sparse(value) → Bool</code></pre>
+<pre><code class="language-text">is_sparse(value) → Bool</code></pre>
 <p>Returns true if the value is a sparse matrix, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -476,10 +659,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isSparse(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_sparse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a sparse matrix; a dense Matrix gives false.</p>
+<pre data-standalone><code class="language-biolang">let rows = [[0, 1], [2, 0]]
+[is_sparse(sparse_matrix(rows)), is_sparse(matrix(rows))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_str">
 <h2 class="text-2xl font-bold text-white"><a href="#is_str" class="no-underline"><code>is_str</code></a></h2>
-<pre><code class="language-biolang">is_str(value) → Bool</code></pre>
+<pre><code class="language-text">is_str(value) → Bool</code></pre>
 <p>Returns true if the value is a string, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -492,10 +683,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isStr(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_str&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Strings only; sequences such as DNA are their own types.</p>
+<pre data-standalone><code class="language-biolang">[is_str(&quot;TP53&quot;), is_str(dna&quot;ACGT&quot;), is_str(53)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_stream">
 <h2 class="text-2xl font-bold text-white"><a href="#is_stream" class="no-underline"><code>is_stream</code></a></h2>
-<pre><code class="language-biolang">is_stream(value) → Bool</code></pre>
+<pre><code class="language-text">is_stream(value) → Bool</code></pre>
 <p>Returns true if the value is a stream, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -508,10 +706,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isStream(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_stream&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">to_stream() gives a stream; the list it came from is not one.</p>
+<pre data-standalone><code class="language-biolang">let xs = [1, 2, 3]
+[is_stream(to_stream(xs)), is_stream(xs)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_table">
 <h2 class="text-2xl font-bold text-white"><a href="#is_table" class="no-underline"><code>is_table</code></a></h2>
-<pre><code class="language-biolang">is_table(value) → Bool</code></pre>
+<pre><code class="language-text">is_table(value) → Bool</code></pre>
 <p>Returns true if the value is a table, false otherwise.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -524,10 +730,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isTable(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_table&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A table from from_records(); the list of records it came from is not a table.</p>
+<pre data-standalone><code class="language-biolang">let recs = [{gene: &quot;TP53&quot;, count: 12}]
+[is_table(from_records(recs)), is_table(recs)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_variant">
 <h2 class="text-2xl font-bold text-white"><a href="#is_variant" class="no-underline"><code>is_variant</code></a></h2>
-<pre><code class="language-biolang">is_variant(value) → Bool</code></pre>
+<pre><code class="language-text">is_variant(value) → Bool</code></pre>
 <p>Returns true if the value is a Variant (as made by variant()), false otherwise; a VCF row record gives false.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -540,6 +754,13 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isVariant(value)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_variant&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">True for a Variant from variant(); a record with VCF fields is not one.</p>
+<pre data-standalone><code class="language-biolang">[is_variant(variant(&quot;chr17&quot;, 7674220, &quot;C&quot;, &quot;T&quot;)), is_variant({chrom: &quot;chr17&quot;, pos: 7674220, ref: &quot;C&quot;, alt: &quot;T&quot;})]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
       </article>
     </main>

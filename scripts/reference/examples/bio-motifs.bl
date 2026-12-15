@@ -1,0 +1,188 @@
+## find_motif
+# Every 0-based start of a pattern.
+find_motif(dna"GATATATGCATATACTT", "ATAT")
+
+## find_motif
+# Overlapping matches are all found.
+find_motif("AAAAA", "AA")
+
+## motif_count
+# How often an IUPAC pattern occurs; N matches any base.
+motif_count(dna"ACGTCGACGTCGA", "NCG")
+
+## motif_count
+# Case does not matter, and overlapping matches count.
+motif_count("tttaaaTTTAAA", "TTTA")
+
+## motif_find
+# Each match of an IUPAC pattern with its half-open start and end; W is A or T.
+motif_find(dna"GGTATAAAGGCTATATAAGG", "TATAWA")
+
+## motif_find
+# R is A or G and Y is C or T.
+motif_find("CAGGTAAGTCATGTGAGT", "GTRAGY")
+
+## motif_enrichment
+# Sequences with a CACGTG E-box among bound and background sequences, with a Fisher test.
+let bound = ["ACACGTGA", "TTCACGTGG", "CACGTGAA", "GGCACGTG", "ATATATAT", "CCCACGTG"]
+let background = ["ATATATAT", "GGGCCCAA", "CACGTGTT", "TTTTAAAA", "ACGTACGT", "GCGCGCGC", "AAAACCCC", "TTGGCCAA"]
+motif_enrichment(bound, background, "CACGTG")
+
+## motif_profile
+# Base frequencies at each position of equal-length motifs.
+motif_profile(["TCGGGGGT", "CCGGTGAC", "ACGGGGAT", "TTGGGGAC"])
+
+## motif_profile
+# A pseudocount of 1 (Laplace) keeps unseen bases above zero.
+motif_profile(["TCGG", "CCGG", "ACGG", "TTGG"], 1)
+
+## motif_score
+# Letters that differ from their column's most common base.
+motif_score(["TCGGGGGT", "CCGGTGAC", "ACGGGGAT", "TTGGGGAC"])
+
+## motif_score
+# Identical motifs score 0.
+motif_score(["ACGT", "ACGT", "ACGT"])
+
+## pwm
+# A frequency matrix: one record per position.
+pwm(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT"])
+
+## pwm_from_seqs
+# Log2-odds weights against a uniform background, pseudocount 0.25.
+pwm_from_seqs(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT"])
+
+## motif_consensus
+# The IUPAC consensus of a weight table: letters with a positive weight.
+pwm_from_seqs(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT"]) |> motif_consensus()
+
+## motif_consensus
+# Two bases with positive weight give a two-base IUPAC code.
+pwm_from_seqs(["ACGT", "ATGT", "ACGA", "ATGA"]) |> motif_consensus()
+
+## pwm_scan
+# Windows scoring at least 0.8 of the best possible score, with a table from pwm_from_seqs.
+let m = pwm_from_seqs(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT"])
+pwm_scan("GGCTATAATGCGTACAATCCTTTTTT", m)
+
+## pwm_scan
+# A higher `threshold` keeps only the best windows.
+let m = pwm_from_seqs(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT"])
+pwm_scan("GGCTATAATGCGTACAATCCTTTTTT", m, 0.95)
+
+## pwm_scan
+# With a list of base frequencies (from pwm) it returns positions and log2-odds scores.
+let freqs = pwm(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT"])
+pwm_scan("GGCTATAATGCGTACAATCC", freqs, 3.0)
+
+## profile_probability
+# The probability that a profile generates a k-mer.
+let profile = motif_profile(["TCGG", "CCGG", "ACGG", "TTGG"])
+[profile_probability("TCGG", profile), profile_probability("ACGG", profile), profile_probability("AAAA", profile)]
+
+## profile_most_probable
+# The k-mer of a text most likely under a profile.
+let profile = motif_profile(["TCGG", "CCGG", "ACGG", "TTGG"])
+profile_most_probable("AAATTGGCCTCGGAAA", 4, profile)
+
+## viterbi
+# The most likely hidden path through a two-state model of low-GC (L) and high-GC (H) DNA.
+let model = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+viterbi("ATTATAGCGCGGCCATAT", model) |> join("")
+
+## viterbi
+# `initial` sets the start distribution (uniform when absent); observations can be a list.
+let model = {
+  states: ["fair", "loaded"],
+  symbols: ["1", "2", "3", "4", "5", "6"],
+  initial: {fair: 0.9, loaded: 0.1},
+  transition: {fair: {fair: 0.95, loaded: 0.05}, loaded: {fair: 0.1, loaded: 0.9}},
+  emission: {fair: {"1": 0.167, "2": 0.167, "3": 0.167, "4": 0.167, "5": 0.166, "6": 0.166}, loaded: {"1": 0.1, "2": 0.1, "3": 0.1, "4": 0.1, "5": 0.1, "6": 0.5}}
+}
+viterbi(["3", "1", "6", "6", "6", "2", "6", "6", "4", "1"], model)
+
+## hmm_likelihood
+# P(observations) summed over all paths (forward algorithm).
+let model = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+[hmm_likelihood("ATTA", model), hmm_likelihood("AGTC", model)]
+
+## hmm_posterior
+# Each state's probability at each position (forward-backward).
+let model = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+hmm_posterior("ATGCGC", model)
+
+## hmm_path_probability
+# The probability of a hidden path from the transitions alone.
+let model = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+[hmm_path_probability(["L", "L", "L", "H"], model), hmm_path_probability(["L", "H", "L", "H"], model)]
+
+## hmm_emission_probability
+# P(observations | path) from the emissions.
+let model = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.9, H: 0.1}, H: {L: 0.1, H: 0.9}},
+  emission: {L: {A: 0.4, C: 0.1, G: 0.1, T: 0.4}, H: {A: 0.1, C: 0.4, G: 0.4, T: 0.1}}
+}
+hmm_emission_probability("ATGC", ["L", "L", "H", "H"], model)
+
+## hmm_estimate
+# Transition and emission matrices counted from observations with a known path.
+hmm_estimate("ATTAGCGCAT", ["L", "L", "L", "L", "H", "H", "H", "H", "L", "L"], {states: ["L", "H"], symbols: ["A", "C", "G", "T"]})
+
+## hmm_viterbi_learning
+# Five rounds of Viterbi training from a starting model.
+let start = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.6, H: 0.4}, H: {L: 0.4, H: 0.6}},
+  emission: {L: {A: 0.3, C: 0.2, G: 0.2, T: 0.3}, H: {A: 0.2, C: 0.3, G: 0.3, T: 0.2}}
+}
+let learned = hmm_viterbi_learning("ATTATAATGCGCGGCCGCATATTA", start, 5)
+learned.emission
+
+## hmm_baum_welch
+# Ten Baum-Welch (EM) iterations from the same starting model.
+let start = {
+  states: ["L", "H"],
+  symbols: ["A", "C", "G", "T"],
+  transition: {L: {L: 0.6, H: 0.4}, H: {L: 0.4, H: 0.6}},
+  emission: {L: {A: 0.3, C: 0.2, G: 0.2, T: 0.3}, H: {A: 0.2, C: 0.3, G: 0.3, T: 0.2}}
+}
+let learned = hmm_baum_welch("ATTATAATGCGCGGCCGCATATTA", start, 10)
+learned.transition
+
+## hmm_profile
+# A profile HMM from aligned sequences; columns with 30% or more gaps become insertions.
+let model = hmm_profile(["ACG-T", "ACGAT", "AC--T", "TCG-T"], ["A", "C", "G", "T"], 0.3)
+model.states
+
+## hmm_profile
+# A pseudocount of 0.01 smooths the matrices.
+let model = hmm_profile(["ACG-T", "ACGAT", "AC--T", "TCG-T"], ["A", "C", "G", "T"], 0.3, 0.01)
+model.emission.M1
+
+## hmm_profile_align
+# The best path of a sequence through the profile: match, insert and delete states.
+let model = hmm_profile(["ACG-T", "ACGAT", "AC--T", "TCG-T"], ["A", "C", "G", "T"], 0.3, 0.01)
+[hmm_profile_align("ACGT", model), hmm_profile_align("ACT", model), hmm_profile_align("ACGGT", model)]

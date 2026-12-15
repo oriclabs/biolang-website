@@ -25,7 +25,7 @@
         <h1 class="text-4xl font-bold text-white mb-2">Core Functions</h1>
         <p class="text-lg text-slate-400 mb-8">
           Fundamental operations available everywhere: I/O, type casting, assertions, and basic arithmetic.
-          These 17 functions form the bedrock of every BioLang program.
+          These 18 functions form the bedrock of every BioLang program.
         </p>
 
         <!-- print -->
@@ -302,7 +302,7 @@ int("42")      # 42
 int(true)      # 1
 int(false)     # 0</code></pre>
           <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mt-4">
-            <p class="text-sm text-amber-300"><strong>Edge case:</strong> <code>int("abc")</code> raises a parse error. Use <code>is_num()</code> to guard conversions from untrusted input.</p>
+            <p class="text-sm text-amber-300"><strong>Edge case:</strong> <code>int("abc")</code> raises an error (<code>cannot convert 'abc' to Int</code>). Wrap conversions of untrusted input in <code>try { ... } catch e { ... }</code>; <code>is_num()</code> only tells whether a value is already an Int or Float, so <code>is_num("42")</code> is false.</p>
           </div>
         </section>
 
@@ -398,7 +398,7 @@ assert len(seq) % 3 == 0, "Sequence length not divisible by 3"
           <h2 class="text-2xl font-bold text-white flex items-center gap-2">
             <span class="text-violet-400 font-mono">debug</span>
           </h2>
-          <p class="text-slate-400 mt-2">Print the debug representation of a value to stderr and return the value unchanged. Useful for inspecting intermediate values in pipelines.</p>
+          <p class="text-slate-400 mt-2">Print the value as <code>[Type] value</code> to stderr and return the value unchanged. Useful for inspecting intermediate values in pipelines.</p>
           <pre><code class="language-text">debug(value) -> value</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
@@ -410,9 +410,9 @@ assert len(seq) % 3 == 0, "Sequence length not divisible by 3"
           <pre><code class="language-biolang"># Inspect inside a pipeline
 let result = [1, 2, 3]
   |> map(|x| x * 2)
-  |> debug              # stderr: [2, 4, 6]
+  |> debug              # stderr: [List] [2, 4, 6]
   |> filter(|x| x > 3)
-  |> debug              # stderr: [4, 6]</code></pre>
+  |> debug              # stderr: [List] [4, 6]</code></pre>
         </section>
 
         <!-- typeof -->

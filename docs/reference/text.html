@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Text</h1>
-<p>20 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>20 builtins of BioLang 1.9.1, 20 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#count_lines" class="text-violet-400 hover:text-violet-300"><code>count_lines</code></a></div><div><a href="#cut" class="text-violet-400 hover:text-violet-300"><code>cut</code></a></div><div><a href="#grep" class="text-violet-400 hover:text-violet-300"><code>grep</code></a></div><div><a href="#grep_count" class="text-violet-400 hover:text-violet-300"><code>grep_count</code></a></div><div><a href="#lines" class="text-violet-400 hover:text-violet-300"><code>lines</code></a></div><div><a href="#paste" class="text-violet-400 hover:text-violet-300"><code>paste</code></a></div><div><a href="#regex_captures" class="text-violet-400 hover:text-violet-300"><code>regex_captures</code></a></div><div><a href="#regex_find" class="text-violet-400 hover:text-violet-300"><code>regex_find</code></a></div><div><a href="#regex_find_all" class="text-violet-400 hover:text-violet-300"><code>regex_find_all</code></a></div><div><a href="#regex_match" class="text-violet-400 hover:text-violet-300"><code>regex_match</code></a></div><div><a href="#regex_replace" class="text-violet-400 hover:text-violet-300"><code>regex_replace</code></a></div><div><a href="#regex_replace_all" class="text-violet-400 hover:text-violet-300"><code>regex_replace_all</code></a></div><div><a href="#regex_split" class="text-violet-400 hover:text-violet-300"><code>regex_split</code></a></div><div><a href="#scan_bio" class="text-violet-400 hover:text-violet-300"><code>scan_bio</code></a></div><div><a href="#shell" class="text-violet-400 hover:text-violet-300"><code>shell</code></a></div><div><a href="#tee" class="text-violet-400 hover:text-violet-300"><code>tee</code></a></div><div><a href="#to_html" class="text-violet-400 hover:text-violet-300"><code>to_html</code></a></div><div><a href="#to_markdown" class="text-violet-400 hover:text-violet-300"><code>to_markdown</code></a></div><div><a href="#uniq_count" class="text-violet-400 hover:text-violet-300"><code>uniq_count</code></a></div><div><a href="#wc" class="text-violet-400 hover:text-violet-300"><code>wc</code></a></div></nav>
 <section class="ref-entry" id="count_lines">
 <h2 class="text-2xl font-bold text-white"><a href="#count_lines" class="no-underline"><code>count_lines</code></a></h2>
-<pre><code class="language-biolang">count_lines(path) → Int</code></pre>
+<pre><code class="language-text">count_lines(path) → Int</code></pre>
 <p>Returns the number of lines in a text file, reading it line by line without loading it into memory.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -73,10 +73,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.countLines(path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;count_lines&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The number of lines in a file (text-counts.tsv: a header and four rows), read without loading it whole.</p>
+<pre data-standalone><code class="language-biolang">count_lines(&quot;text-counts.tsv&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>5</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cut">
 <h2 class="text-2xl font-bold text-white"><a href="#cut" class="no-underline"><code>cut</code></a></h2>
-<pre><code class="language-biolang">cut(text, delimiter, fields) → List</code></pre>
+<pre><code class="language-text">cut(text, delimiter, fields) → List</code></pre>
 <p>Splits each line of the text on the delimiter and returns the 0-based field per line as a string, or a list of fields per line when fields is a list; missing fields are empty strings.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html">Epidemiology &amp; Outbreaks</a>.</p>
@@ -90,10 +97,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cut(text, delimiter, fields)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cut&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">One 0-based field from each line.</p>
+<pre data-standalone><code class="language-biolang">let txt = &quot;gene\tcount\nTP53\t12\nEGFR\t40&quot;
+cut(txt, &quot;\t&quot;, 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;gene&quot;, &quot;TP53&quot;, &quot;EGFR&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of fields gives a list per line, in the order asked for.</p>
+<pre data-standalone><code class="language-biolang">let txt = &quot;gene\tcount\nTP53\t12\nEGFR\t40&quot;
+cut(txt, &quot;\t&quot;, [1, 0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;count&quot;, &quot;gene&quot;], [&quot;12&quot;, &quot;TP53&quot;], [&quot;40&quot;, &quot;EGFR&quot;]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A line that lacks the field gives an empty string.</p>
+<pre data-standalone><code class="language-biolang">cut(&quot;TP53,12\nMYC&quot;, &quot;,&quot;, 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;12&quot;, &quot;&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="grep">
 <h2 class="text-2xl font-bold text-white"><a href="#grep" class="no-underline"><code>grep</code></a></h2>
-<pre><code class="language-biolang">grep(input, pattern, {invert, count, ignore_case, line_numbers}?) → List|Int</code></pre>
+<pre><code class="language-text">grep(input, pattern, {invert, count, ignore_case, line_numbers}?) → List|Int</code></pre>
 <p>Returns the lines matching a regex from a string, a list, or a file path; options invert the match, return the count, ignore case, or return [line_number, line] pairs (1-based).</p>
 <p><strong>Options</strong>: <code>invert</code>, <code>count</code>, <code>ignore_case</code>, <code>line_numbers</code>.</p>
 <p><strong>Returns</strong>: <code>List|Int</code>.</p>
@@ -108,10 +136,48 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.grep(input, pattern, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;grep&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The lines of a string that match a regex.</p>
+<pre data-standalone><code class="language-biolang">let txt = &quot;gene\tcount\nTP53\t12\nEGFR\t40\nMYC\t7&quot;
+grep(txt, &quot;^[TM]&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53\t12&quot;, &quot;MYC\t7&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A file path searches the file's lines.</p>
+<pre data-standalone><code class="language-biolang">grep(&quot;text-counts.tsv&quot;, &quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;S1\tTP53\t12&quot;, &quot;S2\tTP53\t9&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>invert</code> keeps the lines that do not match: here everything but the header.</p>
+<pre data-standalone><code class="language-biolang">grep(&quot;text-counts.tsv&quot;, &quot;^sample&quot;, {invert: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;S1\tTP53\t12&quot;, &quot;S1\tEGFR\t40&quot;, &quot;S2\tTP53\t9&quot;, &quot;S2\tMYC\t7&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>ignore_case</code> matches regardless of case.</p>
+<pre data-standalone><code class="language-biolang">grep([&quot;tp53&quot;, &quot;TP53&quot;, &quot;Tp53&quot;, &quot;MYC&quot;], &quot;tp53&quot;, {ignore_case: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;tp53&quot;, &quot;TP53&quot;, &quot;Tp53&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="table.html#count"><code>count</code></a> returns the number of matching lines instead of the lines.</p>
+<pre data-standalone><code class="language-biolang">grep(&quot;text-counts.tsv&quot;, &quot;^S1&quot;, {count: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>line_numbers</code> returns [line number, line] pairs, counting from 1.</p>
+<pre data-standalone><code class="language-biolang">grep(&quot;text-counts.tsv&quot;, &quot;TP53&quot;, {line_numbers: true})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[2, &quot;S1\tTP53\t12&quot;], [4, &quot;S2\tTP53\t9&quot;]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="grep_count">
 <h2 class="text-2xl font-bold text-white"><a href="#grep_count" class="no-underline"><code>grep_count</code></a></h2>
-<pre><code class="language-biolang">grep_count(input, pattern) → Int</code></pre>
+<pre><code class="language-text">grep_count(input, pattern) → Int</code></pre>
 <p>Returns the number of lines matching a regex in a string, a list, or a file path.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -125,10 +191,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.grepCount(input, pattern)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;grep_count&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The number of matching lines in a file, string or list.</p>
+<pre data-standalone><code class="language-biolang">[grep_count(&quot;text-counts.tsv&quot;, &quot;TP53&quot;), grep_count([&quot;chr1&quot;, &quot;chr2&quot;, &quot;1&quot;], &quot;^chr&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, 2]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="lines">
 <h2 class="text-2xl font-bold text-white"><a href="#lines" class="no-underline"><code>lines</code></a></h2>
-<pre><code class="language-biolang">lines(text) → List[Str]</code></pre>
+<pre><code class="language-text">lines(text) → List[Str]</code></pre>
 <p>Splits a string into lines on LF or CRLF and returns them; a trailing newline does not add an empty line.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/pdb-enrichment.html">PDB, PubMed &amp; Enrichment</a>.</p>
@@ -142,10 +215,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.lines(text)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;lines&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A string split into lines; CRLF works, and a trailing newline adds no empty line.</p>
+<pre data-standalone><code class="language-biolang">lines(&quot;TP53\nEGFR\r\nMYC\n&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;, &quot;EGFR&quot;, &quot;MYC&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="paste">
 <h2 class="text-2xl font-bold text-white"><a href="#paste" class="no-underline"><code>paste</code></a></h2>
-<pre><code class="language-biolang">paste(left, right, sep?) → List[Str]</code></pre>
+<pre><code class="language-text">paste(left, right, sep?) → List[Str]</code></pre>
 <p>Joins two lists element by element with a separator (tab by default) and returns the joined strings; the shorter list is padded with empty strings.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -159,10 +239,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.paste(left, right, [sep])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;paste&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Two lists joined element by element with a tab.</p>
+<pre data-standalone><code class="language-biolang">paste([&quot;TP53&quot;, &quot;EGFR&quot;], [12, 40])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53\t12&quot;, &quot;EGFR\t40&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a separator; the shorter list is padded with empty strings.</p>
+<pre data-standalone><code class="language-biolang">paste([&quot;TP53&quot;, &quot;EGFR&quot;, &quot;MYC&quot;], [&quot;12&quot;], &quot;,&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53,12&quot;, &quot;EGFR,&quot;, &quot;MYC,&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_captures">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_captures" class="no-underline"><code>regex_captures</code></a></h2>
-<pre><code class="language-biolang">regex_captures(text, pattern) → List|Nil</code></pre>
+<pre><code class="language-text">regex_captures(text, pattern) → List|Nil</code></pre>
 <p>Returns the first regex match as a list of the whole match followed by each capture group (nil for a group that did not take part), or nil if there is no match.</p>
 <p><strong>Returns</strong>: <code>List|Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/regex.html#regex_captures">Regex</a>.</p>
@@ -176,10 +269,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexCaptures(text, pattern)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_captures&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The whole match, then each capture group: parsing a region string.</p>
+<pre data-standalone><code class="language-biolang">regex_captures(&quot;chr17:7661779-7687538&quot;, &quot;(chr\\w+):(\\d+)-(\\d+)&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr17:7661779-7687538&quot;, &quot;chr17&quot;, &quot;7661779&quot;, &quot;7687538&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A group that did not take part is nil, and no match at all gives nil.</p>
+<pre data-standalone><code class="language-biolang">[regex_captures(&quot;x&quot;, &quot;(a)?x&quot;), regex_captures(&quot;TP53&quot;, &quot;BRCA&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;x&quot;, nil], nil]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_find">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_find" class="no-underline"><code>regex_find</code></a></h2>
-<pre><code class="language-biolang">regex_find(text, pattern) → List[Str]</code></pre>
+<pre><code class="language-text">regex_find(text, pattern) → List[Str]</code></pre>
 <p>Returns every non-overlapping regex match in a string or DNA/RNA/Protein sequence as a list of strings.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/regex.html#regex_find">Regex</a>.</p>
@@ -193,10 +299,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexFind(text, pattern)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_find&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every non-overlapping match; a regex literal works as the pattern.</p>
+<pre data-standalone><code class="language-biolang">regex_find(&quot;rs123 and rs4567, then rs89&quot;, /rs\d+/)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;rs123&quot;, &quot;rs4567&quot;, &quot;rs89&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Matches in a DNA sequence: TATA-box-like motifs.</p>
+<pre data-standalone><code class="language-biolang">regex_find(dna&quot;GGTATAAAGGCTATATAGC&quot;, &quot;TATA[AT]A&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TATAAA&quot;, &quot;TATATA&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_find_all">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_find_all" class="no-underline"><code>regex_find_all</code></a></h2>
-<pre><code class="language-biolang">regex_find_all(text, pattern) → List[Str]</code></pre>
+<pre><code class="language-text">regex_find_all(text, pattern) → List[Str]</code></pre>
 <p>Returns every non-overlapping regex match in a string or DNA/RNA/Protein sequence as a list of strings; the same as regex_find.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/regex.html#regex_find_all">Regex</a>.</p>
@@ -210,10 +329,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexFindAll(text, pattern)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_find_all&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The same as regex_find.</p>
+<pre data-standalone><code class="language-biolang">regex_find_all(&quot;ENSG00000141510 and ENSG00000146648&quot;, &quot;ENSG\\d+&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;ENSG00000141510&quot;, &quot;ENSG00000146648&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_match">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_match" class="no-underline"><code>regex_match</code></a></h2>
-<pre><code class="language-biolang">regex_match(text, pattern) → Bool</code></pre>
+<pre><code class="language-text">regex_match(text, pattern) → Bool</code></pre>
 <p>Returns true if the regex matches anywhere in the string; anchor with ^ and $ to require a full match.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/regex.html#regex_match">Regex</a>.</p>
@@ -227,10 +353,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexMatch(text, pattern)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_match&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Whether the regex matches; ^ and $ require the whole string to match.</p>
+<pre data-standalone><code class="language-biolang">[&quot;chr17&quot;, &quot;chrX&quot;, &quot;chrUn_gl000220&quot;] |&gt; map(|c| regex_match(c, &quot;^chr[0-9XYM]+$&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, false]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Without anchors a match anywhere counts.</p>
+<pre data-standalone><code class="language-biolang">regex_match(&quot;sample_R1_001.fastq.gz&quot;, &quot;_R1_&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_replace">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_replace" class="no-underline"><code>regex_replace</code></a></h2>
-<pre><code class="language-biolang">regex_replace(text, pattern, replacement) → Str</code></pre>
+<pre><code class="language-text">regex_replace(text, pattern, replacement) → Str</code></pre>
 <p>Replaces every regex match in the string with the replacement, where $1 or ${name} insert capture groups, and returns the new string.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/regex.html#regex_replace">Regex</a>.</p>
@@ -244,10 +383,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexReplace(text, pattern, replacement)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_replace&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">$1, $2 insert capture groups.</p>
+<pre data-standalone><code class="language-biolang">regex_replace(&quot;chr17:7661779&quot;, &quot;chr(\\w+):(\\d+)&quot;, &quot;$1 at $2&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>17 at 7661779</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">${name} inserts a named group.</p>
+<pre data-standalone><code class="language-biolang">regex_replace(&quot;gene_id=TP53;&quot;, &quot;gene_id=(?P&lt;id&gt;\\w+);&quot;, &quot;${id}&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>TP53</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_replace_all">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_replace_all" class="no-underline"><code>regex_replace_all</code></a></h2>
-<pre><code class="language-biolang">regex_replace_all(text, pattern, replacement) → Str</code></pre>
+<pre><code class="language-text">regex_replace_all(text, pattern, replacement) → Str</code></pre>
 <p>Replaces every regex match in the string with the replacement ($1 or ${name} insert groups) and returns the new string; the same as regex_replace.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -260,10 +412,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexReplaceAll(text, pattern, replacement)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_replace_all&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The same as regex_replace: every match is replaced, here runs of spaces.</p>
+<pre data-standalone><code class="language-biolang">regex_replace_all(&quot;TP53   EGFR  MYC&quot;, &quot; +&quot;, &quot; &quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>TP53 EGFR MYC</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="regex_split">
 <h2 class="text-2xl font-bold text-white"><a href="#regex_split" class="no-underline"><code>regex_split</code></a></h2>
-<pre><code class="language-biolang">regex_split(text, pattern) → List[Str]</code></pre>
+<pre><code class="language-text">regex_split(text, pattern) → List[Str]</code></pre>
 <p>Splits the string at each regex match and returns the pieces.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/regex.html#regex_split">Regex</a>.</p>
@@ -277,10 +436,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.regexSplit(text, pattern)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;regex_split&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Splitting at each regex match.</p>
+<pre data-standalone><code class="language-biolang">regex_split(&quot;TP53; EGFR,MYC ,KRAS&quot;, &quot;\\s*[;,]\\s*&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;, &quot;EGFR&quot;, &quot;MYC&quot;, &quot;KRAS&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="scan_bio">
 <h2 class="text-2xl font-bold text-white"><a href="#scan_bio" class="no-underline"><code>scan_bio</code></a></h2>
-<pre><code class="language-biolang">scan_bio(text) → Record{genes, variants, accessions, species, files, total}</code></pre>
+<pre><code class="language-text">scan_bio(text) → Record{genes, variants, accessions, species, files, total}</code></pre>
 <p>Finds biological mentions in free text: known cancer and disease gene symbols, rsIDs, HGVS and VCV IDs, GEO/SRA/Ensembl/RefSeq/assembly accessions and DOIs, model species, and URLs to bio data files.</p>
 <p><strong>Returns</strong>: <code>Record{genes, variants, accessions, species, files, total}</code>.</p>
 <table class="ref-calls not-prose">
@@ -293,10 +459,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.scanBio(text)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;scan_bio&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Biological mentions found in free text: gene symbols, rsIDs, accessions and species.</p>
+<pre data-standalone><code class="language-biolang">scan_bio(&quot;TP53 and BRCA1 variants such as rs28934578 were found in GSE12345 samples from Homo sapiens.&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  accessions: [&quot;GSE12345&quot;],
+  files: [],
+  genes: [&quot;TP53&quot;, &quot;BRCA1&quot;],
+  species: [&quot;Human&quot;],
+  total: 5,
+  variants: [&quot;rs28934578&quot;]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">URLs to data files are found too.</p>
+<pre data-standalone><code class="language-biolang">let r = scan_bio(&quot;Download https://example.org/data/sample1.vcf.gz and NM_000546 first.&quot;)
+[r.files, r.accessions, r.total]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;https://example.org/data/sample1.vcf.gz&quot;], [&quot;NM_000546&quot;], 2]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="shell">
 <h2 class="text-2xl font-bold text-white"><a href="#shell" class="no-underline"><code>shell</code></a></h2>
-<pre><code class="language-biolang">shell(command, stdin?) → Record{stdout, stderr, exit_code}</code></pre>
+<pre><code class="language-text">shell(command, stdin?) → Record{stdout, stderr, exit_code}</code></pre>
 <p>Runs a command through the system shell (sh -c, or cmd /C on Windows), optionally feeding stdin, waits for it, and returns its stdout, stderr and exit_code. A record {cwd, stdin} in place of the input names the folder to run in.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -310,10 +497,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.shell(command, [stdin])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;shell&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs an external program: runs the command through the system shell.</p>
+<pre data-standalone><code class="language-biolang">let r = shell(&quot;samtools --version&quot;)
+r.exit_code == 0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs an external program: a record names the folder to run in.</p>
+<pre data-standalone><code class="language-biolang">shell(&quot;ls&quot;, {cwd: &quot;results&quot;}).stdout</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tee">
 <h2 class="text-2xl font-bold text-white"><a href="#tee" class="no-underline"><code>tee</code></a></h2>
-<pre><code class="language-biolang">tee(value, path) → Value</code></pre>
+<pre><code class="language-text">tee(value, path) → Value</code></pre>
 <p>Writes the value's display text to a file (replacing it) and returns the value unchanged, so it can sit in the middle of a pipe.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -327,10 +524,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tee(value, path)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tee&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes the value's text to a file and passes the value on.</p>
+<pre data-standalone><code class="language-biolang">let kept = [12, 40, 7] |&gt; tee(&quot;counts.txt&quot;) |&gt; filter(|n| n &gt; 10)
+[kept, read_text(&quot;counts.txt&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[12, 40], &quot;[12, 40, 7]&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_html">
 <h2 class="text-2xl font-bold text-white"><a href="#to_html" class="no-underline"><code>to_html</code></a></h2>
-<pre><code class="language-biolang">to_html(value) → Str</code></pre>
+<pre><code class="language-text">to_html(value) → Str</code></pre>
 <p>Renders any value as a standalone styled HTML document (tables up to 100 rows and 30 columns, records as key-value tables, lists as bullets) and returns it.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -343,10 +548,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toHtml(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_html&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A standalone HTML page; here only its table rows are shown.</p>
+<pre data-standalone><code class="language-biolang">let t = from_records([{gene: &quot;TP53&quot;, count: 12}, {gene: &quot;EGFR&quot;, count: 40}])
+lines(to_html(t)) |&gt; filter(|l| starts_with(l, &quot;&lt;tr&gt;&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  &quot;&lt;tr&gt;&lt;th&gt;gene&lt;/th&gt;&lt;th&gt;count&lt;/th&gt;&lt;/tr&gt;&quot;,
+  &quot;&lt;tr&gt;&lt;td&gt;TP53&lt;/td&gt;&lt;td&gt;12&lt;/td&gt;&lt;/tr&gt;&quot;,
+  &quot;&lt;tr&gt;&lt;td&gt;EGFR&lt;/td&gt;&lt;td&gt;40&lt;/td&gt;&lt;/tr&gt;&quot;
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list becomes bullet items.</p>
+<pre data-standalone><code class="language-biolang">lines(to_html([&quot;TP53&quot;, &quot;EGFR&quot;])) |&gt; filter(|l| contains(l, &quot;&lt;li&gt;&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;  &lt;li&gt;&lt;p&gt;TP53&lt;/p&gt;&lt;/li&gt;&quot;, &quot;  &lt;li&gt;&lt;p&gt;EGFR&lt;/p&gt;&lt;/li&gt;&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_markdown">
 <h2 class="text-2xl font-bold text-white"><a href="#to_markdown" class="no-underline"><code>to_markdown</code></a></h2>
-<pre><code class="language-biolang">to_markdown(value) → Str</code></pre>
+<pre><code class="language-text">to_markdown(value) → Str</code></pre>
 <p>Renders any value as Markdown: a Table as a pipe table, a Record as bold key lines, a List as bullets, sequences in backticks, a Matrix up to 50 rows and 20 columns.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -359,10 +582,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toMarkdown(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_markdown&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A table as a Markdown pipe table.</p>
+<pre data-standalone><code class="language-biolang">to_markdown(from_records([{gene: &quot;TP53&quot;, count: 12}, {gene: &quot;EGFR&quot;, count: 40}]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>| gene | count |
+|------|-------|
+| TP53 | 12 |
+| EGFR | 40 |</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A record as bold key lines.</p>
+<pre data-standalone><code class="language-biolang">to_markdown({sample: &quot;S1&quot;, reads: 1200})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>**reads**: 1200
+**sample**: S1</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list as bullets.</p>
+<pre data-standalone><code class="language-biolang">to_markdown([&quot;TP53&quot;, &quot;EGFR&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>- TP53
+- EGFR</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="uniq_count">
 <h2 class="text-2xl font-bold text-white"><a href="#uniq_count" class="no-underline"><code>uniq_count</code></a></h2>
-<pre><code class="language-biolang">uniq_count(list) → List[Record{value, count}]</code></pre>
+<pre><code class="language-text">uniq_count(list) → List[Record{value, count}]</code></pre>
 <p>Counts occurrences of each distinct value in a list and returns {value, count} records sorted by count, highest first (ties keep first-seen order).</p>
 <p><strong>Returns</strong>: <code>List[Record{value, count}]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -376,10 +623,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.uniqCount(list)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;uniq_count&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Each distinct value with its count, highest first.</p>
+<pre data-standalone><code class="language-biolang">uniq_count([&quot;A&quot;, &quot;C&quot;, &quot;A&quot;, &quot;G&quot;, &quot;A&quot;, &quot;C&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{count: 3, value: &quot;A&quot;}, {count: 2, value: &quot;C&quot;}, {count: 1, value: &quot;G&quot;}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="wc">
 <h2 class="text-2xl font-bold text-white"><a href="#wc" class="no-underline"><code>wc</code></a></h2>
-<pre><code class="language-biolang">wc(input) → Record{lines, words, chars, bytes}</code></pre>
+<pre><code class="language-text">wc(input) → Record{lines, words, chars, bytes}</code></pre>
 <p>Returns line, word, character and byte counts for a string, or for the file when the string is an existing file path.</p>
 <p><strong>Returns</strong>: <code>Record{lines, words, chars, bytes}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/text-ops.html">Text Processing</a>.</p>
@@ -393,6 +647,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.wc(input)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;wc&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Lines, words, characters and bytes of a string.</p>
+<pre data-standalone><code class="language-biolang">wc(&quot;TP53 12\nEGFR 40&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{bytes: 15, chars: 15, lines: 2, words: 4}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An existing file path counts the file.</p>
+<pre data-standalone><code class="language-biolang">wc(&quot;text-counts.tsv&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{bytes: 59, chars: 59, lines: 5, words: 15}</code></pre>
+</div>
 </section>
       </article>
     </main>

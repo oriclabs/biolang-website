@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Epidemiology and agreement</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <a href="stats-adjustment.html">Multiple testing</a>, <a href="stats-models.html">Models</a>, <a href="stats-multivariate.html">Multivariate methods and clustering</a>, <a href="stats-resampling.html">Resampling and prediction</a>, <strong>Epidemiology and agreement</strong>, <a href="stats-power.html">Power and sample size</a>, <a href="stats-seasonal.html">Time series</a>, <a href="stats-plots.html">Statistical plots</a>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>21 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>21 builtins of BioLang 1.9.1, 21 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#age_group" class="text-violet-400 hover:text-violet-300"><code>age_group</code></a></div><div><a href="#age_standardize" class="text-violet-400 hover:text-violet-300"><code>age_standardize</code></a></div><div><a href="#attack_rates" class="text-violet-400 hover:text-violet-300"><code>attack_rates</code></a></div><div><a href="#attributable_risk" class="text-violet-400 hover:text-violet-300"><code>attributable_risk</code></a></div><div><a href="#back_calculate" class="text-violet-400 hover:text-violet-300"><code>back_calculate</code></a></div><div><a href="#bland_altman" class="text-violet-400 hover:text-violet-300"><code>bland_altman</code></a></div><div><a href="#cohen_kappa" class="text-violet-400 hover:text-violet-300"><code>cohen_kappa</code></a></div><div><a href="#confusion_matrix" class="text-violet-400 hover:text-violet-300"><code>confusion_matrix</code></a></div><div><a href="#diagnostic_accuracy" class="text-violet-400 hover:text-violet-300"><code>diagnostic_accuracy</code></a></div><div><a href="#epi_curve" class="text-violet-400 hover:text-violet-300"><code>epi_curve</code></a></div><div><a href="#epi_week" class="text-violet-400 hover:text-violet-300"><code>epi_week</code></a></div><div><a href="#event_timeline_plot" class="text-violet-400 hover:text-violet-300"><code>event_timeline_plot</code></a></div><div><a href="#icc" class="text-violet-400 hover:text-violet-300"><code>icc</code></a></div><div><a href="#incidence_rate" class="text-violet-400 hover:text-violet-300"><code>incidence_rate</code></a></div><div><a href="#mantel_haenszel" class="text-violet-400 hover:text-violet-300"><code>mantel_haenszel</code></a></div><div><a href="#meta_analysis" class="text-violet-400 hover:text-violet-300"><code>meta_analysis</code></a></div><div><a href="#odds_ratio" class="text-violet-400 hover:text-violet-300"><code>odds_ratio</code></a></div><div><a href="#prevalence" class="text-violet-400 hover:text-violet-300"><code>prevalence</code></a></div><div><a href="#risk_ratio" class="text-violet-400 hover:text-violet-300"><code>risk_ratio</code></a></div><div><a href="#survey_mean" class="text-violet-400 hover:text-violet-300"><code>survey_mean</code></a></div><div><a href="#survey_prop" class="text-violet-400 hover:text-violet-300"><code>survey_prop</code></a></div></nav>
 <section class="ref-entry" id="age_group">
 <h2 class="text-2xl font-bold text-white"><a href="#age_group" class="no-underline"><code>age_group</code></a></h2>
-<pre><code class="language-biolang">age_group(age, lower_bounds, labels?) → Str|List|Nil</code></pre>
+<pre><code class="language-text">age_group(age, lower_bounds, labels?) → Str|List|Nil</code></pre>
 <p>Age band of an age, or of each age in a list, from the lower bound of each band: [0, 5, 15, 45, 65] gives 0-4, 5-14, 15-44, 45-64 and 65+. An age below the first bound gives nil.</p>
 <p><strong>Returns</strong>: <code>Str|List|Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#age_group">Epidemiology &amp; Outbreaks</a>.</p>
@@ -74,10 +74,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ageGroup(age, lowerBounds, [labels])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;age_group&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The age band of one age.</p>
+<pre data-standalone><code class="language-biolang">age_group(37, [0, 5, 15, 45, 65])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>15-44</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Bands for a list of ages; an age below the first bound gives nil.</p>
+<pre data-standalone><code class="language-biolang">age_group([2, 9, 37, 52, 80], [0, 5, 15, 45, 65])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;0-4&quot;, &quot;5-14&quot;, &quot;15-44&quot;, &quot;45-64&quot;, &quot;65+&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Your own labels for the bands.</p>
+<pre data-standalone><code class="language-biolang">age_group([2, 9, 37, 52, 80], [0, 18, 65], [&quot;child&quot;, &quot;adult&quot;, &quot;older adult&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;child&quot;, &quot;child&quot;, &quot;adult&quot;, &quot;adult&quot;, &quot;older adult&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="age_standardize">
 <h2 class="text-2xl font-bold text-white"><a href="#age_standardize" class="no-underline"><code>age_standardize</code></a></h2>
-<pre><code class="language-biolang">age_standardize(cases, pop, std_pop, multiplier?, conf_level?) → Record</code></pre>
+<pre><code class="language-text">age_standardize(cases, pop, std_pop, multiplier?, conf_level?) → Record</code></pre>
 <p>Directly age-standardised rate: the rate the population would have with the standard population's age structure. One entry per age group.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#age_standardize">Epidemiology &amp; Outbreaks</a>.</p>
@@ -91,10 +110,42 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ageStandardize(cases, pop, stdPop, [multiplier, confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;age_standardize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Direct standardisation of deaths in three age groups to a standard population, per 100,000.</p>
+<pre data-standalone><code class="language-biolang">let cases = [5, 40, 210]
+let pop = [30000, 45000, 25000]
+let std_pop = [35000, 45000, 20000]
+age_standardize(cases, pop, std_pop, 100000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  adj_rate: 213.83333333333331,
+  ci_lower: 188.26131480039777,
+  ci_upper: 242.27736523788423,
+  conf_level: 0.95,
+  crude_rate: 255.00000000000003,
+  multiplier: 100000.0,
+  se: 13.461261291407858
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a 90% interval.</p>
+<pre data-standalone><code class="language-biolang">age_standardize([5, 40, 210], [30000, 45000, 25000], [35000, 45000, 20000], 100000, 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  adj_rate: 213.83333333333331,
+  ci_lower: 192.18365762338482,
+  ci_upper: 237.69698826767078,
+  conf_level: 0.9,
+  crude_rate: 255.00000000000003,
+  multiplier: 100000.0,
+  se: 13.461261291407858
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="attack_rates">
 <h2 class="text-2xl font-bold text-white"><a href="#attack_rates" class="no-underline"><code>attack_rates</code></a></h2>
-<pre><code class="language-biolang">attack_rates(table, outcome, exposures, options?) → Table</code></pre>
+<pre><code class="language-text">attack_rates(table, outcome, exposures, options?) → Table</code></pre>
 <p>The outbreak food-history table: for each yes/no exposure, the attack rate in the exposed and unexposed, the risk ratio with its interval, and Fisher's exact p-value.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#attack_rates">Epidemiology &amp; Outbreaks</a>.</p>
@@ -108,10 +159,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.attackRates(table, outcome, exposures, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;attack_rates&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A food-history table from an outbreak: attack rates and risk ratios for each food.</p>
+<pre data-standalone><code class="language-biolang">let t = table({
+  ill: [&quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;],
+  chicken: [&quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;],
+  salad: [&quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;]
+})
+attack_rates(t, &quot;ill&quot;, [&quot;chicken&quot;, &quot;salad&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 11 cols
+ exposure | exposed_ill | exposed_total | attack_rate_exposed | unexposed_ill | unexposed_total | attack_rate_unexposed | risk_ratio        | rr_lower           | rr_upper           | p_value            
+ &lt;str&gt;    | &lt;int&gt;       | &lt;int&gt;         | &lt;dbl&gt;               | &lt;int&gt;         | &lt;int&gt;           | &lt;dbl&gt;                 | &lt;dbl&gt;             | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;              
+ ---------+-------------+---------------+---------------------+---------------+-----------------+-----------------------+-------------------+--------------------+--------------------+--------------------
+ chicken  | 6           | 8             | 0.75                | 1             | 8               | 0.125                 | 6.0               | 0.9187298324262342 | 39.184533613030865 | 0.04055944055944059
+ salad    | 4           | 9             | 0.4444444444444444  | 3             | 7               | 0.42857142857142855   | 1.037037037037037 | 0.3367338935962    | 3.193755771660441  | 1.0                
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>conf_level: 0.9</code> for 90% intervals on one exposure.</p>
+<pre data-standalone><code class="language-biolang">let t = table({
+  ill: [&quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;],
+  chicken: [&quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;, &quot;no&quot;, &quot;no&quot;, &quot;yes&quot;, &quot;no&quot;]
+})
+attack_rates(t, &quot;ill&quot;, &quot;chicken&quot;, {conf_level: 0.9})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 11 cols
+ exposure | exposed_ill | exposed_total | attack_rate_exposed | unexposed_ill | unexposed_total | attack_rate_unexposed | risk_ratio | rr_lower           | rr_upper           | p_value            
+ &lt;str&gt;    | &lt;int&gt;       | &lt;int&gt;         | &lt;dbl&gt;               | &lt;int&gt;         | &lt;int&gt;           | &lt;dbl&gt;                 | &lt;dbl&gt;      | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;              
+ ---------+-------------+---------------+---------------------+---------------+-----------------+-----------------------+------------+--------------------+--------------------+--------------------
+ chicken  | 6           | 8             | 0.75                | 1             | 8               | 0.125                 | 6.0        | 1.2422596485846462 | 28.979448894614084 | 0.04055944055944059
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="attributable_risk">
 <h2 class="text-2xl font-bold text-white"><a href="#attributable_risk" class="no-underline"><code>attributable_risk</code></a></h2>
-<pre><code class="language-biolang">attributable_risk(a, b, c, d, conf_level?) → Record</code></pre>
+<pre><code class="language-text">attributable_risk(a, b, c, d, conf_level?) → Record</code></pre>
 <p>Risk difference between exposed and unexposed, with the attributable fractions and number needed to treat or harm.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#attributable_risk">Epidemiology &amp; Outbreaks</a>.</p>
@@ -125,10 +209,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.attributableRisk(a, b, c, d, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;attributable_risk&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Risk difference: 30 of 100 exposed and 10 of 100 unexposed fell ill.</p>
+<pre data-standalone><code class="language-biolang">attributable_risk(30, 70, 10, 90)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  afe: 0.6666666666666666,
+  ci_lower: 0.09264835137697057,
+  ci_upper: 0.3073516486230294,
+  conf_level: 0.95,
+  nnt: 5.0,
+  paf: 0.5,
+  par: 0.1,
+  risk_diff: 0.19999999999999998,
+  risk_exposed: 0.3,
+  risk_total: 0.2,
+  risk_unexposed: 0.1,
+  se_rd: 0.05477225575051661
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A protective exposure gives a negative difference and a number needed to treat.</p>
+<pre data-standalone><code class="language-biolang">attributable_risk(8, 92, 20, 80, 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  afe: -1.5,
+  ci_lower: -0.19949936797715334,
+  ci_upper: -0.04050063202284669,
+  conf_level: 0.9,
+  nnt: 8.333333333333332,
+  paf: -0.4285714285714285,
+  par: -0.06,
+  risk_diff: -0.12000000000000001,
+  risk_exposed: 0.08,
+  risk_total: 0.14,
+  risk_unexposed: 0.2,
+  se_rd: 0.048332183894378294
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="back_calculate">
 <h2 class="text-2xl font-bold text-white"><a href="#back_calculate" class="no-underline"><code>back_calculate</code></a></h2>
-<pre><code class="language-biolang">back_calculate(fit, responses, options?) → Table</code></pre>
+<pre><code class="language-text">back_calculate(fit, responses, options?) → Table</code></pre>
 <p>Read unknowns off a fitted standard curve: the concentration giving each response (an ELISA OD, say), with its standard error and interval; nil beyond the plateaus.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -141,10 +264,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.backCalculate(fit, responses, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;back_calculate&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Concentrations of unknown samples read off an ELISA standard curve.</p>
+<pre data-standalone><code class="language-biolang">let conc = [0.1, 0.3, 1, 3, 10, 30, 100]
+let od = [0.08, 0.15, 0.38, 0.95, 1.70, 2.15, 2.30]
+let fit = fit_dose_response(conc, od)
+back_calculate(fit, [0.5, 1.2, 2.0, 2.5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 5 cols
+ response | concentration      | std_error           | lower              | upper             
+ &lt;dbl&gt;    | &lt;dbl&gt;              | &lt;dbl&gt;               | &lt;dbl&gt;              | &lt;dbl&gt;             
+ ---------+--------------------+---------------------+--------------------+-------------------
+ 0.5      | 1.3328644116353143 | 0.03377683649129925 | 1.225371443139407  | 1.4403573801312217
+ 1.2      | 4.4494587782729855 | 0.07179069414062655 | 4.220988748951395  | 4.677928807594576 
+ 2.0      | 18.823020628211406 | 0.5218017075494825  | 17.162414711929824 | 20.48362654449299 
+ 2.5      | nil                | nil                 | nil                | nil               
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>level: 0.9</code> gives 90% intervals.</p>
+<pre data-standalone><code class="language-biolang">let fit = fit_dose_response([0.1, 0.3, 1, 3, 10, 30, 100], [0.08, 0.15, 0.38, 0.95, 1.70, 2.15, 2.30])
+back_calculate(fit, [0.5, 1.2], {level: 0.9})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 5 cols
+ response | concentration      | std_error           | lower              | upper            
+ &lt;dbl&gt;    | &lt;dbl&gt;              | &lt;dbl&gt;               | &lt;dbl&gt;              | &lt;dbl&gt;            
+ ---------+--------------------+---------------------+--------------------+------------------
+ 0.5      | 1.3328644116353143 | 0.03377683649129925 | 1.2533752396934106 | 1.412353583577218
+ 1.2      | 4.4494587782729855 | 0.07179069414062655 | 4.280509183723393  | 4.618408372822578
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bland_altman">
 <h2 class="text-2xl font-bold text-white"><a href="#bland_altman" class="no-underline"><code>bland_altman</code></a></h2>
-<pre><code class="language-biolang">bland_altman(a, b, {conf_level}?) → Record{bias, sd, loa_lower, loa_upper, bias_ci_lower, bias_ci_upper, n, ...}</code></pre>
+<pre><code class="language-text">bland_altman(a, b, {conf_level}?) → Record{bias, sd, loa_lower, loa_upper, bias_ci_lower, bias_ci_upper, n, ...}</code></pre>
 <p>bland_altman(a, b, {conf_level}?): bias and 95% limits of agreement between two methods measuring the same subjects, with confidence intervals for each.</p>
 <p><strong>Options</strong>: <code>conf_level</code>.</p>
 <p><strong>Returns</strong>: <code>Record{bias, sd, loa_lower, loa_upper, bias_ci_lower, bias_ci_upper, n, ...}</code>.</p>
@@ -159,10 +313,53 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.blandAltman(a, b, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bland_altman&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Two blood pressure monitors on the same ten patients.</p>
+<pre data-standalone><code class="language-biolang">let a = [120, 135, 118, 142, 128, 131, 125, 139, 122, 133]
+let b = [118, 138, 115, 140, 131, 129, 121, 142, 120, 130]
+bland_altman(a, b)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  bias: 0.9,
+  bias_ci_lower: -1.0792977472713976,
+  bias_ci_upper: 2.8792977472713974,
+  conf_level: 0.95,
+  loa_lower: -4.523060226682183,
+  loa_lower_ci_lower: -7.951304488262867,
+  loa_lower_ci_upper: -1.0948159651015001,
+  loa_upper: 6.323060226682184,
+  loa_upper_ci_lower: 2.894815965101501,
+  loa_upper_ci_upper: 9.751304488262868,
+  n: 10,
+  sd: 2.766867462592951
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With 90% confidence intervals.</p>
+<pre data-standalone><code class="language-biolang">let a = [120, 135, 118, 142, 128, 131, 125, 139, 122, 133]
+let b = [118, 138, 115, 140, 131, 129, 121, 142, 120, 130]
+bland_altman(a, b, {conf_level: 0.9})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  bias: 0.9,
+  bias_ci_lower: -0.7039010718479494,
+  bias_ci_upper: 2.5039010718479493,
+  conf_level: 0.9,
+  loa_lower: -4.523060226682183,
+  loa_lower_ci_lower: -7.301098373437012,
+  loa_lower_ci_upper: -1.745022079927355,
+  loa_upper: 6.323060226682184,
+  loa_upper_ci_lower: 3.5450220799273557,
+  loa_upper_ci_upper: 9.101098373437011,
+  n: 10,
+  sd: 2.766867462592951
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cohen_kappa">
 <h2 class="text-2xl font-bold text-white"><a href="#cohen_kappa" class="no-underline"><code>cohen_kappa</code></a></h2>
-<pre><code class="language-biolang">cohen_kappa(rater1, rater2, {weights, conf_level}?) → Record{kappa, se, z, p_value, ci_lower, ci_upper, observed_agreement, expected_agreement, ...}</code></pre>
+<pre><code class="language-text">cohen_kappa(rater1, rater2, {weights, conf_level}?) → Record{kappa, se, z, p_value, ci_lower, ci_upper, observed_agreement, expected_agreement, ...}</code></pre>
 <p>cohen_kappa(rater1, rater2, {weights, conf_level}?): agreement between two raters beyond chance. weights is none (default), linear or quadratic, for ordered categories.</p>
 <p><strong>Options</strong>: <code>weights</code>, <code>conf_level</code>.</p>
 <p><strong>Returns</strong>: <code>Record{kappa, se, z, p_value, ci_lower, ci_upper, observed_agreement, expected_agreement, ...}</code>.</p>
@@ -177,10 +374,74 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cohenKappa(rater1, rater2, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cohen_kappa&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Two pathologists grading the same ten slides.</p>
+<pre data-standalone><code class="language-biolang">let r1 = [&quot;low&quot;, &quot;low&quot;, &quot;mid&quot;, &quot;high&quot;, &quot;mid&quot;, &quot;low&quot;, &quot;high&quot;, &quot;mid&quot;, &quot;low&quot;, &quot;high&quot;]
+let r2 = [&quot;low&quot;, &quot;mid&quot;, &quot;mid&quot;, &quot;high&quot;, &quot;mid&quot;, &quot;low&quot;, &quot;mid&quot;, &quot;mid&quot;, &quot;low&quot;, &quot;high&quot;]
+cohen_kappa(r1, r2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  categories: 3,
+  ci_lower: 0.3454332080711245,
+  ci_upper: 1.0575518665557413,
+  conf_level: 0.95,
+  expected_agreement: 0.33000000000000007,
+  kappa: 0.7014925373134329,
+  n: 10,
+  observed_agreement: 0.8,
+  p_value: 0.0010255453906752674,
+  se: 0.1816662612429917,
+  weights: &quot;none&quot;,
+  z: 3.283423322760415
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>weights: &quot;quadratic&quot;</code> for ordered grades given as numbers.</p>
+<pre data-standalone><code class="language-biolang">let r1 = [1, 1, 2, 3, 2, 1, 3, 2, 1, 3]
+let r2 = [1, 2, 2, 3, 2, 1, 2, 2, 1, 3]
+cohen_kappa(r1, r2, {weights: &quot;quadratic&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  categories: 3,
+  ci_lower: 0.5995634036153135,
+  ci_upper: 1.0614535455372285,
+  conf_level: 0.95,
+  expected_agreement: 0.7050000000000002,
+  kappa: 0.830508474576271,
+  n: 10,
+  observed_agreement: 0.95,
+  p_value: 0.007702164914128169,
+  se: 0.11783128301469968,
+  weights: &quot;quadratic&quot;,
+  z: 2.66485445669408
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>weights: &quot;linear&quot;</code> with a 90% interval.</p>
+<pre data-standalone><code class="language-biolang">let r1 = [1, 1, 2, 3, 2, 1, 3, 2, 1, 3]
+let r2 = [1, 2, 2, 3, 2, 1, 2, 2, 1, 3]
+cohen_kappa(r1, r2, {weights: &quot;linear&quot;, conf_level: 0.9})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  categories: 3,
+  ci_lower: 0.5100378666659762,
+  ci_upper: 1.0137716571435482,
+  conf_level: 0.9,
+  expected_agreement: 0.5800000000000001,
+  kappa: 0.7619047619047622,
+  n: 10,
+  observed_agreement: 0.9000000000000001,
+  p_value: 0.0012557224295113379,
+  se: 0.15312419969282645,
+  weights: &quot;linear&quot;,
+  z: 3.225911354182047
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="confusion_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#confusion_matrix" class="no-underline"><code>confusion_matrix</code></a></h2>
-<pre><code class="language-biolang">confusion_matrix(actual, predicted) → Record{matrix, labels, accuracy, kappa, per_class, n}</code></pre>
+<pre><code class="language-text">confusion_matrix(actual, predicted) → Record{matrix, labels, accuracy, kappa, per_class, n}</code></pre>
 <p>confusion_matrix(actual, predicted): table of actual against predicted class with accuracy, kappa, and per-class precision, recall and F1.</p>
 <p><strong>Returns</strong>: <code>Record{matrix, labels, accuracy, kappa, per_class, n}</code>.</p>
 <table class="ref-calls not-prose">
@@ -193,10 +454,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.confusionMatrix(actual, predicted)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;confusion_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Actual against predicted cell types, with per-class precision and recall.</p>
+<pre data-standalone><code class="language-biolang">let actual = [&quot;T&quot;, &quot;T&quot;, &quot;B&quot;, &quot;B&quot;, &quot;NK&quot;, &quot;T&quot;, &quot;B&quot;, &quot;NK&quot;, &quot;T&quot;, &quot;B&quot;]
+let predicted = [&quot;T&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;, &quot;NK&quot;, &quot;T&quot;, &quot;T&quot;, &quot;NK&quot;, &quot;T&quot;, &quot;B&quot;]
+confusion_matrix(actual, predicted)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  accuracy: 0.8,
+  kappa: 0.6875000000000001,
+  labels: [&quot;B&quot;, &quot;NK&quot;, &quot;T&quot;],
+  matrix: [
+    {actual: &quot;B&quot;, B: 3, NK: 0, T: 1},
+    {actual: &quot;NK&quot;, B: 0, NK: 2, T: 0},
+    {actual: &quot;T&quot;, B: 1, NK: 0, T: 3}
+  ],
+  n: 10,
+  per_class: [
+    {label: &quot;B&quot;, precision: 0.75, recall: 0.75, f1: 0.75, support: 4},
+    {label: &quot;NK&quot;, precision: 1, recall: 1, f1: 1, support: 2},
+    {label: &quot;T&quot;, precision: 0.75, recall: 0.75, f1: 0.75, support: 4}
+  ]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="diagnostic_accuracy">
 <h2 class="text-2xl font-bold text-white"><a href="#diagnostic_accuracy" class="no-underline"><code>diagnostic_accuracy</code></a></h2>
-<pre><code class="language-biolang">diagnostic_accuracy(tp, fp, fn_count, tn, conf_level?) → Record</code></pre>
+<pre><code class="language-text">diagnostic_accuracy(tp, fp, fn_count, tn, conf_level?) → Record</code></pre>
 <p>Sensitivity, specificity, predictive values and likelihood ratios of a test against a reference standard, with intervals.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#diagnostic_accuracy">Epidemiology &amp; Outbreaks</a>.</p>
@@ -210,10 +495,69 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.diagnosticAccuracy(tp, fp, fnCount, tn, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;diagnostic_accuracy&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A rapid test against PCR: 90 true positives, 15 false positives, 10 false negatives, 185 true negatives.</p>
+<pre data-standalone><code class="language-biolang">diagnostic_accuracy(90, 15, 10, 185)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  accuracy: 0.9166666666666666,
+  accuracy_ci_lower: 0.8798783980359391,
+  accuracy_ci_upper: 0.9429191259436057,
+  conf_level: 0.95,
+  dor: 111.0,
+  f1: 0.8780487804878049,
+  lr_neg: 0.10810810810810807,
+  lr_pos: 12.000000000000007,
+  npv: 0.9487179487179487,
+  npv_ci_lower: 0.9081888924041478,
+  npv_ci_upper: 0.9719092573373845,
+  ppv: 0.8571428571428571,
+  ppv_ci_lower: 0.7776004677299959,
+  ppv_ci_upper: 0.9114751916063542,
+  prevalence: 0.3333333333333333,
+  sensitivity: 0.9,
+  sensitivity_ci_lower: 0.8256343384950865,
+  sensitivity_ci_upper: 0.9447708629393249,
+  specificity: 0.925,
+  specificity_ci_lower: 0.8799563897637055,
+  specificity_ci_upper: 0.954025082815618,
+  youden_j: 0.8250000000000002
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With 90% intervals.</p>
+<pre data-standalone><code class="language-biolang">diagnostic_accuracy(90, 15, 10, 185, 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  accuracy: 0.9166666666666666,
+  accuracy_ci_lower: 0.8865489338580917,
+  accuracy_ci_upper: 0.9393361726626347,
+  conf_level: 0.9,
+  dor: 111.0,
+  f1: 0.8780487804878049,
+  lr_neg: 0.10810810810810807,
+  lr_pos: 12.000000000000007,
+  npv: 0.9487179487179487,
+  npv_ci_lower: 0.9160538348969774,
+  npv_ci_upper: 0.9691009106027745,
+  ppv: 0.8571428571428571,
+  ppv_ci_lower: 0.791989813818008,
+  ppv_ci_upper: 0.9043531746184724,
+  prevalence: 0.3333333333333333,
+  sensitivity: 0.9,
+  sensitivity_ci_lower: 0.8396444903889081,
+  sensitivity_ci_upper: 0.9392813329845527,
+  specificity: 0.925,
+  specificity_ci_lower: 0.8883736682998001,
+  specificity_ci_upper: 0.9502812451436408,
+  youden_j: 0.8250000000000002
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="epi_curve">
 <h2 class="text-2xl font-bold text-white"><a href="#epi_curve" class="no-underline"><code>epi_curve</code></a></h2>
-<pre><code class="language-biolang">epi_curve(table, date_col, options?) → Table</code></pre>
+<pre><code class="language-text">epi_curve(table, date_col, options?) → Table</code></pre>
 <p>The epidemic curve: case counts per day, week or month, with every period from the first case to the last including the empty ones. options: interval, system (for weeks), group (one count column per group), from and to.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#epi_curve">Epidemiology &amp; Outbreaks</a>.</p>
@@ -227,10 +571,75 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.epiCurve(table, dateCol, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;epi_curve&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Cases per day from onset dates, including days with no cases.</p>
+<pre data-standalone><code class="language-biolang">let cases = table({onset: [&quot;2025-03-01&quot;, &quot;2025-03-01&quot;, &quot;2025-03-02&quot;, &quot;2025-03-04&quot;, &quot;2025-03-04&quot;, &quot;2025-03-04&quot;, &quot;2025-03-05&quot;]})
+epi_curve(cases, &quot;onset&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 5 rows x 3 cols
+ start      | label      | count
+ &lt;str&gt;      | &lt;str&gt;      | &lt;int&gt;
+ -----------+------------+------
+ 2025-03-01 | 2025-03-01 | 2    
+ 2025-03-02 | 2025-03-02 | 1    
+ 2025-03-03 | 2025-03-03 | 0    
+ 2025-03-04 | 2025-03-04 | 3    
+ 2025-03-05 | 2025-03-05 | 1    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>interval: &quot;week&quot;</code> with <code>group</code> gives one count column per group.</p>
+<pre data-standalone><code class="language-biolang">let cases = table({
+  onset: [&quot;2025-03-01&quot;, &quot;2025-03-03&quot;, &quot;2025-03-05&quot;, &quot;2025-03-11&quot;, &quot;2025-03-12&quot;, &quot;2025-03-20&quot;, &quot;2025-03-21&quot;],
+  sex: [&quot;F&quot;, &quot;M&quot;, &quot;F&quot;, &quot;F&quot;, &quot;M&quot;, &quot;M&quot;, &quot;F&quot;]
+})
+epi_curve(cases, &quot;onset&quot;, {interval: &quot;week&quot;, group: &quot;sex&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 5 cols
+ start      | label    | F     | M     | total
+ &lt;str&gt;      | &lt;str&gt;    | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;
+ -----------+----------+-------+-------+------
+ 2025-02-24 | 2025-W09 | 1     | 0     | 1    
+ 2025-03-03 | 2025-W10 | 1     | 1     | 2    
+ 2025-03-10 | 2025-W11 | 1     | 1     | 2    
+ 2025-03-17 | 2025-W12 | 1     | 1     | 2    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>system: &quot;mmwr&quot;</code> counts Sunday-start weeks; <code>from</code> and <code>to</code> fix the range.</p>
+<pre data-standalone><code class="language-biolang">let cases = table({onset: [&quot;2025-03-01&quot;, &quot;2025-03-03&quot;, &quot;2025-03-05&quot;, &quot;2025-03-11&quot;]})
+epi_curve(cases, &quot;onset&quot;, {interval: &quot;week&quot;, system: &quot;mmwr&quot;, from: &quot;2025-02-16&quot;, to: &quot;2025-03-22&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 5 rows x 3 cols
+ start      | label    | count
+ &lt;str&gt;      | &lt;str&gt;    | &lt;int&gt;
+ -----------+----------+------
+ 2025-02-16 | 2025-W08 | 0    
+ 2025-02-23 | 2025-W09 | 1    
+ 2025-03-02 | 2025-W10 | 2    
+ 2025-03-09 | 2025-W11 | 1    
+ 2025-03-16 | 2025-W12 | 0    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>interval: &quot;month&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">let cases = table({onset: [&quot;2025-01-15&quot;, &quot;2025-01-30&quot;, &quot;2025-03-02&quot;, &quot;2025-03-04&quot;]})
+epi_curve(cases, &quot;onset&quot;, {interval: &quot;month&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ start      | label   | count
+ &lt;str&gt;      | &lt;str&gt;   | &lt;int&gt;
+ -----------+---------+------
+ 2025-01-01 | 2025-01 | 2    
+ 2025-02-01 | 2025-02 | 0    
+ 2025-03-01 | 2025-03 | 2    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="epi_week">
 <h2 class="text-2xl font-bold text-white"><a href="#epi_week" class="no-underline"><code>epi_week</code></a></h2>
-<pre><code class="language-biolang">epi_week(date, system?) → Record</code></pre>
+<pre><code class="language-text">epi_week(date, system?) → Record</code></pre>
 <p>Epidemiological year and week of a date, with the week's first day and a label such as 2025-W52. system is iso (default; Monday start, as WHO and ECDC count) or mmwr (CDC, Sunday start).</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#epi_week">Epidemiology &amp; Outbreaks</a>.</p>
@@ -244,10 +653,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.epiWeek(date, [system])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;epi_week&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The ISO week of a date (Monday start).</p>
+<pre data-standalone><code class="language-biolang">epi_week(&quot;2025-12-29&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{label: &quot;2026-W01&quot;, start: &quot;2025-12-29&quot;, week: 1, year: 2026}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The CDC MMWR week of the same date (Sunday start).</p>
+<pre data-standalone><code class="language-biolang">epi_week(&quot;2025-12-29&quot;, &quot;mmwr&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{label: &quot;2025-W53&quot;, start: &quot;2025-12-28&quot;, week: 53, year: 2025}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="event_timeline_plot">
 <h2 class="text-2xl font-bold text-white"><a href="#event_timeline_plot" class="no-underline"><code>event_timeline_plot</code></a></h2>
-<pre><code class="language-biolang">event_timeline_plot(table, {id,date,value,group,facet,...}?) → Str</code></pre>
+<pre><code class="language-text">event_timeline_plot(table, {id,date,value,group,facet,...}?) → Str</code></pre>
 <p>Faceted event histories connecting dated observations within an identifier and colouring by outcome.</p>
 <p><strong>Options</strong>: <code>id</code>, <code>date</code>, <code>value</code>, <code>group</code>, <code>facet</code>.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
@@ -261,10 +683,40 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.eventTimelinePlot(table, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;event_timeline_plot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-gallery not-prose">
+<figure><img src="figures/event_timeline_plot-1.svg?v=37c01270b36f2f3d" alt="Patient histories: dated measurements joined per patient, coloured by outcome, one panel per site." loading="lazy">
+<figcaption>Patient histories: dated measurements joined per patient, coloured by outcome, one panel per site.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = table({
+  patient: [&quot;P1&quot;, &quot;P1&quot;, &quot;P1&quot;, &quot;P2&quot;, &quot;P2&quot;, &quot;P3&quot;, &quot;P3&quot;, &quot;P3&quot;, &quot;P4&quot;, &quot;P4&quot;],
+  visit: [&quot;2025-01-05&quot;, &quot;2025-02-02&quot;, &quot;2025-03-01&quot;, &quot;2025-01-12&quot;, &quot;2025-02-20&quot;, &quot;2025-01-08&quot;, &quot;2025-02-05&quot;, &quot;2025-03-10&quot;, &quot;2025-01-20&quot;, &quot;2025-03-02&quot;],
+  viral_load: [4.2, 3.1, 2.0, 5.0, 4.8, 3.9, 3.5, 2.2, 4.4, 4.9],
+  outcome: [&quot;recovered&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;died&quot;, &quot;died&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;died&quot;, &quot;died&quot;],
+  site: [&quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;]
+})
+event_timeline_plot(t, {id: &quot;patient&quot;, date: &quot;visit&quot;, value: &quot;viral_load&quot;, group: &quot;outcome&quot;, facet: &quot;site&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/event_timeline_plot-2.svg?v=90f660cfccf884ee" alt="Axis labels, legend title and a title." loading="lazy">
+<figcaption>Axis labels, legend title and a title.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = table({
+  patient: [&quot;P1&quot;, &quot;P1&quot;, &quot;P1&quot;, &quot;P2&quot;, &quot;P2&quot;, &quot;P3&quot;, &quot;P3&quot;, &quot;P3&quot;, &quot;P4&quot;, &quot;P4&quot;],
+  visit: [&quot;2025-01-05&quot;, &quot;2025-02-02&quot;, &quot;2025-03-01&quot;, &quot;2025-01-12&quot;, &quot;2025-02-20&quot;, &quot;2025-01-08&quot;, &quot;2025-02-05&quot;, &quot;2025-03-10&quot;, &quot;2025-01-20&quot;, &quot;2025-03-02&quot;],
+  viral_load: [4.2, 3.1, 2.0, 5.0, 4.8, 3.9, 3.5, 2.2, 4.4, 4.9],
+  outcome: [&quot;recovered&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;died&quot;, &quot;died&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;died&quot;, &quot;died&quot;],
+  site: [&quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;]
+})
+event_timeline_plot(t, {id: &quot;patient&quot;, date: &quot;visit&quot;, value: &quot;viral_load&quot;, group: &quot;outcome&quot;, facet: &quot;site&quot;, title: &quot;Viral load by patient&quot;, y_label: &quot;log10 copies/mL&quot;, legend_title: &quot;Outcome&quot;})</code></pre></details></figcaption></figure>
+<figure><img src="figures/event_timeline_plot-3.svg?v=bf93df19b74930f4" alt="Custom `colors` and the `classic` theme." loading="lazy">
+<figcaption>Custom <code>colors</code> and the <code>classic</code> theme.<details><summary>Code</summary><pre data-standalone><code class="language-biolang">let t = table({
+  patient: [&quot;P1&quot;, &quot;P1&quot;, &quot;P1&quot;, &quot;P2&quot;, &quot;P2&quot;, &quot;P3&quot;, &quot;P3&quot;, &quot;P3&quot;, &quot;P4&quot;, &quot;P4&quot;],
+  visit: [&quot;2025-01-05&quot;, &quot;2025-02-02&quot;, &quot;2025-03-01&quot;, &quot;2025-01-12&quot;, &quot;2025-02-20&quot;, &quot;2025-01-08&quot;, &quot;2025-02-05&quot;, &quot;2025-03-10&quot;, &quot;2025-01-20&quot;, &quot;2025-03-02&quot;],
+  viral_load: [4.2, 3.1, 2.0, 5.0, 4.8, 3.9, 3.5, 2.2, 4.4, 4.9],
+  outcome: [&quot;recovered&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;died&quot;, &quot;died&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;recovered&quot;, &quot;died&quot;, &quot;died&quot;],
+  site: [&quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;North&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;, &quot;South&quot;]
+})
+event_timeline_plot(t, {id: &quot;patient&quot;, date: &quot;visit&quot;, value: &quot;viral_load&quot;, group: &quot;outcome&quot;, facet: &quot;site&quot;, colors: [&quot;#2266aa&quot;, &quot;#cc3311&quot;], theme: &quot;classic&quot;})</code></pre></details></figcaption></figure>
+</div>
 </section>
 <section class="ref-entry" id="icc">
 <h2 class="text-2xl font-bold text-white"><a href="#icc" class="no-underline"><code>icc</code></a></h2>
-<pre><code class="language-biolang">icc(matrix, {model, type, unit, conf_level}?) → Record{icc, name, f, df1, df2, p_value, ci_lower, ci_upper, conf_level, subjects, raters}</code></pre>
+<pre><code class="language-text">icc(matrix, {model, type, unit, conf_level}?) → Record{icc, name, f, df1, df2, p_value, ci_lower, ci_upper, conf_level, subjects, raters}</code></pre>
 <p>icc(matrix, {model, type, unit, conf_level}?): intraclass correlation. Rows are subjects, columns raters. Defaults to two-way, absolute agreement, single rater: ICC(A,1).</p>
 <p><strong>Options</strong>: <code>model</code>, <code>type</code>, <code>unit</code>, <code>conf_level</code>.</p>
 <p><strong>Returns</strong>: <code>Record{icc, name, f, df1, df2, p_value, ci_lower, ci_upper, conf_level, subjects, raters}</code>.</p>
@@ -279,10 +731,94 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.icc(matrix, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;icc&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Three raters scoring six subjects; ICC(A,1) by default.</p>
+<pre data-standalone><code class="language-biolang">let m = [
+  [9, 2, 5],
+  [6, 1, 3],
+  [8, 4, 6],
+  [7, 1, 2],
+  [10, 5, 6],
+  [6, 2, 4]
+]
+icc(m)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: -0.0088061255354583,
+  ci_upper: 0.7109050607958731,
+  conf_level: 0.95,
+  df1: 5.0,
+  df2: 10.0,
+  f: 12.176470588235311,
+  icc: 0.22352941176470587,
+  name: &quot;ICC(A,1)&quot;,
+  p_value: 0.000543538786715458,
+  raters: 3,
+  subjects: 6
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>type: &quot;consistency&quot;</code> ignores systematic differences between raters.</p>
+<pre data-standalone><code class="language-biolang">let m = [[9, 2, 5], [6, 1, 3], [8, 4, 6], [7, 1, 2], [10, 5, 6], [6, 2, 4]]
+icc(m, {type: &quot;consistency&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 0.3845475624516487,
+  ci_upper: 0.9636794807310143,
+  conf_level: 0.95,
+  df1: 5.0,
+  df2: 10.0,
+  f: 12.176470588235311,
+  icc: 0.7883817427385895,
+  name: &quot;ICC(C,1)&quot;,
+  p_value: 0.000543538786715458,
+  raters: 3,
+  subjects: 6
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>unit: &quot;average&quot;</code> gives the reliability of the mean of the raters.</p>
+<pre data-standalone><code class="language-biolang">let m = [[9, 2, 5], [6, 1, 3], [8, 4, 6], [7, 1, 2], [10, 5, 6], [6, 2, 4]]
+icc(m, {unit: &quot;average&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: -0.038832223025183556,
+  ci_upper: 0.8829359263428426,
+  conf_level: 0.95,
+  df1: 5.0,
+  df2: 10.0,
+  f: 12.176470588235311,
+  icc: 0.4634146341463414,
+  name: &quot;ICC(A,k)&quot;,
+  p_value: 0.000543538786715458,
+  raters: 3,
+  subjects: 6
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>model: &quot;oneway&quot;</code> when each subject has different raters.</p>
+<pre data-standalone><code class="language-biolang">let m = [[9, 2, 5], [6, 1, 3], [8, 4, 6], [7, 1, 2], [10, 5, 6], [6, 2, 4]]
+icc(m, {model: &quot;oneway&quot;, conf_level: 0.9})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: -0.30267988113606026,
+  ci_upper: 0.5313447578620596,
+  conf_level: 0.9,
+  df1: 5.0,
+  df2: 12.0,
+  f: 0.9409090909090908,
+  icc: -0.020092735703245806,
+  name: &quot;ICC(1)&quot;,
+  p_value: 0.48926248322017307,
+  raters: 3,
+  subjects: 6
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="incidence_rate">
 <h2 class="text-2xl font-bold text-white"><a href="#incidence_rate" class="no-underline"><code>incidence_rate</code></a></h2>
-<pre><code class="language-biolang">incidence_rate(events, person_time, multiplier?, conf_level?) → Record</code></pre>
+<pre><code class="language-text">incidence_rate(events, person_time, multiplier?, conf_level?) → Record</code></pre>
 <p>Events per unit of person-time with an exact Poisson interval. multiplier scales the rate, 1000 for per 1,000 person-years.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#incidence_rate">Epidemiology &amp; Outbreaks</a>.</p>
@@ -296,10 +832,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.incidenceRate(events, personTime, [multiplier, confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;incidence_rate&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">24 cases over 3,150 person-years, per 1,000 person-years.</p>
+<pre data-standalone><code class="language-biolang">incidence_rate(24, 3150, 1000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 4.881667572916338,
+  ci_upper: 11.336538918651812,
+  conf_level: 0.95,
+  events: 24.0,
+  multiplier: 1000.0,
+  person_time: 3150.0,
+  rate: 7.619047619047619
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The raw rate with a 90% interval.</p>
+<pre data-standalone><code class="language-biolang">incidence_rate(24, 3150, 1, 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 0.005253663084045444,
+  ci_upper: 0.010715048658657333,
+  conf_level: 0.9,
+  events: 24.0,
+  multiplier: 1.0,
+  person_time: 3150.0,
+  rate: 0.007619047619047619
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mantel_haenszel">
 <h2 class="text-2xl font-bold text-white"><a href="#mantel_haenszel" class="no-underline"><code>mantel_haenszel</code></a></h2>
-<pre><code class="language-biolang">mantel_haenszel(strata, conf_level?) → Record</code></pre>
+<pre><code class="language-text">mantel_haenszel(strata, conf_level?) → Record</code></pre>
 <p>Odds ratio pooled over strata, each a [a, b, c, d] table, with the Cochran-Mantel-Haenszel test and Woolf's test that the strata agree.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#mantel_haenszel">Epidemiology &amp; Outbreaks</a>.</p>
@@ -313,10 +878,51 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mantelHaenszel(strata, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mantel_haenszel&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Odds ratio pooled over two age strata, each [a, b, c, d].</p>
+<pre data-standalone><code class="language-biolang">mantel_haenszel([[20, 80, 10, 90], [35, 65, 22, 78]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 1.236205276700701,
+  ci_upper: 3.3380749592621526,
+  cmh_chi2: 7.268583503131839,
+  cmh_chi2_uncorrected: 7.944381556108973,
+  conf_level: 0.95,
+  mh_or: 2.031390134529148,
+  p_value: 0.00701711222070924,
+  p_value_uncorrected: 0.004823689985969907,
+  se_log_or: 0.2534097214143009,
+  strata_count: 2,
+  woolf_chi2: 0.09786570494970916,
+  woolf_df: 1,
+  woolf_p_value: 0.7544060620755783
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With 90% intervals.</p>
+<pre data-standalone><code class="language-biolang">mantel_haenszel([[20, 80, 10, 90], [35, 65, 22, 78]], 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 1.3389670448582887,
+  ci_upper: 3.0818875598981514,
+  cmh_chi2: 7.268583503131839,
+  cmh_chi2_uncorrected: 7.944381556108973,
+  conf_level: 0.9,
+  mh_or: 2.031390134529148,
+  p_value: 0.00701711222070924,
+  p_value_uncorrected: 0.004823689985969907,
+  se_log_or: 0.2534097214143009,
+  strata_count: 2,
+  woolf_chi2: 0.09786570494970916,
+  woolf_df: 1,
+  woolf_p_value: 0.7544060620755783
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="meta_analysis">
 <h2 class="text-2xl font-bold text-white"><a href="#meta_analysis" class="no-underline"><code>meta_analysis</code></a></h2>
-<pre><code class="language-biolang">meta_analysis(effects, variances, method?) → Record</code></pre>
+<pre><code class="language-text">meta_analysis(effects, variances, method?) → Record</code></pre>
 <p>Pooled effect across studies with its interval and heterogeneity (Q, I-squared). method is fixed (default) or random.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -329,10 +935,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.metaAnalysis(effects, variances, [method])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;meta_analysis&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Log odds ratios and their variances from five studies, fixed effect by default.</p>
+<pre data-standalone><code class="language-biolang">meta_analysis([0.42, 0.31, 0.55, 0.10, 0.38], [0.04, 0.02, 0.09, 0.05, 0.03])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 0.16948132948117156,
+  ci_upper: 0.501435005180183,
+  i_squared: 0.0,
+  n_studies: 5,
+  p_q: 0.7546121636337734,
+  pooled_effect: 0.3354581673306773,
+  q_stat: 1.897456839309429,
+  se: 0.0846836155406455,
+  tau_squared: 0.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="math.html#random"><code>random</code></a> effects allow the true effect to vary between studies.</p>
+<pre data-standalone><code class="language-biolang">meta_analysis([0.42, 0.31, 0.95, -0.10, 0.38], [0.04, 0.02, 0.09, 0.05, 0.03], &quot;random&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 0.10497902337317727,
+  ci_upper: 0.6034016426307145,
+  i_squared: 51.60034612501476,
+  n_studies: 5,
+  p_q: 0.08235511907379431,
+  pooled_effect: 0.3541903330019459,
+  q_stat: 8.264521912350597,
+  se: 0.12715096278746377,
+  tau_squared: 0.04049413619167716
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="odds_ratio">
 <h2 class="text-2xl font-bold text-white"><a href="#odds_ratio" class="no-underline"><code>odds_ratio</code></a></h2>
-<pre><code class="language-biolang">odds_ratio(a, b, c, d, conf_level?) → Record</code></pre>
+<pre><code class="language-text">odds_ratio(a, b, c, d, conf_level?) → Record</code></pre>
 <p>Odds ratio of a 2x2 table with a Wald interval and a Wald test p-value on the log odds ratio; fisher_exact gives Fisher's exact test. a and b are exposed with and without the outcome; c and d the unexposed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#odds_ratio">Epidemiology &amp; Outbreaks</a>.</p>
@@ -346,10 +985,47 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.oddsRatio(a, b, c, d, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;odds_ratio&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Case-control table: 40 of 100 cases and 20 of 100 controls were exposed.</p>
+<pre data-standalone><code class="language-biolang">odds_ratio(40, 20, 60, 80)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chi2: 9.523809523809524,
+  chi2_p_value: 0.0020282311484520845,
+  ci_lower: 1.4165914476341082,
+  ci_upper: 5.019874377321415,
+  conf_level: 0.95,
+  haldane_correction: false,
+  log_or: 0.9808292530117262,
+  odds_ratio: 2.6666666666666665,
+  p_value: 0.002373740809691235,
+  se_log_or: 0.3227486121839514,
+  z: 3.038988289909981
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a 99% interval.</p>
+<pre data-standalone><code class="language-biolang">odds_ratio(40, 20, 60, 80, 0.99)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  chi2: 9.523809523809524,
+  chi2_p_value: 0.0020282311484520845,
+  ci_lower: 1.1612347980859352,
+  ci_upper: 6.123749583488512,
+  conf_level: 0.99,
+  haldane_correction: false,
+  log_or: 0.9808292530117262,
+  odds_ratio: 2.6666666666666665,
+  p_value: 0.002373740809691235,
+  se_log_or: 0.3227486121839514,
+  z: 3.038988289909981
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="prevalence">
 <h2 class="text-2xl font-bold text-white"><a href="#prevalence" class="no-underline"><code>prevalence</code></a></h2>
-<pre><code class="language-biolang">prevalence(cases, total, multiplier?, conf_level?) → Record</code></pre>
+<pre><code class="language-text">prevalence(cases, total, multiplier?, conf_level?) → Record</code></pre>
 <p>Proportion with the condition and its Wilson interval. multiplier scales it, 100 for a percentage.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#prevalence">Epidemiology &amp; Outbreaks</a>.</p>
@@ -363,10 +1039,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.prevalence(cases, total, [multiplier, confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;prevalence&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">37 positives among 412 tested, with a Wilson interval.</p>
+<pre data-standalone><code class="language-biolang">prevalence(37, 412)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  cases: 37.0,
+  ci_lower: 0.06585591872396813,
+  ci_upper: 0.12133431247964653,
+  conf_level: 0.95,
+  multiplier: 1.0,
+  prevalence: 0.08980582524271845,
+  total: 412.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">As a percentage with a 99% interval.</p>
+<pre data-standalone><code class="language-biolang">prevalence(37, 412, 100, 0.99)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  cases: 37.0,
+  ci_lower: 5.973148691801326,
+  ci_upper: 13.288240469903002,
+  conf_level: 0.99,
+  multiplier: 100.0,
+  prevalence: 8.980582524271846,
+  total: 412.0
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="risk_ratio">
 <h2 class="text-2xl font-bold text-white"><a href="#risk_ratio" class="no-underline"><code>risk_ratio</code></a></h2>
-<pre><code class="language-biolang">risk_ratio(a, b, c, d, conf_level?) → Record</code></pre>
+<pre><code class="language-text">risk_ratio(a, b, c, d, conf_level?) → Record</code></pre>
 <p>Risk ratio (relative risk) of a 2x2 cohort table with its interval. a and b are exposed with and without the outcome; c and d the unexposed.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#risk_ratio">Epidemiology &amp; Outbreaks</a>.</p>
@@ -380,10 +1085,47 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.riskRatio(a, b, c, d, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;risk_ratio&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Cohort table: 30 of 100 exposed and 10 of 100 unexposed fell ill.</p>
+<pre data-standalone><code class="language-biolang">risk_ratio(30, 70, 10, 90)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 1.5508297195435496,
+  ci_upper: 5.803345065278306,
+  conf_level: 0.95,
+  haldane_correction: false,
+  log_rr: 1.0986122886681096,
+  p_value: 0.0011009771105655493,
+  risk_exposed: 0.3,
+  risk_ratio: 2.9999999999999996,
+  risk_unexposed: 0.1,
+  se_log_rr: 0.33665016461206926,
+  z: 3.2633647749261288
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a 90% interval.</p>
+<pre data-standalone><code class="language-biolang">risk_ratio(30, 70, 10, 90, 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 1.7243877231801392,
+  ci_upper: 5.219243838852017,
+  conf_level: 0.9,
+  haldane_correction: false,
+  log_rr: 1.0986122886681096,
+  p_value: 0.0011009771105655493,
+  risk_exposed: 0.3,
+  risk_ratio: 2.9999999999999996,
+  risk_unexposed: 0.1,
+  se_log_rr: 0.33665016461206926,
+  z: 3.2633647749261288
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="survey_mean">
 <h2 class="text-2xl font-bold text-white"><a href="#survey_mean" class="no-underline"><code>survey_mean</code></a></h2>
-<pre><code class="language-biolang">survey_mean(values, weights, conf_level?) → Record</code></pre>
+<pre><code class="language-text">survey_mean(values, weights, conf_level?) → Record</code></pre>
 <p>Weighted mean with a design-based standard error. Weights only: strata and clusters are not taken into account.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#survey_mean">Epidemiology &amp; Outbreaks</a>.</p>
@@ -397,10 +1139,45 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.surveyMean(values, weights, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;survey_mean&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Mean income from a weighted survey sample.</p>
+<pre data-standalone><code class="language-biolang">survey_mean([21000, 35000, 28000, 52000, 41000], [120, 80, 100, 40, 60])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 22457.525356776452,
+  ci_upper: 40842.47464322355,
+  conf_level: 0.95,
+  deff: 1.125,
+  estimate: 31650.0,
+  mean: 31650.0,
+  n: 5.0,
+  n_effective: 4.444444444444445,
+  se: 4690.124265411312,
+  weight_sum: 400.0
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a 90% interval.</p>
+<pre data-standalone><code class="language-biolang">survey_mean([21000, 35000, 28000, 52000, 41000], [120, 80, 100, 40, 60], 0.9)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 23935.43209118513,
+  ci_upper: 39364.567908814875,
+  conf_level: 0.9,
+  deff: 1.125,
+  estimate: 31650.0,
+  mean: 31650.0,
+  n: 5.0,
+  n_effective: 4.444444444444445,
+  se: 4690.124265411312,
+  weight_sum: 400.0
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="survey_prop">
 <h2 class="text-2xl font-bold text-white"><a href="#survey_prop" class="no-underline"><code>survey_prop</code></a></h2>
-<pre><code class="language-biolang">survey_prop(indicators, weights, conf_level?) → Record</code></pre>
+<pre><code class="language-text">survey_prop(indicators, weights, conf_level?) → Record</code></pre>
 <p>Weighted proportion of 0/1 indicators with a design-based standard error. Weights only: strata and clusters are not taken into account.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/epidemiology.html#survey_prop">Epidemiology &amp; Outbreaks</a>.</p>
@@ -414,6 +1191,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.surveyProp(indicators, weights, [confLevel])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;survey_prop&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Weighted share vaccinated from 0/1 answers.</p>
+<pre data-standalone><code class="language-biolang">survey_prop([1, 0, 1, 1, 0, 1, 0, 1], [1.2, 0.8, 1.0, 1.5, 2.0, 0.9, 1.1, 1.0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 0.1993804250303315,
+  ci_upper: 0.9795669433907213,
+  conf_level: 0.95,
+  deff: 1.0947368421052632,
+  estimate: 0.5894736842105264,
+  n: 8.0,
+  n_effective: 7.307692307692307,
+  proportion: 0.5894736842105264,
+  se: 0.19903083028933224,
+  weight_sum: 9.5
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a 99% interval.</p>
+<pre data-standalone><code class="language-biolang">survey_prop([1, 0, 1, 1, 0, 1, 0, 1], [1.2, 0.8, 1.0, 1.5, 2.0, 0.9, 1.1, 1.0], 0.99)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  ci_lower: 0.07680423924159574,
+  ci_upper: 1.0,
+  conf_level: 0.99,
+  deff: 1.0947368421052632,
+  estimate: 0.5894736842105264,
+  n: 8.0,
+  n_effective: 7.307692307692307,
+  proportion: 0.5894736842105264,
+  se: 0.19903083028933224,
+  weight_sum: 9.5
+}</code></pre>
+</div>
 </section>
       </article>
     </main>

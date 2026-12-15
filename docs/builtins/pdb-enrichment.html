@@ -24,7 +24,7 @@
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">PDB, PubMed &amp; Enrichment</h1>
         <p class="text-lg text-slate-400 mb-8">
-          15 builtins for querying protein structures from the RCSB PDB, searching
+          14 builtins for querying protein structures from the RCSB PDB, searching
           biomedical literature via PubMed, and running gene set enrichment analysis.
           All functions return structured records or tables ready for piping.
         </p>
@@ -53,7 +53,7 @@ println(hb.title)         # "THE CRYSTAL STRUCTURE OF HUMAN DEOXYHAEMOGLOBIN..."
 println(hb.method)        # "X-RAY DIFFRACTION"
 println(hb.resolution)    # 1.74
 println(hb.organism)      # "Homo sapiens"
-println(hb.release_date)  # "1984-07-17"</code></pre>
+println(hb.release_date)  # "1984-07-17T00:00:00.000+00:00"</code></pre>
           </div>
         </section>
 
@@ -65,12 +65,12 @@ println(hb.release_date)  # "1984-07-17"</code></pre>
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
-              Searches the PDB by keyword. Returns a list of PDB IDs matching the query.
+              Searches the PDB by keyword. Returns up to 25 PDB IDs matching the query.
               Use the results with <code>pdb_entry()</code> to fetch full metadata.
             </p>
             <pre><code class="language-biolang"># requires: internet connection (PDB API)
 let ids = pdb_search("insulin receptor")
-println(len(ids))   # number of matching structures
+println(len(ids))   # number of IDs returned (up to 25)
 println(ids[0..5])  # first 5 PDB IDs
 
 # Fetch details for the top hits
@@ -172,13 +172,11 @@ seqs |> each(|s| {
 })
 
 # Output:
-#   HEMOGLOBIN ALPHA CHAIN
+#   Hemoglobin subunit alpha
 #     Length:   141 residues
-#     Chains:  A, C
 #     His pct: 7.1%
-#   HEMOGLOBIN BETA CHAIN
+#   Hemoglobin subunit beta
 #     Length:   146 residues
-#     Chains:  B, D
 #     His pct: 6.2%</code></pre>
 
         <!-- ============================================================ -->
@@ -198,13 +196,13 @@ seqs |> each(|s| {
               Searches PubMed via the NCBI E-utilities. Returns a record with
               <code>count</code> (total matches in the database) and <code>ids</code>
               (list of PMIDs for the returned page). The optional second argument
-              limits how many IDs are returned (default 20).
+              limits how many IDs are returned (default 10).
             </p>
             <pre><code class="language-biolang"># requires: internet connection (NCBI PubMed API)
 let results = pubmed_search("CRISPR Cas9 therapy", 5)
-# pubmed_search returns a list of PMID strings directly
-println(len(results))    # number of IDs returned (up to limit)
-println(results)         # ["39847123", "39841056", "39838901", "39835444", "39831200"]</code></pre>
+println(results.count)       # total matches in PubMed
+println(len(results.ids))    # number of IDs returned (up to the limit)
+println(results.ids)         # ["39847123", "39841056", "39838901", "39835444", "39831200"]</code></pre>
           </div>
         </section>
 
@@ -212,13 +210,13 @@ println(results)         # ["39847123", "39841056", "39838901", "39835444", "398
         <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="pubmed_abstract">
           <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
             <code class="text-violet-400 font-semibold">pubmed_abstract(pmid)</code>
-            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String &rarr; Record</span>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String &rarr; String</span>
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
-              Fetches the abstract and metadata for a single PubMed article. Returns a
-              record with <code>title</code>, <code>abstract</code>, <code>authors</code>,
-              <code>journal</code>, <code>year</code>, and <code>doi</code>.
+              Fetches the abstract and metadata for a single PubMed article. Returns them
+              as plain text, as PubMed's abstract view gives it: citation, title, authors,
+              author information, abstract, DOI and PMID.
             </p>
             <pre><code class="language-biolang"># requires: internet connection (NCBI PubMed API)
 # pubmed_abstract returns the MEDLINE record as text, not a parsed record.
@@ -227,8 +225,8 @@ println(paper |> lines() |> first())
 # 1. Cell. 2020 Jul 9;182(1):145-161.e23. doi: 10.1016/j.cell.2020.05.021. Epub
 
 # Pull out a field with a plain text search.
-let title_line = paper |> lines() |> find(|l| starts_with(l, "Search-and-replace"))
-println(title_line)</code></pre>
+let title_line = paper |> lines() |> find(|l| starts_with(l, "PMID:"))
+println(title_line)   # PMID: 32553272 [Indexed for MEDLINE]</code></pre>
           </div>
         </section>
 
@@ -255,7 +253,7 @@ let review = papers |> map(|p| {
   citation: p |> lines() |> take(2) |> join(" "),
 })
 
-# Sort by year descending and display
+# Display
 review
   |> table()
   |> println()
@@ -279,13 +277,13 @@ review |> table() |> write_tsv("literature_review.tsv")</code></pre>
         <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="read_gmt">
           <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
             <code class="text-violet-400 font-semibold">read_gmt(path)</code>
-            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String &rarr; Record</span>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">String &rarr; Map</span>
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
               Reads a Gene Matrix Transposed (GMT) file. Each line defines one gene set
-              as: <code>set_name\tdescription\tgene1\tgene2\t...</code>. Returns a record
-              mapping set names to their gene lists.
+              as: <code>set_name\tdescription\tgene1\tgene2\t...</code>. Returns a
+              map from set names to their gene lists.
             </p>
             <pre><code class="language-biolang"># GMT format (tab-separated):
 #   GO:0006915  Apoptotic process  BAX  BCL2  CASP3  CASP9  TP53
@@ -345,7 +343,7 @@ ora
         <section class="mb-8 border border-slate-800 rounded-lg overflow-hidden" id="gsea">
           <div class="bg-slate-900 px-4 py-2 border-b border-slate-800 flex items-center gap-3">
             <code class="text-violet-400 font-semibold">gsea(ranked_genes, gene_sets, seed?)</code>
-            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, Record &rarr; Table</span>
+            <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, Map &rarr; Table</span>
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
@@ -608,7 +606,7 @@ sig_gsea |> write_tsv("gsea_significant.tsv")</code></pre>
             </thead>
             <tbody>
               <tr><td><code>pubmed_search(query, max?)</code></td><td>Record</td><td>Search PubMed; returns {count, ids}</td></tr>
-              <tr><td><code>pubmed_abstract(pmid)</code></td><td>Record</td><td>Fetch article metadata and abstract text</td></tr>
+              <tr><td><code>pubmed_abstract(pmid)</code></td><td>String</td><td>Fetch article metadata and abstract as text</td></tr>
             </tbody>
           </table>
         </div>
@@ -621,7 +619,7 @@ sig_gsea |> write_tsv("gsea_significant.tsv")</code></pre>
               <tr><th>Builtin</th><th>Returns</th><th>Description</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>read_gmt(path)</code></td><td>Record</td><td>Load GMT file as {set_name: [genes]} record</td></tr>
+              <tr><td><code>read_gmt(path)</code></td><td>Map</td><td>Load GMT file as {set_name: [genes]} map</td></tr>
               <tr><td><code>enrich(genes, sets, bg)</code></td><td>Table</td><td>Over-representation analysis (hypergeometric + BH FDR)</td></tr>
               <tr><td><code>gsea_multilevel(ranked, sets, options?)</code></td><td>Record</td><td>GSEA with estimates of small p-values and set size limits</td></tr>
               <tr><td><code>running_enrichment(ranked, genes, options?)</code></td><td>Record</td><td>The running sum of one set, as numbers</td></tr>

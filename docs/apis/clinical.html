@@ -31,10 +31,12 @@
           several calls return only the first page the service sends.
         </p>
         <p>
-          None of these clients throttles, retries or caches. ClinVar and GEO go through
+          Every client retries a busy service, and answers to plain lookups are kept in the disk
+          cache described in the <a href="index.html" class="text-violet-400 hover:text-violet-300">overview</a> (gnomAD and Open
+          Targets send POST queries, which are not cached). ClinVar and GEO go through
           NCBI E-utilities, which allow about 3 requests per second without an
-          <code>NCBI_API_KEY</code>; most of their calls make two requests, so space calls out
-          with <code>sleep(400)</code> in a loop.
+          <code>NCBI_API_KEY</code>; BioLang spaces those requests to that limit, and most of
+          their calls make two requests.
         </p>
 
         <h2 id="clinvar">ClinVar</h2>
@@ -183,7 +185,7 @@ gnomad_populations("1-55051215-G-GA")
           Tissue expression and eQTLs from the GTEx Portal. Every call uses dataset
           <code>gtex_v8</code>; there is no argument to choose another release. GTEx
           indexes genes by the versioned GENCODE ID that release uses, such as
-          <code>ENSG00000141510.16</code> for TP53. <code>gtex_expression</code> also takes a
+          <code>ENSG00000141510.16</code> for TP53. <code>gtex_expression</code> and <code>gtex_top_tissues</code> also take a
           gene symbol or an unversioned Ensembl ID and looks the versioned ID up first; a
           name GTEx does not know is an error. The eQTL functions still need the versioned
           ID.
@@ -291,8 +293,8 @@ geo_samples("GSE2553", 3) |> each(|s| println(s.accession, s.title))</code></pre
           <code>;</code>. <code>geo_search</code> sends the query as written and adds no entry-type
           filter; add <code>AND gse[Entry Type]</code> to the query to be sure of series
           only. The GEO
-          endpoint cannot be redirected with <code>BIOLANG_*_URL</code> or
-          <code>apis.yaml</code>.
+          endpoint is set with <code>BIOLANG_NCBI_EUTILS_URL</code> or the
+          <code>ncbi_eutils</code> key in <code>apis.yaml</code>, the same setting ClinVar uses.
         </p>
 
         <h2 id="cbioportal">cBioPortal</h2>

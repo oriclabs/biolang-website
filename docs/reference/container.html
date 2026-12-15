@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Containers</h1>
-<p>14 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>14 builtins of BioLang 1.9.1, 14 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#biocontainers_info" class="text-violet-400 hover:text-violet-300"><code>biocontainers_info</code></a></div><div><a href="#biocontainers_popular" class="text-violet-400 hover:text-violet-300"><code>biocontainers_popular</code></a></div><div><a href="#biocontainers_search" class="text-violet-400 hover:text-violet-300"><code>biocontainers_search</code></a></div><div><a href="#biocontainers_versions" class="text-violet-400 hover:text-violet-300"><code>biocontainers_versions</code></a></div><div><a href="#container_available" class="text-violet-400 hover:text-violet-300"><code>container_available</code></a></div><div><a href="#container_pull" class="text-violet-400 hover:text-violet-300"><code>container_pull</code></a></div><div><a href="#container_run" class="text-violet-400 hover:text-violet-300"><code>container_run</code></a></div><div><a href="#tool" class="text-violet-400 hover:text-violet-300"><code>tool</code></a></div><div><a href="#tool_available" class="text-violet-400 hover:text-violet-300"><code>tool_available</code></a></div><div><a href="#tool_info" class="text-violet-400 hover:text-violet-300"><code>tool_info</code></a></div><div><a href="#tool_list" class="text-violet-400 hover:text-violet-300"><code>tool_list</code></a></div><div><a href="#tool_popular" class="text-violet-400 hover:text-violet-300"><code>tool_popular</code></a></div><div><a href="#tool_pull" class="text-violet-400 hover:text-violet-300"><code>tool_pull</code></a></div><div><a href="#tool_search" class="text-violet-400 hover:text-violet-300"><code>tool_search</code></a></div></nav>
 <section class="ref-entry" id="biocontainers_info">
 <h2 class="text-2xl font-bold text-white"><a href="#biocontainers_info" class="no-underline"><code>biocontainers_info</code></a></h2>
-<pre><code class="language-biolang">biocontainers_info(name) → Record{name, description, organization, aliases, versions, version_count, latest_version, latest_image}</code></pre>
+<pre><code class="language-text">biocontainers_info(name) → Record{name, description, organization, aliases, versions, version_count, latest_version, latest_image}</code></pre>
 <p>Fetches a BioContainers tool from Quay and returns its name, description, organization, aliases and versions (each {version, images}, highest version first), plus version_count, latest_version and latest_image.</p>
 <p><strong>Returns</strong>: <code>Record{name, description, organization, aliases, versions, version_count, latest_version, latest_image}</code>.</p>
 <p class="text-sm">Guide: <a href="../apis/biocontainers.html">BioContainers Registry</a>.</p>
@@ -73,10 +73,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.biocontainersInfo(name)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;biocontainers_info&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: a tool's name, description, organization, aliases and versions, plus version_count, latest_version and latest_image.</p>
+<pre data-standalone><code class="language-biolang">biocontainers_info(&quot;samtools&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="biocontainers_popular">
 <h2 class="text-2xl font-bold text-white"><a href="#biocontainers_popular" class="no-underline"><code>biocontainers_popular</code></a></h2>
-<pre><code class="language-biolang">biocontainers_popular(limit?) → List[Record]</code></pre>
+<pre><code class="language-text">biocontainers_popular(limit?) → List[Record]</code></pre>
 <p>Returns up to <code>limit</code> (default 20) BioContainers tools ranked by Quay popularity as records {name, description, organization, version_count, latest_version, latest_image}; the version fields are nil because the listing does not fetch versions.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <p class="text-sm">Guide: <a href="../apis/biocontainers.html">BioContainers Registry</a>.</p>
@@ -90,10 +95,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.biocontainersPopular([limit])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;biocontainers_popular&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: up to 20 tools ranked by Quay popularity.</p>
+<pre data-standalone><code class="language-biolang">biocontainers_popular()</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs the network: <code>limit</code> set to 5.</p>
+<pre data-standalone><code class="language-biolang">biocontainers_popular(5)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="biocontainers_search">
 <h2 class="text-2xl font-bold text-white"><a href="#biocontainers_search" class="no-underline"><code>biocontainers_search</code></a></h2>
-<pre><code class="language-biolang">biocontainers_search(query, limit?) → List[Record]</code></pre>
+<pre><code class="language-text">biocontainers_search(query, limit?) → List[Record]</code></pre>
 <p>Searches BioContainers tools on Quay by name and returns up to <code>limit</code> (default 25) records {name, description, organization, version_count, latest_version, latest_image}; the version fields are nil because search does not fetch versions.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <p class="text-sm">Guide: <a href="../apis/biocontainers.html">BioContainers Registry</a>.</p>
@@ -107,10 +121,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.biocontainersSearch(query, [limit])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;biocontainers_search&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: up to 25 tools matching a name, as records {name, description, organization, version_count, latest_version, latest_image}; the version fields are nil.</p>
+<pre data-standalone><code class="language-biolang">biocontainers_search(&quot;bowtie&quot;)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs the network: <code>limit</code> set to 5.</p>
+<pre data-standalone><code class="language-biolang">biocontainers_search(&quot;bwa&quot;, 5)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="biocontainers_versions">
 <h2 class="text-2xl font-bold text-white"><a href="#biocontainers_versions" class="no-underline"><code>biocontainers_versions</code></a></h2>
-<pre><code class="language-biolang">biocontainers_versions(name) → List[Record]</code></pre>
+<pre><code class="language-text">biocontainers_versions(name) → List[Record]</code></pre>
 <p>Returns every image tag of a BioContainers tool, highest version first, as records {version, images} where images lists full URIs such as quay.io/biocontainers/samtools:1.19.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <p class="text-sm">Guide: <a href="../apis/biocontainers.html">BioContainers Registry</a>.</p>
@@ -124,10 +147,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.biocontainersVersions(name)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;biocontainers_versions&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: every image tag, highest version first, as records {version, images}.</p>
+<pre data-standalone><code class="language-biolang">biocontainers_versions(&quot;fastqc&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="container_available">
 <h2 class="text-2xl font-bold text-white"><a href="#container_available" class="no-underline"><code>container_available</code></a></h2>
-<pre><code class="language-biolang">container_available() → Record{runtime, version, image_dir}</code></pre>
+<pre><code class="language-text">container_available() → Record{runtime, version, image_dir}</code></pre>
 <p>Detects the first working container runtime (docker, podman, singularity, apptainer) and returns {runtime, version, image_dir}; runtime is nil when none is installed.</p>
 <p><strong>Returns</strong>: <code>Record{runtime, version, image_dir}</code>.</p>
 <table class="ref-calls not-prose">
@@ -140,10 +168,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.containerAvailable()</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;container_available&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Runs docker, podman, singularity or apptainer to find one that works, so the result depends on the machine: {runtime, version, image_dir}, runtime nil when none is installed.</p>
+<pre data-standalone><code class="language-biolang">container_available()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="container_pull">
 <h2 class="text-2xl font-bold text-white"><a href="#container_pull" class="no-underline"><code>container_pull</code></a></h2>
-<pre><code class="language-biolang">container_pull(image) → Record{image, storage, hint}</code></pre>
+<pre><code class="language-text">container_pull(image) → Record{image, storage, hint}</code></pre>
 <p>Pulls a container image with the detected runtime (singularity and apptainer into the image dir), showing progress, and returns {image, storage, hint}; errors if the pull fails.</p>
 <p><strong>Returns</strong>: <code>Record{image, storage, hint}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/containers.html#container_pull">Containers</a>.</p>
@@ -157,10 +190,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.containerPull(image)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;container_pull&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime and the network: pulls an image and returns {image, storage, hint}.</p>
+<pre data-standalone><code class="language-biolang">container_pull(&quot;quay.io/biocontainers/samtools:1.19--h50ea8bc_0&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="container_run">
 <h2 class="text-2xl font-bold text-white"><a href="#container_run" class="no-underline"><code>container_run</code></a></h2>
-<pre><code class="language-biolang">container_run(image, cmd, {mount, workdir, env}?) → Record{stdout, stderr, exit_code}</code></pre>
+<pre><code class="language-text">container_run(image, cmd, {mount, workdir, env}?) → Record{stdout, stderr, exit_code}</code></pre>
 <p>Runs a shell command in a container image with the detected runtime, mounting <code>mount</code> (default the current directory) at <code>workdir</code> (default /data) with <a href="core.html#env"><code>env</code></a> variables, and returns {stdout, stderr, exit_code}.</p>
 <p><strong>Options</strong>: <code>mount</code>, <code>workdir</code>, <code>env</code>.</p>
 <p><strong>Returns</strong>: <code>Record{stdout, stderr, exit_code}</code>.</p>
@@ -175,10 +213,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.containerRun(image, cmd, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;container_run&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime: runs a command with the current folder mounted at /data and returns {stdout, stderr, exit_code}.</p>
+<pre data-standalone><code class="language-biolang">container_run(&quot;quay.io/biocontainers/samtools:1.19--h50ea8bc_0&quot;, &quot;samtools view -c input.bam&quot;)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime: <code>mount</code> picks the folder to mount, <code>workdir</code> where it appears and <a href="core.html#env"><code>env</code></a> sets variables.</p>
+<pre data-standalone><code class="language-biolang">container_run(&quot;quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0&quot;, &quot;fastqc -o qc reads.fastq.gz&quot;, {mount: &quot;data&quot;, workdir: &quot;/work&quot;, env: {JAVA_OPTS: &quot;-Xmx2g&quot;}})</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool">
 <h2 class="text-2xl font-bold text-white"><a href="#tool" class="no-underline"><code>tool</code></a></h2>
-<pre><code class="language-biolang">tool(name, cmd, {mount, workdir, env}?) → Record{stdout, stderr, exit_code}</code></pre>
+<pre><code class="language-text">tool(name, cmd, {mount, workdir, env}?) → Record{stdout, stderr, exit_code}</code></pre>
 <p>Resolves a BioContainers image for a tool name on Quay and runs a shell command in it as container_run does, returning {stdout, stderr, exit_code}.</p>
 <p><strong>Options</strong>: <code>mount</code>, <code>workdir</code>, <code>env</code>.</p>
 <p><strong>Returns</strong>: <code>Record{stdout, stderr, exit_code}</code>.</p>
@@ -192,10 +239,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tool(name, cmd, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime and the network: resolves the BioContainers image for a tool and runs a command in it, returning {stdout, stderr, exit_code}.</p>
+<pre data-standalone><code class="language-biolang">tool(&quot;samtools&quot;, &quot;samtools --version&quot;)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime: the same options as <a href="container.html#container_run"><code>container_run</code></a>.</p>
+<pre data-standalone><code class="language-biolang">tool(&quot;bwa&quot;, &quot;bwa index ref.fa&quot;, {mount: &quot;ref&quot;, workdir: &quot;/ref&quot;})</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool_available">
 <h2 class="text-2xl font-bold text-white"><a href="#tool_available" class="no-underline"><code>tool_available</code></a></h2>
-<pre><code class="language-biolang">tool_available() → Record{runtime, version, image_dir}</code></pre>
+<pre><code class="language-text">tool_available() → Record{runtime, version, image_dir}</code></pre>
 <p>Alias of container_available: returns {runtime, version, image_dir} for the first working container runtime, with runtime nil when none is installed.</p>
 <p><strong>Returns</strong>: <code>Record{runtime, version, image_dir}</code>.</p>
 <table class="ref-calls not-prose">
@@ -208,10 +264,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toolAvailable()</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool_available&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Alias of <a href="container.html#container_available"><code>container_available</code></a>; it runs the container runtimes, so the result depends on the machine.</p>
+<pre data-standalone><code class="language-biolang">tool_available()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool_info">
 <h2 class="text-2xl font-bold text-white"><a href="#tool_info" class="no-underline"><code>tool_info</code></a></h2>
-<pre><code class="language-biolang">tool_info(name) → Record{name, description, organization, url, tool_url, pulls, versions}</code></pre>
+<pre><code class="language-text">tool_info(name) → Record{name, description, organization, url, tool_url, pulls, versions}</code></pre>
 <p>Fetches a BioContainers tool from Quay and returns its description, URLs, pulls (Quay's popularity score, not a download count) and versions as records {name, images}.</p>
 <p><strong>Returns</strong>: <code>Record{name, description, organization, url, tool_url, pulls, versions}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/containers.html#tool_info">Containers</a>.</p>
@@ -225,10 +286,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toolInfo(name)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool_info&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: a BioContainers tool's description, URLs, pulls and versions as records {name, images}.</p>
+<pre data-standalone><code class="language-biolang">tool_info(&quot;gatk4&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool_list">
 <h2 class="text-2xl font-bold text-white"><a href="#tool_list" class="no-underline"><code>tool_list</code></a></h2>
-<pre><code class="language-biolang">tool_list() → List[Str]</code></pre>
+<pre><code class="language-text">tool_list() → List[Str]</code></pre>
 <p>Lists the locally available container images as repository:tag strings (docker or podman) or cached .sif names (singularity or apptainer); errors when no runtime is found.</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -241,10 +307,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toolList()</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool_list&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs Docker, Podman, Singularity or Apptainer: the local images as repository:tag strings (or cached .sif names).</p>
+<pre data-standalone><code class="language-biolang">tool_list()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool_popular">
 <h2 class="text-2xl font-bold text-white"><a href="#tool_popular" class="no-underline"><code>tool_popular</code></a></h2>
-<pre><code class="language-biolang">tool_popular(limit?) → List[Record]</code></pre>
+<pre><code class="language-text">tool_popular(limit?) → List[Record]</code></pre>
 <p>Returns up to <code>limit</code> (default 20) BioContainers repositories from Quay, sorted by popularity score, as records {name, description, url, organization, pulls, versions}.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -257,10 +328,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toolPopular([limit])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool_popular&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: the 20 BioContainers repositories with the highest popularity score.</p>
+<pre data-standalone><code class="language-biolang">tool_popular()</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs the network: <code>limit</code> set to 5.</p>
+<pre data-standalone><code class="language-biolang">tool_popular(5)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool_pull">
 <h2 class="text-2xl font-bold text-white"><a href="#tool_pull" class="no-underline"><code>tool_pull</code></a></h2>
-<pre><code class="language-biolang">tool_pull(name, version?) → Record{image, storage, hint}</code></pre>
+<pre><code class="language-text">tool_pull(name, version?) → Record{image, storage, hint}</code></pre>
 <p>Pulls quay.io/biocontainers/&lt;name&gt;:&lt;version&gt; (or the resolved image when no version is given) with the detected runtime and returns {image, storage, hint}.</p>
 <p><strong>Returns</strong>: <code>Record{image, storage, hint}</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/containers.html#tool_pull">Containers</a>.</p>
@@ -274,10 +354,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toolPull(name, [version])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool_pull&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime and the network: pulls the latest BioContainers image of a tool and returns {image, storage, hint}.</p>
+<pre data-standalone><code class="language-biolang">tool_pull(&quot;samtools&quot;)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs a container runtime and the network: <code>version</code> picks the image tag.</p>
+<pre data-standalone><code class="language-biolang">tool_pull(&quot;bwa-mem2&quot;, &quot;2.2.1&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tool_search">
 <h2 class="text-2xl font-bold text-white"><a href="#tool_search" class="no-underline"><code>tool_search</code></a></h2>
-<pre><code class="language-biolang">tool_search(query, {limit, offset, sort, order}?) → List[Record]</code></pre>
+<pre><code class="language-text">tool_search(query, {limit, offset, sort, order}?) → List[Record]</code></pre>
 <p>Searches the BioContainers namespace on Quay and returns up to <code>limit</code> (default 10) records after skipping <code>offset</code>: {name, description, url, organization, pulls, versions}, ordered by sort (name, pulls or popularity) and order.</p>
 <p><strong>Options</strong>: <code>limit</code>, <code>offset</code>, <code>sort</code>, <code>order</code>.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
@@ -292,6 +381,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toolSearch(query, [options])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tool_search&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Needs the network: searches BioContainers on Quay, returning up to 10 records {name, description, url, organization, pulls, versions}.</p>
+<pre data-standalone><code class="language-biolang">tool_search(&quot;samtools&quot;)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Needs the network: <code>limit</code>, <code>offset</code>, <a href="list.html#sort"><code>sort</code></a> and <code>order</code> page and order the results.</p>
+<pre data-standalone><code class="language-biolang">tool_search(&quot;align&quot;, {limit: 5, offset: 5, sort: &quot;pulls&quot;, order: &quot;desc&quot;})</code></pre>
+</div>
 </section>
       </article>
     </main>

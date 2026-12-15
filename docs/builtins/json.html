@@ -36,12 +36,11 @@ println(data.variants)   # [1, 2, 3]</code></pre>
 
         <section class="mb-12" id="json_stringify">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">json_stringify</span> / <span class="text-violet-400 font-mono">json_pretty</span></h2>
-          <p class="text-slate-400 mt-2">Serialize a value to a JSON string. <code>json_pretty</code> adds indentation.</p>
+          <p class="text-slate-400 mt-2">Serialize a value to a JSON string. Both produce indented JSON over several lines; <code>json_pretty</code> also re-indents a JSON string.</p>
           <pre><code class="language-text">json_stringify(value) -> string
 json_pretty(value) -> string</code></pre>
           <pre><code class="language-biolang">let result = {"gene": "BRCA1", "pvalue": 0.001, "significant": true}
-json_stringify(result)
-# '{"gene":"BRCA1","pvalue":0.001,"significant":true}'
+json_stringify(result)   # same text as json_pretty(result)
 
 json_pretty(result)
 # '{
@@ -55,7 +54,7 @@ json_pretty(result)
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">read_json</span> / <span class="text-violet-400 font-mono">write_json</span></h2>
           <p class="text-slate-400 mt-2">Read/write JSON from/to files.</p>
           <pre><code class="language-text">read_json(path) -> value
-write_json(value, path) -> string</code></pre>
+write_json(value, path) -> nil</code></pre>
           <pre><code class="language-biolang">let config = read_json("pipeline_config.json")
 println("Threads:", config.threads)
 

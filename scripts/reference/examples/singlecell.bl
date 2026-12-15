@@ -1,0 +1,499 @@
+## read_h5ad
+# An AnnData file; its count matrix X is a cells x genes SparseMatrix.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+cells.matrix
+
+## read_h5ad
+# The var table, one row per gene.
+read_h5ad("singlecell-pbmc.h5ad").var |> head(5)
+
+## read_h5ad
+# The obs table keeps categorical columns as their labels.
+read_h5ad("singlecell-pbmc.h5ad").obs |> head(5)
+
+## read_h5ad
+# `layers: false`, `raw: false` and `obsm: false` leave those parts out.
+read_h5ad("singlecell-pbmc.h5ad", {layers: false, raw: false, obsm: false}) |> keys()
+
+## read_anndata
+# The same file through the general AnnData reader.
+let cells = read_anndata("singlecell-pbmc.h5ad")
+{n_cells: cells.n_cells, n_genes: cells.n_genes, is_sparse: cells.is_sparse}
+
+## write_anndata
+# A single-cell object written to an AnnData .zarr store and read back.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let path = write_anndata("pbmc.zarr", cells)
+let back = read_anndata(path)
+{path: path, n_cells: back.n_cells, genes: back.genes}
+
+## read_10x_h5
+# A Cell Ranger .h5 count matrix, kept sparse.
+read_10x_h5("singlecell-pbmc.h5").matrix
+
+## read_10x_h5
+# Genes are named by symbol.
+read_10x_h5("singlecell-pbmc.h5").genes |> head(4)
+
+## read_10x_h5
+# `gene_column: 1` names the genes by their IDs.
+read_10x_h5("singlecell-pbmc.h5", {gene_column: 1}).genes |> head(4)
+
+## read_10x
+# A 10x .h5 file read with a dense cells x genes matrix.
+let cells = read_10x("singlecell-pbmc.h5")
+{n_cells: cells.n_cells, n_genes: cells.n_genes, is_sparse: cells.is_sparse, first_cell: cells.matrix[0]}
+
+## read_10x
+# A 10x matrix folder (barcodes.tsv, features.tsv, matrix.mtx), written here so the example has one.
+mkdir("filtered")
+write_text("filtered/barcodes.tsv", "AAACCTGAGAAACCAT-1\nAAACCTGAGAAACCGC-1\nAAACCTGAGAAACCTA-1\n")
+write_text("filtered/features.tsv", "ENSG00000198851\tCD3E\tGene Expression\nENSG00000156738\tMS4A1\tGene Expression\nENSG00000090382\tLYZ\tGene Expression\n")
+write_text("filtered/matrix.mtx", "%%MatrixMarket matrix coordinate integer general\n3 3 5\n1 1 7\n2 2 9\n3 3 12\n1 3 1\n3 1 2\n")
+let cells = read_10x("filtered")
+{genes: cells.genes, barcodes: cells.barcodes, matrix: cells.matrix}
+
+## read_10x_sparse
+# The same folder with the matrix kept as a SparseMatrix.
+mkdir("filtered")
+write_text("filtered/barcodes.tsv", "AAACCTGAGAAACCAT-1\nAAACCTGAGAAACCGC-1\nAAACCTGAGAAACCTA-1\n")
+write_text("filtered/features.tsv", "ENSG00000198851\tCD3E\tGene Expression\nENSG00000156738\tMS4A1\tGene Expression\nENSG00000090382\tLYZ\tGene Expression\n")
+write_text("filtered/matrix.mtx", "%%MatrixMarket matrix coordinate integer general\n3 3 5\n1 1 7\n2 2 9\n3 3 12\n1 3 1\n3 1 2\n")
+let cells = read_10x_sparse("filtered")
+{matrix: cells.matrix, is_sparse: cells.is_sparse}
+
+## read_10x_sparse
+# `gene_column` 1 names genes by their IDs.
+mkdir("filtered")
+write_text("filtered/barcodes.tsv", "AAACCTGAGAAACCAT-1\nAAACCTGAGAAACCGC-1\n")
+write_text("filtered/features.tsv", "ENSG00000198851\tCD3E\tGene Expression\nENSG00000156738\tMS4A1\tGene Expression\n")
+write_text("filtered/matrix.mtx", "%%MatrixMarket matrix coordinate integer general\n2 2 2\n1 1 7\n2 2 9\n")
+read_10x_sparse("filtered", 1).genes
+
+## cell_qc
+# Counts, detected genes and the percent of counts in MT- genes for each cell.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+cell_qc(cells.matrix, cells.genes) |> head(6)
+
+## cell_qc
+# Another `mito_prefix`; without gene names pct_mito is 0.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+cell_qc(cells.matrix, cells.genes, "MT-ND") |> head(3)
+
+## gene_qc
+# Cells with a count, mean expression and dropout per gene.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+gene_qc(cells.matrix, cells.genes)
+
+## normalize_total
+# Each cell scaled to 10,000 counts; a SparseMatrix stays sparse.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+normalize_total(cells.matrix, 10000)
+
+## normalize_total
+# Dense rows: each row now sums to the target.
+normalize_total([[1, 3, 0], [2, 2, 4]], 100)
+
+## log1p_transform
+# ln(1 + x) of every value, after normalising.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+normalize_total(cells.matrix, 10000) |> log1p_transform()
+
+## log1p_transform
+# A list of rows comes back as a list of rows.
+log1p_transform([[0, 1, 9], [99, 0, 3]])
+
+## highly_variable_genes
+# The four most variable genes by binned dispersion (the default method).
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+highly_variable_genes(lognorm, 4) |> map(|i| cells.genes[i])
+
+## highly_variable_genes
+# Seurat's `"vst"` method works on raw counts.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+highly_variable_genes(cells.matrix, 4, "vst") |> map(|i| cells.genes[i])
+
+## sc_scale
+# Each gene z-scored across cells and clipped at 10.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_scale()
+
+## sc_scale
+# A tighter clip of 2.
+sc_scale([[1.0, 10.0], [2.0, 10.0], [3.0, 40.0], [2.0, 10.0]], 2)
+
+## sc_sctransform
+# SCTransform residuals for genes seen in at least five cells, with the genes ranked by residual variance.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let sct = sc_sctransform(cells.matrix)
+{kept: sct.genes |> map(|i| cells.genes[i]), top: sct.ranked_genes |> head(4) |> map(|i| cells.genes[i])}
+
+## sc_sctransform
+# `n_variable_features` caps the ranked list.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+sc_sctransform(cells.matrix, 3).ranked_genes |> map(|i| cells.genes[i])
+
+## sc_pca
+# PCA of log-normalised counts: scores per cell, loadings per gene and the share of variance.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+let pcs = sc_pca(lognorm, 5)
+{explained_variance_ratio: pcs.explained_variance_ratio |> map(|x| round(x, 3)), first_scores: pcs.scores |> head(2)}
+
+## sc_pca
+# `solver: "lanczos"` gives the same components.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+sc_pca(lognorm, 3, true, {solver: "lanczos"}).explained_variance_ratio |> map(|x| round(x, 3))
+
+## sc_pca
+# PCA plotted with pca_plot, coloured by the cell types in obs.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+let pcs = sc_pca(lognorm, 5)
+let scores = pcs.scores
+let t = table({PC1: range(0, cells.n_cells) |> map(|i| scores[i][0]), PC2: range(0, cells.n_cells) |> map(|i| scores[i][1]), cell_type: cells.obs |> col("cell_type")})
+pca_plot(t, {precomputed: true, color: "cell_type", pc1_variance_percent: round(pcs.explained_variance_ratio[0] * 100, 1), pc2_variance_percent: round(pcs.explained_variance_ratio[1] * 100, 1), title: "PBMC cells"})
+
+## knn_graph
+# The 3 nearest neighbours of each cell in PCA space, one edge record each.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+knn_graph(pcs.scores, 3) |> head(6)
+
+## snn_graph
+# Shared-nearest-neighbour edges weighted by Jaccard overlap.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+snn_graph(pcs.scores, 8) |> head(6)
+
+## snn_graph
+# A higher `prune` drops weak edges.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+[len(snn_graph(pcs.scores, 8)), len(snn_graph(pcs.scores, 8, 0.4))]
+
+## leiden_cluster
+# Leiden clusters on a kNN graph of 8 neighbours: which cluster each known cell type falls in.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+let clusters = leiden_cluster(pcs.scores, 8, 0.5)
+zip(cells.obs |> col("cell_type"), clusters) |> map(|p| f"{p[0]} -> cluster {p[1]}") |> unique()
+
+## leiden_cluster
+# A higher `resolution` gives more clusters.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+[0.5, 5.0, 20.0] |> map(|r| {resolution: r, clusters: leiden_cluster(pcs.scores, 8, r) |> unique() |> len()})
+
+## louvain_cluster
+# Louvain clusters at the Seurat default resolution of 0.8.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+let clusters = louvain_cluster(pcs.scores, 8)
+zip(cells.obs |> col("cell_type"), clusters) |> map(|p| f"{p[0]} -> cluster {p[1]}") |> unique()
+
+## louvain_cluster
+# The number of clusters at several values of `resolution`.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+[0.3, 3.0, 20.0] |> map(|r| {resolution: r, clusters: louvain_cluster(pcs.scores, 8, r) |> unique() |> len()})
+
+## leiden_graph
+# Leiden on an SNN graph, as Seurat's FindClusters does.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+leiden_graph(snn_graph(pcs.scores, 8), cells.n_cells, 0.5)
+
+## leiden_graph
+# A hand-made graph: two triangles joined by a weak edge.
+let edges = [{source: 0, target: 1, weight: 1.0}, {source: 1, target: 2, weight: 1.0}, {source: 0, target: 2, weight: 1.0}, {source: 3, target: 4, weight: 1.0}, {source: 4, target: 5, weight: 1.0}, {source: 3, target: 5, weight: 1.0}, {source: 2, target: 3, weight: 0.1}]
+leiden_graph(edges, 6, 1.0)
+
+## louvain_graph
+# Louvain with 10 restarts on an SNN graph.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+louvain_graph(snn_graph(pcs.scores, 8), cells.n_cells, 0.8)
+
+## louvain_graph
+# `n_start` sets the restarts.
+let edges = [{source: 0, target: 1, weight: 1.0}, {source: 1, target: 2, weight: 1.0}, {source: 0, target: 2, weight: 1.0}, {source: 3, target: 4, weight: 1.0}, {source: 4, target: 5, weight: 1.0}, {source: 3, target: 5, weight: 1.0}, {source: 2, target: 3, weight: 0.1}]
+louvain_graph(edges, 6, 1.0, 3)
+
+## sc_umap
+# A UMAP layout of PCA scores (cosine metric, seed 42).
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+sc_umap(pcs.scores, {n_neighbors: 8}) |> head(4)
+
+## sc_umap
+# The layout drawn with umap_plot, coloured by cell type.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+let xy = sc_umap(pcs.scores, {n_neighbors: 8, metric: "euclidean", min_dist: 0.5})
+let t = table({UMAP1: xy |> map(|p| p[0]), UMAP2: xy |> map(|p| p[1]), cell_type: cells.obs |> col("cell_type")})
+umap_plot(t, {color: "cell_type", title: "PBMC cells"})
+
+## find_all_markers
+# Wilcoxon markers of each cell type against the rest, with Seurat's defaults.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+find_all_markers(lognorm, cells.obs |> col("cell_type"), {genes: cells.genes}) |> table() |> select("cluster", "gene", "avg_log2fc", "p_adj", "pct_1", "pct_2")
+
+## find_all_markers
+# `only_pos: true` and a `logfc_threshold` of 1 keep the strong positive markers.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+find_all_markers(lognorm, cells.obs |> col("cell_type"), {genes: cells.genes, only_pos: true, logfc_threshold: 1.0}) |> map(|m| m.cluster + ": " + m.gene)
+
+## sc_find_all_markers
+# The same test under its other name, with `min_pct` 0.5.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+sc_find_all_markers(lognorm, cells.obs |> col("cell_type"), {genes: cells.genes, only_pos: true, min_pct: 0.5}) |> table() |> select("cluster", "gene", "avg_log2fc", "pct_1")
+
+## module_score
+# Mean expression of T-cell genes (CD3E, CD3D, IL7R; columns 0-2) per cell.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform()
+let score = module_score(lognorm, [0, 1, 2])
+table({cell_type: cells.obs |> col("cell_type"), score: score}) |> group_by("cell_type") |> summarize(|key, rows| {cell_type: key, mean_score: round(mean(rows |> col("score")), 2)})
+
+## cell_cycle_score
+# S (PCNA) and G2/M (MKI67, TOP2A) scores on scaled data, so a score above 0 means above-average expression; cells 3 and 7, which express MKI67 and TOP2A, come out G2M.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let scaled = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_scale()
+cell_cycle_score(scaled, [11], [9, 10]) |> head(8)
+
+## doublet_score
+# A doublet likelihood per cell, scaled 0-1; the default simulates 500 doublets. The matrix must be dense.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+doublet_score(to_dense(cells.matrix)) |> map(|x| round(x, 2))
+
+## pseudobulk_aggregate
+# Counts summed per cell type and sample, one column per pair.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+pseudobulk_aggregate(cells.matrix, cells.obs |> col("cell_type"), cells.obs |> col("sample"))
+
+## sc_subset_cells
+# The monocytes only; obs and matrix stay in step.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let idx = range(0, cells.n_cells) |> filter(|i| (cells.obs |> col("cell_type"))[i] == "Monocyte")
+let mono = sc_subset_cells(cells, idx)
+{n_cells: mono.n_cells, types: mono.obs |> col("cell_type") |> unique(), barcodes: mono.barcodes |> head(3)}
+
+## sc_subset_genes
+# Three marker genes only.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let small = sc_subset_genes(cells, [0, 3, 6])
+{genes: small.genes, n_genes: small.n_genes, first_cell: row(to_dense(small.matrix), 0)}
+
+## sc_merge_objects
+# Two objects with the same genes joined, with batch labels.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let a = sc_subset_cells(cells, range(0, 6))
+let b = sc_subset_cells(cells, range(30, 36))
+let merged = sc_merge_objects(a, b, "run1", "run2")
+{n_cells: merged.n_cells, batch_ids: merged.batch_ids}
+
+## sc_validate_object
+# A check of an object's fields and axes.
+read_h5ad("singlecell-pbmc.h5ad") |> sc_validate_object()
+
+## sc_validate_object
+# A broken object: the matrix has fewer rows than there are barcodes.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let bad = {...cells, barcodes: cells.barcodes + ["EXTRA-1"]}
+let report = sc_validate_object(bad)
+{ok: report.ok, errors: report.errors}
+
+## sc_integrate
+# Batch means removed per gene: each batch now has mean 0.
+sc_integrate([[1.0, 10.0], [3.0, 12.0], [11.0, 30.0], [13.0, 32.0]], [0, 0, 1, 1])
+
+## harmony_integrate
+# Harmony on PCA scores with the sample as batch.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+harmony_integrate(pcs.scores, cells.obs |> col("sample")) |> head(4)
+
+## harmony_integrate
+# `compact: true` returns a Matrix; `theta` and `max_iter` set the strength and rounds.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+harmony_integrate(pcs.scores, cells.obs |> col("sample"), {theta: 1, max_iter: 5, compact: true})
+
+## atac_batch_mixing
+# How well two samples mix in PCA space: 1 means as mixed as random.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let pcs = normalize_total(cells.matrix, 10000) |> log1p_transform() |> sc_pca(5)
+let r = atac_batch_mixing(pcs.scores, cells.obs |> col("sample"), 6)
+{mixing_score: r.mixing_score, expected_random_mixing: r.expected_random_mixing, fraction_of_random: r.fraction_of_random}
+
+## cca
+# Canonical correlation between two samples measured on the same genes.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform() |> to_dense()
+let s1 = range(0, 36) |> filter(|i| i % 2 == 0) |> map(|i| row(lognorm, i))
+let s2 = range(0, 36) |> filter(|i| i % 2 == 1) |> map(|i| row(lognorm, i))
+let r = cca(s1, s2, {k: 3})
+{method: r.method, d: r.d |> map(|x| round(x, 3))}
+
+## sc_anchor_candidates
+# Mutual nearest neighbours between two embeddings.
+let left = [[0.0, 0.0], [0.1, 0.2], [5.0, 5.0], [5.2, 4.9]]
+let right = [[0.05, 0.1], [5.1, 5.0], [9.0, 9.0]]
+sc_anchor_candidates(left, right, {k_anchor: 1}).candidate_anchors
+
+## sc_find_anchors
+# Integration anchors between the two samples in shared CCA space.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform() |> to_dense()
+let s1 = range(0, 36) |> filter(|i| i % 2 == 0) |> map(|i| row(lognorm, i))
+let s2 = range(0, 36) |> filter(|i| i % 2 == 1) |> map(|i| row(lognorm, i))
+let anchors = sc_find_anchors(s1, s2, {dims: 3, k_anchor: 3, k_filter: 10, k_score: 5})
+anchors.anchors |> head(6)
+
+## sc_integrate_anchors
+# The second sample corrected towards the first with those anchors; reference rows come first.
+let cells = read_h5ad("singlecell-pbmc.h5ad")
+let lognorm = normalize_total(cells.matrix, 10000) |> log1p_transform() |> to_dense()
+let s1 = range(0, 36) |> filter(|i| i % 2 == 0) |> map(|i| row(lognorm, i))
+let s2 = range(0, 36) |> filter(|i| i % 2 == 1) |> map(|i| row(lognorm, i))
+let anchors = sc_find_anchors(s1, s2, {dims: 3, k_anchor: 3, k_filter: 10, k_score: 5})
+sc_integrate_anchors(s1, s2, anchors, {k_weight: 5})
+
+## reference_classify
+# Query cells labelled by their five most similar reference cells; both are genes x cells.
+let reference = [[9, 8, 7, 0, 1, 0, 0, 1, 0], [0, 1, 0, 8, 9, 7, 0, 0, 1], [1, 0, 0, 0, 1, 0, 12, 11, 13]]
+let labels = ["T", "T", "T", "B", "B", "B", "Mono", "Mono", "Mono"]
+let query = [[8, 0, 1], [1, 9, 0], [0, 1, 10]]
+reference_classify(query, reference, labels)
+
+## lr_score
+# Ligand-receptor scores between groups: column 0 is a ligand, column 1 its receptor.
+let m = [[5.0, 0.1], [6.0, 0.2], [0.2, 4.0], [0.1, 5.0]]
+lr_score(m, ["sender", "sender", "receiver", "receiver"], [[0, 1]])
+
+## lr_aggregate
+# Scores summed per sender, receiver and pathway.
+let m = [[5.0, 0.1, 3.0, 0.0], [6.0, 0.2, 2.0, 0.1], [0.2, 4.0, 0.1, 2.0], [0.1, 5.0, 0.0, 3.0]]
+let scores = lr_score(m, ["A", "A", "B", "B"], [[0, 1], [2, 3]])
+lr_aggregate(scores, table({ligand_idx: [0, 2], receptor_idx: [1, 3], pathway: ["CXCL", "CXCL"]}))
+
+## velocity_estimate
+# RNA velocity per gene and cell from spliced and unspliced counts (genes x cells).
+let spliced = [[10.0, 8.0, 2.0], [1.0, 3.0, 9.0]]
+let unspliced = [[2.0, 4.0, 6.0], [3.0, 2.0, 1.0]]
+velocity_estimate(spliced, unspliced)
+
+## diffusion_pseudotime
+# Distance from a start cell along kNN edges, as a pseudotime.
+let emb = [[0.0], [1.0], [2.0], [3.0], [4.5]]
+diffusion_pseudotime(emb, knn_graph(emb, 1), 0)
+
+## wnn_graph
+# A weighted-nearest-neighbour graph from RNA and protein embeddings of the same cells; the weight is the cell's weight on the modality that found the neighbour.
+let rna = [[0.0, 0.1], [0.2, 0.0], [5.0, 5.1], [5.2, 4.9], [9.0, 0.2], [9.1, 0.0]]
+let adt = [[1.0, 0.0], [1.1, 0.1], [0.0, 3.0], [0.1, 3.2], [2.0, 2.0], [2.1, 2.2]]
+wnn_graph(rna, adt, 1)
+
+## spatial_neighbors
+# Each spot's nearest spots on a grid; `k` 4 here.
+let spots = table({x: [0, 1, 2, 0, 1, 2, 0, 1, 2], y: [0, 0, 0, 1, 1, 1, 2, 2, 2]})
+spatial_neighbors(spots, 4) |> head(8)
+
+## spatial_moransi
+# Moran's I: a gradient across the grid is positive, alternating values negative.
+let spots = table({x: [0, 1, 2, 0, 1, 2, 0, 1, 2], y: [0, 0, 0, 1, 1, 1, 2, 2, 2]})
+let nb = spatial_neighbors(spots, 4)
+[spatial_moransi([1, 2, 3, 1, 2, 3, 1, 2, 3], nb), spatial_moransi([1, 0, 1, 0, 1, 0, 1, 0, 1], nb)]
+
+## spatial_gearysc
+# Geary's C: below 1 for the gradient, above 1 for alternating values.
+let spots = table({x: [0, 1, 2, 0, 1, 2, 0, 1, 2], y: [0, 0, 0, 1, 1, 1, 2, 2, 2]})
+let nb = spatial_neighbors(spots, 4)
+[spatial_gearysc([1, 2, 3, 1, 2, 3, 1, 2, 3], nb), spatial_gearysc([1, 0, 1, 0, 1, 0, 1, 0, 1], nb)]
+
+## atac_fragment_qc
+# Nucleosome signal per barcode from a fragments file.
+atac_fragment_qc("singlecell-fragments.tsv")
+
+## atac_fragment_qc
+# Only the listed barcodes.
+atac_fragment_qc("singlecell-fragments.tsv", ["AAACGAAAGCGCAATG-1", "AAACGAAGTCAGTTCA-1"])
+
+## atac_tss_qc
+# TSS enrichment per barcode from insertions around three TSSs.
+let tss = table({chrom: ["chr1", "chr1", "chr1"], position: [10000, 30000, 50000], strand: ["+", "-", "+"]})
+let barcodes = ["AAACGAAAGCGCAATG-1", "AAACGAAAGGCTTCGC-1", "AAACGAACACTCGTGG-1", "AAACGAAGTCAGTTCA-1", "AAACGAATCTCCGACT-1", "AAACTCGAGTCATCGA-1"]
+atac_tss_qc("singlecell-fragments.tsv", tss, barcodes)
+
+## atac_tss_qc
+# A smaller `region_extension` of 500 bp.
+let tss = table({chrom: ["chr1", "chr1", "chr1"], position: [10000, 30000, 50000], strand: ["+", "-", "+"]})
+atac_tss_qc("singlecell-fragments.tsv", tss, ["AAACGAAAGCGCAATG-1", "AAACGAAGTCAGTTCA-1"], 500)
+
+## peak_matrix
+# Fragments counted in each peak, as a dense cells x peaks object.
+let peaks = read_bed("singlecell-peaks.bed")
+let pm = peak_matrix("singlecell-fragments.tsv", peaks)
+{peaks: pm.genes, barcodes: pm.barcodes, matrix: pm.matrix, n_fragments: pm.n_fragments, n_fragments_in_features: pm.n_fragments_in_features}
+
+## peak_matrix_sparse
+# The same counts as a sparse matrix.
+let peaks = read_bed("singlecell-peaks.bed")
+peak_matrix_sparse("singlecell-fragments.tsv", peaks).matrix
+
+## gene_activity
+# Fragments over each gene body and 2 kb upstream of its TSS.
+let genes = table({chrom: ["chr1", "chr1", "chr1"], start: [10000, 25000, 50000], end: [14000, 30000, 56000], strand: ["+", "-", "+"], gene_name: ["GENE_A", "GENE_B", "GENE_C"]})
+let ga = gene_activity("singlecell-fragments.tsv", genes)
+{genes: ga.genes, barcodes: ga.barcodes, matrix: ga.matrix}
+
+## gene_activity
+# Without the upstream extension.
+let genes = table({chrom: ["chr1", "chr1", "chr1"], start: [10000, 25000, 50000], end: [14000, 30000, 56000], strand: ["+", "-", "+"], gene_name: ["GENE_A", "GENE_B", "GENE_C"]})
+gene_activity("singlecell-fragments.tsv", genes, 0).matrix
+
+## atac_peak_qc
+# Peak counts per cell and the share in a blacklisted region.
+let peaks = read_bed("singlecell-peaks.bed")
+let pm = peak_matrix_sparse("singlecell-fragments.tsv", peaks)
+atac_peak_qc(pm.matrix, peaks, table({chrom: ["chr1"], start: [69900], end: [71000]}))
+
+## atac_tfidf
+# TF-IDF of a peak matrix (Signac method 1), shown dense.
+let pm = peak_matrix_sparse("singlecell-fragments.tsv", read_bed("singlecell-peaks.bed"))
+atac_tfidf(pm.matrix) |> to_dense()
+
+## atac_tfidf
+# A `scale_factor` of 100.
+let pm = peak_matrix_sparse("singlecell-fragments.tsv", read_bed("singlecell-peaks.bed"))
+atac_tfidf(pm.matrix, 100) |> to_dense()
+
+## atac_top_features
+# Peaks with more than 20 fragments in total.
+let pm = peak_matrix_sparse("singlecell-fragments.tsv", read_bed("singlecell-peaks.bed"))
+atac_top_features(pm.matrix, 20)
+
+## atac_detected_features
+# Peaks seen in at least 6 cells.
+let pm = peak_matrix_sparse("singlecell-fragments.tsv", read_bed("singlecell-peaks.bed"))
+atac_detected_features(pm.matrix, 6)
+
+## atac_frip
+# Percent of fragments in peaks per cell.
+atac_frip([1200, 4000, 0, 2500], [6000, 10000, 0, 5000])
+
+## atac_depth_cor
+# Correlation of each cell's depth with each LSI component.
+let counts = [[10, 2, 0], [20, 4, 1], [5, 1, 0], [40, 9, 2]]
+let embedding = [[1.0, 0.3], [2.1, -0.2], [0.4, 0.5], [4.2, 0.1]]
+atac_depth_cor(counts, embedding)
+
+## atac_ngs101_qc
+# The NGS101 scATAC filters applied to five cells.
+atac_ngs101_qc([2500, 12000, 45000, 9000, 150000], [3.1, 5.2, 1.5, 4.0, 6.0], [30.0, 45.0, 50.0, 10.0, 60.0], [1.0, 0.8, 0.9, 1.2, 0.7], [0.01, 0.02, 0.01, 0.02, 0.01])

@@ -40,7 +40,7 @@
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">csv</span> / <span class="text-violet-400 font-mono">write_csv</span></h2>
           <p class="text-slate-400 mt-2">Read a CSV/TSV file into a table or write a table to file.</p>
           <pre><code class="language-text">read_csv(path, opts?) -> table
-write_csv(tbl, path, opts?) -> string</code></pre>
+write_csv(tbl, path, opts?) -> Record{rows, cols, output}</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Default</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody>
@@ -200,8 +200,8 @@ de |> arrange("pvalue")
               <tbody>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">rename</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">rename(tbl, old, new) -> table</td><td class="py-2 px-3">Rename a column</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">distinct</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">distinct(tbl, cols?) -> table</td><td class="py-2 px-3">Remove duplicate rows</td></tr>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">head</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">head(tbl, n?) -> table</td><td class="py-2 px-3">First n rows (default 10)</td></tr>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">tail</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">tail(tbl, n?) -> table</td><td class="py-2 px-3">Last n rows (default 10)</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">head</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">head(tbl, n?) -> table</td><td class="py-2 px-3">First n rows (default 5)</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">tail</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">tail(tbl, n?) -> table</td><td class="py-2 px-3">Last n rows (default 5)</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">nrow</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">nrow(tbl) -> int</td><td class="py-2 px-3">Number of rows</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">ncol</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">ncol(tbl) -> int</td><td class="py-2 px-3">Number of columns</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">colnames</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">colnames(tbl) -> list</td><td class="py-2 px-3">List of column names</td></tr>
@@ -256,7 +256,7 @@ preview &lt;- head(de, 5)   # preview first 5 rows</code></pre>
 
         <section id="where" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">where</h2>
-          <p class="text-slate-400 mb-4">Alias for <code class="text-violet-400">filter</code> with a more SQL-like feel. Filters rows where a condition is true.</p>
+          <p class="text-slate-400 mb-4"><code class="text-violet-400">where</code> is a reserved word, so <code>where(...)</code> is a parse error and there is no <code>where</code> function. Use <code class="text-violet-400">filter</code>, as below.</p>
           <pre><code class="language-biolang">let data = table([
   {gene: "BRCA1", score: 42.0},
   {gene: "TP53",  score: 18.5},
@@ -272,7 +272,7 @@ data |> filter(|r| r.score > 30)
 # Equivalent to filter
 data |> filter(|r| r.score > 30)
 
-# Chain multiple where clauses
+# Chain several filters
 variants
   |> filter(|r| r.quality > 20)
   |> filter(|r| r.af &lt; 0.01)

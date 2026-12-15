@@ -29,29 +29,29 @@
           <h2 class="text-2xl font-bold text-white">Pattern Matching</h2>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">grep</span></h3>
-          <p class="text-slate-400 mt-2">Search text for lines matching a pattern (string or regex). Returns a list of matching lines. An optional <code>flags</code> argument supports <code>"i"</code> for case-insensitive matching.</p>
-          <pre><code class="language-text">grep(pattern, text, flags?) -> list&lt;string&gt;</code></pre>
+          <p class="text-slate-400 mt-2">Search text, a list of lines or a file path for lines matching a regex. The input comes first, then the pattern. Returns a list of matching lines. An options record takes <code>ignore_case</code>, <code>invert</code>, <code>count</code> and <code>line_numbers</code>.</p>
+          <pre><code class="language-text">grep(text, pattern, opts?) -> list&lt;string&gt;</code></pre>
           <pre><code class="language-biolang"># Find all FASTA headers
 let fasta = read_text("sequences.fasta")
-let headers = grep("^>", fasta)
+let headers = grep(fasta, "^>")
 println("Found", len(headers), "sequences")
 
 # Case-insensitive search for a gene name
-let hits = grep("brca1", fasta, "i")
+let hits = grep(fasta, "brca1", {ignore_case: true})
 
 # Regex: find lines with chromosome coordinates
-let coords = grep("chr[0-9]+:\\d+-\\d+", annotation)</code></pre>
+let coords = grep(annotation, "chr[0-9]+:\\d+-\\d+")</code></pre>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">grep_count</span></h3>
           <p class="text-slate-400 mt-2">Count the number of lines matching a pattern. More efficient than <code>len(grep(...))</code> for large inputs since it avoids building the result list.</p>
-          <pre><code class="language-text">grep_count(pattern, text) -> int</code></pre>
+          <pre><code class="language-text">grep_count(text, pattern) -> int</code></pre>
           <pre><code class="language-biolang"># Count sequences in a FASTA file
-let n_seqs = grep_count("^>", read_text("reference.fa"))
+let n_seqs = grep_count(read_text("reference.fa"), "^>")
 println("Reference contains", n_seqs, "contigs")
 
 # Count variant lines (skip VCF headers)
 let vcf = read_text("variants.vcf")
-let n_variants = grep_count("^[^#]", vcf)
+let n_variants = grep_count(vcf, "^[^#]")
 println("Variants:", n_variants)</code></pre>
         </section>
 
@@ -59,7 +59,7 @@ println("Variants:", n_variants)</code></pre>
           <h2 class="text-2xl font-bold text-white">Text Manipulation</h2>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">lines</span></h3>
-          <p class="text-slate-400 mt-2">Split text into a list of lines. Handles <code>\n</code>, <code>\r\n</code>, and <code>\r</code> line endings.</p>
+          <p class="text-slate-400 mt-2">Split text into a list of lines. Handles <code>\n</code> and <code>\r\n</code> line endings; a trailing newline adds no empty line.</p>
           <pre><code class="language-text">lines(text) -> list&lt;string&gt;</code></pre>
           <!-- block-equivalents: textops-lines-count -->
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
@@ -82,8 +82,8 @@ cat(&quot;Rows:&quot;, length(rows), &quot;\n&quot;)</code></pre>
           <!-- /block-equivalents -->
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">cut</span></h3>
-          <p class="text-slate-400 mt-2">Extract fields from text by delimiter, similar to Unix <code>cut</code>. The <code>fields</code> argument is a string like <code>"1"</code> or <code>"1,3"</code> (1-based).</p>
-          <pre><code class="language-text">cut(text, delimiter, fields) -> string</code></pre>
+          <p class="text-slate-400 mt-2">Extract fields from text by delimiter, similar to Unix <code>cut</code>. The <code>fields</code> argument is a field number, such as <code>0</code>, or a list of them, such as <code>[0, 2]</code>, counted from 0. Returns one entry for each line: the field, or a list of the fields.</p>
+          <pre><code class="language-text">cut(text, delimiter, fields) -> List</code></pre>
           <!-- block-equivalents: textops-cut-fields -->
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
             <div class="code-tab-pane" data-lang="BioLang">
@@ -135,7 +135,7 @@ print(samples)</code></pre>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">paste</span></h3>
           <p class="text-slate-400 mt-2">Join two lists column-by-column, like Unix <code>paste</code>. Default delimiter is tab.</p>
-          <pre><code class="language-text">paste(list1, list2, delimiter?) -> string</code></pre>
+          <pre><code class="language-text">paste(list1, list2, delimiter?) -> List[Str]</code></pre>
           <pre><code class="language-biolang">let genes = ["BRCA1", "TP53", "EGFR"]
 let pvalues = ["0.001", "0.023", "0.045"]
 let combined = paste(genes, pvalues, "\t") |> join("\n")
@@ -143,8 +143,8 @@ let combined = paste(genes, pvalues, "\t") |> join("\n")
 write_text("gene_pvalues.tsv", combined)</code></pre>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">uniq_count</span></h3>
-          <p class="text-slate-400 mt-2">Count occurrences of each unique value in a list. Returns a record mapping each value to its count.</p>
-          <pre><code class="language-text">uniq_count(list) -> record</code></pre>
+          <p class="text-slate-400 mt-2">Count occurrences of each unique value in a list. Returns a list of <code>{value, count}</code> records, highest count first.</p>
+          <pre><code class="language-text">uniq_count(list) -> List[Record{value, count}]</code></pre>
           <pre><code class="language-biolang"># Count reads per chromosome
 let chroms = ["chr1", "chr1", "chr2", "chr1", "chrX", "chr2"]
 let counts = uniq_count(chroms)
@@ -176,11 +176,11 @@ println("Data rows:", counts.lines - 1)</code></pre>
           <pre><code class="language-text">tee(text, path) -> string</code></pre>
           <pre><code class="language-biolang"># Save intermediate result while continuing the pipeline
 let vcf_text = read_text("variants.vcf")
-let filtered = grep("PASS", vcf_text)
+let filtered = grep(vcf_text, "PASS")
   |> join("\n")
   |> tee("filtered_variants.txt")
 let processed = lines(filtered)
-  |> map(|l| cut(l, "\t", "1,2"))
+  |> map(|l| cut(l, "\t", [0, 1]))
 println("Processed", len(processed), "passing variants")</code></pre>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">count_lines</span></h3>
@@ -203,7 +203,7 @@ println("First 1000 read IDs sampled")
 
 # Stream a BED file and count regions per chromosome
 stream_lines("peaks.bed")
-  |> map(|l| cut(l, "\t", "1"))
+  |> map(|l| cut(l, "\t", 0) |> first())
   |> collect()
   |> uniq_count()
   |> println()</code></pre>

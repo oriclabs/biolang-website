@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Core</h1>
-<p>32 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>32 builtins of BioLang 1.9.1, 32 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#assert" class="text-violet-400 hover:text-violet-300"><code>assert</code></a></div><div><a href="#bool" class="text-violet-400 hover:text-violet-300"><code>bool</code></a></div><div><a href="#compare" class="text-violet-400 hover:text-violet-300"><code>compare</code></a></div><div><a href="#config" class="text-violet-400 hover:text-violet-300"><code>config</code></a></div><div><a href="#debug" class="text-violet-400 hover:text-violet-300"><code>debug</code></a></div><div><a href="#die" class="text-violet-400 hover:text-violet-300"><code>die</code></a></div><div><a href="#doctor" class="text-violet-400 hover:text-violet-300"><code>doctor</code></a></div><div><a href="#env" class="text-violet-400 hover:text-violet-300"><code>env</code></a></div><div><a href="#error" class="text-violet-400 hover:text-violet-300"><code>error</code></a></div><div><a href="#exit" class="text-violet-400 hover:text-violet-300"><code>exit</code></a></div><div><a href="#float" class="text-violet-400 hover:text-violet-300"><code>float</code></a></div><div><a href="#gen_float" class="text-violet-400 hover:text-violet-300"><code>gen_float</code></a></div><div><a href="#gen_int" class="text-violet-400 hover:text-violet-300"><code>gen_int</code></a></div><div><a href="#gen_str" class="text-violet-400 hover:text-violet-300"><code>gen_str</code></a></div><div><a href="#help" class="text-violet-400 hover:text-violet-300"><code>help</code></a></div><div><a href="#int" class="text-violet-400 hover:text-violet-300"><code>int</code></a></div><div><a href="#interop_status" class="text-violet-400 hover:text-violet-300"><code>interop_status</code></a></div><div><a href="#into" class="text-violet-400 hover:text-violet-300"><code>into</code></a></div><div><a href="#len" class="text-violet-400 hover:text-violet-300"><code>len</code></a></div><div><a href="#print" class="text-violet-400 hover:text-violet-300"><code>print</code></a></div><div><a href="#println" class="text-violet-400 hover:text-violet-300"><code>println</code></a></div><div><a href="#py" class="text-violet-400 hover:text-violet-300"><code>py</code></a></div><div><a href="#r" class="text-violet-400 hover:text-violet-300"><code>r</code></a></div><div><a href="#range" class="text-violet-400 hover:text-violet-300"><code>range</code></a></div><div><a href="#run_param" class="text-violet-400 hover:text-violet-300"><code>run_param</code></a></div><div><a href="#sleep" class="text-violet-400 hover:text-violet-300"><code>sleep</code></a></div><div><a href="#str" class="text-violet-400 hover:text-violet-300"><code>str</code></a></div><div><a href="#to_record" class="text-violet-400 hover:text-violet-300"><code>to_record</code></a></div><div><a href="#to_string" class="text-violet-400 hover:text-violet-300"><code>to_string</code></a></div><div><a href="#try_call" class="text-violet-400 hover:text-violet-300"><code>try_call</code></a></div><div><a href="#type" class="text-violet-400 hover:text-violet-300"><code>type</code></a></div><div><a href="#typeof" class="text-violet-400 hover:text-violet-300"><code>typeof</code></a></div></nav>
 <section class="ref-entry" id="assert">
 <h2 class="text-2xl font-bold text-white"><a href="#assert" class="no-underline"><code>assert</code></a></h2>
-<pre><code class="language-biolang">assert(condition, message) → Nil</code></pre>
+<pre><code class="language-text">assert(condition, message) → Nil</code></pre>
 <p>Raises an AssertionFailed error carrying message when condition is falsy, otherwise does nothing; it is a statement, written assert condition, message with the message optional.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#assert">Core Functions</a>.</p>
@@ -73,10 +73,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.assertBuiltin(condition, message)</code> <span class="text-slate-500">→ <code>Object?</code></span><br><span class="text-slate-500">Named assertBuiltin rather than assert; see how the names are made.</span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;assert&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A statement that stops the script with the message when the condition is false; here it holds, so the script goes on.</p>
+<pre data-standalone><code class="language-biolang">let counts = [12, 40, 7]
+assert len(counts) == 3, &quot;expected three samples&quot;
+sum(counts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>59</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A failed assertion raises an error; try_call catches it to show the message.</p>
+<pre data-standalone><code class="language-biolang">let reads = 0
+try_call(|| { assert reads &gt; 0, &quot;no reads in the input&quot; })</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{error: &quot;AssertionFailed: no reads in the input&quot;, ok: false, value: nil}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bool">
 <h2 class="text-2xl font-bold text-white"><a href="#bool" class="no-underline"><code>bool</code></a></h2>
-<pre><code class="language-biolang">bool(value) → Bool</code></pre>
+<pre><code class="language-text">bool(value) → Bool</code></pre>
 <p>Returns the truthiness of a value: false for false, nil, 0, empty strings, lists and records, true for everything else.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#bool">Core Functions</a>.</p>
@@ -90,10 +106,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.boolBuiltin(value)</code> <span class="text-slate-500">→ <code>bool</code></span><br><span class="text-slate-500">Named boolBuiltin rather than bool; see how the names are made.</span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bool&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Truthiness: zero, empty strings, empty lists and empty records are false.</p>
+<pre data-standalone><code class="language-biolang">[bool(0), bool(0.0), bool(&quot;&quot;), bool([]), bool({}), bool(nil)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[false, false, false, false, false, false]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Anything else is true, including negative numbers and non-empty text.</p>
+<pre data-standalone><code class="language-biolang">[bool(-1), bool(&quot;no&quot;), bool([0]), bool({gene: &quot;TP53&quot;})]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, true, true, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="compare">
 <h2 class="text-2xl font-bold text-white"><a href="#compare" class="no-underline"><code>compare</code></a></h2>
-<pre><code class="language-biolang">compare(a, b) → Int</code></pre>
+<pre><code class="language-text">compare(a, b) → Int</code></pre>
 <p>Returns -1, 0 or 1 as a is less than, equal to or greater than b, for two numbers (Int and Float may mix) or two strings; other types raise an error.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -106,10 +135,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.compare(a, b)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;compare&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">-1, 0 or 1 for two numbers; an Int and a Float compare by value.</p>
+<pre data-standalone><code class="language-biolang">[compare(3, 7), compare(2, 2.0), compare(9.5, 1)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[-1, 0, 1]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Strings compare alphabetically, so it can order gene names.</p>
+<pre data-standalone><code class="language-biolang">sort([&quot;TP53&quot;, &quot;BRCA2&quot;, &quot;BRCA1&quot;], |a, b| compare(a, b))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;BRCA1&quot;, &quot;BRCA2&quot;, &quot;TP53&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="config">
 <h2 class="text-2xl font-bold text-white"><a href="#config" class="no-underline"><code>config</code></a></h2>
-<pre><code class="language-biolang">config(key?) → Record|Value</code></pre>
+<pre><code class="language-text">config(key?) → Record|Value</code></pre>
 <p>Returns the settings of the nearest .biolang/config.yaml (searched from the current directory upwards) as a record of its key: value lines, or one key's value (nil if absent); an empty record when there is no file.</p>
 <p><strong>Returns</strong>: <code>Record|Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -122,10 +164,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.config([key])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;config&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">With no .biolang/config.yaml in this folder or above it, the result is an empty record.</p>
+<pre data-standalone><code class="language-biolang">config()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Asking for one key gives its value, or nil when it is not set.</p>
+<pre data-standalone><code class="language-biolang">config(&quot;default_genome&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="debug">
 <h2 class="text-2xl font-bold text-white"><a href="#debug" class="no-underline"><code>debug</code></a></h2>
-<pre><code class="language-biolang">debug(value) → Value</code></pre>
+<pre><code class="language-text">debug(value) → Value</code></pre>
 <p>Prints the value as [Type] value to stderr and returns it unchanged, so it can sit inside a pipe.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#debug">Core Functions</a>.</p>
@@ -139,10 +194,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.debug(value)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;debug&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Prints [Type] value to stderr and returns the value, so it can sit inside a pipe.</p>
+<pre data-standalone><code class="language-biolang">[3, 1, 2] |&gt; debug() |&gt; sort()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1, 2, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="die">
 <h2 class="text-2xl font-bold text-white"><a href="#die" class="no-underline"><code>die</code></a></h2>
-<pre><code class="language-biolang">die(message) → Nil</code></pre>
+<pre><code class="language-text">die(message) → Nil</code></pre>
 <p>Writes the message to stderr and ends the script with exit status 1, without a stack trace; in a browser or WASM session it raises an error instead.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -155,10 +217,16 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.die(message)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;die&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Ends the script, so no result can be shown: it writes the message to stderr and exits with status 1.</p>
+<pre data-standalone><code class="language-biolang">let samples = []
+if len(samples) == 0 { die(&quot;no samples given&quot;) }</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="doctor">
 <h2 class="text-2xl font-bold text-white"><a href="#doctor" class="no-underline"><code>doctor</code></a></h2>
-<pre><code class="language-biolang">doctor() → Table</code></pre>
+<pre><code class="language-text">doctor() → Table</code></pre>
 <p>Checks the environment and returns a table (category, check, status, value, fix) covering container runtimes, the image cache, LLM and API keys, git, curl, wget and BIOLANG_PATH.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -171,10 +239,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.doctor()</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;doctor&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Runs external programs to check the machine (container runtimes, git, curl, API keys), so its table differs on every computer.</p>
+<pre data-standalone><code class="language-biolang">doctor()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="env">
 <h2 class="text-2xl font-bold text-white"><a href="#env" class="no-underline"><code>env</code></a></h2>
-<pre><code class="language-biolang">env(name) → Str|Nil</code></pre>
+<pre><code class="language-text">env(name) → Str|Nil</code></pre>
 <p>Returns the value of an environment variable as a string, or nil if it is not set.</p>
 <p><strong>Returns</strong>: <code>Str|Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -187,10 +260,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.env(name)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;env&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The value of an environment variable; the examples here run with DO_NOT_TRACK set to 1.</p>
+<pre data-standalone><code class="language-biolang">env(&quot;DO_NOT_TRACK&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>1</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A variable that is not set gives nil.</p>
+<pre data-standalone><code class="language-biolang">env(&quot;BIOLANG_EXAMPLE_UNSET&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Nil</code>:</p>
+<pre class="ref-result"><code>nil</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="error">
 <h2 class="text-2xl font-bold text-white"><a href="#error" class="no-underline"><code>error</code></a></h2>
-<pre><code class="language-biolang">error(message) → Nil</code></pre>
+<pre><code class="language-text">error(message) → Nil</code></pre>
 <p>Raises a runtime error with the message (a non-string is shown as text); it never returns, and try_call can catch it.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -203,10 +289,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.error(message)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;error&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Raises an error with the message; try_call catches it here.</p>
+<pre data-standalone><code class="language-biolang">fn check_depth(d) {
+  if d &lt; 10 { error(f&quot;depth {d} is below 10&quot;) }
+  d
+}
+try_call(|| check_depth(4))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{error: &quot;TypeError: depth 4 is below 10&quot;, ok: false, value: nil}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="exit">
 <h2 class="text-2xl font-bold text-white"><a href="#exit" class="no-underline"><code>exit</code></a></h2>
-<pre><code class="language-biolang">exit(code?) → Nil</code></pre>
+<pre><code class="language-text">exit(code?) → Nil</code></pre>
 <p>Ends the script immediately with the given exit status (default 0); in a browser or WASM session it raises an error instead.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -219,10 +316,16 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.exit([code])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;exit&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Ends the script at once, so no result can be shown; exit(0) is success, any other code a failure.</p>
+<pre data-standalone><code class="language-biolang">let failed = 2
+if failed &gt; 0 { exit(3) }</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="float">
 <h2 class="text-2xl font-bold text-white"><a href="#float" class="no-underline"><code>float</code></a></h2>
-<pre><code class="language-biolang">float(value) → Float</code></pre>
+<pre><code class="language-text">float(value) → Float</code></pre>
 <p>Converts an Int, a numeric string or a Bool (true is 1.0) to a Float; other values raise an error.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#float">Core Functions</a>.</p>
@@ -236,10 +339,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.float(value)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;float&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">An Int, a numeric string or a Bool becomes a Float (shown as text, so 3.0 keeps its decimal point).</p>
+<pre data-standalone><code class="language-biolang">str([float(3), float(&quot;2.5&quot;), float(true)])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>[3.0, 2.5, 1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gen_float">
 <h2 class="text-2xl font-bold text-white"><a href="#gen_float" class="no-underline"><code>gen_float</code></a></h2>
-<pre><code class="language-biolang">gen_float() → Float</code></pre>
+<pre><code class="language-text">gen_float() → Float</code></pre>
 <p>Returns a pseudo-random Float in [0, 1) from the runtime's xorshift generator.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -252,10 +362,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genFloat()</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gen_float&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A pseudo-random Float from 0 up to 1; set_seed makes the draws repeatable.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+[gen_float(), gen_float()]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.981647092745951, 0.37027144205567675]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gen_int">
 <h2 class="text-2xl font-bold text-white"><a href="#gen_int" class="no-underline"><code>gen_int</code></a></h2>
-<pre><code class="language-biolang">gen_int(min_or_max, max?, seed?) → Int</code></pre>
+<pre><code class="language-text">gen_int(min_or_max, max?, seed?) → Int</code></pre>
 <p>Returns a pseudo-random Int from 0 to max, or from min to max, inclusive; a third seed argument makes the result deterministic.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -268,10 +386,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genInt(minOrMax, [max, seed])</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gen_int&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">With a third argument, the seed, the draw is the same on every run: here a die roll from 1 to 6.</p>
+<pre data-standalone><code class="language-biolang">gen_int(1, 6, 7)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>4</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With one argument, draws from 0 up to and including it; set_seed makes them repeatable.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+[gen_int(10), gen_int(10), gen_int(10)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[7, 4, 10]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gen_str">
 <h2 class="text-2xl font-bold text-white"><a href="#gen_str" class="no-underline"><code>gen_str</code></a></h2>
-<pre><code class="language-biolang">gen_str(length=10) → Str</code></pre>
+<pre><code class="language-text">gen_str(length=10) → Str</code></pre>
 <p>Returns a pseudo-random string of lowercase letters, 10 long by default.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -284,10 +416,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genStr([length])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gen_str&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A random string of lowercase letters, 10 long unless a length is given.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+[gen_str(), gen_str(4)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;yeifemnoeu&quot;, &quot;oimf&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="help">
 <h2 class="text-2xl font-bold text-white"><a href="#help" class="no-underline"><code>help</code></a></h2>
-<pre><code class="language-biolang">help(fn) → Str</code></pre>
+<pre><code class="language-text">help(fn) → Str</code></pre>
 <p>Returns help text for a value: a user function's signature and doc comment, a builtin's name and argument count, or the type and value of anything else.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -300,10 +440,28 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.help(fn)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;help&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">For a builtin, its name and number of arguments.</p>
+<pre data-standalone><code class="language-biolang">help(mean)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>&lt;builtin mean&gt; (1 args)</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">For a user function, its signature and the ## doc comment written above it.</p>
+<pre data-standalone><code class="language-biolang">let probe = dna&quot;GGCATG&quot;
+## Fraction of G and C bases in a sequence.
+fn gc_frac(seq) { gc_content(seq) }
+help(gc_frac)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>fn gc_frac(seq)
+
+Fraction of G and C bases in a sequence.</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="int">
 <h2 class="text-2xl font-bold text-white"><a href="#int" class="no-underline"><code>int</code></a></h2>
-<pre><code class="language-biolang">int(value) → Int</code></pre>
+<pre><code class="language-text">int(value) → Int</code></pre>
 <p>Converts a Float (truncating toward zero), an integer string or a Bool to an Int; other values raise an error.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#int">Core Functions</a>.</p>
@@ -317,10 +475,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.intBuiltin(value)</code> <span class="text-slate-500">→ <code>int</code></span><br><span class="text-slate-500">Named intBuiltin rather than int; see how the names are made.</span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;int&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Floats are truncated toward zero; integer strings and Bools convert too.</p>
+<pre data-standalone><code class="language-biolang">[int(3.9), int(-3.9), int(&quot;42&quot;), int(true)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, -3, 42, 1]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="interop_status">
 <h2 class="text-2xl font-bold text-white"><a href="#interop_status" class="no-underline"><code>interop_status</code></a></h2>
-<pre><code class="language-biolang">interop_status() → Record{py, r}</code></pre>
+<pre><code class="language-text">interop_status() → Record{py, r}</code></pre>
 <p>Returns which interpreters py() and r() would use: the python/python3 and Rscript command names found on PATH, or nil for a missing one.</p>
 <p><strong>Returns</strong>: <code>Record{py, r}</code>.</p>
 <table class="ref-calls not-prose">
@@ -333,10 +498,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.interopStatus()</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;interop_status&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Which python and Rscript commands py() and r() would run; nil for one that is not on PATH.</p>
+<pre data-standalone><code class="language-biolang">let s = interop_status()
+keys(s)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;py&quot;, &quot;r&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="into">
 <h2 class="text-2xl font-bold text-white"><a href="#into" class="no-underline"><code>into</code></a></h2>
-<pre><code class="language-biolang">into(value, type_name) → Value</code></pre>
+<pre><code class="language-text">into(value, type_name) → Value</code></pre>
 <p>Converts a value to the named type: List, Set, Table (from a list of records), DNA or RNA (transcribing T and U), Protein, Str, Int, Float or Record; an unknown name or impossible conversion raises an error.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/math-stats.html#into">Math &amp; Statistics</a>.</p>
@@ -350,10 +523,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.into(value, typeName)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;into&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A list into a Set: repeated items collapse.</p>
+<pre data-standalone><code class="language-biolang">into([&quot;TP53&quot;, &quot;EGFR&quot;, &quot;TP53&quot;], &quot;Set&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Set</code>:</p>
+<pre class="ref-result"><code>#{TP53, EGFR}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A string into a DNA sequence, and DNA into RNA (T becomes U).</p>
+<pre data-standalone><code class="language-biolang">let d = into(&quot;acgtta&quot;, &quot;DNA&quot;)
+[type(d), str(into(d, &quot;RNA&quot;))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;DNA&quot;, &quot;ACGUUA&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of records into a Table.</p>
+<pre data-standalone><code class="language-biolang">into([{gene: &quot;TP53&quot;, count: 12}, {gene: &quot;EGFR&quot;, count: 40}], &quot;Table&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ gene  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ TP53  | 12   
+ EGFR  | 40   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="len">
 <h2 class="text-2xl font-bold text-white"><a href="#len" class="no-underline"><code>len</code></a></h2>
-<pre><code class="language-biolang">len(collection) → Int</code></pre>
+<pre><code class="language-text">len(collection) → Int</code></pre>
 <p>Number of elements in a list, characters in a string, bases or residues in a sequence, or rows in a table.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#len">Core Functions</a>.</p>
@@ -367,10 +566,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.len(collection)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;len&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The number of items in a list, characters in a string or bases in a sequence.</p>
+<pre data-standalone><code class="language-biolang">[len([1, 2, 3]), len(&quot;BRCA1&quot;), len(dna&quot;ACGTACGT&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 5, 8]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The number of rows of a table.</p>
+<pre data-standalone><code class="language-biolang">len(from_records([{gene: &quot;TP53&quot;}, {gene: &quot;EGFR&quot;}, {gene: &quot;MYC&quot;}]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>3</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="print">
 <h2 class="text-2xl font-bold text-white"><a href="#print" class="no-underline"><code>print</code></a></h2>
-<pre><code class="language-biolang">print(values...) → Nil</code></pre>
+<pre><code class="language-text">print(values...) → Nil</code></pre>
 <p>Writes the values separated by spaces to standard output without a trailing newline and returns nil.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#print">Core Functions</a>.</p>
@@ -384,10 +596,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.print([values])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;print&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes the values separated by spaces with no newline at the end.</p>
+<pre data-standalone><code class="language-biolang">print(&quot;reads:&quot;, 1200)
+print(&quot; mapped:&quot;, 1150)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>reads: 1200 mapped: 1150</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="println">
 <h2 class="text-2xl font-bold text-white"><a href="#println" class="no-underline"><code>println</code></a></h2>
-<pre><code class="language-biolang">println(values...) → Nil</code></pre>
+<pre><code class="language-text">println(values...) → Nil</code></pre>
 <p>Print values separated by spaces, then a newline.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#println">Core Functions</a>.</p>
@@ -401,10 +621,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.println([values])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;println&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes the values separated by spaces, then a newline.</p>
+<pre data-standalone><code class="language-biolang">println(&quot;gene&quot;, &quot;TP53&quot;, &quot;count&quot;, 12)
+println(dna&quot;ACGT&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>gene TP53 count 12
+ACGT</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="py">
 <h2 class="text-2xl font-bold text-white"><a href="#py" class="no-underline"><code>py</code></a></h2>
-<pre><code class="language-biolang">py(code, bindings...) → Value</code></pre>
+<pre><code class="language-text">py(code, bindings...) → Value</code></pre>
 <p>Runs a Python snippet in a separate python process with the given records as variables (passed as JSON, tables as lists of row dicts) and returns its last expression, or a variable named result.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -417,10 +646,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.py(code, [bindings])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;py&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs an external program: runs the snippet in a separate python process.</p>
+<pre data-standalone><code class="language-biolang">py(&quot;result = sum(x * x for x in values)&quot;, {values: [1, 2, 3]})</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="r">
 <h2 class="text-2xl font-bold text-white"><a href="#r" class="no-underline"><code>r</code></a></h2>
-<pre><code class="language-biolang">r(code, bindings...) → Value</code></pre>
+<pre><code class="language-text">r(code, bindings...) → Value</code></pre>
 <p>Runs an R snippet with Rscript, with the given records as variables (passed as JSON via jsonlite, lists of records as data frames), and returns the snippet's last value.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -433,10 +667,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.r(code, [bindings])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;r&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs an external program: runs the snippet with Rscript.</p>
+<pre data-standalone><code class="language-biolang">r(&quot;mean(counts)&quot;, {counts: [12, 40, 7]})</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="range">
 <h2 class="text-2xl font-bold text-white"><a href="#range" class="no-underline"><code>range</code></a></h2>
-<pre><code class="language-biolang">range(start?, end, step?) → List[Int]</code></pre>
+<pre><code class="language-text">range(start?, end, step?) → List[Int]</code></pre>
 <p>Returns the integers from start (default 0) up to but not including end, stepping by step (default 1, may be negative; 0 is an error).</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#range">Core Functions</a>.</p>
@@ -450,10 +689,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.range(start, [end, step])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;range&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The integers from 0 up to but not including the end.</p>
+<pre data-standalone><code class="language-biolang">range(5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0, 1, 2, 3, 4]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A start, an end and a step; the step may be negative.</p>
+<pre data-standalone><code class="language-biolang">[range(2, 8), range(0, 20, 5), range(10, 0, -3)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[2, 3, 4, 5, 6, 7], [0, 5, 10, 15], [10, 7, 4, 1]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="run_param">
 <h2 class="text-2xl font-bold text-white"><a href="#run_param" class="no-underline"><code>run_param</code></a></h2>
-<pre><code class="language-biolang">run_param(name, default?) → Value</code></pre>
+<pre><code class="language-text">run_param(name, default?) → Value</code></pre>
 <p>Returns the typed value passed as bl run --param NAME=VALUE, or default (nil if omitted) when the parameter was not given.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -466,13 +718,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.runParam(name, [defaultArg])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;run_param&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The value of bl run --param k=…, or the default when the parameter was not given.</p>
+<pre data-standalone><code class="language-biolang">run_param(&quot;k&quot;, 21)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>21</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sleep">
 <h2 class="text-2xl font-bold text-white"><a href="#sleep" class="no-underline"><code>sleep</code></a></h2>
-<pre><code class="language-biolang">sleep(ms) → Nil</code></pre>
+<pre><code class="language-text">sleep(ms) → Nil</code></pre>
 <p>Pauses the script for the given number of milliseconds and returns nil.</p>
 <p><strong>Returns</strong>: <code>Nil</code>.</p>
-<p class="text-sm">Guide: <a href="../apis/clinical.html">Clinical and population data</a>.</p>
 <table class="ref-calls not-prose">
 <tr data-lang="python"><th scope="row">Python</th><td><code>bl.sleep(ms)</code></td></tr>
 <tr data-lang="r"><th scope="row">R</th><td><code>bl$sleep(ms)</code></td></tr>
@@ -483,10 +741,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sleep(ms)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sleep&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Pauses for the given milliseconds and returns nil.</p>
+<pre data-standalone><code class="language-biolang">sleep(10)
+&quot;done&quot;</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>done</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="str">
 <h2 class="text-2xl font-bold text-white"><a href="#str" class="no-underline"><code>str</code></a></h2>
-<pre><code class="language-biolang">str(value) → Str</code></pre>
+<pre><code class="language-text">str(value) → Str</code></pre>
 <p>The text form of any value, as println shows it.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#str">Core Functions</a>.</p>
@@ -500,10 +766,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.str(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;str&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The text form of any value, as println shows it.</p>
+<pre data-standalone><code class="language-biolang">[str(42), str(3.5), str(dna&quot;ACGT&quot;), str([1, &quot;a&quot;])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;42&quot;, &quot;3.5&quot;, &quot;ACGT&quot;, &quot;[1, a]&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_record">
 <h2 class="text-2xl font-bold text-white"><a href="#to_record" class="no-underline"><code>to_record</code></a></h2>
-<pre><code class="language-biolang">to_record(value) → Record</code></pre>
+<pre><code class="language-text">to_record(value) → Record</code></pre>
 <p>The fields of a value as a record: a Variant, Interval, aligned read, Gene, Quality, Matrix and other values with fields, giving what field access gives.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -516,10 +789,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toRecord(value)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_record&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The fields of an Interval as a record.</p>
+<pre data-standalone><code class="language-biolang">to_record(interval(&quot;chr1&quot;, 1000, 2000, &quot;+&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{chrom: &quot;chr1&quot;, end: 2000, start: 1000, strand: &quot;+&quot;}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The fields of a Variant, including those it works out such as is_transition.</p>
+<pre data-standalone><code class="language-biolang">to_record(variant(&quot;chr17&quot;, 7674220, &quot;C&quot;, &quot;T&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  alt: &quot;T&quot;,
+  chrom: &quot;chr17&quot;,
+  filter: &quot;&quot;,
+  genotype: nil,
+  id: &quot;&quot;,
+  info: {},
+  is_indel: false,
+  is_multiallelic: false,
+  is_snp: true,
+  is_transition: true,
+  is_transversion: false,
+  pos: 7674220,
+  qual: nil,
+  ref: &quot;C&quot;,
+  variant_type: &quot;Snp&quot;
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="to_string">
 <h2 class="text-2xl font-bold text-white"><a href="#to_string" class="no-underline"><code>to_string</code></a></h2>
-<pre><code class="language-biolang">to_string(value) → Str</code></pre>
+<pre><code class="language-text">to_string(value) → Str</code></pre>
 <p>Alias of <a href="core.html#str"><code>str</code></a>. The text form of any value, as println shows it.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#to_string">Core Functions</a>.</p>
@@ -533,10 +835,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.toStringBuiltin(value)</code> <span class="text-slate-500">→ <code>String</code></span><br><span class="text-slate-500">Named toStringBuiltin rather than toString; see how the names are made.</span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;to_string&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Alias of str.</p>
+<pre data-standalone><code class="language-biolang">to_string(3.25)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>3.25</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="try_call">
 <h2 class="text-2xl font-bold text-white"><a href="#try_call" class="no-underline"><code>try_call</code></a></h2>
-<pre><code class="language-biolang">try_call(fn) → Record{ok, value, error}</code></pre>
+<pre><code class="language-text">try_call(fn) → Record{ok, value, error}</code></pre>
 <p>Calls a zero-argument function and returns {ok, value, error}: ok true with its result, or ok false with the error message as a string, instead of raising.</p>
 <p><strong>Returns</strong>: <code>Record{ok, value, error}</code>.</p>
 <table class="ref-calls not-prose">
@@ -549,10 +858,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tryCall(fn)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;try_call&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A call that works gives ok true and its value.</p>
+<pre data-standalone><code class="language-biolang">try_call(|| 10 / 4)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{error: nil, ok: true, value: 2.5}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A call that fails gives ok false and the error message instead of stopping the script.</p>
+<pre data-standalone><code class="language-biolang">try_call(|| int(&quot;seven&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{error: &quot;TypeError: cannot convert 'seven' to Int&quot;, ok: false, value: nil}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="type">
 <h2 class="text-2xl font-bold text-white"><a href="#type" class="no-underline"><code>type</code></a></h2>
-<pre><code class="language-biolang">type(value) → Str</code></pre>
+<pre><code class="language-text">type(value) → Str</code></pre>
 <p>The name of a value's type as a string, such as &quot;Int&quot;, &quot;Str&quot;, &quot;DNA&quot; or &quot;Table&quot;.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#type">Core Functions</a>.</p>
@@ -566,10 +888,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.type(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;type&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The name of a value's type.</p>
+<pre data-standalone><code class="language-biolang">[type(1), type(1.5), type(&quot;TP53&quot;), type(dna&quot;ACGT&quot;), type([1]), type({a: 1}), type(nil)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;Int&quot;, &quot;Float&quot;, &quot;Str&quot;, &quot;DNA&quot;, &quot;List&quot;, &quot;Record&quot;, &quot;Nil&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="typeof">
 <h2 class="text-2xl font-bold text-white"><a href="#typeof" class="no-underline"><code>typeof</code></a></h2>
-<pre><code class="language-biolang">typeof(value) → Str</code></pre>
+<pre><code class="language-text">typeof(value) → Str</code></pre>
 <p>Alias of <a href="core.html#type"><code>type</code></a>. The name of a value's type as a string, such as &quot;Int&quot;, &quot;Str&quot;, &quot;DNA&quot; or &quot;Table&quot;.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html#typeof">Core Functions</a>.</p>
@@ -583,6 +912,13 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.typeof(value)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;typeof&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Alias of type.</p>
+<pre data-standalone><code class="language-biolang">typeof(qual&quot;IIII&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>Quality</code></pre>
+</div>
 </section>
       </article>
     </main>

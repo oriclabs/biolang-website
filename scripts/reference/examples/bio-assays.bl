@@ -1,0 +1,72 @@
+## fit_ic50
+# A four-parameter logistic fit of a dose-response series.
+let conc = [0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0]
+let viability = [98.0, 97.0, 92.0, 78.0, 52.0, 25.0, 9.0, 4.0]
+fit_ic50(conc, viability)
+
+## dose_response_curve
+# The logistic curve at each concentration for given parameters.
+dose_response_curve([0.1, 1.0, 10.0, 100.0], 1.0, 1.0, 100.0, 0.0)
+
+## dose_response_curve
+# A steeper `slope` gives a sharper drop around the IC50.
+[0.5, 1.0, 2.0] |> map(|c| {conc: c, slope_1: dose_response_curve([c], 1.0, 1.0, 100.0, 0.0)[0], slope_4: dose_response_curve([c], 1.0, 4.0, 100.0, 0.0)[0]})
+
+## auc_response
+# The mean response over log10 concentration (trapezoids).
+auc_response([0.01, 0.1, 1.0, 10.0], [98.0, 90.0, 50.0, 8.0])
+
+## drug_rank
+# Drugs sorted by IC50 with a rank column.
+drug_rank(table({drug: ["cisplatin", "olaparib", "paclitaxel", "gemcitabine"], ic50: [4.2, 12.5, 0.008, 0.05]}))
+
+## drug_rank
+# `false` sorts the highest IC50 first.
+drug_rank(table({drug: ["cisplatin", "olaparib", "paclitaxel", "gemcitabine"], ic50: [4.2, 12.5, 0.008, 0.05]}), false)
+
+## bliss_synergy
+# Bliss excess in percentage points: expected 60 x 70 / 100 = 42% viability, observed 30%.
+bliss_synergy(60.0, 70.0, 30.0)
+
+## bliss_synergy
+# A combination no better than expected gives about 0.
+bliss_synergy(60.0, 70.0, 42.0)
+
+## loewe_synergy
+# 1 minus the Loewe combination index at 50% inhibition; positive means synergy.
+loewe_synergy(1.0, 2.0, 0.25, 0.5, 50.0)
+
+## loewe_synergy
+# Doses that add up exactly give 0.
+loewe_synergy(1.0, 2.0, 0.5, 1.0, 50.0)
+
+## delta_ct
+# Sample Ct minus reference (housekeeping) Ct.
+delta_ct(24.8, 18.2)
+
+## delta_ct
+# Element-wise for lists of replicates.
+delta_ct([24.8, 25.1, 24.6], [18.2, 18.4, 18.1])
+
+## delta_delta_ct
+# The 2^-ddCt fold change of treated against control.
+delta_delta_ct(4.5, 6.6)
+
+## delta_delta_ct
+# Element-wise for lists.
+delta_delta_ct([4.5, 5.0, 6.6], [6.6, 6.6, 6.6])
+
+## pcr_efficiency
+# Efficiency from a 10-fold dilution series; a slope near -3.32 means about 100%.
+pcr_efficiency([15.1, 18.4, 21.8, 25.1, 28.4], [0, -1, -2, -3, -4])
+
+## genorm_stability
+# geNorm M of three candidate reference genes across five samples, most stable first; the table holds Ct values only, one row per gene (0 GAPDH, 1 ACTB, 2 B2M).
+let ct = table({s1: [18.2, 17.1, 21.0], s2: [18.4, 17.3, 22.4], s3: [18.1, 17.0, 20.3], s4: [18.6, 17.6, 22.9], s5: [18.3, 17.2, 21.5]})
+genorm_stability(ct, [0, 1, 2])
+
+## genorm_stability
+# Gene names joined back by row number.
+let genes = ["GAPDH", "ACTB", "B2M"]
+let ct = table({s1: [18.2, 17.1, 21.0], s2: [18.4, 17.3, 22.4], s3: [18.1, 17.0, 20.3], s4: [18.6, 17.6, 22.9], s5: [18.3, 17.2, 21.5]})
+genorm_stability(ct, [0, 1, 2]) |> map(|r| {gene: genes[r.gene_idx], m_score: round(r.m_score, 3)})

@@ -1,0 +1,51 @@
+## checkpoint norun
+# Writes outside the work folder: saves the value as JSON in ~/.biolang/checkpoints/ and passes it on.
+let counts = checkpoint("read-counts", [12, 40, 7])
+sum(counts)
+
+## plan_backend
+# The backend chosen for a capability, with the reason; the note is also appended to .biolang/provenance.json.
+plan_backend("cluster_leiden")
+
+## plan_backend
+# `n_cells` adds warnings when the data looks too large for the chosen backend (the limit depends on the machine's memory).
+let d = plan_backend("cluster_leiden", {n_cells: 500000})
+[d.backend, len(d.warnings) > 0]
+
+## plan_backend
+# `strict` mode prefers a container; where none is available, as here, the reason says so and the backend is native.
+let d = plan_backend("cluster_leiden", {strict: true})
+[d.backend, d.reason]
+
+## provenance
+# The provenance record of a wrapped value (its timestamp left out here, as it changes on every run); nil for any other value.
+let counts = with_provenance([12, 40, 7], {operation: "count_reads", tool: "bl"})
+[remove_key(provenance(counts), "timestamp"), provenance([12, 40, 7])]
+
+## provenance_chain
+# The provenance of a value and its ancestors, newest first, following the parent links.
+let raw = with_provenance([12, 40, 7], {operation: "count_reads"})
+let kept = with_provenance(raw.__value |> filter(|n| n > 10), {operation: "filter_low", parent: raw})
+provenance_chain(kept) |> map(|p| p.operation)
+
+## provenance_log
+# The decisions plan_backend recorded in this folder, oldest first; here only the capability and backend of each.
+plan_backend("cluster_leiden")
+plan_backend("dimreduce_pca")
+provenance_log() |> map(|e| {capability: e.capability, backend: e.backend})
+
+## resume_checkpoint norun
+# Reads outside the work folder: returns the JSON text saved by checkpoint() in ~/.biolang/checkpoints/, or nil.
+let saved = resume_checkpoint("read-counts")
+let counts = if saved == nil { checkpoint("read-counts", [12, 40, 7]) } else { json_parse(saved) }
+sum(counts)
+
+## with_provenance
+# The value wrapped with its provenance; __value holds the data.
+let counts = with_provenance([12, 40, 7], {operation: "count_reads", tool: "bl"})
+[counts.__value, keys(counts.__provenance)]
+
+## with_provenance
+# A string as the metadata is stored as the operation.
+let scaled = with_provenance([0.2, 0.5], "normalize")
+provenance(scaled).operation

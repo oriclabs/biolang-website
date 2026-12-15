@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Hashing</h1>
-<p>11 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>11 builtins of BioLang 1.9.1, 11 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#base64_decode" class="text-violet-400 hover:text-violet-300"><code>base64_decode</code></a></div><div><a href="#base64_encode" class="text-violet-400 hover:text-violet-300"><code>base64_encode</code></a></div><div><a href="#crc32" class="text-violet-400 hover:text-violet-300"><code>crc32</code></a></div><div><a href="#hmac_sha256" class="text-violet-400 hover:text-violet-300"><code>hmac_sha256</code></a></div><div><a href="#md5" class="text-violet-400 hover:text-violet-300"><code>md5</code></a></div><div><a href="#sha1" class="text-violet-400 hover:text-violet-300"><code>sha1</code></a></div><div><a href="#sha256" class="text-violet-400 hover:text-violet-300"><code>sha256</code></a></div><div><a href="#sha512" class="text-violet-400 hover:text-violet-300"><code>sha512</code></a></div><div><a href="#sketch" class="text-violet-400 hover:text-violet-300"><code>sketch</code></a></div><div><a href="#sketch_dist" class="text-violet-400 hover:text-violet-300"><code>sketch_dist</code></a></div><div><a href="#verify_checksum" class="text-violet-400 hover:text-violet-300"><code>verify_checksum</code></a></div></nav>
 <section class="ref-entry" id="base64_decode">
 <h2 class="text-2xl font-bold text-white"><a href="#base64_decode" class="no-underline"><code>base64_decode</code></a></h2>
-<pre><code class="language-biolang">base64_decode(text) → Str</code></pre>
+<pre><code class="language-text">base64_decode(text) → Str</code></pre>
 <p>Decodes standard (padded) Base64 text and returns it as a UTF-8 string; errors on invalid Base64 or non-UTF-8 bytes.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.base64Decode(text)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;base64_decode&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Base64 text back to the original string.</p>
+<pre data-standalone><code class="language-biolang">base64_decode(&quot;QUNHVA==&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>ACGT</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Invalid Base64 is an error.</p>
+<pre data-standalone><code class="language-biolang">try_call(|| base64_decode(&quot;not base64!&quot;)).ok</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>false</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="base64_encode">
 <h2 class="text-2xl font-bold text-white"><a href="#base64_encode" class="no-underline"><code>base64_encode</code></a></h2>
-<pre><code class="language-biolang">base64_encode(text) → Str</code></pre>
+<pre><code class="language-text">base64_encode(text) → Str</code></pre>
 <p>Returns the standard (padded) Base64 encoding of a string's UTF-8 bytes.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -88,10 +101,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.base64Encode(text)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;base64_encode&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The Base64 form of a string.</p>
+<pre data-standalone><code class="language-biolang">base64_encode(&quot;ACGT&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>QUNHVA==</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Encoding and decoding give the text back.</p>
+<pre data-standalone><code class="language-biolang">let header = &quot;@read1 sample=S1&quot;
+base64_decode(base64_encode(header)) == header</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="crc32">
 <h2 class="text-2xl font-bold text-white"><a href="#crc32" class="no-underline"><code>crc32</code></a></h2>
-<pre><code class="language-biolang">crc32(text) → Int</code></pre>
+<pre><code class="language-text">crc32(text) → Int</code></pre>
 <p>Returns the CRC-32 checksum of a string's UTF-8 bytes as a non-negative integer.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -104,10 +131,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.crc32(text)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;crc32&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A CRC-32 checksum as a non-negative integer.</p>
+<pre data-standalone><code class="language-biolang">crc32(&quot;ACGT&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2735644658</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A quick fingerprint to spot changed sequences.</p>
+<pre data-standalone><code class="language-biolang">[crc32(&quot;ATGGCC&quot;), crc32(&quot;ATGGCC&quot;), crc32(&quot;ATGGCA&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[4290963020, 4290963020, 298616672]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="hmac_sha256">
 <h2 class="text-2xl font-bold text-white"><a href="#hmac_sha256" class="no-underline"><code>hmac_sha256</code></a></h2>
-<pre><code class="language-biolang">hmac_sha256(data, key) → Str (hex)</code></pre>
+<pre><code class="language-text">hmac_sha256(data, key) → Str (hex)</code></pre>
 <p>Returns the HMAC-SHA256 of the data string under the key string as lowercase hex.</p>
 <p><strong>Returns</strong>: <code>Str (hex)</code>.</p>
 <table class="ref-calls not-prose">
@@ -120,10 +160,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.hmacSha256(data, key)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;hmac_sha256&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A keyed hash: the same data under another key gives another digest.</p>
+<pre data-standalone><code class="language-biolang">[hmac_sha256(&quot;sample=S1&quot;, &quot;key-one&quot;), hmac_sha256(&quot;sample=S1&quot;, &quot;key-two&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  &quot;bdd73b1cb8b9fc5a5e1765cc6d0e9199705aa06a351e1954011a0ba07fc98d12&quot;,
+  &quot;eb14b0840295c7baa4609d87381c254b1a64c88eae8132f68a99b038c092e488&quot;
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="md5">
 <h2 class="text-2xl font-bold text-white"><a href="#md5" class="no-underline"><code>md5</code></a></h2>
-<pre><code class="language-biolang">md5(text) → Str (hex)</code></pre>
+<pre><code class="language-text">md5(text) → Str (hex)</code></pre>
 <p>Returns the MD5 digest of a string's UTF-8 bytes as 32 lowercase hex characters.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -136,10 +186,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.md5(text)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;md5&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The MD5 digest as 32 hex characters.</p>
+<pre data-standalone><code class="language-biolang">md5(&quot;hello&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>5d41402abc4b2a76b9719d911017c592</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Identical sequences give identical digests, so digests can find duplicates.</p>
+<pre data-standalone><code class="language-biolang">[&quot;ACGTACGT&quot;, &quot;TTGACCA&quot;, &quot;ACGTACGT&quot;] |&gt; map(|s| md5(s)) |&gt; unique() |&gt; len()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sha1">
 <h2 class="text-2xl font-bold text-white"><a href="#sha1" class="no-underline"><code>sha1</code></a></h2>
-<pre><code class="language-biolang">sha1(text) → Str (hex)</code></pre>
+<pre><code class="language-text">sha1(text) → Str (hex)</code></pre>
 <p>Returns the SHA-1 digest of a string's UTF-8 bytes as 40 lowercase hex characters.</p>
 <p><strong>Returns</strong>: <code>Str (hex)</code>.</p>
 <table class="ref-calls not-prose">
@@ -152,10 +215,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sha1(text)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sha1&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The SHA-1 digest as 40 hex characters.</p>
+<pre data-standalone><code class="language-biolang">sha1(&quot;hello&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>aaf4c61ddcc5e8a2dabede0f3b482cd9aea9434d</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sha256">
 <h2 class="text-2xl font-bold text-white"><a href="#sha256" class="no-underline"><code>sha256</code></a></h2>
-<pre><code class="language-biolang">sha256(text) → Str (hex)</code></pre>
+<pre><code class="language-text">sha256(text) → Str (hex)</code></pre>
 <p>Returns the SHA-256 digest of a string's UTF-8 bytes as 64 lowercase hex characters.</p>
 <p><strong>Returns</strong>: <code>Str (hex)</code>.</p>
 <table class="ref-calls not-prose">
@@ -168,10 +238,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sha256(text)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sha256&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The SHA-256 digest as 64 hex characters.</p>
+<pre data-standalone><code class="language-biolang">sha256(&quot;hello&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A short identifier for a sequence: the first 12 hex characters of its digest.</p>
+<pre data-standalone><code class="language-biolang">substr(sha256(&quot;ATGGCCTTAGGACCT&quot;), 0, 12)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>1a94642b5b0d</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sha512">
 <h2 class="text-2xl font-bold text-white"><a href="#sha512" class="no-underline"><code>sha512</code></a></h2>
-<pre><code class="language-biolang">sha512(text) → Str (hex)</code></pre>
+<pre><code class="language-text">sha512(text) → Str (hex)</code></pre>
 <p>Returns the SHA-512 digest of a string's UTF-8 bytes as 128 lowercase hex characters.</p>
 <p><strong>Returns</strong>: <code>Str (hex)</code>.</p>
 <table class="ref-calls not-prose">
@@ -184,10 +267,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sha512(text)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sha512&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The SHA-512 digest; 128 hex characters long.</p>
+<pre data-standalone><code class="language-biolang">let d = sha512(&quot;hello&quot;)
+[len(d), substr(d, 0, 16)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[128, &quot;9b71d224bd62f378&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sketch">
 <h2 class="text-2xl font-bold text-white"><a href="#sketch" class="no-underline"><code>sketch</code></a></h2>
-<pre><code class="language-biolang">sketch(seq, k?, n?) → List[Int]</code></pre>
+<pre><code class="language-text">sketch(seq, k?, n?) → List[Int]</code></pre>
 <p>Returns a MinHash sketch of a string or sequence: the n smallest distinct hashes of its uppercased k-mers (k=21, n=1000 by default); empty if the sequence is shorter than k.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/hash.html#sketch">Hash &amp; Sketching</a>.</p>
@@ -201,10 +292,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sketch(seq, [k, n])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sketch&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A MinHash sketch: the n smallest hashes of the k-mers, here k = 5 and n = 4 (shown as text, as the hashes are 64-bit).</p>
+<pre data-standalone><code class="language-biolang">str(sketch(&quot;ATGCGCGATATCGATCGATCG&quot;, 5, 4))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>[1408833237672991761, 3161954974999657647, 3405571118345538230, 6188496173949580030]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With the defaults (k = 21, n = 1000) a short sequence has one hash per distinct 21-mer, and a sequence shorter than k has none.</p>
+<pre data-standalone><code class="language-biolang">let s = &quot;ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGATCG&quot;
+[len(sketch(s)), len(sketch(&quot;ACGT&quot;))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[21, 0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sketch_dist">
 <h2 class="text-2xl font-bold text-white"><a href="#sketch_dist" class="no-underline"><code>sketch_dist</code></a></h2>
-<pre><code class="language-biolang">sketch_dist(a, b) → Float</code></pre>
+<pre><code class="language-text">sketch_dist(a, b) → Float</code></pre>
 <p>Returns the Jaccard distance (1 - shared/union, 0 identical to 1 disjoint) between two MinHash sketches from sketch().</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -217,10 +322,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sketchDist(a, b)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sketch_dist&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">0 for identical sequences; it grows as the sequences differ.</p>
+<pre data-standalone><code class="language-biolang">let a = sketch(&quot;ATGCGCGATATCGATCGATCGTAGCTAGC&quot;, 5, 50)
+let b = sketch(&quot;ATGCGCGATATCGTTTTATCGTAGCTAGC&quot;, 5, 50)
+[sketch_dist(a, a), sketch_dist(a, b)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.0, 0.37037037037037035]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="verify_checksum">
 <h2 class="text-2xl font-bold text-white"><a href="#verify_checksum" class="no-underline"><code>verify_checksum</code></a></h2>
-<pre><code class="language-biolang">verify_checksum(path, expected) → Bool</code></pre>
+<pre><code class="language-text">verify_checksum(path, expected) → Bool</code></pre>
 <p>Hashes a file and returns true if it matches the expected hex digest, picking MD5, SHA-1, SHA-256 or SHA-512 from the digest length (case-insensitive).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/hash.html#verify_checksum">Hash &amp; Sketching</a>.</p>
@@ -234,6 +348,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.verifyChecksum(path, expected)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;verify_checksum&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The digest length picks the algorithm: an MD5 digest here.</p>
+<pre data-standalone><code class="language-biolang">write_text(&quot;ref.fa&quot;, &quot;&gt;seq1\nACGT\n&quot;)
+verify_checksum(&quot;ref.fa&quot;, md5(&quot;&gt;seq1\nACGT\n&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">SHA-256 in upper case matches too; a digest of other content does not.</p>
+<pre data-standalone><code class="language-biolang">write_text(&quot;ref.fa&quot;, &quot;&gt;seq1\nACGT\n&quot;)
+[verify_checksum(&quot;ref.fa&quot;, upper(sha256(&quot;&gt;seq1\nACGT\n&quot;))), verify_checksum(&quot;ref.fa&quot;, sha256(&quot;&gt;seq1\nACGA\n&quot;))]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
       </article>
     </main>

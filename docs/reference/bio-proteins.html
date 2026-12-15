@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Proteins, structures and mass spectrometry</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <strong>Proteins, structures and mass spectrometry</strong>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>19 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>19 builtins of BioLang 1.9.1, 19 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#amino_acid_masses" class="text-violet-400 hover:text-violet-300"><code>amino_acid_masses</code></a></div><div><a href="#backbone_angles" class="text-violet-400 hover:text-violet-300"><code>backbone_angles</code></a></div><div><a href="#cyclic_spectrum" class="text-violet-400 hover:text-violet-300"><code>cyclic_spectrum</code></a></div><div><a href="#dihedral" class="text-violet-400 hover:text-violet-300"><code>dihedral</code></a></div><div><a href="#impute_minvalue" class="text-violet-400 hover:text-violet-300"><code>impute_minvalue</code></a></div><div><a href="#isotope_correct" class="text-violet-400 hover:text-violet-300"><code>isotope_correct</code></a></div><div><a href="#linear_spectrum" class="text-violet-400 hover:text-violet-300"><code>linear_spectrum</code></a></div><div><a href="#mz_match" class="text-violet-400 hover:text-violet-300"><code>mz_match</code></a></div><div><a href="#peptide_mass" class="text-violet-400 hover:text-violet-300"><code>peptide_mass</code></a></div><div><a href="#plddt" class="text-violet-400 hover:text-violet-300"><code>plddt</code></a></div><div><a href="#protein_properties" class="text-violet-400 hover:text-violet-300"><code>protein_properties</code></a></div><div><a href="#protein_ttest" class="text-violet-400 hover:text-violet-300"><code>protein_ttest</code></a></div><div><a href="#rmsd" class="text-violet-400 hover:text-violet-300"><code>rmsd</code></a></div><div><a href="#secondary_structure" class="text-violet-400 hover:text-violet-300"><code>secondary_structure</code></a></div><div><a href="#solvent_accessibility" class="text-violet-400 hover:text-violet-300"><code>solvent_accessibility</code></a></div><div><a href="#spectrum_convolution" class="text-violet-400 hover:text-violet-300"><code>spectrum_convolution</code></a></div><div><a href="#spectrum_score" class="text-violet-400 hover:text-violet-300"><code>spectrum_score</code></a></div><div><a href="#superpose" class="text-violet-400 hover:text-violet-300"><code>superpose</code></a></div><div><a href="#torsion_angles" class="text-violet-400 hover:text-violet-300"><code>torsion_angles</code></a></div></nav>
 <section class="ref-entry" id="amino_acid_masses">
 <h2 class="text-2xl font-bold text-white"><a href="#amino_acid_masses" class="no-underline"><code>amino_acid_masses</code></a></h2>
-<pre><code class="language-biolang">amino_acid_masses() → List[Int]</code></pre>
+<pre><code class="language-text">amino_acid_masses() → List[Int]</code></pre>
 <p>Returns the 18 distinct integer amino acid residue masses in daltons, sorted (I/L and K/Q share a mass).</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.aminoAcidMasses()</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;amino_acid_masses&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The 18 distinct integer residue masses.</p>
+<pre data-standalone><code class="language-biolang">amino_acid_masses()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[57, 71, 87, 97, 99, 101, 103, 113, 114, 115, 128, 129, … 6 more]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="backbone_angles">
 <h2 class="text-2xl font-bold text-white"><a href="#backbone_angles" class="no-underline"><code>backbone_angles</code></a></h2>
-<pre><code class="language-biolang">backbone_angles(atoms) → Table</code></pre>
+<pre><code class="language-text">backbone_angles(atoms) → Table</code></pre>
 <p>Returns the phi and psi backbone dihedral angles in degrees for each residue of a structure table (read_structure, pdb_parse), as chain, resseq, phi, psi; NaN at chain ends and at gaps. torsion_angles() adds omega and the side chains.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html">Protein Structures</a>.</p>
@@ -90,10 +97,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.backboneAngles(atoms)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;backbone_angles&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Phi and psi per residue of an ideal peptide: a helix (-57, -47), a turn, then a strand (-120, 130).</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; backbone_angles()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 16 rows x 4 cols
+ chain | resseq | phi                 | psi                
+ &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt;               | &lt;dbl&gt;              
+ ------+--------+---------------------+--------------------
+ A     | 1      | NaN                 | -47.00625881771902 
+ A     | 2      | -57.00776306584266  | -46.966656626817006
+ A     | 3      | -57.03885616941441  | -46.98719884463063 
+ A     | 4      | -56.98805209158185  | -47.01509960027766 
+ A     | 5      | -56.96246431968422  | -47.02949115046909 
+ A     | 6      | -57.00976144593923  | -46.9840184516128  
+ A     | 7      | -57.041907600835465 | -46.99280828401235 
+ A     | 8      | -56.96118696656136  | -47.04301977280233 
+ A     | 9      | -57.00286024775595  | -46.94470678237913 
+ A     | 10     | -80.07962415728359  | 80.05052588189176  
+ A     | 11     | -120.03773780396834 | 130.02923195690403 
+ A     | 12     | -120.00869153156448 | 130.0186979138053  
+ A     | 13     | -120.00184094560956 | 129.97725325907032 
+ A     | 14     | -119.99459203150839 | 129.96805293091555 
+ A     | 15     | -120.02807481803468 | 130.02785316866706 
+ A     | 16     | -120.02695065003351 | NaN                
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cyclic_spectrum">
 <h2 class="text-2xl font-bold text-white"><a href="#cyclic_spectrum" class="no-underline"><code>cyclic_spectrum</code></a></h2>
-<pre><code class="language-biolang">cyclic_spectrum(peptide) → List[Int]</code></pre>
+<pre><code class="language-text">cyclic_spectrum(peptide) → List[Int]</code></pre>
 <p>Returns the sorted integer masses of every contiguous subpeptide of a cyclic peptide, including pieces that wrap around, plus 0 and the full mass; the peptide is a letter string or a list of masses.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -106,10 +140,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cyclicSpectrum(peptide)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cyclic_spectrum&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A cyclic peptide also has pieces that wrap around.</p>
+<pre data-standalone><code class="language-biolang">cyclic_spectrum(&quot;NQEL&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0, 113, 114, 128, 129, 227, 242, 242, 257, 355, 356, 370, … 2 more]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="dihedral">
 <h2 class="text-2xl font-bold text-white"><a href="#dihedral" class="no-underline"><code>dihedral</code></a></h2>
-<pre><code class="language-biolang">dihedral(a, b, c, d) → Float</code></pre>
+<pre><code class="language-text">dihedral(a, b, c, d) → Float</code></pre>
 <p>Returns the dihedral angle in degrees, from -180 to 180, of four points [x, y, z]: positive when, seen along the middle pair, the last is turned clockwise from the first. NaN when three of them are on a line.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html">Protein Structures</a>.</p>
@@ -123,10 +164,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dihedral(a, b, c, d)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;dihedral&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The dihedral of four points: 90 degrees here.</p>
+<pre data-standalone><code class="language-biolang">dihedral([1, 0, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>90.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A trans arrangement gives 180.</p>
+<pre data-standalone><code class="language-biolang">dihedral([1, 0, 0], [0, 0, 0], [0, 0, 1], [-1, 0, 1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>180.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="impute_minvalue">
 <h2 class="text-2xl font-bold text-white"><a href="#impute_minvalue" class="no-underline"><code>impute_minvalue</code></a></h2>
-<pre><code class="language-biolang">impute_minvalue(matrix, fraction=0.5) → List[List[Float]]</code></pre>
+<pre><code class="language-text">impute_minvalue(matrix, fraction=0.5) → List[List[Float]]</code></pre>
 <p>Replaces zeros (missing intensities) in each column of a matrix or table's numeric columns with fraction (default 0.5) times that column's smallest positive value and returns the matrix as a list of rows.</p>
 <p><strong>Returns</strong>: <code>List[List[Float]]</code>.</p>
 <table class="ref-calls not-prose">
@@ -139,10 +193,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.imputeMinvalue(matrix, [fraction])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;impute_minvalue&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Zeros replaced by half the smallest positive value of their column.</p>
+<pre data-standalone><code class="language-biolang">impute_minvalue([[1200.0, 0.0, 800.0], [0.0, 450.0, 900.0], [1500.0, 500.0, 0.0]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[1200.0, 225.0, 800.0], [600.0, 450.0, 900.0], [1500.0, 500.0, 400.0]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A <code>fraction</code> of 0.2 instead.</p>
+<pre data-standalone><code class="language-biolang">impute_minvalue(table({s1: [1200.0, 0.0, 1500.0], s2: [0.0, 450.0, 500.0]}), 0.2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[1200.0, 90.0], [240.0, 450.0], [1500.0, 500.0]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="isotope_correct">
 <h2 class="text-2xl font-bold text-white"><a href="#isotope_correct" class="no-underline"><code>isotope_correct</code></a></h2>
-<pre><code class="language-biolang">isotope_correct(intensities, n_carbons) → List[Float]</code></pre>
+<pre><code class="language-text">isotope_correct(intensities, n_carbons) → List[Float]</code></pre>
 <p>Corrects an M+0, M+1, M+2, ... isotopologue intensity list for natural 13C abundance (1.109%) given the number of carbons, returning non-negative corrected intensities.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -155,10 +222,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isotopeCorrect(intensities, nCarbons)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;isotope_correct&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">M+0, M+1, M+2 intensities of a 6-carbon compound corrected for natural 13C.</p>
+<pre data-standalone><code class="language-biolang">isotope_correct([1000.0, 300.0, 120.0], 6)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1069.2010796634331, 246.05845206618486, 109.8576975404402]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="linear_spectrum">
 <h2 class="text-2xl font-bold text-white"><a href="#linear_spectrum" class="no-underline"><code>linear_spectrum</code></a></h2>
-<pre><code class="language-biolang">linear_spectrum(peptide) → List[Int]</code></pre>
+<pre><code class="language-text">linear_spectrum(peptide) → List[Int]</code></pre>
 <p>Returns the sorted integer masses of every contiguous subpeptide of a linear peptide, plus 0 and the full mass; the peptide is a letter string or a list of masses.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -171,10 +245,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.linearSpectrum(peptide)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;linear_spectrum&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Masses of every contiguous piece of a linear peptide, with 0 and the whole.</p>
+<pre data-standalone><code class="language-biolang">linear_spectrum(&quot;NQEL&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0, 113, 114, 128, 129, 242, 242, 257, 370, 371, 484]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mz_match">
 <h2 class="text-2xl font-bold text-white"><a href="#mz_match" class="no-underline"><code>mz_match</code></a></h2>
-<pre><code class="language-biolang">mz_match(observed_mz, database, ppm_tol=5.0) → Table</code></pre>
+<pre><code class="language-text">mz_match(observed_mz, database, ppm_tol=5.0) → Table</code></pre>
 <p>Returns the rows of a database table (needs an exact_mz column) whose mass lies within ppm_tol (default 5 ppm) of observed_mz, with an added ppm_error column.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -187,10 +268,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mzMatch(observedMz, database, [ppmTol])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mz_match&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Database rows within 5 ppm of an observed m/z, with the error.</p>
+<pre data-standalone><code class="language-biolang">let db = table({name: [&quot;glucose&quot;, &quot;fructose&quot;, &quot;citrate&quot;, &quot;lactate&quot;], formula: [&quot;C6H12O6&quot;, &quot;C6H12O6&quot;, &quot;C6H8O7&quot;, &quot;C3H6O3&quot;], exact_mz: [179.0561, 179.0561, 191.0197, 89.0244]})
+mz_match(179.0565, db)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ name     | formula | exact_mz | ppm_error         
+ &lt;str&gt;    | &lt;str&gt;   | &lt;dbl&gt;    | &lt;dbl&gt;             
+ ---------+---------+----------+-------------------
+ glucose  | C6H12O6 | 179.0561 | 2.2339367383366366
+ fructose | C6H12O6 | 179.0561 | 2.2339367383366366
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A wider tolerance of 50 ppm.</p>
+<pre data-standalone><code class="language-biolang">let db = table({name: [&quot;glucose&quot;, &quot;citrate&quot;, &quot;lactate&quot;], exact_mz: [179.0561, 191.0197, 89.0244]})
+mz_match(191.0290, db, 50.0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 3 cols
+ name    | exact_mz | ppm_error        
+ &lt;str&gt;   | &lt;dbl&gt;    | &lt;dbl&gt;            
+ --------+----------+------------------
+ citrate | 191.0197 | 48.68607792806757
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="peptide_mass">
 <h2 class="text-2xl font-bold text-white"><a href="#peptide_mass" class="no-underline"><code>peptide_mass</code></a></h2>
-<pre><code class="language-biolang">peptide_mass(peptide) → Int</code></pre>
+<pre><code class="language-text">peptide_mass(peptide) → Int</code></pre>
 <p>Returns the total integer residue mass of a peptide given as a letter string or a list of masses.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -203,10 +310,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.peptideMass(peptide)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;peptide_mass&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The integer residue mass of a peptide.</p>
+<pre data-standalone><code class="language-biolang">peptide_mass(&quot;NQEL&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>484</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of residue masses works too.</p>
+<pre data-standalone><code class="language-biolang">peptide_mass([114, 128, 129, 113])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>484</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="plddt">
 <h2 class="text-2xl font-bold text-white"><a href="#plddt" class="no-underline"><code>plddt</code></a></h2>
-<pre><code class="language-biolang">plddt(atoms) → Table</code></pre>
+<pre><code class="language-text">plddt(atoms) → Table</code></pre>
 <p>Returns AlphaFold's confidence per residue, 0 to 100, from the bfactor column of a structure table of a predicted model: plddt, and band, which is very high (90 and up), confident (70), low (50) or very low. The value is that of the alpha carbon. In an experimental structure the column holds B factors, which say something else.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html#plddt">Protein Structures</a>.</p>
@@ -220,10 +340,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.plddt(atoms)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;plddt&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Confidence per residue from the bfactor column, with its band.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; plddt()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 16 rows x 5 cols
+ chain | resseq | resname | plddt | band     
+ &lt;str&gt; | &lt;int&gt;  | &lt;str&gt;   | &lt;dbl&gt; | &lt;str&gt;    
+ ------+--------+---------+-------+----------
+ A     | 1      | ALA     | 91.2  | very high
+ A     | 2      | GLU     | 94.5  | very high
+ A     | 3      | GLU     | 95.1  | very high
+ A     | 4      | LEU     | 96.0  | very high
+ A     | 5      | LEU     | 96.3  | very high
+ A     | 6      | LYS     | 95.8  | very high
+ A     | 7      | LYS     | 94.9  | very high
+ A     | 8      | LEU     | 93.1  | very high
+ A     | 9      | ALA     | 88.4  | confident
+ A     | 10     | GLY     | 62.7  | low      
+ A     | 11     | SER     | 71.5  | confident
+ A     | 12     | VAL     | 82.0  | confident
+ A     | 13     | THR     | 85.3  | confident
+ A     | 14     | VAL     | 84.1  | confident
+ A     | 15     | LYS     | 79.6  | confident
+ A     | 16     | VAL     | 55.2  | low      
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The residues at 70 or above.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; plddt() |&gt; filter(|r| r.plddt &gt;= 70) |&gt; nrow()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>14</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="protein_properties">
 <h2 class="text-2xl font-bold text-white"><a href="#protein_properties" class="no-underline"><code>protein_properties</code></a></h2>
-<pre><code class="language-biolang">protein_properties(seq, {ph, flexibility}?) → Record{length, molecular_weight, isoelectric_point, charge, gravy, aromaticity, instability_index, extinction_reduced, extinction_cystines, helix, turn, sheet}</code></pre>
+<pre><code class="language-text">protein_properties(seq, {ph, flexibility}?) → Record{length, molecular_weight, isoelectric_point, charge, gravy, aromaticity, instability_index, extinction_reduced, extinction_cystines, helix, turn, sheet}</code></pre>
 <p>Returns what ExPASy's ProtParam reports for a protein: length, molecular_weight (average, in daltons), isoelectric_point, charge at pH 7 or {ph: ...}, gravy (mean hydropathy), aromaticity, instability_index (above 40 suggests an unstable protein), extinction_reduced and extinction_cystines (per M per cm at 280 nm, without and with disulfide bonds), and helix, turn and sheet (the fractions of residues that favour each; L counts for both helix and sheet). {flexibility: true} adds a list of Vihinen's flexibility over windows of nine, one for each residue from the fifth to the fifth from last (Biopython's flexibility() weights the wrong residue most and leaves out the last window; its protein_scale() agrees). Only the twenty standard amino acids have values, so any other letter is an error; a final * is left out.</p>
 <p><strong>Options</strong>: <code>ph</code>, <code>flexibility</code>.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -238,10 +391,58 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.proteinProperties(seq, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;protein_properties&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">What ProtParam reports for the start of human beta-globin.</p>
+<pre data-standalone><code class="language-biolang">protein_properties(protein&quot;MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLS&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  aromaticity: 0.12,
+  charge: -3.399194295255332,
+  extinction_cystines: 12490,
+  extinction_reduced: 12490,
+  gravy: 0.07199999999999986,
+  helix: 0.34,
+  instability_index: 13.341999999999999,
+  isoelectric_point: 4.75003181308534,
+  length: 50,
+  molecular_weight: 5580.284399999999,
+  sheet: 0.44,
+  turn: 0.26
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>ph</code> sets the pH at which the charge is given.</p>
+<pre data-standalone><code class="language-biolang">let seq = protein&quot;MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLS&quot;
+[3.0, 7.0, 10.0] |&gt; map(|ph| {ph: ph, charge: round(protein_properties(seq, {ph: ph}).charge, 2)})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{charge: 5.44, ph: 3.0}, {charge: -3.4, ph: 7.0}, {charge: -5.52, ph: 10.0}]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>flexibility: true</code> adds Vihinen's flexibility per window of nine.</p>
+<pre data-standalone><code class="language-biolang">let p = protein_properties(protein&quot;MKTAYIAKQRQISFVKSHFSRQ&quot;, {flexibility: true})
+p.flexibility |&gt; map(|x| round(x, 3))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  0.987,
+  0.991,
+  0.998,
+  1.008,
+  1.013,
+  1.011,
+  1.004,
+  0.997,
+  0.994,
+  0.989,
+  0.988,
+  0.995,
+  … 2 more
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="protein_ttest">
 <h2 class="text-2xl font-bold text-white"><a href="#protein_ttest" class="no-underline"><code>protein_ttest</code></a></h2>
-<pre><code class="language-biolang">protein_ttest(matrix, group_a, group_b, logged=false) → Table</code></pre>
+<pre><code class="language-text">protein_ttest(matrix, group_a, group_b, logged=false) → Table</code></pre>
 <p>Runs a Welch t-test per protein (row) between two lists of 0-based sample column indices and returns protein_idx, mean_a, mean_b, log2fc, t_stat, p_value; logged=true takes log2fc as mean_a - mean_b.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -254,10 +455,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.proteinTtest(matrix, groupA, groupB, [logged])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;protein_ttest&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Welch t-tests per protein between columns 0-2 and 3-5.</p>
+<pre data-standalone><code class="language-biolang">let m = [[20.1, 20.3, 19.9, 22.0, 22.4, 21.8], [18.0, 18.2, 17.9, 18.1, 17.8, 18.3], [25.5, 25.1, 25.7, 23.0, 23.4, 22.9]]
+protein_ttest(m, [0, 1, 2], [3, 4, 5], true)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 6 cols
+ protein_idx | mean_a             | mean_b             | log2fc               | t_stat               | p_value              
+ &lt;int&gt;       | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;                | &lt;dbl&gt;                | &lt;dbl&gt;                
+ ------------+--------------------+--------------------+----------------------+----------------------+----------------------
+ 0           | 20.1               | 22.066666666666666 | -1.966666666666665   | -9.32871909749672    | 0.0014486534971570504
+ 1           | 18.033333333333335 | 18.066666666666666 | -0.03333333333333144 | -0.19611613513817278 | 0.8559928237115113   
+ 2           | 25.433333333333334 | 23.099999999999998 | 2.3333333333333357   | 10.000000000000034   | 0.0006215798621308287
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Without <code>logged</code>, log2fc is the log2 of the ratio of means.</p>
+<pre data-standalone><code class="language-biolang">let m = [[1000.0, 1100.0, 950.0, 4000.0, 4300.0, 3900.0], [500.0, 520.0, 480.0, 510.0, 495.0, 505.0]]
+protein_ttest(m, [0, 1, 2], [3, 4, 5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 6 cols
+ protein_idx | mean_a             | mean_b             | log2fc                | t_stat              | p_value              
+ &lt;int&gt;       | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;                 | &lt;dbl&gt;               | &lt;dbl&gt;                
+ ------------+--------------------+--------------------+-----------------------+---------------------+----------------------
+ 0           | 1016.6666666666666 | 4066.6666666666665 | -2.0                  | -23.824570709490768 | 0.0004827887652577741
+ 1           | 500.0              | 503.3333333333333  | -0.009586048829197917 | -0.2696799449852953 | 0.8075654177608856   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="rmsd">
 <h2 class="text-2xl font-bold text-white"><a href="#rmsd" class="no-underline"><code>rmsd</code></a></h2>
-<pre><code class="language-biolang">rmsd(coords_a, coords_b) → Float</code></pre>
+<pre><code class="language-text">rmsd(coords_a, coords_b) → Float</code></pre>
 <p>Returns the RMSD between two equal-length coordinate sets after optimal superposition (centring plus Kabsch rotation); each is a list of [x, y, z] or a table with x, y, z columns.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html">Protein Structures</a>.</p>
@@ -271,10 +500,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.rmsd(coordsA, coordsB)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;rmsd&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">RMSD after the best superposition; a moved copy gives 0.</p>
+<pre data-standalone><code class="language-biolang">let a = [[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [1.5, 1.5, 0.0], [0.0, 1.5, 1.0]]
+let b = a |&gt; map(|p| [p[0] + 5.0, p[1] - 2.0, p[2] + 1.0])
+round(rmsd(a, b), 6)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Small differences after superposition.</p>
+<pre data-standalone><code class="language-biolang">rmsd([[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [1.5, 1.5, 0.0], [0.0, 1.5, 1.0]], [[0.1, 0.0, 0.0], [1.4, 0.1, 0.0], [1.6, 1.5, 0.1], [0.0, 1.4, 0.9]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.1156520629834495</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="secondary_structure">
 <h2 class="text-2xl font-bold text-white"><a href="#secondary_structure" class="no-underline"><code>secondary_structure</code></a></h2>
-<pre><code class="language-biolang">secondary_structure(atoms) → Table</code></pre>
+<pre><code class="language-text">secondary_structure(atoms) → Table</code></pre>
 <p>Assigns H (helix), E (strand) or C (coil) per CA atom from CA-CA distance patterns in a pdb_parse table or coordinate list and returns residue (0-based) and ss columns.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html">Protein Structures</a>.</p>
@@ -288,10 +532,44 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.secondaryStructure(atoms)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;secondary_structure&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">H, E or C per alpha carbon, from CA-CA distances.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; secondary_structure()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 16 rows x 2 cols
+ residue | ss   
+ &lt;int&gt;   | &lt;str&gt;
+ --------+------
+ 0       | H    
+ 1       | H    
+ 2       | H    
+ 3       | H    
+ 4       | H    
+ 5       | H    
+ 6       | H    
+ 7       | H    
+ 8       | H    
+ 9       | H    
+ 10      | E    
+ 11      | E    
+ 12      | E    
+ 13      | E    
+ 14      | E    
+ 15      | E    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of CA coordinates works too.</p>
+<pre data-standalone><code class="language-biolang">let ca = read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; filter(|a| a.atom == &quot;CA&quot;) |&gt; map(|a| [a.x, a.y, a.z])
+secondary_structure(ca) |&gt; col(&quot;ss&quot;) |&gt; join(&quot;&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>HHHHHHHHHHEEEEEE</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="solvent_accessibility">
 <h2 class="text-2xl font-bold text-white"><a href="#solvent_accessibility" class="no-underline"><code>solvent_accessibility</code></a></h2>
-<pre><code class="language-biolang">solvent_accessibility(atoms, {level, probe, points, hetero, hydrogens, radii}?) → Table</code></pre>
+<pre><code class="language-text">solvent_accessibility(atoms, {level, probe, points, hetero, hydrogens, radii}?) → Table</code></pre>
 <p>Returns the solvent-accessible surface in square Angstrom of each residue of a structure table (Shrake and Rupley's method with Bondi's radii): sasa, and relative, the share of the most that residue can show (Tien 2013; nil for other than the 20 amino acids). Waters, hydrogens and other HETATM atoms are left out.</p>
 <p>Options: level (&quot;residue&quot; or &quot;atom&quot;, which adds sasa to the atoms), probe (1.4), points per atom (960), hetero and hydrogens (true to take them in), radii ({FE: 1.5}) for elements without one. Each model is worked out alone.</p>
 <p><strong>Options</strong>: <code>level</code>, <code>probe</code>, <code>points</code>, <code>hetero</code>, <code>hydrogens</code>, <code>radii</code>.</p>
@@ -307,10 +585,79 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.solventAccessibility(atoms, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;solvent_accessibility&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Accessible surface per residue and its share of the most that residue can show.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; solvent_accessibility()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 16 rows x 5 cols
+ chain | resseq | resname | sasa               | relative           
+ &lt;str&gt; | &lt;int&gt;  | &lt;str&gt;   | &lt;dbl&gt;              | &lt;dbl&gt;              
+ ------+--------+---------+--------------------+--------------------
+ A     | 1      | ALA     | 121.46898356467779 | 0.9416200276331611 
+ A     | 2      | GLU     | 84.14690996392085  | 0.377340403425654  
+ A     | 3      | GLU     | 81.98251625021486  | 0.3676346020189007 
+ A     | 4      | LEU     | 70.63068404673656  | 0.3513964380434655 
+ A     | 5      | LEU     | 64.37925238730313  | 0.32029478799653294
+ A     | 6      | LYS     | 65.20307746484174  | 0.2762842265459396 
+ A     | 7      | LYS     | 60.006232644325536 | 0.2542636976454472 
+ A     | 8      | LEU     | 73.72987828947228  | 0.3668153148729964 
+ A     | 9      | ALA     | 88.84497459080211  | 0.6887207332620319 
+ A     | 10     | GLY     | 44.984977024555384 | 0.43254785600534024
+ A     | 11     | SER     | 96.91632302047847  | 0.6252666001321192 
+ A     | 12     | VAL     | 88.36918300140982  | 0.5078688678241944 
+ A     | 13     | THR     | 92.90204305161123  | 0.5401281572768095 
+ A     | 14     | VAL     | 93.12526368162429  | 0.5352026648369212 
+ A     | 15     | LYS     | 93.7921792960855   | 0.39742448854273515
+ A     | 16     | VAL     | 148.42156171482577 | 0.8529974811196883 
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>level: &quot;atom&quot;</code> gives each atom its own surface; fewer <code>points</code> is faster.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; solvent_accessibility({level: &quot;atom&quot;, points: 100}) |&gt; head(6)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 12 cols
+ record | serial | atom  | resname | chain | resseq | x     | y      | z      | bfactor | element | sasa              
+ &lt;str&gt;  | &lt;int&gt;  | &lt;str&gt; | &lt;str&gt;   | &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt; | &lt;dbl&gt;  | &lt;dbl&gt;  | &lt;dbl&gt;   | &lt;str&gt;   | &lt;dbl&gt;             
+ -------+--------+-------+---------+-------+--------+-------+--------+--------+---------+---------+-------------------
+ ATOM   | 1      | N     | ALA     | A     | 1      | 0.0   | 0.0    | 0.0    | 91.2    | N       | 44.837124511298896
+ ATOM   | 2      | CA    | ALA     | A     | 1      | 1.458 | 0.0    | 0.0    | 91.2    | C       | 16.906795024558825
+ ATOM   | 3      | C     | ALA     | A     | 1      | 2.009 | 1.422  | 0.0    | 91.2    | C       | 2.415256432079832 
+ ATOM   | 4      | O     | ALA     | A     | 1      | 2.91  | 1.743  | 0.776  | 91.2    | O       | 6.428754144376322 
+ ATOM   | 5      | CB    | ALA     | A     | 1      | 1.994 | -0.772 | 1.207  | 91.2    | C       | 53.13564150575631 
+ ATOM   | 6      | N     | GLU     | A     | 2      | 1.463 | 2.263  | -0.872 | 94.5    | N       | 14.216649235289895
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A larger <code>probe</code> radius.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; solvent_accessibility({probe: 2.0, points: 200}) |&gt; select(&quot;resseq&quot;, &quot;resname&quot;, &quot;sasa&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 16 rows x 3 cols
+ resseq | resname | sasa              
+ &lt;int&gt;  | &lt;str&gt;   | &lt;dbl&gt;             
+ -------+---------+-------------------
+ 1      | ALA     | 149.35225094626952
+ 2      | GLU     | 98.29126696346145 
+ 3      | GLU     | 89.14441313838455 
+ 4      | LEU     | 77.37537873950646 
+ 5      | LEU     | 69.96218768757186 
+ 6      | LYS     | 75.82005161493785 
+ 7      | LYS     | 64.10432376020587 
+ 8      | LEU     | 83.52351326169352 
+ 9      | ALA     | 106.9985742771893 
+ 10     | GLY     | 46.19270917495228 
+ 11     | SER     | 105.83621641128761
+ 12     | VAL     | 99.01209283145701 
+ 13     | THR     | 104.85493366275354
+ 14     | VAL     | 108.99246145301375
+ 15     | LYS     | 105.56511581483875
+ 16     | VAL     | 185.72184077834785
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="spectrum_convolution">
 <h2 class="text-2xl font-bold text-white"><a href="#spectrum_convolution" class="no-underline"><code>spectrum_convolution</code></a></h2>
-<pre><code class="language-biolang">spectrum_convolution(spectrum) → List[Int]</code></pre>
+<pre><code class="language-text">spectrum_convolution(spectrum) → List[Int]</code></pre>
 <p>Returns every positive pairwise difference between the masses of a spectrum, sorted, with repeats kept.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -323,10 +670,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.spectrumConvolution(spectrum)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;spectrum_convolution&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Every positive difference between masses of a spectrum.</p>
+<pre data-standalone><code class="language-biolang">spectrum_convolution([0, 137, 186, 323])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[49, 137, 137, 186, 186, 323]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="spectrum_score">
 <h2 class="text-2xl font-bold text-white"><a href="#spectrum_score" class="no-underline"><code>spectrum_score</code></a></h2>
-<pre><code class="language-biolang">spectrum_score(theoretical, observed) → Int</code></pre>
+<pre><code class="language-text">spectrum_score(theoretical, observed) → Int</code></pre>
 <p>Returns the number of masses shared by two spectra, counting multiplicity; either may be a list of masses or a peptide string.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -339,10 +693,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.spectrumScore(theoretical, observed)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;spectrum_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Masses two spectra share, counting repeats.</p>
+<pre data-standalone><code class="language-biolang">spectrum_score(cyclic_spectrum(&quot;NQEL&quot;), [0, 99, 113, 114, 128, 227, 257, 299, 355, 356, 370, 371, 484])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>11</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A peptide string is taken as its cyclic spectrum.</p>
+<pre data-standalone><code class="language-biolang">spectrum_score(&quot;NQEL&quot;, cyclic_spectrum(&quot;NQEL&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>4</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="superpose">
 <h2 class="text-2xl font-bold text-white"><a href="#superpose" class="no-underline"><code>superpose</code></a></h2>
-<pre><code class="language-biolang">superpose(mobile, target, {pair}?) → Record{rmsd, pairs, left_out, rotation, translation}</code></pre>
+<pre><code class="language-text">superpose(mobile, target, {pair}?) → Record{rmsd, pairs, left_out, rotation, translation}</code></pre>
 <p>Moves one set of points onto another as a rigid body so that the root mean square distance is least. Returns rmsd, pairs, rotation (three rows) and translation; transform_coords() applies them. Points are lists of [x, y, z] or structure tables, paired in order; {pair: &quot;residue&quot;} pairs the atoms both tables have by chain, residue number and atom name, and left_out counts the others of each. Never a mirror image.</p>
 <p><strong>Options</strong>: <code>pair</code>.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -357,10 +724,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.superpose(mobile, target, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;superpose&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The rotation and translation that move one set of points onto another.</p>
+<pre data-standalone><code class="language-biolang">let fit = superpose([[0, 0, 0], [1, 0, 0], [0, 2, 0]], [[5, 5, 5], [5, 6, 5], [3, 5, 5]])
+fit</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  left_out: [0, 0],
+  pairs: 3,
+  rmsd: 0.00000000000000025639502485114184,
+  rotation: [
+    [0.0, -1.0000000000000002, 0.0],
+    [1.0000000000000002, 0.0, 0.0],
+    [0.0, 0.0, 1.0000000000000002]
+  ],
+  translation: [5.0, 5.0, 5.0]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Structure tables paired by chain, residue and atom name with <code>pair: &quot;residue&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">let model = read_structure(&quot;bio-proteins-peptide.pdb&quot;)
+let part = model |&gt; filter(|a| a.resseq &lt;= 9)
+let fit = superpose(part, model, {pair: &quot;residue&quot;})
+[round(fit.rmsd, 6), fit.pairs, fit.left_out]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.0, 45, [0, 35]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="torsion_angles">
 <h2 class="text-2xl font-bold text-white"><a href="#torsion_angles" class="no-underline"><code>torsion_angles</code></a></h2>
-<pre><code class="language-biolang">torsion_angles(atoms) → Table</code></pre>
+<pre><code class="language-text">torsion_angles(atoms) → Table</code></pre>
 <p>Returns the torsion angles in degrees of each residue of a structure table: phi, psi, omega (about the bond to the next residue) and chi1 to chi5 of the side chain, with the residue's chain, number and name. NaN where an atom is missing, the residue has no such angle, or the chain has a gap. Give it one alternate location.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/structures.html#torsion_angles">Protein Structures</a>.</p>
@@ -374,6 +768,33 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.torsionAngles(atoms)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;torsion_angles&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Phi, psi, omega and the side-chain chi angles; this peptide has only CB atoms beyond the backbone, except serine's OG.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-proteins-peptide.pdb&quot;) |&gt; torsion_angles() |&gt; select(&quot;resseq&quot;, &quot;resname&quot;, &quot;phi&quot;, &quot;psi&quot;, &quot;omega&quot;, &quot;chi1&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 16 rows x 6 cols
+ resseq | resname | phi                 | psi                 | omega               | chi1              
+ &lt;int&gt;  | &lt;str&gt;   | &lt;dbl&gt;               | &lt;dbl&gt;               | &lt;dbl&gt;               | &lt;dbl&gt;             
+ -------+---------+---------------------+---------------------+---------------------+-------------------
+ 1      | ALA     | NaN                 | -47.00625881771902  | -179.9827651551345  | NaN               
+ 2      | GLU     | -57.00776306584266  | -46.966656626817006 | 179.98199931765373  | NaN               
+ 3      | GLU     | -57.03885616941441  | -46.98719884463063  | 179.97826943754055  | NaN               
+ 4      | LEU     | -56.98805209158185  | -47.01509960027766  | 179.99147402217258  | NaN               
+ 5      | LEU     | -56.96246431968422  | -47.02949115046909  | -179.99015732198524 | NaN               
+ 6      | LYS     | -57.00976144593923  | -46.9840184516128   | -179.9968220543267  | NaN               
+ 7      | LYS     | -57.041907600835465 | -46.99280828401235  | 179.98734141373524  | NaN               
+ 8      | LEU     | -56.96118696656136  | -47.04301977280233  | 179.98671745468778  | NaN               
+ 9      | ALA     | -57.00286024775595  | -46.94470678237913  | 179.98828438123041  | NaN               
+ 10     | GLY     | -80.07962415728359  | 80.05052588189176   | 179.96392863272678  | NaN               
+ 11     | SER     | -120.03773780396834 | 130.02923195690403  | -179.96182894099707 | -65.03432878432498
+ 12     | VAL     | -120.00869153156448 | 130.0186979138053   | -179.96414972180264 | NaN               
+ 13     | THR     | -120.00184094560956 | 129.97725325907032  | -179.98955416429754 | NaN               
+ 14     | VAL     | -119.99459203150839 | 129.96805293091555  | -179.97562256563307 | NaN               
+ 15     | LYS     | -120.02807481803468 | 130.02785316866706  | -179.97843087425605 | NaN               
+ 16     | VAL     | -120.02695065003351 | NaN                 | NaN                 | NaN               
+</code></pre>
+</div>
 </section>
       </article>
     </main>

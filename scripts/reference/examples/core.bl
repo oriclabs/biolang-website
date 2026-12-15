@@ -1,0 +1,199 @@
+## assert
+# A statement that stops the script with the message when the condition is false; here it holds, so the script goes on.
+let counts = [12, 40, 7]
+assert len(counts) == 3, "expected three samples"
+sum(counts)
+
+## assert
+# A failed assertion raises an error; try_call catches it to show the message.
+let reads = 0
+try_call(|| { assert reads > 0, "no reads in the input" })
+
+## bool
+# Truthiness: zero, empty strings, empty lists and empty records are false.
+[bool(0), bool(0.0), bool(""), bool([]), bool({}), bool(nil)]
+
+## bool
+# Anything else is true, including negative numbers and non-empty text.
+[bool(-1), bool("no"), bool([0]), bool({gene: "TP53"})]
+
+## compare
+# -1, 0 or 1 for two numbers; an Int and a Float compare by value.
+[compare(3, 7), compare(2, 2.0), compare(9.5, 1)]
+
+## compare
+# Strings compare alphabetically, so it can order gene names.
+sort(["TP53", "BRCA2", "BRCA1"], |a, b| compare(a, b))
+
+## config
+# With no .biolang/config.yaml in this folder or above it, the result is an empty record.
+config()
+
+## config
+# Asking for one key gives its value, or nil when it is not set.
+config("default_genome")
+
+## debug
+# Prints [Type] value to stderr and returns the value, so it can sit inside a pipe.
+[3, 1, 2] |> debug() |> sort()
+
+## die norun
+# Ends the script, so no result can be shown: it writes the message to stderr and exits with status 1.
+let samples = []
+if len(samples) == 0 { die("no samples given") }
+
+## doctor norun
+# Runs external programs to check the machine (container runtimes, git, curl, API keys), so its table differs on every computer.
+doctor()
+
+## env
+# The value of an environment variable; the examples here run with DO_NOT_TRACK set to 1.
+env("DO_NOT_TRACK")
+
+## env
+# A variable that is not set gives nil.
+env("BIOLANG_EXAMPLE_UNSET")
+
+## error
+# Raises an error with the message; try_call catches it here.
+fn check_depth(d) {
+  if d < 10 { error(f"depth {d} is below 10") }
+  d
+}
+try_call(|| check_depth(4))
+
+## exit norun
+# Ends the script at once, so no result can be shown; exit(0) is success, any other code a failure.
+let failed = 2
+if failed > 0 { exit(3) }
+
+## float
+# An Int, a numeric string or a Bool becomes a Float (shown as text, so 3.0 keeps its decimal point).
+str([float(3), float("2.5"), float(true)])
+
+## gen_float
+# A pseudo-random Float from 0 up to 1; set_seed makes the draws repeatable.
+set_seed(42)
+[gen_float(), gen_float()]
+
+## gen_int
+# With a third argument, the seed, the draw is the same on every run: here a die roll from 1 to 6.
+gen_int(1, 6, 7)
+
+## gen_int
+# With one argument, draws from 0 up to and including it; set_seed makes them repeatable.
+set_seed(42)
+[gen_int(10), gen_int(10), gen_int(10)]
+
+## gen_str
+# A random string of lowercase letters, 10 long unless a length is given.
+set_seed(42)
+[gen_str(), gen_str(4)]
+
+## help
+# For a builtin, its name and number of arguments.
+help(mean)
+
+## help
+# For a user function, its signature and the ## doc comment written above it.
+let probe = dna"GGCATG"
+## Fraction of G and C bases in a sequence.
+fn gc_frac(seq) { gc_content(seq) }
+help(gc_frac)
+
+## int
+# Floats are truncated toward zero; integer strings and Bools convert too.
+[int(3.9), int(-3.9), int("42"), int(true)]
+
+## interop_status
+# Which python and Rscript commands py() and r() would run; nil for one that is not on PATH.
+let s = interop_status()
+keys(s)
+
+## into
+# A list into a Set: repeated items collapse.
+into(["TP53", "EGFR", "TP53"], "Set")
+
+## into
+# A string into a DNA sequence, and DNA into RNA (T becomes U).
+let d = into("acgtta", "DNA")
+[type(d), str(into(d, "RNA"))]
+
+## into
+# A list of records into a Table.
+into([{gene: "TP53", count: 12}, {gene: "EGFR", count: 40}], "Table")
+
+## len
+# The number of items in a list, characters in a string or bases in a sequence.
+[len([1, 2, 3]), len("BRCA1"), len(dna"ACGTACGT")]
+
+## len
+# The number of rows of a table.
+len(from_records([{gene: "TP53"}, {gene: "EGFR"}, {gene: "MYC"}]))
+
+## print
+# Writes the values separated by spaces with no newline at the end.
+print("reads:", 1200)
+print(" mapped:", 1150)
+
+## println
+# Writes the values separated by spaces, then a newline.
+println("gene", "TP53", "count", 12)
+println(dna"ACGT")
+
+## py norun
+# Needs an external program: runs the snippet in a separate python process.
+py("result = sum(x * x for x in values)", {values: [1, 2, 3]})
+
+## r norun
+# Needs an external program: runs the snippet with Rscript.
+r("mean(counts)", {counts: [12, 40, 7]})
+
+## range
+# The integers from 0 up to but not including the end.
+range(5)
+
+## range
+# A start, an end and a step; the step may be negative.
+[range(2, 8), range(0, 20, 5), range(10, 0, -3)]
+
+## run_param
+# The value of bl run --param k=…, or the default when the parameter was not given.
+run_param("k", 21)
+
+## sleep
+# Pauses for the given milliseconds and returns nil.
+sleep(10)
+"done"
+
+## str
+# The text form of any value, as println shows it.
+[str(42), str(3.5), str(dna"ACGT"), str([1, "a"])]
+
+## to_record
+# The fields of an Interval as a record.
+to_record(interval("chr1", 1000, 2000, "+"))
+
+## to_record
+# The fields of a Variant, including those it works out such as is_transition.
+to_record(variant("chr17", 7674220, "C", "T"))
+
+## to_string
+# Alias of str.
+to_string(3.25)
+
+## try_call
+# A call that works gives ok true and its value.
+try_call(|| 10 / 4)
+
+## try_call
+# A call that fails gives ok false and the error message instead of stopping the script.
+try_call(|| int("seven"))
+
+## type
+# The name of a value's type.
+[type(1), type(1.5), type("TP53"), type(dna"ACGT"), type([1]), type({a: 1}), type(nil)]
+
+## typeof
+# Alias of type.
+typeof(qual"IIII")

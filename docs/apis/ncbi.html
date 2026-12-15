@@ -26,7 +26,10 @@
         <p>
           The NCBI client calls the National Center for Biotechnology Information
           E-utilities. It covers database search, record and sequence retrieval, document
-          summaries and PubMed queries. There is no BLAST or taxonomy function.
+          summaries and PubMed queries. There is no taxonomy function. BLAST is not part of this
+          client: <code>blast_remote(sequence, [database])</code> submits a search to NCBI BLAST
+          (database <code>"nt"</code> by default) and returns a Record with the request ID
+          (<code>rid</code>) and the status and results URLs, without waiting for the results.
         </p>
         <p>
           NCBI allows about 3 requests per second without an API key and 10 with one. Set the
@@ -116,7 +119,7 @@ docs |> each(|d| println(d.uid, d.name, d.maplocation, d.organism.scientificname
           <code>ncbi_gene(term, [max])</code> searches the gene database. A bare symbol such
           as <code>"BRCA1"</code> &mdash; one word of letters, digits, <code>-</code>,
           <code>.</code> or <code>_</code> that is not all digits &mdash; is looked up as a
-          human gene symbol first (<code>BRCA1[sym] AND human[orgn]</code>). If that finds
+          human gene symbol first (<code>BRCA1[sym] AND human[orgn] AND alive[prop]</code>). If that finds
           nothing, or the term has a field tag, a space or a wildcard, the term is searched
           as written. When the search finds exactly one gene, the result is a Record:
           <code>{id, symbol, name, description, organism, chromosome, location, summary}</code>.

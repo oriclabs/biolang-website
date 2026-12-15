@@ -27,7 +27,8 @@
           BioLang ships with built-in clients for 21 major bioinformatics databases, registries, and web
           services. These clients are available as global functions &mdash; no imports needed.
           Each call builds the request, sends it and parses the response into a Record, a List
-          or a Str. The clients pace requests to NCBI and retry a busy service, and they do not cache; see
+          or a Str. The clients pace requests to NCBI, Ensembl, KEGG and UniProt, retry a busy service and
+          keep answers in a disk cache; see
           <a href="#rate-limits" class="text-violet-400 hover:text-violet-300">Rate limits</a> below.
         </p>
 
@@ -354,6 +355,11 @@ println(structure.title, structure.resolution)</code></pre>
         <p>
           BioLang can parse external workflow files and generate BioLang pipeline code:
         </p>
+        <ul>
+          <li><code>nf_parse(path)</code>: reads a Nextflow DSL2 <code>.nf</code> file into a Record with <code>params</code>, <code>processes</code>, <code>includes</code>, <code>workflow</code> and <code>dsl</code></li>
+          <li><code>nf_to_bl(record)</code>: turns that Record into BioLang code, as a Str</li>
+          <li><code>galaxy_to_bl(record)</code>: turns a Galaxy workflow Record (<code>name</code>, <code>steps</code> as a List of <code>{name, tool_id, inputs, outputs}</code>, optional <code>annotation</code>) into BioLang code, as a Str</li>
+        </ul>
         <p>
           See the <a href="nfcore.html" class="text-violet-400 hover:text-violet-300">nf-core</a>
           page for details on browsing the pipeline catalog.
@@ -361,8 +367,9 @@ println(structure.title, structure.resolution)</code></pre>
 
         <h2>Configurable Endpoints</h2>
         <p>
-          API base URLs can be overridden for mirrors, proxies, or internal deployments. The
-          exception is GEO, whose E-utilities address is fixed:
+          API base URLs can be overridden for mirrors, proxies, or internal deployments. ClinVar
+          and GEO read their E-utilities address from <code>BIOLANG_NCBI_EUTILS_URL</code>, not
+          <code>BIOLANG_NCBI_URL</code>:
         </p>
         <ul>
           <li><strong>Environment variable</strong>: <code>BIOLANG_NCBI_URL</code>, <code>BIOLANG_ENSEMBL_URL</code>, etc.</li>

@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Multivariate methods and clustering</h1>
 <p>Part of <strong>Statistics</strong>: <a href="stats-summaries.html">Summaries</a>, <a href="stats-distributions.html">Distributions and random numbers</a>, <a href="stats-tests.html">Tests</a>, <a href="stats-correlation.html">Correlation and association</a>, <a href="stats-adjustment.html">Multiple testing</a>, <a href="stats-models.html">Models</a>, <strong>Multivariate methods and clustering</strong>, <a href="stats-resampling.html">Resampling and prediction</a>, <a href="stats-epidemiology.html">Epidemiology and agreement</a>, <a href="stats-power.html">Power and sample size</a>, <a href="stats-seasonal.html">Time series</a>, <a href="stats-plots.html">Statistical plots</a>, <a href="stats-guided.html">Guided statistics</a>.</p>
-<p>7 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>7 builtins of BioLang 1.9.1, 7 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#ari" class="text-violet-400 hover:text-violet-300"><code>ari</code></a></div><div><a href="#batch_correct" class="text-violet-400 hover:text-violet-300"><code>batch_correct</code></a></div><div><a href="#cmdscale" class="text-violet-400 hover:text-violet-300"><code>cmdscale</code></a></div><div><a href="#kmeans" class="text-violet-400 hover:text-violet-300"><code>kmeans</code></a></div><div><a href="#normalize_counts" class="text-violet-400 hover:text-violet-300"><code>normalize_counts</code></a></div><div><a href="#pca" class="text-violet-400 hover:text-violet-300"><code>pca</code></a></div><div><a href="#quantile_norm" class="text-violet-400 hover:text-violet-300"><code>quantile_norm</code></a></div></nav>
 <section class="ref-entry" id="ari">
 <h2 class="text-2xl font-bold text-white"><a href="#ari" class="no-underline"><code>ari</code></a></h2>
-<pre><code class="language-biolang">ari(labels_a, labels_b) → Float</code></pre>
+<pre><code class="language-text">ari(labels_a, labels_b) → Float</code></pre>
 <p>Returns the adjusted Rand index between two equal-length cluster label lists (1 identical partitions, about 0 random agreement, can be negative); labels may be Int or Str.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ari(labelsA, labelsB)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ari&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The same partition with different label names scores 1.</p>
+<pre data-standalone><code class="language-biolang">ari([1, 1, 2, 2, 3, 3], [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Partial agreement between a clustering and known cell types.</p>
+<pre data-standalone><code class="language-biolang">ari([&quot;T&quot;, &quot;T&quot;, &quot;T&quot;, &quot;B&quot;, &quot;B&quot;, &quot;B&quot;, &quot;NK&quot;, &quot;NK&quot;], [0, 0, 1, 1, 1, 1, 2, 2])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>0.5454545454545454</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="batch_correct">
 <h2 class="text-2xl font-bold text-white"><a href="#batch_correct" class="no-underline"><code>batch_correct</code></a></h2>
-<pre><code class="language-biolang">batch_correct(matrix, batches) → List</code></pre>
+<pre><code class="language-text">batch_correct(matrix, batches) → List</code></pre>
 <p>Remove batch differences by shifting each feature's mean in every batch to its overall mean. Rows are samples; batches names the batch of each.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +102,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.batchCorrect(matrix, batches)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;batch_correct&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Two batches with a shifted mean; after correction each gene has the same mean in both.</p>
+<pre data-standalone><code class="language-biolang">let m = [
+  [10.0, 5.0],
+  [11.0, 6.0],
+  [14.0, 8.0],
+  [15.0, 9.0]
+]
+batch_correct(m, [&quot;b1&quot;, &quot;b1&quot;, &quot;b2&quot;, &quot;b2&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[12.0, 6.5], [13.0, 7.5], [12.0, 6.5], [13.0, 7.5]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cmdscale">
 <h2 class="text-2xl font-bold text-white"><a href="#cmdscale" class="no-underline"><code>cmdscale</code></a></h2>
-<pre><code class="language-biolang">cmdscale(distances, k = 2) → Record{points, eigenvalues, fit}</code></pre>
+<pre><code class="language-text">cmdscale(distances, k = 2) → Record{points, eigenvalues, fit}</code></pre>
 <p>cmdscale(distances, k = 2): classical multidimensional scaling of a symmetric distance matrix into k dimensions.</p>
 <p><strong>Returns</strong>: <code>Record{points, eigenvalues, fit}</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +131,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cmdscale(distances, [k])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cmdscale&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Place four cities in two dimensions from their road distances (km).</p>
+<pre data-standalone><code class="language-biolang">let d = [
+  [0, 290, 460, 650],
+  [290, 0, 230, 420],
+  [460, 230, 0, 260],
+  [650, 420, 260, 0]
+]
+cmdscale(d)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  eigenvalues: [
+    228962.43956265217,
+    15689.785722724557,
+    9122.774714623105,
+    -0.0000000000024877305646788804
+  ],
+  fit: 0.964051720166986,
+  points: [
+    [335.298297597669, -56.12986533271101],
+    [83.99505548953918, 55.518442092815846],
+    [-105.77448615438334, 69.06885439590638],
+    [-313.51886693282506, -68.45743115601121]
+  ]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>k</code> = 1 gives a single axis.</p>
+<pre data-standalone><code class="language-biolang">let d = [
+  [0, 290, 460, 650],
+  [290, 0, 230, 420],
+  [460, 230, 0, 260],
+  [650, 420, 260, 0]
+]
+cmdscale(d, 1).points</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[335.298297597669], [83.99505548953918], [-105.77448615438334], [-313.51886693282506]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="kmeans">
 <h2 class="text-2xl font-bold text-white"><a href="#kmeans" class="no-underline"><code>kmeans</code></a></h2>
-<pre><code class="language-biolang">kmeans(data, k, max_iter?) → Record</code></pre>
+<pre><code class="language-text">kmeans(data, k, max_iter?) → Record</code></pre>
 <p>Partition rows into k clusters; returns the cluster of each row, the centroids and the within-cluster sum of squares.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +186,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.kmeans(data, k, [maxIter])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;kmeans&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Two clusters of cells from two markers.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+let x = [[1.0, 1.1], [1.2, 0.9], [0.8, 1.0], [5.0, 5.2], [5.3, 4.9], [4.8, 5.1]]
+kmeans(x, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  centroids: [{dim_1: 5.033333333333334, dim_2: 5.066666666666667}, {dim_1: 1, dim_2: 1}],
+  clusters: [1, 1, 1, 0, 0, 0],
+  inertia: 0.2733333333333332,
+  iterations: 2
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>max_iter</code> caps the number of iterations.</p>
+<pre data-standalone><code class="language-biolang">set_seed(42)
+let x = [[1.0, 1.1], [1.2, 0.9], [0.8, 1.0], [5.0, 5.2], [5.3, 4.9], [4.8, 5.1], [9.0, 1.0], [9.2, 1.3]]
+kmeans(x, 3, 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  centroids: [
+    {dim_1: 9.1, dim_2: 1.15},
+    {dim_1: 1, dim_2: 1},
+    {dim_1: 5.033333333333334, dim_2: 5.066666666666667}
+  ],
+  clusters: [1, 1, 1, 2, 2, 2, 0, 0],
+  inertia: 0.3383333333333331,
+  iterations: 2
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="normalize_counts">
 <h2 class="text-2xl font-bold text-white"><a href="#normalize_counts" class="no-underline"><code>normalize_counts</code></a></h2>
-<pre><code class="language-biolang">normalize_counts(counts, method, options?) → List</code></pre>
+<pre><code class="language-text">normalize_counts(counts, method, options?) → List</code></pre>
 <p>Normalise a count matrix. method is tpm, rpkm, cpm, quantile, total, zscore or log1p; tpm and rpkm need {lengths: [...]}.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +233,57 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.normalizeCounts(counts, method, [options])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;normalize_counts&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Counts per million; rows are samples, columns genes.</p>
+<pre data-standalone><code class="language-biolang">normalize_counts([[100, 300, 600], [50, 150, 800]], &quot;cpm&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[100000.0, 300000.0, 600000.0], [50000.0, 150000.0, 800000.0]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="bio-expression.html#tpm"><code>tpm</code></a> needs the gene lengths.</p>
+<pre data-standalone><code class="language-biolang">normalize_counts([[100, 300, 600], [50, 150, 800]], &quot;tpm&quot;, {lengths: [1000, 2000, 4000]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  [250000.0, 375000.0, 375000.0],
+  [153846.15384615384, 230769.23076923078, 615384.6153846154]
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>log1p</code> takes log(1 + count).</p>
+<pre data-standalone><code class="language-biolang">normalize_counts([[0, 9, 99], [3, 0, 999]], &quot;log1p&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  [0.0, 2.302585092994046, 4.605170185988092],
+  [1.3862943611198906, 0.0, 6.907755278982137]
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>total</code> scales each sample (row) to a total of 10,000.</p>
+<pre data-standalone><code class="language-biolang">normalize_counts([[100, 300, 600], [500, 1500, 8000]], &quot;total&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[1000.0, 3000.0, 6000.0], [500.0, 1500.0, 8000.0]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="stats-summaries.html#quantile"><code>quantile</code></a> gives the samples one shared distribution, as quantile_norm does.</p>
+<pre data-standalone><code class="language-biolang">normalize_counts([[5.0, 2.0, 3.0], [4.0, 1.0, 4.0], [3.0, 4.0, 6.0]], &quot;quantile&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  [5.0, 3.3333333333333335, 2.3333333333333335],
+  [3.3333333333333335, 2.3333333333333335, 3.3333333333333335],
+  [2.3333333333333335, 5.0, 5.0]
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>zscore</code> takes one list of values and standardises it (a matrix is not accepted for this method in 1.9.1).</p>
+<pre data-standalone><code class="language-biolang">normalize_counts([10, 20, 30, 40], &quot;zscore&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[-1.161895003862225, -0.3872983346207417, 0.3872983346207417, 1.161895003862225]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pca">
 <h2 class="text-2xl font-bold text-white"><a href="#pca" class="no-underline"><code>pca</code></a></h2>
-<pre><code class="language-biolang">pca(data, n_components?) → Record{scores, loadings, explained_variance, explained_variance_ratio, mean}</code></pre>
+<pre><code class="language-text">pca(data, n_components?) → Record{scores, loadings, explained_variance, explained_variance_ratio, mean}</code></pre>
 <p>Runs principal component analysis on a table or list of rows (samples by features), centred but not scaled, returning scores, loadings, explained variance and its share of the total; up to 50 components by default.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +296,85 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pca(data, [nComponents])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pca&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">PCA of six samples measured on four genes; rows are samples.</p>
+<pre data-standalone><code class="language-biolang">let x = [
+  [10.2, 8.1, 3.3, 5.0],
+  [11.0, 8.4, 3.1, 5.2],
+  [9.8, 7.9, 3.6, 4.8],
+  [4.1, 2.2, 7.9, 5.1],
+  [3.8, 2.6, 8.4, 4.9],
+  [4.5, 2.0, 8.1, 5.3]
+]
+let p = pca(x)
+{explained_variance_ratio: p.explained_variance_ratio, scores: p.scores}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  explained_variance_ratio: [
+    0.9942903716342408,
+    0.004740436150990288,
+    0.0008880192269623211,
+    0.00008117298780686296
+  ],
+  scores: [
+    [4.808311406799126, 0.06708044961043576, -0.0913774226217452, 0.04487780501193989],
+    [5.591992761782511, -0.2963904530983299, 0.1604611772488977, 0.027277908686192037],
+    [4.289475579322851, 0.2806686873299479, -0.08315469884318744, -0.07809306815948563],
+    [
+      -4.843312557955325,
+      -0.0647206823248644,
+      -0.22775972688542412,
+      0.031343711697100644
+    ],
+    [-5.038282453121832, 0.5139878875794573, 0.18071275376760987, 0.016067467158212695],
+    [-4.808184736827333, -0.5006258890966464, 0.06111791733384981, -0.04147382439395869]
+  ]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>n_components</code> keeps only the first components.</p>
+<pre data-standalone><code class="language-biolang">let x = [
+  [10.2, 8.1, 3.3, 5.0],
+  [11.0, 8.4, 3.1, 5.2],
+  [9.8, 7.9, 3.6, 4.8],
+  [4.1, 2.2, 7.9, 5.1],
+  [3.8, 2.6, 8.4, 4.9],
+  [4.5, 2.0, 8.1, 5.3]
+]
+pca(x, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  explained_variance: [28.95008989062643, 0.13802411911761686],
+  explained_variance_ratio: [0.9942903716342408, 0.004740436150990288],
+  loadings: [
+    [0.63525655104023, -0.5658990477654441],
+    [0.5971361575592891, 0.6718908218187661],
+    [-0.48970708664913826, 0.09287871935047462],
+    [-0.008030752232075111, -0.46871583585972687]
+  ],
+  mean: [7.233333333333333, 5.2, 5.733333333333333, 5.05],
+  scores: [
+    [4.808311406799126, 0.06708044961043576],
+    [5.591992761782511, -0.2963904530983299],
+    [4.289475579322851, 0.2806686873299479],
+    [-4.843312557955325, -0.0647206823248644],
+    [-5.038282453121832, 0.5139878875794573],
+    [-4.808184736827333, -0.5006258890966464]
+  ]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A table of numeric columns works too.</p>
+<pre data-standalone><code class="language-biolang">let t = table({GAPDH: [10.2, 11.0, 9.8, 4.1, 3.8], ACTB: [8.1, 8.4, 7.9, 2.2, 2.6], MYC: [3.3, 3.1, 3.6, 7.9, 8.4]})
+pca(t, 1).loadings</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[0.6509190601569399], [0.5806976616632681], [-0.48897300831765617]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="quantile_norm">
 <h2 class="text-2xl font-bold text-white"><a href="#quantile_norm" class="no-underline"><code>quantile_norm</code></a></h2>
-<pre><code class="language-biolang">quantile_norm(matrix) → List</code></pre>
+<pre><code class="language-text">quantile_norm(matrix) → List</code></pre>
 <p>Quantile normalisation: give every sample the same distribution of values. Rows are samples.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,6 +387,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.quantileNorm(matrix)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;quantile_norm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Every sample is given the same distribution of values.</p>
+<pre data-standalone><code class="language-biolang">quantile_norm([[5.0, 2.0, 3.0], [4.0, 1.0, 4.0], [3.0, 4.0, 6.0]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  [5.0, 3.3333333333333335, 2.3333333333333335],
+  [3.3333333333333335, 2.3333333333333335, 3.3333333333333335],
+  [2.3333333333333335, 5.0, 5.0]
+]</code></pre>
+</div>
 </section>
       </article>
     </main>

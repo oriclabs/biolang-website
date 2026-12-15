@@ -1,0 +1,144 @@
+## protein_properties
+# What ProtParam reports for the start of human beta-globin.
+protein_properties(protein"MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLS")
+
+## protein_properties
+# `ph` sets the pH at which the charge is given.
+let seq = protein"MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLS"
+[3.0, 7.0, 10.0] |> map(|ph| {ph: ph, charge: round(protein_properties(seq, {ph: ph}).charge, 2)})
+
+## protein_properties
+# `flexibility: true` adds Vihinen's flexibility per window of nine.
+let p = protein_properties(protein"MKTAYIAKQRQISFVKSHFSRQ", {flexibility: true})
+p.flexibility |> map(|x| round(x, 3))
+
+## peptide_mass
+# The integer residue mass of a peptide.
+peptide_mass("NQEL")
+
+## peptide_mass
+# A list of residue masses works too.
+peptide_mass([114, 128, 129, 113])
+
+## amino_acid_masses
+# The 18 distinct integer residue masses.
+amino_acid_masses()
+
+## linear_spectrum
+# Masses of every contiguous piece of a linear peptide, with 0 and the whole.
+linear_spectrum("NQEL")
+
+## cyclic_spectrum
+# A cyclic peptide also has pieces that wrap around.
+cyclic_spectrum("NQEL")
+
+## spectrum_convolution
+# Every positive difference between masses of a spectrum.
+spectrum_convolution([0, 137, 186, 323])
+
+## spectrum_score
+# Masses two spectra share, counting repeats.
+spectrum_score(cyclic_spectrum("NQEL"), [0, 99, 113, 114, 128, 227, 257, 299, 355, 356, 370, 371, 484])
+
+## spectrum_score
+# A peptide string is taken as its cyclic spectrum.
+spectrum_score("NQEL", cyclic_spectrum("NQEL"))
+
+## mz_match
+# Database rows within 5 ppm of an observed m/z, with the error.
+let db = table({name: ["glucose", "fructose", "citrate", "lactate"], formula: ["C6H12O6", "C6H12O6", "C6H8O7", "C3H6O3"], exact_mz: [179.0561, 179.0561, 191.0197, 89.0244]})
+mz_match(179.0565, db)
+
+## mz_match
+# A wider tolerance of 50 ppm.
+let db = table({name: ["glucose", "citrate", "lactate"], exact_mz: [179.0561, 191.0197, 89.0244]})
+mz_match(191.0290, db, 50.0)
+
+## isotope_correct
+# M+0, M+1, M+2 intensities of a 6-carbon compound corrected for natural 13C.
+isotope_correct([1000.0, 300.0, 120.0], 6)
+
+## impute_minvalue
+# Zeros replaced by half the smallest positive value of their column.
+impute_minvalue([[1200.0, 0.0, 800.0], [0.0, 450.0, 900.0], [1500.0, 500.0, 0.0]])
+
+## impute_minvalue
+# A `fraction` of 0.2 instead.
+impute_minvalue(table({s1: [1200.0, 0.0, 1500.0], s2: [0.0, 450.0, 500.0]}), 0.2)
+
+## protein_ttest
+# Welch t-tests per protein between columns 0-2 and 3-5.
+let m = [[20.1, 20.3, 19.9, 22.0, 22.4, 21.8], [18.0, 18.2, 17.9, 18.1, 17.8, 18.3], [25.5, 25.1, 25.7, 23.0, 23.4, 22.9]]
+protein_ttest(m, [0, 1, 2], [3, 4, 5], true)
+
+## protein_ttest
+# Without `logged`, log2fc is the log2 of the ratio of means.
+let m = [[1000.0, 1100.0, 950.0, 4000.0, 4300.0, 3900.0], [500.0, 520.0, 480.0, 510.0, 495.0, 505.0]]
+protein_ttest(m, [0, 1, 2], [3, 4, 5])
+
+## dihedral
+# The dihedral of four points: 90 degrees here.
+dihedral([1, 0, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1])
+
+## dihedral
+# A trans arrangement gives 180.
+dihedral([1, 0, 0], [0, 0, 0], [0, 0, 1], [-1, 0, 1])
+
+## backbone_angles
+# Phi and psi per residue of an ideal peptide: a helix (-57, -47), a turn, then a strand (-120, 130).
+read_structure("bio-proteins-peptide.pdb") |> backbone_angles()
+
+## torsion_angles
+# Phi, psi, omega and the side-chain chi angles; this peptide has only CB atoms beyond the backbone, except serine's OG.
+read_structure("bio-proteins-peptide.pdb") |> torsion_angles() |> select("resseq", "resname", "phi", "psi", "omega", "chi1")
+
+## secondary_structure
+# H, E or C per alpha carbon, from CA-CA distances.
+read_structure("bio-proteins-peptide.pdb") |> secondary_structure()
+
+## secondary_structure
+# A list of CA coordinates works too.
+let ca = read_structure("bio-proteins-peptide.pdb") |> filter(|a| a.atom == "CA") |> map(|a| [a.x, a.y, a.z])
+secondary_structure(ca) |> col("ss") |> join("")
+
+## solvent_accessibility
+# Accessible surface per residue and its share of the most that residue can show.
+read_structure("bio-proteins-peptide.pdb") |> solvent_accessibility()
+
+## solvent_accessibility
+# `level: "atom"` gives each atom its own surface; fewer `points` is faster.
+read_structure("bio-proteins-peptide.pdb") |> solvent_accessibility({level: "atom", points: 100}) |> head(6)
+
+## solvent_accessibility
+# A larger `probe` radius.
+read_structure("bio-proteins-peptide.pdb") |> solvent_accessibility({probe: 2.0, points: 200}) |> select("resseq", "resname", "sasa")
+
+## plddt
+# Confidence per residue from the bfactor column, with its band.
+read_structure("bio-proteins-peptide.pdb") |> plddt()
+
+## plddt
+# The residues at 70 or above.
+read_structure("bio-proteins-peptide.pdb") |> plddt() |> filter(|r| r.plddt >= 70) |> nrow()
+
+## rmsd
+# RMSD after the best superposition; a moved copy gives 0.
+let a = [[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [1.5, 1.5, 0.0], [0.0, 1.5, 1.0]]
+let b = a |> map(|p| [p[0] + 5.0, p[1] - 2.0, p[2] + 1.0])
+round(rmsd(a, b), 6)
+
+## rmsd
+# Small differences after superposition.
+rmsd([[0.0, 0.0, 0.0], [1.5, 0.0, 0.0], [1.5, 1.5, 0.0], [0.0, 1.5, 1.0]], [[0.1, 0.0, 0.0], [1.4, 0.1, 0.0], [1.6, 1.5, 0.1], [0.0, 1.4, 0.9]])
+
+## superpose
+# The rotation and translation that move one set of points onto another.
+let fit = superpose([[0, 0, 0], [1, 0, 0], [0, 2, 0]], [[5, 5, 5], [5, 6, 5], [3, 5, 5]])
+fit
+
+## superpose
+# Structure tables paired by chain, residue and atom name with `pair: "residue"`.
+let model = read_structure("bio-proteins-peptide.pdb")
+let part = model |> filter(|a| a.resseq <= 9)
+let fit = superpose(part, model, {pair: "residue"})
+[round(fit.rmsd, 6), fit.pairs, fit.left_out]

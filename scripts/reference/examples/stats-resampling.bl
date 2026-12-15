@@ -1,0 +1,113 @@
+## bootstrap
+# Standard error and 95% interval of the mean by resampling.
+set_seed(42)
+bootstrap([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], "mean")
+
+## bootstrap
+# The `median`, with 2000 resamples.
+set_seed(42)
+let b = bootstrap([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], "median", 2000)
+{observed: b.observed, se: b.se, ci_95_lower: b.ci_95_lower, ci_95_upper: b.ci_95_upper, n_samples: b.n_samples}
+
+## bootstrap
+# The `sd`.
+set_seed(42)
+let b = bootstrap([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], "sd")
+{observed: b.observed, se: b.se, ci_95_lower: b.ci_95_lower, ci_95_upper: b.ci_95_upper}
+
+## bootstrap_ci
+# Percentile interval for the mean as a one-row table.
+bootstrap_ci([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7])
+
+## bootstrap_ci
+# 5000 resamples and a 90% interval.
+bootstrap_ci([4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2, 6.8, 4.7], 5000, 0.9)
+
+## kfold
+# Row indices for 3-fold cross-validation of 9 rows.
+kfold(9, 3)
+
+## kfold
+# Train on each fold's training rows and score on its test rows.
+let x = [1, 2, 3, 4, 5, 6, 7, 8]
+let y = [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 16.1]
+kfold(len(x), 4) |> map(|f| {
+  let fit = lm(f.train |> map(|i| x[i]), f.train |> map(|i| y[i]))
+  let errs = f.test |> map(|i| abs(y[i] - (fit.intercept + fit.slope * x[i])))
+  {fold: f.fold, mean_abs_error: mean(errs)}
+})
+
+## predictive_train
+# A random forest (the default) predicting `outcome` from every other column.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", resamples: 10, trees: 50})
+{method: m.method, metrics: m.metrics, importance: m.importance}
+
+## predictive_train
+# `method: "elastic_net"` on chosen `predictors`, with a fixed `seed`.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", method: "elastic_net", predictors: ["marker1", "marker2"], seed: 1, resamples: 10})
+{parameters: m.parameters, metrics: m.metrics}
+
+## predictive_train
+# `method: "knn"`, distance-weighted nearest neighbours.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", method: "knn", resamples: 10})
+{parameters: m.parameters, metrics: m.metrics}
+
+## predictive_predict
+# Class labels for new samples.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", method: "elastic_net", resamples: 10})
+let new = table({marker1: [3.6, 6.1, 4.8], marker2: [2.9, 1.7, 2.3], marker3: [3.0, 3.2, 2.5], age: [50, 61, 72]})
+predictive_predict(m, new)
+
+## predictive_predict
+# `type: "both"` adds class probabilities.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", method: "elastic_net", resamples: 10})
+let new = table({marker1: [3.6, 6.1, 4.8], marker2: [2.9, 1.7, 2.3], marker3: [3.0, 3.2, 2.5], age: [50, 61, 72]})
+predictive_predict(m, new, {type: "both"})
+
+## predictive_compare
+# Compare three methods fitted with the same bootstrap seed.
+let t = read_csv("stats-resampling-tumours.csv")
+let models = ["random_forest", "elastic_net", "knn"] |> map(|meth| predictive_train(t, {target: "outcome", method: meth, resamples: 10, trees: 50}))
+let c = predictive_compare(models)
+{summary: c.summary, best_model: c.best_model}
+
+## predictive_importance_plot
+# Permutation importance of each predictor.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", resamples: 10, trees: 50})
+predictive_importance_plot(m)
+
+## predictive_importance_plot
+# A custom `title` and size.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", method: "elastic_net", resamples: 10})
+predictive_importance_plot(m, {title: "Marker importance (elastic net)", width: 600, height: 360})
+
+## predictive_importance_plot
+# The `classic` theme.
+let t = read_csv("stats-resampling-tumours.csv")
+let m = predictive_train(t, {target: "outcome", method: "knn", resamples: 10})
+predictive_importance_plot(m, {theme: "classic"})
+
+## predictive_resample_plot
+# Accuracy and kappa across the shared bootstrap resamples.
+let t = read_csv("stats-resampling-tumours.csv")
+let models = ["random_forest", "elastic_net", "knn"] |> map(|meth| predictive_train(t, {target: "outcome", method: meth, resamples: 10, trees: 50}))
+predictive_resample_plot(predictive_compare(models))
+
+## predictive_resample_plot
+# A custom `title` with the `minimal` theme.
+let t = read_csv("stats-resampling-tumours.csv")
+let models = ["elastic_net", "knn"] |> map(|meth| predictive_train(t, {target: "outcome", method: meth, resamples: 10}))
+predictive_resample_plot(predictive_compare(models), {title: "Elastic net against kNN", theme: "minimal"})
+
+## predictive_resample_plot
+# The `okabe_ito` palette.
+let t = read_csv("stats-resampling-tumours.csv")
+let models = ["random_forest", "gradient_boosting", "elastic_net"] |> map(|meth| predictive_train(t, {target: "outcome", method: meth, resamples: 10, trees: 50}))
+predictive_resample_plot(predictive_compare(models), {palette: "okabe_ito"})

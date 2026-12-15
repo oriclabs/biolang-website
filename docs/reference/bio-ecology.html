@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Microbiome and ecology</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <strong>Microbiome and ecology</strong>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>5 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>5 builtins of BioLang 1.9.1, 5 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#alpha_diversity" class="text-violet-400 hover:text-violet-300"><code>alpha_diversity</code></a></div><div><a href="#beta_diversity" class="text-violet-400 hover:text-violet-300"><code>beta_diversity</code></a></div><div><a href="#rarefaction" class="text-violet-400 hover:text-violet-300"><code>rarefaction</code></a></div><div><a href="#relative_abundance" class="text-violet-400 hover:text-violet-300"><code>relative_abundance</code></a></div><div><a href="#taxonomic_collapse" class="text-violet-400 hover:text-violet-300"><code>taxonomic_collapse</code></a></div></nav>
 <section class="ref-entry" id="alpha_diversity">
 <h2 class="text-2xl font-bold text-white"><a href="#alpha_diversity" class="no-underline"><code>alpha_diversity</code></a></h2>
-<pre><code class="language-biolang">alpha_diversity(counts, method=&quot;shannon&quot;) → Float</code></pre>
+<pre><code class="language-text">alpha_diversity(counts, method=&quot;shannon&quot;) → Float</code></pre>
 <p>Returns the alpha diversity of one sample's taxon counts by method: shannon (natural log, default), simpson (1 - sum p^2), chao1 or observed; 0.0 when all counts are zero.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.alphaDiversity(counts, [method])</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;alpha_diversity&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Shannon diversity (natural log) of one sample's taxon counts, the default.</p>
+<pre data-standalone><code class="language-biolang">alpha_diversity([120, 85, 60, 30, 5, 0, 2])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>1.3751473980304871</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The four methods side by side.</p>
+<pre data-standalone><code class="language-biolang">let counts = [120, 85, 60, 30, 5, 0, 2, 1, 1]
+[&quot;shannon&quot;, &quot;simpson&quot;, &quot;chao1&quot;, &quot;observed&quot;] |&gt; map(|m| {method: m, value: alpha_diversity(counts, m)})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {method: &quot;shannon&quot;, value: 1.4102696585048944},
+  {method: &quot;simpson&quot;, value: 0.7169754155124654},
+  {method: &quot;chao1&quot;, value: 10.0},
+  {method: &quot;observed&quot;, value: 8.0}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An even community has a higher Shannon index than an uneven one.</p>
+<pre data-standalone><code class="language-biolang">[alpha_diversity([25, 25, 25, 25]), alpha_diversity([97, 1, 1, 1])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.3862943611198906, 0.16770053683981007]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="beta_diversity">
 <h2 class="text-2xl font-bold text-white"><a href="#beta_diversity" class="no-underline"><code>beta_diversity</code></a></h2>
-<pre><code class="language-biolang">beta_diversity(otu_table, method=&quot;bray_curtis&quot;) → Table</code></pre>
+<pre><code class="language-text">beta_diversity(otu_table, method=&quot;bray_curtis&quot;) → Table</code></pre>
 <p>Returns a square sample-by-sample distance table (columns sample_0, sample_1, ...) for a table whose rows are samples and columns taxon counts, using bray_curtis (default) or jaccard; non-numeric cells count as 0.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +114,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.betaDiversity(otuTable, [method])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;beta_diversity&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Bray-Curtis distances between samples (rows) of a count table.</p>
+<pre data-standalone><code class="language-biolang">let otu = table({sample: [&quot;gut_1&quot;, &quot;gut_2&quot;, &quot;soil_1&quot;, &quot;soil_2&quot;], Bacteroides: [120, 100, 2, 0], Prevotella: [40, 55, 0, 1], Streptomyces: [0, 1, 80, 95], Bacillus: [5, 3, 60, 45]})
+beta_diversity(otu)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ sample_0            | sample_1            | sample_2           | sample_3          
+ &lt;dbl&gt;               | &lt;dbl&gt;               | &lt;dbl&gt;              | &lt;dbl&gt;             
+ --------------------+---------------------+--------------------+-------------------
+ 0.0                 | 0.11728395061728394 | 0.9543973941368078 | 0.9607843137254902
+ 0.11728395061728394 | 0.0                 | 0.9601328903654485 | 0.9666666666666667
+ 0.9543973941368078  | 0.9601328903654485  | 0.0                | 0.1166077738515901
+ 0.9607843137254902  | 0.9666666666666667  | 0.1166077738515901 | 0.0               
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;jaccard&quot;</code> uses presence and absence only.</p>
+<pre data-standalone><code class="language-biolang">let otu = table({sample: [&quot;gut_1&quot;, &quot;gut_2&quot;, &quot;soil_1&quot;, &quot;soil_2&quot;], Bacteroides: [120, 100, 2, 0], Prevotella: [40, 55, 0, 1], Streptomyces: [0, 1, 80, 95], Bacillus: [5, 3, 60, 45]})
+beta_diversity(otu, &quot;jaccard&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ sample_0 | sample_1 | sample_2 | sample_3
+ &lt;dbl&gt;    | &lt;dbl&gt;    | &lt;dbl&gt;    | &lt;dbl&gt;   
+ ---------+----------+----------+---------
+ 0.0      | 0.25     | 0.5      | 0.5     
+ 0.25     | 0.0      | 0.25     | 0.25    
+ 0.5      | 0.25     | 0.0      | 0.5     
+ 0.5      | 0.25     | 0.5      | 0.0     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="rarefaction">
 <h2 class="text-2xl font-bold text-white"><a href="#rarefaction" class="no-underline"><code>rarefaction</code></a></h2>
-<pre><code class="language-biolang">rarefaction(counts, depth) → List[Int]</code></pre>
+<pre><code class="language-text">rarefaction(counts, depth) → List[Int]</code></pre>
 <p>Subsamples one sample's taxon counts without replacement to depth reads (fixed seed 42, so repeatable) and returns the rarefied counts; errors if depth exceeds the total.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +161,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.rarefaction(counts, depth)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;rarefaction&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Counts subsampled to 50 reads without replacement (seed 42, so the same each time).</p>
+<pre data-standalone><code class="language-biolang">rarefaction([120, 85, 60, 30, 5], 50)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[25, 15, 6, 4, 0]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Rarefied richness at a few depths.</p>
+<pre data-standalone><code class="language-biolang">let counts = [120, 85, 60, 30, 5, 3, 2, 1, 1]
+[10, 50, 100, 200] |&gt; map(|d| {depth: d, observed: rarefaction(counts, d) |&gt; filter(|c| c &gt; 0) |&gt; len()})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {depth: 10, observed: 4},
+  {depth: 50, observed: 5},
+  {depth: 100, observed: 7},
+  {depth: 200, observed: 9}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="relative_abundance">
 <h2 class="text-2xl font-bold text-white"><a href="#relative_abundance" class="no-underline"><code>relative_abundance</code></a></h2>
-<pre><code class="language-biolang">relative_abundance(counts) → List[Float]</code></pre>
+<pre><code class="language-text">relative_abundance(counts) → List[Float]</code></pre>
 <p>Returns each count divided by the total, so the list sums to 1 (all zeros if the total is 0).</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +196,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.relativeAbundance(counts)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;relative_abundance&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Each count as a share of the total.</p>
+<pre data-standalone><code class="language-biolang">relative_abundance([50, 30, 15, 5])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.5, 0.3, 0.15, 0.05]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">All zeros stay zeros.</p>
+<pre data-standalone><code class="language-biolang">relative_abundance([0, 0, 0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.0, 0.0, 0.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="taxonomic_collapse">
 <h2 class="text-2xl font-bold text-white"><a href="#taxonomic_collapse" class="no-underline"><code>taxonomic_collapse</code></a></h2>
-<pre><code class="language-biolang">taxonomic_collapse(table, level) → Table</code></pre>
+<pre><code class="language-text">taxonomic_collapse(table, level) → Table</code></pre>
 <p>Sums sample columns by taxon at level (phylum, class, order, family, genus, species or p/c/o/f/g/s) parsed from a semicolon-separated taxonomy column (p__ style prefixes); returns taxon plus samples, missing as Unclassified.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,6 +225,42 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.taxonomicCollapse(table, level)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;taxonomic_collapse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Counts summed by genus from a p__/g__ taxonomy column.</p>
+<pre data-standalone><code class="language-biolang">let t = table({
+  taxonomy: [&quot;k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__fragilis&quot;, &quot;k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__ovatus&quot;, &quot;k__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Lactobacillaceae;g__Lactobacillus;s__reuteri&quot;, &quot;k__Bacteria;p__Firmicutes;c__Clostridia&quot;],
+  s1: [100, 40, 25, 10],
+  s2: [80, 60, 5, 30]
+})
+taxonomic_collapse(t, &quot;genus&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ taxon         | s1    | s2   
+ &lt;str&gt;         | &lt;dbl&gt; | &lt;dbl&gt;
+ --------------+-------+------
+ Bacteroides   | 140.0 | 140.0
+ Lactobacillus | 25.0  | 5.0  
+ Unclassified  | 10.0  | 30.0 
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">By phylum, with the short level name <code>&quot;p&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">let t = table({
+  taxonomy: [&quot;k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__fragilis&quot;, &quot;k__Bacteria;p__Bacteroidetes;c__Bacteroidia;o__Bacteroidales;f__Bacteroidaceae;g__Bacteroides;s__ovatus&quot;, &quot;k__Bacteria;p__Firmicutes;c__Bacilli;o__Lactobacillales;f__Lactobacillaceae;g__Lactobacillus;s__reuteri&quot;, &quot;k__Bacteria;p__Firmicutes;c__Clostridia&quot;],
+  s1: [100, 40, 25, 10],
+  s2: [80, 60, 5, 30]
+})
+taxonomic_collapse(t, &quot;p&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ taxon         | s1    | s2   
+ &lt;str&gt;         | &lt;dbl&gt; | &lt;dbl&gt;
+ --------------+-------+------
+ Bacteroidetes | 140.0 | 140.0
+ Firmicutes    | 35.0  | 35.0 
+</code></pre>
+</div>
 </section>
       </article>
     </main>

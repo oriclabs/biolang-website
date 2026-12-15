@@ -1,0 +1,87 @@
+## ani
+# The share of 21-mers two sequences have in common; one base change removes up to 21 of them.
+let a = dna"ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGATCGATCGATTTAGCGC"
+let b = dna"ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGTTCGATCGATTTAGCGC"
+[ani(a, a), ani(a, b)]
+
+## ani
+# A sequence shorter than 21 bases gives 0.0.
+ani(dna"ACGTACGT", dna"ACGTACGT")
+
+## containment
+# The fraction of the query's 21-mers found in the reference: a fragment is fully contained in its source.
+let reference = dna"ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGATCGATCGATTTAGCGC"
+let fragment = dna"ATGCGCGATATCGATCGATCGTAGCTAG"
+[containment(fragment, reference), containment(reference, fragment)]
+
+## kmer_canonical
+# The k-mer or its reverse complement, whichever sorts first.
+[kmer_canonical(kmer_encode(dna"GGTAC", 5)), kmer_canonical(kmer_encode(dna"TTTAC", 5))] |> map(|k| kmer_decode(k))
+
+## kmer_count
+# Canonical k-mer counts: a k-mer and its reverse complement are counted together (ATC with GAT, CGA with TCG).
+dna"ATCGATCG" |> kmer_count(3)
+
+## kmer_count
+# `top_n` keeps only the most frequent k-mers.
+dna"ATCGATCGAAAAAGGCC" |> kmer_count(2, 3)
+
+## kmer_count
+# Windows with N are skipped, and RNA counts with U read as T.
+[kmer_count(dna"ACGNACG", 3) |> nrow(), kmer_count(rna"AUCGAUCG", 3) |> col("kmer")]
+
+## kmer_decode
+# The bases of an encoded k-mer as a string.
+kmer_decode(kmer_encode(dna"GATTACA", 7))
+
+## kmer_distinct
+# The number of distinct canonical k-mers in one sequence.
+kmer_distinct(dna"ATCGATCG", 3)
+
+## kmer_distinct
+# Across a list of sequences, or a table with a seq column.
+let reads = from_records([{id: "r1", seq: "ATCGATCG"}, {id: "r2", seq: "GGGCCCAA"}])
+[kmer_distinct([dna"ATCG", dna"CGAT", dna"GGGG"], 3), kmer_distinct(reads, 3)]
+
+## kmer_encode
+# A sequence as long as k gives one encoded Kmer.
+kmer_encode(dna"GGTAC", 5)
+
+## kmer_encode
+# A longer sequence gives every k-mer by sliding window; windows with N are skipped.
+kmer_encode(dna"ACGNACGT", 3) |> map(|k| kmer_decode(k))
+
+## kmer_index
+# Each k-mer with its 0-based start positions. The record's field order is not fixed, so the keys are listed sorted here.
+let idx = kmer_index(dna"ATCGATCG", 3)
+keys(idx) |> map(|k| [k, idx[k]])
+
+## kmer_index
+# Looking up where a seed occurs.
+let idx = kmer_index(dna"GATTACAGATTACA", 4)
+idx["TACA"]
+
+## kmer_rc
+# The reverse complement of an encoded k-mer.
+kmer_decode(kmer_rc(kmer_encode(dna"AACGG", 5)))
+
+## kmer_spectrum
+# For each count, how many k-mers occur that many times.
+dna"ATCGATCGAAAAAGGCC" |> kmer_count(2) |> kmer_spectrum()
+
+## kmers
+# Every overlapping k-mer, in order, duplicates included.
+kmers(dna"ACGTACG", 3)
+
+## kmers
+# Protein sequences work too; a plain string is an error.
+[kmers(protein"MKVLA", 2), try_call(|| kmers("ACGT", 2)).ok]
+
+## minimizers
+# The minimizer of each window of 4 consecutive 3-mers, with its 0-based position.
+minimizers(dna"ATCGATCGAAAATTTGC", 3, 4) |> map(|m| {kmer: kmer_decode(m.kmer), pos: m.pos})
+
+## minimizers
+# Larger windows give fewer minimizers.
+let s = dna"ATCGATCGAAAATTTGCGCGTATAGCATGCA"
+[len(minimizers(s, 3, 2)), len(minimizers(s, 3, 8))]

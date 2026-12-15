@@ -1,0 +1,153 @@
+## fastq_stats
+# Read count, lengths and mean quality of FASTQ text.
+fastq_stats(read_text("bio-reads-sample.fq"))
+
+## fasta_stats
+# Assembly-style statistics of a FASTA file.
+fasta_stats("small.fa")
+
+## read_stats
+# A fuller QC of a FASTQ file: lengths, Phred summary, GC, adapters and duplication.
+let s = read_stats("bio-reads-sample.fq")
+{total_reads: s.total_reads, total_bases: s.total_bases, length: s.length, gc_content: s.gc_content, adapters: s.adapters, duplication_rate: s.duplication_rate}
+
+## read_stats
+# The quality part also holds the mean Phred score at each position.
+let s = read_stats("bio-reads-sample.fq")
+{mean: s.quality.mean, q20_pct: s.quality.q20_pct, q30_pct: s.quality.q30_pct, last_positions: s.quality.per_position |> tail(5)}
+
+## mean_phred
+# The mean Phred score of a quality string: I is 40 and # is 2.
+mean_phred("IIII##")
+
+## mean_phred
+# The mean quality of each read of a file.
+fastq("bio-reads-sample.fq") |> map(|r| {id: r.id, mean_q: round(mean_phred(r.quality), 1)}) |> collect() |> head(4)
+
+## min_phred
+# The lowest score in a quality string.
+min_phred("IIII5#II")
+
+## max_phred
+# The highest score in a quality string.
+max_phred("##55?I")
+
+## quality_filter
+# Keeps reads of at least 50 bases with a mean quality of at least 30.
+let kept = quality_filter(read_text("bio-reads-sample.fq"), 50, 30)
+fastq_stats(kept).n_reads
+
+## quality_filter
+# A lower quality bar of 20 keeps the reads with a poor tail too.
+let kept = quality_filter(read_text("bio-reads-sample.fq"), 50, 20)
+fastq_stats(kept).n_reads
+
+## trim_quality
+# A quality string cut where a 5-base window falls below Phred 20 from the 3' end.
+trim_quality("IIIIIIIIIIIIII#####", 20)
+
+## trim_quality
+# With a file, an output path and a threshold, trims every read and writes them.
+trim_quality("bio-reads-sample.fq", "trimmed.fq", 20)
+
+## trim_adapters
+# Cuts the Illumina adapter off reads and writes those still 36 bases or longer.
+trim_adapters("bio-reads-sample.fq", "clean.fq", ["AGATCGGAAGAGC"])
+
+## trim_reads
+# Sliding-window quality trimming with the defaults (quality 20, window 4).
+trim_reads("bio-reads-sample.fq", "trimmed.fq")
+
+## trim_reads
+# `quality: 30` and `min_len: 50` trim harder and drop more reads.
+trim_reads("bio-reads-sample.fq", "trimmed.fq", {quality: 30, min_len: 50})
+
+## trim_reads
+# `n_base_limit: 10` keeps a read with seven Ns that the default of 5 drops.
+trim_reads("bio-reads-sample.fq", "trimmed.fq", {n_base_limit: 10})
+
+## detect_adapters
+# Finds which known adapters are in a FASTQ file and how often.
+detect_adapters("bio-reads-sample.fq")
+
+## filter_reads
+# Length, N, quality and complexity filters with their defaults; the counts say why reads failed.
+filter_reads("bio-reads-sample.fq", "kept.fq", {})
+
+## filter_reads
+# `min_quality: 30` raises the quality bar.
+filter_reads("bio-reads-sample.fq", "kept.fq", {min_quality: 30})
+
+## filter_reads
+# `max_n: 10` allows reads with up to ten Ns.
+filter_reads("bio-reads-sample.fq", "kept.fq", {max_n: 10})
+
+## gc_per_read
+# The GC fraction of each read, in file order.
+gc_per_read(read_text("bio-reads-sample.fq")) |> map(|g| round(g, 3))
+
+## gc_bias
+# GC fraction in windows of 8 bases along a sequence.
+gc_bias(dna"ATATATATGCGCGCGCATGCATGC", 8)
+
+## gc_bias
+# A `window` of 12 gives fewer, longer windows.
+gc_bias(dna"ATATATATGCGCGCGCATGCATGC", 12)
+
+## gc_bias norun
+# Needs a BAM file, which is binary and which BioLang cannot write: how many reads fall at each GC percentage.
+gc_bias("sample.bam")
+
+## read_length_hist
+# Read lengths in 4 equal-width bins.
+read_length_hist([25, 36, 40, 48, 50, 50, 55, 60, 60, 60], 4)
+
+## read_quality_dist
+# How many reads have each rounded mean quality; the empty bins are left out here.
+read_quality_dist(read_text("bio-reads-sample.fq")) |> filter(|r| r.count > 0)
+
+## error_rate
+# Q40 is a 1 in 10,000 chance of error and Q10 a 1 in 10; the mean of the two.
+error_rate("I+")
+
+## dereplicate
+# Clusters sequences by shared 21-mers; the first and third are the same.
+let a = "ACGTTGCAAGGCTTAGCCATGCAATCGGTACCGTA"
+let b = "TTGCAACGGATCCATGCGTACGATCGATCGGGCAT"
+dereplicate([a, b, a, b + "A"], 0.8)
+
+## qc_report
+# QC metrics for a list of FASTQ records.
+qc_report(read_fastq("bio-reads-sample.fq") |> to_records())
+
+## n50
+# Half the bases are in contigs of 400 or longer.
+n50([100, 200, 300, 400, 500])
+
+## n50
+# The N50 of the reads of a FASTQ file.
+fastq("bio-reads-sample.fq") |> map(|r| r.length) |> collect() |> n50()
+
+## insert_size norun
+# Needs a BAM file, which is binary and which BioLang cannot write: insert-size statistics of the properly paired reads.
+insert_size("sample.bam")
+
+## flagstat
+# Counts by SAM flag of the alignments of a SAM file, like samtools flagstat.
+sam("bio-files-aln.sam") |> collect() |> flagstat()
+
+## mapping_rate norun
+# Needs a BAM file, which is binary and which BioLang cannot write: the share of reads that mapped.
+mapping_rate("sample.bam")
+
+## depth norun
+# Needs a BAM file, which is binary and which BioLang cannot write: mean depth over one region.
+depth("sample.bam", "chr1:1-1000")
+
+## coverage_hist norun
+# Needs a BAM file, which is binary and which BioLang cannot write: coverage per 10 kb bin.
+coverage_hist("sample.bam", 10000)
+
+## on_target norun
+# Needs a BAM file, which is binary and which BioLang cannot write: the share of reads inside the target regions of a BED file.
+on_target("sample.bam", "targets.bed")

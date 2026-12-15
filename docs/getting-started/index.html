@@ -94,9 +94,10 @@
         <p>
           This downloads the latest release, checks it against the published
           <code>checksums.sha256</code>, installs <code>bl.exe</code>, <code>bl-lsp.exe</code> and
-          <code>bl-convert.exe</code> (and the bundled packages) to
+          <code>bl-convert.exe</code> to
           <code>%LOCALAPPDATA%\Programs\BioLang\bin</code>, adding that directory to your
-          user <code>PATH</code>. No administrator rights are needed. Set
+          user <code>PATH</code>, and puts the bundled packages in
+          <code>%USERPROFILE%\.biolang\bundled-packages</code>. No administrator rights are needed. Set
           <code>BIOLANG_INSTALL_DIR</code> to install elsewhere, or
           <code>BIOLANG_NO_MODIFY_PATH=1</code> to leave <code>PATH</code> alone.
         </p>

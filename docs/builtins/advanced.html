@@ -23,7 +23,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Advanced</h1>
-        <p class="text-lg text-slate-400 mb-8">15 functions for parallelism, data provenance, set operations, genomic intervals, and type guards. Power-user features for high-performance bioinformatics pipelines.</p>
+        <p class="text-lg text-slate-400 mb-8">15 functions for parallelism, data provenance, set operations, and type guards. Power-user features for high-performance bioinformatics pipelines.</p>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Parallelism</h2>
 
@@ -65,38 +65,34 @@ let valid = par_filter(sequences, |seq| {
 
         <section class="mb-12" id="provenance">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">provenance</span></h2>
-          <p class="text-slate-400 mt-2">Get the data lineage / provenance chain for a value. Returns a map describing how the value was created: source files, transformations applied, timestamps.</p>
-          <pre><code class="language-text">provenance(value) -> map</code></pre>
+          <p class="text-slate-400 mt-2">Read the provenance record of a value wrapped by <code>with_provenance(value, meta)</code>, which returns <code>{__value, __provenance}</code>: the meta record (a string is stored as <code>operation</code>) plus a UTC timestamp. Provenance is not recorded automatically; for any value not made by <code>with_provenance</code>, <code>provenance</code> returns nil.</p>
+          <pre><code class="language-text">provenance(value) -> Record | nil
+with_provenance(value, meta) -> Record{__value, __provenance}</code></pre>
           <pre><code class="language-biolang">let data = read_csv("data/expression.csv")
   |> filter(|r| float(r.pvalue) &lt; 0.05)
   |> mutate("log2fc_abs", |r| abs(float(r.log2fc)))
 
-let prov = provenance(data)
-println(json_pretty(prov))
-# {
-#   "source": "input.csv",
-#   "operations": [
-#     {"op": "csv", "timestamp": "2026-03-05T14:30:00Z"},
-#     {"op": "filter", "predicate": "r.pvalue &lt; 0.05", "rows_before": 10000, "rows_after": 523},
-#     {"op": "mutate", "column": "log2fc_abs"}
-#   ]
-# }</code></pre>
+let tracked = with_provenance(data, {source: "data/expression.csv", step: "pvalue &lt; 0.05"})
+println(provenance(tracked))
+# {source: data/expression.csv, step: pvalue &lt; 0.05, timestamp: 2026-03-05T14:30:00.123456700+00:00}
+println(provenance(data))   # nil, because data was not wrapped
+println(nrow(tracked.__value))   # the table itself</code></pre>
         </section>
 
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Set Operations</h2>
 
         <section class="mb-12" id="sets">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">union</span> / <span class="text-violet-400 font-mono">intersection</span> / <span class="text-violet-400 font-mono">difference</span></h2>
-          <p class="text-slate-400 mt-2">Mathematical set operations on lists. Results are deduplicated.</p>
+          <p class="text-slate-400 mt-2">Mathematical set operations on Sets. Both arguments must be Sets; convert a list with <code>set()</code> first. Elements keep the order of the first argument.</p>
           <pre><code class="language-text">union(a, b) -> Set
 intersection(a, b) -> Set
 difference(a, b) -> Set          # elements in a but not in b</code></pre>
           <pre><code class="language-biolang">let de_genes = set(["BRCA1", "TP53", "EGFR", "KRAS", "MYC"])
 let pathway_genes = set(["TP53", "MDM2", "CDKN2A", "BRCA1", "ATM"])
 
-intersection(de_genes, pathway_genes)   # ["BRCA1", "TP53"]
-union(de_genes, pathway_genes)          # ["BRCA1", "TP53", "EGFR", "KRAS", "MYC", "MDM2", "CDKN2A", "ATM"]
-difference(de_genes, pathway_genes)     # ["EGFR", "KRAS", "MYC"]
+intersection(de_genes, pathway_genes)   # #{BRCA1, TP53}
+union(de_genes, pathway_genes)          # #{BRCA1, TP53, EGFR, KRAS, MYC, MDM2, CDKN2A, ATM}
+difference(de_genes, pathway_genes)     # #{EGFR, KRAS, MYC}
 
 # Venn diagram overlap
 let de = [
@@ -114,30 +110,30 @@ println("Upregulated AND bound:", len(overlap), "genes")</code></pre>
 
         <section class="mb-12" id="type-guards">
           <h2 class="text-2xl font-bold text-white">Type Check Functions</h2>
-          <p class="text-slate-400 mt-2">Predicate functions that return <code>true</code> if a value matches the specified type. Useful for validating input in generic functions and pipelines.</p>
+          <p class="text-slate-400 mt-2">Predicate functions that return <code>true</code> if a value matches the specified type. Useful for validating input in generic functions and pipelines. To check the letters of a plain string, use <code>validate_seq()</code>.</p>
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
               <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Function</th><th class="text-left py-2 px-3 text-slate-400">Signature</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
               <tbody>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_dna</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_dna(s) -> bool</td><td class="py-2 px-3">String contains only [ATCGNatcgn]</td></tr>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_rna</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_rna(s) -> bool</td><td class="py-2 px-3">String contains only [AUCGNaucgn]</td></tr>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_protein</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_protein(s) -> bool</td><td class="py-2 px-3">String contains only valid amino acid letters</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_dna</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_dna(s) -> bool</td><td class="py-2 px-3">Value is a DNA sequence, such as <code>dna"ACGT"</code> (a plain string gives false)</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_rna</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_rna(s) -> bool</td><td class="py-2 px-3">Value is an RNA sequence, such as <code>rna"ACGU"</code> (a plain string gives false)</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_protein</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_protein(s) -> bool</td><td class="py-2 px-3">Value is a protein sequence, such as <code>protein"MKLV"</code> (a plain string gives false)</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_table</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_table(v) -> bool</td><td class="py-2 px-3">Value is a table</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_list</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_list(v) -> bool</td><td class="py-2 px-3">Value is a list</td></tr>
-                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_map</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_map(v) -> bool</td><td class="py-2 px-3">Value is a map</td></tr>
+                <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_map</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_map(v) -> bool</td><td class="py-2 px-3">Value is a Map (a record literal such as <code>{a: 1}</code> gives false)</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_num</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_num(v) -> bool</td><td class="py-2 px-3">Value is int or float</td></tr>
                 <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-violet-400">is_str</td><td class="py-2 px-3 font-mono text-cyan-400 text-xs">is_str(v) -> bool</td><td class="py-2 px-3">Value is a string</td></tr>
               </tbody>
             </table>
           </div>
-          <pre><code class="language-biolang">is_dna("ATCGATCG")     # true
-is_dna("ATCXATCG")     # false (X is not valid DNA)
-is_rna("AUCGAUCG")     # true
-is_protein("MKLVFG")   # true
+          <pre><code class="language-biolang">is_dna(dna"ATCGATCG")        # true
+is_dna("ATCGATCG")           # false (a plain string, not a DNA value)
+is_rna(rna"AUCGAUCG")        # true
+is_protein(protein"MKLVFG")  # true
+validate_seq("ATCXATCG")     # false (X is not a valid base)
 
 # Validate input
 fn process_sequence(seq) {
-  assert is_str(seq), "Expected string input"
   if is_dna(seq) {
     println("Processing DNA sequence")
   } else if is_rna(seq) {
@@ -150,8 +146,8 @@ fn process_sequence(seq) {
 }
 
 # Guard in pipeline
-let inputs = ["ATCGATCG", "not a sequence", "MKLVFG"]
-let valid_dna = filter(inputs, is_dna)   # ["ATCGATCG"]</code></pre>
+let inputs = [dna"ATCGATCG", "not a sequence", protein"MKLVFG"]
+let valid_dna = filter(inputs, is_dna)   # [DNA(ATCGATCG)]</code></pre>
         </section>
 
       </article>

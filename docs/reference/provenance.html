@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Provenance</h1>
-<p>7 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>7 builtins of BioLang 1.9.1, 7 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#checkpoint" class="text-violet-400 hover:text-violet-300"><code>checkpoint</code></a></div><div><a href="#plan_backend" class="text-violet-400 hover:text-violet-300"><code>plan_backend</code></a></div><div><a href="#provenance" class="text-violet-400 hover:text-violet-300"><code>provenance</code></a></div><div><a href="#provenance_chain" class="text-violet-400 hover:text-violet-300"><code>provenance_chain</code></a></div><div><a href="#provenance_log" class="text-violet-400 hover:text-violet-300"><code>provenance_log</code></a></div><div><a href="#resume_checkpoint" class="text-violet-400 hover:text-violet-300"><code>resume_checkpoint</code></a></div><div><a href="#with_provenance" class="text-violet-400 hover:text-violet-300"><code>with_provenance</code></a></div></nav>
 <section class="ref-entry" id="checkpoint">
 <h2 class="text-2xl font-bold text-white"><a href="#checkpoint" class="no-underline"><code>checkpoint</code></a></h2>
-<pre><code class="language-biolang">checkpoint(name, value) → Value</code></pre>
+<pre><code class="language-text">checkpoint(name, value) → Value</code></pre>
 <p>Saves the value as JSON to ~/.biolang/checkpoints/name.json, for resume_checkpoint to read back, and returns it unchanged. A name is letters, digits, -, _ and .; a write that fails is an error.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,16 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.checkpoint(name, value)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;checkpoint&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes outside the work folder: saves the value as JSON in ~/.biolang/checkpoints/ and passes it on.</p>
+<pre data-standalone><code class="language-biolang">let counts = checkpoint(&quot;read-counts&quot;, [12, 40, 7])
+sum(counts)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="plan_backend">
 <h2 class="text-2xl font-bold text-white"><a href="#plan_backend" class="no-underline"><code>plan_backend</code></a></h2>
-<pre><code class="language-biolang">plan_backend(capability, {strict, n_cells}?) → Record{capability, backend, ok, reason, warnings}</code></pre>
+<pre><code class="language-text">plan_backend(capability, {strict, n_cells}?) → Record{capability, backend, ok, reason, warnings}</code></pre>
 <p>Chooses a backend (native, tool, python or container) for a named capability such as cluster_leiden, prints a one-line note, appends it to .biolang/provenance.json, and returns the decision.</p>
 <p><strong>Options</strong>: <code>strict</code>, <code>n_cells</code>.</p>
 <p><strong>Returns</strong>: <code>Record{capability, backend, ok, reason, warnings}</code>.</p>
@@ -89,10 +95,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.planBackend(capability, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;plan_backend&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The backend chosen for a capability, with the reason; the note is also appended to .biolang/provenance.json.</p>
+<pre data-standalone><code class="language-biolang">plan_backend(&quot;cluster_leiden&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  backend: &quot;native&quot;,
+  capability: &quot;cluster_leiden&quot;,
+  ok: true,
+  reason: &quot;first available by precedence → native&quot;,
+  warnings: []
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>n_cells</code> adds warnings when the data looks too large for the chosen backend (the limit depends on the machine's memory).</p>
+<pre data-standalone><code class="language-biolang">let d = plan_backend(&quot;cluster_leiden&quot;, {n_cells: 500000})
+[d.backend, len(d.warnings) &gt; 0]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;native&quot;, true]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>strict</code> mode prefers a container; where none is available, as here, the reason says so and the backend is native.</p>
+<pre data-standalone><code class="language-biolang">let d = plan_backend(&quot;cluster_leiden&quot;, {strict: true})
+[d.backend, d.reason]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;native&quot;, &quot;strict mode, no container available → native&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="provenance">
 <h2 class="text-2xl font-bold text-white"><a href="#provenance" class="no-underline"><code>provenance</code></a></h2>
-<pre><code class="language-biolang">provenance(wrapped) → Record|Nil</code></pre>
+<pre><code class="language-text">provenance(wrapped) → Record|Nil</code></pre>
 <p>Returns the __provenance record of a value made by with_provenance, or nil for any other value.</p>
 <p><strong>Returns</strong>: <code>Record|Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/advanced.html#provenance">Advanced</a>.</p>
@@ -106,10 +139,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.provenance(wrapped)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;provenance&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The provenance record of a wrapped value (its timestamp left out here, as it changes on every run); nil for any other value.</p>
+<pre data-standalone><code class="language-biolang">let counts = with_provenance([12, 40, 7], {operation: &quot;count_reads&quot;, tool: &quot;bl&quot;})
+[remove_key(provenance(counts), &quot;timestamp&quot;), provenance([12, 40, 7])]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{operation: &quot;count_reads&quot;, tool: &quot;bl&quot;}, nil]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="provenance_chain">
 <h2 class="text-2xl font-bold text-white"><a href="#provenance_chain" class="no-underline"><code>provenance_chain</code></a></h2>
-<pre><code class="language-biolang">provenance_chain(wrapped) → List[Record]</code></pre>
+<pre><code class="language-text">provenance_chain(wrapped) → List[Record]</code></pre>
 <p>Returns the provenance records of a with_provenance value and its ancestors, following each record's parent field, newest first (at most 100).</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -122,10 +163,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.provenanceChain(wrapped)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;provenance_chain&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The provenance of a value and its ancestors, newest first, following the parent links.</p>
+<pre data-standalone><code class="language-biolang">let raw = with_provenance([12, 40, 7], {operation: &quot;count_reads&quot;})
+let kept = with_provenance(raw.__value |&gt; filter(|n| n &gt; 10), {operation: &quot;filter_low&quot;, parent: raw})
+provenance_chain(kept) |&gt; map(|p| p.operation)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;filter_low&quot;, &quot;count_reads&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="provenance_log">
 <h2 class="text-2xl font-bold text-white"><a href="#provenance_log" class="no-underline"><code>provenance_log</code></a></h2>
-<pre><code class="language-biolang">provenance_log() → List[Record]</code></pre>
+<pre><code class="language-text">provenance_log() → List[Record]</code></pre>
 <p>Returns the backend decisions recorded by plan_backend() in .biolang/provenance.json under the working directory, each with ts, process_id, capability, backend, reason and warnings.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -138,10 +188,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.provenanceLog()</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;provenance_log&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The decisions plan_backend recorded in this folder, oldest first; here only the capability and backend of each.</p>
+<pre data-standalone><code class="language-biolang">plan_backend(&quot;cluster_leiden&quot;)
+plan_backend(&quot;dimreduce_pca&quot;)
+provenance_log() |&gt; map(|e| {capability: e.capability, backend: e.backend})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {backend: &quot;native&quot;, capability: &quot;cluster_leiden&quot;},
+  {backend: &quot;native&quot;, capability: &quot;dimreduce_pca&quot;}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="resume_checkpoint">
 <h2 class="text-2xl font-bold text-white"><a href="#resume_checkpoint" class="no-underline"><code>resume_checkpoint</code></a></h2>
-<pre><code class="language-biolang">resume_checkpoint(name) → Str|Nil</code></pre>
+<pre><code class="language-text">resume_checkpoint(name) → Str|Nil</code></pre>
 <p>Returns the text saved by checkpoint(name) in ~/.biolang/checkpoints/name.json as a string, or nil if there is no such checkpoint.</p>
 <p><strong>Returns</strong>: <code>Str|Nil</code>.</p>
 <table class="ref-calls not-prose">
@@ -154,12 +216,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.resumeCheckpoint(name)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;resume_checkpoint&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Reads outside the work folder: returns the JSON text saved by checkpoint() in ~/.biolang/checkpoints/, or nil.</p>
+<pre data-standalone><code class="language-biolang">let saved = resume_checkpoint(&quot;read-counts&quot;)
+let counts = if saved == nil { checkpoint(&quot;read-counts&quot;, [12, 40, 7]) } else { json_parse(saved) }
+sum(counts)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="with_provenance">
 <h2 class="text-2xl font-bold text-white"><a href="#with_provenance" class="no-underline"><code>with_provenance</code></a></h2>
-<pre><code class="language-biolang">with_provenance(value, meta) → Record{__value, __provenance}</code></pre>
+<pre><code class="language-text">with_provenance(value, meta) → Record{__value, __provenance}</code></pre>
 <p>Returns the value wrapped as {__value, __provenance}, where provenance is the meta record (or a string stored as operation) plus a UTC timestamp; a parent field links to an earlier wrapped value.</p>
 <p><strong>Returns</strong>: <code>Record{__value, __provenance}</code>.</p>
+<p class="text-sm">Guide: <a href="../builtins/advanced.html">Advanced</a>.</p>
 <table class="ref-calls not-prose">
 <tr data-lang="python"><th scope="row">Python</th><td><code>bl.with_provenance(value, meta)</code></td></tr>
 <tr data-lang="r"><th scope="row">R</th><td><code>bl$with_provenance(value, meta)</code></td></tr>
@@ -170,6 +240,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.withProvenance(value, meta)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;with_provenance&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The value wrapped with its provenance; __value holds the data.</p>
+<pre data-standalone><code class="language-biolang">let counts = with_provenance([12, 40, 7], {operation: &quot;count_reads&quot;, tool: &quot;bl&quot;})
+[counts.__value, keys(counts.__provenance)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[12, 40, 7], [&quot;operation&quot;, &quot;timestamp&quot;, &quot;tool&quot;]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A string as the metadata is stored as the operation.</p>
+<pre data-standalone><code class="language-biolang">let scaled = with_provenance([0.2, 0.5], &quot;normalize&quot;)
+provenance(scaled).operation</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>normalize</code></pre>
+</div>
 </section>
       </article>
     </main>

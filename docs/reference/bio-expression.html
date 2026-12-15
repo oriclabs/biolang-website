@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Expression and RNA-seq</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <strong>Expression and RNA-seq</strong>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>24 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>24 builtins of BioLang 1.9.1, 24 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#cpm" class="text-violet-400 hover:text-violet-300"><code>cpm</code></a></div><div><a href="#deconvolve" class="text-violet-400 hover:text-violet-300"><code>deconvolve</code></a></div><div><a href="#diff_expr" class="text-violet-400 hover:text-violet-300"><code>diff_expr</code></a></div><div><a href="#filter_low_counts" class="text-violet-400 hover:text-violet-300"><code>filter_low_counts</code></a></div><div><a href="#fpkm" class="text-violet-400 hover:text-violet-300"><code>fpkm</code></a></div><div><a href="#gene_lm_fit" class="text-violet-400 hover:text-violet-300"><code>gene_lm_fit</code></a></div><div><a href="#gene_lm_test" class="text-violet-400 hover:text-violet-300"><code>gene_lm_test</code></a></div><div><a href="#log2_ratios" class="text-violet-400 hover:text-violet-300"><code>log2_ratios</code></a></div><div><a href="#log2_transform" class="text-violet-400 hover:text-violet-300"><code>log2_transform</code></a></div><div><a href="#log_transform" class="text-violet-400 hover:text-violet-300"><code>log_transform</code></a></div><div><a href="#nb_fit" class="text-violet-400 hover:text-violet-300"><code>nb_fit</code></a></div><div><a href="#nb_shrink" class="text-violet-400 hover:text-violet-300"><code>nb_shrink</code></a></div><div><a href="#nb_test" class="text-violet-400 hover:text-violet-300"><code>nb_test</code></a></div><div><a href="#normalize_samples" class="text-violet-400 hover:text-violet-300"><code>normalize_samples</code></a></div><div><a href="#quantile_normalize" class="text-violet-400 hover:text-violet-300"><code>quantile_normalize</code></a></div><div><a href="#reference_normalize" class="text-violet-400 hover:text-violet-300"><code>reference_normalize</code></a></div><div><a href="#rpkm" class="text-violet-400 hover:text-violet-300"><code>rpkm</code></a></div><div><a href="#sample_correlation" class="text-violet-400 hover:text-violet-300"><code>sample_correlation</code></a></div><div><a href="#size_factors" class="text-violet-400 hover:text-violet-300"><code>size_factors</code></a></div><div><a href="#tmm_factors" class="text-violet-400 hover:text-violet-300"><code>tmm_factors</code></a></div><div><a href="#tpm" class="text-violet-400 hover:text-violet-300"><code>tpm</code></a></div><div><a href="#tpm_matrix" class="text-violet-400 hover:text-violet-300"><code>tpm_matrix</code></a></div><div><a href="#volcano_data" class="text-violet-400 hover:text-violet-300"><code>volcano_data</code></a></div><div><a href="#vst" class="text-violet-400 hover:text-violet-300"><code>vst</code></a></div></nav>
 <section class="ref-entry" id="cpm">
 <h2 class="text-2xl font-bold text-white"><a href="#cpm" class="no-underline"><code>cpm</code></a></h2>
-<pre><code class="language-biolang">cpm(counts) → Table</code></pre>
+<pre><code class="language-text">cpm(counts) → Table</code></pre>
 <p>Returns a Table {gene, cpm} of counts per million from a table with gene and count columns (else the first two columns): each count divided by the column total, times 1,000,000.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cpm(counts)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cpm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Counts per million: each count over the column total, times a million.</p>
+<pre data-standalone><code class="language-biolang">cpm(table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], count: [500, 1500, 3000, 5000]}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 2 cols
+ gene  | cpm     
+ &lt;str&gt; | &lt;dbl&gt;   
+ ------+---------
+ A     | 50000.0 
+ B     | 150000.0
+ C     | 300000.0
+ D     | 500000.0
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="deconvolve">
 <h2 class="text-2xl font-bold text-white"><a href="#deconvolve" class="no-underline"><code>deconvolve</code></a></h2>
-<pre><code class="language-biolang">deconvolve(bulk, reference) → Table</code></pre>
+<pre><code class="language-text">deconvolve(bulk, reference) → Table</code></pre>
 <p>Estimates cell-type fractions for each numeric sample column of a bulk expression table by non-negative least squares against a reference table of cell-type signatures (same genes, same order); returns cell_type plus one column per sample summing to 1.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +104,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.deconvolve(bulk, reference)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;deconvolve&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Cell-type fractions of two bulk samples, mixed 60:15:25 and 20:50:30 from the reference signatures.</p>
+<pre data-standalone><code class="language-biolang">let reference = table({gene: [&quot;CD3E&quot;, &quot;CD19&quot;, &quot;LYZ&quot;, &quot;ACTB&quot;], T_cell: [100.0, 1.0, 2.0, 50.0], B_cell: [1.0, 120.0, 2.0, 50.0], Monocyte: [2.0, 1.0, 150.0, 50.0]})
+let bulk = table({gene: [&quot;CD3E&quot;, &quot;CD19&quot;, &quot;LYZ&quot;, &quot;ACTB&quot;], sample1: [60.65, 18.85, 39.0, 50.0], sample2: [21.1, 60.5, 46.4, 50.0]})
+deconvolve(bulk, reference)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ cell_type | sample1             | sample2            
+ &lt;str&gt;     | &lt;dbl&gt;               | &lt;dbl&gt;              
+ ----------+---------------------+--------------------
+ T_cell    | 0.6000000000000008  | 0.20000000000000007
+ B_cell    | 0.14999999999999963 | 0.4999999999999999 
+ Monocyte  | 0.2499999999999997  | 0.29999999999999993
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="diff_expr">
 <h2 class="text-2xl font-bold text-white"><a href="#diff_expr" class="no-underline"><code>diff_expr</code></a></h2>
-<pre><code class="language-biolang">diff_expr(counts, groups) → Table</code></pre>
+<pre><code class="language-text">diff_expr(counts, groups) → Table</code></pre>
 <p>Runs a Welch t-test per gene between samples labelled 0 and 1 in groups and returns a Table {gene, log2fc, pvalue, padj, mean_a, mean_b}; log2fc is log2((mean_b + 1) / (mean_a + 1)), padj Benjamini-Hochberg.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +136,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.diffExpr(counts, groups)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;diff_expr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A Welch t-test per gene between samples labelled 0 and 1.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], s1: [52, 110, 300], s2: [47, 98, 341], s3: [61, 121, 288], s4: [210, 105, 310], s5: [188, 117, 295], s6: [240, 99, 322]})
+diff_expr(counts, [0, 0, 0, 1, 1, 1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 6 cols
+ gene  | log2fc                 | pvalue               | padj               | mean_a             | mean_b            
+ &lt;str&gt; | &lt;dbl&gt;                  | &lt;dbl&gt;                | &lt;dbl&gt;              | &lt;dbl&gt;              | &lt;dbl&gt;             
+ ------+------------------------+----------------------+--------------------+--------------------+-------------------
+ A     | 1.9754523923876632     | 0.005846996548266867 | 0.0175409896448006 | 53.333333333333336 | 212.66666666666666
+ B     | -0.035189428462300144  | 0.7699382663782872   | 0.9726230165113893 | 109.66666666666667 | 107.0             
+ C     | -0.0030992386588865614 | 0.9726230165113893   | 0.9726230165113893 | 309.6666666666667  | 309.0             
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="filter_low_counts">
 <h2 class="text-2xl font-bold text-white"><a href="#filter_low_counts" class="no-underline"><code>filter_low_counts</code></a></h2>
-<pre><code class="language-biolang">filter_low_counts(counts, min_count=10, min_samples=2) → Table</code></pre>
+<pre><code class="language-text">filter_low_counts(counts, min_count=10, min_samples=2) → Table</code></pre>
 <p>Returns the rows of a count table that have at least min_count in at least min_samples columns.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +167,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.filterLowCounts(counts, [minCount, minSamples])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;filter_low_counts&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Keeps genes with at least 10 counts in at least 2 samples.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], s1: [52, 3, 0, 12], s2: [47, 5, 1, 8], s3: [61, 2, 0, 15]})
+filter_low_counts(counts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ gene  | s1    | s2    | s3   
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;
+ ------+-------+-------+------
+ A     | 52    | 47    | 61   
+ D     | 12    | 8     | 15   
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>min_count</code> 5 and <code>min_samples</code> 1 are less strict.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;], s1: [52, 3, 0, 12], s2: [47, 5, 1, 8], s3: [61, 2, 0, 15]})
+filter_low_counts(counts, 5, 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ gene  | s1    | s2    | s3   
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;int&gt;
+ ------+-------+-------+------
+ A     | 52    | 47    | 61   
+ B     | 3     | 5     | 2    
+ D     | 12    | 8     | 15   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="fpkm">
 <h2 class="text-2xl font-bold text-white"><a href="#fpkm" class="no-underline"><code>fpkm</code></a></h2>
-<pre><code class="language-biolang">fpkm(counts, lengths, total_reads) → Table</code></pre>
+<pre><code class="language-text">fpkm(counts, lengths, total_reads) → Table</code></pre>
 <p>Returns a Table {gene, fpkm}: each count divided by (total_reads / 1e6) times (gene length in bases / 1000); counts and lengths are tables with gene/count and gene/length columns, a gene without a length is an error.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +211,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.fpkm(counts, lengths, totalReads)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;fpkm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Counts scaled by gene length in kilobases and by millions of reads.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], count: [500, 1500, 3000]})
+let lengths = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], length: [1000, 2000, 6000]})
+fpkm(counts, lengths, 10000000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ gene  | fpkm 
+ &lt;str&gt; | &lt;dbl&gt;
+ ------+------
+ A     | 50.0 
+ B     | 75.0 
+ C     | 50.0 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gene_lm_fit">
 <h2 class="text-2xl font-bold text-white"><a href="#gene_lm_fit" class="no-underline"><code>gene_lm_fit</code></a></h2>
-<pre><code class="language-biolang">gene_lm_fit(log_expr, design, options?) → Record</code></pre>
+<pre><code class="language-text">gene_lm_fit(log_expr, design, options?) → Record</code></pre>
 <p>Linear model of log expression, gene by gene, for a design matrix from model_matrix(), with each gene's variance moderated towards a common value by empirical Bayes (Smyth 2004, the method of limma's eBayes). Test the result with gene_lm_test(). Option: gene_col (the column of genes when it holds numbers).</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/rnaseq-models.html#gene_lm_fit">RNA-seq Models</a>.</p>
@@ -154,10 +244,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.geneLmFit(logExpr, design, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gene_lm_fit&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A moderated linear model of log expression for each gene.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;a1&quot;, &quot;a2&quot;, &quot;a3&quot;, &quot;b1&quot;, &quot;b2&quot;, &quot;b3&quot;], group: [&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;]})
+let log_expr = table({gene: [&quot;G1&quot;, &quot;G2&quot;, &quot;G3&quot;, &quot;G4&quot;], a1: [5.1, 8.0, 3.2, 6.6], a2: [5.3, 8.2, 3.0, 6.4], a3: [4.9, 7.9, 3.1, 6.5], b1: [7.0, 8.1, 3.3, 6.0], b2: [7.2, 7.8, 2.9, 5.9], b3: [6.8, 8.1, 3.2, 6.1]})
+let fit = gene_lm_fit(log_expr, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+{method: fit.method, prior_df: fit.prior_df, prior_variance: fit.prior_variance, residual_df: fit.residual_df}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  method: &quot;linear model with variances moderated towards a common value by empirical Bayes (Smyth 2004)&quot;,
+  prior_df: inf,
+  prior_variance: 0.030263312043866616,
+  residual_df: 4.0
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gene_lm_test">
 <h2 class="text-2xl font-bold text-white"><a href="#gene_lm_test" class="no-underline"><code>gene_lm_test</code></a></h2>
-<pre><code class="language-biolang">gene_lm_test(fit, contrast) → Record</code></pre>
+<pre><code class="language-text">gene_lm_test(fit, contrast) → Record</code></pre>
 <p>Moderated t tests of a contrast of a gene_lm_fit(), written as for nb_test(), or a moderated F test of several when given a list of them. <code>results</code> has log2fc, se, stat, pvalue and padj for each gene.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/rnaseq-models.html#gene_lm_test">RNA-seq Models</a>.</p>
@@ -171,10 +276,44 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.geneLmTest(fit, contrast)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gene_lm_test&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The moderated t test of group b against group a.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;a1&quot;, &quot;a2&quot;, &quot;a3&quot;, &quot;b1&quot;, &quot;b2&quot;, &quot;b3&quot;], group: [&quot;a&quot;, &quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;, &quot;b&quot;]})
+let log_expr = table({gene: [&quot;G1&quot;, &quot;G2&quot;, &quot;G3&quot;, &quot;G4&quot;], a1: [5.1, 8.0, 3.2, 6.6], a2: [5.3, 8.2, 3.0, 6.4], a3: [4.9, 7.9, 3.1, 6.5], b1: [7.0, 8.1, 3.3, 6.0], b2: [7.2, 7.8, 2.9, 5.9], b3: [6.8, 8.1, 3.2, 6.1]})
+let fit = gene_lm_fit(log_expr, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+gene_lm_test(fit, &quot;groupb&quot;).results |&gt; select(&quot;gene&quot;, &quot;log2fc&quot;, &quot;pvalue&quot;, &quot;padj&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ gene  | log2fc               | pvalue                     | padj                     
+ &lt;str&gt; | &lt;dbl&gt;                | &lt;dbl&gt;                      | &lt;dbl&gt;                    
+ ------+----------------------+----------------------------+--------------------------
+ G1    | 1.9000000000000006   | 0.000000000420243449395605 | 0.00000000168097379758242
+ G2    | -0.03333333333333293 | 0.817438092414517          | 0.817438092414517        
+ G3    | 0.03333333333333337  | 0.817438092414517          | 0.817438092414517        
+ G4    | -0.4999999999999998  | 0.0028402468761212695      | 0.005680493752242539     
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of coefficients gives a moderated F test of all of them; here three groups.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;a1&quot;, &quot;a2&quot;, &quot;b1&quot;, &quot;b2&quot;, &quot;c1&quot;, &quot;c2&quot;], group: [&quot;a&quot;, &quot;a&quot;, &quot;b&quot;, &quot;b&quot;, &quot;c&quot;, &quot;c&quot;]})
+let log_expr = table({gene: [&quot;G1&quot;, &quot;G2&quot;, &quot;G3&quot;], a1: [5.1, 8.0, 3.2], a2: [5.3, 8.2, 3.0], b1: [7.0, 8.1, 3.3], b2: [7.2, 7.8, 2.9], c1: [9.1, 8.0, 3.1], c2: [8.9, 8.3, 3.0]})
+let fit = gene_lm_fit(log_expr, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+gene_lm_test(fit, [&quot;groupb&quot;, &quot;groupc&quot;]).results</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 5 cols
+ gene  | mean               | stat                | pvalue                    | padj                     
+ &lt;str&gt; | &lt;dbl&gt;              | &lt;dbl&gt;               | &lt;dbl&gt;                     | &lt;dbl&gt;                    
+ ------+--------------------+---------------------+---------------------------+--------------------------
+ G1    | 7.099999999999999  | 169.24019200562722  | 0.00000007242774683902802 | 0.00000021728324051708407
+ G2    | 8.066666666666665  | 0.5078768458155966  | 0.6180376484679508        | 0.9270564727019263       
+ G3    | 3.0833333333333335 | 0.03906744967812255 | 0.9618480049795517        | 0.9618480049795517       
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="log2_ratios">
 <h2 class="text-2xl font-bold text-white"><a href="#log2_ratios" class="no-underline"><code>log2_ratios</code></a></h2>
-<pre><code class="language-biolang">log2_ratios(tumor, normal, pseudocount=1) → List[Float]</code></pre>
+<pre><code class="language-text">log2_ratios(tumor, normal, pseudocount=1) → List[Float]</code></pre>
 <p>Returns log2((tumor + pseudocount) / (normal + pseudocount)) for each pair of bin depths; a zero depth with pseudocount 0 is an error.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -187,10 +326,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.log2Ratios(tumor, normal, [pseudocount])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;log2_ratios&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">log2 of tumour over normal depth per bin, with a pseudocount of 1.</p>
+<pre data-standalone><code class="language-biolang">log2_ratios([20, 40, 10, 80], [20, 20, 20, 20])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.0, 0.9652345818393233, -0.9328858041414629, 1.9475325801058645]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A pseudocount of 0 gives exact ratios.</p>
+<pre data-standalone><code class="language-biolang">log2_ratios([20, 40, 10, 80], [20, 20, 20, 20], 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.0, 1.0, -1.0, 2.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="log2_transform">
 <h2 class="text-2xl font-bold text-white"><a href="#log2_transform" class="no-underline"><code>log2_transform</code></a></h2>
-<pre><code class="language-biolang">log2_transform(matrix) → List[List[Float]]</code></pre>
+<pre><code class="language-text">log2_transform(matrix) → List[List[Float]]</code></pre>
 <p>Returns log2(x + 1) of every value of a list-of-rows matrix or of a table's numeric columns, as a list of rows.</p>
 <p><strong>Returns</strong>: <code>List[List[Float]]</code>.</p>
 <table class="ref-calls not-prose">
@@ -203,10 +355,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.log2Transform(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;log2_transform&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">log2(x + 1) of every value of a list of rows.</p>
+<pre data-standalone><code class="language-biolang">log2_transform([[0, 1, 3], [7, 15, 31]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[0.0, 1.0, 2.0], [3.0, 4.0, 5.0]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="log_transform">
 <h2 class="text-2xl font-bold text-white"><a href="#log_transform" class="no-underline"><code>log_transform</code></a></h2>
-<pre><code class="language-biolang">log_transform(features) → Table</code></pre>
+<pre><code class="language-text">log_transform(features) → Table</code></pre>
 <p>Returns the table with every numeric sample column replaced by log2(x + 1) (values &lt;= 0 become 0); the mz and rt columns and non-numeric columns are left unchanged.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -219,10 +378,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.logTransform(features)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;log_transform&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">log2(x + 1) of each sample column; mz is kept as it is.</p>
+<pre data-standalone><code class="language-biolang">log_transform(table({mz: [301.14, 455.29], s1: [0, 3], s2: [7, 15]}))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 3 cols
+ mz     | s1    | s2   
+ &lt;dbl&gt;  | &lt;dbl&gt; | &lt;dbl&gt;
+ -------+-------+------
+ 301.14 | 0.0   | 3.0  
+ 455.29 | 2.0   | 4.0  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nb_fit">
 <h2 class="text-2xl font-bold text-white"><a href="#nb_fit" class="no-underline"><code>nb_fit</code></a></h2>
-<pre><code class="language-biolang">nb_fit(counts, design, options?) → Record</code></pre>
+<pre><code class="language-text">nb_fit(counts, design, options?) → Record</code></pre>
 <p>Negative binomial GLM of raw counts, gene by gene, for a design matrix from model_matrix(): gene-wise dispersions by Cox-Reid adjusted likelihood, a trend over the mean, and shrinkage towards it, as Love, Huber &amp; Anders 2014 (DESeq2's paper) describe. counts is a Matrix or a Table with one text column of gene names.</p>
 <p>Options: size_factors (default median of ratios), trend &quot;parametric&quot; or &quot;mean&quot;, dispersions to use given ones, replace_outliers (default from 7 replicates), gene_col (the column of genes when it holds numbers). Test the result with nb_test().</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -237,10 +409,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nbFit(counts, design, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nb_fit&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A negative binomial fit of each gene for a design with one factor.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;], group: [&quot;control&quot;, &quot;control&quot;, &quot;control&quot;, &quot;treated&quot;, &quot;treated&quot;, &quot;treated&quot;]})
+let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let fit = nb_fit(counts, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+fit.genes |&gt; select(&quot;gene&quot;, &quot;base_mean&quot;, &quot;dispersion&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 3 cols
+ gene  | base_mean          | dispersion           
+ &lt;str&gt; | &lt;dbl&gt;              | &lt;dbl&gt;                
+ ------+--------------------+----------------------
+ A     | 131.2129963431919  | 0.010636861918098374 
+ B     | 109.19908081084607 | 0.006825733838453921 
+ C     | 311.17478260467834 | 0.0026476993904760516
+ D     | 19.526715138275183 | 0.03259076733665494  
+ E     | 75.36675713267549  | 0.00875846889204909  
+ F     | 964.5500951720511  | 0.0016459280398961685
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="bio-expression.html#size_factors"><code>size_factors</code></a> from tmm_factors replace the median-of-ratios default; <code>notes</code> says what the fit had to do.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;], group: [&quot;control&quot;, &quot;control&quot;, &quot;control&quot;, &quot;treated&quot;, &quot;treated&quot;, &quot;treated&quot;]})
+let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let fit = nb_fit(counts, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}), {size_factors: tmm_factors(counts).size_factors})
+{size_factors: fit.size_factors |&gt; map(|x| round(x, 3)), notes: fit.notes}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{notes: [], size_factors: [0.977, 1.045, 0.936, 1.041, 0.977, 1.029]}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nb_shrink">
 <h2 class="text-2xl font-bold text-white"><a href="#nb_shrink" class="no-underline"><code>nb_shrink</code></a></h2>
-<pre><code class="language-biolang">nb_shrink(fit, coefficient, options?) → Record</code></pre>
+<pre><code class="language-text">nb_shrink(fit, coefficient, options?) → Record</code></pre>
 <p>Shrunken log2 fold changes of one coefficient of an nb_fit(), for ranking and plotting: the posterior mode with a Cauchy prior scaled to all genes (Zhu, Ibrahim &amp; Love 2018), with its standard deviation, the local false sign rate and the s-value. {prior: &quot;normal&quot;} is the prior of the 2014 paper; {scale: ...} sets the width.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/rnaseq-models.html#nb_shrink">RNA-seq Models</a>.</p>
@@ -254,10 +455,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nbShrink(fit, coefficient, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nb_shrink&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Shrunken log2 fold changes beside the unshrunk ones.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;], group: [&quot;control&quot;, &quot;control&quot;, &quot;control&quot;, &quot;treated&quot;, &quot;treated&quot;, &quot;treated&quot;]})
+let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let fit = nb_fit(counts, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+nb_shrink(fit, &quot;grouptreated&quot;).results |&gt; select(&quot;gene&quot;, &quot;unshrunk&quot;, &quot;log2fc&quot;, &quot;lfsr&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 4 cols
+ gene  | unshrunk             | log2fc               | lfsr                                    
+ &lt;str&gt; | &lt;dbl&gt;                | &lt;dbl&gt;                | &lt;dbl&gt;                                   
+ ------+----------------------+----------------------+-----------------------------------------
+ A     | 1.897341259623567    | 1.8690132429967639   | 0.0000000000000000000000000207981675848~
+ B     | -0.13312932190430937 | -0.12376048175148992 | 0.1954186157998506                      
+ C     | -0.09909497213750326 | -0.09638340379142035 | 0.13979728712346784                     
+ D     | 0.07887759993305402  | 0.05647592481913537  | 0.42251499764761613                     
+ E     | -0.06527302914244872 | -0.05895305914014651 | 0.3618292998221523                      
+ F     | -0.05834774533415692 | -0.05759009094489571 | 0.17136180642913812                     
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>prior: &quot;normal&quot;</code> uses the prior of the 2014 paper.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;], group: [&quot;control&quot;, &quot;control&quot;, &quot;control&quot;, &quot;treated&quot;, &quot;treated&quot;, &quot;treated&quot;]})
+let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let fit = nb_fit(counts, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+nb_shrink(fit, &quot;grouptreated&quot;, {prior: &quot;normal&quot;}).results |&gt; select(&quot;gene&quot;, &quot;unshrunk&quot;, &quot;log2fc&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 3 cols
+ gene  | unshrunk             | log2fc               
+ &lt;str&gt; | &lt;dbl&gt;                | &lt;dbl&gt;                
+ ------+----------------------+----------------------
+ A     | 1.897341259623567    | 1.7970124581160578   
+ B     | -0.13312932190430937 | -0.12789178648168528 
+ C     | -0.09909497213750326 | -0.09761815918437561 
+ D     | 0.07887759993305402  | 0.06533239973509394  
+ E     | -0.06527302914244872 | -0.061742883810648116
+ F     | -0.05834774533415692 | -0.05793757333983118 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nb_test">
 <h2 class="text-2xl font-bold text-white"><a href="#nb_test" class="no-underline"><code>nb_test</code></a></h2>
-<pre><code class="language-biolang">nb_test(fit, contrast, options?) → Record</code></pre>
+<pre><code class="language-text">nb_test(fit, contrast, options?) → Record</code></pre>
 <p>Wald test of one contrast of an nb_fit(): a coefficient's name, {factor: &quot;group&quot;, level: &quot;treated&quot;, versus: &quot;control&quot;} (the reference when versus is left out), {coefficient: weight} or a list of weights. <code>results</code> has log2fc, se, stat, pvalue, padj and status for each gene. Genes with a count far off the fit (Cook's distance) get no p-value, and genes with a low mean are left out of the adjustment where that finds more. With two or three samples a group more of the genes found are false than alpha says, as with DESeq2.</p>
 <p>Options: threshold (log2) with alternative &quot;two_sided&quot;, &quot;greater&quot;, &quot;less&quot; or &quot;within&quot;; alpha (0.1), filter, cooks. A gene with no counts in either compared group can show a small log2fc with a very large se, and p near 1.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -272,10 +512,40 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nbTest(fit, contrast, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nb_test&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Treated against control: log2 fold change, p-value and adjusted p-value of each gene.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;], group: [&quot;control&quot;, &quot;control&quot;, &quot;control&quot;, &quot;treated&quot;, &quot;treated&quot;, &quot;treated&quot;]})
+let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let fit = nb_fit(counts, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+let test = nb_test(fit, {factor: &quot;group&quot;, level: &quot;treated&quot;, versus: &quot;control&quot;})
+test.results |&gt; mutate(&quot;log2fc&quot;, |r| round(r.log2fc, 3)) |&gt; select(&quot;gene&quot;, &quot;log2fc&quot;, &quot;pvalue&quot;, &quot;padj&quot;, &quot;status&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 5 cols
+ gene  | log2fc | pvalue                                   | padj                                     | status
+ &lt;str&gt; | &lt;dbl&gt;  | &lt;dbl&gt;                                    | &lt;dbl&gt;                                    | &lt;str&gt; 
+ ------+--------+------------------------------------------+------------------------------------------+-------
+ A     | 1.897  | 0.0000000000000000000000000046318309467~ | 0.0000000000000000000000000277909856805~ | tested
+ B     | -0.133 | 0.3724089781061153                       | 0.5586134671591729                       | tested
+ C     | -0.099 | 0.2726677456725537                       | 0.5586134671591729                       | tested
+ D     | 0.079  | 0.8174150353200004                       | 0.8174150353200004                       | tested
+ E     | -0.065 | 0.7094556541124957                       | 0.8174150353200004                       | tested
+ F     | -0.058 | 0.33947102188044587                      | 0.5586134671591729                       | tested
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>threshold: 1.0</code> asks whether the change is larger than two-fold.</p>
+<pre data-standalone><code class="language-biolang">let samples = table({sample: [&quot;s1&quot;, &quot;s2&quot;, &quot;s3&quot;, &quot;s4&quot;, &quot;s5&quot;, &quot;s6&quot;], group: [&quot;control&quot;, &quot;control&quot;, &quot;control&quot;, &quot;treated&quot;, &quot;treated&quot;, &quot;treated&quot;]})
+let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let fit = nb_fit(counts, model_matrix(samples, &quot;~ group&quot;, {rows: &quot;sample&quot;}))
+nb_test(fit, &quot;grouptreated&quot;, {threshold: 1.0}).summary</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{down: 0, low_mean: 0, no_counts: 0, outliers: 0, significant: 1, up: 1}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="normalize_samples">
 <h2 class="text-2xl font-bold text-white"><a href="#normalize_samples" class="no-underline"><code>normalize_samples</code></a></h2>
-<pre><code class="language-biolang">normalize_samples(features, method=&quot;median&quot;) → Table</code></pre>
+<pre><code class="language-text">normalize_samples(features, method=&quot;median&quot;) → Table</code></pre>
 <p>Normalises each numeric sample column of a feature table (mz and rt excluded) by method: &quot;median&quot; or &quot;sum&quot; divide by the column's median or total of positive values, &quot;quantile&quot; applies quantile normalisation.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -288,10 +558,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.normalizeSamples(features, [method])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;normalize_samples&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Divides each sample column by its median; mz and rt are left alone.</p>
+<pre data-standalone><code class="language-biolang">let feats = table({mz: [301.14, 455.29, 512.33], rt: [5.2, 7.8, 9.1], s1: [100.0, 200.0, 300.0], s2: [300.0, 600.0, 900.0]})
+normalize_samples(feats)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ mz     | rt    | s1    | s2   
+ &lt;dbl&gt;  | &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt;
+ -------+-------+-------+------
+ 301.14 | 5.2   | 0.5   | 0.5  
+ 455.29 | 7.8   | 1.0   | 1.0  
+ 512.33 | 9.1   | 1.5   | 1.5  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;sum&quot;</code> divides by the column total instead.</p>
+<pre data-standalone><code class="language-biolang">let feats = table({mz: [301.14, 455.29, 512.33], rt: [5.2, 7.8, 9.1], s1: [100.0, 200.0, 300.0], s2: [300.0, 600.0, 900.0]})
+normalize_samples(feats, &quot;sum&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ mz     | rt    | s1                  | s2                 
+ &lt;dbl&gt;  | &lt;dbl&gt; | &lt;dbl&gt;               | &lt;dbl&gt;              
+ -------+-------+---------------------+--------------------
+ 301.14 | 5.2   | 0.16666666666666666 | 0.16666666666666666
+ 455.29 | 7.8   | 0.3333333333333333  | 0.3333333333333333 
+ 512.33 | 9.1   | 0.5                 | 0.5                
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="quantile_normalize">
 <h2 class="text-2xl font-bold text-white"><a href="#quantile_normalize" class="no-underline"><code>quantile_normalize</code></a></h2>
-<pre><code class="language-biolang">quantile_normalize(matrix) → List[List[Float]]</code></pre>
+<pre><code class="language-text">quantile_normalize(matrix) → List[List[Float]]</code></pre>
 <p>Quantile-normalises the sample columns of a list-of-rows matrix or a table's numeric columns so every column has the same distribution (ties share the mean of their ranks) and returns a list of rows.</p>
 <p><strong>Returns</strong>: <code>List[List[Float]]</code>.</p>
 <table class="ref-calls not-prose">
@@ -304,10 +603,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.quantileNormalize(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;quantile_normalize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Each column gets the same distribution of values.</p>
+<pre data-standalone><code class="language-biolang">quantile_normalize([[5, 4, 3], [2, 1, 4], [3, 4, 6], [4, 2, 8]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  [5.666666666666667, 5.166666666666667, 2.0],
+  [2.0, 2.0, 3.0],
+  [3.0, 5.166666666666667, 4.666666666666667],
+  [4.666666666666667, 3.0, 5.666666666666667]
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="reference_normalize">
 <h2 class="text-2xl font-bold text-white"><a href="#reference_normalize" class="no-underline"><code>reference_normalize</code></a></h2>
-<pre><code class="language-biolang">reference_normalize(ct_table, ref_rows) → Table</code></pre>
+<pre><code class="language-text">reference_normalize(ct_table, ref_rows) → Table</code></pre>
 <p>Subtracts, per sample column, the mean Ct of the reference gene rows (0-based indices) from every row of an all-numeric genes-by-samples Ct table and returns the delta Ct table.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -320,10 +631,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.referenceNormalize(ctTable, refRows)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;reference_normalize&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Delta Ct: each sample's mean Ct of the reference genes (rows 0 and 1) is taken from every row.</p>
+<pre data-standalone><code class="language-biolang">let ct = table({s1: [18.0, 19.0, 25.0, 30.0], s2: [18.5, 19.5, 23.0, 31.0]})
+reference_normalize(ct, [0, 1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 2 cols
+ s1    | s2   
+ &lt;dbl&gt; | &lt;dbl&gt;
+ ------+------
+ -0.5  | -0.5 
+ 0.5   | 0.5  
+ 6.5   | 4.0  
+ 11.5  | 12.0 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="rpkm">
 <h2 class="text-2xl font-bold text-white"><a href="#rpkm" class="no-underline"><code>rpkm</code></a></h2>
-<pre><code class="language-biolang">rpkm(counts, lengths, total_mapped?) → List</code></pre>
+<pre><code class="language-text">rpkm(counts, lengths, total_mapped?) → List</code></pre>
 <p>Reads per kilobase per million mapped reads. total_mapped defaults to the sum of the counts.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/population.html#rpkm">Population Genetics &amp; RNA-seq</a>.</p>
@@ -337,10 +664,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.rpkm(counts, lengths, [totalMapped])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;rpkm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Reads per kilobase per million from lists; the total defaults to the sum of the counts.</p>
+<pre data-standalone><code class="language-biolang">rpkm([500, 1500, 3000], [1000, 2000, 6000])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[100000.0, 150000.0, 100000.0]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With the total of mapped reads given, here 10 million.</p>
+<pre data-standalone><code class="language-biolang">rpkm([500, 1500, 3000], [1000, 2000, 6000], 10000000)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[50.0, 75.0, 50.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sample_correlation">
 <h2 class="text-2xl font-bold text-white"><a href="#sample_correlation" class="no-underline"><code>sample_correlation</code></a></h2>
-<pre><code class="language-biolang">sample_correlation(counts) → Table</code></pre>
+<pre><code class="language-text">sample_correlation(counts) → Table</code></pre>
 <p>Returns the Pearson correlation between every pair of columns of a genes-by-samples count table after log(x + 1), as a square table with columns sample_0, sample_1, ...</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -353,10 +693,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sampleCorrelation(counts)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sample_correlation&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Pearson correlation of every pair of samples after log(x + 1).</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;], s1: [52, 110, 300, 18, 940], s2: [47, 98, 341, 25, 1010], s3: [210, 20, 30, 300, 100]})
+sample_correlation(counts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ sample | s1                  | s2                   | s3                  
+ &lt;str&gt;  | &lt;dbl&gt;               | &lt;dbl&gt;                | &lt;dbl&gt;               
+ -------+---------------------+----------------------+---------------------
+ s1     | 1.0                 | 0.9932338283329525   | -0.5016166597674706 
+ s2     | 0.9932338283329525  | 1.0                  | -0.46030935284993046
+ s3     | -0.5016166597674706 | -0.46030935284993046 | 1.0000000000000002  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="size_factors">
 <h2 class="text-2xl font-bold text-white"><a href="#size_factors" class="no-underline"><code>size_factors</code></a></h2>
-<pre><code class="language-biolang">size_factors(counts) → List[Float]</code></pre>
+<pre><code class="language-text">size_factors(counts) → List[Float]</code></pre>
 <p>Returns DESeq-style median-of-ratios size factors, one per column of a genes-by-samples count table; genes with a zero in any sample are skipped.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -369,10 +724,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sizeFactors(counts)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;size_factors&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">DESeq-style median-of-ratios size factors, one per sample.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+size_factors(counts) |&gt; map(|x| round(x, 3))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.976, 0.981, 0.931, 1.026, 1.027, 1.033]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tmm_factors">
 <h2 class="text-2xl font-bold text-white"><a href="#tmm_factors" class="no-underline"><code>tmm_factors</code></a></h2>
-<pre><code class="language-biolang">tmm_factors(counts, options?) → Record</code></pre>
+<pre><code class="language-text">tmm_factors(counts, options?) → Record</code></pre>
 <p>Trimmed mean of M values scaling factors (Robinson &amp; Oshlack 2010): <code>factors</code> multiply the library sizes, and <a href="bio-expression.html#size_factors"><code>size_factors</code></a> are ready for nb_fit().</p>
 <p>Options: reference (a sample), trim_m (0.3), trim_a (0.05), gene_col (the column of genes when it holds numbers).</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -387,10 +750,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tmmFactors(counts, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tmm_factors&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">TMM scaling factors of six samples, and the size factors to give nb_fit.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+let tmm = tmm_factors(counts)
+{reference: tmm.reference, factors: tmm.factors |&gt; map(|x| round(x, 3)), size_factors: tmm.size_factors |&gt; map(|x| round(x, 3))}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  factors: [1.046, 1.054, 1.031, 0.968, 0.958, 0.949],
+  reference: &quot;s3&quot;,
+  size_factors: [0.977, 1.045, 0.936, 1.041, 0.977, 1.029]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>reference: &quot;s1&quot;</code> sets the sample the others are compared with.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+tmm_factors(counts, {reference: &quot;s1&quot;}).factors |&gt; map(|x| round(x, 3))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.048, 1.059, 1.033, 0.966, 0.956, 0.944]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tpm">
 <h2 class="text-2xl font-bold text-white"><a href="#tpm" class="no-underline"><code>tpm</code></a></h2>
-<pre><code class="language-biolang">tpm(counts, lengths) → List|Table</code></pre>
+<pre><code class="language-text">tpm(counts, lengths) → List|Table</code></pre>
 <p>Transcripts per million from read counts and gene lengths in bases: lists of counts and lengths give a list, a counts table and a lengths table give a table with a tpm column.</p>
 <p><strong>Returns</strong>: <code>List|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/population.html#tpm">Population Genetics &amp; RNA-seq</a>.</p>
@@ -404,10 +787,32 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tpm(counts, lengths)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tpm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Transcripts per million from lists of counts and lengths; the values add up to a million.</p>
+<pre data-standalone><code class="language-biolang">tpm([500, 1500, 3000], [1000, 2000, 6000])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[285714.28571428574, 428571.4285714286, 285714.28571428574]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A counts table and a lengths table give a table with a tpm column.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], count: [500, 1500, 3000]})
+let lengths = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], length: [1000, 2000, 6000]})
+tpm(counts, lengths)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ gene  | tpm              
+ &lt;str&gt; | &lt;dbl&gt;            
+ ------+------------------
+ A     | 285714.2857142857
+ B     | 428571.4285714286
+ C     | 285714.2857142857
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tpm_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#tpm_matrix" class="no-underline"><code>tpm_matrix</code></a></h2>
-<pre><code class="language-biolang">tpm_matrix(counts, lengths) → Table</code></pre>
+<pre><code class="language-text">tpm_matrix(counts, lengths) → Table</code></pre>
 <p>Converts a genes-by-samples count table to TPM using one gene length in bases per row (lengths below 1 count as 1); identifier columns such as gene_id are kept, not treated as samples.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -420,10 +825,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tpmMatrix(counts, lengths)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tpm_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Every sample column of a genes-by-samples table to TPM; the gene column is kept.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;], s1: [500, 1500, 3000], s2: [800, 1200, 2500]})
+tpm_matrix(counts, [1000, 2000, 6000])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ gene  | s1                | s2                
+ &lt;str&gt; | &lt;dbl&gt;             | &lt;dbl&gt;             
+ ------+-------------------+-------------------
+ A     | 285714.2857142857 | 440366.9724770642 
+ B     | 428571.4285714285 | 330275.2293577981 
+ C     | 285714.2857142857 | 229357.79816513762
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="volcano_data">
 <h2 class="text-2xl font-bold text-white"><a href="#volcano_data" class="no-underline"><code>volcano_data</code></a></h2>
-<pre><code class="language-biolang">volcano_data(ttest, fc_threshold=1.0, p_threshold=0.05) → Table</code></pre>
+<pre><code class="language-text">volcano_data(ttest, fc_threshold=1.0, p_threshold=0.05) → Table</code></pre>
 <p>Returns a protein_ttest table with an added regulation column: up when p_value &lt; p_threshold and log2fc &gt; fc_threshold, down when log2fc &lt; -fc_threshold, otherwise ns.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -436,10 +856,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.volcanoData(ttest, [fcThreshold, pThreshold])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;volcano_data&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Adds up, down or ns to a protein_ttest table.</p>
+<pre data-standalone><code class="language-biolang">let tt = table({protein: [&quot;P1&quot;, &quot;P2&quot;, &quot;P3&quot;, &quot;P4&quot;], log2fc: [2.1, -1.5, 0.4, 1.8], p_value: [0.001, 0.02, 0.5, 0.2]})
+volcano_data(tt)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ protein | log2fc | p_value | regulation
+ &lt;str&gt;   | &lt;dbl&gt;  | &lt;dbl&gt;   | &lt;str&gt;     
+ --------+--------+---------+-----------
+ P1      | 2.1    | 0.001   | up        
+ P2      | -1.5   | 0.02    | down      
+ P3      | 0.4    | 0.5     | ns        
+ P4      | 1.8    | 0.2     | ns        
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A <code>fc_threshold</code> of 2 and <code>p_threshold</code> of 0.01 are stricter.</p>
+<pre data-standalone><code class="language-biolang">let tt = table({protein: [&quot;P1&quot;, &quot;P2&quot;, &quot;P3&quot;, &quot;P4&quot;], log2fc: [2.1, -1.5, 0.4, 1.8], p_value: [0.001, 0.02, 0.5, 0.2]})
+volcano_data(tt, 2.0, 0.01)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 4 cols
+ protein | log2fc | p_value | regulation
+ &lt;str&gt;   | &lt;dbl&gt;  | &lt;dbl&gt;   | &lt;str&gt;     
+ --------+--------+---------+-----------
+ P1      | 2.1    | 0.001   | up        
+ P2      | -1.5   | 0.02    | ns        
+ P3      | 0.4    | 0.5     | ns        
+ P4      | 1.8    | 0.2     | ns        
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="vst">
 <h2 class="text-2xl font-bold text-white"><a href="#vst" class="no-underline"><code>vst</code></a></h2>
-<pre><code class="language-biolang">vst(counts_or_fit, options?) → Matrix</code></pre>
+<pre><code class="language-text">vst(counts_or_fit, options?) → Matrix</code></pre>
 <p>Variance-stabilised log2 counts, for PCA, clustering and heatmaps: a Matrix on which the variance no longer depends on the mean. Give raw counts (the design is ignored unless {design: ...} is given) or the record of nb_fit() to use its trend. {gene_col: &quot;entrez&quot;} names the column of genes when it holds numbers.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/rnaseq-models.html#vst">RNA-seq Models</a>.</p>
@@ -453,6 +904,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.vst(countsOrFit, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;vst&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Variance-stabilised log2 counts, one row per gene and one column per sample.</p>
+<pre data-standalone><code class="language-biolang">let counts = table({gene: [&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;D&quot;, &quot;E&quot;, &quot;F&quot;], s1: [52, 110, 300, 18, 75, 940], s2: [47, 98, 341, 25, 66, 1010], s3: [61, 121, 288, 12, 81, 890], s4: [210, 105, 310, 20, 70, 1005], s5: [188, 117, 295, 15, 88, 930], s6: [240, 99, 322, 27, 69, 980]})
+vst(counts)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 6x6
+ [5.8662, 5.7309, 6.1422, 7.7130, 7.5583, 7.8922]
+ [6.8803, 6.7186, 7.0783, 6.7475, 6.8975, 6.6580]
+ [8.2876, 8.4669, 8.2974, 8.2634, 8.1940, 8.3082]
+ [4.5442, 4.9318, 4.1452, 4.6086, 4.2827, 4.9593]
+ [6.3563, 6.1813, 6.5257, 6.1959, 6.5066, 6.1680]
+ [9.9190, 10.0194, 9.9091, 9.9434, 9.8331, 9.8981]
+</code></pre>
+</div>
 </section>
       </article>
     </main>

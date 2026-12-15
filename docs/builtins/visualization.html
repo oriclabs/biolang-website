@@ -23,27 +23,27 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">ASCII Plots</h1>
-        <p class="text-lg text-slate-400 mb-8">6 functions for terminal-friendly visualizations using Unicode characters. Render directly in the REPL, notebooks, or pipe to log files. Zero dependencies.</p>
+        <p class="text-lg text-slate-400 mb-8">5 functions for terminal-friendly visualizations using Unicode characters, and <code>scatter</code>, which draws SVG. Render directly in the REPL, notebooks, or pipe to log files. Zero dependencies.</p>
 
         <section class="mb-12" id="sparkline">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">sparkline</span></h2>
           <p class="text-slate-400 mt-2">Render a compact inline chart using Unicode block characters. Perfect for showing trends in a single line.</p>
           <pre><code class="language-text">sparkline(data) -> string</code></pre>
           <pre><code class="language-biolang">sparkline([1, 5, 2, 8, 3, 7, 4, 6])
-# "&#9602;&#9606;&#9603;&#9608;&#9603;&#9607;&#9604;&#9606;"
+# "▁▅▂█▃▇▄▆"
 
 let coverage = [12, 45, 89, 102, 67, 54, 33, 28, 15]
 println("Coverage: ", sparkline(coverage))</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
-  <pre class="!border-0 !rounded-none !mt-0 !mb-0"><code class="text-slate-300 text-sm">Coverage: ▁▃▆█▅▄▂▂▁</code></pre>
+  <pre class="!border-0 !rounded-none !mt-0 !mb-0"><code class="text-slate-300 text-sm">Coverage:  ▁▄▇█▅▄▃▂▁</code></pre>
 </div>
         </section>
 
         <section class="mb-12" id="bar_chart">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">bar_chart</span></h2>
           <p class="text-slate-400 mt-2">Bar chart in the terminal.</p>
-          <pre><code class="language-text">bar_chart(data, opts?) -> string</code></pre>
+          <pre><code class="language-text">bar_chart(data, opts?) -> nil    # draws in the terminal</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Option</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody>
@@ -57,24 +57,24 @@ println("Coverage: ", sparkline(coverage))</code></pre>
           </table>
           <pre><code class="language-biolang">let counts = {"A": 2500, "T": 2300, "C": 2600, "G": 2400}
 println("Nucleotide Counts")
-println(bar_chart(counts, {width: 50}))</code></pre>
+bar_chart(counts, {width: 50})</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <pre class="!border-0 !rounded-none !mt-0 !mb-0"><code class="text-slate-300 text-sm">Nucleotide Counts
-A |████████████████████████████████████████████████  | 2500
-T |████████████████████████████████████████████      | 2300
-C |██████████████████████████████████████████████████| 2600
-G |██████████████████████████████████████████████    | 2400</code></pre>
+  A |████████████████████████████████████████████████ 2500
+  T |████████████████████████████████████████████ 2300
+  C |██████████████████████████████████████████████████ 2600
+  G |██████████████████████████████████████████████ 2400</code></pre>
 </div>
         </section>
 
         <section class="mb-12" id="boxplot">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">boxplot</span></h2>
-          <p class="text-slate-400 mt-2">ASCII boxplot showing min, Q1, median, Q3, max, and outliers.</p>
-          <pre><code class="language-text">boxplot(data, opts?) -> string</code></pre>
+          <p class="text-slate-400 mt-2">ASCII boxplot showing the range, Q1, median and Q3, with n, mean and the number of outliers below it.</p>
+          <pre><code class="language-text">boxplot(data, opts?) -> nil    # draws in the terminal</code></pre>
           <pre><code class="language-biolang">let quality = [28, 30, 32, 35, 33, 31, 29, 36, 34, 27, 38, 12]
 println("Base Quality Scores")
-println(boxplot(quality, {width: 60}))
+boxplot(quality, {width: 60})
 
 # Multiple boxplots
 let samples = table({
@@ -82,12 +82,26 @@ let samples = table({
   "Treated": [22, 25, 28, 24, 26],
   "Mutant":  [35, 38, 40, 37, 36]
 })
-println(boxplot(samples))</code></pre>
+boxplot(samples)</code></pre>
 <div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
   <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
   <pre class="!border-0 !rounded-none !mt-0 !mb-0"><code class="text-slate-300 text-sm">Base Quality Scores
- o           |----[======|=====]---|
- 12          27   29    32    35   38</code></pre>
+  values
+  o                                 ├───[─────|─────]────────┤
+  12.00                                                  38.00
+  n=12  mean=30.42  median=31.50  Q1=28.75  Q3=34.25  outliers=1
+  Control
+  ├────────────────[────────────────|───────]────────────────┤
+  28.00                                                  35.00
+  n=5  mean=31.60  median=32.00  Q1=30.00  Q3=33.00
+  Treated
+  ├───────────────────[─────────|────────]───────────────────┤
+  22.00                                                  28.00
+  n=5  mean=25.00  median=25.00  Q1=24.00  Q3=26.00
+  Mutant
+  ├───────────[───────────|──────────]───────────────────────┤
+  35.00                                                  40.00
+  n=5  mean=37.20  median=37.00  Q1=36.00  Q3=38.00</code></pre>
 </div>
         </section>
 
@@ -121,35 +135,20 @@ println(hist(lengths, 15))</code></pre>
 
         <section class="mb-12" id="scatter">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">scatter</span></h2>
-          <p class="text-slate-400 mt-2">Terminal scatter plot using Braille characters for sub-cell resolution.</p>
-          <pre><code class="language-text">scatter(x, y) -> string</code></pre>
+          <p class="text-slate-400 mt-2">Scatter plot of two lists of numbers. It returns SVG text, not a terminal drawing; save it with <code>save_svg</code>. See <a href="plotting.html#scatter">SVG Plots</a>.</p>
+          <pre><code class="language-text">scatter(x, y) -> string    # SVG</code></pre>
           <pre><code class="language-biolang">let x = range(0, 50) |> map(|i| float(i) / 10.0)
 let y = map(x, |v| sin(v))
-println(scatter(x, y))</code></pre>
-<div class="mt-2 mb-6 rounded-lg border border-slate-700 overflow-hidden">
-  <div class="px-3 py-1.5 bg-slate-800/50 border-b border-slate-700 text-xs text-slate-500 font-mono">Output</div>
-  <pre class="!border-0 !rounded-none !mt-0 !mb-0"><code class="text-slate-300 text-sm">sin(x)
- 1.0&#9474;    &#10272;&#10320;                    &#10240;&#10320;
-    &#9474;  &#10240;&#9729;  &#10240;                  &#9729;  &#10240;
- 0.5&#9474;&#10240;&#9729;      &#10256;                      &#10256;
-    &#9474;&#9729;        &#10240;              &#9729;        &#10240;
- 0.0&#9474;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#10258;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#10258;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-    &#9474;           &#10240;            &#9729;
--0.5&#9474;            &#10256;          &#10240;
-    &#9474;              &#10240;      &#9729;
--1.0&#9474;                &#10256;&#10240;&#10320;&#9729;
-    &#9492;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;
-     0.0    1.0    2.0    3.0    4.0    5.0</code></pre>
-</div>
+scatter(x, y) |> save_svg("sin.svg")</code></pre>
         </section>
 
         <section class="mb-12" id="heatmap_ascii">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">heatmap_ascii</span></h2>
           <p class="text-slate-400 mt-2">Render a heatmap in the terminal using Unicode block characters.</p>
-          <pre><code class="language-text">heatmap_ascii(data, opts?) -> string</code></pre>
+          <pre><code class="language-text">heatmap_ascii(data, opts?) -> nil    # draws in the terminal</code></pre>
           <pre><code class="language-biolang">let data = matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]])
 println("Expression")
-println(heatmap_ascii(data))</code></pre>
+heatmap_ascii(data)</code></pre>
         </section>
 
       </article>

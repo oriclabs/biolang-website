@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Dates and times</h1>
-<p>11 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>11 builtins of BioLang 1.9.1, 11 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#date_add" class="text-violet-400 hover:text-violet-300"><code>date_add</code></a></div><div><a href="#date_diff" class="text-violet-400 hover:text-violet-300"><code>date_diff</code></a></div><div><a href="#date_format" class="text-violet-400 hover:text-violet-300"><code>date_format</code></a></div><div><a href="#date_parse" class="text-violet-400 hover:text-violet-300"><code>date_parse</code></a></div><div><a href="#day" class="text-violet-400 hover:text-violet-300"><code>day</code></a></div><div><a href="#month" class="text-violet-400 hover:text-violet-300"><code>month</code></a></div><div><a href="#now" class="text-violet-400 hover:text-violet-300"><code>now</code></a></div><div><a href="#timestamp" class="text-violet-400 hover:text-violet-300"><code>timestamp</code></a></div><div><a href="#timestamp_ms" class="text-violet-400 hover:text-violet-300"><code>timestamp_ms</code></a></div><div><a href="#weekday" class="text-violet-400 hover:text-violet-300"><code>weekday</code></a></div><div><a href="#year" class="text-violet-400 hover:text-violet-300"><code>year</code></a></div></nav>
 <section class="ref-entry" id="date_add">
 <h2 class="text-2xl font-bold text-white"><a href="#date_add" class="no-underline"><code>date_add</code></a></h2>
-<pre><code class="language-biolang">date_add(date, amount, unit) → Str</code></pre>
+<pre><code class="language-text">date_add(date, amount, unit) → Str</code></pre>
 <p>Add an amount of a unit to a date. Years and months move along the calendar, so 2024-01-31 plus one month is 2024-02-29; weeks, days, hours, minutes and seconds add exact time.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html#date_add">DateTime</a>.</p>
@@ -73,10 +73,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dateAdd(date, amount, unit)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;date_add&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Days added to a sampling date.</p>
+<pre data-standalone><code class="language-biolang">date_add(&quot;2024-03-05&quot;, 10, &quot;days&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>2024-03-15T00:00:00+00:00</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Months move along the calendar: one month after 31 January 2024 is 29 February.</p>
+<pre data-standalone><code class="language-biolang">date_add(&quot;2024-01-31&quot;, 1, &quot;months&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>2024-02-29T00:00:00+00:00</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Hours and minutes add exact time; a negative amount goes back.</p>
+<pre data-standalone><code class="language-biolang">[date_add(&quot;2024-03-05T10:00:00Z&quot;, 90, &quot;minutes&quot;), date_add(&quot;2024-03-05&quot;, -2, &quot;weeks&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;2024-03-05T11:30:00+00:00&quot;, &quot;2024-02-20T00:00:00+00:00&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="date_diff">
 <h2 class="text-2xl font-bold text-white"><a href="#date_diff" class="no-underline"><code>date_diff</code></a></h2>
-<pre><code class="language-biolang">date_diff(date1, date2, unit) → Int</code></pre>
+<pre><code class="language-text">date_diff(date1, date2, unit) → Int</code></pre>
 <p>Returns date1 minus date2 as a whole number of &quot;days&quot;, &quot;hours&quot;, &quot;minutes&quot; or &quot;seconds&quot;, truncated toward zero; dates are ISO 8601 / RFC 3339 or YYYY-MM-DD strings.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html#date_diff">DateTime</a>.</p>
@@ -90,10 +109,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dateDiff(date1, date2, unit)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;date_diff&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Days between two dates; the first minus the second.</p>
+<pre data-standalone><code class="language-biolang">date_diff(&quot;2024-03-15&quot;, &quot;2024-03-01&quot;, &quot;days&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>14</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Other units truncate toward zero: 3.5 hours gives 3.</p>
+<pre data-standalone><code class="language-biolang">let start = &quot;2024-03-01T08:30:00Z&quot;
+let finish = &quot;2024-03-01T12:00:00Z&quot;
+[date_diff(finish, start, &quot;hours&quot;), date_diff(finish, start, &quot;minutes&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 210]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="date_format">
 <h2 class="text-2xl font-bold text-white"><a href="#date_format" class="no-underline"><code>date_format</code></a></h2>
-<pre><code class="language-biolang">date_format(date, fmt) → Str</code></pre>
+<pre><code class="language-text">date_format(date, fmt) → Str</code></pre>
 <p>Formats an ISO 8601 / RFC 3339 date or YYYY-MM-DD string with a strftime pattern such as &quot;%d/%m/%Y %H:%M&quot; and returns the text; times are in UTC.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html#date_format">DateTime</a>.</p>
@@ -107,10 +141,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dateFormat(date, fmt)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;date_format&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A date written with a strftime pattern.</p>
+<pre data-standalone><code class="language-biolang">date_format(&quot;2024-03-05&quot;, &quot;%d/%m/%Y&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>05/03/2024</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Names of the weekday and month, and a time of day.</p>
+<pre data-standalone><code class="language-biolang">[date_format(&quot;2024-03-05&quot;, &quot;%A %d %B %Y&quot;), date_format(&quot;2024-03-05T14:30:00Z&quot;, &quot;%H:%M&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;Tuesday 05 March 2024&quot;, &quot;14:30&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="date_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#date_parse" class="no-underline"><code>date_parse</code></a></h2>
-<pre><code class="language-biolang">date_parse(text, fmt) → Str</code></pre>
+<pre><code class="language-text">date_parse(text, fmt) → Str</code></pre>
 <p>Parses text with a strftime pattern (date-only patterns give midnight) and returns it as an RFC 3339 UTC string such as 2024-03-05T00:00:00+00:00.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html#date_parse">DateTime</a>.</p>
@@ -124,10 +171,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dateParse(text, fmt)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;date_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Text in a known pattern to an RFC 3339 timestamp; a date-only pattern gives midnight.</p>
+<pre data-standalone><code class="language-biolang">date_parse(&quot;05/03/2024&quot;, &quot;%d/%m/%Y&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>2024-03-05T00:00:00+00:00</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A pattern with a time of day.</p>
+<pre data-standalone><code class="language-biolang">date_parse(&quot;2024-03-05 14:30&quot;, &quot;%Y-%m-%d %H:%M&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>2024-03-05T14:30:00+00:00</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="day">
 <h2 class="text-2xl font-bold text-white"><a href="#day" class="no-underline"><code>day</code></a></h2>
-<pre><code class="language-biolang">day(date) → Int</code></pre>
+<pre><code class="language-text">day(date) → Int</code></pre>
 <p>Returns the day of the month (1-31) of an ISO 8601 / RFC 3339 date or YYYY-MM-DD string.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -140,10 +200,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.day(date)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;day&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The day of the month.</p>
+<pre data-standalone><code class="language-biolang">day(&quot;2024-03-05&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>5</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="month">
 <h2 class="text-2xl font-bold text-white"><a href="#month" class="no-underline"><code>month</code></a></h2>
-<pre><code class="language-biolang">month(date) → Int</code></pre>
+<pre><code class="language-text">month(date) → Int</code></pre>
 <p>Returns the month number (1-12) of an ISO 8601 / RFC 3339 date or YYYY-MM-DD string.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -156,10 +223,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.month(date)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;month&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The month number; a full timestamp works as well as a date.</p>
+<pre data-standalone><code class="language-biolang">[month(&quot;2024-03-05&quot;), month(&quot;2024-11-20T09:15:00Z&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3, 11]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="now">
 <h2 class="text-2xl font-bold text-white"><a href="#now" class="no-underline"><code>now</code></a></h2>
-<pre><code class="language-biolang">now() → Str</code></pre>
+<pre><code class="language-text">now() → Str</code></pre>
 <p>Returns the current date and time in UTC as an RFC 3339 string with fractional seconds.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html#now">DateTime</a>.</p>
@@ -173,10 +247,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.now()</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;now&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The current UTC time as RFC 3339 text; here only checked, since it changes on every run.</p>
+<pre data-standalone><code class="language-biolang">let t = now()
+[type(t), year(t) &gt;= 2024, contains(t, &quot;T&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;Str&quot;, true, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="timestamp">
 <h2 class="text-2xl font-bold text-white"><a href="#timestamp" class="no-underline"><code>timestamp</code></a></h2>
-<pre><code class="language-biolang">timestamp() → Int</code></pre>
+<pre><code class="language-text">timestamp() → Int</code></pre>
 <p>Returns the current Unix time in whole seconds since 1970-01-01 UTC.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html#timestamp">DateTime</a>.</p>
@@ -190,10 +272,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.timestamp()</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;timestamp&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The current Unix time in seconds; useful for timing a step.</p>
+<pre data-standalone><code class="language-biolang">let t0 = timestamp()
+let total = sum(range(100000))
+timestamp() - t0 &lt; 60</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="timestamp_ms">
 <h2 class="text-2xl font-bold text-white"><a href="#timestamp_ms" class="no-underline"><code>timestamp_ms</code></a></h2>
-<pre><code class="language-biolang">timestamp_ms() → Int</code></pre>
+<pre><code class="language-text">timestamp_ms() → Int</code></pre>
 <p>Returns the current Unix time in milliseconds since 1970-01-01 UTC.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -206,10 +297,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.timestampMs()</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;timestamp_ms&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The current Unix time in milliseconds, a thousand times the seconds value.</p>
+<pre data-standalone><code class="language-biolang">let s = timestamp()
+let ms = timestamp_ms()
+idiv(ms, 1000) - s &lt;= 1</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="weekday">
 <h2 class="text-2xl font-bold text-white"><a href="#weekday" class="no-underline"><code>weekday</code></a></h2>
-<pre><code class="language-biolang">weekday(date) → Str</code></pre>
+<pre><code class="language-text">weekday(date) → Str</code></pre>
 <p>Returns the English weekday name (Monday ... Sunday) of an ISO 8601 / RFC 3339 date or YYYY-MM-DD string.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -222,10 +322,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.weekday(date)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;weekday&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The English weekday name.</p>
+<pre data-standalone><code class="language-biolang">[&quot;2024-03-04&quot;, &quot;2024-03-09&quot;] |&gt; map(|d| weekday(d))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;Monday&quot;, &quot;Saturday&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="year">
 <h2 class="text-2xl font-bold text-white"><a href="#year" class="no-underline"><code>year</code></a></h2>
-<pre><code class="language-biolang">year(date) → Int</code></pre>
+<pre><code class="language-text">year(date) → Int</code></pre>
 <p>Returns the year of an ISO 8601 / RFC 3339 date or YYYY-MM-DD string.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/datetime.html">DateTime</a>.</p>
@@ -239,6 +346,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.year(date)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;year&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The year of a date.</p>
+<pre data-standalone><code class="language-biolang">year(&quot;2024-03-05&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2024</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Grouping sample dates by year.</p>
+<pre data-standalone><code class="language-biolang">let dates = [&quot;2023-11-02&quot;, &quot;2024-01-15&quot;, &quot;2024-06-30&quot;]
+dates |&gt; map(|d| year(d)) |&gt; frequencies()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{&quot;2023&quot;: 1, &quot;2024&quot;: 2}</code></pre>
+</div>
 </section>
       </article>
     </main>

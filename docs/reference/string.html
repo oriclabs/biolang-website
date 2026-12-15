@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Strings</h1>
-<p>26 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>26 builtins of BioLang 1.9.1, 26 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#ascii" class="text-violet-400 hover:text-violet-300"><code>ascii</code></a></div><div><a href="#char_at" class="text-violet-400 hover:text-violet-300"><code>char_at</code></a></div><div><a href="#chars" class="text-violet-400 hover:text-violet-300"><code>chars</code></a></div><div><a href="#chr" class="text-violet-400 hover:text-violet-300"><code>chr</code></a></div><div><a href="#ends_with" class="text-violet-400 hover:text-violet-300"><code>ends_with</code></a></div><div><a href="#format" class="text-violet-400 hover:text-violet-300"><code>format</code></a></div><div><a href="#index_of" class="text-violet-400 hover:text-violet-300"><code>index_of</code></a></div><div><a href="#is_subsequence" class="text-violet-400 hover:text-violet-300"><code>is_subsequence</code></a></div><div><a href="#lcp_array" class="text-violet-400 hover:text-violet-300"><code>lcp_array</code></a></div><div><a href="#lcs" class="text-violet-400 hover:text-violet-300"><code>lcs</code></a></div><div><a href="#lower" class="text-violet-400 hover:text-violet-300"><code>lower</code></a></div><div><a href="#pad_left" class="text-violet-400 hover:text-violet-300"><code>pad_left</code></a></div><div><a href="#pad_right" class="text-violet-400 hover:text-violet-300"><code>pad_right</code></a></div><div><a href="#repeat" class="text-violet-400 hover:text-violet-300"><code>repeat</code></a></div><div><a href="#replace" class="text-violet-400 hover:text-violet-300"><code>replace</code></a></div><div><a href="#split" class="text-violet-400 hover:text-violet-300"><code>split</code></a></div><div><a href="#starts_with" class="text-violet-400 hover:text-violet-300"><code>starts_with</code></a></div><div><a href="#str_len" class="text-violet-400 hover:text-violet-300"><code>str_len</code></a></div><div><a href="#str_repeat" class="text-violet-400 hover:text-violet-300"><code>str_repeat</code></a></div><div><a href="#str_replace" class="text-violet-400 hover:text-violet-300"><code>str_replace</code></a></div><div><a href="#substr" class="text-violet-400 hover:text-violet-300"><code>substr</code></a></div><div><a href="#suffix_array" class="text-violet-400 hover:text-violet-300"><code>suffix_array</code></a></div><div><a href="#trim" class="text-violet-400 hover:text-violet-300"><code>trim</code></a></div><div><a href="#trim_left" class="text-violet-400 hover:text-violet-300"><code>trim_left</code></a></div><div><a href="#trim_right" class="text-violet-400 hover:text-violet-300"><code>trim_right</code></a></div><div><a href="#upper" class="text-violet-400 hover:text-violet-300"><code>upper</code></a></div></nav>
 <section class="ref-entry" id="ascii">
 <h2 class="text-2xl font-bold text-white"><a href="#ascii" class="no-underline"><code>ascii</code></a></h2>
-<pre><code class="language-biolang">ascii(char) → Int</code></pre>
+<pre><code class="language-text">ascii(char) → Int</code></pre>
 <p>Returns the Unicode code point of the first character of a non-empty string (A gives 65).</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ascii(char)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ascii&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The code point of the first character.</p>
+<pre data-standalone><code class="language-biolang">[ascii(&quot;A&quot;), ascii(&quot;a&quot;), ascii(&quot;ACGT&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[65, 97, 65]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Phred+33 quality characters back to scores.</p>
+<pre data-standalone><code class="language-biolang">chars(&quot;II?5#&quot;) |&gt; map(|c| ascii(c) - 33)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[40, 40, 30, 20, 2]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="char_at">
 <h2 class="text-2xl font-bold text-white"><a href="#char_at" class="no-underline"><code>char_at</code></a></h2>
-<pre><code class="language-biolang">char_at(str, index) → Str|Nil</code></pre>
+<pre><code class="language-text">char_at(str, index) → Str|Nil</code></pre>
 <p>Returns the character at a 0-based index of a string, or nil when the index is past the end.</p>
 <p><strong>Returns</strong>: <code>Str|Nil</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#char_at">String Operations</a>.</p>
@@ -89,10 +102,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.charAt(str, index)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;char_at&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The character at a 0-based index, or nil past the end.</p>
+<pre data-standalone><code class="language-biolang">[char_at(&quot;BRCA1&quot;, 4), char_at(&quot;BRCA1&quot;, 9)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;1&quot;, nil]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="chars">
 <h2 class="text-2xl font-bold text-white"><a href="#chars" class="no-underline"><code>chars</code></a></h2>
-<pre><code class="language-biolang">chars(text) → List[Str]</code></pre>
+<pre><code class="language-text">chars(text) → List[Str]</code></pre>
 <p>Returns the characters of a string or DNA/RNA/Protein sequence as a list of one-character strings (Unicode characters, not bytes, and no empty ends unlike split(text, &quot;&quot;)).</p>
 <p><strong>Returns</strong>: <code>List[Str]</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +125,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.chars(text)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;chars&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A string as a list of one-character strings.</p>
+<pre data-standalone><code class="language-biolang">chars(&quot;TP53&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;T&quot;, &quot;P&quot;, &quot;5&quot;, &quot;3&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A sequence works too; here counting the Gs.</p>
+<pre data-standalone><code class="language-biolang">chars(dna&quot;GGATCCG&quot;) |&gt; count_if(|b| b == &quot;G&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>3</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="chr">
 <h2 class="text-2xl font-bold text-white"><a href="#chr" class="no-underline"><code>chr</code></a></h2>
-<pre><code class="language-biolang">chr(code) → Str</code></pre>
+<pre><code class="language-text">chr(code) → Str</code></pre>
 <p>Returns the one-character string for a Unicode code point (65 gives A); an invalid code point raises an error.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +154,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.chr(code)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;chr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The character for a code point.</p>
+<pre data-standalone><code class="language-biolang">[chr(65), chr(97)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;A&quot;, &quot;a&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Phred scores to Phred+33 quality characters.</p>
+<pre data-standalone><code class="language-biolang">[40, 30, 20, 2] |&gt; map(|q| chr(q + 33)) |&gt; join()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>I?5#</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ends_with">
 <h2 class="text-2xl font-bold text-white"><a href="#ends_with" class="no-underline"><code>ends_with</code></a></h2>
-<pre><code class="language-biolang">ends_with(str, suffix) → Bool</code></pre>
+<pre><code class="language-text">ends_with(str, suffix) → Bool</code></pre>
 <p>Returns true if the string ends with the suffix.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +183,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.endsWith(str, suffix)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ends_with&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Whether a string ends with the suffix, such as a file extension.</p>
+<pre data-standalone><code class="language-biolang">[&quot;reads.fastq.gz&quot;, &quot;reads.fq&quot;, &quot;calls.vcf.gz&quot;] |&gt; map(|f| ends_with(f, &quot;.gz&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="format">
 <h2 class="text-2xl font-bold text-white"><a href="#format" class="no-underline"><code>format</code></a></h2>
-<pre><code class="language-biolang">format(template, values...) → Str</code></pre>
+<pre><code class="language-text">format(template, values...) → Str</code></pre>
 <p>Returns the template with each {0}, {1}, ... replaced by the value at that position and each remaining {} replaced by the next value in order.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#format">String Operations</a>.</p>
@@ -154,10 +207,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.format(template, [values])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;format&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Numbered placeholders take the value at that position.</p>
+<pre data-standalone><code class="language-biolang">format(&quot;{0}:{1}-{2}&quot;, &quot;chr17&quot;, 7661779, 7687538)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>chr17:7661779-7687538</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Empty placeholders take the values in order.</p>
+<pre data-standalone><code class="language-biolang">format(&quot;{} has {} reads&quot;, &quot;S1&quot;, 1200)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>S1 has 1200 reads</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="index_of">
 <h2 class="text-2xl font-bold text-white"><a href="#index_of" class="no-underline"><code>index_of</code></a></h2>
-<pre><code class="language-biolang">index_of(str_or_list, item) → Int</code></pre>
+<pre><code class="language-text">index_of(str_or_list, item) → Int</code></pre>
 <p>Returns the 0-based position of the first occurrence of a substring in a string, or of an item in a list, or -1 when it is absent.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -170,10 +236,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.indexOf(strOrList, item)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;index_of&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The 0-based position of a substring, or -1 when absent.</p>
+<pre data-standalone><code class="language-biolang">[index_of(&quot;chr17:7674220&quot;, &quot;:&quot;), index_of(&quot;ACGT&quot;, &quot;N&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[5, -1]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The position of an item in a list.</p>
+<pre data-standalone><code class="language-biolang">index_of([&quot;TP53&quot;, &quot;EGFR&quot;, &quot;MYC&quot;], &quot;MYC&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>2</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="is_subsequence">
 <h2 class="text-2xl font-bold text-white"><a href="#is_subsequence" class="no-underline"><code>is_subsequence</code></a></h2>
-<pre><code class="language-biolang">is_subsequence(needle, text) → Bool</code></pre>
+<pre><code class="language-text">is_subsequence(needle, text) → Bool</code></pre>
 <p>Returns true when the characters of needle appear in text in the same order, not necessarily adjacent (a subsequence, not a substring).</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <table class="ref-calls not-prose">
@@ -186,10 +265,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.isSubsequence(needle, text)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;is_subsequence&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The letters appear in order, not necessarily next to each other.</p>
+<pre data-standalone><code class="language-biolang">[is_subsequence(&quot;ACT&quot;, &quot;AGCGTT&quot;), is_subsequence(&quot;TCA&quot;, &quot;AGCGTT&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="lcp_array">
 <h2 class="text-2xl font-bold text-white"><a href="#lcp_array" class="no-underline"><code>lcp_array</code></a></h2>
-<pre><code class="language-biolang">lcp_array(text) → List[Int]</code></pre>
+<pre><code class="language-text">lcp_array(text) → List[Int]</code></pre>
 <p>Returns the longest-common-prefix array of a string or sequence: entry i is the shared prefix length of suffixes i-1 and i in suffix-array order (0 first).</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -202,10 +288,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.lcpArray(text)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;lcp_array&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Shared prefix lengths of neighbouring suffixes in suffix-array order.</p>
+<pre data-standalone><code class="language-biolang">let text = &quot;banana&quot;
+[suffix_array(text), lcp_array(text)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[5, 3, 1, 0, 4, 2], [0, 1, 3, 0, 0, 2]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="lcs">
 <h2 class="text-2xl font-bold text-white"><a href="#lcs" class="no-underline"><code>lcs</code></a></h2>
-<pre><code class="language-biolang">lcs(a, b) → Str</code></pre>
+<pre><code class="language-text">lcs(a, b) → Str</code></pre>
 <p>Returns one longest common subsequence of two strings (characters in order, not necessarily contiguous); ties prefer characters earlier in a.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -218,10 +312,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.lcs(a, b)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;lcs&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">One longest common subsequence of two sequences.</p>
+<pre data-standalone><code class="language-biolang">lcs(&quot;ACCGGTCG&quot;, &quot;GTCGTTCG&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>CGTCG</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="lower">
 <h2 class="text-2xl font-bold text-white"><a href="#lower" class="no-underline"><code>lower</code></a></h2>
-<pre><code class="language-biolang">lower(str) → Str</code></pre>
+<pre><code class="language-text">lower(str) → Str</code></pre>
 <p>Returns the string converted to lowercase.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -234,10 +335,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.lower(str)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;lower&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Lowercase.</p>
+<pre data-standalone><code class="language-biolang">lower(&quot;BRCA1&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>brca1</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pad_left">
 <h2 class="text-2xl font-bold text-white"><a href="#pad_left" class="no-underline"><code>pad_left</code></a></h2>
-<pre><code class="language-biolang">pad_left(str, width, pad_char) → Str</code></pre>
+<pre><code class="language-text">pad_left(str, width, pad_char) → Str</code></pre>
 <p>Returns the string padded on the left with the first character of pad_char up to width characters; a string already that long is returned unchanged.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html">String Operations</a>.</p>
@@ -251,10 +359,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.padLeft(str, width, padChar)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pad_left&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Padded on the left to a width: zero-padded sample numbers.</p>
+<pre data-standalone><code class="language-biolang">[1, 12, 123] |&gt; map(|i| &quot;S&quot; + pad_left(str(i), 3, &quot;0&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;S001&quot;, &quot;S012&quot;, &quot;S123&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A string already that wide is returned unchanged.</p>
+<pre data-standalone><code class="language-biolang">pad_left(&quot;12345&quot;, 3, &quot;0&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>12345</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pad_right">
 <h2 class="text-2xl font-bold text-white"><a href="#pad_right" class="no-underline"><code>pad_right</code></a></h2>
-<pre><code class="language-biolang">pad_right(str, width, pad_char) → Str</code></pre>
+<pre><code class="language-text">pad_right(str, width, pad_char) → Str</code></pre>
 <p>Returns the string padded on the right with the first character of pad_char up to width characters; a string already that long is returned unchanged.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -267,10 +388,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.padRight(str, width, padChar)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pad_right&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Padded on the right, for aligned columns.</p>
+<pre data-standalone><code class="language-biolang">[&quot;TP53&quot;, &quot;BRCA1&quot;, &quot;MYC&quot;] |&gt; map(|g| pad_right(g, 6, &quot;.&quot;) + &quot;|&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53..|&quot;, &quot;BRCA1.|&quot;, &quot;MYC...|&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="repeat">
 <h2 class="text-2xl font-bold text-white"><a href="#repeat" class="no-underline"><code>repeat</code></a></h2>
-<pre><code class="language-biolang">repeat(value, n) → Str|List</code></pre>
+<pre><code class="language-text">repeat(value, n) → Str|List</code></pre>
 <p>Returns a string repeated n times, or a list's elements repeated n times in order; negative n gives an empty result.</p>
 <p><strong>Returns</strong>: <code>Str|List</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#repeat">String Operations</a>.</p>
@@ -284,10 +412,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.repeat(value, n)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;repeat&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A string repeated n times.</p>
+<pre data-standalone><code class="language-biolang">repeat(&quot;CAG&quot;, 5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>CAGCAGCAGCAGCAG</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list's elements repeated n times.</p>
+<pre data-standalone><code class="language-biolang">repeat([0, 1], 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0, 1, 0, 1, 0, 1]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="replace">
 <h2 class="text-2xl font-bold text-white"><a href="#replace" class="no-underline"><code>replace</code></a></h2>
-<pre><code class="language-biolang">replace(str, from, to) → Str</code></pre>
+<pre><code class="language-text">replace(str, from, to) → Str</code></pre>
 <p>Returns the string with every occurrence of the literal substring from replaced by to.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#replace">String Operations</a>.</p>
@@ -301,10 +442,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.replace(str, from, to)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;replace&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every occurrence of a literal substring replaced.</p>
+<pre data-standalone><code class="language-biolang">replace(&quot;chr1_chr2&quot;, &quot;chr&quot;, &quot;&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>1_2</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Replacing with a longer string.</p>
+<pre data-standalone><code class="language-biolang">replace(&quot;1,2,X&quot;, &quot;,&quot;, &quot;, &quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>1, 2, X</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="split">
 <h2 class="text-2xl font-bold text-white"><a href="#split" class="no-underline"><code>split</code></a></h2>
-<pre><code class="language-biolang">split(str, sep) → List[Str]</code></pre>
+<pre><code class="language-text">split(str, sep) → List[Str]</code></pre>
 <p>Returns the parts of the string between occurrences of the literal separator, keeping empty parts; an empty separator splits into characters.</p>
 <p><strong>Returns</strong>: <code>List</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#split">String Operations</a>.</p>
@@ -318,10 +472,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.split(str, sep)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;split&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Parts between separators; empty parts are kept.</p>
+<pre data-standalone><code class="language-biolang">split(&quot;TP53,,EGFR,MYC&quot;, &quot;,&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;, &quot;&quot;, &quot;EGFR&quot;, &quot;MYC&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Splitting a region string.</p>
+<pre data-standalone><code class="language-biolang">let parts = split(&quot;chr17:7661779-7687538&quot;, &quot;:&quot;)
+[parts[0], split(parts[1], &quot;-&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr17&quot;, [&quot;7661779&quot;, &quot;7687538&quot;]]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">An empty separator splits into characters.</p>
+<pre data-standalone><code class="language-biolang">split(&quot;ACG&quot;, &quot;&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;A&quot;, &quot;C&quot;, &quot;G&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="starts_with">
 <h2 class="text-2xl font-bold text-white"><a href="#starts_with" class="no-underline"><code>starts_with</code></a></h2>
-<pre><code class="language-biolang">starts_with(str, prefix) → Bool</code></pre>
+<pre><code class="language-text">starts_with(str, prefix) → Bool</code></pre>
 <p>Returns true if the string begins with the given prefix.</p>
 <p><strong>Returns</strong>: <code>Bool</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#starts_with">String Operations</a>.</p>
@@ -335,10 +509,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.startsWith(str, prefix)</code> <span class="text-slate-500">→ <code>bool</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;starts_with&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Whether a string begins with the prefix.</p>
+<pre data-standalone><code class="language-biolang">[&quot;chr1&quot;, &quot;1&quot;, &quot;chrX&quot;] |&gt; map(|c| starts_with(c, &quot;chr&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[true, false, true]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="str_len">
 <h2 class="text-2xl font-bold text-white"><a href="#str_len" class="no-underline"><code>str_len</code></a></h2>
-<pre><code class="language-biolang">str_len(str) → Int</code></pre>
+<pre><code class="language-text">str_len(str) → Int</code></pre>
 <p>Returns the number of characters (Unicode scalar values, not bytes) in a string.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -351,10 +532,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.strLen(str)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;str_len&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The number of characters; ï counts as one.</p>
+<pre data-standalone><code class="language-biolang">[str_len(&quot;TP53&quot;), str_len(&quot;naïve&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[4, 5]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="str_repeat">
 <h2 class="text-2xl font-bold text-white"><a href="#str_repeat" class="no-underline"><code>str_repeat</code></a></h2>
-<pre><code class="language-biolang">str_repeat(str, n) → Str</code></pre>
+<pre><code class="language-text">str_repeat(str, n) → Str</code></pre>
 <p>Returns the string repeated n times.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -367,10 +555,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.strRepeat(str, n)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;str_repeat&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A string repeated n times, here as a ruler line.</p>
+<pre data-standalone><code class="language-biolang">str_repeat(&quot;-&quot;, 20)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>--------------------</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="str_replace">
 <h2 class="text-2xl font-bold text-white"><a href="#str_replace" class="no-underline"><code>str_replace</code></a></h2>
-<pre><code class="language-biolang">str_replace(str, from, to) → Str</code></pre>
+<pre><code class="language-text">str_replace(str, from, to) → Str</code></pre>
 <p>Returns the string with every occurrence of from replaced by to.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -383,10 +578,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.strReplace(str, from, to)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;str_replace&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Every occurrence replaced.</p>
+<pre data-standalone><code class="language-biolang">str_replace(&quot;sample.01.R1&quot;, &quot;.&quot;, &quot;_&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>sample_01_R1</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="substr">
 <h2 class="text-2xl font-bold text-white"><a href="#substr" class="no-underline"><code>substr</code></a></h2>
-<pre><code class="language-biolang">substr(str, start, len?) → Str</code></pre>
+<pre><code class="language-text">substr(str, start, len?) → Str</code></pre>
 <p>Returns len characters of the string from 0-based start (to the end when len is omitted); out-of-range parts are clamped.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -399,10 +601,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.substr(str, start, [len])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;substr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Characters from a 0-based start to the end.</p>
+<pre data-standalone><code class="language-biolang">substr(&quot;chr17:7674220&quot;, 6)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>7674220</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a length, that many characters; out-of-range parts are clamped.</p>
+<pre data-standalone><code class="language-biolang">[substr(&quot;ACGTACGT&quot;, 2, 4), substr(&quot;ACGT&quot;, 2, 100)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;GTAC&quot;, &quot;GT&quot;]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="suffix_array">
 <h2 class="text-2xl font-bold text-white"><a href="#suffix_array" class="no-underline"><code>suffix_array</code></a></h2>
-<pre><code class="language-biolang">suffix_array(text) → List[Int]</code></pre>
+<pre><code class="language-text">suffix_array(text) → List[Int]</code></pre>
 <p>Returns the 0-based start positions of all suffixes of a string or sequence in lexicographic order; no end sentinel is added.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -415,10 +630,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.suffixArray(text)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;suffix_array&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Start positions of the suffixes in sorted order: a &lt; ana &lt; anana &lt; banana &lt; na &lt; nana.</p>
+<pre data-standalone><code class="language-biolang">suffix_array(&quot;banana&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[5, 3, 1, 0, 4, 2]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The suffix array of a DNA sequence.</p>
+<pre data-standalone><code class="language-biolang">suffix_array(dna&quot;ACGTACG&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[4, 0, 5, 1, 6, 2, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="trim">
 <h2 class="text-2xl font-bold text-white"><a href="#trim" class="no-underline"><code>trim</code></a></h2>
-<pre><code class="language-biolang">trim(str) → Str</code></pre>
+<pre><code class="language-text">trim(str) → Str</code></pre>
 <p>Returns the string with leading and trailing whitespace removed.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#trim">String Operations</a>.</p>
@@ -432,10 +660,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.trim(str)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;trim&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Leading and trailing whitespace removed, such as from a line read from a file.</p>
+<pre data-standalone><code class="language-biolang">trim(&quot;  TP53\t\n&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>TP53</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="trim_left">
 <h2 class="text-2xl font-bold text-white"><a href="#trim_left" class="no-underline"><code>trim_left</code></a></h2>
-<pre><code class="language-biolang">trim_left(str) → Str</code></pre>
+<pre><code class="language-text">trim_left(str) → Str</code></pre>
 <p>Returns the string with leading whitespace removed.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -448,10 +683,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.trimLeft(str)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;trim_left&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Only leading whitespace removed (shown between brackets).</p>
+<pre data-standalone><code class="language-biolang">&quot;[&quot; + trim_left(&quot;  TP53  &quot;) + &quot;]&quot;</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>[TP53  ]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="trim_right">
 <h2 class="text-2xl font-bold text-white"><a href="#trim_right" class="no-underline"><code>trim_right</code></a></h2>
-<pre><code class="language-biolang">trim_right(str) → Str</code></pre>
+<pre><code class="language-text">trim_right(str) → Str</code></pre>
 <p>Returns the string with trailing whitespace removed.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -464,10 +706,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.trimRight(str)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;trim_right&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Only trailing whitespace removed (shown between brackets).</p>
+<pre data-standalone><code class="language-biolang">&quot;[&quot; + trim_right(&quot;  TP53  &quot;) + &quot;]&quot;</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>[  TP53]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="upper">
 <h2 class="text-2xl font-bold text-white"><a href="#upper" class="no-underline"><code>upper</code></a></h2>
-<pre><code class="language-biolang">upper(str) → Str</code></pre>
+<pre><code class="language-text">upper(str) → Str</code></pre>
 <p>Returns the string converted to uppercase.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/string.html#upper">String Operations</a>.</p>
@@ -481,6 +730,19 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.upper(str)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;upper&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Uppercase.</p>
+<pre data-standalone><code class="language-biolang">upper(&quot;brca1&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>BRCA1</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Normalising soft-masked bases before comparing.</p>
+<pre data-standalone><code class="language-biolang">upper(&quot;acgtNNacGT&quot;) == &quot;ACGTNNACGT&quot;</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Bool</code>:</p>
+<pre class="ref-result"><code>true</code></pre>
+</div>
 </section>
       </article>
     </main>

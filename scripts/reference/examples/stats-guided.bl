@@ -1,0 +1,454 @@
+## stats_explore
+# Centre, spread, shape and outliers of one numeric variable; the report has more fields than shown.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0], {name: "protein concentration"})
+{kind: r.kind, summary: r.summary, outliers: r.outliers, suggestion: r.suggestion}
+
+## stats_explore
+# `data_type: "counts"` adds count-specific clues to the preprocessing issues.
+let r = stats_explore([0, 2, 1, 0, 5, 3, 0, 14, 2, 1], {data_type: "counts"})
+r.preprocessing.issues |> map(|i| i.observation)
+
+## stats_compare
+# Per-group evidence and the analyses that fit it; no test is run for you.
+let values = [12.1, 12.4, 12.8, 13.0, 13.2, 13.0, 13.5, 13.9, 14.2, 14.8]
+let groups = ["control", "control", "control", "control", "control", "treated", "treated", "treated", "treated", "treated"]
+let r = stats_compare(values, groups)
+{group_names: r.group_names, suggestion: r.suggestion, recommended_call: r.recommended_call, variance_ratio: r.variance_ratio}
+
+## stats_compare
+# `paired: true` when the same subjects appear in both groups, in the same order.
+let values = [142, 138, 150, 145, 135, 136, 141, 140]
+let groups = ["before", "before", "before", "before", "after", "after", "after", "after"]
+let r = stats_compare(values, groups, {paired: true})
+{paired: r.paired, suggestion: r.suggestion, recommended_call: r.recommended_call}
+
+## stats_relationship
+# Complete pairs, Pearson and Spearman, and a fitted line; the pair with nil is excluded.
+let r = stats_relationship([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, nil], [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 8.0])
+{complete_pairs: r.complete_pairs, excluded_pairs: r.excluded_pairs, pearson: r.pearson, spearman: r.spearman, slope: r.slope, intercept: r.intercept}
+
+## stats_categories
+# Counts, proportions, modes and rare levels of a categorical variable.
+let r = stats_categories(["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", nil, "SV"])
+{levels: r.levels, modes: r.modes, rare_levels: r.rare_levels, missing: r.missing}
+
+## stats_guide
+# Attach the scientific question and the experimental unit to a report; they are added under `guidance`.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0])
+let g = stats_guide(r, {question: "Is the concentration within range?", experimental_unit: "patient"})
+g.guidance
+
+## stats_explain
+# A report as text, at the default `learning` detail.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0], {name: "protein concentration"})
+stats_explain(r)
+
+## stats_explain
+# `quick` gives a short summary.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0], {name: "protein concentration"})
+stats_explain(r, "quick")
+
+## stats_explain
+# `audit` lists everything behind the report.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0], {name: "protein concentration"})
+stats_explain(r, "audit")
+
+## stats_distribution_plot
+# Annotated histogram with mean, median, IQR and SD bands.
+set_seed(42)
+stats_distribution_plot(rnorm(80, 50, 8))
+
+## stats_distribution_plot
+# `bins` and a `title`.
+set_seed(42)
+stats_distribution_plot(rlnorm(120, 2, 0.6), {bins: 25, title: "Transcript abundance"})
+
+## stats_distribution_plot
+# A smaller figure with `width` and `height`; the outlier is flagged.
+stats_distribution_plot([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 13.1, 12.9, 29.0], {width: 480, height: 300})
+
+## stats_distribution_ascii
+# Terminal-safe histogram.
+stats_distribution_ascii([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0])
+
+## stats_distribution_ascii
+# A narrower histogram with a title.
+set_seed(42)
+stats_distribution_ascii(rnorm(60, 10, 2), {width: 40, height: 6, title: "Replicate values"})
+
+## stats_normal_diagram
+# Teaching curve with the 1, 2 and 3 SD regions.
+stats_normal_diagram()
+
+## stats_normal_diagram
+# With observed values: their coverage of each SD region is shown.
+set_seed(42)
+stats_normal_diagram(rnorm(200, 100, 15))
+
+## stats_normal_diagram
+# `z` and `tail: "right"` shade the upper tail beyond z = 1.645.
+stats_normal_diagram({z: 1.645, tail: "right"})
+
+## stats_normal_diagram
+# A two-sided tail at z = 1.96.
+stats_normal_diagram({z: 1.96, tail: "two"})
+
+## stats_visualize
+# The visual guide of an exploration report.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0])
+stats_visualize(r)
+
+## stats_visualize
+# A report on a larger, skewed sample.
+set_seed(42)
+let r = stats_explore(rlnorm(100, 1, 0.8), {name: "fold change"})
+stats_visualize(r)
+
+## stats_visualize
+# `format: "ascii"` for the terminal.
+let r = stats_explore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0])
+stats_visualize(r, {format: "ascii"})
+
+## stats_preprocess
+# Data-quality issues and normalisation alternatives for counts; nothing is applied.
+let r = stats_preprocess([0, 0, 3, 15, 220, 1800, 12, 0, 45], {data_type: "counts"})
+{issues: r.issues, suggestions: r.suggestions, automatic_changes: r.automatic_changes}
+
+## stats_profile
+# Whole-table types, missingness, duplicates and design clues.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_profile(trial, {subject_column: "patient"})
+{rows: r.rows, n_columns: r.n_columns, duplicate_rows: r.duplicate_rows, issues: r.issues, design: r.design}
+
+## stats_missingness
+# Missing values by column and by group.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_missingness(trial, {group_column: "arm"})
+{complete_rows: r.complete_rows, columns: r.columns, by_group: r.by_group}
+
+## stats_design_check
+# Repeated subjects, imbalance and batch confounding.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_design_check(trial, {group_column: "arm", batch_column: "run", subject_column: "patient"})
+{groups: r.groups, repeated_subjects: r.repeated_subjects, unique_subjects: r.unique_subjects, design_clues: r.design_clues, issues: r.issues}
+
+## stats_transform_preview
+# Before and after a log transform; the input is not changed.
+let r = stats_transform_preview([1.2, 3.4, 2.2, 15.0, 120.0, 4.4], "log")
+{formula: r.formula, before: r.before, after: r.after, input_modified: r.input_modified}
+
+## stats_transform_preview
+# `include_values: true` adds the transformed values.
+let r = stats_transform_preview([0, 3, 8, 15, 120], "log1p", {include_values: true})
+{formula: r.formula, zeros_before: r.zeros_before, values: r.values}
+
+## stats_uncertainty
+# Seeded bootstrap interval for the median; the seed is returned.
+stats_uncertainty([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0], {statistic: "median", seed: 42})
+
+## stats_uncertainty
+# A difference in means between two groups, with `other`, `confidence` and `repetitions`.
+let r = stats_uncertainty([13.0, 13.5, 13.9, 14.2, 14.8], {other: [12.1, 12.4, 12.8, 13.0, 13.2], statistic: "difference_mean", confidence: 0.9, repetitions: 5000})
+{estimand: r.estimand, estimate: r.estimate, lower: r.lower, upper: r.upper}
+
+## stats_uncertainty
+# A Spearman correlation with `y`.
+let r = stats_uncertainty([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4], {y: [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1], statistic: "spearman"})
+{estimand: r.estimand, estimate: r.estimate, lower: r.lower, upper: r.upper}
+
+## stats_shape
+# Skewness, kurtosis, peaks and Q-Q evidence, without a diagnosis.
+let r = stats_shape([1, 1, 1, 2, 2, 3, 4, 6, 9, 15, 24, 40])
+{evidence: r.evidence, sensitivity: r.sensitivity}
+
+## stats_group_plot
+# Group observations and robust summaries.
+let values = [12.1, 12.4, 12.8, 13.0, 13.2, 13.0, 13.5, 13.9, 14.2, 14.8, 15.1, 15.6, 14.9, 16.0, 15.4]
+let groups = ["control", "control", "control", "control", "control", "low", "low", "low", "low", "low", "high", "high", "high", "high", "high"]
+stats_group_plot(values, groups)
+
+## stats_group_plot
+# `group_order`, axis labels and counts under each group with `show_n`.
+let values = [12.1, 12.4, 12.8, 13.0, 13.2, 13.0, 13.5, 13.9, 14.2, 14.8, 15.1, 15.6, 14.9, 16.0, 15.4]
+let groups = ["control", "control", "control", "control", "control", "low", "low", "low", "low", "low", "high", "high", "high", "high", "high"]
+stats_group_plot(values, groups, {group_order: ["high", "low", "control"], x_label: "Dose", y_label: "Score", show_n: true, title: "Score by dose"})
+
+## stats_group_plot
+# `format: "ascii"` for the terminal.
+let values = [12.1, 12.4, 12.8, 13.0, 13.2, 13.0, 13.5, 13.9, 14.2, 14.8]
+let groups = ["control", "control", "control", "control", "control", "treated", "treated", "treated", "treated", "treated"]
+stats_group_plot(values, groups, {format: "ascii"})
+
+## stats_facet_plot
+# One histogram panel per site, sharing scales.
+set_seed(42)
+let values = concat(rnorm(40, 10, 2), rnorm(40, 14, 3), rnorm(40, 12, 1))
+let site = concat(range(0, 40) |> map(|i| "A"), range(0, 40) |> map(|i| "B"), range(0, 40) |> map(|i| "C"))
+stats_facet_plot(values, site, {columns: 3})
+
+## stats_facet_plot
+# `scales: "free_y"` lets each panel have its own y axis; `bins` sets the bin count.
+set_seed(42)
+let values = concat(rnorm(80, 10, 2), rnorm(20, 14, 3))
+let site = concat(range(0, 80) |> map(|i| "A"), range(0, 20) |> map(|i| "B"))
+stats_facet_plot(values, site, {columns: 2, scales: "free_y", bins: 12})
+
+## stats_facet_plot
+# `plot: "scatter"` with `x` draws one scatter panel per group.
+set_seed(42)
+let x = range(0, 60) |> map(|i| i % 20)
+let g = range(0, 60) |> map(|i| if i < 20 { "A" } else if i < 40 { "B" } else { "C" })
+let y = range(0, 60) |> map(|i| (i % 20) * (if i < 20 { 0.5 } else if i < 40 { 1.0 } else { 1.5 }) + rnorm(1)[0])
+stats_facet_plot(y, g, {plot: "scatter", x: x, columns: 3, x_label: "Time", y_label: "Signal"})
+
+## stats_facet_plot
+# `format: "ascii"`.
+set_seed(42)
+let values = concat(rnorm(40, 10, 2), rnorm(40, 14, 3))
+let site = concat(range(0, 40) |> map(|i| "A"), range(0, 40) |> map(|i| "B"))
+stats_facet_plot(values, site, {format: "ascii"})
+
+## stats_relationship_plot
+# Scatterplot and fitted line.
+stats_relationship_plot([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4], [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1])
+
+## stats_relationship_plot
+# `interval: "confidence"` adds a band around the line; axis labels and a title.
+stats_relationship_plot([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4], [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1], {interval: "confidence", x_label: "Gene A", y_label: "Gene B", title: "Co-expression"})
+
+## stats_relationship_plot
+# `interval: "prediction"` for new observations.
+stats_relationship_plot([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4], [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1], {interval: "prediction"})
+
+## stats_relationship_plot
+# `format: "ascii"` for the terminal.
+stats_relationship_plot([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4], [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1], {format: "ascii"})
+
+## stats_relationship_plot
+# `fit: false` draws the points only.
+stats_relationship_plot([1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4], [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1], {fit: false, title: "Points only"})
+
+## stats_categorical_plot
+# Frequency bars; the nil value is counted as missing.
+stats_categorical_plot(["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", nil, "SV"])
+
+## stats_categorical_plot
+# A title and size.
+stats_categorical_plot(["T", "T", "B", "NK", "T", "B", "Mono", "T", "B", "Mono", "T"], {title: "Cell types", width: 520, height: 320})
+
+## stats_categorical_plot
+# `format: "ascii"`.
+stats_categorical_plot(["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", nil, "SV"], {format: "ascii"})
+
+## stats_missingness_plot
+# Missingness map of a table.
+let trial = read_csv("stats-guided-trial.csv")
+stats_missingness_plot(trial)
+
+## stats_missingness_plot
+# A title, and `max_rows` to show only the first rows.
+let trial = read_csv("stats-guided-trial.csv")
+stats_missingness_plot(trial, {title: "Trial data: missing values", max_rows: 12})
+
+## stats_missingness_plot
+# `format: "ascii"`.
+let trial = read_csv("stats-guided-trial.csv")
+stats_missingness_plot(trial, {format: "ascii"})
+
+## stats_normalization_guide
+# Matrix audit and normalisation alternatives; rows are samples by default.
+let r = stats_normalization_guide([[0, 12, 340, 5], [3, 8, 410, 0], [1, 30, 290, 9]], {data_type: "counts"})
+{samples: r.samples, zero_fraction: r.zero_fraction, sample_totals: r.sample_totals, suggestions: r.suggestions}
+
+## stats_normalization_guide
+# `sample_axis: "columns"` when samples are columns.
+let r = stats_normalization_guide([[0, 3, 1], [12, 8, 30], [340, 410, 290], [5, 0, 9]], {sample_axis: "columns"})
+{sample_axis: r.sample_axis, samples: r.samples, sample_totals: r.sample_totals}
+
+## stats_associations
+# Bounded effect sizes between pairs of columns; no hypothesis tests.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_associations(trial)
+{threshold: r.threshold, high_association_pairs: r.high_association_pairs, hypothesis_tests_performed: r.hypothesis_tests_performed}
+
+## stats_scan
+# Profile, association screen and next steps in one call.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_scan(trial, {subject_column: "patient", group_column: "arm"})
+r.recommendations
+
+## stats_overview_ascii
+# Compact terminal-safe table summary.
+let trial = read_csv("stats-guided-trial.csv")
+stats_overview_ascii(trial)
+
+## stats_overview_ascii
+# `max_columns` and `name_width` limit the size.
+let trial = read_csv("stats-guided-trial.csv")
+stats_overview_ascii(trial, {max_columns: 4, name_width: 8})
+
+## stats_linear_diagnostics
+# Residual and influence clues for a simple linear model; the last point stands out.
+let r = stats_linear_diagnostics([1, 2, 3, 4, 5, 6, 7, 8], [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 25.0])
+{slope: r.slope, residual_mse: r.residual_mse, normal_qq_correlation: r.normal_qq_correlation, maximum_cook_distance: r.maximum_cook_distance, cook_review_flags: r.cook_review_flags, issues: r.issues}
+
+## stats_linear_diagnostic_plot
+# Residuals against fitted values.
+stats_linear_diagnostic_plot([1, 2, 3, 4, 5, 6, 7, 8], [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 25.0])
+
+## stats_linear_diagnostic_plot
+# `view: "qq"` for a residual Q-Q plot.
+stats_linear_diagnostic_plot([1, 2, 3, 4, 5, 6, 7, 8], [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 25.0], {view: "qq"})
+
+## stats_linear_diagnostic_plot
+# A title and size.
+stats_linear_diagnostic_plot([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 16.4, 17.8, 20.3], {title: "Residuals: standard curve", width: 520, height: 360})
+
+## stats_linear_diagnostic_plot
+# `format: "ascii"`.
+stats_linear_diagnostic_plot([1, 2, 3, 4, 5, 6, 7, 8], [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 25.0], {format: "ascii"})
+
+## stats_report
+# A self-contained Markdown data-health report, with its provenance.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_report(trial, {format: "markdown", title: "Trial data health"})
+{format: r.format, mime_type: r.mime_type, characters: len(r.content), provenance: r.provenance}
+
+## stats_report
+# `format: "html"` gives one HTML document, ready to save with write_text.
+let trial = read_csv("stats-guided-trial.csv")
+let r = stats_report(trial, {format: "html"})
+{format: r.format, mime_type: r.mime_type, starts_with: r.content |> slice(0, 15)}
+
+## stats_distribution_clues
+# Fit clues for counts; no model is selected.
+let r = stats_distribution_clues([3, 5, 2, 4, 6, 3, 4, 5, 2, 4, 12, 0, 1, 7])
+{variance_mean_ratio: r.variance_mean_ratio, candidates: r.candidates, model_selected: r.model_selected}
+
+## stats_multiple_linear_diagnostics
+# Several predictors: coefficients, VIF and held-out error.
+let predictors = table({dose: [0, 1, 2, 2, 3, 4, 4, 5, 1, 3], age: [30, 45, 38, 52, 41, 60, 35, 55, 48, 33]})
+let y = [5.2, 6.1, 7.4, 6.8, 8.9, 9.5, 10.2, 11.8, 6.6, 8.1]
+let r = stats_multiple_linear_diagnostics(predictors, y)
+{coefficients: r.coefficients, r_squared: r.r_squared, maximum_vif: r.maximum_vif, validation_folds: r.validation_folds, validation_rmse: r.validation_rmse}
+
+## stats_multiple_linear_diagnostics
+# `validation_folds: 5` changes the held-out check; a text column is encoded as categories.
+let predictors = table({dose: [0, 1, 2, 2, 3, 4, 4, 5, 1, 3], sex: ["F", "M", "F", "M", "F", "M", "F", "M", "F", "M"]})
+let y = [5.2, 6.1, 7.4, 6.8, 8.9, 9.5, 10.2, 11.8, 6.6, 8.1]
+let r = stats_multiple_linear_diagnostics(predictors, y, {validation_folds: 5})
+{encodings: r.encodings, validation_folds: r.validation_folds, validation_rmse: r.validation_rmse}
+
+## stats_omics_profile
+# Modality-aware profile of a small single-cell count matrix (rows are cells).
+let r = stats_omics_profile([[0, 12, 340, 5], [3, 8, 410, 0], [1, 30, 290, 9]], {modality: "single_cell"})
+{modality: r.modality, zero_fraction: r.zero_fraction, sample_total_cv: r.sample_total_cv, suggestions: r.suggestions}
+
+## stats_omics_profile
+# `modality: "bulk_rnaseq"` with samples as columns.
+let r = stats_omics_profile([[0, 3, 1], [12, 8, 30], [340, 410, 290], [5, 0, 9]], {modality: "bulk_rnaseq", sample_axis: "columns"})
+{modality: r.modality, samples: r.samples, features: r.features, suggestions: r.suggestions}
+
+## stats_robust_linear_diagnostics
+# Huber regression as a check against the ordinary fit; `include_values: true` returns the row weights, and the outlier gets a low one.
+let predictors = table({dose: [0, 1, 2, 3, 4, 5, 6, 7]})
+let r = stats_robust_linear_diagnostics(predictors, [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 25.0], {include_values: true})
+{coefficients: r.coefficients, weights: r.weights, converged: r.converged}
+
+## stats_robust_linear_diagnostics
+# A smaller `huber_k` down-weights more points.
+let predictors = table({dose: [0, 1, 2, 3, 4, 5, 6, 7]})
+let r = stats_robust_linear_diagnostics(predictors, [2.1, 3.9, 6.2, 8.1, 9.8, 12.2, 13.9, 25.0], {huber_k: 0.8})
+{huber_k: r.huber_k, downweighted_rows: r.downweighted_rows, minimum_weight: r.minimum_weight}
+
+## stats_weighted_summary
+# Weighted mean, spread and effective sample size.
+let r = stats_weighted_summary([21.0, 35.0, 28.0, 52.0, 41.0], [120, 80, 100, 40, 60])
+{weighted_mean: r.weighted_mean, unweighted_mean: r.unweighted_mean, weighted_sd: r.weighted_sd, effective_sample_size: r.effective_sample_size}
+
+## stats_weighted_summary
+# `weight_kind: "frequency"` says each weight is a count of identical observations.
+let r = stats_weighted_summary([21.0, 35.0, 28.0, 52.0, 41.0], [12, 8, 10, 4, 6], {weight_kind: "frequency"})
+{weight_kind: r.weight_kind, weighted_mean: r.weighted_mean, weighted_median: r.weighted_median}
+
+## stats_time_series_diagnostics
+# Autocorrelation, Ljung-Box and trend for ordered values.
+let r = stats_time_series_diagnostics([5, 7, 6, 8, 9, 8, 10, 11, 10, 12, 13, 12, 14, 15, 14])
+{autocorrelations: r.autocorrelations, ljung_box_p_value: r.ljung_box_p_value, trend_per_observation: r.trend_per_observation}
+
+## stats_time_series_diagnostics
+# `max_lag: 5` checks more lags than the default.
+let r = stats_time_series_diagnostics([5, 7, 6, 8, 9, 8, 10, 11, 10, 12, 13, 12, 14, 15, 14], {max_lag: 5})
+{max_lag: r.max_lag, autocorrelations: r.autocorrelations}
+
+## stats_cluster_diagnostics
+# ICC and design effect for values clustered by litter.
+let values = [10.1, 10.4, 9.8, 12.2, 12.5, 12.9, 8.7, 9.1, 8.9, 11.0, 11.4, 10.8]
+let litter = ["L1", "L1", "L1", "L2", "L2", "L2", "L3", "L3", "L3", "L4", "L4", "L4"]
+let r = stats_cluster_diagnostics(values, litter)
+{clusters: r.clusters, intraclass_correlation: r.intraclass_correlation, design_effect: r.approximate_unequal_independence_design_effect, effective_sample_size: r.approximate_effective_sample_size}
+
+## stats_means
+# Every kind of mean paired with a compatible spread.
+let r = stats_means([2.0, 4.0, 8.0, 16.0, 3.0])
+r.centre_spread_pairs
+
+## stats_means
+# `trim_fraction` sets how much the trimmed mean drops from each end.
+let r = stats_means([2.0, 4.0, 8.0, 16.0, 3.0, 5.0, 90.0, 6.0, 4.5, 7.0], {trim_fraction: 0.2})
+{arithmetic_mean: r.arithmetic_mean, trimmed_mean: r.trimmed_mean, median: r.median, geometric_mean: r.geometric_mean}
+
+## stats_decision_map
+# The questions that narrow a method; `automatic_choice` is false.
+let r = stats_decision_map()
+{paths: r.paths, automatic_choice: r.automatic_choice}
+
+## stats_decision_map
+# The map as a figure.
+stats_decision_map({title: "Choosing a summary"}).svg
+
+## stats_glm_diagnostics
+# A binomial fit; check `converged` first.
+let predictors = table({dose: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6]})
+let outcome = [0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 1, 1]
+let r = stats_glm_diagnostics(predictors, outcome, {family: "binomial"})
+{converged: r.converged, coefficients: r.coefficients, residual_deviance: r.residual_deviance, aic: r.aic, brier_score: r.brier_score}
+
+## stats_glm_diagnostics
+# `family: "poisson"` for counts, with the dispersion check.
+let predictors = table({exposure: [0, 0, 1, 1, 1, 2, 2, 2, 3, 3]})
+let outcome = [2, 3, 6, 7, 8, 9, 10, 12, 15, 20]
+let r = stats_glm_diagnostics(predictors, outcome, {family: "poisson"})
+{converged: r.converged, coefficients: r.coefficients, pearson_dispersion: r.pearson_dispersion, issues: r.issues}
+
+## stats_random_intercept_model
+# One random intercept per litter, fitted by REML.
+let predictors = table({dose: [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2]})
+let outcome = [10.1, 10.9, 11.8, 12.2, 12.8, 13.9, 8.7, 9.6, 10.4, 11.0, 11.9, 12.6]
+let litter = ["L1", "L1", "L1", "L2", "L2", "L2", "L3", "L3", "L3", "L4", "L4", "L4"]
+let r = stats_random_intercept_model(predictors, outcome, litter)
+{fixed_effects: r.fixed_effects, random_intercept_variance: r.random_intercept_variance, residual_variance: r.residual_variance, intraclass_correlation: r.intraclass_correlation}
+
+## stats_random_intercept_model
+# `method: "ml"` fits by maximum likelihood.
+let predictors = table({dose: [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2]})
+let outcome = [10.1, 10.9, 11.8, 12.2, 12.8, 13.9, 8.7, 9.6, 10.4, 11.0, 11.9, 12.6]
+let litter = ["L1", "L1", "L1", "L2", "L2", "L2", "L3", "L3", "L3", "L4", "L4", "L4"]
+let r = stats_random_intercept_model(predictors, outcome, litter, {method: "ml"})
+{method: r.method, random_intercept_variance: r.random_intercept_variance, random_effects: r.random_effects}
+
+## stats_cox_diagnostics
+# A Cox fit with Efron ties: hazard ratios, likelihood ratio test and concordance.
+let time = [6, 7, 10, 15, 19, 25, 3, 4, 5, 8, 9, 12]
+let event = [1, 0, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1]
+let predictors = table({treated: [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0], age: [61, 55, 70, 48, 52, 66, 63, 71, 58, 69, 50, 62]})
+let r = stats_cox_diagnostics(time, event, predictors, {ties: "efron"})
+{coefficients: r.coefficients, likelihood_ratio: r.likelihood_ratio, likelihood_ratio_p_value: r.likelihood_ratio_p_value, concordance: r.concordance}
+
+## stats_cox_diagnostics
+# `ties: "breslow"` with tied event times, and the proportional-hazards screen.
+let time = [6, 6, 10, 15, 19, 25, 3, 4, 4, 8, 9, 12]
+let event = [1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1]
+let predictors = table({treated: [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0]})
+let r = stats_cox_diagnostics(time, event, predictors, {ties: "breslow"})
+{ties: r.ties, tied_event_times: r.tied_event_times, coefficients: r.coefficients, ph_screen_global_p_value: r.ph_screen_global_p_value}

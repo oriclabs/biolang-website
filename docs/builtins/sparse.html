@@ -23,7 +23,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Sparse Matrix</h1>
-        <p class="text-lg text-slate-400 mb-8">9 functions for sparse matrices in CSC (Compressed Sparse Column) format. Essential for single-cell RNA-seq count matrices where >90% of values are zero.</p>
+        <p class="text-lg text-slate-400 mb-8">8 functions for sparse matrices in CSR (Compressed Sparse Row) format. Essential for single-cell RNA-seq count matrices where >90% of values are zero.</p>
 
         <section class="mb-12" id="sparse_matrix">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">sparse_matrix</span></h2>
@@ -76,7 +76,7 @@ nnz(mat)   # 2
 
 # Sparsity ratio
 let sparsity = 1.0 - float(nnz(mat)) / float(10 * 10)
-println("Sparsity:", round(sparsity * 100, 1), "%")   # Sparsity: 98.0%</code></pre>
+println("Sparsity:", round(sparsity * 100, 1), "%")   # Sparsity: 98.0 %</code></pre>
         </section>
 
         <section class="mb-12" id="sparse_get">
@@ -93,7 +93,7 @@ sparse_get(mat, 0, 1)   # 0.0  (not stored = zero)</code></pre>
 
         <section class="mb-12" id="normalize">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">normalize_sparse</span></h2>
-          <p class="text-slate-400 mt-2">Normalize columns (cells) to sum to a target value, commonly 10,000 for CPM-like normalization.</p>
+          <p class="text-slate-400 mt-2">Normalize a sparse matrix. <code>"log1p_cpm"</code> scales each column (cell) to counts per million and takes ln(1 + x); <code>"scale"</code> z-scores each row. Only the stored non-zero values change.</p>
           <pre><code class="language-text">normalize_sparse(mat, method) -> SparseMatrix</code></pre>
           <pre><code class="language-biolang">let raw_counts = sparse_matrix(30000, 10000, entries)
 let normalized = normalize_sparse(raw_counts, "log1p_cpm")</code></pre>

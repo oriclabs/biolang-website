@@ -23,27 +23,27 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Containers</h1>
-        <p class="text-lg text-slate-400 mb-8">5 functions for running containerized tools. Supports Docker, Podman, Singularity, and OCI-based sandboxing via bubblewrap. Integrated with the BioContainers registry for 9,000+ bioinformatics tools.</p>
+        <p class="text-lg text-slate-400 mb-8">5 functions for running containerized tools. Supports Docker, Podman, Singularity and Apptainer. Integrated with the BioContainers registry for 9,000+ bioinformatics tools.</p>
 
         <section class="mb-12" id="container_run">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">container_run</span></h2>
-          <p class="text-slate-400 mt-2">Run a command inside a container image. Auto-detects the available runtime (Docker > Podman > Singularity > bwrap).</p>
+          <p class="text-slate-400 mt-2">Run a command inside a container image. Auto-detects the available runtime (Docker > Podman > Singularity > Apptainer). The command runs through <code>sh -c</code>.</p>
           <pre><code class="language-text">container_run(image, command, opts?) -> map</code></pre>
           <table class="w-full text-sm mt-4">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Parameter</th><th class="text-left py-2 px-3 text-slate-400">Type</th><th class="text-left py-2 px-3 text-slate-400">Description</th></tr></thead>
             <tbody>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">image</td><td class="py-2 px-3">string</td><td class="py-2 px-3">OCI image reference</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">command</td><td class="py-2 px-3">string | list</td><td class="py-2 px-3">Command to execute</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">opts.mounts</td><td class="py-2 px-3">list</td><td class="py-2 px-3">Volume mounts [{src, dst, mode}]</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">command</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Shell command to execute</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">opts.mount</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Host folder to mount (default: the current directory), mounted at <code>workdir</code></td></tr>
               <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">opts.env</td><td class="py-2 px-3">map</td><td class="py-2 px-3">Environment variables</td></tr>
-              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">opts.workdir</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Working directory inside container</td></tr>
+              <tr class="border-b border-slate-800/50"><td class="py-2 px-3 font-mono text-cyan-400">opts.workdir</td><td class="py-2 px-3">string</td><td class="py-2 px-3">Where <code>mount</code> appears in the container and the command runs (default: <code>/data</code>)</td></tr>
             </tbody>
           </table>
           <p class="text-sm text-slate-500 mt-2"><strong>Returns:</strong> <code class="text-cyan-400">{"exit_code": int, "stdout": string, "stderr": string}</code></p>
           <pre><code class="language-biolang">let result = container_run(
   "quay.io/biocontainers/samtools:1.19--h50ea8bc_0",
   "samtools view -c input.bam",
-  {mounts: [{src: ".", dst: "/data", mode: "rw"}], workdir: "/data"}
+  {mount: ".", workdir: "/data"}
 )
 println("Read count:", trim(result.stdout))</code></pre>
         </section>
@@ -51,7 +51,7 @@ println("Read count:", trim(result.stdout))</code></pre>
         <section class="mb-12" id="container_pull">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">container_pull</span></h2>
           <p class="text-slate-400 mt-2">Pull a container image to local cache.</p>
-          <pre><code class="language-text">container_pull(image) -> string</code></pre>
+          <pre><code class="language-text">container_pull(image) -> Record{image, storage, hint}</code></pre>
           <pre><code class="language-biolang">container_pull("quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0")
 container_pull("quay.io/biocontainers/bwa-mem2:2.2.1--he513fc3_0")</code></pre>
         </section>
@@ -72,23 +72,25 @@ tool_search("variant caller", {limit: 5})</code></pre>
         <section class="mb-12" id="tool_pull">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">tool_pull</span></h2>
           <p class="text-slate-400 mt-2">Pull a BioContainers tool by name and optional version.</p>
-          <pre><code class="language-text">tool_pull(name, version?) -> string</code></pre>
+          <pre><code class="language-text">tool_pull(name, version?) -> Record{image, storage, hint}</code></pre>
           <pre><code class="language-biolang">tool_pull("samtools")                    # latest version
-tool_pull("samtools", "1.19")            # specific version
-tool_pull("bwa-mem2", "2.2.1")           # returns image path</code></pre>
+tool_pull("samtools", "1.19--h50ea8bc_0")   # specific version: the full BioContainers tag
+tool_pull("bwa-mem2", "2.2.1--he513fc3_0")  # returns {image, storage, hint}</code></pre>
         </section>
 
         <section class="mb-12" id="tool_info">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">tool_info</span></h2>
           <p class="text-slate-400 mt-2">Get detailed information about a BioContainers tool, including available versions.</p>
           <pre><code class="language-text">tool_info(name) -> map</code></pre>
-          <pre><code class="language-biolang">let info = tool_info("gatk")
+          <pre><code class="language-biolang">let info = tool_info("gatk4")
 println(info.name, "-", info.description)
 for v in info.versions {
   println(v.name, "-", (v.images |> first()).image)
 }
-# 4.5.0.0 - quay.io/biocontainers/gatk4:4.5.0.0--py39...
-# 4.4.0.0 - quay.io/biocontainers/gatk4:4.4.0.0--py39...</code></pre>
+# oldest version first:
+# 4.0.0.0--py27_0 - biocontainers/gatk4:4.0.0.0--py27_0
+# 4.0.0.0--py35_0 - biocontainers/gatk4:4.0.0.0--py35_0
+# ...</code></pre>
         </section>
 
       </article>

@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Reading and writing files</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <strong>Reading and writing files</strong>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <a href="bio-networks.html">Networks, embeddings and cell types</a>.</p>
-<p>57 builtins of BioLang 1.9.1, 1 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>57 builtins of BioLang 1.9.1, 57 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#bam" class="text-violet-400 hover:text-violet-300"><code>bam</code></a></div><div><a href="#bed" class="text-violet-400 hover:text-violet-300"><code>bed</code></a></div><div><a href="#bedgraph" class="text-violet-400 hover:text-violet-300"><code>bedgraph</code></a></div><div><a href="#bigwig" class="text-violet-400 hover:text-violet-300"><code>bigwig</code></a></div><div><a href="#cram" class="text-violet-400 hover:text-violet-300"><code>cram</code></a></div><div><a href="#fasta" class="text-violet-400 hover:text-violet-300"><code>fasta</code></a></div><div><a href="#fastq" class="text-violet-400 hover:text-violet-300"><code>fastq</code></a></div><div><a href="#galaxy_to_bl" class="text-violet-400 hover:text-violet-300"><code>galaxy_to_bl</code></a></div><div><a href="#gb" class="text-violet-400 hover:text-violet-300"><code>gb</code></a></div><div><a href="#genbank" class="text-violet-400 hover:text-violet-300"><code>genbank</code></a></div><div><a href="#genbank_text" class="text-violet-400 hover:text-violet-300"><code>genbank_text</code></a></div><div><a href="#gff" class="text-violet-400 hover:text-violet-300"><code>gff</code></a></div><div><a href="#index_file" class="text-violet-400 hover:text-violet-300"><code>index_file</code></a></div><div><a href="#load_maxquant" class="text-violet-400 hover:text-violet-300"><code>load_maxquant</code></a></div><div><a href="#maf" class="text-violet-400 hover:text-violet-300"><code>maf</code></a></div><div><a href="#mmcif_parse" class="text-violet-400 hover:text-violet-300"><code>mmcif_parse</code></a></div><div><a href="#nf_parse" class="text-violet-400 hover:text-violet-300"><code>nf_parse</code></a></div><div><a href="#nf_to_bl" class="text-violet-400 hover:text-violet-300"><code>nf_to_bl</code></a></div><div><a href="#parse_attr" class="text-violet-400 hover:text-violet-300"><code>parse_attr</code></a></div><div><a href="#parse_featurecounts" class="text-violet-400 hover:text-violet-300"><code>parse_featurecounts</code></a></div><div><a href="#parse_genbank" class="text-violet-400 hover:text-violet-300"><code>parse_genbank</code></a></div><div><a href="#parse_gtf" class="text-violet-400 hover:text-violet-300"><code>parse_gtf</code></a></div><div><a href="#parse_info" class="text-violet-400 hover:text-violet-300"><code>parse_info</code></a></div><div><a href="#parse_qual" class="text-violet-400 hover:text-violet-300"><code>parse_qual</code></a></div><div><a href="#parse_salmon" class="text-violet-400 hover:text-violet-300"><code>parse_salmon</code></a></div><div><a href="#parse_sumstats" class="text-violet-400 hover:text-violet-300"><code>parse_sumstats</code></a></div><div><a href="#parse_vcf_info" class="text-violet-400 hover:text-violet-300"><code>parse_vcf_info</code></a></div><div><a href="#pdb_parse" class="text-violet-400 hover:text-violet-300"><code>pdb_parse</code></a></div><div><a href="#pipeline_steps" class="text-violet-400 hover:text-violet-300"><code>pipeline_steps</code></a></div><div><a href="#read_alignment" class="text-violet-400 hover:text-violet-300"><code>read_alignment</code></a></div><div><a href="#read_bam" class="text-violet-400 hover:text-violet-300"><code>read_bam</code></a></div><div><a href="#read_bed" class="text-violet-400 hover:text-violet-300"><code>read_bed</code></a></div><div><a href="#read_bedgraph" class="text-violet-400 hover:text-violet-300"><code>read_bedgraph</code></a></div><div><a href="#read_bigwig" class="text-violet-400 hover:text-violet-300"><code>read_bigwig</code></a></div><div><a href="#read_blast" class="text-violet-400 hover:text-violet-300"><code>read_blast</code></a></div><div><a href="#read_cram" class="text-violet-400 hover:text-violet-300"><code>read_cram</code></a></div><div><a href="#read_fasta" class="text-violet-400 hover:text-violet-300"><code>read_fasta</code></a></div><div><a href="#read_fastq" class="text-violet-400 hover:text-violet-300"><code>read_fastq</code></a></div><div><a href="#read_genbank" class="text-violet-400 hover:text-violet-300"><code>read_genbank</code></a></div><div><a href="#read_gff" class="text-violet-400 hover:text-violet-300"><code>read_gff</code></a></div><div><a href="#read_hmmer" class="text-violet-400 hover:text-violet-300"><code>read_hmmer</code></a></div><div><a href="#read_maf" class="text-violet-400 hover:text-violet-300"><code>read_maf</code></a></div><div><a href="#read_sam" class="text-violet-400 hover:text-violet-300"><code>read_sam</code></a></div><div><a href="#read_structure" class="text-violet-400 hover:text-violet-300"><code>read_structure</code></a></div><div><a href="#read_vcf" class="text-violet-400 hover:text-violet-300"><code>read_vcf</code></a></div><div><a href="#sam" class="text-violet-400 hover:text-violet-300"><code>sam</code></a></div><div><a href="#sam_header" class="text-violet-400 hover:text-violet-300"><code>sam_header</code></a></div><div><a href="#vcf" class="text-violet-400 hover:text-violet-300"><code>vcf</code></a></div><div><a href="#vcf_parse" class="text-violet-400 hover:text-violet-300"><code>vcf_parse</code></a></div><div><a href="#write_alignment" class="text-violet-400 hover:text-violet-300"><code>write_alignment</code></a></div><div><a href="#write_bed" class="text-violet-400 hover:text-violet-300"><code>write_bed</code></a></div><div><a href="#write_bedgraph" class="text-violet-400 hover:text-violet-300"><code>write_bedgraph</code></a></div><div><a href="#write_fasta" class="text-violet-400 hover:text-violet-300"><code>write_fasta</code></a></div><div><a href="#write_fastq" class="text-violet-400 hover:text-violet-300"><code>write_fastq</code></a></div><div><a href="#write_genbank" class="text-violet-400 hover:text-violet-300"><code>write_genbank</code></a></div><div><a href="#write_gff" class="text-violet-400 hover:text-violet-300"><code>write_gff</code></a></div><div><a href="#write_vcf" class="text-violet-400 hover:text-violet-300"><code>write_vcf</code></a></div></nav>
 <section class="ref-entry" id="bam">
 <h2 class="text-2xl font-bold text-white"><a href="#bam" class="no-underline"><code>bam</code></a></h2>
-<pre><code class="language-biolang">bam(path, region_or_options?) → Stream|Table</code></pre>
+<pre><code class="language-text">bam(path, region_or_options?) → Stream|Table</code></pre>
 <p>Streams the alignments of a BAM file as records (qname, flag, rname, pos 1-based, mapq, cigar, rnext, pnext, tlen, seq, qual); a region like &quot;chr1:100-200&quot; (needs a .bai) limits it, and &quot;table&quot; or {table: true} returns a Table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bam(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bam&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a BAM file, which is binary and which BioLang cannot write: counts the reads with mapping quality 30 or more without loading the file.</p>
+<pre data-standalone><code class="language-biolang">bam(&quot;sample.bam&quot;) |&gt; filter(|r| r.mapq &gt;= 30) |&gt; count()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bed">
 <h2 class="text-2xl font-bold text-white"><a href="#bed" class="no-underline"><code>bed</code></a></h2>
-<pre><code class="language-biolang">bed(path, region_or_options?) → Stream|Table</code></pre>
+<pre><code class="language-text">bed(path, region_or_options?) → Stream|Table</code></pre>
 <p>Streams a BED file as records with chrom, start, end and any name, score, strand columns, coordinates 0-based half-open as in the file; a region (bgzipped, indexed file) limits it and &quot;table&quot; returns a Table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +94,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bed(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bed&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams BED records; here the width of each.</p>
+<pre data-standalone><code class="language-biolang">bed(&quot;bio-files-regions.bed&quot;) |&gt; map(|r| r.end - r.start) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[101, 70, 100, 50]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;table&quot;</code> returns a table.</p>
+<pre data-standalone><code class="language-biolang">bed(&quot;bio-files-regions.bed&quot;, &quot;table&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 6 cols
+ chrom | start | end   | name  | score | strand
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------+-------+-------
+ chr1  | 99    | 200   | peak1 | 850   | +     
+ chr1  | 450   | 520   | peak2 | 300   | -     
+ chr1  | 900   | 1000  | peak3 | 120   | +     
+ chr2  | 40    | 90    | peak4 | 610   | .     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bedgraph">
 <h2 class="text-2xl font-bold text-white"><a href="#bedgraph" class="no-underline"><code>bedgraph</code></a></h2>
-<pre><code class="language-biolang">bedgraph(path, mode?) → Stream|Table</code></pre>
+<pre><code class="language-text">bedgraph(path, mode?) → Stream|Table</code></pre>
 <p>Streams a bedGraph file as records {chrom, start, end, value} (0-based half-open, track lines skipped); pass &quot;table&quot; or {table: true} for a Table instead.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +131,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bedgraph(path, [mode])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bedgraph&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Streams the intervals of a bedGraph file, here those with a value above 1.</p>
+<pre data-standalone><code class="language-biolang">bedgraph(&quot;bio-files-signal.bedgraph&quot;) |&gt; filter(|r| r.value &gt; 1) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {chrom: &quot;chr1&quot;, end: 200, start: 100, value: 3.25},
+  {chrom: &quot;chr2&quot;, end: 150, start: 50, value: 2.5}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="bigwig">
 <h2 class="text-2xl font-bold text-white"><a href="#bigwig" class="no-underline"><code>bigwig</code></a></h2>
-<pre><code class="language-biolang">bigwig(path, region_or_options?) → Stream|Table</code></pre>
+<pre><code class="language-text">bigwig(path, region_or_options?) → Stream|Table</code></pre>
 <p>Streams the intervals of a bigWig file as records {chrom, start, end, value} (0-based half-open); a region like &quot;chr1:1-5000&quot; (1-based inclusive) limits it and &quot;table&quot; returns a Table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html#bigwig">File Formats</a>.</p>
@@ -122,10 +158,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.bigwig(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;bigwig&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a bigWig file, which is binary and which BioLang cannot write: streams the signal of chr1.</p>
+<pre data-standalone><code class="language-biolang">bigwig(&quot;signal.bw&quot;, &quot;chr1&quot;) |&gt; filter(|r| r.value &gt; 10) |&gt; collect()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cram">
 <h2 class="text-2xl font-bold text-white"><a href="#cram" class="no-underline"><code>cram</code></a></h2>
-<pre><code class="language-biolang">cram(path, region_or_options?) → Stream|Table</code></pre>
+<pre><code class="language-text">cram(path, region_or_options?) → Stream|Table</code></pre>
 <p>The reads of a CRAM file as a stream of records, decoded a container at a time. Takes what read_cram takes, and {table: true} for a table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -138,10 +179,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cram(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cram&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a CRAM file and its reference, which BioLang cannot write: streams the reads a container at a time.</p>
+<pre data-standalone><code class="language-biolang">cram(&quot;sample.cram&quot;, {reference: &quot;genome.fa&quot;}) |&gt; count()</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="fasta">
 <h2 class="text-2xl font-bold text-white"><a href="#fasta" class="no-underline"><code>fasta</code></a></h2>
-<pre><code class="language-biolang">fasta(path, region_or_options?) → Stream|Table</code></pre>
+<pre><code class="language-text">fasta(path, region_or_options?) → Stream|Table</code></pre>
 <p>Streams a FASTA file (plain or gzip) as records {id, description, seq, length, gc}; a region like &quot;chr1:100-200&quot; (1-based, needs a .fai) reads just that slice and &quot;table&quot; or {table: true} returns a Table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -155,10 +201,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.fasta(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;fasta&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams the records of a FASTA file; each has its GC fraction.</p>
+<pre data-standalone><code class="language-biolang">fasta(&quot;small.fa&quot;) |&gt; map(|r| {id: r.id, length: r.length, gc: r.gc}) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{gc: 0.5, id: &quot;seq1&quot;, length: 24}, {gc: 0.625, id: &quot;seq2&quot;, length: 16}]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;table&quot;</code> returns a table instead of a stream.</p>
+<pre data-standalone><code class="language-biolang">fasta(&quot;small.fa&quot;, &quot;table&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ id    | description         | seq                           | length
+ &lt;str&gt; | &lt;str&gt;               | &lt;any&gt;                         | &lt;int&gt; 
+ ------+---------------------+-------------------------------+-------
+ seq1  | first test sequence | DNA(ATGCGCGATAGCTAGCTAGGCTAA) | 24    
+ seq2  | second              | DNA(GGGCCCATATATGCGC)         | 16    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="fastq">
 <h2 class="text-2xl font-bold text-white"><a href="#fastq" class="no-underline"><code>fastq</code></a></h2>
-<pre><code class="language-biolang">fastq(path, mode?) → Stream|Table</code></pre>
+<pre><code class="language-text">fastq(path, mode?) → Stream|Table</code></pre>
 <p>Streams a FASTQ file (plain or gzip) as records {id, description, seq, length, quality}; pass &quot;table&quot; or {table: true} for a Table instead.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -172,10 +237,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.fastq(path, [mode])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;fastq&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams reads one at a time, here keeping their ids and lengths.</p>
+<pre data-standalone><code class="language-biolang">fastq(&quot;bio-files-reads.fq&quot;) |&gt; map(|r| {id: r.id, length: r.length}) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{id: &quot;read1&quot;, length: 30}, {id: &quot;read2&quot;, length: 30}, {id: &quot;read3&quot;, length: 24}]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>{table: true}</code> returns a table.</p>
+<pre data-standalone><code class="language-biolang">fastq(&quot;bio-files-reads.fq&quot;, {table: true}) |&gt; select(&quot;id&quot;, &quot;length&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ id    | length
+ &lt;str&gt; | &lt;int&gt; 
+ ------+-------
+ read1 | 30    
+ read2 | 30    
+ read3 | 24    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="galaxy_to_bl">
 <h2 class="text-2xl font-bold text-white"><a href="#galaxy_to_bl" class="no-underline"><code>galaxy_to_bl</code></a></h2>
-<pre><code class="language-biolang">galaxy_to_bl(workflow) → Str</code></pre>
+<pre><code class="language-text">galaxy_to_bl(workflow) → Str</code></pre>
 <p>Generates BioLang pipeline source from a Galaxy workflow record (name, annotation, params, steps with tool_id, inputs, outputs, params) and returns it as a string.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -188,10 +273,39 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.galaxyToBl(workflow)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;galaxy_to_bl&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">BioLang pipeline source from a Galaxy workflow record. Each step needs a name; one without is left out.</p>
+<pre data-standalone><code class="language-biolang">let wf = {name: &quot;Read QC&quot;, annotation: &quot;Quality control of one sample&quot;, params: {reads: &quot;reads.fq&quot;}, steps: [{name: &quot;FastQC&quot;, tool_id: &quot;fastqc&quot;, inputs: [&quot;reads.fq&quot;], outputs: [&quot;report.html&quot;], params: {threads: 2}}, {name: &quot;MultiQC&quot;, tool_id: &quot;multiqc&quot;, inputs: [&quot;report.html&quot;], outputs: [&quot;multiqc.html&quot;], params: {}}]}
+galaxy_to_bl(wf)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code># Generated from Galaxy workflow: Read QC
+# Quality control of one sample
+
+# Parameters
+let reads = &quot;reads.fq&quot;
+
+pipeline read_qc {
+  stage fast_qc -&gt; {
+    tool: &quot;fastqc&quot;,
+    inputs: [&quot;reads.fq&quot;],
+    outputs: [&quot;report.html&quot;],
+    &quot;threads&quot;: 2,
+  }
+
+  stage multi_qc -&gt; {
+    tool: &quot;multiqc&quot;,
+    inputs: [&quot;report.html&quot;],
+    outputs: [&quot;multiqc.html&quot;],
+  }
+
+}
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gb">
 <h2 class="text-2xl font-bold text-white"><a href="#gb" class="no-underline"><code>gb</code></a></h2>
-<pre><code class="language-biolang">gb(n) → Int</code></pre>
+<pre><code class="language-text">gb(n) → Int</code></pre>
 <p>Returns n gigabases as a whole number of bases (n times 1,000,000,000); a Float is truncated.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/core.html">Core Functions</a>.</p>
@@ -205,10 +319,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.gb(n)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gb&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Gigabases as bases.</p>
+<pre data-standalone><code class="language-biolang">gb(3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>3000000000</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="genbank">
 <h2 class="text-2xl font-bold text-white"><a href="#genbank" class="no-underline"><code>genbank</code></a></h2>
-<pre><code class="language-biolang">genbank(path) → Stream</code></pre>
+<pre><code class="language-text">genbank(path) → Stream</code></pre>
 <p>Streams the records of a GenBank or EMBL flat file, plain or gzipped, one at a time with the fields read_genbank() gives, so a file larger than memory can be gone through.</p>
 <p><strong>Returns</strong>: <code>Stream</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html#genbank">File Formats</a>.</p>
@@ -222,10 +343,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genbank(path)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;genbank&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Streams GenBank records one at a time.</p>
+<pre data-standalone><code class="language-biolang">genbank(&quot;bio-files-plasmid.gb&quot;) |&gt; map(|r| {id: r.id, topology: r.topology}) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{id: &quot;DEMO001.1&quot;, topology: &quot;circular&quot;}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="genbank_text">
 <h2 class="text-2xl font-bold text-white"><a href="#genbank_text" class="no-underline"><code>genbank_text</code></a></h2>
-<pre><code class="language-biolang">genbank_text(records, {format}?) → Str</code></pre>
+<pre><code class="language-text">genbank_text(records, {format}?) → Str</code></pre>
 <p>Returns the text write_genbank() would write, as GenBank or {format: &quot;embl&quot;}, for places without a file system.</p>
 <p><strong>Options</strong>: <code>format</code>.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
@@ -239,10 +367,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.genbankText(records, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;genbank_text&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The GenBank text of a record made by hand, without writing a file.</p>
+<pre data-standalone><code class="language-biolang">genbank_text({id: &quot;MINE.1&quot;, seq: dna&quot;ATGAAATAG&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>LOCUS       MINE                       9 bp    DNA              UNA            
+DEFINITION  .
+ACCESSION   MINE
+VERSION     MINE.1
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+ORIGIN
+        1 atgaaatag
+//
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>format: &quot;embl&quot;</code> gives EMBL text.</p>
+<pre data-standalone><code class="language-biolang">genbank_text({id: &quot;MINE.1&quot;, seq: dna&quot;ATGAAATAG&quot;}, {format: &quot;embl&quot;})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>ID   MINE; SV 1; linear; DNA; STD; UNC; 9 BP.
+XX
+AC   MINE;
+XX
+DE   .
+XX
+KW   .
+XX
+OS   .
+OC   .
+XX
+SQ   Sequence 9 BP; 5 A; 0 C; 2 G; 2 T; 0 other;
+     atgaaatag                                                                 9
+//
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="gff">
 <h2 class="text-2xl font-bold text-white"><a href="#gff" class="no-underline"><code>gff</code></a></h2>
-<pre><code class="language-biolang">gff(path, region_or_options?) → Stream|Table</code></pre>
+<pre><code class="language-text">gff(path, region_or_options?) → Stream|Table</code></pre>
 <p>Streams a GFF3/GTF file as records {seqid, source, type, start, end, score, strand, phase, attributes} with 1-based inclusive coordinates as in the file; a region (bgzipped, indexed) limits it and &quot;table&quot; returns a Table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -255,10 +422,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.gff(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;gff&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams GFF features, here the genes.</p>
+<pre data-standalone><code class="language-biolang">gff(&quot;bio-files-genes.gff3&quot;) |&gt; filter(|g| g.type == &quot;gene&quot;) |&gt; map(|g| {start: g.start, end: g.end, strand: g.strand}) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{end: 2000, start: 1000, strand: &quot;+&quot;}, {end: 4200, start: 3000, strand: &quot;-&quot;}]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;table&quot;</code> returns a table.</p>
+<pre data-standalone><code class="language-biolang">gff(&quot;bio-files-genes.gff3&quot;, &quot;table&quot;) |&gt; select(&quot;type&quot;, &quot;start&quot;, &quot;end&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 9 rows x 3 cols
+ type  | start | end  
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt;
+ ------+-------+------
+ gene  | 1000  | 2000 
+ mRNA  | 1000  | 2000 
+ exon  | 1000  | 1200 
+ exon  | 1500  | 2000 
+ CDS   | 1050  | 1200 
+ CDS   | 1500  | 1800 
+ gene  | 3000  | 4200 
+ mRNA  | 3000  | 4200 
+ exon  | 3000  | 4200 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="index_file">
 <h2 class="text-2xl font-bold text-white"><a href="#index_file" class="no-underline"><code>index_file</code></a></h2>
-<pre><code class="language-biolang">index_file(path, {format}?) → Str (path)</code></pre>
+<pre><code class="language-text">index_file(path, {format}?) → Str (path)</code></pre>
 <p>Writes an index beside the file and returns its path: .bai for a coordinate-sorted BAM, .fai for FASTA, .tbi for bgzipped VCF/BED/GFF; {format: &quot;csi&quot;} writes a .csi instead (not for FASTA).</p>
 <p><strong>Options</strong>: <code>format</code>.</p>
 <p><strong>Returns</strong>: <code>Str (path)</code>.</p>
@@ -273,10 +466,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.indexFile(path, [options])</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;index_file&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Writes a .fai index beside a FASTA file and returns its path.</p>
+<pre data-standalone><code class="language-biolang">index_file(&quot;small.fa&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>small.fa.fai</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With the index, <a href="bio-files.html#fasta"><code>fasta</code></a> reads only a region.</p>
+<pre data-standalone><code class="language-biolang">index_file(&quot;small.fa&quot;)
+fasta(&quot;small.fa&quot;, &quot;seq1:1-9&quot;) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{description: &quot;&quot;, gc: 0.5555555555555556, id: &quot;seq1:1-9&quot;, length: 9, seq: &quot;ATGCGCGAT&quot;}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="load_maxquant">
 <h2 class="text-2xl font-bold text-white"><a href="#load_maxquant" class="no-underline"><code>load_maxquant</code></a></h2>
-<pre><code class="language-biolang">load_maxquant(path, prefix=&quot;LFQ intensity &quot;) → Table</code></pre>
+<pre><code class="language-text">load_maxquant(path, prefix=&quot;LFQ intensity &quot;) → Table</code></pre>
 <p>Reads a MaxQuant proteinGroups.txt into a table with columns protein, gene and one per intensity column starting with prefix (prefix removed), dropping contaminant, reverse and site-only rows; blanks become 0.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -289,10 +496,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.loadMaxquant(path, [prefix])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;load_maxquant&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">LFQ intensities from a MaxQuant proteinGroups.txt; contaminant and reverse rows are dropped.</p>
+<pre data-standalone><code class="language-biolang">load_maxquant(&quot;bio-files-proteinGroups.txt&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 6 cols
+ protein | gene  | ctrl_1    | ctrl_2    | treat_1   | treat_2  
+ &lt;str&gt;   | &lt;str&gt; | &lt;dbl&gt;     | &lt;dbl&gt;     | &lt;dbl&gt;     | &lt;dbl&gt;    
+ --------+-------+-----------+-----------+-----------+----------
+ P04637  | TP53  | 1200000.0 | 1100000.0 | 2500000.0 | 2700000.0
+ P60709  | ACTB  | 9800000.0 | 9900000.0 | 9700000.0 | 9600000.0
+ Q9Y6K9  | IKBKG | 0.0       | 350000.0  | 800000.0  | 760000.0 
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A longer prefix keeps only the columns that start with it, here the controls, and cuts it from their names.</p>
+<pre data-standalone><code class="language-biolang">load_maxquant(&quot;bio-files-proteinGroups.txt&quot;, &quot;LFQ intensity ctrl_&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ protein | gene  | 1         | 2        
+ &lt;str&gt;   | &lt;str&gt; | &lt;dbl&gt;     | &lt;dbl&gt;    
+ --------+-------+-----------+----------
+ P04637  | TP53  | 1200000.0 | 1100000.0
+ P60709  | ACTB  | 9800000.0 | 9900000.0
+ Q9Y6K9  | IKBKG | 0.0       | 350000.0 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="maf">
 <h2 class="text-2xl font-bold text-white"><a href="#maf" class="no-underline"><code>maf</code></a></h2>
-<pre><code class="language-biolang">maf(path, mode?) → Stream|Table</code></pre>
+<pre><code class="language-text">maf(path, mode?) → Stream|Table</code></pre>
 <p>Streams a mutation annotation (MAF) file as records keyed by its header columns (Hugo_Symbol, Chromosome, Start_Position, ...); pass &quot;table&quot; or {table: true} for a Table.</p>
 <p><strong>Returns</strong>: <code>Stream|Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -306,10 +540,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.maf(path, [mode])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;maf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams the rows of a MAF file, here the genes of one tumour.</p>
+<pre data-standalone><code class="language-biolang">maf(&quot;bio-files-mutations.maf&quot;) |&gt; filter(|m| m.Tumor_Sample_Barcode == &quot;TUMOR-01&quot;) |&gt; map(|m| m.Hugo_Symbol) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;TP53&quot;, &quot;KRAS&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;table&quot;</code> returns a table.</p>
+<pre data-standalone><code class="language-biolang">maf(&quot;bio-files-mutations.maf&quot;, &quot;table&quot;) |&gt; select(&quot;Hugo_Symbol&quot;, &quot;Variant_Type&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 2 cols
+ Hugo_Symbol | Variant_Type
+ &lt;str&gt;       | &lt;str&gt;       
+ ------------+-------------
+ TP53        | SNP         
+ KRAS        | SNP         
+ PIK3CA      | SNP         
+ APC         | DEL         
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mmcif_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#mmcif_parse" class="no-underline"><code>mmcif_parse</code></a></h2>
-<pre><code class="language-biolang">mmcif_parse(cif_text, {model, altloc, details, names}?) → Table</code></pre>
+<pre><code class="language-text">mmcif_parse(cif_text, {model, altloc, details, names}?) → Table</code></pre>
 <p>Parses the atoms of mmCIF text (not a path; see read_structure) into the table pdb_parse gives. names says whose chains, residue numbers and names to use: &quot;author&quot; (default, as in PDB files) or &quot;archive&quot; (label_).</p>
 <p>Options: model (a number, or &quot;all&quot;; the first when not given), altloc (which alternate location of each residue: &quot;first&quot;, which is A where there is one, &quot;highest&quot; for the one with the most occupancy, a letter, or &quot;all&quot;) and details (adds icode, altloc, occupancy and model; on with &quot;all&quot;).</p>
 <p><strong>Options</strong>: <code>model</code>, <code>altloc</code>, <code>details</code>, <code>names</code>.</p>
@@ -325,10 +580,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.mmcifParse(cifText, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mmcif_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Atoms from mmCIF text, with the author's chains and numbers.</p>
+<pre data-standalone><code class="language-biolang">mmcif_parse(read_text(&quot;bio-files-mini.cif&quot;)) |&gt; select(&quot;atom&quot;, &quot;resname&quot;, &quot;chain&quot;, &quot;resseq&quot;, &quot;x&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 9 rows x 5 cols
+ atom  | resname | chain | resseq | x    
+ &lt;str&gt; | &lt;str&gt;   | &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt;
+ ------+---------+-------+--------+------
+ N     | GLY     | A     | 11     | 0.0  
+ CA    | GLY     | A     | 11     | 1.458
+ C     | GLY     | A     | 11     | 2.009
+ O     | GLY     | A     | 11     | 1.251
+ N     | ALA     | A     | 12     | 3.332
+ CA    | ALA     | A     | 12     | 3.97 
+ C     | ALA     | A     | 12     | 5.486
+ O     | ALA     | A     | 12     | 6.009
+ CB    | ALA     | A     | 12     | 3.524
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>names: &quot;archive&quot;</code> uses the label_ chains and numbers instead.</p>
+<pre data-standalone><code class="language-biolang">mmcif_parse(read_text(&quot;bio-files-mini.cif&quot;), {names: &quot;archive&quot;}) |&gt; select(&quot;atom&quot;, &quot;resname&quot;, &quot;chain&quot;, &quot;resseq&quot;, &quot;x&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 9 rows x 5 cols
+ atom  | resname | chain | resseq | x    
+ &lt;str&gt; | &lt;str&gt;   | &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt;
+ ------+---------+-------+--------+------
+ N     | GLY     | A     | 1      | 0.0  
+ CA    | GLY     | A     | 1      | 1.458
+ C     | GLY     | A     | 1      | 2.009
+ O     | GLY     | A     | 1      | 1.251
+ N     | ALA     | A     | 2      | 3.332
+ CA    | ALA     | A     | 2      | 3.97 
+ C     | ALA     | A     | 2      | 5.486
+ O     | ALA     | A     | 2      | 6.009
+ CB    | ALA     | A     | 2      | 3.524
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nf_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#nf_parse" class="no-underline"><code>nf_parse</code></a></h2>
-<pre><code class="language-biolang">nf_parse(path) → Record{dsl, params, processes, includes, workflow}</code></pre>
+<pre><code class="language-text">nf_parse(path) → Record{dsl, params, processes, includes, workflow}</code></pre>
 <p>Parses a Nextflow .nf file without running it and returns its params, processes (name, inputs, outputs, script, container, cpus, memory, time), includes, workflow lines and DSL version.</p>
 <p><strong>Returns</strong>: <code>Record{dsl, params, processes, includes, workflow}</code>.</p>
 <table class="ref-calls not-prose">
@@ -341,10 +635,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nfParse(path)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nf_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The params, processes and workflow of a Nextflow file, read without running it.</p>
+<pre data-standalone><code class="language-biolang">let nf = nf_parse(&quot;bio-files-pipe.nf&quot;)
+{dsl: nf.dsl, params: nf.params, processes: nf.processes |&gt; map(|p| {name: p.name, container: p.container, cpus: p.cpus}), workflow: nf.workflow}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  dsl: &quot;DSL2&quot;,
+  params: {outdir: &quot;results&quot;, reads: &quot;data/*_{1,2}.fq.gz&quot;},
+  processes: [
+    {container: &quot;biocontainers/fastqc:0.12.1&quot;, cpus: &quot;2&quot;, name: &quot;FASTQC&quot;},
+    {container: &quot;multiqc/multiqc:1.21&quot;, cpus: nil, name: &quot;MULTIQC&quot;}
+  ],
+  workflow: [
+    &quot;reads_ch = Channel.fromFilePairs(params.reads)&quot;,
+    &quot;FASTQC(reads_ch)&quot;,
+    &quot;MULTIQC(FASTQC.out.collect())&quot;
+  ]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nf_to_bl">
 <h2 class="text-2xl font-bold text-white"><a href="#nf_to_bl" class="no-underline"><code>nf_to_bl</code></a></h2>
-<pre><code class="language-biolang">nf_to_bl(pipeline) → Str</code></pre>
+<pre><code class="language-text">nf_to_bl(pipeline) → Str</code></pre>
 <p>Generates BioLang pipeline source, one stage per process with its params as let bindings, from a record returned by nf_parse() and returns it as a string.</p>
 <p><strong>Returns</strong>: <code>Str</code>.</p>
 <table class="ref-calls not-prose">
@@ -357,10 +671,46 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nfToBl(pipeline)</code> <span class="text-slate-500">→ <code>String</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nf_to_bl&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A BioLang pipeline written from a parsed Nextflow file.</p>
+<pre data-standalone><code class="language-biolang">nf_to_bl(nf_parse(&quot;bio-files-pipe.nf&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code># Generated from Nextflow pipeline
+
+# Parameters
+let outdir = &quot;results&quot;
+let reads = &quot;data/*_{1,2}.fq.gz&quot;
+
+pipeline nextflow_pipeline {
+  stage fastqc -&gt; {
+    container: &quot;biocontainers/fastqc:0.12.1&quot;,
+    cpus: 2,
+    memory: &quot;4 GB&quot;,
+    inputs: [&quot;tuple val(sample), path(reads)&quot;],
+    outputs: [&quot;path \&quot;*_fastqc.zip\&quot;&quot;],
+    run: &quot;fastqc ${reads}&quot;,
+  }
+
+  stage multiqc -&gt; {
+    container: &quot;multiqc/multiqc:1.21&quot;,
+    inputs: [&quot;path reports&quot;],
+    outputs: [&quot;path \&quot;multiqc_report.html\&quot;&quot;],
+    run: &quot;multiqc .&quot;,
+  }
+
+  # Workflow
+  # reads_ch = Channel.fromFilePairs(params.reads)
+  # FASTQC(reads_ch)
+  # MULTIQC(FASTQC.out.collect())
+
+}
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_attr">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_attr" class="no-underline"><code>parse_attr</code></a></h2>
-<pre><code class="language-biolang">parse_attr(attributes, key?) → Record|Value</code></pre>
+<pre><code class="language-text">parse_attr(attributes, key?) → Record|Value</code></pre>
 <p>Parses a GFF3 (key=value;...) or GTF (key &quot;value&quot;;) attribute string, or the attributes field of a record, into a record; comma lists become lists. With key, returns just that value or nil.</p>
 <p><strong>Returns</strong>: <code>Record|Value</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -374,10 +724,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseAttr(attributes, [key])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_attr&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A GFF3 attribute string as a record; a comma list becomes a list.</p>
+<pre data-standalone><code class="language-biolang">parse_attr(&quot;ID=gene2;Name=BETA;Alias=B1,BETA1&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{Alias: [&quot;B1&quot;, &quot;BETA1&quot;], ID: &quot;gene2&quot;, Name: &quot;BETA&quot;}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A GTF attribute string, asking for one key.</p>
+<pre data-standalone><code class="language-biolang">parse_attr(&quot;gene_id \&quot;G1\&quot;; gene_name \&quot;ALPHA\&quot;;&quot;, &quot;gene_name&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>ALPHA</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The attributes field of a GFF record.</p>
+<pre data-standalone><code class="language-biolang">let g = read_gff(&quot;bio-files-genes.gff3&quot;) |&gt; filter(|r| r.type == &quot;gene&quot;) |&gt; first()
+parse_attr(g)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{ID: &quot;gene1&quot;, Name: &quot;ALPHA&quot;, biotype: &quot;protein_coding&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_featurecounts">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_featurecounts" class="no-underline"><code>parse_featurecounts</code></a></h2>
-<pre><code class="language-biolang">parse_featurecounts(text) → Table</code></pre>
+<pre><code class="language-text">parse_featurecounts(text) → Table</code></pre>
 <p>Parses featureCounts output text (not a path) into a table with gene_id and one integer count column per sample, dropping the Chr, Start, End, Strand and Length columns.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -390,10 +760,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseFeaturecounts(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_featurecounts&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">featureCounts output as a gene-by-sample table of counts.</p>
+<pre data-standalone><code class="language-biolang">parse_featurecounts(read_text(&quot;bio-files-counts.txt&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ gene_id | ctrl.bam | treat.bam
+ &lt;str&gt;   | &lt;int&gt;    | &lt;int&gt;    
+ --------+----------+----------
+ G1      | 150      | 420      
+ G2      | 88       | 90       
+ G3      | 0        | 12       
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_genbank">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_genbank" class="no-underline"><code>parse_genbank</code></a></h2>
-<pre><code class="language-biolang">parse_genbank(text) → List[Record]</code></pre>
+<pre><code class="language-text">parse_genbank(text) → List[Record]</code></pre>
 <p>Reads the GenBank or EMBL records in a string, with the fields read_genbank() gives. For text already in memory, as in a browser.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -407,10 +791,18 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseGenbank(text)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_genbank&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">GenBank records from text already in memory.</p>
+<pre data-standalone><code class="language-biolang">let recs = parse_genbank(read_text(&quot;bio-files-plasmid.gb&quot;))
+{id: recs[0].id, organism: recs[0].organism, length: recs[0].length}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{id: &quot;DEMO001.1&quot;, length: 111, organism: &quot;synthetic construct&quot;}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_gtf">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_gtf" class="no-underline"><code>parse_gtf</code></a></h2>
-<pre><code class="language-biolang">parse_gtf(text) → Table</code></pre>
+<pre><code class="language-text">parse_gtf(text) → Table</code></pre>
 <p>Parses GTF or GFF3 text (auto-detected; text, not a path) into a table with columns chrom, source, feature, start, end, strand, gene_id, transcript_id, gene_name, gene_type, keeping the file's 1-based coordinates.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -423,10 +815,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseGtf(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_gtf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">GTF text as a table with gene and transcript ids pulled out of the attributes.</p>
+<pre data-standalone><code class="language-biolang">parse_gtf(read_text(&quot;bio-files-genes.gtf&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 10 rows x 10 cols
+ chrom | source | feature    | start | end   | strand | gene_id | transcript_id | gene_name | gene_type     
+ &lt;str&gt; | &lt;str&gt;  | &lt;str&gt;      | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;  | &lt;str&gt;   | &lt;str&gt;         | &lt;str&gt;     | &lt;str&gt;         
+ ------+--------+------------+-------+-------+--------+---------+---------------+-----------+---------------
+ chr1  | demo   | gene       | 1000  | 2000  | +      | G1      |               | ALPHA     | protein_coding
+ chr1  | demo   | transcript | 1000  | 2000  | +      | G1      | T1            | ALPHA     | protein_coding
+ chr1  | demo   | exon       | 1000  | 1200  | +      | G1      | T1            | ALPHA     | protein_coding
+ chr1  | demo   | exon       | 1500  | 2000  | +      | G1      | T1            | ALPHA     | protein_coding
+ chr1  | demo   | gene       | 3000  | 4200  | -      | G2      |               | BETA      | protein_coding
+ chr1  | demo   | transcript | 3000  | 4200  | -      | G2      | T2            | BETA      | protein_coding
+ chr1  | demo   | exon       | 3000  | 4200  | -      | G2      | T2            | BETA      | protein_coding
+ chr2  | demo   | gene       | 500   | 1500  | +      | G3      |               | GAMMA     | lncRNA        
+ chr2  | demo   | transcript | 500   | 1500  | +      | G3      | T3            | GAMMA     | lncRNA        
+ chr2  | demo   | exon       | 500   | 1500  | +      | G3      | T3            | GAMMA     | lncRNA        
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_info">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_info" class="no-underline"><code>parse_info</code></a></h2>
-<pre><code class="language-biolang">parse_info(info, key?) → Record|Value</code></pre>
+<pre><code class="language-text">parse_info(info, key?) → Record|Value</code></pre>
 <p>Parses a VCF INFO string such as &quot;DP=100;AF=0.5;DB&quot;, or a record's info field, into a record with numbers converted, comma lists as lists and flags as true; with key, returns just that value or nil.</p>
 <p><strong>Returns</strong>: <code>Record|Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -439,10 +852,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseInfo(info, [key])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_info&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">An INFO string as a record: numbers converted, a flag becomes true.</p>
+<pre data-standalone><code class="language-biolang">parse_info(&quot;DP=100;AF=0.25,0.5;DB&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{AF: [0.25, 0.5], DB: true, DP: 100}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With a key, just that value.</p>
+<pre data-standalone><code class="language-biolang">parse_info(&quot;DP=100;AF=0.25,0.5;DB&quot;, &quot;DP&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>100</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_qual">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_qual" class="no-underline"><code>parse_qual</code></a></h2>
-<pre><code class="language-biolang">parse_qual(quality) → List[Int]</code></pre>
+<pre><code class="language-text">parse_qual(quality) → List[Int]</code></pre>
 <p>Returns the Phred+33 scores of a FASTQ quality string, or of a record's quality field, as a list of integers.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -455,10 +881,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseQual(quality)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_qual&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Phred scores from a quality string: I is 40, 5 is 20 and # is 2.</p>
+<pre data-standalone><code class="language-biolang">parse_qual(&quot;II5#&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[40, 40, 20, 2]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_salmon">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_salmon" class="no-underline"><code>parse_salmon</code></a></h2>
-<pre><code class="language-biolang">parse_salmon(text) → Table</code></pre>
+<pre><code class="language-text">parse_salmon(text) → Table</code></pre>
 <p>Parses Salmon quant.sf text (not a path) into a table with columns name, length, eff_length, tpm, num_reads.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -471,10 +904,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseSalmon(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_salmon&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A Salmon quant.sf as a table.</p>
+<pre data-standalone><code class="language-biolang">parse_salmon(read_text(&quot;bio-files-quant.sf&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 5 cols
+ name  | length | eff_length | tpm   | num_reads
+ &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt;      | &lt;dbl&gt; | &lt;dbl&gt;    
+ ------+--------+------------+-------+----------
+ T1    | 702    | 553.2      | 412.5 | 150.0    
+ T2    | 1201   | 1052.0     | 130.8 | 88.0     
+ T3    | 1001   | 852.1      | 11.9  | 6.5      
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_sumstats">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_sumstats" class="no-underline"><code>parse_sumstats</code></a></h2>
-<pre><code class="language-biolang">parse_sumstats(text) → Table</code></pre>
+<pre><code class="language-text">parse_sumstats(text) → Table</code></pre>
 <p>Parses GWAS summary statistics text (tab, comma or space separated) into standard columns chrom, pos, snp, pval, beta, se, a1, a2, maf, keeping those whose header aliases (CHR, BP, P, ...) are present; NA becomes nil.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -487,10 +934,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseSumstats(text)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_sumstats&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">GWAS summary statistics; CHR, BP and P become chrom, pos and pval, and NA becomes nil.</p>
+<pre data-standalone><code class="language-biolang">parse_sumstats(read_text(&quot;bio-files-gwas.tsv&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 9 cols
+ chrom | pos     | snp       | pval            | beta  | se    | a1    | a2    | maf  
+ &lt;str&gt; | &lt;int&gt;   | &lt;str&gt;     | &lt;dbl&gt;           | &lt;dbl&gt; | &lt;dbl&gt; | &lt;str&gt; | &lt;str&gt; | &lt;dbl&gt;
+ ------+---------+-----------+-----------------+-------+-------+-------+-------+------
+ 1     | 752566  | rs3094315 | 0.23            | 0.012 | 0.01  | G     | A     | 0.16 
+ 1     | 1005806 | rs3934834 | 0.0000000000031 | 0.15  | 0.02  | C     | T     | 0.21 
+ 2     | 2154001 | rs7598    | 0.0000004       | -0.09 | 0.018 | A     | G     | 0.33 
+ 3     | 5120000 | rs999     | nil             | 0.004 | 0.011 | T     | C     | 0.45 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="parse_vcf_info">
 <h2 class="text-2xl font-bold text-white"><a href="#parse_vcf_info" class="no-underline"><code>parse_vcf_info</code></a></h2>
-<pre><code class="language-biolang">parse_vcf_info(info) → Record</code></pre>
+<pre><code class="language-text">parse_vcf_info(info) → Record</code></pre>
 <p>Returns a VCF INFO string such as DP=10;AF=0.5,0.2;DB as a record: numbers become Int or Float, comma-separated values lists, and flags true; &quot;.&quot; gives an empty record.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
 <table class="ref-calls not-prose">
@@ -503,10 +965,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.parseVcfInfo(info)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;parse_vcf_info&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The same INFO string; &quot;.&quot; gives an empty record.</p>
+<pre data-standalone><code class="language-biolang">[parse_vcf_info(&quot;DP=10;AF=0.5,0.2;DB&quot;), parse_vcf_info(&quot;.&quot;)]</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[{AF: [0.5, 0.2], DB: true, DP: 10}, {}]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pdb_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#pdb_parse" class="no-underline"><code>pdb_parse</code></a></h2>
-<pre><code class="language-biolang">pdb_parse(pdb_text, {model, altloc, details}?) → Table</code></pre>
+<pre><code class="language-text">pdb_parse(pdb_text, {model, altloc, details}?) → Table</code></pre>
 <p>Parses the ATOM and HETATM lines of PDB text (not a path; see read_structure) into a table with record, serial, atom, resname, chain, resseq, x, y, z, bfactor, element.</p>
 <p>Options: model (a number, or &quot;all&quot;; the first when not given), altloc (which alternate location of each residue: &quot;first&quot;, which is A where there is one, &quot;highest&quot; for the one with the most occupancy, a letter, or &quot;all&quot;) and details (adds icode, altloc, occupancy and model; on with &quot;all&quot;).</p>
 <p><strong>Options</strong>: <code>model</code>, <code>altloc</code>, <code>details</code>.</p>
@@ -522,10 +991,35 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pdbParse(pdbText, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pdb_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">ATOM and HETATM lines of PDB text as a table.</p>
+<pre data-standalone><code class="language-biolang">pdb_parse(read_text(&quot;bio-files-mini.pdb&quot;)) |&gt; select(&quot;record&quot;, &quot;serial&quot;, &quot;atom&quot;, &quot;resname&quot;, &quot;chain&quot;, &quot;resseq&quot;, &quot;element&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 14 rows x 7 cols
+ record | serial | atom  | resname | chain | resseq | element
+ &lt;str&gt;  | &lt;int&gt;  | &lt;str&gt; | &lt;str&gt;   | &lt;str&gt; | &lt;int&gt;  | &lt;str&gt;  
+ -------+--------+-------+---------+-------+--------+--------
+ ATOM   | 1      | N     | GLY     | A     | 1      | N      
+ ATOM   | 2      | CA    | GLY     | A     | 1      | C      
+ ATOM   | 3      | C     | GLY     | A     | 1      | C      
+ ATOM   | 4      | O     | GLY     | A     | 1      | O      
+ ATOM   | 5      | N     | ALA     | A     | 2      | N      
+ ATOM   | 6      | CA    | ALA     | A     | 2      | C      
+ ATOM   | 7      | C     | ALA     | A     | 2      | C      
+ ATOM   | 8      | O     | ALA     | A     | 2      | O      
+ ATOM   | 9      | CB    | ALA     | A     | 2      | C      
+ ATOM   | 11     | N     | SER     | B     | 1      | N      
+ ATOM   | 12     | CA    | SER     | B     | 1      | C      
+ ATOM   | 13     | C     | SER     | B     | 1      | C      
+ ATOM   | 14     | O     | SER     | B     | 1      | O      
+ HETATM | 16     | O     | HOH     | C     | 101    | O      
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="pipeline_steps">
 <h2 class="text-2xl font-bold text-white"><a href="#pipeline_steps" class="no-underline"><code>pipeline_steps</code></a></h2>
-<pre><code class="language-biolang">pipeline_steps(pipeline) → Table{step, name, plugin, params, depends_on}</code></pre>
+<pre><code class="language-text">pipeline_steps(pipeline) → Table{step, name, plugin, params, depends_on}</code></pre>
 <p>Returns a pipeline record's steps list as a table with columns step (0-based), name, plugin, params and depends_on, the last two as text; no steps gives an empty table.</p>
 <p><strong>Returns</strong>: <code>Table{step, name, plugin, params, depends_on}</code>.</p>
 <table class="ref-calls not-prose">
@@ -538,10 +1032,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.pipelineSteps(pipeline)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;pipeline_steps&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The steps of a pipeline record as a table.</p>
+<pre data-standalone><code class="language-biolang">pipeline_steps({name: &quot;demo&quot;, steps: [{name: &quot;align&quot;, plugin: &quot;bwa&quot;, params: {threads: 4}, depends_on: []}, {name: &quot;call&quot;, plugin: &quot;bcftools&quot;, params: {}, depends_on: [&quot;align&quot;]}]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 5 cols
+ step  | name  | plugin   | params       | depends_on
+ &lt;int&gt; | &lt;str&gt; | &lt;str&gt;    | &lt;str&gt;        | &lt;str&gt;     
+ ------+-------+----------+--------------+-----------
+ 0     | align | bwa      | {threads: 4} | []        
+ 1     | call  | bcftools | {}           | [align]   
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_alignment">
 <h2 class="text-2xl font-bold text-white"><a href="#read_alignment" class="no-underline"><code>read_alignment</code></a></h2>
-<pre><code class="language-biolang">read_alignment(path, {format, names, layout}?) → Record{names, sequences, n_seqs, length, format}</code></pre>
+<pre><code class="language-text">read_alignment(path, {format, names, layout}?) → Record{names, sequences, n_seqs, length, format}</code></pre>
 <p>Reads the one alignment of a Clustal, Stockholm, PHYLIP or aligned FASTA file, plain or gzipped, as the Record msa() gives: names, sequences (text of equal length, as in the file), n_seqs and length, and the format found. The format is told from the first line; {format: &quot;clustal&quot;, &quot;stockholm&quot;, &quot;phylip&quot; or &quot;fasta&quot;} insists on one. FASTA sequences must be of one length, and their name is the first word. Clustal adds conservation, its line of * : and . (nil without one). Stockholm adds annotations (a Table of the #=GF lines: tag, text), sequence_annotations (#=GS: name, tag, text), residue_annotations (#=GR: name, tag, text) and column_annotations (#=GC, a Record by tag). Stockholm's gaps may be - or . and are kept, where Biopython makes them all -. A PHYLIP file does not say how it is laid out: it is tried with names of ten columns and names ended by a space, in blocks and one sequence at a time, and if two of these give different alignments that is an error, which {names: &quot;strict&quot; or &quot;relaxed&quot;, layout: &quot;interleaved&quot; or &quot;sequential&quot;} settles. Sequences of unequal length, a wrong letter count and a file cut short are errors, as is more than one alignment; use alignments() for those.</p>
 <p><strong>Options</strong>: <code>format</code>, <code>names</code>, <code>layout</code>.</p>
 <p><strong>Returns</strong>: <code>Record</code>.</p>
@@ -556,10 +1063,41 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readAlignment(path, [options])</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_alignment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A Stockholm alignment; the format is told from the first line.</p>
+<pre data-standalone><code class="language-biolang">let aln = read_alignment(&quot;bio-files-family.sto&quot;)
+{format: aln.format, names: aln.names, sequences: aln.sequences, length: aln.length}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  format: &quot;stockholm&quot;,
+  length: 10,
+  names: [&quot;seqA&quot;, &quot;seqB&quot;, &quot;seqC&quot;],
+  sequences: [&quot;ACDEFGHIKL&quot;, &quot;ACDEYGH-KL&quot;, &quot;ACNEFGHIKV&quot;]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A Clustal file also carries its conservation line.</p>
+<pre data-standalone><code class="language-biolang">let aln = read_alignment(&quot;bio-files-family.aln&quot;)
+{format: aln.format, sequences: aln.sequences, conservation: aln.conservation}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  conservation: &quot;**:*:** *:&quot;,
+  format: &quot;clustal&quot;,
+  sequences: [&quot;ACDEFGHIKL&quot;, &quot;ACDEYGH-KL&quot;, &quot;ACNEFGHIKV&quot;]
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A PHYLIP file; <code>names: &quot;strict&quot;</code> says the names fill ten columns.</p>
+<pre data-standalone><code class="language-biolang">let aln = read_alignment(&quot;bio-files-family.phy&quot;, {names: &quot;strict&quot;})
+{format: aln.format, names: aln.names, n_seqs: aln.n_seqs}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{format: &quot;phylip&quot;, n_seqs: 3, names: [&quot;seqA&quot;, &quot;seqB&quot;, &quot;seqC&quot;]}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_bam">
 <h2 class="text-2xl font-bold text-white"><a href="#read_bam" class="no-underline"><code>read_bam</code></a></h2>
-<pre><code class="language-biolang">read_bam(path, region?) → Table</code></pre>
+<pre><code class="language-text">read_bam(path, region?) → Table</code></pre>
 <p>Reads a BAM file into a Table with columns qname, flag, rname, pos (1-based), mapq, cigar, rnext, pnext, tlen, seq, qual; a region like &quot;chr1:100-200&quot; (needs a .bai) reads only overlapping reads.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -572,10 +1110,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readBam(path, [region])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_bam&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a BAM file, which is binary and which BioLang cannot write: every alignment as a table, or only those in a region when the file has a .bai index.</p>
+<pre data-standalone><code class="language-biolang">read_bam(&quot;sample.bam&quot;, &quot;chr1:100-200&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_bed">
 <h2 class="text-2xl font-bold text-white"><a href="#read_bed" class="no-underline"><code>read_bed</code></a></h2>
-<pre><code class="language-biolang">read_bed(path, region?) → Table</code></pre>
+<pre><code class="language-text">read_bed(path, region?) → Table</code></pre>
 <p>Read a BED file into a table; columns include chrom, start and end.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -588,10 +1131,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readBed(path, [region])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_bed&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A BED file as a table, coordinates 0-based half-open as in the file.</p>
+<pre data-standalone><code class="language-biolang">read_bed(&quot;bio-files-regions.bed&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 6 cols
+ chrom | start | end   | name  | score | strand
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------+-------+-------
+ chr1  | 99    | 200   | peak1 | 850   | +     
+ chr1  | 450   | 520   | peak2 | 300   | -     
+ chr1  | 900   | 1000  | peak3 | 120   | +     
+ chr2  | 40    | 90    | peak4 | 610   | .     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_bedgraph">
 <h2 class="text-2xl font-bold text-white"><a href="#read_bedgraph" class="no-underline"><code>read_bedgraph</code></a></h2>
-<pre><code class="language-biolang">read_bedgraph(path) → Table</code></pre>
+<pre><code class="language-text">read_bedgraph(path) → Table</code></pre>
 <p>Reads a bedGraph file into a Table with columns chrom, start, end (0-based half-open) and value, skipping track and comment lines.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -604,10 +1162,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readBedgraph(path)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_bedgraph&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The track line is skipped; each interval keeps its value.</p>
+<pre data-standalone><code class="language-biolang">read_bedgraph(&quot;bio-files-signal.bedgraph&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 5 rows x 4 cols
+ chrom | start | end   | value
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;dbl&gt;
+ ------+-------+-------+------
+ chr1  | 0     | 100   | 0.5  
+ chr1  | 100   | 200   | 3.25 
+ chr1  | 200   | 300   | 1.0  
+ chr2  | 0     | 50    | 0    
+ chr2  | 50    | 150   | 2.5  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_bigwig">
 <h2 class="text-2xl font-bold text-white"><a href="#read_bigwig" class="no-underline"><code>read_bigwig</code></a></h2>
-<pre><code class="language-biolang">read_bigwig(path, region?) → Table</code></pre>
+<pre><code class="language-text">read_bigwig(path, region?) → Table</code></pre>
 <p>Reads a bigWig file into a Table {chrom, start, end, value} (0-based half-open); a region like &quot;chr1:1-5000&quot; (1-based, both ends included) or a chromosome name limits it.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -620,10 +1194,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readBigwig(path, [region])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_bigwig&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a bigWig file, which is binary and which BioLang cannot write: the signal in the first 5,000 bases of chr1.</p>
+<pre data-standalone><code class="language-biolang">read_bigwig(&quot;signal.bw&quot;, &quot;chr1:1-5000&quot;)</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_blast">
 <h2 class="text-2xl font-bold text-white"><a href="#read_blast" class="no-underline"><code>read_blast</code></a></h2>
-<pre><code class="language-biolang">read_blast(path, {columns, no_hits}?) → Table</code></pre>
+<pre><code class="language-text">read_blast(path, {columns, no_hits}?) → Table</code></pre>
 <p>Reads BLAST results, plain or gzipped, into a table with a row for each alignment (HSP) in file order: tables (-outfmt 6 and 7) and XML (-outfmt 5, 14 and 16) are told apart by their content. Columns have BLAST's own names: qseqid, sseqid, pident, length, mismatch, gapopen, qstart, qend, sstart, send, evalue, bitscore; XML adds qlen, slen, score, nident, positive, gaps, qframe, sframe, qseq, sseq, midline, sacc, stitle (the first title of a shared hit) and qtitle. Positions are BLAST's: 1-based with the end included, and sstart after send on the minus strand (Biopython swaps them). A table written with other columns needs them named as they were to BLAST, {columns: &quot;std qlen slen&quot;}; outfmt 7 names its own. Queries with no hits are left out unless {no_hits: true} asks for a row with only qseqid, which outfmt 6 cannot give. PSI-BLAST rounds get an iteration column.</p>
 <p><strong>Options</strong>: <code>columns</code>, <code>no_hits</code>.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
@@ -638,10 +1217,51 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readBlast(path, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_blast&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">BLAST tabular output (-outfmt 6) with BLAST's column names.</p>
+<pre data-standalone><code class="language-biolang">read_blast(&quot;bio-files-hits.tsv&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 12 cols
+ qseqid | sseqid | pident | length | mismatch | gapopen | qstart | qend  | sstart | send  | evalue                                   | bitscore
+ &lt;str&gt;  | &lt;str&gt;  | &lt;dbl&gt;  | &lt;int&gt;  | &lt;int&gt;    | &lt;int&gt;   | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt;  | &lt;int&gt; | &lt;dbl&gt;                                    | &lt;dbl&gt;   
+ -------+--------+--------+--------+----------+---------+--------+-------+--------+-------+------------------------------------------+---------
+ query1 | subjA  | 98.5   | 200    | 3        | 0       | 1      | 200   | 101    | 300   | 0.0000000000000000000000000000000000000~ | 350.0   
+ query1 | subjB  | 85.0   | 180    | 27       | 0       | 10     | 189   | 500    | 321   | 0.0000000000000000000000000000000000000~ | 160.0   
+ query2 | subjC  | 72.1   | 150    | 40       | 2       | 5      | 152   | 20     | 170   | 0.000000000000002                        | 75.5    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A table written with extra columns needs them named: <code>columns: &quot;std qlen slen&quot;</code>.</p>
+<pre data-standalone><code class="language-biolang">read_blast(&quot;bio-files-hits-qlen.tsv&quot;, {columns: &quot;std qlen slen&quot;}) |&gt; select(&quot;qseqid&quot;, &quot;sseqid&quot;, &quot;pident&quot;, &quot;length&quot;, &quot;qlen&quot;, &quot;slen&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 6 cols
+ qseqid | sseqid | pident | length | qlen  | slen 
+ &lt;str&gt;  | &lt;str&gt;  | &lt;dbl&gt;  | &lt;int&gt;  | &lt;int&gt; | &lt;int&gt;
+ -------+--------+--------+--------+-------+------
+ query1 | subjA  | 98.5   | 200    | 210   | 400  
+ query1 | subjB  | 85.0   | 180    | 210   | 600  
+ query2 | subjC  | 72.1   | 150    | 160   | 180  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">With -outfmt 7, <code>no_hits: true</code> keeps a row for a query that found nothing.</p>
+<pre data-standalone><code class="language-biolang">read_blast(&quot;bio-files-hits.out7&quot;, {no_hits: true}) |&gt; select(&quot;qseqid&quot;, &quot;sseqid&quot;, &quot;evalue&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ qseqid | sseqid | evalue                                  
+ &lt;str&gt;  | &lt;str&gt;  | &lt;dbl&gt;                                   
+ -------+--------+-----------------------------------------
+ query1 | subjA  | 0.0000000000000000000000000000000000000~
+ query1 | subjB  | 0.0000000000000000000000000000000000000~
+ query3 | nil    | nil                                     
+ query2 | subjC  | 0.000000000000002                       
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_cram">
 <h2 class="text-2xl font-bold text-white"><a href="#read_cram" class="no-underline"><code>read_cram</code></a></h2>
-<pre><code class="language-biolang">read_cram(path, region_or_options?) → Table</code></pre>
+<pre><code class="language-text">read_cram(path, region_or_options?) → Table</code></pre>
 <p>Read a CRAM alignment file as the table read_bam gives (qname, flag, rname, pos, mapq, cigar, rnext, pnext, tlen, seq, qual). Pass {reference: &quot;genome.fa&quot;} (indexed, .fai) for the genome it was compressed against, unless the file carries its own bases. A region such as &quot;chr17:7661779-7687538&quot; (needs the .crai) reads only the containers that hold it. CRAM 3.0 and 3.1.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -654,10 +1274,15 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readCram(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_cram&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Needs a CRAM file and the indexed reference it was compressed against, which BioLang cannot write: the reads of a region as a table.</p>
+<pre data-standalone><code class="language-biolang">read_cram(&quot;sample.cram&quot;, {reference: &quot;genome.fa&quot;})</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_fasta">
 <h2 class="text-2xl font-bold text-white"><a href="#read_fasta" class="no-underline"><code>read_fasta</code></a></h2>
-<pre><code class="language-biolang">read_fasta(path, region?) → Table</code></pre>
+<pre><code class="language-text">read_fasta(path, region?) → Table</code></pre>
 <p>Read a FASTA file into a table, one row per record, with columns id, description, seq and length.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/alignment.html">Sequence Alignment</a>.</p>
@@ -671,10 +1296,10 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readFasta(path, [region])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_fasta&quot;, args_json)</code></td></tr>
 </table>
-<h3 class="text-lg">Example</h3>
+<h3 class="text-lg">Examples</h3>
 <div class="ref-example">
 <p class="mb-1">Every record of a FASTA file, as a table. small.fa holds two sequences.</p>
-<pre><code class="language-biolang">read_fasta(&quot;small.fa&quot;)</code></pre>
+<pre data-standalone><code class="language-biolang">read_fasta(&quot;small.fa&quot;)</code></pre>
 <p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
 <pre class="ref-result"><code>Table: 2 rows x 4 cols
  id    | description         | seq                           | length
@@ -684,10 +1309,33 @@
  seq2  | second              | DNA(GGGCCCATATATGCGC)         | 16    
 </code></pre>
 </div>
+<div class="ref-example">
+<p class="mb-1">The table works with the table builtins, here keeping the longer sequences.</p>
+<pre data-standalone><code class="language-biolang">read_fasta(&quot;small.fa&quot;) |&gt; filter(|r| r.length &gt; 20) |&gt; select(&quot;id&quot;, &quot;length&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 2 cols
+ id    | length
+ &lt;str&gt; | &lt;int&gt; 
+ ------+-------
+ seq1  | 24    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A region such as &quot;seq2:4-9&quot; (1-based, both ends included) reads only that slice; it needs the .fai index that index_file writes.</p>
+<pre data-standalone><code class="language-biolang">index_file(&quot;small.fa&quot;)
+read_fasta(&quot;small.fa&quot;, &quot;seq2:4-9&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 1 rows x 4 cols
+ id       | description | seq         | length
+ &lt;str&gt;    | &lt;str&gt;       | &lt;any&gt;       | &lt;int&gt; 
+ ---------+-------------+-------------+-------
+ seq2:4-9 |             | DNA(CCCATA) | 6     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_fastq">
 <h2 class="text-2xl font-bold text-white"><a href="#read_fastq" class="no-underline"><code>read_fastq</code></a></h2>
-<pre><code class="language-biolang">read_fastq(path) → Table</code></pre>
+<pre><code class="language-text">read_fastq(path) → Table</code></pre>
 <p>Read a FASTQ file into a table, one row per read, with columns id, description, seq, length and quality.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -701,10 +1349,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readFastq(path)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_fastq&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Every read of a FASTQ file with its quality string.</p>
+<pre data-standalone><code class="language-biolang">read_fastq(&quot;bio-files-reads.fq&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 5 cols
+ id    | description | seq                                 | length | quality                       
+ &lt;str&gt; | &lt;str&gt;       | &lt;any&gt;                               | &lt;int&gt;  | &lt;str&gt;                         
+ ------+-------------+-------------------------------------+--------+-------------------------------
+ read1 | sample=A    | DNA(ACGTTGCAAGGCTTAGCCATGCAATCGGTA) | 30     | IIIIIIIIIIHHHHHHGGGGFFFF@@@@55
+ read2 | sample=A    | DNA(TTGCAACGGATCCATGCGTACGATCGATCG) | 30     | IIIIIIIIIIIIIIIIIIIIIIIIIIIIII
+ read3 | sample=B    | DNA(GGCATTACGNNACGTAGCTAGCAT)       | 24     | IIIII####IIIIIIIIIIIIII5      
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_genbank">
 <h2 class="text-2xl font-bold text-white"><a href="#read_genbank" class="no-underline"><code>read_genbank</code></a></h2>
-<pre><code class="language-biolang">read_genbank(path) → List[Record]</code></pre>
+<pre><code class="language-text">read_genbank(path) → List[Record]</code></pre>
 <p>Reads a GenBank or EMBL flat file, plain or gzipped (the two are told apart by their first line), into a list of records: id (accession.version), name, description, seq (nil when the record has a CONTIG line instead), length, molecule_type, topology, division, date, accessions, version, keywords, source, organism, taxonomy, dbxrefs, references, comment, structured_comment, contig, other (header lines with no field of their own) and features. A feature has type, location (as in the file), start, end, strand (+, - or . when mixed), operator (join, order or bond), partial, parts and qualifiers (a List for each name, true for one without a value). Positions are 1-based with the end included, as in the file; start and end are the lowest and highest. A malformed file is an error naming the line.</p>
 <p><strong>Returns</strong>: <code>List[Record]</code>.</p>
 <table class="ref-calls not-prose">
@@ -717,10 +1379,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readGenbank(path)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_genbank&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A GenBank record's main fields.</p>
+<pre data-standalone><code class="language-biolang">let rec = read_genbank(&quot;bio-files-plasmid.gb&quot;)[0]
+{id: rec.id, length: rec.length, topology: rec.topology, organism: rec.organism, n_features: len(rec.features)}</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  id: &quot;DEMO001.1&quot;,
+  length: 111,
+  n_features: 4,
+  organism: &quot;synthetic construct&quot;,
+  topology: &quot;circular&quot;
+}</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The product of each CDS feature, read from its qualifiers.</p>
+<pre data-standalone><code class="language-biolang">let rec = read_genbank(&quot;bio-files-plasmid.gb&quot;)[0]
+rec.features |&gt; filter(|f| f.type == &quot;CDS&quot;) |&gt; map(|f| {location: f.location, strand: f.strand, product: f.qualifiers.product[0]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {location: &quot;1..66&quot;, product: &quot;demo protein A&quot;, strand: &quot;+&quot;},
+  {location: &quot;complement(73..111)&quot;, product: &quot;demo protein B&quot;, strand: &quot;-&quot;}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_gff">
 <h2 class="text-2xl font-bold text-white"><a href="#read_gff" class="no-underline"><code>read_gff</code></a></h2>
-<pre><code class="language-biolang">read_gff(path, region?) → Table</code></pre>
+<pre><code class="language-text">read_gff(path, region?) → Table</code></pre>
 <p>Reads a GFF3/GTF file into a Table with columns seqid, source, type, start, end (1-based inclusive), score, strand, phase, attributes; a region needs a bgzipped, indexed file.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -733,10 +1419,43 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readGff(path, [region])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_gff&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A GFF3 file as a table, 1-based with the end included.</p>
+<pre data-standalone><code class="language-biolang">read_gff(&quot;bio-files-genes.gff3&quot;) |&gt; select(&quot;seqid&quot;, &quot;type&quot;, &quot;start&quot;, &quot;end&quot;, &quot;strand&quot;, &quot;phase&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 9 rows x 6 cols
+ seqid | type  | start | end   | strand | phase
+ &lt;str&gt; | &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;  | &lt;str&gt;
+ ------+-------+-------+-------+--------+------
+ chr1  | gene  | 1000  | 2000  | +      | .    
+ chr1  | mRNA  | 1000  | 2000  | +      | .    
+ chr1  | exon  | 1000  | 1200  | +      | .    
+ chr1  | exon  | 1500  | 2000  | +      | .    
+ chr1  | CDS   | 1050  | 1200  | +      | 0    
+ chr1  | CDS   | 1500  | 1800  | +      | 2    
+ chr1  | gene  | 3000  | 4200  | -      | .    
+ chr1  | mRNA  | 3000  | 4200  | -      | .    
+ chr1  | exon  | 3000  | 4200  | -      | .    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A GTF file reads the same way.</p>
+<pre data-standalone><code class="language-biolang">read_gff(&quot;bio-files-genes.gtf&quot;) |&gt; filter(|r| r.type == &quot;gene&quot;) |&gt; select(&quot;seqid&quot;, &quot;type&quot;, &quot;start&quot;, &quot;end&quot;, &quot;strand&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 5 cols
+ seqid | type  | start | end   | strand
+ &lt;str&gt; | &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt; 
+ ------+-------+-------+-------+-------
+ chr1  | gene  | 1000  | 2000  | +     
+ chr1  | gene  | 3000  | 4200  | -     
+ chr2  | gene  | 500   | 1500  | +     
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_hmmer">
 <h2 class="text-2xl font-bold text-white"><a href="#read_hmmer" class="no-underline"><code>read_hmmer</code></a></h2>
-<pre><code class="language-biolang">read_hmmer(path) → Table</code></pre>
+<pre><code class="language-text">read_hmmer(path) → Table</code></pre>
 <p>Reads a table of HMMER3's hmmsearch, hmmscan, phmmer or jackhmmer, plain or gzipped, told apart by its heading. --tblout gives a row for each target: target, target_acc, query, query_acc, evalue, bitscore, bias, the same for the best domain (best_evalue, ...), the domain counts exp, reg, clu, ov, env, dom, rep, inc, and description. --domtblout gives a row for each domain, with target_len, query_len, domain, n_domains, c_evalue, i_evalue, domain_bitscore, domain_bias, hmm_start, hmm_end, ali_start, ali_end, env_start, env_end (1-based with the end included) and acc. An accession or description of - is nil. With hmmscan the target is the profile, as in the file.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -749,10 +1468,36 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readHmmer(path)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_hmmer&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A hmmscan --domtblout table, one row per domain.</p>
+<pre data-standalone><code class="language-biolang">read_hmmer(&quot;bio-files-pfam.domtblout&quot;) |&gt; select(&quot;target&quot;, &quot;query&quot;, &quot;domain&quot;, &quot;i_evalue&quot;, &quot;domain_bitscore&quot;, &quot;env_start&quot;, &quot;env_end&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 7 cols
+ target  | query       | domain | i_evalue                                 | domain_bitscore | env_start | env_end
+ &lt;str&gt;   | &lt;str&gt;       | &lt;int&gt;  | &lt;dbl&gt;                                    | &lt;dbl&gt;           | &lt;int&gt;     | &lt;int&gt;  
+ --------+-------------+--------+------------------------------------------+-----------------+-----------+--------
+ Pkinase | demo_kinase | 1      | 0.0000000000000000000000000000000000000~ | 168.8           | 111       | 369    
+ SH2     | demo_kinase | 1      | 0.00000016                               | 31.2            | 20        | 96     
+ SH2     | demo_kinase | 2      | 80.0                                     | 2.1             | 375       | 412    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A --tblout table gives one row per target.</p>
+<pre data-standalone><code class="language-biolang">read_hmmer(&quot;bio-files-pfam.tblout&quot;) |&gt; select(&quot;target&quot;, &quot;target_acc&quot;, &quot;query&quot;, &quot;evalue&quot;, &quot;bitscore&quot;, &quot;description&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 6 cols
+ target  | target_acc | query       | evalue                                   | bitscore | description          
+ &lt;str&gt;   | &lt;str&gt;      | &lt;str&gt;       | &lt;dbl&gt;                                    | &lt;dbl&gt;    | &lt;str&gt;                
+ --------+------------+-------------+------------------------------------------+----------+----------------------
+ Pkinase | PF00069.28 | demo_kinase | 0.0000000000000000000000000000000000000~ | 170.3    | Protein kinase domain
+ SH2     | PF00017.27 | demo_kinase | 0.0000000000000000044                    | 65.0     | SH2 domain           
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_maf">
 <h2 class="text-2xl font-bold text-white"><a href="#read_maf" class="no-underline"><code>read_maf</code></a></h2>
-<pre><code class="language-biolang">read_maf(path) → Table</code></pre>
+<pre><code class="language-text">read_maf(path) → Table</code></pre>
 <p>Reads a mutation annotation (MAF) file into a Table whose columns are its header fields (Hugo_Symbol, Chromosome, Start_Position, Variant_Classification, ...).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -765,10 +1510,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readMaf(path)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_maf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A mutation annotation file as a table with its own column names.</p>
+<pre data-standalone><code class="language-biolang">read_maf(&quot;bio-files-mutations.maf&quot;) |&gt; select(&quot;Hugo_Symbol&quot;, &quot;Chromosome&quot;, &quot;Start_Position&quot;, &quot;Variant_Classification&quot;, &quot;Tumor_Sample_Barcode&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 5 cols
+ Hugo_Symbol | Chromosome | Start_Position | Variant_Classification | Tumor_Sample_Barcode
+ &lt;str&gt;       | &lt;str&gt;      | &lt;int&gt;          | &lt;str&gt;                  | &lt;str&gt;               
+ ------------+------------+----------------+------------------------+---------------------
+ TP53        | chr17      | 7675088        | Missense_Mutation      | TUMOR-01            
+ KRAS        | chr12      | 25245350       | Missense_Mutation      | TUMOR-01            
+ PIK3CA      | chr3       | 179234297      | Missense_Mutation      | TUMOR-02            
+ APC         | chr5       | 112839942      | Frame_Shift_Del        | TUMOR-02            
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_sam">
 <h2 class="text-2xl font-bold text-white"><a href="#read_sam" class="no-underline"><code>read_sam</code></a></h2>
-<pre><code class="language-biolang">read_sam(path, region?) → Table</code></pre>
+<pre><code class="language-text">read_sam(path, region?) → Table</code></pre>
 <p>Reads a SAM file into a Table with columns qname, flag, rname, pos (1-based), mapq, cigar, rnext, pnext, tlen, seq, qual and the aligned-read fields; a region such as &quot;chr1:1-1000&quot; keeps only the reads overlapping it.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -781,10 +1541,40 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readSam(path, [region])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_sam&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Every alignment of a SAM file. pos is 1-based, as in the file.</p>
+<pre data-standalone><code class="language-biolang">read_sam(&quot;bio-files-aln.sam&quot;) |&gt; select(&quot;qname&quot;, &quot;flag&quot;, &quot;rname&quot;, &quot;pos&quot;, &quot;mapq&quot;, &quot;cigar&quot;, &quot;tlen&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 7 rows x 7 cols
+ qname | flag  | rname | pos   | mapq  | cigar   | tlen 
+ &lt;str&gt; | &lt;int&gt; | &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;   | &lt;int&gt;
+ ------+-------+-------+-------+-------+---------+------
+ r1    | 99    | chr1  | 100   | 60    | 20M     | 101  
+ r2    | 99    | chr1  | 120   | 60    | 20M     | 101  
+ r1    | 147   | chr1  | 181   | 60    | 20M     | -101 
+ r2    | 147   | chr1  | 201   | 60    | 20M     | -101 
+ r3    | 0     | chr1  | 300   | 30    | 10M2I8M | 0    
+ r4    | 1024  | chr2  | 50    | 60    | 20M     | 0    
+ r5    | 4     | *     | 0     | 0     | *       | 0    
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A region keeps the reads that overlap it.</p>
+<pre data-standalone><code class="language-biolang">read_sam(&quot;bio-files-aln.sam&quot;, &quot;chr1:150-210&quot;) |&gt; select(&quot;qname&quot;, &quot;flag&quot;, &quot;pos&quot;, &quot;cigar&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 4 cols
+ qname | flag  | pos   | cigar
+ &lt;str&gt; | &lt;int&gt; | &lt;int&gt; | &lt;str&gt;
+ ------+-------+-------+------
+ r1    | 147   | 181   | 20M  
+ r2    | 147   | 201   | 20M  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_structure">
 <h2 class="text-2xl font-bold text-white"><a href="#read_structure" class="no-underline"><code>read_structure</code></a></h2>
-<pre><code class="language-biolang">read_structure(path, {model, altloc, details, names}?) → Table</code></pre>
+<pre><code class="language-text">read_structure(path, {model, altloc, details, names}?) → Table</code></pre>
 <p>Reads a PDB or mmCIF file, plain or gzipped, into a table with record, serial, atom, resname, chain, resseq, x, y, z, bfactor, element. The content says which it is, and both give the same rows, but PDB serial numbers also count the ends of chains.</p>
 <p>Options: model (a number, or &quot;all&quot;; the first when not given), altloc (which alternate location of each residue: &quot;first&quot;, which is A where there is one, &quot;highest&quot; for the one with the most occupancy, a letter, or &quot;all&quot;) and details (adds icode, altloc, occupancy and model; on with &quot;all&quot;); and names for mmCIF: &quot;author&quot; (default) or &quot;archive&quot;.</p>
 <p><strong>Options</strong>: <code>model</code>, <code>altloc</code>, <code>details</code>, <code>names</code>.</p>
@@ -800,10 +1590,60 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readStructure(path, [options])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_structure&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The atoms of a PDB file as a table.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-files-mini.pdb&quot;) |&gt; select(&quot;record&quot;, &quot;serial&quot;, &quot;atom&quot;, &quot;resname&quot;, &quot;chain&quot;, &quot;resseq&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 14 rows x 9 cols
+ record | serial | atom  | resname | chain | resseq | x      | y     | z    
+ &lt;str&gt;  | &lt;int&gt;  | &lt;str&gt; | &lt;str&gt;   | &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt;  | &lt;dbl&gt; | &lt;dbl&gt;
+ -------+--------+-------+---------+-------+--------+--------+-------+------
+ ATOM   | 1      | N     | GLY     | A     | 1      | 0.0    | 0.0   | 0.0  
+ ATOM   | 2      | CA    | GLY     | A     | 1      | 1.458  | 0.0   | 0.0  
+ ATOM   | 3      | C     | GLY     | A     | 1      | 2.009  | 1.42  | 0.0  
+ ATOM   | 4      | O     | GLY     | A     | 1      | 1.251  | 2.39  | 0.0  
+ ATOM   | 5      | N     | ALA     | A     | 2      | 3.332  | 1.536 | 0.0  
+ ATOM   | 6      | CA    | ALA     | A     | 2      | 3.97   | 2.846 | 0.0  
+ ATOM   | 7      | C     | ALA     | A     | 2      | 5.486  | 2.705 | 0.0  
+ ATOM   | 8      | O     | ALA     | A     | 2      | 6.009  | 1.593 | 0.0  
+ ATOM   | 9      | CB    | ALA     | A     | 2      | 3.524  | 3.66  | 1.2  
+ ATOM   | 11     | N     | SER     | B     | 1      | 10.0   | 0.0   | 0.0  
+ ATOM   | 12     | CA    | SER     | B     | 1      | 11.458 | 0.0   | 0.0  
+ ATOM   | 13     | C     | SER     | B     | 1      | 12.009 | 1.42  | 0.0  
+ ATOM   | 14     | O     | SER     | B     | 1      | 11.251 | 2.39  | 0.0  
+ HETATM | 16     | O     | HOH     | C     | 101    | 8.0    | 8.0   | 8.0  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The alpha carbons of chain A.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-files-mini.pdb&quot;) |&gt; filter(|a| a.chain == &quot;A&quot; &amp;&amp; a.atom == &quot;CA&quot;) |&gt; select(&quot;resname&quot;, &quot;resseq&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 5 cols
+ resname | resseq | x     | y     | z    
+ &lt;str&gt;   | &lt;int&gt;  | &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt;
+ --------+--------+-------+-------+------
+ GLY     | 1      | 1.458 | 0.0   | 0.0  
+ ALA     | 2      | 3.97  | 2.846 | 0.0  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>details: true</code> adds occupancy, alternate location, insertion code and model.</p>
+<pre data-standalone><code class="language-biolang">read_structure(&quot;bio-files-mini.cif&quot;, {details: true}) |&gt; head(3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 15 cols
+ record | serial | atom  | resname | chain | resseq | x     | y     | z     | bfactor | element | icode | altloc | occupancy | model
+ &lt;str&gt;  | &lt;int&gt;  | &lt;str&gt; | &lt;str&gt;   | &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt; | &lt;dbl&gt;   | &lt;str&gt;   | &lt;str&gt; | &lt;str&gt;  | &lt;dbl&gt;     | &lt;int&gt;
+ -------+--------+-------+---------+-------+--------+-------+-------+-------+---------+---------+-------+--------+-----------+------
+ ATOM   | 1      | N     | GLY     | A     | 11     | 0.0   | 0.0   | 0.0   | 10.5    | N       |       |        | 1.0       | 1    
+ ATOM   | 2      | CA    | GLY     | A     | 11     | 1.458 | 0.0   | 0.0   | 11.2    | C       |       |        | 1.0       | 1    
+ ATOM   | 3      | C     | GLY     | A     | 11     | 2.009 | 1.42  | 0.0   | 12.0    | C       |       |        | 1.0       | 1    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_vcf">
 <h2 class="text-2xl font-bold text-white"><a href="#read_vcf" class="no-underline"><code>read_vcf</code></a></h2>
-<pre><code class="language-biolang">read_vcf(path, region?) → List[Variant]</code></pre>
+<pre><code class="language-text">read_vcf(path, region?) → List[Variant]</code></pre>
 <p>Read a VCF file into a list of variants, each with chrom, pos, ref, alt, qual, info and the first sample's genotype.</p>
 <p><strong>Returns</strong>: <code>List[Variant]</code>.</p>
 <p class="text-sm">Guide: <a href="../bio/formats.html">File Formats</a>.</p>
@@ -817,10 +1657,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readVcf(path, [region])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_vcf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The variants of a VCF file; the genotype is the first sample's.</p>
+<pre data-standalone><code class="language-biolang">read_vcf(&quot;bio-files-calls.vcf&quot;) |&gt; map(|v| {chrom: v.chrom, pos: v.pos, ref: v.ref, alt: v.alt, qual: v.qual, filter: v.filter})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {alt: &quot;G&quot;, chrom: &quot;chr1&quot;, filter: &quot;PASS&quot;, pos: 100, qual: 50.0, ref: &quot;A&quot;},
+  {alt: &quot;T&quot;, chrom: &quot;chr1&quot;, filter: &quot;PASS&quot;, pos: 150, qual: 42.0, ref: &quot;C&quot;},
+  {alt: &quot;A&quot;, chrom: &quot;chr1&quot;, filter: &quot;LowQual&quot;, pos: 220, qual: 12.0, ref: &quot;G&quot;},
+  {alt: &quot;A&quot;, chrom: &quot;chr1&quot;, filter: &quot;PASS&quot;, pos: 300, qual: 60.0, ref: &quot;AT&quot;},
+  {alt: &quot;A&quot;, chrom: &quot;chr2&quot;, filter: &quot;PASS&quot;, pos: 50, qual: 35.0, ref: &quot;C&quot;},
+  {alt: &quot;C,G&quot;, chrom: &quot;chr2&quot;, filter: &quot;PASS&quot;, pos: 120, qual: 55.0, ref: &quot;T&quot;}
+]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">The INFO field of one variant, as a record.</p>
+<pre data-standalone><code class="language-biolang">read_vcf(&quot;bio-files-calls.vcf&quot;)[0].info</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{AF: 0.5, DB: true, DP: 30}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sam">
 <h2 class="text-2xl font-bold text-white"><a href="#sam" class="no-underline"><code>sam</code></a></h2>
-<pre><code class="language-biolang">sam(path, mode?) → Stream</code></pre>
+<pre><code class="language-text">sam(path, mode?) → Stream</code></pre>
 <p>Streams a SAM file as alignment records (qname, flag, rname, pos 1-based, mapq, cigar, rnext, pnext, tlen, seq, qual); pass &quot;table&quot; or {table: true} for a Table.</p>
 <p><strong>Returns</strong>: <code>Stream</code>.</p>
 <table class="ref-calls not-prose">
@@ -833,10 +1693,34 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.sam(path, [mode])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sam&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams the alignments of a SAM file; here the mapped ones (flag 4 not set).</p>
+<pre data-standalone><code class="language-biolang">sam(&quot;bio-files-aln.sam&quot;) |&gt; filter(|r| r.flag &amp; 4 == 0) |&gt; map(|r| r.qname + &quot;@&quot; + str(r.pos)) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;r1@100&quot;, &quot;r2@120&quot;, &quot;r1@181&quot;, &quot;r2@201&quot;, &quot;r3@300&quot;, &quot;r4@50&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;table&quot;</code> returns a table.</p>
+<pre data-standalone><code class="language-biolang">sam(&quot;bio-files-aln.sam&quot;, &quot;table&quot;) |&gt; select(&quot;qname&quot;, &quot;flag&quot;, &quot;rname&quot;, &quot;pos&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 7 rows x 4 cols
+ qname | flag  | rname | pos  
+ &lt;str&gt; | &lt;int&gt; | &lt;str&gt; | &lt;int&gt;
+ ------+-------+-------+------
+ r1    | 99    | chr1  | 100  
+ r2    | 99    | chr1  | 120  
+ r1    | 147   | chr1  | 181  
+ r2    | 147   | chr1  | 201  
+ r3    | 0     | chr1  | 300  
+ r4    | 1024  | chr2  | 50   
+ r5    | 4     | *     | 0    
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="sam_header">
 <h2 class="text-2xl font-bold text-white"><a href="#sam_header" class="no-underline"><code>sam_header</code></a></h2>
-<pre><code class="language-biolang">sam_header(path) → List[Record{tag, fields}]</code></pre>
+<pre><code class="language-text">sam_header(path) → List[Record{tag, fields}]</code></pre>
 <p>Returns the @ header lines of a SAM file as a list of records {tag, fields}, where fields is a record of the line's TAG:value pairs (e.g. SN, LN for @SQ).</p>
 <p><strong>Returns</strong>: <code>List[Record{tag, fields}]</code>.</p>
 <table class="ref-calls not-prose">
@@ -849,10 +1733,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.samHeader(path)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;sam_header&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The @ lines of a SAM header, each split into its tag and fields.</p>
+<pre data-standalone><code class="language-biolang">sam_header(&quot;bio-files-aln.sam&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {fields: {SO: &quot;coordinate&quot;, VN: &quot;1.6&quot;}, tag: &quot;HD&quot;},
+  {fields: {LN: &quot;1000&quot;, SN: &quot;chr1&quot;}, tag: &quot;SQ&quot;},
+  {fields: {LN: &quot;500&quot;, SN: &quot;chr2&quot;}, tag: &quot;SQ&quot;},
+  {fields: {ID: &quot;rg1&quot;, SM: &quot;sample1&quot;}, tag: &quot;RG&quot;},
+  {fields: {ID: &quot;bwa&quot;, PN: &quot;bwa&quot;, VN: &quot;0.7.17&quot;}, tag: &quot;PG&quot;}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="vcf">
 <h2 class="text-2xl font-bold text-white"><a href="#vcf" class="no-underline"><code>vcf</code></a></h2>
-<pre><code class="language-biolang">vcf(path, region_or_options?) → Stream|List</code></pre>
+<pre><code class="language-text">vcf(path, region_or_options?) → Stream|List</code></pre>
 <p>Streams a VCF file as Variant values (chrom, pos 1-based, ref, alt, qual, filter, info, genotype); a region (bgzipped, indexed) limits it and &quot;table&quot; or {table: true} returns them as a list.</p>
 <p><strong>Returns</strong>: <code>Stream|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -865,10 +1762,23 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.vcf(path, [regionOrOptions])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;vcf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Streams variants, here those that passed the filters.</p>
+<pre data-standalone><code class="language-biolang">vcf(&quot;bio-files-calls.vcf&quot;) |&gt; filter(|v| v.filter == &quot;PASS&quot;) |&gt; map(|v| f&quot;{v.chrom}:{v.pos} {v.ref}&gt;{v.alt}&quot;) |&gt; collect()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[&quot;chr1:100 A&gt;G&quot;, &quot;chr1:150 C&gt;T&quot;, &quot;chr1:300 AT&gt;A&quot;, &quot;chr2:50 C&gt;A&quot;, &quot;chr2:120 T&gt;C,G&quot;]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>&quot;table&quot;</code> returns all the variants as a list.</p>
+<pre data-standalone><code class="language-biolang">len(vcf(&quot;bio-files-calls.vcf&quot;, &quot;table&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>6</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="vcf_parse">
 <h2 class="text-2xl font-bold text-white"><a href="#vcf_parse" class="no-underline"><code>vcf_parse</code></a></h2>
-<pre><code class="language-biolang">vcf_parse(vcf_text) → Table</code></pre>
+<pre><code class="language-text">vcf_parse(vcf_text) → Table</code></pre>
 <p>Parses VCF text (not a path) into a table with columns chrom, pos, id, ref_, alt, qual, filter, info; header lines are skipped and a missing QUAL becomes 0.0.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -881,10 +1791,27 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.vcfParse(vcfText)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;vcf_parse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">VCF text, not a path, as a table.</p>
+<pre data-standalone><code class="language-biolang">vcf_parse(read_text(&quot;bio-files-calls.vcf&quot;))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 6 rows x 8 cols
+ chrom | pos   | id    | ref_  | alt   | qual  | filter  | info            
+ &lt;str&gt; | &lt;int&gt; | &lt;str&gt; | &lt;str&gt; | &lt;str&gt; | &lt;dbl&gt; | &lt;str&gt;   | &lt;str&gt;           
+ ------+-------+-------+-------+-------+-------+---------+-----------------
+ chr1  | 100   | rs101 | A     | G     | 50.0  | PASS    | DP=30;AF=0.5;DB 
+ chr1  | 150   | .     | C     | T     | 42.0  | PASS    | DP=28;AF=1.0    
+ chr1  | 220   | .     | G     | A     | 12.0  | LowQual | DP=8;AF=0.5     
+ chr1  | 300   | .     | AT    | A     | 60.0  | PASS    | DP=40;AF=0.5    
+ chr2  | 50    | .     | C     | A     | 35.0  | PASS    | DP=22;AF=0.5    
+ chr2  | 120   | rs102 | T     | C,G   | 55.0  | PASS    | DP=33;AF=0.4,0.1
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_alignment">
 <h2 class="text-2xl font-bold text-white"><a href="#write_alignment" class="no-underline"><code>write_alignment</code></a></h2>
-<pre><code class="language-biolang">write_alignment(alignment, path, {format, names, layout}?) → Int</code></pre>
+<pre><code class="language-text">write_alignment(alignment, path, {format, names, layout}?) → Int</code></pre>
 <p>Writes an alignment, or a List of them, to a file as alignment_text gives it, and returns how many. The format is {format: ...}, or else told from the extension: .aln, .clustal and .clw are Clustal, .sto, .stk and .stockholm Stockholm, .phy and .phylip PHYLIP, .fa, .fasta and .afa FASTA; .gz after it compresses the file.</p>
 <p><strong>Options</strong>: <code>format</code>, <code>names</code>, <code>layout</code>.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
@@ -899,10 +1826,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeAlignment(alignment, path, [options])</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_alignment&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Converts a Stockholm alignment to aligned FASTA; the format comes from the extension.</p>
+<pre data-standalone><code class="language-biolang">write_alignment(read_alignment(&quot;bio-files-family.sto&quot;), &quot;family.fa&quot;)
+read_text(&quot;family.fa&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>&gt;seqA
+ACDEFGHIKL
+&gt;seqB
+ACDEYGH-KL
+&gt;seqC
+ACNEFGHIKV
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>format: &quot;clustal&quot;</code> sets the format whatever the extension.</p>
+<pre data-standalone><code class="language-biolang">write_alignment(read_alignment(&quot;bio-files-family.sto&quot;), &quot;family.txt&quot;, {format: &quot;clustal&quot;})
+read_text(&quot;family.txt&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>CLUSTAL multiple sequence alignment
+
+
+seqA      ACDEFGHIKL
+seqB      ACDEYGH-KL
+seqC      ACNEFGHIKV
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_bed">
 <h2 class="text-2xl font-bold text-white"><a href="#write_bed" class="no-underline"><code>write_bed</code></a></h2>
-<pre><code class="language-biolang">write_bed(records, path) → Int</code></pre>
+<pre><code class="language-text">write_bed(records, path) → Int</code></pre>
 <p>Writes a table or list of records with chrom, start, end (and optional name, score, strand) as tab-separated BED, coordinates unchanged, and returns the number of lines written.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -915,10 +1869,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeBed(records, path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_bed&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes intervals as tab-separated BED.</p>
+<pre data-standalone><code class="language-biolang">write_bed([{chrom: &quot;chr1&quot;, start: 100, end: 250, name: &quot;a&quot;, score: 5, strand: &quot;+&quot;}, {chrom: &quot;chr2&quot;, start: 0, end: 80, name: &quot;b&quot;, score: 1, strand: &quot;-&quot;}], &quot;out.bed&quot;)
+read_text(&quot;out.bed&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>chr1	100	250	a	5	+
+chr2	0	80	b	1	-
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_bedgraph">
 <h2 class="text-2xl font-bold text-white"><a href="#write_bedgraph" class="no-underline"><code>write_bedgraph</code></a></h2>
-<pre><code class="language-biolang">write_bedgraph(records, path) → Int</code></pre>
+<pre><code class="language-text">write_bedgraph(records, path) → Int</code></pre>
 <p>Writes a table or list of records with chrom, start, end and value (or score/signal) as a bedGraph file and returns the number of lines written.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -931,10 +1895,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeBedgraph(records, path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_bedgraph&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes a signal track; a <code>score</code> column is taken as the value.</p>
+<pre data-standalone><code class="language-biolang">write_bedgraph([{chrom: &quot;chr1&quot;, start: 0, end: 100, score: 2.5}, {chrom: &quot;chr1&quot;, start: 100, end: 200, score: 4}], &quot;out.bedgraph&quot;)
+read_text(&quot;out.bedgraph&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>chr1	0	100	2.5
+chr1	100	200	4
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_fasta">
 <h2 class="text-2xl font-bold text-white"><a href="#write_fasta" class="no-underline"><code>write_fasta</code></a></h2>
-<pre><code class="language-biolang">write_fasta(records, path) → Int</code></pre>
+<pre><code class="language-text">write_fasta(records, path) → Int</code></pre>
 <p>Writes a table or list of records with id, optional description and seq to a FASTA file and returns the number of records written.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -947,10 +1921,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeFasta(records, path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_fasta&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes records to a FASTA file and returns how many; reading it back gives the same sequences.</p>
+<pre data-standalone><code class="language-biolang">let n = write_fasta([{id: &quot;a&quot;, description: &quot;first&quot;, seq: dna&quot;ATGCGT&quot;}, {id: &quot;b&quot;, seq: dna&quot;GGCCTA&quot;}], &quot;out.fa&quot;)
+println(f&quot;wrote {n}&quot;)
+read_text(&quot;out.fa&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Prints:</p>
+<pre class="ref-result"><code>wrote 2</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>&gt;a first
+ATGCGT
+&gt;b
+GGCCTA
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_fastq">
 <h2 class="text-2xl font-bold text-white"><a href="#write_fastq" class="no-underline"><code>write_fastq</code></a></h2>
-<pre><code class="language-biolang">write_fastq(records, path) → Int</code></pre>
+<pre><code class="language-text">write_fastq(records, path) → Int</code></pre>
 <p>Writes a table or list of records with id, seq and quality to a FASTQ file (descriptions are dropped) and returns the number of records written.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -963,10 +1952,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeFastq(records, path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_fastq&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes reads with their quality strings.</p>
+<pre data-standalone><code class="language-biolang">write_fastq([{id: &quot;r1&quot;, seq: &quot;ACGTAC&quot;, quality: &quot;IIIIII&quot;}, {id: &quot;r2&quot;, seq: &quot;GGTTAA&quot;, quality: &quot;IIII55&quot;}], &quot;out.fq&quot;)
+read_text(&quot;out.fq&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>@r1
+ACGTAC
++
+IIIIII
+@r2
+GGTTAA
++
+IIII55
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_genbank">
 <h2 class="text-2xl font-bold text-white"><a href="#write_genbank" class="no-underline"><code>write_genbank</code></a></h2>
-<pre><code class="language-biolang">write_genbank(records, path, {format}?) → Int</code></pre>
+<pre><code class="language-text">write_genbank(records, path, {format}?) → Int</code></pre>
 <p>Writes a record, or a List or Stream of them, as a GenBank file, or as EMBL with {format: &quot;embl&quot;} or a name ending in .embl, and returns how many were written. Takes records from read_genbank() and ones made by hand with at least id and seq; a feature gives its location, or start, end and strand, 1-based with the end included. Compressed when the name ends in .gz. Long values are broken only at spaces, so a long word can pass column 80 rather than come back altered; a GI number is left out, as NCBI no longer writes one.</p>
 <p><strong>Options</strong>: <code>format</code>.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
@@ -980,10 +1985,49 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeGenbank(records, path, [options])</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_genbank&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A record made by hand, with one CDS feature, written as GenBank.</p>
+<pre data-standalone><code class="language-biolang">write_genbank([{id: &quot;MINE.1&quot;, seq: dna&quot;ATGAAATAG&quot;, features: [{type: &quot;CDS&quot;, start: 1, end: 9, strand: &quot;+&quot;, qualifiers: {gene: &quot;abc&quot;}}]}], &quot;mine.gb&quot;)
+read_text(&quot;mine.gb&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>LOCUS       MINE                       9 bp    DNA              UNA            
+DEFINITION  .
+ACCESSION   MINE
+VERSION     MINE.1
+KEYWORDS    .
+SOURCE      .
+  ORGANISM  .
+            .
+FEATURES             Location/Qualifiers
+     CDS             1..9
+                     /gene=&quot;abc&quot;
+ORIGIN
+        1 atgaaatag
+//
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>format: &quot;embl&quot;</code> writes EMBL instead.</p>
+<pre data-standalone><code class="language-biolang">let rec = read_genbank(&quot;bio-files-plasmid.gb&quot;)[0]
+write_genbank(rec, &quot;plasmid.embl&quot;, {format: &quot;embl&quot;})
+read_text(&quot;plasmid.embl&quot;) |&gt; lines() |&gt; head(8)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  &quot;ID   DEMO001; SV 1; circular; DNA; STD; SYN; 111 BP.&quot;,
+  &quot;XX&quot;,
+  &quot;AC   DEMO001;&quot;,
+  &quot;XX&quot;,
+  &quot;DT   01-JAN-2024 (Rel. 0, Created)&quot;,
+  &quot;DT   01-JAN-2024 (Rel. 0, Last updated, Version 0)&quot;,
+  &quot;XX&quot;,
+  &quot;DE   Synthetic demo plasmid, complete sequence&quot;
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_gff">
 <h2 class="text-2xl font-bold text-white"><a href="#write_gff" class="no-underline"><code>write_gff</code></a></h2>
-<pre><code class="language-biolang">write_gff(records, path) → Int</code></pre>
+<pre><code class="language-text">write_gff(records, path) → Int</code></pre>
 <p>Writes a table or list of records with seqid (or chrom), source, type, start, end, score, strand, phase and attributes as GFF3 with a version header, and returns the number of features written.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -996,10 +2040,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeGff(records, path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_gff&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Reads a GFF3 file, keeps the genes and writes them out again.</p>
+<pre data-standalone><code class="language-biolang">let genes = read_gff(&quot;bio-files-genes.gff3&quot;) |&gt; filter(|r| r.type == &quot;gene&quot;)
+write_gff(genes, &quot;genes-only.gff3&quot;)
+read_text(&quot;genes-only.gff3&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>##gff-version 3
+chr1	demo	gene	1000	2000	.	+	.	ID=gene1;Name=ALPHA;biotype=protein_coding
+chr1	demo	gene	3000	4200	.	-	.	ID=gene2;Name=BETA;biotype=protein_coding;Alias=B1,BETA1
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="write_vcf">
 <h2 class="text-2xl font-bold text-white"><a href="#write_vcf" class="no-underline"><code>write_vcf</code></a></h2>
-<pre><code class="language-biolang">write_vcf(records, path) → Int</code></pre>
+<pre><code class="language-text">write_vcf(records, path) → Int</code></pre>
 <p>Writes a list of Variants, records or a table with VCF fields to a VCF 4.2 file (header plus one line per variant, genotype column when present) and returns the number written.</p>
 <p><strong>Returns</strong>: <code>Int</code>.</p>
 <table class="ref-calls not-prose">
@@ -1012,6 +2068,14 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.writeVcf(records, path)</code> <span class="text-slate-500">→ <code>int</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;write_vcf&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Writes the passing variants of a VCF file to a new one.</p>
+<pre data-standalone><code class="language-biolang">let pass = read_vcf(&quot;bio-files-calls.vcf&quot;) |&gt; filter(|v| v.filter == &quot;PASS&quot;)
+write_vcf(pass, &quot;pass.vcf&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Int</code>:</p>
+<pre class="ref-result"><code>5</code></pre>
+</div>
 </section>
       </article>
     </main>

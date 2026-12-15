@@ -296,7 +296,7 @@ fastq("data/reads.fastq")
 # Only the most frequent: a small result, the same counting memory
 fastq("data/reads.fastq")
   |> kmer_count(21, 100)        # top 100 only
-  |> bar_chart("Top 21-mers")</code></pre>
+  |> bar_chart({limit: 20})   # the 20 most frequent</code></pre>
         <div class="rounded-xl border border-slate-700 bg-slate-900/40 p-4 my-4">
           <p class="text-sm text-slate-400">
             <strong class="text-white">How the memory adds up:</strong> k-mers are counted in a hash map

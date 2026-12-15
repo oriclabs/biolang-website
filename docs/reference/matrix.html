@@ -51,7 +51,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Matrices</h1>
-<p>35 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>35 builtins of BioLang 1.9.1, 35 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -59,7 +59,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#col_means" class="text-violet-400 hover:text-violet-300"><code>col_means</code></a></div><div><a href="#col_sums" class="text-violet-400 hover:text-violet-300"><code>col_sums</code></a></div><div><a href="#cor_matrix" class="text-violet-400 hover:text-violet-300"><code>cor_matrix</code></a></div><div><a href="#cov_matrix" class="text-violet-400 hover:text-violet-300"><code>cov_matrix</code></a></div><div><a href="#determinant" class="text-violet-400 hover:text-violet-300"><code>determinant</code></a></div><div><a href="#diag" class="text-violet-400 hover:text-violet-300"><code>diag</code></a></div><div><a href="#dim" class="text-violet-400 hover:text-violet-300"><code>dim</code></a></div><div><a href="#dist_matrix" class="text-violet-400 hover:text-violet-300"><code>dist_matrix</code></a></div><div><a href="#dot" class="text-violet-400 hover:text-violet-300"><code>dot</code></a></div><div><a href="#eigenvalues" class="text-violet-400 hover:text-violet-300"><code>eigenvalues</code></a></div><div><a href="#eye" class="text-violet-400 hover:text-violet-300"><code>eye</code></a></div><div><a href="#inverse" class="text-violet-400 hover:text-violet-300"><code>inverse</code></a></div><div><a href="#mat_add" class="text-violet-400 hover:text-violet-300"><code>mat_add</code></a></div><div><a href="#mat_col" class="text-violet-400 hover:text-violet-300"><code>mat_col</code></a></div><div><a href="#mat_map" class="text-violet-400 hover:text-violet-300"><code>mat_map</code></a></div><div><a href="#mat_mul" class="text-violet-400 hover:text-violet-300"><code>mat_mul</code></a></div><div><a href="#mat_scale" class="text-violet-400 hover:text-violet-300"><code>mat_scale</code></a></div><div><a href="#mat_sub" class="text-violet-400 hover:text-violet-300"><code>mat_sub</code></a></div><div><a href="#matrix" class="text-violet-400 hover:text-violet-300"><code>matrix</code></a></div><div><a href="#matrix_at" class="text-violet-400 hover:text-violet-300"><code>matrix_at</code></a></div><div><a href="#matrix_from_table" class="text-violet-400 hover:text-violet-300"><code>matrix_from_table</code></a></div><div><a href="#matrix_to_table" class="text-violet-400 hover:text-violet-300"><code>matrix_to_table</code></a></div><div><a href="#norm" class="text-violet-400 hover:text-violet-300"><code>norm</code></a></div><div><a href="#ones" class="text-violet-400 hover:text-violet-300"><code>ones</code></a></div><div><a href="#read_f64_matrix" class="text-violet-400 hover:text-violet-300"><code>read_f64_matrix</code></a></div><div><a href="#row" class="text-violet-400 hover:text-violet-300"><code>row</code></a></div><div><a href="#row_means" class="text-violet-400 hover:text-violet-300"><code>row_means</code></a></div><div><a href="#row_sums" class="text-violet-400 hover:text-violet-300"><code>row_sums</code></a></div><div><a href="#select_cols" class="text-violet-400 hover:text-violet-300"><code>select_cols</code></a></div><div><a href="#select_rows" class="text-violet-400 hover:text-violet-300"><code>select_rows</code></a></div><div><a href="#solve" class="text-violet-400 hover:text-violet-300"><code>solve</code></a></div><div><a href="#svd" class="text-violet-400 hover:text-violet-300"><code>svd</code></a></div><div><a href="#trace" class="text-violet-400 hover:text-violet-300"><code>trace</code></a></div><div><a href="#transpose" class="text-violet-400 hover:text-violet-300"><code>transpose</code></a></div><div><a href="#zeros" class="text-violet-400 hover:text-violet-300"><code>zeros</code></a></div></nav>
 <section class="ref-entry" id="col_means">
 <h2 class="text-2xl font-bold text-white"><a href="#col_means" class="no-underline"><code>col_means</code></a></h2>
-<pre><code class="language-biolang">col_means(matrix) → List[Float]</code></pre>
+<pre><code class="language-text">col_means(matrix) → List[Float]</code></pre>
 <p>Returns the mean of each column of a Matrix.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -72,10 +72,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.colMeans(matrix)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;col_means&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The mean of each column (gene).</p>
+<pre data-standalone><code class="language-biolang">col_means(matrix([[1.5, 2.0], [3.0, 4.5], [2.5, 1.0]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.3333333333333335, 2.5]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="col_sums">
 <h2 class="text-2xl font-bold text-white"><a href="#col_sums" class="no-underline"><code>col_sums</code></a></h2>
-<pre><code class="language-biolang">col_sums(matrix) → List[Float]</code></pre>
+<pre><code class="language-text">col_sums(matrix) → List[Float]</code></pre>
 <p>Returns the sum of each column of a Matrix.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -88,10 +95,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.colSums(matrix)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;col_sums&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The sum of each column.</p>
+<pre data-standalone><code class="language-biolang">col_sums(matrix([[10, 2], [30, 4], [25, 1]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[65.0, 7.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cor_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#cor_matrix" class="no-underline"><code>cor_matrix</code></a></h2>
-<pre><code class="language-biolang">cor_matrix(matrix) → Matrix</code></pre>
+<pre><code class="language-text">cor_matrix(matrix) → Matrix</code></pre>
 <p>Returns the ncol x ncol Pearson correlation matrix between the columns of a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/matrix.html">Matrix</a>.</p>
@@ -105,10 +119,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.corMatrix(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cor_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Pearson correlation between the columns.</p>
+<pre data-standalone><code class="language-biolang">let m = matrix([[1.0, 2.1, 9.0], [2.0, 3.9, 7.5], [3.0, 6.2, 6.1], [4.0, 8.1, 3.9]])
+cor_matrix(m)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [1.0000, 0.9990, -0.9942]
+ [0.9990, 1.0000, -0.9918]
+ [-0.9942, -0.9918, 1.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cov_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#cov_matrix" class="no-underline"><code>cov_matrix</code></a></h2>
-<pre><code class="language-biolang">cov_matrix(matrix) → Matrix</code></pre>
+<pre><code class="language-text">cov_matrix(matrix) → Matrix</code></pre>
 <p>Returns the ncol x ncol sample covariance matrix (n - 1 denominator) between the columns of a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +147,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.covMatrix(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cov_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Sample covariance between the columns.</p>
+<pre data-standalone><code class="language-biolang">let m = matrix([[1.0, 2.1, 9.0], [2.0, 3.9, 7.5], [3.0, 6.2, 6.1], [4.0, 8.1, 3.9]])
+cov_matrix(m)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [1.6667, 3.3833, -2.7833]
+ [3.3833, 6.8825, -5.6425]
+ [-2.7833, -5.6425, 4.7025]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="determinant">
 <h2 class="text-2xl font-bold text-white"><a href="#determinant" class="no-underline"><code>determinant</code></a></h2>
-<pre><code class="language-biolang">determinant(matrix) → Float</code></pre>
+<pre><code class="language-text">determinant(matrix) → Float</code></pre>
 <p>Returns the determinant of a square Matrix (LU decomposition with partial pivoting).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +175,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.determinant(matrix)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;determinant&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Determinant of a 2x2 matrix: 4 x 6 - 7 x 2.</p>
+<pre data-standalone><code class="language-biolang">determinant(matrix([[4, 7], [2, 6]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>10.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="diag">
 <h2 class="text-2xl font-bold text-white"><a href="#diag" class="no-underline"><code>diag</code></a></h2>
-<pre><code class="language-biolang">diag(values) → Matrix</code></pre>
+<pre><code class="language-text">diag(values) → Matrix</code></pre>
 <p>Builds a square Matrix with the given numbers on the diagonal and zeros elsewhere.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +198,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.diag(values)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;diag&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A diagonal matrix.</p>
+<pre data-standalone><code class="language-biolang">diag([1, 2, 3])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [1.0000, 0.0000, 0.0000]
+ [0.0000, 2.0000, 0.0000]
+ [0.0000, 0.0000, 3.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="dim">
 <h2 class="text-2xl font-bold text-white"><a href="#dim" class="no-underline"><code>dim</code></a></h2>
-<pre><code class="language-biolang">dim(matrix) → List[Int]</code></pre>
+<pre><code class="language-text">dim(matrix) → List[Int]</code></pre>
 <p>Returns the dimensions of a Matrix as [nrow, ncol].</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +225,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dim(matrix)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;dim&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Rows and columns.</p>
+<pre data-standalone><code class="language-biolang">dim(matrix([[1, 2, 3], [4, 5, 6]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2, 3]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="dist_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#dist_matrix" class="no-underline"><code>dist_matrix</code></a></h2>
-<pre><code class="language-biolang">dist_matrix(matrix, method) → Matrix</code></pre>
+<pre><code class="language-text">dist_matrix(matrix, method) → Matrix</code></pre>
 <p>Returns the nrow x nrow pairwise distance matrix between the rows of a Matrix, with method 'euclidean' or 'manhattan'.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -185,10 +248,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.distMatrix(matrix, method)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;dist_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Euclidean distances between three samples (rows).</p>
+<pre data-standalone><code class="language-biolang">dist_matrix(matrix([[0, 0], [3, 4], [6, 8]]), &quot;euclidean&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [0.0000, 5.0000, 10.0000]
+ [5.0000, 0.0000, 5.0000]
+ [10.0000, 5.0000, 0.0000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><a href="plot.html#manhattan"><code>manhattan</code></a> sums the absolute differences.</p>
+<pre data-standalone><code class="language-biolang">dist_matrix(matrix([[0, 0], [3, 4], [6, 8]]), &quot;manhattan&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [0.0000, 7.0000, 14.0000]
+ [7.0000, 0.0000, 7.0000]
+ [14.0000, 7.0000, 0.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="dot">
 <h2 class="text-2xl font-bold text-white"><a href="#dot" class="no-underline"><code>dot</code></a></h2>
-<pre><code class="language-biolang">dot(a, b) → Matrix</code></pre>
+<pre><code class="language-text">dot(a, b) → Matrix</code></pre>
 <p>Returns the matrix product a x b of two matrices (columns of a must equal rows of b); same as mat_mul.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -201,10 +285,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.dot(a, b)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;dot&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Matrix product, the same as mat_mul.</p>
+<pre data-standalone><code class="language-biolang">dot(matrix([[1, 2], [3, 4]]), matrix([[5, 6], [7, 8]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [19.0000, 22.0000]
+ [43.0000, 50.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="eigenvalues">
 <h2 class="text-2xl font-bold text-white"><a href="#eigenvalues" class="no-underline"><code>eigenvalues</code></a></h2>
-<pre><code class="language-biolang">eigenvalues(matrix) → Record{values, vectors}</code></pre>
+<pre><code class="language-text">eigenvalues(matrix) → Record{values, vectors}</code></pre>
 <p>Computes the eigen-decomposition of a symmetric Matrix and returns values (largest first) and vectors as the columns of a Matrix; errors on non-symmetric input.</p>
 <p><strong>Returns</strong>: <code>Record{values, vectors}</code>.</p>
 <table class="ref-calls not-prose">
@@ -217,10 +311,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.eigenvalues(matrix)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;eigenvalues&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Eigen-decomposition of a symmetric matrix; values largest first.</p>
+<pre data-standalone><code class="language-biolang">eigenvalues(matrix([[2, 1], [1, 2]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  values: [3.0, 1.0],
+  vectors: [[0.7071067811865475, 0.7071067811865475], [0.7071067811865475, -0.7071067811865475]]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="eye">
 <h2 class="text-2xl font-bold text-white"><a href="#eye" class="no-underline"><code>eye</code></a></h2>
-<pre><code class="language-biolang">eye(n) → Matrix</code></pre>
+<pre><code class="language-text">eye(n) → Matrix</code></pre>
 <p>Returns an n x n identity Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -233,10 +337,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.eye(n)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;eye&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A 3x3 identity matrix.</p>
+<pre data-standalone><code class="language-biolang">eye(3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x3
+ [1.0000, 0.0000, 0.0000]
+ [0.0000, 1.0000, 0.0000]
+ [0.0000, 0.0000, 1.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="inverse">
 <h2 class="text-2xl font-bold text-white"><a href="#inverse" class="no-underline"><code>inverse</code></a></h2>
-<pre><code class="language-biolang">inverse(matrix) → Matrix</code></pre>
+<pre><code class="language-text">inverse(matrix) → Matrix</code></pre>
 <p>Returns the inverse of a square, non-singular Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -249,10 +364,31 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.inverse(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;inverse&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The inverse of a 2x2 matrix.</p>
+<pre data-standalone><code class="language-biolang">let a = matrix([[4, 7], [2, 6]])
+inverse(a)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [0.6000, -0.7000]
+ [-0.2000, 0.4000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A matrix times its inverse is the identity.</p>
+<pre data-standalone><code class="language-biolang">let a = matrix([[4, 7], [2, 6]])
+mat_mul(a, inverse(a))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [1.0000, 0.0000]
+ [0.0000, 1.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mat_add">
 <h2 class="text-2xl font-bold text-white"><a href="#mat_add" class="no-underline"><code>mat_add</code></a></h2>
-<pre><code class="language-biolang">mat_add(a, b) → Matrix</code></pre>
+<pre><code class="language-text">mat_add(a, b) → Matrix</code></pre>
 <p>Adds two matrices of the same shape element-wise and returns a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -265,10 +401,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matAdd(a, b)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mat_add&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Element-wise sum.</p>
+<pre data-standalone><code class="language-biolang">mat_add(matrix([[1, 2], [3, 4]]), matrix([[10, 20], [30, 40]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [11.0000, 22.0000]
+ [33.0000, 44.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mat_col">
 <h2 class="text-2xl font-bold text-white"><a href="#mat_col" class="no-underline"><code>mat_col</code></a></h2>
-<pre><code class="language-biolang">mat_col(matrix, j) → List[Float]</code></pre>
+<pre><code class="language-text">mat_col(matrix, j) → List[Float]</code></pre>
 <p>Returns column j (0-based) of a Matrix as a list of floats.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -281,10 +427,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matCol(matrix, j)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mat_col&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Column 1 (0-based) as a list.</p>
+<pre data-standalone><code class="language-biolang">mat_col(matrix([[1.5, 2.0], [3.0, 4.5], [2.5, 1.0]]), 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.0, 4.5, 1.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mat_map">
 <h2 class="text-2xl font-bold text-white"><a href="#mat_map" class="no-underline"><code>mat_map</code></a></h2>
-<pre><code class="language-biolang">mat_map(matrix, fn) → Matrix</code></pre>
+<pre><code class="language-text">mat_map(matrix, fn) → Matrix</code></pre>
 <p>Applies fn to every element of a Matrix and returns a Matrix of the results; fn must return a number.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -297,10 +450,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matMap(matrix, fn)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mat_map&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Apply a function to every element: log2(count + 1).</p>
+<pre data-standalone><code class="language-biolang">mat_map(matrix([[0, 1, 3], [7, 15, 31]]), |x| log2(x + 1))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x3
+ [0.0000, 1.0000, 2.0000]
+ [3.0000, 4.0000, 5.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mat_mul">
 <h2 class="text-2xl font-bold text-white"><a href="#mat_mul" class="no-underline"><code>mat_mul</code></a></h2>
-<pre><code class="language-biolang">mat_mul(a, b) → Matrix</code></pre>
+<pre><code class="language-text">mat_mul(a, b) → Matrix</code></pre>
 <p>Returns the matrix product a x b of two matrices (columns of a must equal rows of b).</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -313,10 +476,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matMul(a, b)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mat_mul&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Matrix product of 2x3 and 3x2 matrices.</p>
+<pre data-standalone><code class="language-biolang">mat_mul(matrix([[1, 2, 3], [4, 5, 6]]), matrix([[1, 0], [0, 1], [1, 1]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [4.0000, 5.0000]
+ [10.0000, 11.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mat_scale">
 <h2 class="text-2xl font-bold text-white"><a href="#mat_scale" class="no-underline"><code>mat_scale</code></a></h2>
-<pre><code class="language-biolang">mat_scale(matrix, factor) → Matrix</code></pre>
+<pre><code class="language-text">mat_scale(matrix, factor) → Matrix</code></pre>
 <p>Multiplies every element of a Matrix by a number and returns a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -329,10 +502,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matScale(matrix, factor)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mat_scale&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Multiply every element by a number.</p>
+<pre data-standalone><code class="language-biolang">mat_scale(matrix([[1, 2], [3, 4]]), 0.5)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [0.5000, 1.0000]
+ [1.5000, 2.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="mat_sub">
 <h2 class="text-2xl font-bold text-white"><a href="#mat_sub" class="no-underline"><code>mat_sub</code></a></h2>
-<pre><code class="language-biolang">mat_sub(a, b) → Matrix</code></pre>
+<pre><code class="language-text">mat_sub(a, b) → Matrix</code></pre>
 <p>Subtracts b from a element-wise (same shape) and returns a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -345,10 +528,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matSub(a, b)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;mat_sub&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Element-wise difference.</p>
+<pre data-standalone><code class="language-biolang">mat_sub(matrix([[10, 20], [30, 40]]), matrix([[1, 2], [3, 4]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [9.0000, 18.0000]
+ [27.0000, 36.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#matrix" class="no-underline"><code>matrix</code></a></h2>
-<pre><code class="language-biolang">matrix(rows) → Matrix</code></pre>
+<pre><code class="language-text">matrix(rows) → Matrix</code></pre>
 <p>Builds a dense Matrix from a list of equal-length numeric row lists.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -361,10 +554,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matrix(rows)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A dense matrix from rows: three samples by two genes.</p>
+<pre data-standalone><code class="language-biolang">matrix([[1.5, 2.0], [3.0, 4.5], [2.5, 1.0]])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x2
+ [1.5000, 2.0000]
+ [3.0000, 4.5000]
+ [2.5000, 1.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="matrix_at">
 <h2 class="text-2xl font-bold text-white"><a href="#matrix_at" class="no-underline"><code>matrix_at</code></a></h2>
-<pre><code class="language-biolang">matrix_at(matrix, row, column) → Value</code></pre>
+<pre><code class="language-text">matrix_at(matrix, row, column) → Value</code></pre>
 <p>Returns the value at a 0-based row and column of a Matrix or SparseMatrix (as Float), a list of rows or a table (the stored value); errors when out of range.</p>
 <p><strong>Returns</strong>: <code>Value</code>.</p>
 <table class="ref-calls not-prose">
@@ -377,10 +581,24 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matrixAt(matrix, row, column)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;matrix_at&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">The value at row 1, column 0 (0-based).</p>
+<pre data-standalone><code class="language-biolang">matrix_at(matrix([[1.5, 2.0], [3.0, 4.5]]), 1, 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>3.0</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">It also reads a table cell.</p>
+<pre data-standalone><code class="language-biolang">let t = table({gene: [&quot;TP53&quot;, &quot;MYC&quot;], count: [120, 340]})
+matrix_at(t, 1, 0)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Str</code>:</p>
+<pre class="ref-result"><code>MYC</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="matrix_from_table">
 <h2 class="text-2xl font-bold text-white"><a href="#matrix_from_table" class="no-underline"><code>matrix_from_table</code></a></h2>
-<pre><code class="language-biolang">matrix_from_table(table, columns) → Matrix</code></pre>
+<pre><code class="language-text">matrix_from_table(table, columns) → Matrix</code></pre>
 <p>Builds a Matrix from the named columns of a table, one row per table row, keeping the column names; non-numeric cells become NaN.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/matrix.html">Matrix</a>.</p>
@@ -394,10 +612,22 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matrixFromTable(table, columns)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;matrix_from_table&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A matrix from chosen numeric columns of a table, keeping the names.</p>
+<pre data-standalone><code class="language-biolang">let t = table({gene: [&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;], s1: [120, 340, 55], s2: [98, 310, 61]})
+matrix_from_table(t, [&quot;s1&quot;, &quot;s2&quot;])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x2
+ [120.0000, 98.0000]
+ [340.0000, 310.0000]
+ [55.0000, 61.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="matrix_to_table">
 <h2 class="text-2xl font-bold text-white"><a href="#matrix_to_table" class="no-underline"><code>matrix_to_table</code></a></h2>
-<pre><code class="language-biolang">matrix_to_table(matrix) → Table</code></pre>
+<pre><code class="language-text">matrix_to_table(matrix) → Table</code></pre>
 <p>Converts a Matrix to a table of floats with its column names, or V1, V2, ... when it has none. to_table() keeps the row names too.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -410,10 +640,37 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.matrixToTable(matrix)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;matrix_to_table&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Back to a table; a matrix without names gets V1, V2, ....</p>
+<pre data-standalone><code class="language-biolang">matrix_to_table(matrix([[1.5, 2.0], [3.0, 4.5]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ V1    | V2   
+ &lt;dbl&gt; | &lt;dbl&gt;
+ ------+------
+ 1.5   | 2.0  
+ 3.0   | 4.5  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Column names are kept.</p>
+<pre data-standalone><code class="language-biolang">let t = table({s1: [120, 340, 55], s2: [98, 310, 61]})
+matrix_to_table(matrix_from_table(t, [&quot;s1&quot;, &quot;s2&quot;]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 2 cols
+ s1    | s2   
+ &lt;dbl&gt; | &lt;dbl&gt;
+ ------+------
+ 120.0 | 98.0 
+ 340.0 | 310.0
+ 55.0  | 61.0 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="norm">
 <h2 class="text-2xl font-bold text-white"><a href="#norm" class="no-underline"><code>norm</code></a></h2>
-<pre><code class="language-biolang">norm(matrix) → Float</code></pre>
+<pre><code class="language-text">norm(matrix) → Float</code></pre>
 <p>Returns the Frobenius norm of a Matrix (square root of the sum of squared elements).</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -426,10 +683,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.norm(matrix)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;norm&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Frobenius norm: the square root of 3² + 4².</p>
+<pre data-standalone><code class="language-biolang">norm(matrix([[3, 0], [0, 4]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>5.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="ones">
 <h2 class="text-2xl font-bold text-white"><a href="#ones" class="no-underline"><code>ones</code></a></h2>
-<pre><code class="language-biolang">ones(nrow, ncol) → Matrix</code></pre>
+<pre><code class="language-text">ones(nrow, ncol) → Matrix</code></pre>
 <p>Returns an nrow x ncol Matrix filled with 1.0.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -442,10 +706,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.ones(nrow, ncol)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;ones&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A 2x3 matrix of ones.</p>
+<pre data-standalone><code class="language-biolang">ones(2, 3)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x3
+ [1.0000, 1.0000, 1.0000]
+ [1.0000, 1.0000, 1.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="read_f64_matrix">
 <h2 class="text-2xl font-bold text-white"><a href="#read_f64_matrix" class="no-underline"><code>read_f64_matrix</code></a></h2>
-<pre><code class="language-biolang">read_f64_matrix(path) → Matrix</code></pre>
+<pre><code class="language-text">read_f64_matrix(path) → Matrix</code></pre>
 <p>Reads a BLMATF64 binary file (8-byte magic, little-endian u64 row and column counts, then row-major f64 values) into a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -458,10 +732,20 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.readF64Matrix(path)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;read_f64_matrix&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Read a 2x3 matrix stored in the BLMATF64 binary format.</p>
+<pre data-standalone><code class="language-biolang">read_f64_matrix(&quot;matrix-expression.blmat&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x3
+ [1.5000, 2.0000, 0.5000]
+ [3.0000, 4.5000, 1.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="row">
 <h2 class="text-2xl font-bold text-white"><a href="#row" class="no-underline"><code>row</code></a></h2>
-<pre><code class="language-biolang">row(matrix, i) → List[Float]</code></pre>
+<pre><code class="language-text">row(matrix, i) → List[Float]</code></pre>
 <p>Returns row i (0-based) of a Matrix as a list of floats.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -474,10 +758,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.row(matrix, i)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;row&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Row 1 (0-based) as a list.</p>
+<pre data-standalone><code class="language-biolang">row(matrix([[1.5, 2.0], [3.0, 4.5], [2.5, 1.0]]), 1)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[3.0, 4.5]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="row_means">
 <h2 class="text-2xl font-bold text-white"><a href="#row_means" class="no-underline"><code>row_means</code></a></h2>
-<pre><code class="language-biolang">row_means(matrix) → List[Float]</code></pre>
+<pre><code class="language-text">row_means(matrix) → List[Float]</code></pre>
 <p>Returns the mean of each row of a Matrix.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -490,10 +781,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.rowMeans(matrix)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;row_means&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">The mean of each row (sample).</p>
+<pre data-standalone><code class="language-biolang">row_means(matrix([[1.5, 2.0, 2.5], [3.0, 4.5, 6.0]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[2.0, 4.5]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="row_sums">
 <h2 class="text-2xl font-bold text-white"><a href="#row_sums" class="no-underline"><code>row_sums</code></a></h2>
-<pre><code class="language-biolang">row_sums(matrix) → List[Float]</code></pre>
+<pre><code class="language-text">row_sums(matrix) → List[Float]</code></pre>
 <p>Returns the sum of each row of a Matrix.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -506,10 +804,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.rowSums(matrix)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;row_sums&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Library size of each sample: the sum of its row of counts.</p>
+<pre data-standalone><code class="language-biolang">row_sums(matrix([[120, 30, 850], [95, 41, 910]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1000.0, 1046.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="select_cols">
 <h2 class="text-2xl font-bold text-white"><a href="#select_cols" class="no-underline"><code>select_cols</code></a></h2>
-<pre><code class="language-biolang">select_cols(matrix, indices) → Matrix|SparseMatrix|List</code></pre>
+<pre><code class="language-text">select_cols(matrix, indices) → Matrix|SparseMatrix|List</code></pre>
 <p>Returns the given 0-based columns, in order, of a Matrix, SparseMatrix or list of rows, keeping the input's kind; errors on an out-of-range index.</p>
 <p><strong>Returns</strong>: <code>Matrix|SparseMatrix|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -522,10 +827,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.selectCols(matrix, indices)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;select_cols&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Columns 2 and 0, in that order.</p>
+<pre data-standalone><code class="language-biolang">select_cols(matrix([[1, 2, 3], [4, 5, 6]]), [2, 0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [3.0000, 1.0000]
+ [6.0000, 4.0000]
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A list of rows stays a list.</p>
+<pre data-standalone><code class="language-biolang">select_cols([[1, 2, 3], [4, 5, 6]], [1])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[2.0], [5.0]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="select_rows">
 <h2 class="text-2xl font-bold text-white"><a href="#select_rows" class="no-underline"><code>select_rows</code></a></h2>
-<pre><code class="language-biolang">select_rows(data, indices) → Table|SparseMatrix|List</code></pre>
+<pre><code class="language-text">select_rows(data, indices) → Table|SparseMatrix|List</code></pre>
 <p>Returns the given 0-based rows, in order, of a table, SparseMatrix, Matrix or list of rows; tables and sparse matrices keep their type, dense matrices come back as a list of rows.</p>
 <p><strong>Returns</strong>: <code>Table|SparseMatrix|List</code>.</p>
 <table class="ref-calls not-prose">
@@ -538,10 +859,30 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.selectRows(data, indices)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;select_rows&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Rows of a table, in the given order.</p>
+<pre data-standalone><code class="language-biolang">let t = table({gene: [&quot;TP53&quot;, &quot;MYC&quot;, &quot;EGFR&quot;], count: [120, 340, 55]})
+select_rows(t, [2, 0])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 2 rows x 2 cols
+ gene  | count
+ &lt;str&gt; | &lt;int&gt;
+ ------+------
+ EGFR  | 55   
+ TP53  | 120  
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Rows of a dense matrix come back as a list of rows.</p>
+<pre data-standalone><code class="language-biolang">select_rows(matrix([[1, 2], [3, 4], [5, 6]]), [0, 2])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[1.0, 2.0], [5.0, 6.0]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="solve">
 <h2 class="text-2xl font-bold text-white"><a href="#solve" class="no-underline"><code>solve</code></a></h2>
-<pre><code class="language-biolang">solve(a, b) → List[Float]</code></pre>
+<pre><code class="language-text">solve(a, b) → List[Float]</code></pre>
 <p>Solves the linear system a x = b for a square Matrix a and a list of numbers b, returning x.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -554,10 +895,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.solve(a, b)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;solve&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Solve 2x + y = 5 and x + 3y = 10.</p>
+<pre data-standalone><code class="language-biolang">solve(matrix([[2, 1], [1, 3]]), [5, 10])</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[1.0, 3.0]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="svd">
 <h2 class="text-2xl font-bold text-white"><a href="#svd" class="no-underline"><code>svd</code></a></h2>
-<pre><code class="language-biolang">svd(matrix) → Record{u, d, vt}</code></pre>
+<pre><code class="language-text">svd(matrix) → Record{u, d, vt}</code></pre>
 <p>Computes the singular value decomposition of a Matrix and returns u, the singular values d (largest first) and vt.</p>
 <p><strong>Returns</strong>: <code>Record{u, d, vt}</code>.</p>
 <table class="ref-calls not-prose">
@@ -570,10 +918,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.svd(matrix)</code> <span class="text-slate-500">→ <code>Map&lt;String, Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;svd&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Singular value decomposition; d holds the singular values, largest first.</p>
+<pre data-standalone><code class="language-biolang">svd(matrix([[3, 0], [4, 5]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Record</code>:</p>
+<pre class="ref-result"><code>{
+  d: [6.708203932499369, 2.23606797749979],
+  u: [[0.3162277660168379, 0.9486832980505137], [0.9486832980505138, -0.3162277660168379]],
+  vt: [[0.7071067811865475, 0.7071067811865475], [0.7071067811865475, -0.7071067811865475]]
+}</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="trace">
 <h2 class="text-2xl font-bold text-white"><a href="#trace" class="no-underline"><code>trace</code></a></h2>
-<pre><code class="language-biolang">trace(matrix) → Float</code></pre>
+<pre><code class="language-text">trace(matrix) → Float</code></pre>
 <p>Returns the trace (sum of the diagonal) of a square Matrix.</p>
 <p><strong>Returns</strong>: <code>Float</code>.</p>
 <table class="ref-calls not-prose">
@@ -586,10 +945,17 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.trace(matrix)</code> <span class="text-slate-500">→ <code>double</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;trace&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Sum of the diagonal.</p>
+<pre data-standalone><code class="language-biolang">trace(matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Float</code>:</p>
+<pre class="ref-result"><code>15.0</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="transpose">
 <h2 class="text-2xl font-bold text-white"><a href="#transpose" class="no-underline"><code>transpose</code></a></h2>
-<pre><code class="language-biolang">transpose(matrix) → Matrix</code></pre>
+<pre><code class="language-text">transpose(matrix) → Matrix</code></pre>
 <p>Returns the transpose of a Matrix.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <p class="text-sm">Guide: <a href="../builtins/matrix.html">Matrix</a>.</p>
@@ -603,10 +969,21 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.transpose(matrix)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;transpose&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Rows become columns.</p>
+<pre data-standalone><code class="language-biolang">transpose(matrix([[1, 2, 3], [4, 5, 6]]))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 3x2
+ [1.0000, 4.0000]
+ [2.0000, 5.0000]
+ [3.0000, 6.0000]
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="zeros">
 <h2 class="text-2xl font-bold text-white"><a href="#zeros" class="no-underline"><code>zeros</code></a></h2>
-<pre><code class="language-biolang">zeros(nrow, ncol) → Matrix</code></pre>
+<pre><code class="language-text">zeros(nrow, ncol) → Matrix</code></pre>
 <p>Returns an nrow x ncol Matrix of zeros.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
 <table class="ref-calls not-prose">
@@ -619,6 +996,16 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.zeros(nrow, ncol)</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;zeros&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">A 2x2 matrix of zeros.</p>
+<pre data-standalone><code class="language-biolang">zeros(2, 2)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 2x2
+ [0.0000, 0.0000]
+ [0.0000, 0.0000]
+</code></pre>
+</div>
 </section>
       </article>
     </main>

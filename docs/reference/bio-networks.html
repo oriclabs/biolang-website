@@ -52,7 +52,7 @@
       <article class="prose prose-invert max-w-none">
 <h1 class="text-4xl font-bold text-white mb-4">Networks, embeddings and cell types</h1>
 <p>Part of <strong>Sequences and bio</strong>: <a href="bio-sequences.html">Sequences</a>, <a href="bio-files.html">Reading and writing files</a>, <a href="bio-reads.html">Reads and quality</a>, <a href="bio-intervals.html">Intervals, genes and genomes</a>, <a href="bio-variants.html">Variants and population genetics</a>, <a href="bio-expression.html">Expression and RNA-seq</a>, <a href="bio-chromatin.html">Peaks, chromatin, methylation and Hi-C</a>, <a href="bio-cancer.html">Copy number and tumours</a>, <a href="bio-alignment.html">Alignment</a>, <a href="bio-motifs.html">Motifs and hidden Markov models</a>, <a href="bio-phylogenetics.html">Trees, distances and assembly</a>, <a href="bio-proteins.html">Proteins, structures and mass spectrometry</a>, <a href="bio-ecology.html">Microbiome and ecology</a>, <a href="bio-immune.html">Immune repertoires</a>, <a href="bio-screens.html">CRISPR screens</a>, <a href="bio-assays.html">Drug response and qPCR</a>, <strong>Networks, embeddings and cell types</strong>.</p>
-<p>9 builtins of BioLang 1.9.1, 0 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
+<p>9 builtins of BioLang 1.9.1, 9 with examples. Each entry gives the call in BioLang and in each SDK; the results under the examples are what BioLang 1.9.1 gave.</p>
 <div class="ref-langs not-prose my-4" hidden>
   <span class="text-sm text-slate-400 mr-2">Show the call in:</span>
   <button type="button" data-lang="all">All languages</button><button type="button" data-lang="python">Python</button><button type="button" data-lang="r">R</button><button type="button" data-lang="javascript">JavaScript</button><button type="button" data-lang="react-native">React Native</button><button type="button" data-lang="dotnet">.NET</button><button type="button" data-lang="go">Go</button><button type="button" data-lang="dart">Dart</button><button type="button" data-lang="c">C</button>
@@ -60,7 +60,7 @@
 <nav class="ref-toc not-prose my-6" aria-label="Builtins on this page"><div><a href="#betweenness_centrality" class="text-violet-400 hover:text-violet-300"><code>betweenness_centrality</code></a></div><div><a href="#cell_type_correlation" class="text-violet-400 hover:text-violet-300"><code>cell_type_correlation</code></a></div><div><a href="#degree_centrality" class="text-violet-400 hover:text-violet-300"><code>degree_centrality</code></a></div><div><a href="#leiden" class="text-violet-400 hover:text-violet-300"><code>leiden</code></a></div><div><a href="#load_ppi" class="text-violet-400 hover:text-violet-300"><code>load_ppi</code></a></div><div><a href="#marker_score" class="text-violet-400 hover:text-violet-300"><code>marker_score</code></a></div><div><a href="#nnls" class="text-violet-400 hover:text-violet-300"><code>nnls</code></a></div><div><a href="#tsne" class="text-violet-400 hover:text-violet-300"><code>tsne</code></a></div><div><a href="#umap" class="text-violet-400 hover:text-violet-300"><code>umap</code></a></div></nav>
 <section class="ref-entry" id="betweenness_centrality">
 <h2 class="text-2xl font-bold text-white"><a href="#betweenness_centrality" class="no-underline"><code>betweenness_centrality</code></a></h2>
-<pre><code class="language-biolang">betweenness_centrality(graph) → Table</code></pre>
+<pre><code class="language-text">betweenness_centrality(graph) → Table</code></pre>
 <p>Returns node and betweenness columns for an undirected graph given as an edge table (first two columns are node names), sorted from highest betweenness (Brandes algorithm).</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -73,10 +73,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.betweennessCentrality(graph)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;betweenness_centrality&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">How often each node lies on shortest paths (Brandes).</p>
+<pre data-standalone><code class="language-biolang">let edges = table({a: [&quot;TP53&quot;, &quot;TP53&quot;, &quot;TP53&quot;, &quot;MDM2&quot;, &quot;ATM&quot;, &quot;CHEK2&quot;, &quot;BRCA1&quot;], b: [&quot;MDM2&quot;, &quot;ATM&quot;, &quot;CHEK2&quot;, &quot;MDM4&quot;, &quot;CHEK2&quot;, &quot;BRCA1&quot;, &quot;BARD1&quot;]})
+betweenness_centrality(edges)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 7 rows x 2 cols
+ node  | betweenness       
+ &lt;str&gt; | &lt;dbl&gt;             
+ ------+-------------------
+ CHEK2 | 0.5333333333333333
+ TP53  | 0.5333333333333333
+ BRCA1 | 0.3333333333333333
+ MDM2  | 0.3333333333333333
+ ATM   | 0.0               
+ BARD1 | 0.0               
+ MDM4  | 0.0               
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="cell_type_correlation">
 <h2 class="text-2xl font-bold text-white"><a href="#cell_type_correlation" class="no-underline"><code>cell_type_correlation</code></a></h2>
-<pre><code class="language-biolang">cell_type_correlation(fractions) → Table</code></pre>
+<pre><code class="language-text">cell_type_correlation(fractions) → Table</code></pre>
 <p>Returns the Pearson correlation between cell types across samples, from a fractions table with a cell_type column and one numeric column per sample, as a cell type x cell type table.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -89,10 +108,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.cellTypeCorrelation(fractions)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;cell_type_correlation&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Correlation of cell-type fractions across samples.</p>
+<pre data-standalone><code class="language-biolang">let fractions = table({cell_type: [&quot;T&quot;, &quot;B&quot;, &quot;Mono&quot;], s1: [0.5, 0.3, 0.2], s2: [0.6, 0.25, 0.15], s3: [0.3, 0.4, 0.3], s4: [0.45, 0.35, 0.2]})
+cell_type_correlation(fractions)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 4 cols
+ cell_type | T                   | B                   | Mono               
+ &lt;str&gt;     | &lt;dbl&gt;               | &lt;dbl&gt;               | &lt;dbl&gt;              
+ ----------+---------------------+---------------------+--------------------
+ T         | 1.0000000000000002  | -0.9811557810392124 | -0.9801539442281323
+ B         | -0.9811557810392124 | 1.0                 | 0.9233805168766387 
+ Mono      | -0.9801539442281323 | 0.9233805168766387  | 1.0                
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="degree_centrality">
 <h2 class="text-2xl font-bold text-white"><a href="#degree_centrality" class="no-underline"><code>degree_centrality</code></a></h2>
-<pre><code class="language-biolang">degree_centrality(graph) → Table</code></pre>
+<pre><code class="language-text">degree_centrality(graph) → Table</code></pre>
 <p>Returns node, degree and centrality (degree / (n - 1)) for an undirected graph given as an edge table whose first two columns are node names, sorted by degree descending.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -105,10 +139,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.degreeCentrality(graph)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;degree_centrality&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Degree and normalised centrality from an edge table.</p>
+<pre data-standalone><code class="language-biolang">let edges = table({a: [&quot;TP53&quot;, &quot;TP53&quot;, &quot;TP53&quot;, &quot;MDM2&quot;, &quot;ATM&quot;, &quot;CHEK2&quot;, &quot;BRCA1&quot;], b: [&quot;MDM2&quot;, &quot;ATM&quot;, &quot;CHEK2&quot;, &quot;MDM4&quot;, &quot;CHEK2&quot;, &quot;BRCA1&quot;, &quot;BARD1&quot;]})
+degree_centrality(edges)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 7 rows x 3 cols
+ node  | degree | centrality         
+ &lt;str&gt; | &lt;int&gt;  | &lt;dbl&gt;              
+ ------+--------+--------------------
+ CHEK2 | 3      | 0.5                
+ TP53  | 3      | 0.5                
+ ATM   | 2      | 0.3333333333333333 
+ BRCA1 | 2      | 0.3333333333333333 
+ MDM2  | 2      | 0.3333333333333333 
+ BARD1 | 1      | 0.16666666666666666
+ MDM4  | 1      | 0.16666666666666666
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="leiden">
 <h2 class="text-2xl font-bold text-white"><a href="#leiden" class="no-underline"><code>leiden</code></a></h2>
-<pre><code class="language-biolang">leiden(adjacency, resolution=1.0) → List[Int]</code></pre>
+<pre><code class="language-text">leiden(adjacency, resolution=1.0) → List[Int]</code></pre>
 <p>Runs deterministic Leiden community detection on a symmetric adjacency Matrix or list of lists and returns one 0-based community label per node; higher resolution gives more, smaller communities.</p>
 <p><strong>Returns</strong>: <code>List[Int]</code>.</p>
 <table class="ref-calls not-prose">
@@ -121,10 +174,29 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.leiden(adjacency, [resolution])</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;leiden&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Communities of a symmetric adjacency matrix: two triangles joined by one edge.</p>
+<pre data-standalone><code class="language-biolang">let adj = [[0, 1, 1, 0, 0, 0], [1, 0, 1, 0, 0, 0], [1, 1, 0, 1, 0, 0], [0, 0, 1, 0, 1, 1], [0, 0, 0, 1, 0, 1], [0, 0, 0, 1, 1, 0]]
+leiden(adj)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0, 0, 0, 1, 1, 1]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">A higher <code>resolution</code> splits into more, smaller communities.</p>
+<pre data-standalone><code class="language-biolang">let adj = [[0, 1, 1, 0, 0, 0], [1, 0, 1, 0, 0, 0], [1, 1, 0, 1, 0, 0], [0, 0, 1, 0, 1, 1], [0, 0, 0, 1, 0, 1], [0, 0, 0, 1, 1, 0]]
+[0.5, 1.0, 3.0] |&gt; map(|r| {resolution: r, labels: leiden(adj, r)})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[
+  {labels: [0, 0, 0, 1, 1, 1], resolution: 0.5},
+  {labels: [0, 0, 0, 1, 1, 1], resolution: 1.0},
+  {labels: [0, 0, 1, 2, 3, 3], resolution: 3.0}
+]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="load_ppi">
 <h2 class="text-2xl font-bold text-white"><a href="#load_ppi" class="no-underline"><code>load_ppi</code></a></h2>
-<pre><code class="language-biolang">load_ppi(text, min_score=400) → Table</code></pre>
+<pre><code class="language-text">load_ppi(text, min_score=400) → Table</code></pre>
 <p>Parses whitespace-separated interaction text (protein1 protein2 [score], STRING style; # lines skipped; not a path) and returns protein1, protein2, score keeping edges scoring at least min_score; a missing score counts as 1000.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -137,10 +209,38 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.loadPpi(text, [minScore])</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;load_ppi&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">STRING-style interaction text; edges below 400 are dropped.</p>
+<pre data-standalone><code class="language-biolang">load_ppi(&quot;# protein1 protein2 combined_score\nTP53 MDM2 999\nTP53 ATM 870\nTP53 EGFR 250\nATM CHEK2 950\nCHEK2 BRCA1 610\n&quot;)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 4 rows x 3 cols
+ protein1 | protein2 | score
+ &lt;str&gt;    | &lt;str&gt;    | &lt;dbl&gt;
+ ---------+----------+------
+ TP53     | MDM2     | 999.0
+ TP53     | ATM      | 870.0
+ ATM      | CHEK2    | 950.0
+ CHEK2    | BRCA1    | 610.0
+</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>min_score</code> of 900 keeps the strongest; a missing score counts as 1000.</p>
+<pre data-standalone><code class="language-biolang">load_ppi(&quot;TP53 MDM2 999\nTP53 ATM 870\nATM CHEK2 950\nBRCA1 BARD1\n&quot;, 900)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ protein1 | protein2 | score 
+ &lt;str&gt;    | &lt;str&gt;    | &lt;dbl&gt; 
+ ---------+----------+-------
+ TP53     | MDM2     | 999.0 
+ ATM      | CHEK2    | 950.0 
+ BRCA1    | BARD1    | 1000.0
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="marker_score">
 <h2 class="text-2xl font-bold text-white"><a href="#marker_score" class="no-underline"><code>marker_score</code></a></h2>
-<pre><code class="language-biolang">marker_score(expression, markers) → Table</code></pre>
+<pre><code class="language-text">marker_score(expression, markers) → Table</code></pre>
 <p>Scores each cell type in each sample as the mean expression of its marker genes, from an expression table with a gene column and a record mapping cell type to gene names; returns cell_type plus one column per sample.</p>
 <p><strong>Returns</strong>: <code>Table</code>.</p>
 <table class="ref-calls not-prose">
@@ -153,10 +253,25 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.markerScore(expression, markers)</code> <span class="text-slate-500">→ <code>BlTable</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;marker_score&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Example</h3>
+<div class="ref-example">
+<p class="mb-1">Mean expression of each cell type's markers in each sample.</p>
+<pre data-standalone><code class="language-biolang">let expr = table({gene: [&quot;CD3E&quot;, &quot;CD3D&quot;, &quot;MS4A1&quot;, &quot;CD79A&quot;, &quot;LYZ&quot;, &quot;CD14&quot;], s1: [8.1, 7.9, 2.0, 2.2, 5.0, 4.8], s2: [3.0, 3.2, 7.5, 7.8, 5.2, 5.1]})
+marker_score(expr, {T: [&quot;CD3E&quot;, &quot;CD3D&quot;], B: [&quot;MS4A1&quot;, &quot;CD79A&quot;], Mono: [&quot;LYZ&quot;, &quot;CD14&quot;]})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 3 rows x 3 cols
+ cell_type | s1    | s2   
+ &lt;str&gt;     | &lt;dbl&gt; | &lt;dbl&gt;
+ ----------+-------+------
+ B         | 2.1   | 7.65 
+ Mono      | 4.9   | 5.15 
+ T         | 8.0   | 3.1  
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="nnls">
 <h2 class="text-2xl font-bold text-white"><a href="#nnls" class="no-underline"><code>nnls</code></a></h2>
-<pre><code class="language-biolang">nnls(mixture, reference) → List[Float]</code></pre>
+<pre><code class="language-text">nnls(mixture, reference) → List[Float]</code></pre>
 <p>Solves non-negative least squares of a mixture vector against the columns of a genes x cell-types reference table and returns the coefficients normalised to sum to 1.</p>
 <p><strong>Returns</strong>: <code>List[Float]</code>.</p>
 <table class="ref-calls not-prose">
@@ -169,10 +284,26 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.nnls(mixture, reference)</code> <span class="text-slate-500">→ <code>List&lt;Object?&gt;</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;nnls&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">Cell-type shares of a bulk mixture from a reference of pure profiles. The reference has one numeric column per cell type and the genes (CD3E, MS4A1, LYZ, ACTB) in the mixture's order.</p>
+<pre data-standalone><code class="language-biolang">let reference = table({T: [10.0, 0.5, 0.2, 5.0], B: [0.3, 9.0, 0.1, 5.0], Mono: [0.2, 0.1, 12.0, 5.0]})
+nnls([5.1, 2.9, 2.6, 5.0], reference)</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[0.49910982851063823, 0.2939192146582221, 0.20697095683113964]</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1">Names joined back to the shares.</p>
+<pre data-standalone><code class="language-biolang">let reference = table({T: [10.0, 0.5, 0.2, 5.0], B: [0.3, 9.0, 0.1, 5.0], Mono: [0.2, 0.1, 12.0, 5.0]})
+let shares = nnls([5.1, 2.9, 2.6, 5.0], reference)
+zip([&quot;T&quot;, &quot;B&quot;, &quot;Mono&quot;], shares |&gt; map(|x| round(x, 3)))</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>List</code>:</p>
+<pre class="ref-result"><code>[[&quot;T&quot;, 0.499], [&quot;B&quot;, 0.294], [&quot;Mono&quot;, 0.207]]</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="tsne">
 <h2 class="text-2xl font-bold text-white"><a href="#tsne" class="no-underline"><code>tsne</code></a></h2>
-<pre><code class="language-biolang">tsne(data, n_components, {perplexity, n_iter, learning_rate}?) → Matrix</code></pre>
+<pre><code class="language-text">tsne(data, n_components, {perplexity, n_iter, learning_rate}?) → Matrix</code></pre>
 <p>Embeds the rows of a Matrix or list of lists with t-SNE (defaults perplexity 30, 1000 iterations, learning rate 200) and returns an n_rows x n_components Matrix.</p>
 <p><strong>Options</strong>: <code>perplexity</code>, <code>n_iter</code>, <code>learning_rate</code>.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
@@ -186,10 +317,56 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.tsne(data, nComponents, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;tsne&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A 2-D t-SNE embedding of 12 points in three groups of four; <code>perplexity</code> must be small for so few points.</p>
+<pre data-standalone><code class="language-biolang">let data = [[0.2, 0.1, 0.5], [0.8, 0.4, 0.1], [0.5, 0.9, 0.3], [0.1, 0.6, 0.8],
+  [5.3, 5.1, 0.2], [5.9, 5.6, 0.7], [5.2, 5.8, 0.4], [5.7, 5.3, 0.9],
+  [10.4, 10.2, 0.6], [10.1, 10.9, 0.2], [10.8, 10.5, 0.5], [10.3, 10.6, 0.8]]
+tsne(data, 2, {perplexity: 3})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 12x2
+ [-423.8545, 67.4911]
+ [-420.3024, 70.7394]
+ [-417.2284, 67.1928]
+ [-420.7298, 63.9458]
+ [206.5262, 284.4532]
+ [213.3885, 284.5970]
+ [209.8601, 287.9136]
+ [210.1031, 281.1766]
+ [212.1283, -354.6124]
+ [207.2946, -353.5133]
+ # 2 more rows</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>learning_rate</code> and <code>n_iter</code> set the optimisation; to_table gives columns V1 and V2.</p>
+<pre data-standalone><code class="language-biolang">let data = [[0.2, 0.1, 0.5], [0.8, 0.4, 0.1], [0.5, 0.9, 0.3], [0.1, 0.6, 0.8],
+  [5.3, 5.1, 0.2], [5.9, 5.6, 0.7], [5.2, 5.8, 0.4], [5.7, 5.3, 0.9],
+  [10.4, 10.2, 0.6], [10.1, 10.9, 0.2], [10.8, 10.5, 0.5], [10.3, 10.6, 0.8]]
+tsne(data, 2, {perplexity: 3, n_iter: 500, learning_rate: 100}) |&gt; to_table()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 12 rows x 2 cols
+ V1                  | V2                 
+ &lt;dbl&gt;               | &lt;dbl&gt;              
+ --------------------+--------------------
+ 1.6642687034617276  | -157.7295430385183 
+ 101.90848300133938  | -147.64228136313267
+ -81.46961166048759  | -112.71397554649691
+ -55.84656866153474  | -171.561742754687  
+ 82.49361429964533   | 89.27304628375076  
+ 67.27293756521252   | 31.429827493297406 
+ 166.8003439499216   | 57.083478018496415 
+ 121.31395468855484  | 9.10174988852109   
+ -105.68327940856766 | 52.249569120746145 
+ -50.31024328377363  | 133.6674066232811  
+ -151.42627733755648 | 108.98724617244198 
+ -96.71762185621535  | 107.85521910230003 
+</code></pre>
+</div>
 </section>
 <section class="ref-entry" id="umap">
 <h2 class="text-2xl font-bold text-white"><a href="#umap" class="no-underline"><code>umap</code></a></h2>
-<pre><code class="language-biolang">umap(data, n_components, {n_neighbors, n_epochs, min_dist, spread, seed, negative_sample_rate, metric}?) → Matrix</code></pre>
+<pre><code class="language-text">umap(data, n_components, {n_neighbors, n_epochs, min_dist, spread, seed, negative_sample_rate, metric}?) → Matrix</code></pre>
 <p>Embeds the rows of a Matrix or list of lists with UMAP (defaults 15 neighbors, 200 epochs, min_dist 0.1, seed 42, euclidean) and returns an n_rows x n_components Matrix.</p>
 <p><strong>Options</strong>: <code>n_neighbors</code>, <code>n_epochs</code>, <code>min_dist</code>, <code>spread</code>, <code>seed</code>, <code>negative_sample_rate</code>, <code>metric</code>.</p>
 <p><strong>Returns</strong>: <code>Matrix</code>.</p>
@@ -203,6 +380,52 @@
 <tr data-lang="dart"><th scope="row">Dart</th><td><code>session.umap(data, nComponents, [options])</code> <span class="text-slate-500">→ <code>Object?</code></span></td></tr>
 <tr data-lang="c"><th scope="row">C</th><td><code>bl_call(session, &quot;umap&quot;, args_json)</code></td></tr>
 </table>
+<h3 class="text-lg">Examples</h3>
+<div class="ref-example">
+<p class="mb-1">A 2-D UMAP embedding of the same points (seed 42 by default, so repeatable).</p>
+<pre data-standalone><code class="language-biolang">let data = [[0.2, 0.1, 0.5], [0.8, 0.4, 0.1], [0.5, 0.9, 0.3], [0.1, 0.6, 0.8],
+  [5.3, 5.1, 0.2], [5.9, 5.6, 0.7], [5.2, 5.8, 0.4], [5.7, 5.3, 0.9],
+  [10.4, 10.2, 0.6], [10.1, 10.9, 0.2], [10.8, 10.5, 0.5], [10.3, 10.6, 0.8]]
+umap(data, 2, {n_neighbors: 4})</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Matrix</code>:</p>
+<pre class="ref-result"><code>Matrix: 12x2
+ [-9.8034, 5.7990]
+ [-10.4979, 4.8490]
+ [-11.0895, 5.6663]
+ [-10.4644, 5.5705]
+ [5.5485, -17.9687]
+ [4.7782, -18.9373]
+ [5.7959, -18.7970]
+ [5.3023, -18.7907]
+ [21.0437, 20.1257]
+ [20.2068, 19.6822]
+ # 2 more rows</code></pre>
+</div>
+<div class="ref-example">
+<p class="mb-1"><code>min_dist</code>, <code>n_epochs</code> and <code>seed</code>, as a table.</p>
+<pre data-standalone><code class="language-biolang">let data = [[0.2, 0.1, 0.5], [0.8, 0.4, 0.1], [0.5, 0.9, 0.3], [0.1, 0.6, 0.8],
+  [5.3, 5.1, 0.2], [5.9, 5.6, 0.7], [5.2, 5.8, 0.4], [5.7, 5.3, 0.9],
+  [10.4, 10.2, 0.6], [10.1, 10.9, 0.2], [10.8, 10.5, 0.5], [10.3, 10.6, 0.8]]
+umap(data, 2, {n_neighbors: 4, min_dist: 0.5, n_epochs: 100, seed: 7}) |&gt; to_table()</code></pre>
+<p class="text-sm text-slate-400 mb-1">Gives <code>Table</code>:</p>
+<pre class="ref-result"><code>Table: 12 rows x 2 cols
+ V1                  | V2                 
+ &lt;dbl&gt;               | &lt;dbl&gt;              
+ --------------------+--------------------
+ -17.146619629869967 | 18.995620637303876 
+ -12.387056185525148 | 14.236730969001142 
+ -13.159661880752697 | 15.008900236582724 
+ -16.447121373442187 | 18.296026155804167 
+ -8.69796537437681   | -6.466589048347017 
+ -10.529717932406493 | -4.8517859490063815
+ -9.32980396717576   | -5.568516358210973 
+ -9.633265551806197  | -5.432147325280005 
+ 11.989390731577362  | -1.6460799305794513
+ 12.496250785810068  | 0.12229626331011652
+ 13.34941286177955   | -1.1699388399231572
+ 12.649100974698557  | -0.7172139174491272
+</code></pre>
+</div>
 </section>
       </article>
     </main>
