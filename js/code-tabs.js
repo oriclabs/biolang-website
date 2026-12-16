@@ -1,95 +1,249 @@
-// Language tabs for code blocks.
+// Examples in other languages.
 //
-// A block that has a verified Python and R equivalent is rendered as three
-// panes; this builds the tab strip and switches between them. Progressive
-// enhancement: without JavaScript all three panes show stacked and labelled,
-// which is worse looking but loses nothing.
+// A block of class code-tabs holds one pane per language (class
+// code-tab-pane, data-lang the language's name): BioLang, and the same
+// computation in a BioLang SDK or in the usual tools, where it was run and
+// gave the same answer.
 //
-// Run buttons come from playground.js, which only targets code.language-biolang,
-// so the Python and R panes get none without any work here — that is the
-// intended behaviour, not an oversight. Copy buttons come from copy-code.js,
-// which targets every <pre>, so all three panes get one.
+// On the docs pages one bar at the top of the page chooses the language every
+// block is shown in, and optionally a second one beside it. A block shows at
+// most those two panes: side by side on a wide screen, as two tabs on a narrow
+// one. A block without a pane in the chosen language shows BioLang and says so.
+// The choice is kept in a cookie for .biolang.dev, so it holds on every page of
+// biolang.dev and learn.biolang.dev; the ids are Learn's.
 //
-// Hidden panes stay in the DOM rather than being removed, so they are copyable
-// the moment a tab is selected and remain visible to crawlers. Note that
-// display:none content is *not* reachable by the browser's find-in-page — that
-// is a real cost of tabs over stacked blocks, and the reason this is applied
-// only where a verified equivalent exists rather than site-wide.
+// Outside the docs (the home page) each block keeps its own tabs.
+//
+// Without JavaScript every pane shows, stacked and labelled, which loses
+// nothing. Run buttons (playground.js) are only on BioLang code; copy buttons
+// (copy-code.js) are on every pane.
 (function () {
   'use strict';
 
-  function buildTabs(container) {
-    var panes = Array.prototype.slice.call(
-      container.querySelectorAll('.code-tab-pane')
-    );
-    if (panes.length < 2) return;
+  // A pane's label, as the pages write it, to the language's id. The Reference
+  // pages and the SDK guides call the BioLang SDKs python, r, javascript...;
+  // a pane labelled Python or R (capitalised) is plain Python or R.
+  var IDS = {
+    'BioLang': 'biolang',
+    'python': 'python', 'r': 'r', 'javascript': 'javascript', 'JavaScript': 'javascript', 'TypeScript': 'javascript',
+    'dotnet': 'dotnet', '.NET': 'dotnet', 'C#': 'dotnet', 'go': 'go', 'Go': 'go', 'dart': 'dart', 'Dart': 'dart',
+    'c': 'c', 'C': 'c', 'react-native': 'react-native', 'React Native': 'react-native',
+    'Biopython': 'biopython', 'BioPython': 'biopython', 'Bioconductor': 'bioconductor', 'SciPy': 'scipy',
+    'Python': 'python-plain', 'R': 'base-r', 'Base R': 'base-r', 'base R': 'base-r'
+  };
+  var NAMES = {
+    biolang: 'BioLang', python: 'Python', r: 'R', javascript: 'JavaScript', dotnet: 'C#', go: 'Go', dart: 'Dart', c: 'C',
+    'react-native': 'React Native', biopython: 'Biopython', bioconductor: 'Bioconductor', scipy: 'SciPy',
+    'python-plain': 'Python, no packages', 'base-r': 'base R'
+  };
+  // In this order in the bar; any other tool after them, by name.
+  var SDKS = ['python', 'r', 'javascript', 'dotnet', 'go', 'dart', 'c', 'react-native'];
+  var TOOLS = ['biopython', 'bioconductor', 'scipy', 'python-plain', 'base-r'];
 
+  function idOf(label) {
+    if (IDS.hasOwnProperty(label)) return IDS[label];
+    return label.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  }
+  function nameOf(id, label) { return NAMES[id] || label || id; }
+
+  // The choice: a cookie for every biolang.dev site or, where there is no such
+  // domain (a copy served locally), one for this host.
+  var COOKIE = { language: 'biolang_language', beside: 'biolang_beside' };
+  function read(key) {
+    var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE[key] + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : null;
+  }
+  function write(key, value) {
+    var text = COOKIE[key] + '=' + encodeURIComponent(value || '') + '; Path=/; SameSite=Lax; Max-Age=' + (value ? 31536000 : 0);
+    if (location.protocol === 'https:') text += '; Secure';
+    if (/(^|\.)biolang\.dev$/.test(location.hostname)) text += '; Domain=.biolang.dev';
+    document.cookie = text;
+  }
+
+  // A block's panes: [{ id, name, pane }].
+  function panesOf(block) {
+    return Array.prototype.slice.call(block.children).filter(function (el) {
+      return el.classList.contains('code-tab-pane');
+    }).map(function (pane) {
+      var label = pane.getAttribute('data-lang') || '';
+      var id = idOf(label);
+      return { id: id, name: nameOf(id, label), label: label, pane: pane };
+    });
+  }
+
+  function tab(text, selected) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = text;
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', selected ? 'true' : 'false');
+    b.tabIndex = selected ? 0 : -1;
+    b.className = 'code-tab' + (selected ? ' code-tab-active' : '');
+    return b;
+  }
+
+  function verifiedNote(block) {
+    var note = block.getAttribute('data-verified-note');
+    if (!note) return null;
+    var href = block.getAttribute('data-verified-href');
+    var el = document.createElement(href ? 'a' : 'span');
+    if (href) el.href = href;
+    el.className = 'code-tab-note';
+    el.textContent = note;
+    return el;
+  }
+
+  // Tabs over the given panes, the first one showing. Arrow keys move between
+  // them, as a screen reader user expects of a tablist.
+  function tabs(block, panes, named) {
     var strip = document.createElement('div');
     strip.className = 'code-tab-strip';
     strip.setAttribute('role', 'tablist');
-
-    var buttons = [];
-
-    function select(index) {
-      panes.forEach(function (pane, i) {
-        var active = i === index;
-        pane.hidden = !active;
-        buttons[i].setAttribute('aria-selected', active ? 'true' : 'false');
-        buttons[i].tabIndex = active ? 0 : -1;
-        buttons[i].className = 'code-tab' + (active ? ' code-tab-active' : '');
-      });
-    }
-
-    panes.forEach(function (pane, i) {
-      var lang = pane.getAttribute('data-lang') || ('Tab ' + (i + 1));
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = lang;
-      btn.setAttribute('role', 'tab');
-      btn.addEventListener('click', function () { select(i); });
-      // Left/right arrows move between tabs, which is what a screen reader
-      // user expects from role=tablist.
-      btn.addEventListener('keydown', function (event) {
+    var buttons = panes.map(function (p, i) {
+      var b = tab(named ? p.name : p.label, i === 0);
+      b.addEventListener('click', function () { pick(i); });
+      b.addEventListener('keydown', function (event) {
         if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
         event.preventDefault();
-        var step = event.key === 'ArrowRight' ? 1 : -1;
-        var next = (i + step + panes.length) % panes.length;
-        select(next);
+        var next = (i + (event.key === 'ArrowRight' ? 1 : -1) + panes.length) % panes.length;
+        pick(next);
         buttons[next].focus();
       });
-      buttons.push(btn);
-      strip.appendChild(btn);
+      strip.appendChild(b);
+      return b;
     });
-
-    // A label for the pane that is not just a language name: the claim these
-    // tabs make is that the three agree, so say where that was checked.
-    var note = container.getAttribute('data-verified-note');
-    if (note) {
-      var badge = document.createElement('span');
-      badge.className = 'code-tab-note';
-      badge.textContent = note;
-      var href = container.getAttribute('data-verified-href');
-      if (href) {
-        var link = document.createElement('a');
-        link.href = href;
-        link.textContent = note;
-        link.className = 'code-tab-note';
-        badge = link;
-      }
-      strip.appendChild(badge);
+    function pick(index) {
+      panes.forEach(function (p, i) {
+        p.pane.hidden = i !== index;
+        buttons[i].setAttribute('aria-selected', String(i === index));
+        buttons[i].tabIndex = i === index ? 0 : -1;
+        buttons[i].className = 'code-tab' + (i === index ? ' code-tab-active' : '');
+      });
     }
+    var note = verifiedNote(block);
+    if (note) strip.appendChild(note);
+    block.insertBefore(strip, block.firstChild);
+    pick(0);
+  }
 
-    container.insertBefore(strip, container.firstChild);
-    select(0);
+  // Outside the docs: every pane a tab, as before.
+  function ownTabs(block) {
+    var panes = panesOf(block);
+    if (panes.length > 1) tabs(block, panes);
+  }
+
+  // On the docs: what the page's bar asks for.
+  var narrow = window.matchMedia('(max-width: 48rem)');
+  function show(block, language, beside) {
+    Array.prototype.slice.call(block.children).forEach(function (el) {
+      if (el.classList.contains('code-tab-strip') || el.classList.contains('code-tab-missing')) el.remove();
+    });
+    block.classList.remove('code-tabs-two');
+    var panes = panesOf(block);
+    if (!panes.length) return;
+    var find = function (id) { return panes.filter(function (p) { return p.id === id; })[0] || null; };
+    var first = find(language) || find('biolang') || panes[0];
+    var second = beside && beside !== first.id ? find(beside) : null;
+    var missing = [language, beside].filter(function (id) { return id && id !== 'biolang' && !find(id); });
+    var shown = second ? [first, second] : [first];
+    panes.forEach(function (p) { p.pane.hidden = shown.indexOf(p) < 0; });
+
+    if (missing.length) {
+      var why = document.createElement('p');
+      why.className = 'code-tab-missing';
+      var reason = missing.map(function (id) { return block.getAttribute('data-why-no-' + id); }).filter(Boolean)[0];
+      why.textContent = 'No ' + missing.map(function (id) { return nameOf(id); }).join(' or ') + ' version of this example'
+        + (reason ? ': ' + reason : '.');
+      block.insertBefore(why, block.firstChild);
+    }
+    // BioLang alone looks as the page always did.
+    if (shown.length === 1 && first.id === 'biolang') return;
+    if (shown.length === 2 && narrow.matches) { tabs(block, shown, true); return; }
+
+    // One pane, or two side by side: each named above it.
+    var strip = document.createElement('div');
+    strip.className = 'code-tab-strip code-tab-labels';
+    shown.forEach(function (p) {
+      var label = document.createElement('span');
+      label.className = 'code-tab code-tab-active';
+      label.textContent = p.name;
+      strip.appendChild(label);
+    });
+    var note = verifiedNote(block);
+    if (note) strip.appendChild(note);
+    if (shown.length === 2) block.classList.add('code-tabs-two');
+    block.insertBefore(strip, block.firstChild);
+  }
+
+  function bar(blocks) {
+    var found = {};
+    blocks.forEach(function (block) {
+      panesOf(block).forEach(function (p) { if (p.id !== 'biolang') found[p.id] = p.name; });
+    });
+    var ids = Object.keys(found);
+    if (!ids.length) return null;
+    var sdks = SDKS.filter(function (id) { return ids.indexOf(id) >= 0; });
+    var tools = TOOLS.filter(function (id) { return ids.indexOf(id) >= 0; }).concat(
+      ids.filter(function (id) { return SDKS.indexOf(id) < 0 && TOOLS.indexOf(id) < 0; }).sort());
+    var option = function (id) { return '<option value="' + id + '">' + found[id] + '</option>'; };
+    var options = function (first) {
+      return first
+        + (sdks.length ? '<optgroup label="BioLang in another language">' + sdks.map(option).join('') + '</optgroup>' : '')
+        + (tools.length ? '<optgroup label="Other tools">' + tools.map(option).join('') + '</optgroup>' : '');
+    };
+    var el = document.createElement('div');
+    el.className = 'examples-bar not-prose';
+    el.innerHTML = '<p class="examples-bar-help">The examples on this page can also be shown in another language, or beside one,'
+      + ' where they were run and gave the same answer. Your choice is kept on every page of biolang.dev and learn.biolang.dev.</p>'
+      + '<div class="examples-bar-choices"><label>Show the examples in <select id="examples-language">'
+      + options('<option value="biolang">BioLang</option>') + '</select></label>'
+      + '<label>beside them <select id="examples-beside">' + options('<option value="">nothing</option>') + '</select></label>'
+      + '<button type="button" id="examples-reset">BioLang only</button></div>';
+    return el;
+  }
+
+  function docs(blocks) {
+    var el = bar(blocks);
+    if (!el) { blocks.forEach(ownTabs); return; }
+    var heading = document.querySelector('article h1');
+    if (heading) heading.parentNode.insertBefore(el, heading.nextSibling);
+    else blocks[0].parentNode.insertBefore(el, blocks[0]);
+    var language = el.querySelector('#examples-language'), beside = el.querySelector('#examples-beside');
+    var has = function (select, value) { return Array.prototype.some.call(select.options, function (o) { return o.value === value; }); };
+    // A language this page has no examples in leaves the choice as it is, for
+    // the next page that has.
+    var wanted = read('language'), alongside = read('beside');
+    if (has(language, wanted)) language.value = wanted;
+    if (has(beside, alongside)) beside.value = alongside;
+    function render() { blocks.forEach(function (b) { show(b, language.value, beside.value); }); }
+    language.addEventListener('change', function () { write('language', language.value === 'biolang' ? null : language.value); render(); });
+    beside.addEventListener('change', function () { write('beside', beside.value || null); render(); });
+    el.querySelector('#examples-reset').addEventListener('click', function () {
+      language.value = 'biolang';
+      beside.value = '';
+      write('language', null);
+      write('beside', null);
+      render();
+    });
+    if (narrow.addEventListener) narrow.addEventListener('change', render);
+    render();
   }
 
   function init() {
-    document.querySelectorAll('.code-tabs').forEach(buildTabs);
+    var blocks = Array.prototype.slice.call(document.querySelectorAll('.code-tabs'));
+    // A block inside another block's pane is that pane's content: only the
+    // outermost blocks follow the bar.
+    var outer = blocks.filter(function (b) { return !b.parentElement.closest('.code-tabs'); });
+    if (!outer.length) return;
+    if (/\/docs\//.test(location.pathname)) {
+      docs(outer);
+      blocks.filter(function (b) { return outer.indexOf(b) < 0; }).forEach(ownTabs);
+    } else {
+      blocks.forEach(ownTabs);
+    }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  window.BioLangChoice = { read: read, write: write };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
