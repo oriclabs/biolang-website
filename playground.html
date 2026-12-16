@@ -301,6 +301,13 @@
     }
     .pg-select:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 1px; }
     .pg-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; box-shadow: none; }
+    /* Off, Run must not look like a button to press: an outline, not purple. */
+    .pg-btn-run:disabled {
+      opacity: 1;
+      background: transparent;
+      color: var(--pg-text-dim);
+      border-color: var(--pg-border);
+    }
     .pg-sdk-bar {
       display: flex;
       align-items: center;

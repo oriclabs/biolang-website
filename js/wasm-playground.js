@@ -962,6 +962,9 @@
       runTitle: RUN_TITLE,
       setEditor: function (text) {
         editor.value = text;
+        // New code starts at its top, with the line numbers beside it.
+        editor.scrollTop = 0;
+        editor.dispatchEvent(new Event('scroll'));
         updateLineNumbers();
         hideRestore();
         saveCode();
