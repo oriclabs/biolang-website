@@ -2,6 +2,8 @@
 import site from "../data/site.json";
 const { base, active = "", hasSidebar = false } = Astro.props;
 const isActive = (key) => active === key || active.startsWith(key + "/");
+// Learn is a site of its own, so its address is given whole.
+const href = (item) => (/^https?:/.test(item.href) ? item.href : `${base}/${item.href}`);
 const link = "px-3 py-1.5 text-sm rounded-md hover:bg-slate-800 transition-colors";
 const iconButton = "p-2 text-slate-400 hover:text-slate-100 rounded-md hover:bg-slate-800 transition-colors";
 ---
@@ -20,7 +22,7 @@ const iconButton = "p-2 text-slate-400 hover:text-slate-100 rounded-md hover:bg-
 
     <nav id="topnav" class="hidden lg:flex items-center gap-1" aria-label="Site">
       {site.top.map((item) => (
-        <a href={`${base}/${item.href}`} data-nav={item.key} aria-current={isActive(item.key) ? "page" : undefined}
+        <a href={href(item)} data-nav={item.key} aria-current={isActive(item.key) ? "page" : undefined}
            class:list={[link, isActive(item.key) ? "text-violet-400 font-semibold" : "text-slate-400 hover:text-slate-100"]}>{item.label}</a>
       ))}
     </nav>
@@ -40,7 +42,7 @@ const iconButton = "p-2 text-slate-400 hover:text-slate-100 rounded-md hover:bg-
 <div id="mobile-nav-dropdown" class="hidden lg:hidden border-b border-slate-800 bg-slate-950">
   <nav class="max-w-8xl mx-auto px-4 py-3 flex flex-col gap-1" aria-label="Site, small screens">
     {[...site.top, ...site.mobileExtra].map((item) => (
-      <a href={`${base}/${item.href}`} class="px-3 py-2 text-sm text-slate-300 hover:text-slate-100 rounded-md hover:bg-slate-800 transition-colors">{item.label}</a>
+      <a href={href(item)} class="px-3 py-2 text-sm text-slate-300 hover:text-slate-100 rounded-md hover:bg-slate-800 transition-colors">{item.label}</a>
     ))}
   </nav>
 </div>
