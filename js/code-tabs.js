@@ -144,11 +144,16 @@
     var find = function (id) { return panes.filter(function (p) { return p.id === id; })[0] || null; };
     var first = find(language) || find('biolang') || panes[0];
     var second = beside && beside !== first.id ? find(beside) : null;
-    var missing = [language, beside].filter(function (id) { return id && id !== 'biolang' && !find(id); });
+    var missing = [language, beside].filter(function (id, i, all) {
+      return id && id !== 'biolang' && !find(id) && all.indexOf(id) === i;
+    });
     var shown = second ? [first, second] : [first];
     panes.forEach(function (p) { p.pane.hidden = shown.indexOf(p) < 0; });
 
-    if (missing.length) {
+    // The note goes above everything else in the block, the labels or tabs
+    // included, and spans both columns.
+    function sayMissing() {
+      if (!missing.length) return;
       var why = document.createElement('p');
       why.className = 'code-tab-missing';
       var reason = missing.map(function (id) { return block.getAttribute('data-why-no-' + id); }).filter(Boolean)[0];
@@ -157,8 +162,8 @@
       block.insertBefore(why, block.firstChild);
     }
     // BioLang alone looks as the page always did.
-    if (shown.length === 1 && first.id === 'biolang') return;
-    if (shown.length === 2 && narrow.matches) { tabs(block, shown, true); return; }
+    if (shown.length === 1 && first.id === 'biolang') { sayMissing(); return; }
+    if (shown.length === 2 && narrow.matches) { tabs(block, shown, true); sayMissing(); return; }
 
     // One pane, or two side by side: each named above it.
     var strip = document.createElement('div');
@@ -173,6 +178,7 @@
     if (note) strip.appendChild(note);
     if (shown.length === 2) block.classList.add('code-tabs-two');
     block.insertBefore(strip, block.firstChild);
+    sayMissing();
   }
 
   function bar(blocks) {
@@ -197,7 +203,7 @@
       + ' where they were run and gave the same answer. Your choice is kept on every page of biolang.dev and learn.biolang.dev.</p>'
       + '<div class="examples-bar-choices"><label>Show the examples in <select id="examples-language">'
       + options('<option value="biolang">BioLang</option>') + '</select></label>'
-      + '<label>beside them <select id="examples-beside">' + options('<option value="">nothing</option>') + '</select></label>'
+      + '<label>beside them <select id="examples-beside">' + options('<option value="">nothing</option><option value="biolang">BioLang</option>') + '</select></label>'
       + '<button type="button" id="examples-reset">BioLang only</button></div>';
     return el;
   }
@@ -216,13 +222,21 @@
     if (has(language, wanted)) language.value = wanted;
     if (has(beside, alongside)) beside.value = alongside;
     function render() { blocks.forEach(function (b) { show(b, language.value, beside.value); }); }
-    language.addEventListener('change', function () { write('language', language.value === 'biolang' ? null : language.value); render(); });
+    // The Reference pages keep their own choice too; when the shared one is
+    // cleared here, theirs goes with it, or they would stay on the old SDK.
+    function forgetReference() { try { localStorage.removeItem('reference-language'); } catch (e) {} }
+    language.addEventListener('change', function () {
+      if (language.value === 'biolang') forgetReference();
+      write('language', language.value === 'biolang' ? null : language.value);
+      render();
+    });
     beside.addEventListener('change', function () { write('beside', beside.value || null); render(); });
     el.querySelector('#examples-reset').addEventListener('click', function () {
       language.value = 'biolang';
       beside.value = '';
       write('language', null);
       write('beside', null);
+      forgetReference();
       render();
     });
     if (narrow.addEventListener) narrow.addEventListener('change', render);

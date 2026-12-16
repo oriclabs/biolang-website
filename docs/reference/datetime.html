@@ -376,8 +376,11 @@ dates |&gt; map(|d| year(d)) |&gt; frequencies()</code></pre>
   // languages" is this page's own choice.
   var saved = null;
   try { saved = localStorage.getItem("reference-language"); } catch (e) {}
-  var shared = (document.cookie.match(/(?:^|; )biolang_language=([^;]*)/) || [])[1];
-  if (shared && document.querySelector('.ref-langs button[data-lang="' + decodeURIComponent(shared) + '"]')) saved = decodeURIComponent(shared);
+  // A cookie is outside this page's control: compare it with the buttons
+  // rather than put it in a selector, and ignore one that will not decode.
+  var shared = null;
+  try { shared = decodeURIComponent((document.cookie.match(/(?:^|; )biolang_language=([^;]*)/) || [])[1] || ""); } catch (e) {}
+  if (shared && Array.prototype.some.call(document.querySelectorAll(".ref-langs button"), function (b) { return b.dataset.lang === shared; })) saved = shared;
   function share(lang) {
     var text = "biolang_language=" + (lang === "all" ? "" : encodeURIComponent(lang)) + "; Path=/; SameSite=Lax; Max-Age=" + (lang === "all" ? 0 : 31536000);
     if (location.protocol === "https:") text += "; Secure";
