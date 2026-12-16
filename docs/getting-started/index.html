@@ -87,6 +87,12 @@
           <code>~/.biolang/bundled-packages</code>. Set <code>BIOLANG_INSTALL_DIR</code> to change
           the install location.
         </p>
+        <p>
+          An archive that cannot be checked is not installed: when the checksum file cannot be
+          downloaded, does not list the archive, or gives a different checksum, the installer stops
+          and says why. Set <code>BIOLANG_INSTALL_NO_VERIFY=1</code> only if you have checked the
+          download some other way. The same applies on Windows.
+        </p>
 
         <h2>Quick Install (Windows)</h2>
         <p>The same thing in PowerShell:</p>

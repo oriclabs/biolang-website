@@ -11,6 +11,8 @@
 #   BIOLANG_INSTALL_DIR   where to put the binaries
 #                         default: %LOCALAPPDATA%\Programs\BioLang\bin
 #   BIOLANG_NO_MODIFY_PATH  set to 1 to skip adding that directory to PATH
+#   BIOLANG_INSTALL_NO_VERIFY  set to 1 to install even when the archive
+#                         cannot be checked against checksums.sha256
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is far slower with the progress bar
@@ -20,7 +22,9 @@ $InstallDir = if ($env:BIOLANG_INSTALL_DIR) { $env:BIOLANG_INSTALL_DIR }
               else { Join-Path $env:LOCALAPPDATA "Programs\BioLang\bin" }
 
 function Say  { param($m) Write-Host $m }
-function Fail { param($m) Write-Host "error: $m" -ForegroundColor Red; exit 1 }
+# `break`, not `exit`: piped to iex, exit would close the user's PowerShell
+# window before they could read why. (Fail is never called inside a loop.)
+function Fail { param($m) Write-Host "error: $m" -ForegroundColor Red; break }
 
 # ── Architecture ──
 # Releases currently carry windows-x86_64 only. On arm64 Windows the x86_64
@@ -60,35 +64,49 @@ try {
     }
 
     # ── Checksum ──
-    # Every release publishes checksums.sha256. This script is piped straight
-    # from the internet into a shell, so it is worth confirming the archive is
-    # the one that was published rather than trusting the transfer.
-    $sumsUrl = "https://github.com/$Repo/releases/download/$tag/checksums.sha256"
-    try {
-        $resp = Invoke-WebRequest -Uri $sumsUrl -UseBasicParsing `
-                    -Headers @{ "User-Agent" = "biolang-installer" }
-        # GitHub serves this as application/octet-stream, and Windows PowerShell
-        # hands back a Byte[] rather than a string for non-text content types.
-        # Splitting a Byte[] on a newline silently matches nothing, which looked
-        # exactly like "the archive is not listed" when it was.
-        $sums = if ($resp.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($resp.Content) }
-                else { [string]$resp.Content }
-    } catch {
+    # This script is piped from the internet into a shell, so an archive that
+    # cannot be checked is not installed: no checksums.sha256, no entry for the
+    # archive in it, or a digest that differs all stop here.
+    # BIOLANG_INSTALL_NO_VERIFY=1 installs anyway, for whoever decides that.
+    if ($env:BIOLANG_INSTALL_NO_VERIFY -eq "1") {
+        Say "warning: BIOLANG_INSTALL_NO_VERIFY=1, so $archive is installed without checking its checksum."
+    } else {
+        $sumsUrl = "https://github.com/$Repo/releases/download/$tag/checksums.sha256"
         $sums = $null
-        Say "note: checksums.sha256 not published for $tag; skipping verification."
-    }
-    if ($sums) {
-        $line = ($sums -split "`n" | Where-Object { $_ -match [regex]::Escape($archive) } | Select-Object -First 1)
-        if (-not $line) {
-            Say "note: $archive is absent from checksums.sha256; skipping verification."
-        } else {
-            $expected = ($line.Trim() -split '\s+')[0].ToLower()
-            $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
-            if ($expected -ne $actual) {
-                Fail "checksum mismatch for $archive`n  expected $expected`n  actual   $actual"
-            }
-            Say "Checksum verified."
+        try {
+            $resp = Invoke-WebRequest -Uri $sumsUrl -UseBasicParsing `
+                        -Headers @{ "User-Agent" = "biolang-installer" }
+            # GitHub serves this as application/octet-stream, and Windows PowerShell
+            # hands back a Byte[] rather than a string for non-text content types.
+            # Splitting a Byte[] on a newline silently matches nothing, which looked
+            # exactly like "the archive is not listed" when it was.
+            $sums = if ($resp.Content -is [byte[]]) { [Text.Encoding]::UTF8.GetString($resp.Content) }
+                    else { [string]$resp.Content }
+        } catch {
+            $sums = $null
         }
+        if (-not $sums) {
+            Fail "could not download checksums.sha256 for $tag, so $archive cannot be checked.`n  Nothing was installed. Try again, or see https://github.com/$Repo/releases/tag/$tag"
+        }
+        # A line is "<digest>  <name>" or "<digest> *<name>"; releases up to
+        # v1.1.0 named artifacts/<name>/<name>.
+        $expected = $null
+        foreach ($line in ($sums -split "`n")) {
+            $parts = $line.Trim() -split '\s+', 2
+            if ($parts.Count -eq 2 -and $parts[1].TrimStart('*') -match ('(^|/)' + [regex]::Escape($archive) + '$') `
+                    -and $parts[0] -match '^[0-9A-Fa-f]{64}$') {
+                $expected = $parts[0].ToLower()
+                break
+            }
+        }
+        if (-not $expected) {
+            Fail "checksums.sha256 of $tag has no SHA-256 for $archive, so it cannot be checked.`n  Nothing was installed."
+        }
+        $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+        if ($expected -ne $actual) {
+            Fail "checksum mismatch for ${archive}: it is not the file the release published.`n  expected $expected`n  actual   $actual`n  Nothing was installed."
+        }
+        Say "Checksum verified."
     }
 
     Say "Extracting..."

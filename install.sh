@@ -6,6 +6,46 @@ set -e
 REPO="oriclabs/biolang"
 INSTALL_DIR="${BIOLANG_INSTALL_DIR:-/usr/local/bin}"
 
+# The archive's SHA-256 against checksums.sha256 of the same release.
+verify_archive() {
+    if [ "${BIOLANG_INSTALL_NO_VERIFY:-}" = "1" ]; then
+        say "warning: BIOLANG_INSTALL_NO_VERIFY=1, so $ARCHIVE is installed without checking its checksum."
+        return 0
+    fi
+    SUMS_URL="https://github.com/$REPO/releases/download/${LATEST}/checksums.sha256"
+    if ! curl -fsSL "$SUMS_URL" -o "$TMPDIR/checksums.sha256"; then
+        err "could not download checksums.sha256 for ${LATEST}, so $ARCHIVE cannot be checked.
+  Nothing was installed. Try again, or see https://github.com/$REPO/releases/tag/${LATEST}"
+    fi
+    # Releases up to v1.1.0 recorded artifacts/<name>/<name> rather than a
+    # bare filename, so match on the trailing component either way.
+    EXPECTED=$(awk -v a="$ARCHIVE" '$2 ~ ("(^|/|\\*)" a "$") { print tolower($1); exit }' "$TMPDIR/checksums.sha256")
+    case "$EXPECTED" in
+        ????????????????????????????????????????????????????????????????) ;;
+        *) err "checksums.sha256 of ${LATEST} has no SHA-256 for $ARCHIVE, so it cannot be checked.
+  Nothing was installed." ;;
+    esac
+    if command -v sha256sum >/dev/null 2>&1; then
+        ACTUAL=$(sha256sum "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
+    elif command -v shasum >/dev/null 2>&1; then
+        ACTUAL=$(shasum -a 256 "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
+    elif command -v openssl >/dev/null 2>&1; then
+        ACTUAL=$(openssl dgst -sha256 -r "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
+    else
+        err "found no sha256sum, shasum or openssl to check $ARCHIVE with.
+  Nothing was installed. Install one of them, or set BIOLANG_INSTALL_NO_VERIFY=1
+  to install without the check."
+    fi
+    ACTUAL=$(printf '%s' "$ACTUAL" | tr 'A-F' 'a-f')
+    if [ "$EXPECTED" != "$ACTUAL" ]; then
+        err "checksum mismatch for $ARCHIVE: it is not the file the release published.
+  expected $EXPECTED
+  actual   $ACTUAL
+  Nothing was installed."
+    fi
+    say "Checksum verified."
+}
+
 main() {
     need_cmd curl
     need_cmd tar
@@ -55,38 +95,11 @@ main() {
     fi
 
     # Verify against the checksums published with the release. This script is
-    # piped from the internet straight into a shell, so confirming the archive
-    # is the one that was published costs one request and is worth making.
-    # The Windows installer did this from the start; parity here means the docs
-    # can say both verify without qualifying which.
-    SUMS_URL="https://github.com/$REPO/releases/download/${LATEST}/checksums.sha256"
-    if curl -fsSL "$SUMS_URL" -o "$TMPDIR/checksums.sha256" 2>/dev/null; then
-        # Releases up to v1.1.0 recorded artifacts/<name>/<name> rather than a
-        # bare filename, so match on the trailing component either way.
-        EXPECTED=$(awk -v a="$ARCHIVE" '$2 ~ ("(^|/)" a "$") { print $1; exit }' "$TMPDIR/checksums.sha256")
-        if [ -z "$EXPECTED" ]; then
-            say "note: $ARCHIVE is not listed in checksums.sha256; skipping verification."
-        else
-            if command -v sha256sum >/dev/null 2>&1; then
-                ACTUAL=$(sha256sum "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
-            elif command -v shasum >/dev/null 2>&1; then
-                ACTUAL=$(shasum -a 256 "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
-            else
-                ACTUAL=""
-                say "note: no sha256sum or shasum available; skipping verification."
-            fi
-            if [ -n "$ACTUAL" ]; then
-                if [ "$EXPECTED" != "$ACTUAL" ]; then
-                    err "checksum mismatch for $ARCHIVE
-  expected $EXPECTED
-  actual   $ACTUAL"
-                fi
-                say "Checksum verified."
-            fi
-        fi
-    else
-        say "note: checksums.sha256 not published for ${LATEST}; skipping verification."
-    fi
+    # piped from the internet straight into a shell, so an archive that cannot
+    # be checked is not installed: no checksum file, no entry for the archive,
+    # or no tool to compute one all stop here. BIOLANG_INSTALL_NO_VERIFY=1
+    # installs anyway, for whoever decides that for themselves.
+    verify_archive
 
     # Extract
     say "Extracting..."
