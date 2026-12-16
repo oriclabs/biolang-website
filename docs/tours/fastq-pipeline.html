@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FASTQ QC Pipeline: feature tour — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tours/fastq-pipeline"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Feature tours</a><span class="mx-2">/</span>
+        <span class="text-slate-300">FASTQ QC Pipeline</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400">Beginner</span>
+          <span class="text-sm text-slate-500">~25 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">FASTQ QC Pipeline</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Build a complete quality-control pipeline for FASTQ files. You will learn how to
+          read sequencing data, compute quality statistics, filter reads, count k-mers, and
+          generate a summary report.
+        </p>
+
+        <p class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 mb-8 text-sm">The FASTQ QC Pipeline tutorial is now on BioLang Learn, in BioLang and its seven packages, with each program run and checked: <a href="https://learn.biolang.dev/tutorials/fastq-pipeline/">learn.biolang.dev/tutorials/fastq-pipeline</a>. This page keeps the tour of BioLang's features that the old tutorial page gave.</p>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-6 mb-8">
+          <h3 class="text-white font-semibold mb-3">What you will learn</h3>
+          <ul class="space-y-1 text-slate-400 text-sm">
+            <li>Reading FASTQ files with <code>fastq()</code></li>
+            <li>Inspecting read records: sequence, quality scores, headers</li>
+            <li>Computing per-read and per-base quality statistics</li>
+            <li>Filtering reads by quality threshold</li>
+            <li>Counting k-mers for contamination screening</li>
+            <li>Using the pipe operator to build multi-step pipelines</li>
+            <li>Writing filtered output to a new FASTQ file</li>
+          </ul>
+        </div>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="https://github.com/oriclabs/biolang/blob/main/examples/tutorials/fastq-pipeline.bl" class="text-emerald-400 hover:underline">fastq-pipeline.bl</a>
+            and run it with <code class="text-emerald-300">bl run examples/tutorials/fastq-pipeline.bl</code>
+          </div>
+        </div>
+
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Prerequisites</h2>
+        <p>
+          Complete the <a href="hello-genomics.html" class="text-violet-400 hover:underline">Hello Genomics</a>
+          tutorial first. You will also need a sample FASTQ file. BioLang ships with sample data:
+        </p>
+        <pre><code class="language-bash"># Sample data is included in the repository
+ls examples/sample-data/reads.fq
+
+# Or run the quickstart to verify everything works
+bl run examples/quickstart.bl</code></pre>
+        <p>
+          The sample FASTQ file at <code>examples/sample-data/reads.fq</code> contains 8 reads
+          with varying quality scores. For this tutorial, we will use it directly or you can
+          substitute your own FASTQ file.
+        </p>
+
+        <!-- Step 1 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1 — Reading a FASTQ File</h2>
+        <p>
+          Use <code>read_fastq()</code> to load a FASTQ file into a reusable table, or
+          <code>fastq()</code> for a lazy stream (better for large files).
+          Each record contains an id, sequence, and quality scores.
+        </p>
+        <pre><code class="language-biolang"># requires: examples/sample-data/reads.fq in working directory
+# qc.bl — FASTQ quality control pipeline
+
+# read_fastq returns a Table (reusable)
+let reads = read_fastq("examples/sample-data/reads.fq")
+
+# Check how many reads we have
+println("Total reads:", len(reads))
+
+# Look at the first read
+let first = reads[0]
+println(f"ID:       {first.id}")
+println(f"Sequence: {first.seq}")
+println(f"Quality:  {first.quality}")
+println(f"Length:   {first.length}")</code></pre>
+        <pre><code class="language-bash">bl run qc.bl
+# Total reads: 8
+# ID:       SEQ001
+# Sequence: DNA(ATCGATCGATCGTAGC...)
+# Quality:  IIIIIIIIIIIHHHHH...
+# Length:   104</code></pre>
+
+        <!-- Step 2 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Computing Read Statistics</h2>
+        <p>
+          Use <code>read_stats()</code> to compute summary statistics across all reads, including
+          quality scores, GC content, and length distribution.
+        </p>
+        <pre><code class="language-biolang"># Compute read-level statistics using read_stats()
+# read_stats returns a record with total_reads, total_bases, gc_content,
+# length {mean, ...}, quality {mean, per_position, q20_pct, q30_pct},
+# n_content, adapters and duplication_rate
+let stats = read_stats("examples/sample-data/reads.fq")
+
+println(f"Total reads:  {stats.total_reads}")
+println(f"Mean quality: {round(stats.quality.mean, 2)}")
+println(f"Mean length:  {round(stats.length.mean, 1)}")
+println(f"Mean GC:      {round(stats.gc_content, 4)}")
+
+# You can also look at individual reads
+let first = reads[0]
+println(f"Read 1 GC: {gc_content(first.seq)}")
+println(f"Read 1 length: {first.length}")</code></pre>
+
+        <!-- Step 3 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — Exploring Per-Read Metrics</h2>
+        <p>
+          Beyond aggregate statistics, you can compute per-read metrics like GC content
+          using <code>map()</code> and standard stats functions.
+        </p>
+        <pre><code class="language-biolang"># read_stats() computes comprehensive statistics in one call
+let stats = read_stats("examples/sample-data/reads.fq")
+
+println("=== Read Statistics ===")
+println(f"Total reads:  {stats.total_reads}")
+println(f"Mean length:  {round(stats.length.mean, 1)}")
+println(f"Mean quality: {round(stats.quality.mean, 2)}")
+println(f"Mean GC:      {round(stats.gc_content, 4)}")
+println(f"Q20 %:        {round(stats.quality.q20_pct, 1)}")
+println(f"Q30 %:        {round(stats.quality.q30_pct, 1)}")
+
+# You can also compute GC for individual sequences
+let gc_values = map(reads, |r| gc_content(r.seq))
+println(f"GC range: {min(gc_values)} - {max(gc_values)}")</code></pre>
+
+        <!-- Step 4 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — Filtering Reads by Quality</h2>
+        <p>
+          Low-quality reads introduce errors in downstream analysis. Let us filter them out.
+          Steps 4 to 6 use <code>data/reads.fastq</code>, a 40-read sample file you can download from
+          <a href="https://biolang.dev/books/data/reads.fastq" class="text-violet-400 hover:underline">biolang.dev/books/data/reads.fastq</a>.
+          <code>filter_reads</code> and <code>trim_quality</code> read one file and write another.
+        </p>
+        <!-- block-equivalents: fastq-pipeline-filter-reads -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># filter_reads(input_path, output_path, options)
+let result = filter_reads(
+  "data/reads.fastq",
+  "data/reads.filtered.fastq",
+  {
+    min_quality: 20,
+    min_len: 50,
+    max_n: 5,
+    complexity: 0.3
+  }
+)
+
+println(f"Passed filters: {result.passed} of {result.total} reads")
+let clean = read_fastq("data/reads.filtered.fastq")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+import math
+import os
+from collections import Counter
+
+from Bio import SeqIO
+
+
+def dinucleotide_entropy(seq):
+    &quot;&quot;&quot;Shannon entropy of the dinucleotides, over log2(16) = 4, so 0..1.&quot;&quot;&quot;
+    if len(seq) &lt; 2:
+        return 0.0
+    total = len(seq) - 1
+    pairs = Counter(seq[i:i + 2] for i in range(total))
+    entropy = -sum(n / total * math.log2(n / total) for n in pairs.values())
+    return min(entropy / 4.0, 1.0)
+
+
+def filter_reads(path, output, min_quality=20, min_len=36, max_len=500, max_n=5, complexity=0.3):
+    &quot;&quot;&quot;Keep reads by length, N count, mean Phred quality and complexity.&quot;&quot;&quot;
+    total = 0
+    kept = []
+    for read in SeqIO.parse(path, &quot;fastq&quot;):
+        total += 1
+        seq = str(read.seq)
+        qual = read.letter_annotations[&quot;phred_quality&quot;]
+        if not min_len &lt;= len(seq) &lt;= max_len:
+            continue
+        if seq.upper().count(&quot;N&quot;) &gt; max_n:
+            continue
+        if sum(qual) / len(qual) &lt; min_quality:
+            continue
+        if dinucleotide_entropy(seq) &lt; complexity:
+            continue
+        kept.append(read)
+    SeqIO.write(kept, output, &quot;fastq&quot;)
+    return {&quot;total&quot;: total, &quot;passed&quot;: len(kept)}
+
+
+result = filter_reads(
+    &quot;data/reads.fastq&quot;,
+    os.path.join(&quot;data&quot;, &quot;reads.filtered.fastq&quot;),
+    min_quality=20,
+    min_len=50,
+    max_n=5,
+    complexity=0.3,
+)
+
+print(f&quot;Passed filters: {result['passed']} of {result['total']} reads&quot;)
+clean = list(SeqIO.parse(os.path.join(&quot;data&quot;, &quot;reads.filtered.fastq&quot;), &quot;fastq&quot;))</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# Shannon entropy of the dinucleotides, over log2(16) = 4, so 0..1.
+# Every pair is counted, N included, so this does not use dinucleotideFrequency().
+dinucleotide_entropy &lt;- function(seq) {
+  n &lt;- nchar(seq)
+  if (n &lt; 2) return(0)
+  p &lt;- as.numeric(table(substring(seq, 1:(n - 1), 2:n))) / (n - 1)
+  min(-sum(p * log2(p)) / 4, 1)
+}
+
+# Keep reads by length, N count, mean Phred quality and complexity.
+filter_reads &lt;- function(path, output, min_quality = 20, min_len = 36, max_len = 500,
+                         max_n = 5, complexity = 0.3) {
+  reads &lt;- readQualityScaledDNAStringSet(path)
+  mean_q &lt;- mean(as(quality(reads), &quot;IntegerList&quot;))
+  n_count &lt;- as.numeric(letterFrequency(reads, &quot;N&quot;))
+  entropy &lt;- vapply(as.character(reads), dinucleotide_entropy, numeric(1))
+  keep &lt;- width(reads) &gt;= min_len &amp; width(reads) &lt;= max_len &amp; n_count &lt;= max_n &amp;
+    mean_q &gt;= min_quality &amp; entropy &gt;= complexity
+  writeQualityScaledXStringSet(reads[keep], output)
+  list(total = length(reads), passed = sum(keep))
+}
+
+result &lt;- filter_reads(
+  &quot;data/reads.fastq&quot;,
+  file.path(&quot;data&quot;, &quot;reads.filtered.fastq&quot;),
+  min_quality = 20,
+  min_len = 50,
+  max_n = 5,
+  complexity = 0.3
+)
+
+print(paste0(&quot;Passed filters: &quot;, result$passed, &quot; of &quot;, result$total, &quot; reads&quot;))
+clean &lt;- readQualityScaledDNAStringSet(file.path(&quot;data&quot;, &quot;reads.filtered.fastq&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 5 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Trimming Low-Quality Ends</h2>
+        <p>
+          Instead of discarding entire reads, we can trim low-quality bases from the 3' end.
+        </p>
+        <!-- block-equivalents: fastq-pipeline-trim -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># trim_quality(input_path, output_path, threshold) trims the 3' end
+let trim_result = trim_quality(
+  "data/reads.fastq",
+  "data/reads.trimmed.fastq",
+  20
+)
+let trimmed_list = read_fastq(trim_result.output)
+println(f"After trimming: {trim_result.passed_reads} reads")
+
+# Compare stats before and after
+let raw_stats = read_stats("data/reads.fastq")
+let trim_stats = read_stats(trim_result.output)
+println(f"Mean length before: {round(raw_stats.length.mean, 1)}")
+println(f"Mean length after:  {round(trim_stats.length.mean, 1)}")
+
+# Sliding-window trimming can also enforce a minimum length
+let window_result = trim_reads(
+  "data/reads.fastq",
+  "data/reads.window-trimmed.fastq",
+  {quality: 20, min_len: 30, window: 4, cut_front: true, cut_tail: true}
+)
+println(f"After window trimming: {window_result.passed_reads} reads")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+import os
+
+from Bio import SeqIO
+
+
+def trim_quality(path, output, threshold):
+    &quot;&quot;&quot;Cut each read's 3' end back to the last base with quality &gt;= threshold.&quot;&quot;&quot;
+    kept = []
+    for read in SeqIO.parse(path, &quot;fastq&quot;):
+        qual = read.letter_annotations[&quot;phred_quality&quot;]
+        end = len(qual)
+        while end &gt; 0 and qual[end - 1] &lt; threshold:
+            end -= 1
+        if end &gt; 0:
+            kept.append(read[:end])
+    SeqIO.write(kept, output, &quot;fastq&quot;)
+    return {&quot;passed_reads&quot;: len(kept), &quot;output&quot;: output}
+
+
+def sliding_window(qual, window, threshold, cut_front, cut_tail):
+    &quot;&quot;&quot;Where to cut, fastp-style: windows whose mean quality is below threshold go.&quot;&quot;&quot;
+    n = len(qual)
+    if n == 0:
+        return 0, 0
+
+    def mean_of(a, b):
+        return sum(qual[a:b]) / (b - a)
+
+    start, end = 0, n
+    if cut_tail:
+        cut = n
+        if n &gt;= window:
+            for i in range(n - window, -1, -1):
+                if mean_of(i, i + window) &gt;= threshold:
+                    cut = i + window
+                    break
+                cut = i
+        elif mean_of(0, n) &lt; threshold:
+            cut = 0
+        end = cut
+    if cut_front and end &gt; 0:
+        if end &gt;= window:
+            start = next((i for i in range(end - window + 1) if mean_of(i, i + window) &gt;= threshold), end)
+        elif mean_of(0, end) &lt; threshold:
+            start = end
+    return start, end
+
+
+def trim_reads(path, output, quality=20.0, min_len=36, window=4, cut_front=False, cut_tail=True,
+               n_base_limit=5):
+    kept = []
+    for read in SeqIO.parse(path, &quot;fastq&quot;):
+        start, end = sliding_window(read.letter_annotations[&quot;phred_quality&quot;], window, quality,
+                                    cut_front, cut_tail)
+        trimmed = read[start:end]
+        if len(trimmed) &lt; min_len or str(trimmed.seq).upper().count(&quot;N&quot;) &gt; n_base_limit:
+            continue
+        kept.append(trimmed)
+    SeqIO.write(kept, output, &quot;fastq&quot;)
+    return {&quot;passed_reads&quot;: len(kept), &quot;output&quot;: output}
+
+
+def mean_length(path):
+    lengths = [len(read) for read in SeqIO.parse(path, &quot;fastq&quot;)]
+    return sum(lengths) / len(lengths)
+
+
+# trim_quality(input_path, output_path, threshold) trims the 3' end
+trim_result = trim_quality(&quot;data/reads.fastq&quot;, os.path.join(&quot;data&quot;, &quot;reads.trimmed.fastq&quot;), 20)
+trimmed_list = list(SeqIO.parse(trim_result[&quot;output&quot;], &quot;fastq&quot;))
+print(f&quot;After trimming: {trim_result['passed_reads']} reads&quot;)
+
+# Compare stats before and after
+print(f&quot;Mean length before: {round(mean_length('data/reads.fastq'), 1)}&quot;)
+print(f&quot;Mean length after:  {round(mean_length(trim_result['output']), 1)}&quot;)
+
+# Sliding-window trimming can also enforce a minimum length
+window_result = trim_reads(
+    &quot;data/reads.fastq&quot;,
+    os.path.join(&quot;data&quot;, &quot;reads.window-trimmed.fastq&quot;),
+    quality=20, min_len=30, window=4, cut_front=True, cut_tail=True,
+)
+print(f&quot;After window trimming: {window_result['passed_reads']} reads&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# A number written as BioLang writes one: 60.0, not 60
+num &lt;- function(x) if (x == trunc(x)) sprintf(&quot;%.1f&quot;, x) else as.character(x)
+
+phred &lt;- function(reads) as(quality(reads), &quot;IntegerList&quot;)
+
+# Cut each read's 3' end back to the last base with quality &gt;= threshold.
+trim_quality &lt;- function(path, output, threshold) {
+  reads &lt;- readQualityScaledDNAStringSet(path)
+  ends &lt;- vapply(phred(reads), function(q) {
+    good &lt;- which(q &gt;= threshold)
+    if (length(good)) max(good) else 0L
+  }, integer(1))
+  kept &lt;- subseq(reads[ends &gt; 0], start = 1, end = ends[ends &gt; 0])
+  writeQualityScaledXStringSet(kept, output)
+  list(passed_reads = length(kept), output = output)
+}
+
+# Where to cut, fastp-style: windows whose mean quality is below threshold go.
+# Returns 1-based start and end; end &lt; start means nothing is left.
+sliding_window &lt;- function(q, window, threshold, cut_front, cut_tail) {
+  n &lt;- length(q)
+  if (n == 0) return(c(1, 0))
+  mean_of &lt;- function(a, b) mean(q[a:b])
+  start &lt;- 1
+  end &lt;- n
+  if (cut_tail) {
+    cut &lt;- n
+    if (n &gt;= window) {
+      for (i in seq(n - window + 1, 1)) {
+        if (mean_of(i, i + window - 1) &gt;= threshold) {
+          cut &lt;- i + window - 1
+          break
+        }
+        cut &lt;- i - 1
+      }
+    } else if (mean_of(1, n) &lt; threshold) {
+      cut &lt;- 0
+    }
+    end &lt;- cut
+  }
+  if (cut_front &amp;&amp; end &gt; 0) {
+    if (end &gt;= window) {
+      start &lt;- end + 1
+      for (i in seq_len(end - window + 1)) {
+        if (mean_of(i, i + window - 1) &gt;= threshold) {
+          start &lt;- i
+          break
+        }
+      }
+    } else if (mean_of(1, end) &lt; threshold) {
+      start &lt;- end + 1
+    }
+  }
+  c(start, end)
+}
+
+trim_reads &lt;- function(path, output, quality = 20, min_len = 36, window = 4,
+                       cut_front = FALSE, cut_tail = TRUE, n_base_limit = 5) {
+  reads &lt;- readQualityScaledDNAStringSet(path)
+  cuts &lt;- vapply(phred(reads), sliding_window, numeric(2), window = window,
+                 threshold = quality, cut_front = cut_front, cut_tail = cut_tail)
+  width &lt;- pmax(cuts[2, ] - cuts[1, ] + 1, 0)
+  trimmed &lt;- subseq(reads, start = cuts[1, ], width = width)
+  keep &lt;- width &gt;= min_len &amp; as.numeric(letterFrequency(trimmed, &quot;N&quot;)) &lt;= n_base_limit
+  writeQualityScaledXStringSet(trimmed[keep], output)
+  list(passed_reads = sum(keep), output = output)
+}
+
+mean_length &lt;- function(path) mean(fastq.seqlengths(path))
+
+# trim_quality(input_path, output_path, threshold) trims the 3' end
+trim_result &lt;- trim_quality(&quot;data/reads.fastq&quot;, file.path(&quot;data&quot;, &quot;reads.trimmed.fastq&quot;), 20)
+trimmed_list &lt;- readQualityScaledDNAStringSet(trim_result$output)
+print(paste0(&quot;After trimming: &quot;, trim_result$passed_reads, &quot; reads&quot;))
+
+# Compare stats before and after
+print(paste0(&quot;Mean length before: &quot;, num(round(mean_length(&quot;data/reads.fastq&quot;), 1))))
+print(paste0(&quot;Mean length after:  &quot;, num(round(mean_length(trim_result$output), 1))))
+
+# Sliding-window trimming can also enforce a minimum length
+window_result &lt;- trim_reads(
+  &quot;data/reads.fastq&quot;,
+  file.path(&quot;data&quot;, &quot;reads.window-trimmed.fastq&quot;),
+  quality = 20, min_len = 30, window = 4, cut_front = TRUE, cut_tail = TRUE
+)
+print(paste0(&quot;After window trimming: &quot;, window_result$passed_reads, &quot; reads&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 6 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — K-mer Counting</h2>
+        <p>
+          K-mer profiles help detect contamination, adapter sequences, and biased composition.
+          <code>kmer_count</code> accepts lists, tables, and streams directly — no need to extract sequences manually.
+          It counts canonical k-mers: a k-mer and its reverse complement are counted together, under
+          whichever sorts first.
+        </p>
+        <pre><code class="language-biolang"># Count k-mers across all trimmed reads
+# kmer_count returns a Table sorted by count (descending)
+let k = 5
+let kmer_counts = kmer_count(trimmed_list, k)
+println(f"\n=== Top {k}-mers ===")
+kmer_counts |> head(10) |> println()
+
+# You can also get k-mers for a single sequence
+let first_kmers = kmers(trimmed_list[0].seq, k)
+println(f"K-mers in first read: {len(first_kmers)}")
+
+# Check for adapter contamination
+let detected = detect_adapters("data/reads.fastq")
+println("Detected adapters:")
+println(detected)</code></pre>
+
+        <div class="rounded-xl border border-amber-500/30 bg-amber-500/5 p-5 my-6">
+          <h4 class="text-amber-400 font-semibold mb-2">K-mer Memory Options</h4>
+          <p class="text-slate-400 text-sm">
+            For large FASTQ files, memory depends on how many distinct k-mers there are:
+          </p>
+          <ul class="text-slate-400 text-sm mt-2 space-y-1">
+            <li><strong>Default:</strong> Counts every distinct k-mer in memory, each packed into a 64-bit integer: about 50 bytes per distinct k-mer at its peak, so 2 million distinct 21-mers add roughly 100&nbsp;MB.</li>
+            <li><strong>Top-N:</strong> <code>kmer_count(reads, 21, 100)</code> — returns only the top 100; counting memory is the same</li>
+            <li><strong>Streaming:</strong> <code>fastq("data/reads.fastq") |> kmer_count(21)</code> — reads never loaded into memory</li>
+          </ul>
+          <p class="text-slate-500 text-xs mt-2">
+            Results are always sorted by count descending — no <code>sort_by</code> needed after <code>kmer_count</code>.
+          </p>
+        </div>
+
+        <!-- Step 7 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Building the Complete Pipeline</h2>
+        <p>
+          Now let us combine everything into a single pipeline using the pipe operator.
+        </p>
+        <pre><code class="language-biolang"># requires: examples/sample-data/reads.fq in working directory
+# fastq_qc.bl — complete FASTQ QC pipeline
+
+fn run_qc(input_path, output_path) {
+  println(f"Reading {input_path}...")
+  # Trim and filter in one file-to-file pass
+  let trimming = trim_reads(input_path, output_path, {
+    quality: 25,
+    min_len: 50,
+    window: 4,
+    cut_front: true,
+    cut_tail: true
+  })
+  let clean = read_fastq(output_path)
+
+  # Compute stats on both raw and clean
+  let raw_stats = read_stats(input_path)
+  let clean_stats = read_stats(output_path)
+
+  # Print comparison
+  println("\n=== QC Report ===")
+  println("                  Raw        Clean")
+  println(f"Reads:        {raw_stats.total_reads}     {clean_stats.total_reads}")
+  println(f"Mean length:  {round(raw_stats.length.mean, 1)}  {round(clean_stats.length.mean, 1)}")
+  println(f"Mean quality: {round(raw_stats.quality.mean, 2)}     {round(clean_stats.quality.mean, 2)}")
+  println(f"Mean GC:      {round(raw_stats.gc_content, 4)}   {round(clean_stats.gc_content, 4)}")
+  println(f"Q30 %:        {round(raw_stats.quality.q30_pct, 1)}      {round(clean_stats.quality.q30_pct, 1)}")
+
+  println(f"\nWrote {trimming.passed_reads} clean reads to {output_path}")
+}
+
+# Run the pipeline
+run_qc("examples/sample-data/reads.fq", "examples/sample-data/reads_clean.fq")</code></pre>
+
+        <!-- Step 8 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8 — Generating a Summary Report</h2>
+        <p>
+          Build a comparison table of raw vs clean statistics and export it as CSV.
+        </p>
+        <pre><code class="language-biolang"># requires: examples/sample-data/reads.fq, and reads_clean.fq from Step 7
+# Generate a summary table comparing raw vs clean reads
+let raw_stats = read_stats("examples/sample-data/reads.fq")
+let clean_stats = read_stats("examples/sample-data/reads_clean.fq")
+
+# Build a comparison table
+let labels = ["count", "mean_length", "mean_quality", "gc_content", "q20_pct", "q30_pct"]
+let raw_vals = [raw_stats.total_reads, round(raw_stats.length.mean, 1),
+                round(raw_stats.quality.mean, 2), round(raw_stats.gc_content, 4),
+                round(raw_stats.quality.q20_pct, 1), round(raw_stats.quality.q30_pct, 1)]
+let clean_vals = [clean_stats.total_reads, round(clean_stats.length.mean, 1),
+                  round(clean_stats.quality.mean, 2), round(clean_stats.gc_content, 4),
+                  round(clean_stats.quality.q20_pct, 1), round(clean_stats.quality.q30_pct, 1)]
+
+let summary = table(map(
+  [0, 1, 2, 3, 4, 5],
+  |i| {metric: labels[i], raw: raw_vals[i], clean: clean_vals[i]}
+))
+
+println(summary)
+write_csv(summary, "examples/qc_summary.csv")
+println("Summary saved to examples/qc_summary.csv")</code></pre>
+        <pre><code class="language-bash">bl run fastq_qc.bl
+# Reading examples/sample-data/reads.fq...
+#
+# === QC Report ===
+#                   Raw        Clean
+# Reads:        8     8
+# Mean length:  104.5  95.0
+# ...
+# Wrote 8 clean reads to examples/sample-data/reads_clean.fq</code></pre>
+
+        <!-- Tips -->
+        <div class="rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Tips</h3>
+          <ul class="space-y-1 text-slate-400 text-sm">
+            <li>For large files, use <code>fastq()</code> (stream) instead of <code>read_fastq()</code> (table) to process reads in constant memory. See the <a href="streaming.html" class="text-cyan-400 hover:underline">Streaming tutorial</a>.</li>
+            <li>The pipe operator <code>|&gt;</code> lets you build readable pipelines. Each step receives the output of the previous step.</li>
+            <li>Use <code>:time &lt;expression&gt;</code> in the BioLang REPL to measure an expensive expression.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-6">
+          <h3 class="text-white font-semibold mb-2">Next Steps</h3>
+          <p class="text-slate-400 text-sm">
+            Learn how to work with structured tabular data in the
+            <a href="tables.html" class="text-violet-400 hover:underline">Working with Tables</a> tutorial.
+          </p>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="hello-genomics.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Hello Genomics</a>
+        <a href="tables.html" class="text-violet-400 hover:text-violet-300 text-sm">Working with Tables &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>

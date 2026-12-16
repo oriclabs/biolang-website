@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Streaming Large Files: feature tour — BioLang</title>
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="tours/streaming"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Feature tours</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Streaming Large Files</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+
+        <div class="flex items-center gap-3 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-400/20 text-cyan-400">Intermediate</span>
+          <span class="text-sm text-slate-500">~25 minutes</span>
+        </div>
+
+        <h1 class="text-4xl font-bold text-white mb-4">Streaming Large Files</h1>
+        <p class="text-lg text-slate-400 mb-8">
+          Real bioinformatics datasets can be tens or hundreds of gigabytes. BioLang's
+          streaming API lets you process files of any size in constant memory, using lazy
+          evaluation and parallel execution.
+        </p>
+
+        <p class="rounded-xl border border-slate-800 bg-slate-900/40 p-4 mb-8 text-sm">The Streaming Large Files tutorial is now on BioLang Learn, in BioLang and its seven packages, with each program run and checked: <a href="https://learn.biolang.dev/tutorials/streaming/">learn.biolang.dev/tutorials/streaming</a>. This page keeps the tour of BioLang's features that the old tutorial page gave.</p>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-900/40 p-6 mb-8">
+          <h3 class="text-white font-semibold mb-3">What you will learn</h3>
+          <ul class="space-y-1 text-slate-400 text-sm">
+            <li>The difference between eager (<code>read_fastq</code>) and lazy (<code>fastq</code>) APIs</li>
+            <li>Chaining stream operations: map, filter, flat_map, take</li>
+            <li>Parallel processing with <code>par_map</code></li>
+            <li>Aggregation with <code>reduce</code> for single-pass statistics</li>
+            <li>Streaming BAM, VCF, BED, and FASTA files</li>
+          </ul>
+        </div>
+
+        <!-- Run this tutorial -->
+        <div class="rounded-xl border border-emerald-800/50 bg-emerald-900/20 p-4 mb-8 flex items-start gap-3">
+          <svg class="w-5 h-5 text-emerald-400 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <div class="text-sm text-emerald-300/90">
+            <strong>Run this tutorial:</strong> Download
+            <a href="https://github.com/oriclabs/biolang/blob/main/examples/tutorials/streaming.bl" class="text-emerald-400 hover:underline">streaming.bl</a>
+            and run it with <code class="text-emerald-300">bl run examples/tutorials/streaming.bl</code>
+          </div>
+        </div>
+
+        <!-- Step 1 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 1 — Eager vs Lazy Loading</h2>
+        <p>
+          The <code>read_fastq()</code> function loads an entire file into a table in memory. For small
+          files this is fine, but for a 50 GB FASTQ you would run out of RAM. The
+          <code>fastq()</code> function returns a lazy <code>Stream</code> that yields
+          records one at a time in constant memory.
+        </p>
+        <pre><code class="language-biolang"># Table: loads everything into memory (reusable)
+# let reads = read_fastq("data/reads.fastq")  # BAD: 50 GB in RAM
+
+# Stream: constant memory regardless of file size
+let stream = fastq("data/reads.fastq")
+
+println(type(stream))  # Stream
+
+# Nothing has been read yet. The file is opened, but records are
+# only read when you consume the stream.</code></pre>
+
+        <!-- Step 2 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 2 — Consuming a Stream</h2>
+        <p>
+          Each FASTQ stream record is a Record with fields:
+          <code>id</code>, <code>description</code>, <code>seq</code> (DNA),
+          <code>length</code> (Int), and <code>quality</code> (String).
+        </p>
+        <!-- block-equivalents: streaming-count -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Count reads without loading them all
+let n = fastq("data/reads.fastq")
+  |> count()
+
+println(f"Total reads: {n}")  # counted one by one, constant memory
+
+# Take the first N records: take reads only those records and returns a List
+let first_100 = fastq("data/reads.fastq")
+  |> take(100)
+
+println(f"First 100 reads loaded, {len(first_100)} records")
+
+# `drop` needs a List, not a Stream. Bound memory with `take` first.
+let slice = fastq("data/reads.fastq")
+  |> take(1100)
+  |> drop(1000)
+  |> take(100)
+
+# Iterate manually with for
+let total_bases = 0
+for read in fastq("data/reads.fastq") {
+  total_bases = total_bases + read.length
+}
+println(f"Total bases: {total_bases}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from itertools import islice
+
+from Bio import SeqIO
+
+# SeqIO.parse reads one record at a time, so memory stays constant
+n = sum(1 for _ in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;))
+
+print(f&quot;Total reads: {n}&quot;)
+
+# Take the first N records
+first_100 = list(islice(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 100))
+
+print(f&quot;First 100 reads loaded, {len(first_100)} records&quot;)
+
+# Skip 1000 records and keep the next 100
+batch = list(islice(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 1000, 1100))
+
+# Iterate manually with for
+total_bases = 0
+for read in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;):
+    total_bases = total_bases + len(read)
+print(f&quot;Total bases: {total_bases}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# fastq.geometry() scans the file without keeping the reads: c(records, width)
+n &lt;- fastq.geometry(&quot;data/reads.fastq&quot;)[1]
+
+print(paste0(&quot;Total reads: &quot;, n))
+
+# Take the first N records
+first_100 &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;, nrec = 100)
+
+print(paste0(&quot;First 100 reads loaded, &quot;, length(first_100), &quot; records&quot;))
+
+# Skip 1000 records and keep the next 100
+batch &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;, nrec = 100, skip = 1000)
+
+# The read lengths, scanned the same way
+total_bases &lt;- sum(fastq.seqlengths(&quot;data/reads.fastq&quot;))
+print(paste0(&quot;Total bases: &quot;, total_bases))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 3 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 3 — Stream Transformations</h2>
+        <p>
+          Streams support the same <code>map</code>, <code>filter</code>, and <code>flat_map</code>
+          operations as lists, but they execute lazily.
+        </p>
+        <!-- block-equivalents: streaming-filter -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Filter and transform in a single pass through the file
+let gc_values = fastq("data/reads.fastq")
+  |> filter(|r| r.length >= 50)
+  |> map(|r| gc_content(r.seq))
+  |> collect()
+
+println(f"GC values for long reads: {len(gc_values)}")
+println(f"Mean GC: {round(mean(gc_values), 4)}")
+
+# Chain multiple filters
+let clean = fastq("data/reads.fastq")
+  |> filter(|r| r.length >= 50)             # minimum length
+  |> filter(|r| gc_content(r.seq) > 0.2)    # GC content check
+  |> filter(|r| gc_content(r.seq) &lt; 0.8)    # not too GC-rich
+  |> collect()
+
+println(f"Clean reads: {len(clean)}")
+
+# For full quality trimming and filtering, use the file-level builtins:
+# trim_quality(input_path, output_path, threshold)
+# filter_reads(input_path, output_path, {min_len: 50, min_quality: 25})
+# trim_reads(input_path, output_path, {quality: 20, min_len: 36, cut_front: true, cut_tail: true})</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# Filter and transform in a single pass through the file
+gc_values = [
+    gc_fraction(r.seq)
+    for r in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;)
+    if len(r) &gt;= 50
+]
+
+print(f&quot;GC values for long reads: {len(gc_values)}&quot;)
+print(f&quot;Mean GC: {round(sum(gc_values) / len(gc_values), 4)}&quot;)
+
+# Chain multiple filters
+clean = [
+    r for r in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;)
+    if len(r) &gt;= 50                      # minimum length
+    and gc_fraction(r.seq) &gt; 0.2         # GC content check
+    and gc_fraction(r.seq) &lt; 0.8         # not too GC-rich
+]
+
+print(f&quot;Clean reads: {len(clean)}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# GC over the known bases, as gc_content() and gc_fraction() count it
+gc_of &lt;- function(reads) as.numeric(letterFrequency(reads, &quot;GC&quot;) / letterFrequency(reads, &quot;ACGT&quot;))
+
+reads &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)
+
+long &lt;- reads[width(reads) &gt;= 50]
+gc_values &lt;- gc_of(long)
+
+print(paste0(&quot;GC values for long reads: &quot;, length(gc_values)))
+print(paste0(&quot;Mean GC: &quot;, round(mean(gc_values), 4)))
+
+# Chain multiple filters
+gc &lt;- gc_of(reads)
+clean &lt;- reads[width(reads) &gt;= 50 &amp; gc &gt; 0.2 &amp; gc &lt; 0.8]
+
+print(paste0(&quot;Clean reads: &quot;, length(clean)))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 4 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 4 — Aggregation on Streams</h2>
+        <p>
+          Use <code>reduce</code> with an initial value to compute statistics in a single pass.
+          This is equivalent to a fold — the accumulator is threaded through each record.
+        </p>
+        <!-- block-equivalents: streaming-reduce -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Compute statistics in a single pass using reduce with initial value
+let stats = fastq("data/reads.fastq")
+  |> reduce(|acc, read| {
+    {
+      n:           acc.n + 1,
+      total_bases: acc.total_bases + read.length,
+      total_gc:    acc.total_gc + gc_content(read.seq),
+    }
+  }, { n: 0, total_bases: 0, total_gc: 0.0 })
+
+println(f"Reads:       {stats.n}")
+println(f"Total bases: {stats.total_bases}")
+println(f"Mean GC:     {round(stats.total_gc / stats.n, 4)}")
+
+# Collect GC values and summarize
+let gc_list = fastq("data/reads.fastq")
+  |> map(|r| gc_content(r.seq))
+  |> collect()
+
+println(f"Mean GC: {round(mean(gc_list), 4)}")
+println(f"GC range: {min(gc_list)} - {max(gc_list)}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from functools import reduce
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# Compute statistics in a single pass using reduce with an initial value
+stats = reduce(
+    lambda acc, read: {
+        &quot;n&quot;: acc[&quot;n&quot;] + 1,
+        &quot;total_bases&quot;: acc[&quot;total_bases&quot;] + len(read),
+        &quot;total_gc&quot;: acc[&quot;total_gc&quot;] + gc_fraction(read.seq),
+    },
+    SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;),
+    {&quot;n&quot;: 0, &quot;total_bases&quot;: 0, &quot;total_gc&quot;: 0.0},
+)
+
+print(f&quot;Reads:       {stats['n']}&quot;)
+print(f&quot;Total bases: {stats['total_bases']}&quot;)
+print(f&quot;Mean GC:     {round(stats['total_gc'] / stats['n'], 4)}&quot;)
+
+# Collect GC values and summarize
+gc_list = [gc_fraction(r.seq) for r in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;)]
+
+print(f&quot;Mean GC: {round(sum(gc_list) / len(gc_list), 4)}&quot;)
+print(f&quot;GC range: {min(gc_list)} - {max(gc_list)}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# A number written as BioLang and Python write it: the shortest digits that
+# read back as the same double
+num &lt;- function(x) {
+  if (x == trunc(x)) return(sprintf(&quot;%.1f&quot;, x))
+  for (d in 15:17) {
+    s &lt;- sprintf(&quot;%.*g&quot;, d, x)
+    if (as.numeric(s) == x) return(s)
+  }
+}
+
+# GC over the known bases, as gc_content() and gc_fraction() count it
+gc_of &lt;- function(reads) as.numeric(letterFrequency(reads, &quot;GC&quot;) / letterFrequency(reads, &quot;ACGT&quot;))
+
+reads &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)
+
+# Compute statistics in one pass using Reduce with an initial value
+stats &lt;- Reduce(
+  function(acc, read) list(
+    n           = acc$n + 1,
+    total_bases = acc$total_bases + length(read),
+    total_gc    = acc$total_gc + gc_of(read)
+  ),
+  as.list(reads),
+  list(n = 0, total_bases = 0, total_gc = 0.0)
+)
+
+print(paste0(&quot;Reads:       &quot;, stats$n))
+print(paste0(&quot;Total bases: &quot;, stats$total_bases))
+print(paste0(&quot;Mean GC:     &quot;, round(stats$total_gc / stats$n, 4)))
+
+# Collect GC values and summarize
+gc_list &lt;- gc_of(reads)
+
+print(paste0(&quot;Mean GC: &quot;, round(mean(gc_list), 4)))
+print(paste0(&quot;GC range: &quot;, num(min(gc_list)), &quot; - &quot;, num(max(gc_list))))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 5 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 5 — Parallel Processing with par_map</h2>
+        <p>
+          For CPU-intensive operations, <code>par_map</code> distributes a bounded List
+          across multiple threads. Materialize a manageable batch before calling it.
+        </p>
+        <!-- block-equivalents: streaming-par-map -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Process a bounded batch in parallel (default: number of CPU cores)
+let results = fastq("data/reads.fastq")
+  |> take(10_000)
+  |> collect()
+  |> par_map(|read| {
+    # Each read is processed independently on a worker thread
+    let gc = gc_content(read.seq)
+    let k = kmers(read.seq, 5)
+    { id: read.id, gc: gc, len: read.length, kmer_count: len(k) }
+  })
+  |> filter(|r| r.gc > 0.3)
+  |> collect()
+
+println(f"Processed {len(results)} reads in parallel")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from concurrent.futures import ThreadPoolExecutor
+from itertools import islice
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+
+def process(read):
+    # Each read is processed independently on a worker thread
+    gc = gc_fraction(read.seq)
+    seq = str(read.seq)
+    k = [seq[i:i + 5] for i in range(len(seq) - 5 + 1)]
+    return {&quot;id&quot;: read.id, &quot;gc&quot;: gc, &quot;len&quot;: len(read), &quot;kmer_count&quot;: len(k)}
+
+
+# Process a bounded batch in parallel (default: a worker per CPU core, and some)
+batch = list(islice(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 10_000))
+with ThreadPoolExecutor() as pool:
+    results = [r for r in pool.map(process, batch) if r[&quot;gc&quot;] &gt; 0.3]
+
+print(f&quot;Processed {len(results)} reads in parallel&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# Process a bounded batch. On Linux and macOS parallel::mclapply() runs this
+# on several cores; it cannot fork on Windows, so this uses lapply().
+reads &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;, nrec = 10000)
+
+results &lt;- lapply(seq_along(reads), function(i) {
+  read &lt;- reads[[i]]
+  gc &lt;- as.numeric(letterFrequency(read, &quot;GC&quot;) / letterFrequency(read, &quot;ACGT&quot;))
+  s &lt;- as.character(read)
+  k &lt;- substring(s, 1:(nchar(s) - 4), 5:nchar(s))
+  list(id = names(reads)[i], gc = gc, len = length(read), kmer_count = length(k))
+})
+results &lt;- Filter(function(r) r$gc &gt; 0.3, results)
+
+print(paste0(&quot;Processed &quot;, length(results), &quot; reads in parallel&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <p>The same pattern works for BAM, but requires a local BAM file:</p>
+        <pre><code class="language-biolang"># requires: huge.bam in working directory
+# Parallel BAM processing
+# bam() yields records with the SAM fields; read the FLAG bits directly
+# (4 = unmapped, 1 = paired)
+let bam_batch = bam("huge.bam")
+  |> take(10_000)
+
+let bam_stats = bam_batch
+  |> par_map(|record| {
+    {
+      mapped:  (record.flag &amp; 4) == 0,
+      qual:    record.mapq,
+      paired:  (record.flag &amp; 1) != 0,
+    }
+  })
+  |> reduce(|acc, r| {
+    {
+      mapped:   acc.mapped + if r.mapped { 1 } else { 0 },
+      unmapped: acc.unmapped + if not r.mapped { 1 } else { 0 },
+      paired:   acc.paired + if r.paired { 1 } else { 0 },
+    }
+  }, { mapped: 0, unmapped: 0, paired: 0 })
+
+println(f"Mapped: {bam_stats.mapped}, Unmapped: {bam_stats.unmapped}")</code></pre>
+
+        <!-- Step 6 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 6 — Chunked Processing</h2>
+        <p>
+          Use <code>stream_chunks</code> to break a stream into batches for
+          periodic reporting or batch operations.
+        </p>
+        <!-- block-equivalents: streaming-chunks -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Process in chunks of 10,000 records; each chunk is a List,
+# and only one chunk is held in memory at a time
+for chunk in fastq("data/reads.fastq") |> stream_chunks(10_000) {
+  let gc_vals = chunk |> map(|r| gc_content(r.seq))
+  println(f"Chunk: {len(chunk)} reads, mean GC {round(mean(gc_vals), 3)}")
+}
+
+# Count with periodic progress
+let total = 0
+for chunk in fastq("data/reads.fastq") |> stream_chunks(50_000) {
+  total = total + len(chunk)
+  println(f"Processed {total} reads...")
+}
+println(f"Done. Total: {total} reads")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from itertools import batched
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# Process in chunks of 10,000 records; each chunk is a tuple, and batched
+# reads the next one only when the loop asks, so one chunk is held at a time
+for chunk in batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 10_000):
+    gc_vals = [gc_fraction(r.seq) for r in chunk]
+    print(f&quot;Chunk: {len(chunk)} reads, mean GC {round(sum(gc_vals) / len(gc_vals), 3)}&quot;)
+
+# Count with periodic progress
+total = 0
+for chunk in batched(SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;), 50_000):
+    total = total + len(chunk)
+    print(f&quot;Processed {total} reads...&quot;)
+print(f&quot;Done. Total: {total} reads&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+# GC over the known bases, as gc_content() and gc_fraction() count it
+gc_of &lt;- function(reads) as.numeric(letterFrequency(reads, &quot;GC&quot;) / letterFrequency(reads, &quot;ACGT&quot;))
+
+# Call f on each chunk of a FASTQ file, holding one chunk at a time; each
+# read skips the records already seen, so the file is rescanned from the start
+for_each_chunk &lt;- function(path, size, f) {
+  done &lt;- 0
+  repeat {
+    chunk &lt;- readQualityScaledDNAStringSet(path, nrec = size, skip = done)
+    if (length(chunk) == 0) break
+    f(chunk)
+    done &lt;- done + length(chunk)
+  }
+}
+
+# Process in chunks of 10,000 records
+for_each_chunk(&quot;data/reads.fastq&quot;, 10000, function(chunk) {
+  gc_vals &lt;- gc_of(chunk)
+  cat(paste0(&quot;Chunk: &quot;, length(chunk), &quot; reads, mean GC &quot;, round(mean(gc_vals), 3)), &quot;\n&quot;, sep = &quot;&quot;)
+})
+
+# Count with periodic progress
+total &lt;- 0
+for_each_chunk(&quot;data/reads.fastq&quot;, 50000, function(chunk) {
+  total &lt;&lt;- total + length(chunk)
+  cat(paste0(&quot;Processed &quot;, total, &quot; reads...&quot;), &quot;\n&quot;, sep = &quot;&quot;)
+})
+print(paste0(&quot;Done. Total: &quot;, total, &quot; reads&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 7 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 7 — Logging During a Stream</h2>
+        <p>
+          A mapping function can log an element and then return it unchanged before
+          the next transformation. The separate <code>tee(value, path)</code> builtin
+          writes text to a file; it is not a stream callback.
+        </p>
+        <!-- block-equivalents: streaming-log -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># Log and forward each read
+let results = fastq("data/reads.fastq")
+  |> filter(|r| r.length >= 100)
+  |> map(|r| {
+    println(f"Processing read {r.id}")
+    r
+  })
+  |> map(|r| gc_content(r.seq))
+  |> collect()
+
+println(f"Computed GC for {len(results)} reads")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;reads.fastq&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+
+# Log and forward each read
+def log(read):
+    print(f&quot;Processing read {read.id}&quot;)
+    return read
+
+
+long_reads = (r for r in SeqIO.parse(&quot;data/reads.fastq&quot;, &quot;fastq&quot;) if len(r) &gt;= 100)
+results = [gc_fraction(r.seq) for r in map(log, long_reads)]
+
+print(f&quot;Computed GC for {len(results)} reads&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;reads.fastq&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+library(Biostrings)
+
+reads &lt;- readQualityScaledDNAStringSet(&quot;data/reads.fastq&quot;)
+long_reads &lt;- reads[width(reads) &gt;= 100]
+
+# Log and forward each read
+for (id in names(long_reads)) cat(&quot;Processing read &quot;, id, &quot;\n&quot;, sep = &quot;&quot;)
+results &lt;- as.numeric(letterFrequency(long_reads, &quot;GC&quot;) / letterFrequency(long_reads, &quot;ACGT&quot;))
+
+print(paste0(&quot;Computed GC for &quot;, length(results), &quot; reads&quot;))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 8 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 8 — Streaming Other Formats</h2>
+        <p>
+          BioLang's short format readers return streams by default. Use the same
+          <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>collect</code>
+          pipeline on any format.
+        </p>
+        <pre><code class="language-biolang"># requires: alignments.bam in working directory
+# Stream BAM files
+# BAM records have fields: qname, flag, rname, pos, mapq, cigar,
+# rnext, pnext, tlen, seq, qual. FLAG bit 4 marks an unmapped read.
+let mapped_count = bam("alignments.bam")
+  |> filter(|r| (r.flag &amp; 4) == 0 and r.mapq >= 20)
+  |> count()
+
+println(f"High-quality mapped reads: {mapped_count}")</code></pre>
+
+        <p>The remaining formats use the small tutorial fixtures:</p>
+        <!-- block-equivalents: streaming-formats -->
+        <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
+          <div class="code-tab-pane" data-lang="BioLang">
+            <pre><code class="language-biolang"># requires: data/variants.vcf, data/sequences.fasta, data/regions.bed
+# Stream VCF files
+# VCF records have fields: chrom, pos, id, ref, alt, qual, filter, info
+let pass_count = vcf("data/variants.vcf")
+  |> filter(|v| v.filter == "PASS")
+  |> count()
+
+println(f"PASS variants: {pass_count}")
+
+# Stream FASTA files (for large reference genomes)
+let gc_per_chrom = fasta("data/sequences.fasta")
+  |> map(|record| {
+    { name: record.id, gc: gc_content(record.seq) }
+  })
+  |> collect()
+
+for entry in gc_per_chrom {
+  println(f"{entry.name}: GC = {round(entry.gc, 4)}")
+}
+
+# Stream a BED file
+# BED records have fields: chrom, start, end, name, score, strand
+let total_bases_covered = bed("data/regions.bed")
+  |> map(|r| r.end - r.start)
+  |> collect()
+  |> sum()
+
+println(f"Total bases in BED regions: {total_bases_covered}")</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="BioPython">
+            <pre><code class="language-python"># The example files, from biolang.dev, unless they are already here.
+import os, urllib.request
+os.makedirs(&quot;data&quot;, exist_ok=True)
+for name in [&quot;variants.vcf&quot;, &quot;sequences.fasta&quot;, &quot;regions.bed&quot;]:
+    if not os.path.exists(f&quot;data/{name}&quot;):
+        request = urllib.request.Request(f&quot;https://biolang.dev/books/data/{name}&quot;, headers={&quot;User-Agent&quot;: &quot;biolang-docs&quot;})
+        with urllib.request.urlopen(request) as response, open(f&quot;data/{name}&quot;, &quot;wb&quot;) as out:
+            out.write(response.read())
+
+from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+
+# Stream VCF files. BioPython has no VCF reader: FILTER is the 7th column.
+with open(&quot;data/variants.vcf&quot;) as vcf:
+    pass_count = sum(
+        1 for line in vcf
+        if not line.startswith(&quot;#&quot;) and line.rstrip(&quot;\n&quot;).split(&quot;\t&quot;)[6] == &quot;PASS&quot;
+    )
+
+print(f&quot;PASS variants: {pass_count}&quot;)
+
+# Stream FASTA files (for large reference genomes)
+gc_per_chrom = [
+    {&quot;name&quot;: record.id, &quot;gc&quot;: gc_fraction(record.seq)}
+    for record in SeqIO.parse(&quot;data/sequences.fasta&quot;, &quot;fasta&quot;)
+]
+
+for entry in gc_per_chrom:
+    print(f&quot;{entry['name']}: GC = {round(entry['gc'], 4)}&quot;)
+
+# Stream a BED file: 0-based starts and exclusive ends, so end - start is the length
+with open(&quot;data/regions.bed&quot;) as bed:
+    rows = [line.split(&quot;\t&quot;) for line in bed if line.strip() and not line.startswith((&quot;#&quot;, &quot;track&quot;))]
+total_bases_covered = sum(int(row[2]) - int(row[1]) for row in rows)
+
+print(f&quot;Total bases in BED regions: {total_bases_covered}&quot;)</code></pre>
+          </div>
+          <div class="code-tab-pane" data-lang="Bioconductor">
+            <pre><code class="language-r"># The example files, from biolang.dev, unless they are already here.
+dir.create(&quot;data&quot;, showWarnings = FALSE)
+for (name in c(&quot;variants.vcf&quot;, &quot;sequences.fasta&quot;, &quot;regions.bed&quot;)) {
+  if (!file.exists(file.path(&quot;data&quot;, name))) {
+    download.file(paste0(&quot;https://biolang.dev/books/data/&quot;, name), file.path(&quot;data&quot;, name), mode = &quot;wb&quot;, quiet = TRUE)
+  }
+}
+
+suppressPackageStartupMessages({
+  library(VariantAnnotation)
+  library(rtracklayer)
+})
+
+# Count the PASS variants
+vcf &lt;- readVcf(&quot;data/variants.vcf&quot;)
+pass_count &lt;- sum(fixed(vcf)$FILTER == &quot;PASS&quot;)
+
+print(paste0(&quot;PASS variants: &quot;, pass_count))
+
+# GC content of each FASTA record, over the known bases
+records &lt;- readDNAStringSet(&quot;data/sequences.fasta&quot;)
+names &lt;- sub(&quot; .*&quot;, &quot;&quot;, names(records))
+gc &lt;- as.numeric(letterFrequency(records, &quot;GC&quot;) / letterFrequency(records, &quot;ACGT&quot;))
+
+for (i in seq_along(records)) {
+  cat(names[i], &quot;: GC = &quot;, round(gc[i], 4), &quot;\n&quot;, sep = &quot;&quot;)
+}
+
+# rtracklayer reads BED as 1-based ranges, so width() is the length
+total_bases_covered &lt;- sum(width(import(&quot;data/regions.bed&quot;, format = &quot;bed&quot;)))
+
+print(paste0(&quot;Total bases in BED regions: &quot;, total_bases_covered))</code></pre>
+          </div>
+        </div>
+        <!-- /block-equivalents -->
+
+        <!-- Step 9 -->
+        <h2 class="text-2xl font-semibold text-white mt-10 mb-4">Step 9 — Complete Streaming Pipeline</h2>
+        <pre><code class="language-biolang"># streaming_qc.bl — production FASTQ QC with streaming
+
+fn stream_qc(input, output, report_path) {
+  println(f"Starting streaming QC on {input}...")
+
+  # Pass 1: compute stats (single pass, constant memory)
+  let raw_stats = fastq(input)
+    |> reduce(|acc, r| {
+      let gc = gc_content(r.seq)
+      {
+        n:        acc.n + 1,
+        bases:    acc.bases + r.length,
+        gc_sum:   acc.gc_sum + gc,
+        min_len:  min(acc.min_len, r.length),
+        max_len:  max(acc.max_len, r.length),
+      }
+    }, { n: 0, bases: 0, gc_sum: 0.0, min_len: 999999, max_len: 0 })
+
+  println(f"Raw: {raw_stats.n} reads, {raw_stats.bases} bases")
+
+  # Pass 2: trim to an intermediate file, then filter to the requested output
+  let trimmed = temp_file()
+  trim_quality(input, trimmed, 20)
+  filter_reads(trimmed, output, { min_len: 50, min_quality: 25 })
+  remove(trimmed)
+
+  # Count clean reads
+  let clean_count = fastq(output) |> count()
+  let pass_rate = round(clean_count * 100.0 / raw_stats.n, 1)
+  println(f"Clean: {clean_count} reads ({pass_rate}%)")
+
+  # Write report
+  let report = {
+    input:       input,
+    output:      output,
+    raw_reads:   raw_stats.n,
+    raw_bases:   raw_stats.bases,
+    clean_reads: clean_count,
+    pass_rate:   pass_rate,
+    mean_gc:     round(raw_stats.gc_sum / raw_stats.n, 4),
+    min_length:  raw_stats.min_len,
+    max_length:  raw_stats.max_len,
+  }
+
+  write_json(report, report_path)
+  println(f"Report saved to {report_path}")
+}
+
+stream_qc("data/big.fastq", "results/stream_clean.fastq", "results/stream_qc.json")
+
+# Reading the report back validates that a complete JSON document was written.
+let saved_report = read_json("results/stream_qc.json")
+println(f"Verified report for {saved_report.raw_reads} raw reads")</code></pre>
+
+        <div class="rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-6 mt-10">
+          <h3 class="text-white font-semibold mb-2">Key Takeaways</h3>
+          <ul class="space-y-1 text-slate-400 text-sm">
+            <li>Use <code>fastq()</code>, <code>bam()</code>, <code>vcf()</code>, <code>bed()</code> for streaming — they return lazy streams in constant memory.</li>
+            <li>Stream operations are lazy — nothing executes until you consume with <code>collect()</code>, <code>count()</code>, <code>reduce()</code>, or a <code>for</code> loop.</li>
+            <li>Use <code>par_map</code> for CPU-bound transformations across multiple threads.</li>
+            <li>Use <code>reduce</code> with an initial value for single-pass aggregation (fold pattern).</li>
+            <li>Use <code>stream_chunks</code> for batch processing with periodic output.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-violet-500/30 bg-violet-500/5 p-6 mt-6">
+          <h3 class="text-white font-semibold mb-2">Next Steps</h3>
+          <p class="text-slate-400 text-sm">
+            Learn how to query biological databases in the
+            <a href="databases.html" class="text-violet-400 hover:underline">Querying Databases</a> tutorial.
+          </p>
+        </div>
+
+      </article>
+      <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
+        <a href="protein-analysis.html" class="text-violet-400 hover:text-violet-300 text-sm">&larr; Protein Analysis</a>
+        <a href="databases.html" class="text-violet-400 hover:text-violet-300 text-sm">Querying Databases &rarr;</a>
+      </nav>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+  <script src="../../js/code-tabs.js"></script>
+  <script src="../../js/playground.js"></script>
+</body>
+</html>
