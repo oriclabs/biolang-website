@@ -148,7 +148,12 @@
       return id && id !== 'biolang' && !find(id) && all.indexOf(id) === i;
     });
     var shown = second ? [first, second] : [first];
-    panes.forEach(function (p) { p.pane.hidden = shown.indexOf(p) < 0; });
+    // Panes keep their place in the page; their order on screen follows the
+    // choice, so each sits under its own label.
+    panes.forEach(function (p) {
+      p.pane.hidden = shown.indexOf(p) < 0;
+      p.pane.style.order = shown.indexOf(p) < 0 ? '' : String(shown.indexOf(p) + 1);
+    });
 
     // The note goes above everything else in the block, the labels or tabs
     // included, and spans both columns.
@@ -218,7 +223,9 @@
     var has = function (select, value) { return Array.prototype.some.call(select.options, function (o) { return o.value === value; }); };
     // A language this page has no examples in leaves the choice as it is, for
     // the next page that has.
+    // "none" beside is a choice of nothing, as Learn writes it too.
     var wanted = read('language'), alongside = read('beside');
+    if (alongside === 'none') alongside = '';
     if (has(language, wanted)) language.value = wanted;
     if (has(beside, alongside)) beside.value = alongside;
     function render() { blocks.forEach(function (b) { show(b, language.value, beside.value); }); }
@@ -230,12 +237,12 @@
       write('language', language.value === 'biolang' ? null : language.value);
       render();
     });
-    beside.addEventListener('change', function () { write('beside', beside.value || null); render(); });
+    beside.addEventListener('change', function () { write('beside', beside.value || 'none'); render(); });
     el.querySelector('#examples-reset').addEventListener('click', function () {
       language.value = 'biolang';
       beside.value = '';
       write('language', null);
-      write('beside', null);
+      write('beside', 'none');
       forgetReference();
       render();
     });
