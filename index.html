@@ -255,7 +255,7 @@ report</code></pre>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
         You don&rsquo;t have to leave the language you already work in. Call BioLang&rsquo;s functions
         like any others, and get ordinary values back: a pandas data frame in Python, a data frame in R.
-        Python and R below; JavaScript, TypeScript, React Native, C#, F#, Go, Dart, Flutter, C and WebAssembly in the table after.
+        Python and R below, each beside the same analysis written with the usual packages, then the same thing from JavaScript, C#, Go, Dart and C; every SDK, React Native, F#, Flutter and WebAssembly too, in the table after.
       </p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
@@ -264,6 +264,8 @@ report</code></pre>
             <a href="docs/tools/python.html" class="text-xs text-violet-300 hover:text-violet-200">Python SDK</a>
           </div>
           <div class="p-4">
+<div class="code-tabs" data-verified-note="both print the same">
+<div class="code-tab-pane" data-lang="BioLang">
 <pre class="!m-0 text-sm"><code class="language-python">import biolang as bl
 import pandas as pd
 
@@ -283,6 +285,39 @@ print(result[["gene", "log2fc", "padj"]])
 # 0  TP53  1.025435  0.010521
 # 1   MYC -0.062061  0.445300
 # 2  EGFR  0.028903  0.445300</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="Biopython + SciPy">
+<pre class="!m-0 text-sm"><code class="language-python">import numpy as np
+import pandas as pd
+from Bio.Seq import Seq
+from Bio.SeqUtils import gc_fraction
+from scipy.stats import ttest_ind
+from statsmodels.stats.multitest import multipletests
+
+seq = Seq("ATGCGA")
+gc_fraction(seq)      # 0.5
+seq.translate()       # Seq('MR')
+
+# Which genes changed? Two controls, two treated.
+cpm = pd.DataFrame({
+    "gene": ["TP53", "MYC", "EGFR"],
+    "ctrl_1": [120, 45, 300], "ctrl_2": [131, 48, 291],
+    "drug_1": [262, 46, 305], "drug_2": [251, 43, 298],
+})
+ctrl = cpm[["ctrl_1", "ctrl_2"]].to_numpy(float)
+drug = cpm[["drug_1", "drug_2"]].to_numpy(float)
+cpm["log2fc"] = np.log2((drug.mean(axis=1) + 1)
+                        / (ctrl.mean(axis=1) + 1))
+p = ttest_ind(drug, ctrl, axis=1,
+              equal_var=False).pvalue
+cpm["padj"] = multipletests(p, method="fdr_bh")[1]
+print(cpm[["gene", "log2fc", "padj"]])
+#    gene    log2fc      padj
+# 0  TP53  1.025435  0.010521
+# 1   MYC -0.062061  0.445300
+# 2  EGFR  0.028903  0.445300</code></pre>
+</div>
+</div>
           </div>
         </div>
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
@@ -291,6 +326,8 @@ print(result[["gene", "log2fc", "padj"]])
             <a href="docs/tools/r.html" class="text-xs text-violet-300 hover:text-violet-200">R SDK</a>
           </div>
           <div class="p-4">
+<div class="code-tabs" data-verified-note="both print the same">
+<div class="code-tab-pane" data-lang="BioLang">
 <pre class="!m-0 text-sm"><code class="language-r">library(biolang)
 
 seq &lt;- bl_dna("ATGCGA")
@@ -309,7 +346,211 @@ result[c("gene", "log2fc", "padj")]
 # 1 TP53  1.02543505 0.0105207
 # 2  MYC -0.06206097 0.4452998
 # 3 EGFR  0.02890304 0.4452998</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="Bioconductor + base R">
+<pre class="!m-0 text-sm"><code class="language-r">library(Biostrings)
+
+seq &lt;- DNAString("ATGCGA")
+letterFrequency(seq, "GC", as.prob = TRUE)   # 0.5
+translate(seq)                                # AAString MR
+
+# Which genes changed? Two controls, two treated.
+cpm &lt;- data.frame(
+  gene = c("TP53", "MYC", "EGFR"),
+  ctrl_1 = c(120, 45, 300), ctrl_2 = c(131, 48, 291),
+  drug_1 = c(262, 46, 305), drug_2 = c(251, 43, 298)
+)
+ctrl &lt;- as.matrix(cpm[c("ctrl_1", "ctrl_2")])
+drug &lt;- as.matrix(cpm[c("drug_1", "drug_2")])
+cpm$log2fc &lt;- log2((rowMeans(drug) + 1) / (rowMeans(ctrl) + 1))
+p &lt;- sapply(seq_len(nrow(cpm)), function(i) t.test(drug[i, ], ctrl[i, ])$p.value)
+cpm$padj &lt;- p.adjust(p, method = "BH")
+cpm[c("gene", "log2fc", "padj")]
+#   gene      log2fc      padj
+# 1 TP53  1.02543505 0.0105207
+# 2  MYC -0.06206097 0.4452998
+# 3 EGFR  0.02890304 0.4452998</code></pre>
+</div>
+</div>
           </div>
+        </div>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden mt-6">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+          <span class="text-sm font-medium text-slate-300">Or from another language</span>
+          <a href="docs/tools/sdks.html" class="text-xs text-violet-300 hover:text-violet-200">All SDKs</a>
+        </div>
+        <div class="p-4">
+<div class="code-tabs" data-verified-note="each prints the same">
+<div class="code-tab-pane" data-lang="JavaScript">
+<pre class="!m-0 text-sm"><code class="language-javascript">import { BioLang } from "biolang";
+
+const bl = await BioLang.create();
+const seq = bl.dna("ATGCGA");
+console.log(bl.gcContent(seq));
+console.log(String(bl.translate(seq)));
+
+const cpm = bl.table({
+  gene: ["TP53", "MYC", "EGFR"],
+  ctrl_1: [120, 45, 300],
+  ctrl_2: [131, 48, 291],
+  drug_1: [262, 46, 305],
+  drug_2: [251, 43, 298],
+});
+const result = bl.diffExpr(cpm, [0, 0, 1, 1]);
+for (const r of result.toRows()) console.log(r.gene, r.log2fc, r.padj);
+
+// It prints:
+// 0.5
+// MR
+// TP53 1.0254350473762706 0.010520704219466478
+// MYC -0.06206096813225161 0.44529980377477174
+// EGFR 0.028903037615953336 0.44529980377477174</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="C#">
+<pre class="!m-0 text-sm"><code class="language-csharp">using BioLang;
+
+using var bl = new Session();
+var seq = Wire.Dna("ATGCGA");
+Console.WriteLine(bl.GcContent(seq));
+Console.WriteLine(bl.Translate(seq));
+
+var cpm = Wire.Table(
+    ["gene", "ctrl_1", "ctrl_2", "drug_1", "drug_2"],
+    ["TP53", 120, 131, 262, 251],
+    ["MYC", 45, 48, 46, 43],
+    ["EGFR", 300, 291, 305, 298]);
+var result = bl.DiffExpr(cpm, Wire.From(new[] { 0, 0, 1, 1 }));
+var (gene, log2fc, padj) = (result.Column("gene"), result.Column("log2fc"), result.Column("padj"));
+for (var i = 0; i &lt; result.RowCount; i++)
+    Console.WriteLine($"{gene[i]} {log2fc[i]} {padj[i]}");
+
+// It prints:
+// 0.5
+// MR
+// TP53 1.0254350473762706 0.010520704219466478
+// MYC -0.06206096813225161 0.44529980377477174
+// EGFR 0.028903037615953336 0.44529980377477174</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="Go">
+<pre class="!m-0 text-sm"><code class="language-go">package main
+
+import (
+	"fmt"
+	"log"
+	"os"
+
+	biolang "github.com/oriclabs/biolang/sdk/go"
+)
+
+func must[T any](value T, err error) T {
+	if err != nil {
+		log.Fatal(err)
+	}
+	return value
+}
+
+func main() {
+	lib := must(biolang.Open(os.Getenv("BIOLANG_LIBRARY")))
+	bl := must(lib.Session())
+	defer bl.Close()
+	seq := biolang.DNA("ATGCGA")
+	fmt.Println(must(bl.GcContent(seq)))
+	fmt.Println(must(bl.Translate(seq)))
+
+	cpm := biolang.Table{
+		Columns: []string{"gene", "ctrl_1", "ctrl_2", "drug_1", "drug_2"},
+		Rows: [][]any{
+			{"TP53", 120, 131, 262, 251},
+			{"MYC", 45, 48, 46, 43},
+			{"EGFR", 300, 291, 305, 298},
+		},
+	}
+	result := must(bl.DiffExpr(cpm, []int{0, 0, 1, 1}))
+	for _, r := range result.Records() {
+		fmt.Println(r["gene"], r["log2fc"], r["padj"])
+	}
+}
+
+// It prints:
+// 0.5
+// MR
+// TP53 1.0254350473762706 0.010520704219466478
+// MYC -0.06206096813225161 0.44529980377477174
+// EGFR 0.028903037615953336 0.44529980377477174</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="Dart">
+<pre class="!m-0 text-sm"><code class="language-dart">import 'package:biolang/biolang.dart';
+
+void main() {
+  final bl = BioLang.open().session();
+  const seq = Dna('ATGCGA');
+  print(bl.gcContent(seq));
+  print(bl.translate(seq));
+
+  final cpm = BlTable(['gene', 'ctrl_1', 'ctrl_2', 'drug_1', 'drug_2'], [
+    ['TP53', 120, 131, 262, 251],
+    ['MYC', 45, 48, 46, 43],
+    ['EGFR', 300, 291, 305, 298],
+  ]);
+  final result = bl.diffExpr(cpm, [0, 0, 1, 1]);
+  for (final r in result.toRecords()) {
+    print('${r['gene']} ${r['log2fc']} ${r['padj']}');
+  }
+  bl.close();
+}
+
+// It prints:
+// 0.5
+// MR
+// TP53 1.0254350473762706 0.010520704219466478
+// MYC -0.06206096813225161 0.44529980377477174
+// EGFR 0.028903037615953336 0.44529980377477174</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="C">
+<pre class="!m-0 text-sm"><code class="language-c">#include &lt;stdio.h&gt;
+#include &lt;string.h&gt;
+
+#include "biolang.h"
+
+/* Prints the value of an answer such as {"ok":true,"value":0.5,"output":""}. */
+static void show(char *answer) {
+    char *value = strstr(answer, "\"value\":") + 8;
+    printf("%.*s\n", (int)(strrchr(answer, ',') - value), value);
+    bl_string_free(answer);
+}
+
+int main(void) {
+    uint64_t bl = bl_session_open();
+    const char *seq = "[{\"$dna\": \"ATGCGA\"}]";
+    show(bl_call(bl, "gc_content", seq));
+    show(bl_call(bl, "translate", seq));
+
+    char *result = bl_call(bl, "diff_expr",
+        "[{\"$table\": {\"columns\": [\"gene\", \"ctrl_1\", \"ctrl_2\", \"drug_1\", \"drug_2\"],"
+        " \"rows\": [[\"TP53\", 120, 131, 262, 251],"
+        " [\"MYC\", 45, 48, 46, 43],"
+        " [\"EGFR\", 300, 291, 305, 298]]}},"
+        " [0, 0, 1, 1]]");
+    /* Each row is [gene, log2fc, pvalue, padj, mean_a, mean_b]. */
+    char gene[16], log2fc[32], padj[32];
+    for (char *row = strstr(result, "\"rows\":"); (row = strstr(row + 1, "[\""));) {
+        sscanf(row, "[\"%15[^\"]\",%31[^,],%*[^,],%31[^,]", gene, log2fc, padj);
+        printf("%s %s %s\n", gene, log2fc, padj);
+    }
+    bl_string_free(result);
+    bl_session_close(bl);
+    return 0;
+}
+
+/* It prints (the protein as the JSON value it comes back as):
+   0.5
+   {"$protein":"MR"}
+   TP53 1.0254350473762706 0.010520704219466478
+   MYC -0.06206096813225161 0.44529980377477174
+   EGFR 0.028903037615953336 0.44529980377477174 */</code></pre>
+</div>
+</div>
         </div>
       </div>
       <div class="not-prose overflow-x-auto mt-10 max-w-4xl mx-auto">
@@ -905,6 +1146,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
   <div data-component="footer" data-base-path="."></div>
   <script src="js/main.js"></script>
   <script src="js/copy-code.js"></script>
+  <script src="js/code-tabs.js"></script>
   <script src="js/playground.js"></script>
 </body>
 </html>
