@@ -53,6 +53,8 @@
     var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE[key] + '=([^;]*)'));
     return m ? decodeURIComponent(m[1]) : null;
   }
+  // BioLang is saved too, not left out: a site that also keeps an older
+  // choice of its own (Learn, the Reference pages) would otherwise go back to it.
   function write(key, value) {
     var text = COOKIE[key] + '=' + encodeURIComponent(value || '') + '; Path=/; SameSite=Lax; Max-Age=' + (value ? 31536000 : 0);
     if (location.protocol === 'https:') text += '; Secure';
@@ -144,11 +146,21 @@
     var find = function (id) { return panes.filter(function (p) { return p.id === id; })[0] || null; };
     var first = find(language) || find('biolang') || panes[0];
     var second = beside && beside !== first.id ? find(beside) : null;
-    var missing = [language, beside].filter(function (id) { return id && id !== 'biolang' && !find(id); });
+    var missing = [language, beside].filter(function (id, i, all) {
+      return id && id !== 'biolang' && !find(id) && all.indexOf(id) === i;
+    });
     var shown = second ? [first, second] : [first];
-    panes.forEach(function (p) { p.pane.hidden = shown.indexOf(p) < 0; });
+    // Panes keep their place in the page; their order on screen follows the
+    // choice, so each sits under its own label.
+    panes.forEach(function (p) {
+      p.pane.hidden = shown.indexOf(p) < 0;
+      p.pane.style.order = shown.indexOf(p) < 0 ? '' : String(shown.indexOf(p) + 1);
+    });
 
-    if (missing.length) {
+    // The note goes above everything else in the block, the labels or tabs
+    // included, and spans both columns.
+    function sayMissing() {
+      if (!missing.length) return;
       var why = document.createElement('p');
       why.className = 'code-tab-missing';
       var reason = missing.map(function (id) { return block.getAttribute('data-why-no-' + id); }).filter(Boolean)[0];
@@ -157,8 +169,8 @@
       block.insertBefore(why, block.firstChild);
     }
     // BioLang alone looks as the page always did.
-    if (shown.length === 1 && first.id === 'biolang') return;
-    if (shown.length === 2 && narrow.matches) { tabs(block, shown, true); return; }
+    if (shown.length === 1 && first.id === 'biolang') { sayMissing(); return; }
+    if (shown.length === 2 && narrow.matches) { tabs(block, shown, true); sayMissing(); return; }
 
     // One pane, or two side by side: each named above it.
     var strip = document.createElement('div');
@@ -173,6 +185,7 @@
     if (note) strip.appendChild(note);
     if (shown.length === 2) block.classList.add('code-tabs-two');
     block.insertBefore(strip, block.firstChild);
+    sayMissing();
   }
 
   function bar(blocks) {
@@ -197,7 +210,7 @@
       + ' where they were run and gave the same answer. Your choice is kept on every page of biolang.dev and learn.biolang.dev.</p>'
       + '<div class="examples-bar-choices"><label>Show the examples in <select id="examples-language">'
       + options('<option value="biolang">BioLang</option>') + '</select></label>'
-      + '<label>beside them <select id="examples-beside">' + options('<option value="">nothing</option>') + '</select></label>'
+      + '<label>beside them <select id="examples-beside">' + options('<option value="">nothing</option><option value="biolang">BioLang</option>') + '</select></label>'
       + '<button type="button" id="examples-reset">BioLang only</button></div>';
     return el;
   }
@@ -212,17 +225,27 @@
     var has = function (select, value) { return Array.prototype.some.call(select.options, function (o) { return o.value === value; }); };
     // A language this page has no examples in leaves the choice as it is, for
     // the next page that has.
+    // "none" beside is a choice of nothing, as Learn writes it too.
     var wanted = read('language'), alongside = read('beside');
+    if (alongside === 'none') alongside = '';
     if (has(language, wanted)) language.value = wanted;
     if (has(beside, alongside)) beside.value = alongside;
     function render() { blocks.forEach(function (b) { show(b, language.value, beside.value); }); }
-    language.addEventListener('change', function () { write('language', language.value === 'biolang' ? null : language.value); render(); });
-    beside.addEventListener('change', function () { write('beside', beside.value || null); render(); });
+    // The Reference pages keep their own choice too; when the shared one is
+    // cleared here, theirs goes with it, or they would stay on the old SDK.
+    function forgetReference() { try { localStorage.removeItem('reference-language'); } catch (e) {} }
+    language.addEventListener('change', function () {
+      if (language.value === 'biolang') forgetReference();
+      write('language', language.value);
+      render();
+    });
+    beside.addEventListener('change', function () { write('beside', beside.value || 'none'); render(); });
     el.querySelector('#examples-reset').addEventListener('click', function () {
       language.value = 'biolang';
       beside.value = '';
-      write('language', null);
-      write('beside', null);
+      write('language', 'biolang');
+      write('beside', 'none');
+      forgetReference();
       render();
     });
     if (narrow.addEventListener) narrow.addEventListener('change', render);
