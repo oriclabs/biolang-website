@@ -6,3 +6,15 @@
 # are public and the same for everyone.
 /wasm/*
   Access-Control-Allow-Origin: *
+
+# The JavaScript runner frame, and the worker it starts (a blob: worker has
+# its creator's policy): scripts from this site and the blob: modules the
+# runner makes, WebAssembly, and requests to this site only. Code that builds
+# an import or a request at run time (import(`https://...`), new Function)
+# is refused by the browser, not only by the runner's check of the source.
+# The site's hosts are named as well as 'self': in a sandboxed frame (an
+# origin of its own) WebKit does not count the site as 'self'.
+/playground-runner.html
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: 'wasm-unsafe-eval'; worker-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; connect-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'
+/playground-runner
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: 'wasm-unsafe-eval'; worker-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; connect-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'

@@ -183,8 +183,9 @@
     example = find(id);
     examplePicker.value = example.id;
     store(EXAMPLE_KEY, example.id);
-    var draft = drafts[language] && drafts[language][example.id];
-    ui.setEditor(draft || example.code[language]);
+    var kept = drafts[language] || {};
+    // An emptied editor is a draft too.
+    ui.setEditor(Object.prototype.hasOwnProperty.call(kept, example.id) ? kept[example.id] : example.code[language]);
     updateBar();
     updateRun();
     showExpected();
@@ -248,6 +249,13 @@
     if (!run) return;
     if (message.type === "output") {
       run.printed += message.text;
+      // A plot printed whole (bl.volcano(...) gives SVG text) is drawn, as
+      // BioLang's plots are.
+      var whole = message.text.trim();
+      if (message.stream === "stdout" && /^<svg[\s>]/.test(whole) && /<\/svg>$/.test(whole)) {
+        run.onOutput(whole, "svg");
+        return;
+      }
       message.text.replace(/\n$/, "").split("\n").forEach(function (line) {
         run.onOutput(line, message.stream === "stderr" ? "error" : "stdout");
       });

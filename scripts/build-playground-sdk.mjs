@@ -1,5 +1,5 @@
 /**
- * Writes js/playground-sdk-examples.jsonon, the examples the Playground shows
+ * Writes js/playground-sdk-examples.json, the examples the Playground shows
  * when another language than BioLang is chosen. They are the scripts of
  * oriclabs/biolang-samples, whose CI runs each one in every SDK and checks
  * its output against expected/: the Playground shows that code, unchanged,
@@ -9,7 +9,12 @@
  *
  * Only samples that read no files and call no web service are taken, so the
  * JavaScript ones can run in the page. Commit the file it writes.
+ *
+ * The file records the samples commit it was built from; --check against a
+ * checkout at another commit says so, rather than listing every example
+ * that differs. Build from biolang-samples main.
  */
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -101,8 +106,10 @@ for (const example of examples) {
   }
 }
 
+const commit = execFileSync("git", ["-C", samples, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const data = {
   repository: "https://github.com/oriclabs/biolang-samples",
+  commit,
   languages: LANGUAGES.map(({ key, name }) => ({ key, name })),
   modules,
   examples,
@@ -112,6 +119,11 @@ const text = `${JSON.stringify({ written: "by scripts/build-playground-sdk.mjs f
 
 if (check) {
   const current = fs.existsSync(target) ? fs.readFileSync(target, "utf8").replace(/\r\n/g, "\n") : "";
+  const built = current ? JSON.parse(current).commit : undefined;
+  if (built && built !== commit) {
+    console.error(`js/playground-sdk-examples.json was built from biolang-samples ${built.slice(0, 7)}; ${samples} is at ${commit.slice(0, 7)}. Check out ${built.slice(0, 7)} to check it, or rebuild from main.`);
+    process.exit(1);
+  }
   if (current !== text) {
     console.error("js/playground-sdk-examples.json is not what the samples give; run scripts/build-playground-sdk.mjs");
     process.exit(1);

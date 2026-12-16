@@ -72,17 +72,25 @@
       + "}\n";
   }
 
-  // Each import names "biolang" or one of the modules the page gave.
+  // Each import names "biolang" or one of the modules the page gave
+  // (js/playground-imports.js finds them; text in strings and comments is
+  // not an import). The frame's Content-Security-Policy (_headers) also stops
+  // the worker loading or fetching anything but the site's own files.
   function linked(code, base, modules) {
+    var found = PlaygroundImports.find(code);
+    if (found.dynamic !== null) {
+      throw new Error('import() takes a quoted module name here, such as import("biolang")');
+    }
     var names = { biolang: moduleUrl(packageShim(base)) };
     Object.keys(modules || {}).forEach(function (name) { names[name] = moduleUrl(modules[name]); });
-    var unknown = null;
-    var text = code.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])([^"']+)\2/g, function (all, before, quote, name) {
-      if (names[name]) return before + quote + names[name] + quote;
-      unknown = unknown || name;
-      return all;
-    });
-    if (unknown) throw new Error('only "biolang" can be imported here, not "' + unknown + '"');
+    var text = code;
+    for (var k = found.names.length - 1; k >= 0; k--) {
+      var item = found.names[k];
+      if (!names[item.name]) {
+        throw new Error('only "biolang" can be imported here, not "' + item.name + '"');
+      }
+      text = text.slice(0, item.start) + JSON.stringify(names[item.name]) + text.slice(item.end);
+    }
     return moduleUrl(text);
   }
 
@@ -123,5 +131,4 @@
     if (message.type === "run") run(message);
     else if (message.type === "stop") forget();
   });
-  parent.postMessage({ type: "ready" }, "*");
 })();

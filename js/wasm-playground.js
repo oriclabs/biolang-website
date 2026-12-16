@@ -190,7 +190,10 @@
     output.innerHTML = '';
     timingEl.textContent = '';
     var t0 = performance.now();
-    var current = window.PlaygroundLanguages.run(source, appendOutput);
+    var current = window.PlaygroundLanguages.run(source, function (text, kind) {
+      if (kind === 'svg') appendSvg(text);
+      else appendOutput(text, kind);
+    });
     sdkRun = current;
     current.done.then(function (result) {
       if (sdkRun !== current) return;
