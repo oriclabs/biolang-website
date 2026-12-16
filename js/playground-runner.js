@@ -1,0 +1,127 @@
+// The Playground's JavaScript runner, inside playground-runner.html.
+//
+// The frame is sandboxed without allow-same-origin, so it has an origin of
+// its own: code run here cannot read the site's cookies or storage or touch
+// the Playground page. The code runs in a module worker, the frame ends it
+// when the page asks, and it imports the real npm package, `biolang`, from
+// the site's copy (wasm/npm/), which the site serves with CORS for this.
+//
+// Messages in:   { type: "run", id, code, base, modules } | { type: "stop" }
+//   base      the address of the site's wasm/ folder
+//   modules   other modules the code may import, by name: { name: source }
+// Messages out:  { type: "output", id, stream: "stdout" | "stderr", text }
+//                { type: "done", id, error? }
+(function () {
+  "use strict";
+
+  var worker = null;
+  var urls = [];
+
+  function forget() {
+    if (worker) worker.terminate();
+    worker = null;
+    urls.forEach(function (url) { URL.revokeObjectURL(url); });
+    urls = [];
+  }
+
+  function moduleUrl(text) {
+    var url = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
+    urls.push(url);
+    return url;
+  }
+
+  // In the worker: console output goes to the page, then the code is
+  // imported; the import settles when its top-level code (and await) is done.
+  var BOOT = [
+    "function show(value) {",
+    "  if (typeof value === 'string') return value;",
+    "  if (value instanceof Error) return value.name + ': ' + value.message;",
+    "  if (value === null || typeof value !== 'object') return String(value);",
+    "  if (typeof value.toString === 'function' && value.toString !== Object.prototype.toString",
+    "      && !Array.isArray(value)) return String(value);",
+    "  try { return JSON.stringify(value, function (k, v) { return typeof v === 'bigint' ? String(v) : v; }); }",
+    "  catch (e) { return String(value); }",
+    "}",
+    "function writer(stream) {",
+    "  return function () {",
+    "    postMessage({ stream: stream, text: Array.prototype.map.call(arguments, show).join(' ') + '\\n' });",
+    "  };",
+    "}",
+    "console.log = console.info = console.debug = writer('stdout');",
+    "console.error = console.warn = writer('stderr');",
+    "function failed(error) {",
+    "  var text = error && error.name ? error.name + ': ' + error.message : String(error);",
+    "  postMessage({ done: true, error: text });",
+    "}",
+    "self.addEventListener('unhandledrejection', function (event) { failed(event.reason); });",
+    "self.onmessage = function (event) {",
+    "  import(event.data).then(function () { postMessage({ done: true }); }, failed);",
+    "};",
+  ].join("\n");
+
+  // `import ... from "biolang"` gets the site's copy of the package, whose
+  // BioLang.create() loads the module the site already serves.
+  function packageShim(base) {
+    var browser = JSON.stringify(base + "npm/browser.js");
+    return "export * from " + browser + ";\n"
+      + "import { BioLang as Package } from " + browser + ";\n"
+      + "export class BioLang extends Package {\n"
+      + "  static create(options = {}) {\n"
+      + "    return Package.create({ wasmUrl: " + JSON.stringify(base + "bl_wasm.js") + ", ...options });\n"
+      + "  }\n"
+      + "}\n";
+  }
+
+  // Each import names "biolang" or one of the modules the page gave.
+  function linked(code, base, modules) {
+    var names = { biolang: moduleUrl(packageShim(base)) };
+    Object.keys(modules || {}).forEach(function (name) { names[name] = moduleUrl(modules[name]); });
+    var unknown = null;
+    var text = code.replace(/(\bfrom\s*|\bimport\s*\(\s*|\bimport\s+)(["'])([^"']+)\2/g, function (all, before, quote, name) {
+      if (names[name]) return before + quote + names[name] + quote;
+      unknown = unknown || name;
+      return all;
+    });
+    if (unknown) throw new Error('only "biolang" can be imported here, not "' + unknown + '"');
+    return moduleUrl(text);
+  }
+
+  function run(message) {
+    forget();
+    var id = message.id;
+    var reply = function (data) { parent.postMessage(data, "*"); };
+    var url;
+    try {
+      url = linked(message.code, message.base, message.modules);
+    } catch (error) {
+      reply({ type: "done", id: id, error: String(error.message || error) });
+      return;
+    }
+    // A classic worker: a sandboxed frame cannot start a module worker from a
+    // blob: address (Chromium), but a classic one can still import() modules.
+    worker = new Worker(moduleUrl(BOOT));
+    worker.onmessage = function (event) {
+      var data = event.data;
+      if (data.done) {
+        reply({ type: "done", id: id, error: data.error });
+        forget();
+      } else {
+        reply({ type: "output", id: id, stream: data.stream, text: data.text });
+      }
+    };
+    worker.onerror = function (event) {
+      event.preventDefault();
+      reply({ type: "done", id: id, error: event.message || "the code could not be loaded" });
+      forget();
+    };
+    worker.postMessage(url);
+  }
+
+  window.addEventListener("message", function (event) {
+    if (event.source !== parent) return;
+    var message = event.data || {};
+    if (message.type === "run") run(message);
+    else if (message.type === "stop") forget();
+  });
+  parent.postMessage({ type: "ready" }, "*");
+})();

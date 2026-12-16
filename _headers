@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers.
+#
+# The Playground runs JavaScript in a sandboxed frame with an origin of its
+# own (playground-runner.html), whose worker imports the npm package and the
+# module from here: those reads cross origins, so they need CORS. The files
+# are public and the same for everyone.
+/wasm/*
+  Access-Control-Allow-Origin: *

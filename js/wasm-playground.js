@@ -63,7 +63,14 @@
   var SAVE_KEY = 'bl-playground-code';
   var STARTER = editor.value;
 
+  // The language chosen above the editor (js/playground-languages.js).
+  function language() {
+    return window.PlaygroundLanguages ? window.PlaygroundLanguages.current() : 'biolang';
+  }
+
   function saveCode() {
+    // Code in another language is kept by js/playground-languages.js.
+    if (language() !== 'biolang') return;
     try {
       if (editor.value === STARTER) localStorage.removeItem(SAVE_KEY);
       else localStorage.setItem(SAVE_KEY, editor.value);
@@ -149,7 +156,8 @@
     return engine.ready.then(function () {
       ready = true;
       statusDot.classList.remove('loading');
-      statusText.textContent = 'Ready';
+      // Another language says where its code runs instead.
+      if (language() === 'biolang') statusText.textContent = 'Ready';
     }, function (err) {
       ready = false;
       statusDot.classList.remove('loading');
@@ -168,8 +176,41 @@
   loadWasm();
 
   // ── Run code ──
+  // A JavaScript run in progress: { done, stop } from PlaygroundLanguages.run().
+  var sdkRun = null;
+
+  function runSdk() {
+    var source = editor.value;
+    if (!source.trim() || runBtn.disabled) return;
+    running = true;
+    runBtn.classList.add('running');
+    runBtn.innerHTML = STOP_LABEL;
+    runBtn.title = 'Stop the run';
+    statusText.textContent = 'Running';
+    output.innerHTML = '';
+    timingEl.textContent = '';
+    var t0 = performance.now();
+    var current = window.PlaygroundLanguages.run(source, appendOutput);
+    sdkRun = current;
+    current.done.then(function (result) {
+      if (sdkRun !== current) return;
+      sdkRun = null;
+      if (result.error) appendOutput(result.error, 'error');
+      if (!output.firstChild) appendOutput('The code ran and printed nothing.', 'note');
+      if (result.matches) appendOutput('This is the output the samples\u2019 CI expects.', 'note');
+      var took = finishRun(t0);
+      announce(result.error
+        ? 'Run finished with an error: ' + String(result.error).split('\n')[0]
+        : 'Run finished in ' + took + '. ' + describeOutput());
+    });
+  }
+
   function runCode() {
     if (running) return;
+    if (language() !== 'biolang') {
+      runSdk();
+      return;
+    }
     if (!ready) {
       appendOutput('WASM module not loaded yet. Please wait...', 'error');
       return;
@@ -246,6 +287,15 @@
   // is already running, so the variables go with it; the page says so.
   function stopRun() {
     if (!running) return;
+    if (sdkRun) {
+      sdkRun.stop();
+      sdkRun = null;
+      finishRun(null);
+      statusText.textContent = 'Ready';
+      appendOutput('Stopped.', 'stdout');
+      announce('Stopped.');
+      return;
+    }
     ready = false;
     var restarted = engine.stop();
     finishRun(null);
@@ -336,7 +386,7 @@
   clearBtn.addEventListener('click', function () {
     output.innerHTML = '';
     timingEl.textContent = '';
-    showWelcome();
+    if (language() === 'biolang') showWelcome();
   });
 
   // Forgets the variables; what earlier runs printed stays.
@@ -894,13 +944,43 @@
   });
 
   // A shared link wins over saved code; saved code over the starter.
-  if (!loadShared()) {
+  var shared = loadShared();
+  if (!shared) {
     var saved = savedCode();
     if (saved) {
       editor.value = saved;
       updateLineNumbers();
     }
     showWelcome();
+  }
+
+  if (window.PlaygroundLanguages) {
+    window.PlaygroundLanguages.init({
+      editor: editor,
+      output: output,
+      runButton: runBtn,
+      runTitle: RUN_TITLE,
+      setEditor: function (text) {
+        editor.value = text;
+        updateLineNumbers();
+        hideRestore();
+        saveCode();
+      },
+      clearOutput: function () {
+        output.innerHTML = '';
+        timingEl.textContent = '';
+      },
+      appendOutput: appendOutput,
+      showWelcome: showWelcome,
+      isRunning: function () { return running; },
+      stop: stopRun,
+      status: function (text) { statusText.textContent = text; },
+      restoreStatus: function () {
+        runBtn.title = RUN_TITLE;
+        statusText.textContent = ready ? 'Ready' : (statusDot.classList.contains('error') ? 'Failed to load' : 'Loading WASM...');
+      },
+      sharedLink: function () { return shared; },
+    });
   }
 
   // ── Utility ──
