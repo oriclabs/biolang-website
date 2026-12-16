@@ -103,7 +103,7 @@ println(str(changed) + " rows updated")</code></pre>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
               Bulk inserts data into a table. Accepts a <code>Table</code> or a list of records.
-              Uses a transaction for performance. Returns the number of rows inserted.
+              Uses a transaction for performance. Returns the number of rows inserted. The table must already exist; create it with <code>sql()</code> first.
             </p>
             <pre><code class="language-biolang">let db = sqlite("results.db")
 

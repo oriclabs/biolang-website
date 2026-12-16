@@ -98,7 +98,7 @@ slack("https://hooks.slack.com/services/xxx/yyy/zzz",
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
               Sends a message to Microsoft Teams via incoming webhook. Record messages use
-              Adaptive Card formatting with title, text, and facts.
+              MessageCard (Office 365 connector card) formatting with title, text, and facts.
             </p>
             <pre><code class="language-biolang"># Using env var TEAMS_WEBHOOK
 teams("RNA-seq pipeline complete: 12 samples normalized")
@@ -188,7 +188,7 @@ discord({
           </div>
           <div class="p-4">
             <p class="text-sm text-slate-400 mb-3">
-              Sends an email via SMTP. Connects directly to your SMTP server with AUTH LOGIN.
+              Sends an email via SMTP. Connects directly to your SMTP server with AUTH LOGIN. The connection is not encrypted (no TLS or STARTTLS), so servers that require STARTTLS before login, such as Gmail, refuse it.
               The body can be a string or a record (formatted as key-value pairs).
             </p>
             <pre><code class="language-biolang">email("lab@example.com",
@@ -250,8 +250,8 @@ export TELEGRAM_CHAT_ID=-1001234567890
 export DISCORD_WEBHOOK=https://discord.com/api/webhooks/...
 
 # Email (for notify() with BIOLANG_NOTIFY=email)
-export SMTP_HOST=smtp.gmail.com
-export SMTP_USER=you@gmail.com
+export SMTP_HOST=smtp.example.org
+export SMTP_USER=you@example.org
 export SMTP_PASS=app-password-here
 export NOTIFY_EMAIL_TO=lab@example.com</code></pre>
 

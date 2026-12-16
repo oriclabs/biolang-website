@@ -1,0 +1,83 @@
+## container_available norun
+# Runs docker, podman, singularity or apptainer to find one that works, so the result depends on the machine: {runtime, version, image_dir}, runtime nil when none is installed.
+container_available()
+
+## tool_available norun
+# Alias of `container_available`; it runs the container runtimes, so the result depends on the machine.
+tool_available()
+
+## tool_list norun
+# Needs Docker, Podman, Singularity or Apptainer: the local images as repository:tag strings (or cached .sif names).
+tool_list()
+
+## container_pull norun
+# Needs a container runtime and the network: pulls an image and returns {image, storage, hint}.
+container_pull("quay.io/biocontainers/samtools:1.19--h50ea8bc_0")
+
+## container_run norun
+# Needs a container runtime: runs a command with the current folder mounted at /data and returns {stdout, stderr, exit_code}.
+container_run("quay.io/biocontainers/samtools:1.19--h50ea8bc_0", "samtools view -c input.bam")
+
+## container_run norun
+# Needs a container runtime: `mount` picks the folder to mount, `workdir` where it appears and `env` sets variables.
+container_run("quay.io/biocontainers/fastqc:0.12.1--hdfd78af_0", "fastqc -o qc reads.fastq.gz", {mount: "data", workdir: "/work", env: {JAVA_OPTS: "-Xmx2g"}})
+
+## tool norun
+# Needs a container runtime and the network: resolves the BioContainers image for a tool and runs a command in it, returning {stdout, stderr, exit_code}.
+tool("samtools", "samtools --version")
+
+## tool norun
+# Needs a container runtime: the same options as `container_run`.
+tool("bwa", "bwa index ref.fa", {mount: "ref", workdir: "/ref"})
+
+## tool_pull norun
+# Needs a container runtime and the network: pulls the latest BioContainers image of a tool and returns {image, storage, hint}.
+tool_pull("samtools")
+
+## tool_pull norun
+# Needs a container runtime and the network: `version` picks the image tag.
+tool_pull("bwa-mem2", "2.2.1")
+
+## tool_search norun
+# Needs the network: searches BioContainers on Quay, returning up to 10 records {name, description, url, organization, pulls, versions}.
+tool_search("samtools")
+
+## tool_search norun
+# Needs the network: `limit`, `offset`, `sort` and `order` page and order the results.
+tool_search("align", {limit: 5, offset: 5, sort: "pulls", order: "desc"})
+
+## tool_info norun
+# Needs the network: a BioContainers tool's description, URLs, pulls and versions as records {name, images}.
+tool_info("gatk4")
+
+## tool_popular norun
+# Needs the network: the 20 BioContainers repositories with the highest popularity score.
+tool_popular()
+
+## tool_popular norun
+# Needs the network: `limit` set to 5.
+tool_popular(5)
+
+## biocontainers_search norun
+# Needs the network: up to 25 tools matching a name, as records {name, description, organization, version_count, latest_version, latest_image}; the version fields are nil.
+biocontainers_search("bowtie")
+
+## biocontainers_search norun
+# Needs the network: `limit` set to 5.
+biocontainers_search("bwa", 5)
+
+## biocontainers_popular norun
+# Needs the network: up to 20 tools ranked by Quay popularity.
+biocontainers_popular()
+
+## biocontainers_popular norun
+# Needs the network: `limit` set to 5.
+biocontainers_popular(5)
+
+## biocontainers_info norun
+# Needs the network: a tool's name, description, organization, aliases and versions, plus version_count, latest_version and latest_image.
+biocontainers_info("samtools")
+
+## biocontainers_versions norun
+# Needs the network: every image tag, highest version first, as records {version, images}.
+biocontainers_versions("fastqc")

@@ -1,0 +1,55 @@
+## power_analysis
+# Samples per group for a medium effect (d = 0.5) at 80% power.
+power_analysis(0.5, 0.05, 0.8)
+
+## power_analysis
+# Give n instead to get the power reached with 20 per group.
+power_analysis(0.5, 0.05, nil, 20)
+
+## power_anova
+# Power of a four-group ANOVA with 20 per group and a medium effect (f = 0.25).
+power_anova(4, 0.25, {n: 20})
+
+## power_anova
+# `power: 0.8` gives the samples needed per group instead.
+power_anova(4, 0.25, {power: 0.8})
+
+## power_cluster
+# Clusters per arm to detect a 5-point difference (SD 10) with 20 patients per clinic and ICC 0.05.
+power_cluster(5, 10, 20, 0.05, {power: 0.8})
+
+## power_cluster
+# `clusters` gives the power reached with 8 clinics per arm.
+power_cluster(5, 10, 20, 0.05, {clusters: 8})
+
+## power_prop_test
+# Power to tell a 30% response rate from 50% with 60 per group.
+power_prop_test(0.3, 0.5, {n: 60})
+
+## power_prop_test
+# `power: 0.9` gives the sample size per group.
+power_prop_test(0.3, 0.5, {power: 0.9})
+
+## power_survival
+# Events needed to detect a hazard ratio of 0.7 with 80% power (Schoenfeld).
+power_survival(0.7, {power: 0.8})
+
+## power_survival
+# `p_event` adds subjects per arm when 40% of subjects have an event.
+power_survival(0.7, {power: 0.8, p_event: 0.4})
+
+## power_survival
+# `method: "freedman"` uses Freedman's formula.
+power_survival(0.7, {power: 0.8, method: "freedman"})
+
+## power_survival
+# `events` gives the power reached with 150 events.
+power_survival(0.7, {events: 150})
+
+## power_t_test
+# Samples per group for d = 0.5 at 80% power, by the noncentral t.
+power_t_test(0.5, 0.05, 0.8)
+
+## power_t_test
+# `n: 20` gives the power instead.
+power_t_test(0.5, 0.05, nil, {n: 20})

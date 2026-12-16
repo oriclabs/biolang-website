@@ -1,0 +1,64 @@
+## cbs_segment
+# Segments log2 ratios of 30 bins with a gain in the middle.
+set_seed(3)
+let noise = rnorm(30, 0, 0.05)
+let ratios = range(0, 30) |> map(|i| (if i >= 10 && i < 20 { 0.58 } else { 0.0 }) + noise[i])
+cbs_segment(ratios)
+
+## cnv_segment
+# A sliding-window segmentation of 40 bins with a loss of 12 bins and a gain of 4.
+set_seed(3)
+let noise = rnorm(40, 0, 0.05)
+let ratios = range(0, 40) |> map(|i| (if i >= 10 && i < 22 { -1.0 } else if i >= 30 && i < 34 { 0.8 } else { 0.0 }) + noise[i])
+cnv_segment(ratios) |> map(|s| {start: s.start, end: s.end, n_probes: s.n_probes, mean_ratio: round(s.mean_ratio, 2)})
+
+## cnv_segment
+# A `min_segment` of 10 bins widens the window, and the gain of 4 bins is no longer found.
+set_seed(3)
+let noise = rnorm(40, 0, 0.05)
+let ratios = range(0, 40) |> map(|i| (if i >= 10 && i < 22 { -1.0 } else if i >= 30 && i < 34 { 0.8 } else { 0.0 }) + noise[i])
+cnv_segment(ratios, 10) |> map(|s| {start: s.start, end: s.end, n_probes: s.n_probes, mean_ratio: round(s.mean_ratio, 2)})
+
+## cnv_summary
+# Bins gained and lost, and the fraction altered, of a segments table.
+let segs = table([{start: 0, end: 10, mean_ratio: 0.02}, {start: 10, end: 20, mean_ratio: 0.58}, {start: 20, end: 25, mean_ratio: -1.0}, {start: 25, end: 40, mean_ratio: 0.0}])
+cnv_summary(segs)
+
+## cn_call
+# Integer copy numbers of diploid segments: round(2 x 2^ratio).
+let segs = table([{start: 0, end: 10, mean_ratio: 0.02}, {start: 10, end: 20, mean_ratio: 0.58}, {start: 20, end: 25, mean_ratio: -1.0}, {start: 25, end: 40, mean_ratio: -3.5}])
+cn_call(segs, 2)
+
+## cn_call
+# The same ratios in a triploid tumour (`ploidy` 3).
+let segs = table([{start: 0, end: 10, mean_ratio: 0.02}, {start: 10, end: 20, mean_ratio: 0.58}, {start: 20, end: 25, mean_ratio: -1.0}, {start: 25, end: 40, mean_ratio: -3.5}])
+cn_call(segs, 3)
+
+## allele_specific_cn
+# Total, major and minor copy number per bin from B-allele frequency and log2 ratio.
+allele_specific_cn([0.5, 0.33, 0.0], [0.0, 0.58, -1.0])
+
+## loh_detect
+# Allele frequencies of heterozygous SNPs; those far from 0.5 point to loss of heterozygosity.
+loh_detect([0.48, 0.52, 0.5, 0.05, 0.95, 0.1, 0.47, 0.9])
+
+## estimate_purity
+# The tumour fraction of each sample from a deconvolve result.
+let fractions = table({cell_type: ["tumor", "stroma", "immune"], s1: [0.62, 0.25, 0.13], s2: [0.35, 0.40, 0.25]})
+estimate_purity(fractions, "tumor")
+
+## tumor_purity
+# Twice the most common somatic allele frequency.
+tumor_purity([0.31, 0.29, 0.33, 0.30, 0.12, 0.32, 0.28, 0.45, 0.31])
+
+## vaf_to_ccf
+# A VAF of 0.3 at 60% purity in a diploid region is clonal (CCF 1).
+vaf_to_ccf(0.3, 0.6)
+
+## vaf_to_ccf
+# A VAF of 0.15 at the same purity is in half of the cancer cells.
+vaf_to_ccf(0.15, 0.6)
+
+## vaf_to_ccf
+# In a region of 4 copies with the variant on 2 of them (`cn_total` 4, `multiplicity` 2).
+vaf_to_ccf(0.25, 0.6, 4, 2)

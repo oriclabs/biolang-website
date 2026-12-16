@@ -1,0 +1,11 @@
+##gff-version 3
+##sequence-region chr1 1 5000
+chr1	demo	gene	1000	2000	.	+	.	ID=gene1;Name=ALPHA;biotype=protein_coding
+chr1	demo	mRNA	1000	2000	.	+	.	ID=tx1;Parent=gene1
+chr1	demo	exon	1000	1200	.	+	.	ID=exon1;Parent=tx1
+chr1	demo	exon	1500	2000	.	+	.	ID=exon2;Parent=tx1
+chr1	demo	CDS	1050	1200	.	+	0	ID=cds1;Parent=tx1
+chr1	demo	CDS	1500	1800	.	+	2	ID=cds1;Parent=tx1
+chr1	demo	gene	3000	4200	.	-	.	ID=gene2;Name=BETA;biotype=protein_coding;Alias=B1,BETA1
+chr1	demo	mRNA	3000	4200	.	-	.	ID=tx2;Parent=gene2
+chr1	demo	exon	3000	4200	.	-	.	ID=exon3;Parent=tx2

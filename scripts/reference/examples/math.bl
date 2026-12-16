@@ -1,0 +1,223 @@
+## abs
+# The distance from zero; an Int stays an Int and a Float stays a Float.
+[abs(-3), abs(-2.5), abs(4)]
+
+## abs
+# The size of a log2 fold change regardless of direction.
+let fold = [2.1, -3.4, 0.2, -0.9]
+fold |> map(|x| abs(x))
+
+## acos
+# The arc cosine in radians: acos(0.5) is pi/3.
+acos(0.5)
+
+## acos
+# Outside -1 to 1 the result is NaN.
+acos(2)
+
+## argmax
+# The 0-based position of the largest value: which sample has the most reads.
+let samples = ["S1", "S2", "S3", "S4"]
+let reads = [1200, 5400, 980, 3100]
+samples[argmax(reads)]
+
+## argmin
+# The 0-based position of the smallest value.
+argmin([0.04, 0.001, 0.2, 0.03])
+
+## asin
+# The arc sine in radians: asin(1) is pi/2.
+asin(1)
+
+## atan
+# The arc tangent in radians: atan(1) is pi/4.
+atan(1)
+
+## atan2
+# The angle of the point (x, y); the signs of both arguments pick the quadrant, so (-1, 1) is 3pi/4 while atan(1 / -1) would be -pi/4.
+[atan2(1, -1), atan(1 / -1)]
+
+## ceil
+# Rounds up to an Int; for negative numbers that is toward zero.
+[ceil(2.1), ceil(-2.1), ceil(3)]
+
+## ceil
+# How many 100-base windows it takes to cover a 1,050-base region.
+ceil(1050 / 100)
+
+## choose
+# Ways to pick 2 samples out of 5 for a pairwise comparison.
+choose(5, 2)
+
+## choose
+# Beyond the integer range the result is a Float.
+choose(100, 50)
+
+## clamp
+# Keeps a value inside a range; the result is always a Float.
+clamp(15, 0, 10)
+
+## clamp
+# Capping Phred scores at 41.
+[12, 38, 45, 60] |> map(|q| clamp(q, 0, 41))
+
+## cos
+# The cosine of an angle in radians.
+[cos(0), cos(pi())]
+
+## euler
+# Euler's number e.
+euler()
+
+## exp
+# e raised to a power.
+[exp(1), exp(0), exp(-1)]
+
+## factorial
+# Exact as an Int up to 20!.
+factorial(5)
+
+## factorial
+# Above 20! the result is a Float.
+factorial(25)
+
+## floor
+# Rounds down to an Int; for negative numbers that is away from zero.
+[floor(2.9), floor(-2.5), floor(7)]
+
+## idiv
+# Integer division rounding toward zero; `/` would give a Float.
+[idiv(7, 2), idiv(-7, 2), 7 / 2]
+
+## idiv
+# The middle index of a list.
+let depths = [3, 8, 12, 15, 40]
+depths[idiv(len(depths), 2)]
+
+## is_finite
+# False for infinity and NaN; an Int is always finite.
+[is_finite(2.5), is_finite(log(0)), is_finite(sqrt(-1)), is_finite(5)]
+
+## is_nan
+# True only for NaN, such as the square root of a negative number.
+[is_nan(sqrt(-1)), is_nan(log(0)), is_nan(1.5)]
+
+## log
+# The natural logarithm.
+[log(euler()), log(1), log(100)]
+
+## log
+# The logarithm of 0 is negative infinity.
+log(0)
+
+## log10
+# The base-10 logarithm, as used for -log10 p-values.
+let p = [0.05, 0.001, 0.00001]
+p |> map(|x| -log10(x))
+
+## log2
+# The base-2 logarithm, as used for fold changes.
+let treated = 240.0
+let control = 60.0
+log2(treated / control)
+
+## max
+# The largest element of a list.
+max([3, 9.5, 2])
+
+## max
+# The largest of several arguments; Int and Float compare together.
+max(3, 7.5, 1)
+
+## max
+# Strings compare alphabetically.
+max(["BRCA1", "TP53", "EGFR"])
+
+## min
+# The smallest element of a list.
+min([0.04, 0.001, 0.2])
+
+## min
+# The smallest of several arguments.
+min(30, 12, 41)
+
+## ode_solve
+# Exponential decay dy/dt = -0.5y from 100, with a step of 1 given as the third item of the time span.
+ode_solve(|t, y| [-0.5 * y[0]], 100.0, [0, 4, 1])
+
+## ode_solve
+# Without a step the span is split into 100 steps; the last value is close to 100 * e^-2.
+let sol = ode_solve(|t, y| [-0.5 * y[0]], 100.0, [0, 4])
+[len(sol.t), last(sol.y), 100 * exp(-2)]
+
+## ode_solve
+# Two variables: a harmonic oscillator, y'' = -y written as y0' = y1, y1' = -y0. y holds one list per variable.
+ode_solve(|t, y| [y[1], -y[0]], [1.0, 0.0], [0, 1, 0.5])
+
+## pi
+# The constant pi.
+pi()
+
+## pi
+# The area of a circle of radius 2.
+pi() * pow(2, 2)
+
+## pow
+# A power, always as a Float, even for whole numbers.
+pow(2, 10)
+
+## pow
+# Negative and fractional exponents.
+[pow(10, -3), pow(9, 0.5)]
+
+## random
+# A pseudo-random Float in [0, 1); set_seed makes the draws repeatable.
+set_seed(42)
+[random(), random(), random()]
+
+## random_int
+# A die roll: from 1 up to but not including 7.
+set_seed(42)
+range(5) |> map(|i| random_int(1, 7))
+
+## round
+# Without digits, the nearest Int; halves round away from zero.
+[round(2.5), round(-2.5), round(2.4)]
+
+## round
+# With digits, a Float rounded to that many decimal places.
+round(3.14159, 3)
+
+## round
+# The stored value decides: 2.675 is really 2.67499…, so it rounds down.
+round(2.675, 2)
+
+## sign
+# -1, 0 or 1; an Int for an Int and a Float for a Float.
+[sign(-4), sign(0), sign(9)]
+
+## sign
+# The direction of each fold change.
+[2.1, -3.4, 0.7] |> map(|x| sign(x))
+
+## sin
+# The sine of an angle in radians.
+sin(pi() / 2)
+
+## sqrt
+# The square root as a Float.
+sqrt(16)
+
+## sqrt
+# The standard error of a mean: the standard deviation over the square root of n.
+let sd = 4.2
+let n = 25
+sd / sqrt(n)
+
+## sqrt
+# A negative number gives NaN.
+sqrt(-1)
+
+## tan
+# The tangent of an angle in radians; tan(pi/4) is 1 up to rounding.
+tan(pi() / 4)

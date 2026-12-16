@@ -1,0 +1,131 @@
+## bio_sources
+# The data shortcuts `bio_fetch` accepts: name, category and description (the first rows).
+bio_sources() |> head(8)
+
+## bio_sources
+# Only categories that contain the given text.
+bio_sources("variants")
+
+## bio_fetch
+# `bio_fetch("list")` returns the same table as `bio_sources`, with no download.
+bio_fetch("list") |> select("name", "category") |> head(5)
+
+## bio_fetch norun
+# Needs the network: downloads the ClinVar VCF to ~/.biolang/variants/, or reuses a cached copy, and returns {path, name, category, description, cached}.
+bio_fetch("clinvar")
+
+## bio_fetch norun
+# Needs the network: `path` sets where the file goes.
+bio_fetch("gencode_human", "annotation/gencode.gtf.gz")
+
+## ref_genome
+# `ref_genome("list")` gives the genome names and descriptions, with no download.
+ref_genome("list") |> head(4)
+
+## ref_genome norun
+# Needs the network: downloads the yeast reference as .fa.gz to ~/.biolang/genomes/, or reuses a cached copy, and returns {path, name, description, cached}.
+ref_genome("saccer3")
+
+## ref_genome norun
+# Needs the network: `path` sets where the FASTA goes.
+ref_genome("hg38", "ref/hg38.fa.gz")
+
+## download norun
+# Needs the network: streams a URL to ~/.biolang/downloads/<filename> and returns {path, size, url}, size in bytes.
+download("https://ftp.ensembl.org/pub/current_fasta/saccharomyces_cerevisiae/pep/Saccharomyces_cerevisiae.R64-1-1.pep.all.fa.gz")
+
+## download norun
+# Needs the network: `path` sets the file to write.
+download("https://hgdownload.soe.ucsc.edu/goldenPath/hg38/bigZips/hg38.chrom.sizes", "ref/hg38.chrom.sizes")
+
+## upload norun
+# Needs the network: sends a local file with an HTTP PUT and returns {status, size, body}.
+upload("results/counts.tsv", "https://storage.example.org/project/counts.tsv")
+
+## upload norun
+# Needs the network: a headers record goes with the request, here a token.
+upload("results/counts.tsv", "https://storage.example.org/project/counts.tsv", {"Authorization": "Bearer <token>"})
+
+## ftp_download norun
+# Needs the network: an anonymous FTP download to `path`, returning {path, size, protocol}.
+ftp_download("ftp://ftp.ensembl.org/pub/current_gtf/saccharomyces_cerevisiae/Saccharomyces_cerevisiae.R64-1-1.113.gtf.gz", "annotation/yeast.gtf.gz")
+
+## ftp_list norun
+# Needs the network: lists an FTP directory and returns records {name, path}.
+ftp_list("ftp://ftp.ncbi.nlm.nih.gov/genomes/")
+
+## ftp_upload norun
+# Needs the network and an FTP account (user:pass in the URL): uploads a file and returns {size, protocol}.
+ftp_upload("results/variants.vcf.gz", "ftp://user:password@ftp.example.org/incoming/variants.vcf.gz")
+
+## s3_download norun
+# Needs the network and the aws CLI: copies an s3:// object to `path` and returns {path, size, protocol}.
+s3_download("s3://1000genomes/release/20130502/ALL.chr22.phase3_shapeit2_mvncall_integrated_v5b.20130502.genotypes.vcf.gz", "data/chr22.vcf.gz")
+
+## s3_upload norun
+# Needs the network and the aws CLI: copies a local file to an s3:// URL and returns {size, protocol}.
+s3_upload("results/analysis.csv", "s3://my-lab-bucket/project-x/analysis.csv")
+
+## s3_list norun
+# Needs the network and the aws CLI: lists a prefix, objects as {entry, name, size} and prefixes as {entry, name, type}.
+s3_list("s3://1000genomes/release/20130502/")
+
+## s3_list norun
+# Needs the network and the aws CLI: `recursive` true lists everything under the prefix.
+s3_list("s3://my-lab-bucket/project-x/", true)
+
+## gcs_download norun
+# Needs the network and gsutil: copies a gs:// object to `path` and returns {path, size, protocol}.
+gcs_download("gs://genomics-public-data/resources/broad/hg38/v0/Homo_sapiens_assembly38.dict", "ref/hg38.dict")
+
+## gcs_upload norun
+# Needs the network and gsutil: copies a local file to a gs:// URL and returns {size, protocol}.
+gcs_upload("results/sample1.bam", "gs://my-project-data/outputs/sample1.bam")
+
+## sftp_download norun
+# Needs SSH access and scp: downloads a remote file to `path` and returns {path, size, protocol}.
+sftp_download("sftp://alice@hpc.example.edu/data/project/S1.bam", "data/S1.bam")
+
+## sftp_upload norun
+# Needs SSH access and scp: uploads a local file and returns {size, protocol}.
+sftp_upload("results/summary.csv", "alice@hpc.example.edu:/data/project/summary.csv")
+
+## scp norun
+# Needs SSH access and scp: copies files or folders recursively and returns {source, dest, protocol}.
+scp("alice@hpc.example.edu:/data/project/results", "results")
+
+## rsync norun
+# Needs rsync and SSH access: runs rsync -av --progress and returns {source, dest, protocol}.
+rsync("alice@hpc.example.edu:/data/project/", "local_data/")
+
+## rsync norun
+# Needs rsync: `exclude` leaves out matching files, `compress` adds -z and `dry_run` lists what would be copied without copying.
+rsync("alice@hpc.example.edu:/data/project/", "local_data/", {exclude: ["*.tmp", "*.log"], compress: true, dry_run: true})
+
+## rsync norun
+# Needs rsync: `delete` removes files in the destination that the source no longer has.
+rsync("results/", "/mnt/backup/results/", {delete: true})
+
+## aspera_download norun
+# Needs the network and the Aspera ascp client: downloads into ~/.biolang/downloads and returns {path, protocol}.
+aspera_download("era-fasp@fasp.sra.ebi.ac.uk:/vol1/fastq/SRR390/SRR390728/SRR390728_1.fastq.gz")
+
+## aspera_download norun
+# Needs the network and ascp: `dest` sets where the file goes.
+aspera_download("era-fasp@fasp.sra.ebi.ac.uk:/vol1/fastq/SRR390/SRR390728/SRR390728_2.fastq.gz", "raw_data/")
+
+## sra_prefetch norun
+# Needs the network and the SRA Toolkit: downloads a run into ~/.biolang/sra and returns {path, accession, output_dir}.
+sra_prefetch("SRR390728")
+
+## sra_prefetch norun
+# Needs the network and the SRA Toolkit: `outdir` sets the folder.
+sra_prefetch("SRR390728", "sra")
+
+## sra_fastq norun
+# Needs the network and the SRA Toolkit: fasterq-dump --split-3 into ~/.biolang/fastq, returning {accession, output_dir, files}.
+sra_fastq("SRR390728")
+
+## sra_fastq norun
+# Needs the network and the SRA Toolkit: `outdir` sets the folder for the FASTQ files.
+sra_fastq("SRR390728", "raw_data")

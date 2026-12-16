@@ -1,0 +1,258 @@
+## age_group
+# The age band of one age.
+age_group(37, [0, 5, 15, 45, 65])
+
+## age_group
+# Bands for a list of ages; an age below the first bound gives nil.
+age_group([2, 9, 37, 52, 80], [0, 5, 15, 45, 65])
+
+## age_group
+# Your own labels for the bands.
+age_group([2, 9, 37, 52, 80], [0, 18, 65], ["child", "adult", "older adult"])
+
+## age_standardize
+# Direct standardisation of deaths in three age groups to a standard population, per 100,000.
+let cases = [5, 40, 210]
+let pop = [30000, 45000, 25000]
+let std_pop = [35000, 45000, 20000]
+age_standardize(cases, pop, std_pop, 100000)
+
+## age_standardize
+# With a 90% interval.
+age_standardize([5, 40, 210], [30000, 45000, 25000], [35000, 45000, 20000], 100000, 0.9)
+
+## attack_rates
+# A food-history table from an outbreak: attack rates and risk ratios for each food.
+let t = table({
+  ill: ["yes", "yes", "yes", "yes", "yes", "yes", "no", "no", "no", "no", "no", "no", "no", "no", "yes", "no"],
+  chicken: ["yes", "yes", "yes", "yes", "yes", "no", "yes", "no", "no", "no", "yes", "no", "no", "no", "yes", "no"],
+  salad: ["yes", "no", "yes", "no", "yes", "yes", "yes", "yes", "no", "yes", "no", "yes", "no", "yes", "no", "no"]
+})
+attack_rates(t, "ill", ["chicken", "salad"])
+
+## attack_rates
+# `conf_level: 0.9` for 90% intervals on one exposure.
+let t = table({
+  ill: ["yes", "yes", "yes", "yes", "yes", "yes", "no", "no", "no", "no", "no", "no", "no", "no", "yes", "no"],
+  chicken: ["yes", "yes", "yes", "yes", "yes", "no", "yes", "no", "no", "no", "yes", "no", "no", "no", "yes", "no"]
+})
+attack_rates(t, "ill", "chicken", {conf_level: 0.9})
+
+## attributable_risk
+# Risk difference: 30 of 100 exposed and 10 of 100 unexposed fell ill.
+attributable_risk(30, 70, 10, 90)
+
+## attributable_risk
+# A protective exposure gives a negative difference and a number needed to treat.
+attributable_risk(8, 92, 20, 80, 0.9)
+
+## back_calculate
+# Concentrations of unknown samples read off an ELISA standard curve.
+let conc = [0.1, 0.3, 1, 3, 10, 30, 100]
+let od = [0.08, 0.15, 0.38, 0.95, 1.70, 2.15, 2.30]
+let fit = fit_dose_response(conc, od)
+back_calculate(fit, [0.5, 1.2, 2.0, 2.5])
+
+## back_calculate
+# `level: 0.9` gives 90% intervals.
+let fit = fit_dose_response([0.1, 0.3, 1, 3, 10, 30, 100], [0.08, 0.15, 0.38, 0.95, 1.70, 2.15, 2.30])
+back_calculate(fit, [0.5, 1.2], {level: 0.9})
+
+## epi_curve
+# Cases per day from onset dates, including days with no cases.
+let cases = table({onset: ["2025-03-01", "2025-03-01", "2025-03-02", "2025-03-04", "2025-03-04", "2025-03-04", "2025-03-05"]})
+epi_curve(cases, "onset")
+
+## epi_curve
+# `interval: "week"` with `group` gives one count column per group.
+let cases = table({
+  onset: ["2025-03-01", "2025-03-03", "2025-03-05", "2025-03-11", "2025-03-12", "2025-03-20", "2025-03-21"],
+  sex: ["F", "M", "F", "F", "M", "M", "F"]
+})
+epi_curve(cases, "onset", {interval: "week", group: "sex"})
+
+## epi_curve
+# `system: "mmwr"` counts Sunday-start weeks; `from` and `to` fix the range.
+let cases = table({onset: ["2025-03-01", "2025-03-03", "2025-03-05", "2025-03-11"]})
+epi_curve(cases, "onset", {interval: "week", system: "mmwr", from: "2025-02-16", to: "2025-03-22"})
+
+## epi_curve
+# `interval: "month"`.
+let cases = table({onset: ["2025-01-15", "2025-01-30", "2025-03-02", "2025-03-04"]})
+epi_curve(cases, "onset", {interval: "month"})
+
+## epi_week
+# The ISO week of a date (Monday start).
+epi_week("2025-12-29")
+
+## epi_week
+# The CDC MMWR week of the same date (Sunday start).
+epi_week("2025-12-29", "mmwr")
+
+## incidence_rate
+# 24 cases over 3,150 person-years, per 1,000 person-years.
+incidence_rate(24, 3150, 1000)
+
+## incidence_rate
+# The raw rate with a 90% interval.
+incidence_rate(24, 3150, 1, 0.9)
+
+## mantel_haenszel
+# Odds ratio pooled over two age strata, each [a, b, c, d].
+mantel_haenszel([[20, 80, 10, 90], [35, 65, 22, 78]])
+
+## mantel_haenszel
+# With 90% intervals.
+mantel_haenszel([[20, 80, 10, 90], [35, 65, 22, 78]], 0.9)
+
+## odds_ratio
+# Case-control table: 40 of 100 cases and 20 of 100 controls were exposed.
+odds_ratio(40, 20, 60, 80)
+
+## odds_ratio
+# With a 99% interval.
+odds_ratio(40, 20, 60, 80, 0.99)
+
+## risk_ratio
+# Cohort table: 30 of 100 exposed and 10 of 100 unexposed fell ill.
+risk_ratio(30, 70, 10, 90)
+
+## risk_ratio
+# With a 90% interval.
+risk_ratio(30, 70, 10, 90, 0.9)
+
+## prevalence
+# 37 positives among 412 tested, with a Wilson interval.
+prevalence(37, 412)
+
+## prevalence
+# As a percentage with a 99% interval.
+prevalence(37, 412, 100, 0.99)
+
+## diagnostic_accuracy
+# A rapid test against PCR: 90 true positives, 15 false positives, 10 false negatives, 185 true negatives.
+diagnostic_accuracy(90, 15, 10, 185)
+
+## diagnostic_accuracy
+# With 90% intervals.
+diagnostic_accuracy(90, 15, 10, 185, 0.9)
+
+## cohen_kappa
+# Two pathologists grading the same ten slides.
+let r1 = ["low", "low", "mid", "high", "mid", "low", "high", "mid", "low", "high"]
+let r2 = ["low", "mid", "mid", "high", "mid", "low", "mid", "mid", "low", "high"]
+cohen_kappa(r1, r2)
+
+## cohen_kappa
+# `weights: "quadratic"` for ordered grades given as numbers.
+let r1 = [1, 1, 2, 3, 2, 1, 3, 2, 1, 3]
+let r2 = [1, 2, 2, 3, 2, 1, 2, 2, 1, 3]
+cohen_kappa(r1, r2, {weights: "quadratic"})
+
+## cohen_kappa
+# `weights: "linear"` with a 90% interval.
+let r1 = [1, 1, 2, 3, 2, 1, 3, 2, 1, 3]
+let r2 = [1, 2, 2, 3, 2, 1, 2, 2, 1, 3]
+cohen_kappa(r1, r2, {weights: "linear", conf_level: 0.9})
+
+## icc
+# Three raters scoring six subjects; ICC(A,1) by default.
+let m = [
+  [9, 2, 5],
+  [6, 1, 3],
+  [8, 4, 6],
+  [7, 1, 2],
+  [10, 5, 6],
+  [6, 2, 4]
+]
+icc(m)
+
+## icc
+# `type: "consistency"` ignores systematic differences between raters.
+let m = [[9, 2, 5], [6, 1, 3], [8, 4, 6], [7, 1, 2], [10, 5, 6], [6, 2, 4]]
+icc(m, {type: "consistency"})
+
+## icc
+# `unit: "average"` gives the reliability of the mean of the raters.
+let m = [[9, 2, 5], [6, 1, 3], [8, 4, 6], [7, 1, 2], [10, 5, 6], [6, 2, 4]]
+icc(m, {unit: "average"})
+
+## icc
+# `model: "oneway"` when each subject has different raters.
+let m = [[9, 2, 5], [6, 1, 3], [8, 4, 6], [7, 1, 2], [10, 5, 6], [6, 2, 4]]
+icc(m, {model: "oneway", conf_level: 0.9})
+
+## bland_altman
+# Two blood pressure monitors on the same ten patients.
+let a = [120, 135, 118, 142, 128, 131, 125, 139, 122, 133]
+let b = [118, 138, 115, 140, 131, 129, 121, 142, 120, 130]
+bland_altman(a, b)
+
+## bland_altman
+# With 90% confidence intervals.
+let a = [120, 135, 118, 142, 128, 131, 125, 139, 122, 133]
+let b = [118, 138, 115, 140, 131, 129, 121, 142, 120, 130]
+bland_altman(a, b, {conf_level: 0.9})
+
+## confusion_matrix
+# Actual against predicted cell types, with per-class precision and recall.
+let actual = ["T", "T", "B", "B", "NK", "T", "B", "NK", "T", "B"]
+let predicted = ["T", "B", "B", "B", "NK", "T", "T", "NK", "T", "B"]
+confusion_matrix(actual, predicted)
+
+## survey_mean
+# Mean income from a weighted survey sample.
+survey_mean([21000, 35000, 28000, 52000, 41000], [120, 80, 100, 40, 60])
+
+## survey_mean
+# With a 90% interval.
+survey_mean([21000, 35000, 28000, 52000, 41000], [120, 80, 100, 40, 60], 0.9)
+
+## survey_prop
+# Weighted share vaccinated from 0/1 answers.
+survey_prop([1, 0, 1, 1, 0, 1, 0, 1], [1.2, 0.8, 1.0, 1.5, 2.0, 0.9, 1.1, 1.0])
+
+## survey_prop
+# With a 99% interval.
+survey_prop([1, 0, 1, 1, 0, 1, 0, 1], [1.2, 0.8, 1.0, 1.5, 2.0, 0.9, 1.1, 1.0], 0.99)
+
+## meta_analysis
+# Log odds ratios and their variances from five studies, fixed effect by default.
+meta_analysis([0.42, 0.31, 0.55, 0.10, 0.38], [0.04, 0.02, 0.09, 0.05, 0.03])
+
+## meta_analysis
+# `random` effects allow the true effect to vary between studies.
+meta_analysis([0.42, 0.31, 0.95, -0.10, 0.38], [0.04, 0.02, 0.09, 0.05, 0.03], "random")
+
+## event_timeline_plot
+# Patient histories: dated measurements joined per patient, coloured by outcome, one panel per site.
+let t = table({
+  patient: ["P1", "P1", "P1", "P2", "P2", "P3", "P3", "P3", "P4", "P4"],
+  visit: ["2025-01-05", "2025-02-02", "2025-03-01", "2025-01-12", "2025-02-20", "2025-01-08", "2025-02-05", "2025-03-10", "2025-01-20", "2025-03-02"],
+  viral_load: [4.2, 3.1, 2.0, 5.0, 4.8, 3.9, 3.5, 2.2, 4.4, 4.9],
+  outcome: ["recovered", "recovered", "recovered", "died", "died", "recovered", "recovered", "recovered", "died", "died"],
+  site: ["North", "North", "North", "North", "North", "South", "South", "South", "South", "South"]
+})
+event_timeline_plot(t, {id: "patient", date: "visit", value: "viral_load", group: "outcome", facet: "site"})
+
+## event_timeline_plot
+# Axis labels, legend title and a title.
+let t = table({
+  patient: ["P1", "P1", "P1", "P2", "P2", "P3", "P3", "P3", "P4", "P4"],
+  visit: ["2025-01-05", "2025-02-02", "2025-03-01", "2025-01-12", "2025-02-20", "2025-01-08", "2025-02-05", "2025-03-10", "2025-01-20", "2025-03-02"],
+  viral_load: [4.2, 3.1, 2.0, 5.0, 4.8, 3.9, 3.5, 2.2, 4.4, 4.9],
+  outcome: ["recovered", "recovered", "recovered", "died", "died", "recovered", "recovered", "recovered", "died", "died"],
+  site: ["North", "North", "North", "North", "North", "South", "South", "South", "South", "South"]
+})
+event_timeline_plot(t, {id: "patient", date: "visit", value: "viral_load", group: "outcome", facet: "site", title: "Viral load by patient", y_label: "log10 copies/mL", legend_title: "Outcome"})
+
+## event_timeline_plot
+# Custom `colors` and the `classic` theme.
+let t = table({
+  patient: ["P1", "P1", "P1", "P2", "P2", "P3", "P3", "P3", "P4", "P4"],
+  visit: ["2025-01-05", "2025-02-02", "2025-03-01", "2025-01-12", "2025-02-20", "2025-01-08", "2025-02-05", "2025-03-10", "2025-01-20", "2025-03-02"],
+  viral_load: [4.2, 3.1, 2.0, 5.0, 4.8, 3.9, 3.5, 2.2, 4.4, 4.9],
+  outcome: ["recovered", "recovered", "recovered", "died", "died", "recovered", "recovered", "recovered", "died", "died"],
+  site: ["North", "North", "North", "North", "North", "South", "South", "South", "South", "South"]
+})
+event_timeline_plot(t, {id: "patient", date: "visit", value: "viral_load", group: "outcome", facet: "site", colors: ["#2266aa", "#cc3311"], theme: "classic"})

@@ -1,0 +1,1150 @@
+## histogram
+# The default: bins chosen from the data.
+histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {title: "Default bins"})
+
+## histogram
+# `bins` sets the number of bins.
+histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {bins: 3, title: "Three bins"})
+
+## histogram
+# `theme: "minimal"` drops the panel background.
+histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {theme: "minimal", title: "Minimal theme"})
+
+## histogram
+# Base qualities with `xlabel`, `ylabel` and the `publication` theme.
+let quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]
+histogram(quality, {bins: 6, theme: "publication", title: "Base quality", xlabel: "Phred score", ylabel: "Reads"})
+
+## histogram
+# `theme: "dark"` for a dark page or slide.
+let quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]
+histogram(quality, {bins: 6, theme: "dark", title: "Base quality"})
+
+## plot
+# A line chart of two columns: the first is x, the second y.
+plot(table({n: [1, 2, 3, 4, 5], square: [1, 4, 9, 16, 25]}), {type: "line", title: "Squares"})
+
+## plot
+# `type: "scatter"` (the default) with named `x` and `y` columns; points carry the gene name.
+let de = read_csv("plot-de.csv")
+plot(de, {type: "scatter", x: "log2fc", y: "pvalue", title: "Fold change against p-value"})
+
+## plot
+# `y` takes a list of columns: one line per column, with a legend.
+let growth = table({day: [1, 2, 3, 4, 5, 6], control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3], treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]})
+plot(growth, {type: "line", x: "day", y: ["control", "treated"], title: "Cell growth"})
+
+## plot
+# `type: "bar"`: the y axis always starts at zero.
+plot(table({base: ["A", "C", "G", "T"], count: [30, 25, 28, 27]}), {type: "bar", x: "base", y: "count", title: "Base counts"})
+
+## plot
+# `type: "errorbar"` draws each point with its `ymin` to `ymax` interval.
+let dose = table({dose: [0, 1, 2, 4, 8], mean: [1.0, 1.8, 2.9, 4.1, 4.6], lo: [0.8, 1.5, 2.5, 3.6, 4.0], hi: [1.2, 2.1, 3.3, 4.6, 5.2]})
+plot(dose, {type: "errorbar", x: "dose", y: "mean", ymin: "lo", ymax: "hi", title: "Dose response"})
+
+## plot
+# `type: "confidence"` draws a line with a shaded band between `lower` and `upper`.
+let dose = table({dose: [0, 1, 2, 4, 8], mean: [1.0, 1.8, 2.9, 4.1, 4.6], lo: [0.8, 1.5, 2.5, 3.6, 4.0], hi: [1.2, 2.1, 3.3, 4.6, 5.2]})
+plot(dose, {type: "confidence", x: "dose", y: "mean", lower: "lo", upper: "hi", title: "Dose response"})
+
+## plot
+# `theme: "publication"` with `palette: "okabe_ito"`, `xlabel` and `ylabel`.
+let growth = table({day: [1, 2, 3, 4, 5, 6], control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3], treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]})
+plot(growth, {type: "line", x: "day", y: ["control", "treated"], theme: "publication", palette: "okabe_ito", xlabel: "Day", ylabel: "Relative cell count"})
+
+## plot
+# `theme: "dark"`.
+let growth = table({day: [1, 2, 3, 4, 5, 6], control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3], treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]})
+plot(growth, {type: "line", x: "day", y: ["control", "treated"], theme: "dark", title: "Cell growth"})
+
+## plot
+# `subtitle` and `caption` add text above and below the plot.
+let growth = table({day: [1, 2, 3, 4, 5, 6], control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3], treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]})
+plot(growth, {type: "line", x: "day", y: ["control", "treated"], title: "Cell growth", subtitle: "Two conditions", caption: "Counts relative to day 1"})
+
+## plot
+# `format: "spec"` returns the plot as a record instead of drawing it.
+plot(table({x: [1, 2, 3], y: [2, 4, 5]}), {type: "line", format: "spec"})
+
+## scatter
+# Two lists of numbers, x and y.
+scatter([1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [1.2, 1.9, 3.2, 3.8, 5.1, 6.3])
+
+## scatter
+# Two columns of a table, taken with `col`.
+let de = read_csv("plot-de.csv")
+scatter(col(de, "log2fc"), col(de, "baseMean") |> map(|v| log10(v)))
+
+## scatter
+# A curve sampled at 40 points.
+let xs = range(0, 40) |> map(|i| i / 5.0)
+scatter(xs, xs |> map(|x| sin(x)))
+
+## volcano
+# The default reads the `log2fc` and `pvalue` columns and draws lines at |log2fc| = 1 and p = 0.05.
+let de = read_csv("plot-de.csv")
+volcano(de, {title: "Treated against control"})
+
+## volcano
+# `fc_threshold` and `p_threshold` move the lines.
+let de = read_csv("plot-de.csv")
+volcano(de, {fc_threshold: 2, p_threshold: 0.001, title: "Stricter thresholds"})
+
+## volcano
+# `p` names another column, here the adjusted p-values.
+let de = read_csv("plot-de.csv")
+volcano(de, {p: "padj", title: "Adjusted p-values"})
+
+## volcano
+# `theme: "publication"`.
+let de = read_csv("plot-de.csv")
+volcano(de, {theme: "publication", title: "Treated against control"})
+
+## volcano
+# `theme: "dark"`.
+let de = read_csv("plot-de.csv")
+volcano(de, {theme: "dark", title: "Treated against control"})
+
+## ma_plot
+# The default: log2 fold change (`log2fc`) against mean expression (`baseMean`), marking |M| > 1.
+let de = read_csv("plot-de.csv")
+ma_plot(de, {title: "MA plot"})
+
+## ma_plot
+# `a` and `m` name other columns; the mean is drawn on a log2 scale.
+let de = read_csv("plot-de.csv") |> mutate("mean_count", |r| r.baseMean * 1.1) |> mutate("lfc", |r| r.log2fc)
+ma_plot(de, {a: "mean_count", m: "lfc", title: "Own columns"})
+
+## ma_plot
+# `theme: "publication"` with a set `width` and `height`.
+let de = read_csv("plot-de.csv")
+ma_plot(de, {theme: "publication", width: 600, height: 400, title: "MA plot"})
+
+## ma_plot
+# `theme: "dark"`.
+let de = read_csv("plot-de.csv")
+ma_plot(de, {theme: "dark", title: "MA plot"})
+
+## volcano_plot
+# Colours up and down hits and labels the top 10 genes.
+let de = read_csv("plot-de.csv")
+volcano_plot(de, {title: "Treated against control"})
+
+## volcano_plot
+# `fc_cutoff` and `p_cutoff` set what counts as a hit.
+let de = read_csv("plot-de.csv")
+volcano_plot(de, {fc_cutoff: 2, p_cutoff: 0.0001, title: "Stricter cutoffs"})
+
+## volcano_plot
+# A list of records works as well as a table; `log2FoldChange` is read too.
+let hits = [
+  {gene: "A", log2FoldChange: 2.5, pvalue: 1e-6},
+  {gene: "B", log2FoldChange: -1.8, pvalue: 1e-4},
+  {gene: "C", log2FoldChange: 0.2, pvalue: 0.5},
+  {gene: "D", log2FoldChange: -0.4, pvalue: 0.2},
+  {gene: "E", log2FoldChange: 1.3, pvalue: 0.01}
+]
+volcano_plot(hits, {title: "Five genes"})
+
+## manhattan
+# The default: chromosomes in first-seen order and a line at p = 5e-8.
+let gwas = read_csv("plot-gwas.csv")
+manhattan(gwas, {title: "GWAS"})
+
+## manhattan
+# `threshold` moves the significance line.
+let gwas = read_csv("plot-gwas.csv")
+manhattan(gwas, {threshold: 1e-6, title: "Suggestive line at 1e-6"})
+
+## manhattan
+# `highlight` marks the named variants.
+let gwas = read_csv("plot-gwas.csv")
+let top = gwas |> filter(|r| r.pvalue < 1e-6) |> col("snp")
+manhattan(gwas, {threshold: 1e-6, highlight: top, title: "Hits highlighted"})
+
+## manhattan
+# `label` names the column whose values are written beside the hits.
+let gwas = read_csv("plot-gwas.csv")
+manhattan(gwas, {threshold: 1e-6, label: "snp", title: "Hits labelled"})
+
+## manhattan
+# `palette: "okabe_ito"` colours the chromosomes.
+let gwas = read_csv("plot-gwas.csv")
+manhattan(gwas, {palette: "okabe_ito", title: "Okabe-Ito colours"})
+
+## manhattan
+# `theme: "dark"`.
+let gwas = read_csv("plot-gwas.csv")
+manhattan(gwas, {theme: "dark", title: "GWAS"})
+
+## qq_plot
+# Observed against expected -log10 p, with the genomic inflation λGC.
+let gwas = read_csv("plot-gwas.csv")
+qq_plot(col(gwas, "pvalue"), {title: "Q-Q plot"})
+
+## qq_plot
+# `envelope: true` adds a 95% confidence band.
+let gwas = read_csv("plot-gwas.csv")
+qq_plot(col(gwas, "pvalue"), {envelope: true, title: "With envelope"})
+
+## qq_plot
+# `confidence` sets the level of the band.
+let gwas = read_csv("plot-gwas.csv")
+qq_plot(col(gwas, "pvalue"), {envelope: true, confidence: 0.99, title: "99% envelope"})
+
+## qq_plot
+# `theme: "publication"`.
+let gwas = read_csv("plot-gwas.csv")
+qq_plot(col(gwas, "pvalue"), {envelope: true, theme: "publication", title: "Q-Q plot"})
+
+## umap_plot
+# The default colours by a column named cluster, group, label or cell_type.
+let cells = read_csv("plot-cells.csv")
+umap_plot(cells, {title: "UMAP"})
+
+## umap_plot
+# `palette: "okabe_ito"` and a larger `point_size`.
+let cells = read_csv("plot-cells.csv")
+umap_plot(cells, {color: "cluster", palette: "okabe_ito", point_size: 5, title: "Okabe-Ito"})
+
+## umap_plot
+# `feature` colours by a number instead of a group.
+let cells = read_csv("plot-cells.csv")
+umap_plot(cells, {feature: "MS4A1", title: "MS4A1"})
+
+## umap_plot
+# `xlab` and `ylab` name the axes.
+let cells = read_csv("plot-cells.csv")
+umap_plot(cells, {xlab: "Dimension 1", ylab: "Dimension 2", title: "Own axis names"})
+
+## umap_plot
+# `theme: "publication"`.
+let cells = read_csv("plot-cells.csv")
+umap_plot(cells, {theme: "publication", title: "UMAP"})
+
+## umap_plot
+# `theme: "dark"`.
+let cells = read_csv("plot-cells.csv")
+umap_plot(cells, {theme: "dark", palette: "okabe_ito", title: "UMAP"})
+
+## feature_plot
+# Colours each cell by the `feature` column.
+let cells = read_csv("plot-cells.csv")
+feature_plot(cells, {feature: "CD3E", title: "CD3E"})
+
+## feature_plot
+# `palette: "cividis"`.
+let cells = read_csv("plot-cells.csv")
+feature_plot(cells, {feature: "MS4A1", palette: "cividis", title: "MS4A1"})
+
+## feature_plot
+# Without `feature` the cells are coloured by their cluster.
+let cells = read_csv("plot-cells.csv")
+feature_plot(cells, {title: "Clusters"})
+
+## feature_plot
+# `point_size` and `theme: "dark"`.
+let cells = read_csv("plot-cells.csv")
+feature_plot(cells, {feature: "nCount", point_size: 5, theme: "dark", title: "Counts per cell"})
+
+## heatmap
+# A table whose first column names the rows; viridis colours.
+let expr = read_csv("plot-expr.csv")
+heatmap(expr, {title: "Expression"})
+
+## heatmap
+# A matrix with `row_labels` and `col_labels`.
+let m = matrix([[10.2, 8.5, 12.1, 9.8], [5.3, 4.8, 5.9, 5.1], [20.1, 18.7, 22.3, 19.5]])
+heatmap(m, {row_labels: ["BRCA1", "TP53", "EGFR"], col_labels: ["S1", "S2", "S3", "S4"], title: "Matrix"})
+
+## heatmap
+# `show_values: true` writes each value in its cell.
+let m = matrix([[10.2, 8.5, 12.1, 9.8], [5.3, 4.8, 5.9, 5.1], [20.1, 18.7, 22.3, 19.5]])
+heatmap(m, {row_labels: ["BRCA1", "TP53", "EGFR"], col_labels: ["S1", "S2", "S3", "S4"], show_values: true, title: "Values shown"})
+
+## heatmap
+# `colors: "rdbu"` with `center: 0` for values around zero.
+let lfc = matrix([[2.1, 1.5, -0.3], [-1.8, -2.2, 0.4], [0.2, -0.1, 1.9], [-0.9, 1.1, -1.4]])
+heatmap(lfc, {colors: "rdbu", center: 0, row_labels: ["MYC", "TP53", "EGFR", "KRAS"], col_labels: ["6h", "12h", "24h"], legend_title: "log2FC", title: "Fold change"})
+
+## heatmap
+# `colors: "inferno"`.
+let expr = read_csv("plot-expr.csv")
+heatmap(expr, {colors: "inferno", title: "Inferno"})
+
+## heatmap
+# `cluster: true` reorders rows and columns by likeness.
+let expr = read_csv("plot-expr.csv")
+heatmap(expr, {cluster: true, title: "Clustered"})
+
+## heatmap
+# `theme: "dark"`.
+let expr = read_csv("plot-expr.csv")
+heatmap(expr, {theme: "dark", title: "Expression"})
+
+## clustered_heatmap
+# Rows and columns put in nearest-neighbour order (the default), with the `publication` theme.
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {theme: "publication", title: "Nearest-neighbour order"})
+
+## clustered_heatmap
+# `order: "hierarchical"` clusters and draws dendrograms.
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {order: "hierarchical", theme: "publication", title: "Hierarchical"})
+
+## clustered_heatmap
+# `linkage: "average"` and `distance: "correlation"`.
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {order: "hierarchical", linkage: "average", distance: "correlation", theme: "publication", title: "Average linkage, correlation"})
+
+## clustered_heatmap
+# `center: 0` on row-centred values gives a blue-white-red scale.
+let expr = read_csv("plot-expr.csv")
+let centred = expr |> mutate("m", |r| (r.ctrl_1 + r.ctrl_2 + r.ctrl_3 + r.treat_1 + r.treat_2 + r.treat_3) / 6.0)
+  |> mutate("ctrl_1", |r| r.ctrl_1 - r.m) |> mutate("ctrl_2", |r| r.ctrl_2 - r.m) |> mutate("ctrl_3", |r| r.ctrl_3 - r.m)
+  |> mutate("treat_1", |r| r.treat_1 - r.m) |> mutate("treat_2", |r| r.treat_2 - r.m) |> mutate("treat_3", |r| r.treat_3 - r.m)
+  |> select("gene", "ctrl_1", "ctrl_2", "ctrl_3", "treat_1", "treat_2", "treat_3")
+clustered_heatmap(centred, {order: "hierarchical", center: 0, theme: "publication", title: "Centred on each gene's mean"})
+
+## clustered_heatmap
+# `column_annotations` adds a coloured bar above the columns.
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {order: "hierarchical", column_annotations: {condition: ["control", "control", "control", "treated", "treated", "treated"]}, theme: "publication", title: "With annotation"})
+
+## clustered_heatmap
+# `dendrogram: "row"` draws the row tree only (also "column", "both" or "none").
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {order: "hierarchical", dendrogram: "row", theme: "publication", title: "Row tree only"})
+
+## clustered_heatmap
+# `colors: "green-black-red"`, the classic microarray scale.
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {order: "hierarchical", colors: "green-black-red", theme: "publication", title: "Green-black-red"})
+
+## clustered_heatmap
+# `theme: "dark"`.
+let expr = read_csv("plot-expr.csv")
+clustered_heatmap(expr, {order: "hierarchical", theme: "dark", title: "Hierarchical"})
+
+## pca_plot
+# PCA of the numeric columns, coloured by `color`.
+let s = read_csv("plot-samples.csv")
+pca_plot(s, {color: "group", title: "PCA of 12 samples"})
+
+## pca_plot
+# `labels: true` writes the sample names beside the points.
+let s = read_csv("plot-samples.csv")
+pca_plot(s, {color: "group", labels: true, title: "Labelled"})
+
+## pca_plot
+# `palette: "okabe_ito"` and `theme: "publication"`.
+let s = read_csv("plot-samples.csv")
+pca_plot(s, {color: "group", palette: "okabe_ito", theme: "publication", title: "PCA"})
+
+## pca_plot
+# `precomputed: true` plots existing PC1 and PC2 columns; `pc1_variance_percent` and `pc2_variance_percent` label the axes.
+let pcs = table({sample: ["a", "b", "c", "d", "e", "f"], PC1: [-2.1, -1.8, -2.4, 2.0, 2.3, 1.9], PC2: [0.5, -0.3, 0.1, 0.8, -0.6, 0.2], batch: ["1", "1", "1", "2", "2", "2"]})
+pca_plot(pcs, {precomputed: true, color: "batch", pc1_variance_percent: 62.5, pc2_variance_percent: 18.0, title: "Precomputed"})
+
+## pca_plot
+# `theme: "dark"`.
+let s = read_csv("plot-samples.csv")
+pca_plot(s, {color: "group", theme: "dark", title: "PCA"})
+
+## violin
+# One violin per column of a wide table.
+violin(table({WT: [30, 32, 28, 35, 31, 29, 33], KO: [22, 25, 20, 18, 24, 23, 21], OE: [40, 38, 42, 45, 41, 39, 44]}), {ylab: "Expression"})
+
+## violin
+# Three groups of base qualities.
+violin(table({lane1: [36, 37, 38, 35, 36, 37, 39, 38, 36, 37], lane2: [30, 33, 35, 31, 34, 36, 32, 33, 35, 34], lane3: [25, 28, 31, 27, 29, 33, 30, 26, 32, 29]}), {ylab: "Phred score"})
+
+## violin
+# `width` and `height` set the size.
+violin(table({WT: [30, 32, 28, 35, 31, 29, 33], KO: [22, 25, 20, 18, 24, 23, 21]}), {ylab: "Expression", width: 400, height: 300})
+
+## violin_plot
+# Long-form data: one violin per `group`, trimmed to its range.
+let cells = read_csv("plot-cells.csv")
+violin_plot(cells, {value: "CD3E", group: "cluster", title: "CD3E by cluster"})
+
+## violin_plot
+# `palette: "okabe_ito"` with `legend: true`.
+let cells = read_csv("plot-cells.csv")
+violin_plot(cells, {value: "MS4A1", group: "cluster", palette: "okabe_ito", legend: true, title: "MS4A1 by cluster"})
+
+## violin_plot
+# A list of numbers gives one violin.
+violin_plot([5.1, 5.4, 4.9, 5.6, 5.2, 6.0, 4.4, 5.0, 5.3, 5.8], {title: "One group"})
+
+## violin_plot
+# `theme: "dark"`.
+let cells = read_csv("plot-cells.csv")
+violin_plot(cells, {value: "nCount", group: "cluster", theme: "dark", title: "Counts per cell"})
+
+## density
+# A list of numbers.
+density([30, 32, 28, 35, 31, 29, 33, 27, 30, 34, 36, 31], {title: "Density"})
+
+## density
+# One curve per numeric column of a table.
+density(table({WT: [30, 32, 28, 35, 31, 29, 33], KO: [22, 25, 20, 18, 24, 23, 21]}), {title: "Two groups"})
+
+## density
+# `bandwidth` sets the smoothing.
+density([30, 32, 28, 35, 31, 29, 33, 27, 30, 34, 36, 31], {bandwidth: 0.6, title: "Bandwidth 0.6"})
+
+## density
+# `palette: "okabe_ito"` and `theme: "publication"` with axis labels.
+density(table({WT: [30, 32, 28, 35, 31, 29, 33], KO: [22, 25, 20, 18, 24, 23, 21]}), {palette: "okabe_ito", theme: "publication", xlab: "Expression", ylab: "Density", title: "Two groups"})
+
+## density_plot
+# A density curve with the Silverman bandwidth.
+density_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34, 36, 31], {title: "Density"})
+
+## density_plot
+# `bandwidth` set by hand.
+density_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34, 36, 31], {bandwidth: 0.6, title: "Bandwidth 0.6"})
+
+## density_plot
+# Two peaks, drawn at a set `width` and `height`.
+density_plot([2.1, 2.4, 1.9, 2.2, 2.0, 5.8, 6.1, 6.3, 5.9, 6.0, 2.3, 6.2], {width: 500, height: 300, title: "Two peaks"})
+
+## ecdf_plot
+# The step curve of the empirical CDF.
+ecdf_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34], {title: "ECDF"})
+
+## ecdf_plot
+# Read lengths, with ties merged into one step.
+ecdf_plot([150, 150, 148, 151, 150, 120, 149, 150, 151, 98, 150, 147], {title: "Read lengths"})
+
+## ecdf_plot
+# `width` and `height` set the size.
+ecdf_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34], {width: 400, height: 300, title: "Small"})
+
+## normal_qq_plot
+# Sample quantiles against normal quantiles, with the quartile line.
+normal_qq_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34])
+
+## normal_qq_plot
+# Skewed data bends away from the line.
+normal_qq_plot([1.0, 1.1, 1.2, 1.4, 1.5, 1.9, 2.4, 3.3, 4.8, 7.5, 12.0])
+
+## normal_qq_plot
+# `title`.
+normal_qq_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34], {title: "Residuals"})
+
+## stats_normal_qq_plot
+# The same plot as normal_qq_plot.
+stats_normal_qq_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34])
+
+## stats_normal_qq_plot
+# Skewed data bends away from the line.
+stats_normal_qq_plot([1.0, 1.1, 1.2, 1.4, 1.5, 1.9, 2.4, 3.3, 4.8, 7.5, 12.0])
+
+## stats_normal_qq_plot
+# `title`.
+stats_normal_qq_plot([30, 32, 28, 35, 31, 29, 33, 27, 30, 34], {title: "Residuals"})
+
+## kaplan_meier
+# Lists of times and events (1 = event, 0 = censored) give the survival table, not a plot.
+kaplan_meier([5, 8, 12, 12, 15, 20, 22, 30], [1, 1, 0, 1, 1, 0, 1, 0])
+
+## kaplan_meier
+# `interval: "log"` gives log-transformed Greenwood bounds.
+kaplan_meier([5, 8, 12, 12, 15, 20, 22, 30], [1, 1, 0, 1, 1, 0, 1, 0], {interval: "log"})
+
+## kaplan_meier
+# A table with time and event columns draws the curve; `time` and `event` name them.
+let surv = read_csv("plot-survival.csv")
+kaplan_meier(surv, {time: "months", event: "status", title: "Overall survival"})
+
+## kaplan_meier
+# `group` draws one curve per arm.
+let surv = read_csv("plot-survival.csv")
+kaplan_meier(surv, {time: "months", event: "status", group: "arm", title: "By arm"})
+
+## kaplan_meier
+# `palette: "okabe_ito"` and `theme: "publication"`.
+let surv = read_csv("plot-survival.csv")
+kaplan_meier(surv, {time: "months", event: "status", group: "arm", palette: "okabe_ito", theme: "publication", title: "By arm"})
+
+## kaplan_meier
+# `theme: "dark"`.
+let surv = read_csv("plot-survival.csv")
+kaplan_meier(surv, {time: "months", event: "status", group: "arm", theme: "dark", title: "By arm"})
+
+## forest_plot
+# Estimates with intervals on a linear scale, reference line at 0.
+let studies = table({label: ["Study A", "Study B", "Study C", "Study D"], estimate: [0.30, -0.10, 0.45, 0.20], lower: [0.05, -0.40, 0.20, -0.05], upper: [0.55, 0.20, 0.70, 0.45]})
+forest_plot(studies, {title: "Mean difference"})
+
+## forest_plot
+# `scale: "log"` for odds ratios; the reference line moves to 1.
+let studies = table({label: ["Study A", "Study B", "Study C", "Study D"], estimate: [1.4, 0.9, 1.8, 1.2], lower: [1.05, 0.6, 1.2, 0.95], upper: [1.9, 1.3, 2.6, 1.5]})
+forest_plot(studies, {scale: "log", title: "Odds ratios"})
+
+## forest_plot
+# `weight` sizes the markers; `estimate`, `lower` and `upper` name other columns.
+let studies = table({study: ["Study A", "Study B", "Study C", "Study D"], or: [1.4, 0.9, 1.8, 1.2], lo: [1.05, 0.6, 1.2, 0.95], hi: [1.9, 1.3, 2.6, 1.5], n: [400, 150, 90, 820]})
+forest_plot(studies, {label: "study", estimate: "or", lower: "lo", upper: "hi", weight: "n", scale: "log", title: "Weighted by size"})
+
+## forest_plot
+# `theme: "dark"`.
+let studies = table({label: ["Study A", "Study B", "Study C", "Study D"], estimate: [1.4, 0.9, 1.8, 1.2], lower: [1.05, 0.6, 1.2, 0.95], upper: [1.9, 1.3, 2.6, 1.5]})
+forest_plot(studies, {scale: "log", theme: "dark", title: "Odds ratios"})
+
+## roc_curve
+# From scores and 0/1 labels, with the AUC.
+let pred = table({score: [0.95, 0.9, 0.85, 0.8, 0.7, 0.65, 0.6, 0.5, 0.45, 0.4, 0.3, 0.2], label: [1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0]})
+roc_curve(pred, {title: "Classifier"})
+
+## roc_curve
+# `show_auc: false` leaves the AUC off.
+let pred = table({score: [0.95, 0.9, 0.85, 0.8, 0.7, 0.65, 0.6, 0.5, 0.45, 0.4, 0.3, 0.2], label: [1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0]})
+roc_curve(pred, {show_auc: false, title: "No AUC"})
+
+## roc_curve
+# `score` and `label` name other columns.
+let pred = table({prob: [0.95, 0.9, 0.85, 0.8, 0.7, 0.65, 0.6, 0.5, 0.45, 0.4, 0.3, 0.2], truth: [1, 1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0]})
+roc_curve(pred, {score: "prob", label: "truth", theme: "publication", title: "Own columns"})
+
+## roc_curve
+# Precomputed `fpr` and `tpr` columns.
+roc_curve(table({fpr: [0.0, 0.1, 0.2, 0.4, 0.7, 1.0], tpr: [0.0, 0.5, 0.7, 0.85, 0.95, 1.0]}), {title: "Precomputed"})
+
+## venn
+# Two sets.
+venn({ChIP: ["TP53", "MYC", "EGFR", "KRAS", "JUN"], RNA: ["MYC", "KRAS", "FOS", "EGR1"]}, {title: "Two sets"})
+
+## venn
+# Three sets, with the count in each region.
+venn({A: ["a", "b", "c", "d", "h"], B: ["c", "d", "e", "h"], C: ["d", "e", "f", "g", "h"]}, {title: "Three sets"})
+
+## venn
+# Four sets.
+venn({A: ["a", "b", "c", "d"], B: ["b", "c", "e"], C: ["c", "d", "e", "f"], D: ["a", "c", "f", "g"]}, {title: "Four sets"})
+
+## upset
+# Exclusive intersection sizes, largest first.
+upset({A: ["a", "b", "c", "d", "h"], B: ["c", "d", "e", "h"], C: ["d", "e", "f", "g", "h"]}, {title: "Three sets"})
+
+## upset
+# Four sets.
+upset({ChIP: ["g1", "g2", "g3", "g4", "g5", "g6"], RNA: ["g2", "g3", "g7", "g8"], ATAC: ["g1", "g2", "g3", "g8", "g9"], Proteome: ["g3", "g9", "g10"]}, {title: "Four assays"})
+
+## upset
+# `width` and `height` set the size.
+upset({A: ["a", "b", "c", "d", "h"], B: ["c", "d", "e", "h"], C: ["d", "e", "f", "g", "h"]}, {width: 400, height: 300, title: "Small"})
+
+## upset_plot
+# Set sizes on the left, intersection sizes above.
+upset_plot({A: ["a", "b", "c", "d", "h"], B: ["c", "d", "e", "h"], C: ["d", "e", "f", "g", "h"]}, {title: "Three sets"})
+
+## upset_plot
+# Four sets.
+upset_plot({ChIP: ["g1", "g2", "g3", "g4", "g5", "g6"], RNA: ["g2", "g3", "g7", "g8"], ATAC: ["g1", "g2", "g3", "g8", "g9"], Proteome: ["g3", "g9", "g10"]}, {title: "Four assays"})
+
+## upset_plot
+# `min_size: 2` hides intersections of fewer than 2.
+upset_plot({ChIP: ["g1", "g2", "g3", "g4", "g5", "g6"], RNA: ["g2", "g3", "g7", "g8"], ATAC: ["g1", "g2", "g3", "g8", "g9"], Proteome: ["g3", "g9", "g10"]}, {min_size: 2, title: "At least 2"})
+
+## layered_plot
+# Jittered points over box plots, coloured by group.
+let t = read_csv("plot-cells.csv")
+layered_plot(t, {x: "cluster", y: "CD3E", color_by: "cluster", layers: [{geom: "jitter", alpha: 0.5}, {geom: "boxplot", fill: "none", outliers: false}]})
+
+## layered_plot
+# A violin layer with points on top.
+let t = read_csv("plot-cells.csv")
+layered_plot(t, {x: "cluster", y: "nCount", fill_by: "cluster", layers: [{geom: "violin"}, {geom: "jitter", alpha: 0.6}], title: "Counts per cell"})
+
+## layered_plot
+# A point layer on two numeric columns, with `shape_by`.
+let t = read_csv("plot-cells.csv")
+layered_plot(t, {x: "CD3E", y: "MS4A1", shape_by: "cluster", layers: [{geom: "point", size: 3}], title: "Two markers"})
+
+## layered_plot
+# `facet_by` draws one panel per group.
+let t = read_csv("plot-samples.csv")
+layered_plot(t, {x: "g1", y: "g4", facet_by: "group", layers: [{geom: "point"}], title: "One panel per group"})
+
+## layered_plot
+# `palette: "okabe_ito"` and `theme: "bw"`.
+let t = read_csv("plot-cells.csv")
+layered_plot(t, {x: "cluster", y: "CD3E", color_by: "cluster", palette: "okabe_ito", theme: "bw", layers: [{geom: "boxplot"}, {geom: "jitter", alpha: 0.5}]})
+
+## layered_plot
+# `theme: "dark"`.
+let t = read_csv("plot-cells.csv")
+layered_plot(t, {x: "cluster", y: "CD3E", color_by: "cluster", theme: "dark", layers: [{geom: "violin"}, {geom: "jitter"}]})
+
+## elbow_plot
+# A list of variance ratios per component.
+elbow_plot([0.42, 0.21, 0.12, 0.08, 0.05, 0.04, 0.03, 0.02, 0.015, 0.01], {title: "Scree plot"})
+
+## elbow_plot
+# `color`, `line_width` and `point_radius`.
+elbow_plot([0.42, 0.21, 0.12, 0.08, 0.05, 0.04, 0.03, 0.02, 0.015, 0.01], {color: "#d55e00", line_width: 3, point_radius: 6, title: "Own style"})
+
+## elbow_plot
+# `x_label`, `y_label` and `theme: "publication"`.
+elbow_plot([0.42, 0.21, 0.12, 0.08, 0.05, 0.04, 0.03, 0.02, 0.015, 0.01], {x_label: "Principal component", y_label: "Share of variance", theme: "publication"})
+
+## dot_plot
+# Dot size is the share of cells expressing a gene, colour the scaled mean; `height` leaves room for the legends.
+let m = matrix([[3, 0, 0, 1], [2, 0, 1, 0], [4, 1, 0, 0], [0, 3, 0, 1], [0, 4, 1, 0], [1, 2, 0, 0], [0, 0, 3, 2], [0, 1, 4, 3], [0, 0, 2, 4]])
+let clusters = ["T", "T", "T", "B", "B", "B", "Mono", "Mono", "Mono"]
+dot_plot(m, clusters, {genes: ["CD3E", "MS4A1", "LYZ", "CD14"], height: 420, title: "Markers"})
+
+## dot_plot
+# `features` draws a subset of the genes.
+let m = matrix([[3, 0, 0, 1], [2, 0, 1, 0], [4, 1, 0, 0], [0, 3, 0, 1], [0, 4, 1, 0], [1, 2, 0, 0], [0, 0, 3, 2], [0, 1, 4, 3], [0, 0, 2, 4]])
+let clusters = ["T", "T", "T", "B", "B", "B", "Mono", "Mono", "Mono"]
+dot_plot(m, clusters, {genes: ["CD3E", "MS4A1", "LYZ", "CD14"], height: 420, features: ["CD3E", "LYZ"], title: "Two genes"})
+
+## dot_plot
+# `palette: "viridis"`.
+let m = matrix([[3, 0, 0, 1], [2, 0, 1, 0], [4, 1, 0, 0], [0, 3, 0, 1], [0, 4, 1, 0], [1, 2, 0, 0], [0, 0, 3, 2], [0, 1, 4, 3], [0, 0, 2, 4]])
+let clusters = ["T", "T", "T", "B", "B", "B", "Mono", "Mono", "Mono"]
+dot_plot(m, clusters, {genes: ["CD3E", "MS4A1", "LYZ", "CD14"], height: 420, palette: "viridis", title: "Viridis"})
+
+## dot_plot
+# `theme: "dark"`.
+let m = matrix([[3, 0, 0, 1], [2, 0, 1, 0], [4, 1, 0, 0], [0, 3, 0, 1], [0, 4, 1, 0], [1, 2, 0, 0], [0, 0, 3, 2], [0, 1, 4, 3], [0, 0, 2, 4]])
+let clusters = ["T", "T", "T", "B", "B", "B", "Mono", "Mono", "Mono"]
+dot_plot(m, clusters, {genes: ["CD3E", "MS4A1", "LYZ", "CD14"], height: 420, theme: "dark", title: "Markers"})
+
+## variable_feature_plot
+# From a table of mean, dispersion and gene; the top `n` are highlighted.
+let hv = table({gene: ["CD3E", "MS4A1", "LYZ", "ACTB", "GAPDH", "NKG7", "PPBP", "RPL3", "S100A8", "CD79A"], mean: [1.2, 0.8, 3.1, 5.2, 4.8, 0.9, 0.3, 4.0, 2.2, 0.7], dispersion: [3.4, 4.1, 5.0, 1.1, 0.9, 3.9, 6.2, 1.0, 4.4, 3.6]})
+variable_feature_plot(hv, {n: 4, title: "Variable genes"})
+
+## variable_feature_plot
+# `label` sets how many are named.
+let hv = table({gene: ["CD3E", "MS4A1", "LYZ", "ACTB", "GAPDH", "NKG7", "PPBP", "RPL3", "S100A8", "CD79A"], mean: [1.2, 0.8, 3.1, 5.2, 4.8, 0.9, 0.3, 4.0, 2.2, 0.7], dispersion: [3.4, 4.1, 5.0, 1.1, 0.9, 3.9, 6.2, 1.0, 4.4, 3.6]})
+variable_feature_plot(hv, {n: 6, label: 2, title: "Two labelled"})
+
+## variable_feature_plot
+# `highlight` picks the genes to mark yourself.
+let hv = table({gene: ["CD3E", "MS4A1", "LYZ", "ACTB", "GAPDH", "NKG7", "PPBP", "RPL3", "S100A8", "CD79A"], mean: [1.2, 0.8, 3.1, 5.2, 4.8, 0.9, 0.3, 4.0, 2.2, 0.7], dispersion: [3.4, 4.1, 5.0, 1.1, 0.9, 3.9, 6.2, 1.0, 4.4, 3.6]})
+variable_feature_plot(hv, {highlight: ["ACTB", "GAPDH"], title: "Chosen genes"})
+
+## gsea_plot
+# The running sum of one gene set down a ranked list.
+let ranked = table({gene: ["g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12", "g13", "g14", "g15", "g16"], score: [3.1, 2.8, 2.4, 2.0, 1.6, 1.1, 0.7, 0.3, -0.2, -0.5, -0.9, -1.3, -1.8, -2.2, -2.7, -3.2]})
+gsea_plot(ranked, ["g01", "g02", "g04", "g07", "g12"], {title: "Set near the top"})
+
+## gsea_plot
+# `score_col` names the score column; a set at the bottom gives a negative score.
+let ranked = table({gene: ["g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12", "g13", "g14", "g15", "g16"], stat: [3.1, 2.8, 2.4, 2.0, 1.6, 1.1, 0.7, 0.3, -0.2, -0.5, -0.9, -1.3, -1.8, -2.2, -2.7, -3.2]})
+gsea_plot(ranked, ["g11", "g13", "g15", "g16"], {score_col: "stat", title: "Set near the bottom"})
+
+## gsea_plot
+# `weight: 0` counts every gene the same.
+let ranked = table({gene: ["g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12", "g13", "g14", "g15", "g16"], score: [3.1, 2.8, 2.4, 2.0, 1.6, 1.1, 0.7, 0.3, -0.2, -0.5, -0.9, -1.3, -1.8, -2.2, -2.7, -3.2]})
+gsea_plot(ranked, ["g01", "g02", "g04", "g07", "g12"], {weight: 0, title: "Unweighted"})
+
+## gsea_plot
+# `theme: "dark"`.
+let ranked = table({gene: ["g01", "g02", "g03", "g04", "g05", "g06", "g07", "g08", "g09", "g10", "g11", "g12", "g13", "g14", "g15", "g16"], score: [3.1, 2.8, 2.4, 2.0, 1.6, 1.1, 0.7, 0.3, -0.2, -0.5, -0.9, -1.3, -1.8, -2.2, -2.7, -3.2]})
+gsea_plot(ranked, ["g01", "g02", "g04", "g07", "g12"], {theme: "dark", title: "Set near the top"})
+
+## alignment_view
+# DNA coloured by nucleotide, with a consensus row.
+let aln = ["ATGGCGTACGTTAGCCTAGGCTAACGTTAGC", "ATGGCGTACCTTAGCCTAGGCTTACGTTAGC", "ATGGCGTTCGTTAGCATAGGCTAACGATAGC", "ATGGCCTACGTTAGCCTAGGCTAACGTTAGC"]
+alignment_view(aln, {title: "Four sequences"})
+
+## alignment_view
+# `color_by: "conservation"` shades columns by how alike they are.
+let aln = ["ATGGCGTACGTTAGCCTAGGCTAACGTTAGC", "ATGGCGTACCTTAGCCTAGGCTTACGTTAGC", "ATGGCGTTCGTTAGCATAGGCTAACGATAGC", "ATGGCCTACGTTAGCCTAGGCTAACGTTAGC"]
+alignment_view(aln, {color_by: "conservation", title: "Conservation"})
+
+## alignment_view
+# `start` and `end` show a window (0-based).
+let aln = ["ATGGCGTACGTTAGCCTAGGCTAACGTTAGC", "ATGGCGTACCTTAGCCTAGGCTTACGTTAGC", "ATGGCGTTCGTTAGCATAGGCTAACGATAGC", "ATGGCCTACGTTAGCCTAGGCTAACGTTAGC"]
+alignment_view(aln, {start: 5, end: 20, title: "Columns 5 to 20"})
+
+## alignment_view
+# Proteins as id/sequence records, `color_by: "protein"`.
+let aln = [{id: "human", sequence: "MKTAYIAKQRQISFVKSHFSRQ"}, {id: "mouse", sequence: "MKTAYIAKQRQISFVKSHFSRQ"}, {id: "chicken", sequence: "MKSAYIAKQRQLSFVKAHFSRQ"}, {id: "zebrafish", sequence: "MRTAYVAKQRQISFVKNHFSRE"}]
+alignment_view(aln, {color_by: "protein", title: "Protein alignment"})
+
+## sequence_logo
+# A DNA logo from aligned binding sites, in bits.
+sequence_logo(["TTGACA", "TTGACT", "TTGATA", "TTGACA", "TAGACA", "TTGACA", "TTTACA", "TTGACA", "CTGACA", "TTGACG"], {title: "-35 box"})
+
+## sequence_logo
+# Protein sequences use the amino-acid alphabet.
+sequence_logo(["MKVLA", "MKVLG", "MRVLA", "MKILA", "MKVLA", "MKVIA", "MKVLS", "MRVLA"], {title: "Protein motif"})
+
+## sequence_logo
+# `width` and `height` set the size.
+sequence_logo(["TATAAT", "TATAAT", "TACAAT", "TATACT", "GATAAT", "TATGAT", "TATAAT", "TAAAAT"], {width: 360, height: 200, title: "-10 box"})
+
+## phylo_tree
+# A Newick tree drawn as a rectangular cladogram with branch lengths.
+phylo_tree("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);", {title: "Five species"})
+
+## phylo_tree
+# `layout: "circular"`.
+phylo_tree("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);", {layout: "circular", title: "Circular"})
+
+## phylo_tree
+# `branch_length: "none"` lines the tips up.
+phylo_tree("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);", {branch_length: "none", title: "Topology only"})
+
+## phylo_tree
+# `tip_order` sets the order of the tips; `line_color` and `tip_color` the colours.
+phylo_tree("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);", {tip_order: ["chicken", "rat", "mouse", "chimp", "human"], line_color: "#555555", tip_color: "#d55e00", title: "Own order"})
+
+## phylo_tree
+# A list of trees draws them side by side.
+phylo_tree(["((A:0.1,B:0.2):0.3,(C:0.3,D:0.1):0.2);", "((A:0.1,C:0.2):0.3,(B:0.3,D:0.1):0.2);"], {title: "Two gene trees"})
+
+## dotplot
+# Prints a dot matrix of two sequences.
+dotplot("ACGTACGTACGTTTGACGT", "ACGTACGAACGTTTGACGT")
+
+## dotplot
+# `window` and `threshold` set what counts as a match.
+dotplot("ATGCGTACGTTAGCATGCGTACG", "ATGCGTACGTTAGGATGCGTACG", {window: 4, threshold: 4})
+
+## dotplot
+# `format: "svg"` returns a figure.
+dotplot("ATGCGTACGTTAGCATGCGTACGGATCCA", "ATGCGTACGTTAGGATGCGTACGGATCCA", {format: "svg"})
+
+## quality_plot
+# Prints per-position quality of a Phred+33 string.
+quality_plot("IIIIIHHHGGFFEDDCBA@?")
+
+## quality_plot
+# A list of scores.
+quality_plot([38, 38, 37, 37, 36, 36, 35, 34, 33, 31, 30, 28, 26, 24, 22])
+
+## quality_plot
+# `format: "svg"` returns a figure.
+quality_plot("IIIIIIIHHHHGGGFFEEDDCCBBA@@?>=<;:", {format: "svg"})
+
+## circos
+# Segments sized by length, with one link ribbon.
+let genome = {
+  segments: table({chrom: ["chr1", "chr2", "chr3"], end: [248956422, 242193529, 198295559]}),
+  links: table({source_chrom: ["chr1", "chr2"], source_start: [10000000, 50000000], source_end: [15000000, 56000000], target_chrom: ["chr3", "chr1"], target_start: [90000000, 150000000], target_end: [96000000, 158000000]})
+}
+circos(genome, {title: "Two rearrangements"})
+
+## circos
+# A bar track inside the segments.
+let genome = {
+  segments: table({chrom: ["chr1", "chr2", "chr3"], end: [248956422, 242193529, 198295559]}),
+  tracks: [{type: "bar", data: table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [20000000, 120000000, 30000000, 150000000, 40000000, 110000000], end: [40000000, 140000000, 50000000, 170000000, 60000000, 130000000], value: [3, 7, 2, 5, 8, 4]})}]
+}
+circos(genome, {title: "Bar track"})
+
+## circos
+# `gap_degrees` and `start_degrees` change the spacing and the start of the circle.
+let genome = {segments: table({chrom: ["chr1", "chr2", "chr3"], end: [248956422, 242193529, 198295559]})}
+circos(genome, {gap_degrees: 10, start_degrees: 0, title: "Wide gaps"})
+
+## circos
+# `theme: "dark"`.
+let genome = {
+  segments: table({chrom: ["chr1", "chr2", "chr3"], end: [248956422, 242193529, 198295559]}),
+  links: table({source_chrom: ["chr1", "chr2"], source_start: [10000000, 50000000], source_end: [15000000, 56000000], target_chrom: ["chr3", "chr1"], target_start: [90000000, 150000000], target_end: [96000000, 158000000]})
+}
+circos(genome, {theme: "dark", title: "Two rearrangements"})
+
+## circos_plot
+# A bar track around the chromosomes present, sized from hg38.
+let peaks = table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [20000000, 120000000, 30000000, 150000000, 40000000, 110000000], end: [21000000, 121000000, 31000000, 151000000, 41000000, 111000000], value: [3.0, 7.0, 2.0, 5.0, 8.0, 4.0]})
+circos_plot(peaks, {title: "Bar track"})
+
+## circos_plot
+# `track: "scatter"`.
+let peaks = table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [20000000, 120000000, 30000000, 150000000, 40000000, 110000000], end: [21000000, 121000000, 31000000, 151000000, 41000000, 111000000], value: [3.0, 7.0, 2.0, 5.0, 8.0, 4.0]})
+circos_plot(peaks, {track: "scatter", title: "Scatter track"})
+
+## circos_plot
+# `track: "line"`.
+let peaks = table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [20000000, 120000000, 30000000, 150000000, 40000000, 110000000], end: [21000000, 121000000, 31000000, 151000000, 41000000, 111000000], value: [3.0, 7.0, 2.0, 5.0, 8.0, 4.0]})
+circos_plot(peaks, {track: "line", title: "Line track"})
+
+## cnv_plot
+# Segments of log2 ratio along the genome; gains above 0.2 and losses below -0.2 are coloured.
+let segs = table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [1, 120000000, 1, 90000000, 1, 100000000], end: [120000000, 248956422, 90000000, 242193529, 100000000, 198295559], log2ratio: [0.45, 0.02, -0.6, 0.1, 0.0, 0.8]})
+cnv_plot(segs, {title: "Copy number"})
+
+## cnv_plot
+# `gain_threshold` and `loss_threshold` change what is marked.
+let segs = table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [1, 120000000, 1, 90000000, 1, 100000000], end: [120000000, 248956422, 90000000, 242193529, 100000000, 198295559], log2ratio: [0.45, 0.02, -0.6, 0.1, 0.0, 0.8]})
+cnv_plot(segs, {gain_threshold: 0.6, loss_threshold: -0.6, title: "Only large changes"})
+
+## cnv_plot
+# `chrom`, `start`, `end` and `ratio` name other columns.
+let segs = table({chr: ["chr1", "chr1", "chr2", "chr2"], from: [1, 120000000, 1, 90000000], to: [120000000, 248956422, 90000000, 242193529], lr: [0.45, 0.02, -0.6, 0.1]})
+cnv_plot(segs, {chrom: "chr", start: "from", end: "to", ratio: "lr", theme: "publication", title: "Own columns"})
+
+## cnv_plot
+# `theme: "dark"`.
+let segs = table({chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"], start: [1, 120000000, 1, 90000000, 1, 100000000], end: [120000000, 248956422, 90000000, 242193529, 100000000, 198295559], log2ratio: [0.45, 0.02, -0.6, 0.1, 0.0, 0.8]})
+cnv_plot(segs, {theme: "dark", title: "Copy number"})
+
+## coverage_track
+# Depth at points along one chromosome.
+let cov = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1"], pos: [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900], coverage: [5, 12, 30, 41, 38, 35, 22, 15, 9, 4]})
+coverage_track(cov, {chromosome: "chr1", title: "Read depth"})
+
+## coverage_track
+# Intervals with a signal value, clipped to `region_start` and `region_end`.
+let sig = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1"], start: [1000, 1200, 1400, 1600, 1800], end: [1200, 1400, 1600, 1800, 2000], signal: [2.0, 6.5, 9.1, 4.2, 1.0]})
+coverage_track(sig, {chromosome: "chr1", region_start: 1100, region_end: 1900, title: "Signal in a region"})
+
+## coverage_track
+# `color` sets the fill.
+let cov = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1"], pos: [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900], coverage: [5, 12, 30, 41, 38, 35, 22, 15, 9, 4]})
+coverage_track(cov, {chromosome: "chr1", color: "#009e73", title: "Read depth"})
+
+## coverage_track
+# `theme: "dark"`.
+let cov = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1"], pos: [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900], coverage: [5, 12, 30, 41, 38, 35, 22, 15, 9, 4]})
+coverage_track(cov, {chromosome: "chr1", theme: "dark", title: "Read depth"})
+
+## genome_track
+# Genes as strand-aware boxes, packed into lanes where they overlap.
+let genes = table({chrom: ["chr1", "chr1", "chr1", "chr1"], start: [1000, 4000, 4500, 9000], end: [3000, 6000, 8000, 12000], name: ["GENE1", "GENE2", "GENE3", "GENE4"], strand: ["+", "-", "+", "-"]})
+genome_track(genes, {title: "Genes"})
+
+## genome_track
+# `region_start` and `region_end` clip to a region.
+let genes = table({chrom: ["chr1", "chr1", "chr1", "chr1"], start: [1000, 4000, 4500, 9000], end: [3000, 6000, 8000, 12000], name: ["GENE1", "GENE2", "GENE3", "GENE4"], strand: ["+", "-", "+", "-"]})
+genome_track(genes, {chromosome: "chr1", region_start: 3500, region_end: 10000, title: "Region 3.5 to 10 kb"})
+
+## genome_track
+# `label` names the column written on the boxes.
+let genes = table({chrom: ["chr1", "chr1", "chr1", "chr1"], start: [1000, 4000, 4500, 9000], end: [3000, 6000, 8000, 12000], id: ["ENSG01", "ENSG02", "ENSG03", "ENSG04"], strand: ["+", "-", "+", "-"]})
+genome_track(genes, {label: "id", theme: "publication", title: "Labelled by id"})
+
+## genome_track
+# `theme: "dark"`.
+let genes = table({chrom: ["chr1", "chr1", "chr1", "chr1"], start: [1000, 4000, 4500, 9000], end: [3000, 6000, 8000, 12000], name: ["GENE1", "GENE2", "GENE3", "GENE4"], strand: ["+", "-", "+", "-"]})
+genome_track(genes, {theme: "dark", title: "Genes"})
+
+## ideogram
+# Bands coloured by Giemsa stain.
+let bands = table({chrom: ["chr17", "chr17", "chr17", "chr17", "chr17", "chr17"], start: [0, 10800000, 16100000, 22700000, 25100000, 50200000], end: [10800000, 16100000, 22700000, 25100000, 50200000, 83257441], stain: ["gneg", "gpos50", "gneg", "acen", "gpos75", "gneg"], band: ["p13", "p12", "p11.2", "p11.1", "q21", "q25"]})
+ideogram(bands, {title: "Chromosome 17"})
+
+## ideogram
+# Several chromosomes on a shared scale.
+let bands = table({chrom: ["chr21", "chr21", "chr21", "chr22", "chr22", "chr22"], start: [0, 12000000, 25000000, 0, 15000000, 30000000], end: [12000000, 25000000, 46709983, 15000000, 30000000, 50818468], stain: ["gvar", "acen", "gpos100", "gvar", "acen", "gpos50"]})
+ideogram(bands, {title: "Two chromosomes"})
+
+## ideogram
+# `theme: "dark"`.
+let bands = table({chrom: ["chr17", "chr17", "chr17", "chr17", "chr17", "chr17"], start: [0, 10800000, 16100000, 22700000, 25100000, 50200000], end: [10800000, 16100000, 22700000, 25100000, 50200000, 83257441], stain: ["gneg", "gpos50", "gneg", "acen", "gpos75", "gneg"]})
+ideogram(bands, {theme: "dark", title: "Chromosome 17"})
+
+## hic_map
+# The upper triangle of a contact matrix.
+let m = matrix([[50, 20, 8, 4, 2, 1], [20, 55, 22, 9, 3, 2], [8, 22, 60, 25, 6, 3], [4, 9, 25, 52, 18, 7], [2, 3, 6, 18, 48, 21], [1, 2, 3, 7, 21, 45]])
+hic_map(m, {title: "Contacts, 6 bins"})
+
+## hic_map
+# Two domains show as blocks along the diagonal.
+let m = matrix([[40, 30, 25, 2, 1, 1], [30, 42, 28, 2, 2, 1], [25, 28, 45, 3, 2, 2], [2, 2, 3, 38, 27, 22], [1, 2, 2, 27, 41, 29], [1, 1, 2, 22, 29, 44]])
+hic_map(m, {title: "Two domains"})
+
+## hic_map
+# `width` and `height` set the size.
+let m = matrix([[50, 20, 8, 4], [20, 55, 22, 9], [8, 22, 60, 25], [4, 9, 25, 52]])
+hic_map(m, {width: 300, height: 300, title: "Small"})
+
+## lollipop
+# Mutations along a protein, with `length` fixing the domain.
+let muts = table({position: [175, 245, 248, 273, 282, 220], count: [12, 5, 8, 9, 5, 3], label: ["R175H", "G245S", "R248Q", "R273H", "R282W", "Y220C"]})
+lollipop(muts, {length: 393, title: "TP53"})
+
+## lollipop
+# `pos` and `label` name other columns.
+let muts = table({aa: [12, 13, 61, 117, 146], n: [40, 12, 9, 3, 4], change: ["G12D", "G13D", "Q61H", "K117N", "A146T"]})
+lollipop(muts, {pos: "aa", label: "change", length: 189, title: "KRAS"})
+
+## lollipop
+# `max_labels` limits the labels written.
+let muts = table({position: [175, 245, 248, 273, 282, 220], count: [12, 5, 8, 9, 5, 3], label: ["R175H", "G245S", "R248Q", "R273H", "R282W", "Y220C"]})
+lollipop(muts, {length: 393, max_labels: 2, title: "Top two labelled"})
+
+## lollipop
+# `theme: "dark"`.
+let muts = table({position: [175, 245, 248, 273, 282, 220], count: [12, 5, 8, 9, 5, 3], label: ["R175H", "G245S", "R248Q", "R273H", "R282W", "Y220C"]})
+lollipop(muts, {length: 393, theme: "dark", title: "TP53"})
+
+## oncoprint
+# A gene-by-sample grid coloured by mutation type.
+let muts = table({gene: ["TP53", "TP53", "TP53", "KRAS", "KRAS", "EGFR", "PIK3CA"], sample: ["S1", "S2", "S4", "S1", "S3", "S2", "S4"], type: ["missense", "nonsense", "missense", "missense", "missense", "frameshift", "splice"]})
+oncoprint(muts)
+
+## oncoprint
+# `gene` and `sample` name other columns.
+let muts = table({symbol: ["TP53", "TP53", "KRAS", "EGFR"], patient: ["P1", "P2", "P1", "P3"], type: ["missense", "nonsense", "frameshift", "missense"]})
+oncoprint(muts, {gene: "symbol", sample: "patient"})
+
+## oncoprint
+# `width` and `height` set the size.
+let muts = table({gene: ["TP53", "TP53", "TP53", "KRAS", "KRAS", "EGFR", "PIK3CA"], sample: ["S1", "S2", "S4", "S1", "S3", "S2", "S4"], type: ["missense", "nonsense", "missense", "missense", "missense", "frameshift", "splice"]})
+oncoprint(muts, {width: 600, height: 260})
+
+## rainfall
+# Distance to the previous mutation on a log scale; clusters sit low.
+let muts = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr2", "chr2", "chr2", "chr2", "chr2", "chr3", "chr3", "chr3"], pos: [5000000, 30000000, 30000400, 30000900, 30001500, 30002200, 90000000, 10000000, 60000000, 60050000, 140000000, 200000000, 20000000, 80000000, 150000000]})
+rainfall(muts, {title: "Mutation rainfall"})
+
+## rainfall
+# `short_distance` and `medium_distance` set the colour bands.
+let muts = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr2", "chr2", "chr2", "chr2", "chr2", "chr3", "chr3", "chr3"], pos: [5000000, 30000000, 30000400, 30000900, 30001500, 30002200, 90000000, 10000000, 60000000, 60050000, 140000000, 200000000, 20000000, 80000000, 150000000]})
+rainfall(muts, {short_distance: 500, medium_distance: 1000000, title: "Own bands"})
+
+## rainfall
+# `theme: "dark"`.
+let muts = table({chrom: ["chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr1", "chr2", "chr2", "chr2", "chr2", "chr2", "chr3", "chr3", "chr3"], pos: [5000000, 30000000, 30000400, 30000900, 30001500, 30002200, 90000000, 10000000, 60000000, 60050000, 140000000, 200000000, 20000000, 80000000, 150000000]})
+rainfall(muts, {theme: "dark", title: "Mutation rainfall"})
+
+## sashimi
+# Junction arcs labelled with read counts.
+let junctions = table([{start: 43045600, end: 43049100, count: 42}, {start: 43045600, end: 43051000, count: 17}, {start: 43049300, end: 43051000, count: 38}])
+sashimi(junctions, {title: "Splice junctions"})
+
+## sashimi
+# A record with `coverage` adds a coverage track.
+let junctions = table([{start: 43045600, end: 43049100, count: 42}, {start: 43045600, end: 43051000, count: 17}, {start: 43049300, end: 43051000, count: 38}])
+let coverage = table({pos: [43045000, 43045300, 43045600, 43049100, 43049300, 43051000, 43051300, 43051600], depth: [30, 55, 50, 60, 58, 52, 40, 28]})
+sashimi({junctions: junctions, coverage: coverage}, {title: "With coverage"})
+
+## sashimi
+# `region_start` and `region_end` set the window.
+let junctions = table([{start: 43045600, end: 43049100, count: 42}, {start: 43045600, end: 43051000, count: 17}, {start: 43049300, end: 43051000, count: 38}])
+sashimi(junctions, {region_start: 43045000, region_end: 43052000, theme: "publication", title: "Fixed window"})
+
+## sashimi
+# `theme: "dark"`.
+let junctions = table([{start: 43045600, end: 43049100, count: 42}, {start: 43045600, end: 43051000, count: 17}, {start: 43049300, end: 43051000, count: 38}])
+sashimi(junctions, {theme: "dark", title: "Splice junctions"})
+
+## mosaic_plot
+# A contingency table: a label column and one count column per category.
+let tab = table({smoker: ["yes", "no"], disease: [30, 10], healthy: [20, 40]})
+mosaic_plot(tab, {title: "Smoking and disease"})
+
+## mosaic_plot
+# `shade: true` colours the cells by Pearson residual.
+let tab = table({smoker: ["yes", "no"], disease: [30, 10], healthy: [20, 40]})
+mosaic_plot(tab, {shade: true, title: "Residual shading"})
+
+## mosaic_plot
+# Three rows and three columns.
+let tab = table({genotype: ["AA", "Aa", "aa"], mild: [40, 25, 5], moderate: [20, 30, 15], severe: [5, 15, 25]})
+mosaic_plot(tab, {shade: true, title: "Genotype and severity"})
+
+## mosaic_plot
+# `view: "row"` writes row proportions in the cells.
+let tab = table({genotype: ["AA", "Aa", "aa"], mild: [40, 25, 5], moderate: [20, 30, 15], severe: [5, 15, 25]})
+mosaic_plot(tab, {view: "row", title: "Row proportions"})
+
+## mosaic_data
+# The geometry of each rectangle with observed and expected counts and the residual.
+mosaic_data(table({smoker: ["yes", "no"], disease: [30, 10], healthy: [20, 40]})) |> keys()
+
+## mosaic_data
+# Its data table.
+mosaic_data(table({smoker: ["yes", "no"], disease: [30, 10], healthy: [20, 40]})).data |> select("row_label", "column_label", "observed", "expected", "pearson_residual")
+
+## plot_grid
+# Two panels side by side, tagged A and B.
+let de = read_csv("plot-de.csv")
+plot_grid([volcano(de, {format: "spec"}), ma_plot(de, {format: "spec"})], {columns: 2})
+
+## plot_grid
+# `layout` gives each panel its cells by letter.
+let de = read_csv("plot-de.csv")
+let cells = read_csv("plot-cells.csv")
+plot_grid([umap_plot(cells, {format: "spec"}), volcano(de, {format: "spec"}), ma_plot(de, {format: "spec"})], {layout: ["AAB", "AAC"]})
+
+## plot_grid
+# `legend: "shared"` draws the one legend once; `widths` makes the first column wider.
+let cells = read_csv("plot-cells.csv")
+let by_cluster = {color: "cluster", palette: "okabe_ito", format: "spec"}
+plot_grid([umap_plot(cells, by_cluster), umap_plot(cells |> mutate("UMAP2", |r| 9.0 - r.UMAP2), by_cluster)], {columns: 2, widths: [2, 1], legend: "shared"})
+
+## plot_grid
+# `panel_labels`, `title` and `shared_xlabel`.
+let a = histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {bins: 4})
+let b = histogram([2, 3, 3, 4, 4, 4, 5, 6, 6, 8], {bins: 4})
+plot_grid([a, b], {columns: 2, panel_labels: ["i", "ii"], title: "Two samples", shared_xlabel: "Value"})
+
+## plot_spec
+# A line chart as a record, not yet drawn.
+plot_spec(table({x: [1, 2, 3], y: [2, 4, 5]}), {type: "line", title: "Spec"})
+
+## plot_spec
+# A spec can be saved or drawn later.
+let spec = plot_spec(table({dose: [0, 1, 2, 4], response: [1.0, 1.8, 2.9, 4.1]}), {type: "scatter", title: "Dose"})
+[spec.kind, spec.title, spec.xlabel, spec.ylabel]
+
+## render_plot
+# Draws a spec as SVG.
+render_plot(plot_spec(table({x: [1, 2, 3, 4], y: [2, 4, 5, 4]}), {type: "line", title: "Spec"}))
+
+## render_plot
+# `width` and `height` change the size when drawing.
+let de = read_csv("plot-de.csv")
+render_plot(volcano(de, {format: "spec"}), {width: 500, height: 400})
+
+## render_plot
+# `format: "ascii"` gives a text preview for the terminal.
+render_plot(plot_spec(table({x: [1, 2, 3, 4, 5], y: [1, 4, 9, 16, 25]}), {type: "line"}), {format: "ascii"})
+
+## save_svg
+# Writes the SVG text and returns the path.
+save_svg(histogram([1, 2, 2, 3, 3, 3, 4]), "hist.svg")
+
+## save_svg
+# A spec record is drawn first; `profile: "publication"` embeds a font profile and sets the size in mm.
+let de = read_csv("plot-de.csv")
+save_svg(volcano(de, {format: "spec"}), "volcano.svg", {profile: "publication", width_mm: 85, height_mm: 70})
+
+## save_png
+# Rasterises at twice the size by default.
+save_png(histogram([1, 2, 2, 3, 3, 3, 4]), "hist.png")
+
+## save_png
+# `dpi` sets the resolution.
+let de = read_csv("plot-de.csv")
+save_png(volcano(de, {format: "spec"}), "volcano.png", {dpi: 300})
+
+## save_pdf
+# A one-page PDF at the figure's own size.
+save_pdf(histogram([1, 2, 2, 3, 3, 3, 4]), "hist.pdf")
+
+## save_pdf
+# `width_mm` alone keeps the shape of the figure.
+let de = read_csv("plot-de.csv")
+save_pdf(volcano(de, {format: "spec"}), "volcano.pdf", {width_mm: 170})
+
+## save_plot
+# Writes SVG text to a file.
+save_plot(histogram([1, 2, 2, 3, 3, 3, 4]), "hist.svg")
+
+## save_plot
+# `profile: "publication"` with a `font` and a size in mm.
+save_plot(histogram([1, 2, 2, 3, 3, 3, 4]), "hist.svg", {profile: "publication", font: "serif", width_mm: 85, height_mm: 60})
+
+## bar_chart
+# A record of counts.
+bar_chart({A: 2500, T: 2300, C: 2600, G: 2400})
+
+## bar_chart
+# A table with `label` and `value` columns, `sort` longest first and `width`.
+let de = read_csv("plot-de.csv") |> head(8)
+bar_chart(de, {label: "gene", value: "baseMean", sort: true, width: 30})
+
+## bar_chart
+# `limit` draws the first few items only.
+bar_chart({chr1: 120, chr2: 98, chr3: 87, chr4: 80, chr5: 74, chr6: 70}, {limit: 3})
+
+## boxplot
+# One list.
+boxplot([28, 30, 32, 35, 33, 31, 29, 36, 34, 27, 38, 12])
+
+## boxplot
+# Each numeric column of a table, at a set `width`.
+boxplot(table({Control: [28, 30, 32, 35, 33], Treated: [22, 25, 28, 24, 26], Mutant: [35, 38, 40, 37, 36]}), {width: 40})
+
+## heatmap_ascii
+# A matrix shaded with block characters.
+heatmap_ascii(matrix([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))
+
+## heatmap_ascii
+# A table whose text column labels the rows, with own `chars`.
+let expr = read_csv("plot-expr.csv") |> head(5)
+heatmap_ascii(expr, {chars: " .:-=+*#"})
+
+## hist
+# A text histogram with 4 bins.
+hist([1, 2, 2, 3, 3, 3, 4, 4, 5], 4)
+
+## hist
+# The default of 10 bins.
+hist([28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37])
+
+## sparkline
+# One line of block characters.
+sparkline([12, 45, 89, 102, 67, 54, 33, 28, 15])
+
+## sparkline
+# Inside a printed line.
+let coverage = [3, 5, 9, 14, 22, 30, 28, 19, 11, 6]
+"depth " + sparkline(coverage)
+
+## boxplot_data
+# Quartiles, whiskers and outliers of one list (type 7 quartiles).
+boxplot_data([28, 30, 32, 35, 33, 31, 29, 36, 34, 27, 38, 12])
+
+## boxplot_data
+# `coef: 3` lengthens the whiskers, so nothing is an outlier.
+boxplot_data([28, 30, 32, 35, 33, 31, 29, 36, 34, 27, 38, 12], {coef: 3}).groups
+
+## boxplot_data
+# One group per numeric column of a table, with `method: "tukey"`.
+boxplot_data(table({WT: [5.1, 5.4, 4.9, 5.6, 5.2], KO: [3.9, 4.2, 4.4, 3.6, 7.0]}), {method: "tukey"}).groups
+
+## categorical_data
+# Counts in first-seen order; nil is counted as missing.
+categorical_data(["A", "B", "A", nil, "C", "A"])
+
+## ecdf_data
+# The steps of the empirical CDF, ties merged.
+ecdf_data([3, 1, 2, 2, 5])
+
+## histogram_data
+# The geometry of 3 bins.
+histogram_data([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {bins: 3}).bins
+
+## histogram_data
+# `breaks` as explicit edges.
+histogram_data([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {breaks: [0, 2, 4, 8]}).bins
+
+## histogram_data
+# `breaks: "sturges"` with `closed: "right"`.
+let h = histogram_data([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], {breaks: "sturges", closed: "right"})
+[h.method, h.closure, h.bins |> nrow()]
+
+## linear_fit_data
+# Slope, intercept and confidence and prediction bands at each x.
+linear_fit_data([1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1])
+
+## linear_fit_data
+# `at` evaluates the fit at other x; `confidence: 0.9`.
+linear_fit_data([1, 2, 3, 4, 5], [2.1, 3.9, 6.2, 7.8, 10.1], {at: [0, 6], confidence: 0.9}).data
+
+## missingness_data
+# Missing cells per column and overall.
+missingness_data(table({a: [1, nil, 3], b: [nil, nil, 2.0], c: ["x", "y", nil]})).column_summary
+
+## missingness_data
+# The full record.
+missingness_data(table({a: [1, nil, 3], b: [nil, nil, 2.0], c: ["x", "y", nil]}))
+
+## normal_qq_data
+# Theoretical against sample quantiles, with the reference line.
+normal_qq_data([3.1, 2.4, 5.0, 4.2, 3.8])
+
+## violin_data
+# A KDE at 16 grid points.
+violin_data([3.1, 2.4, 5.0, 4.2, 3.8], {points: 16}).data
+
+## violin_data
+# `adjust: 2` doubles the bandwidth.
+let v = violin_data([3.1, 2.4, 5.0, 4.2, 3.8], {adjust: 2, points: 16})
+[v.bandwidth_method, v.bandwidth, v.n]

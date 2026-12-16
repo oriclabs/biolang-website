@@ -400,9 +400,9 @@ println(nearest)</code></pre>
 
         <h2>Sliding Window Analysis</h2>
         <p>
-          <code>windows(seq, size, step)</code> returns sliding windows of a sequence as a table
-          with <code>pos</code> (0-based start), <code>end</code>, <code>length</code> and
-          <code>seq</code> columns:
+          <code>windows(seq, size, step)</code> returns sliding windows of a sequence as a list of
+          records with <code>pos</code> (0-based start), <code>end</code>, <code>length</code> and
+          <code>seq</code> fields:
         </p>
         <pre><code class="language-biolang"># Sliding-window GC content
 let seq = dna"ATCGATCGATCGATCGATCGATCG"
@@ -426,8 +426,8 @@ let repeats = read_bed("data/regions.bed")
 
 # Use flank() to get the 2 kb upstream of each gene. "5'" follows the strand;
 # with no side argument flank() returns both flanks.
-# flank() works on records, so convert the table and back
-let promoters = genes |> to_records |> flank(2000, "5'") |> to_table
+# flank() takes a table, a list of records or one record
+let promoters = genes |> flank(2000, "5'")
 
 # Intersect with peaks, then subtract repeats, then merge
 let result = intersect(promoters, peaks)

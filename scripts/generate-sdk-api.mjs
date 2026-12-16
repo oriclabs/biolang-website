@@ -1744,41 +1744,48 @@ function builtinsPage(s) {
 
 // ── Main ────────────────────────────────────────────────────────────────────
 
-const EXTRACT = { python, r, javascript, "react-native": reactNative, dotnet, go, dart, c };
-const pages = new Map();
-const summary = [];
-for (const key of SDK_ORDER) {
-  const s = EXTRACT[key]();
-  pages.set(`${key}-api.html`, apiPage(s));
-  pages.set(`${key}-builtins.html`, builtinsPage(s));
-  summary.push({ sdk: key, items: countItems(s), builtins: s.builtins.length, renamed: s.builtins.filter((r) => r.note).length, undocumented: (gaps[key] || []).length });
-}
+export { BUILTINS, BY_NAME, VERSION, CATEGORY_LABEL, CATEGORY_ORDER, REFERENCE, SDK_ORDER, esc, inline, firstSentence, splitTop, nf, categoryOf, biolangRoot };
+export const EXTRACT = { python, r, javascript, "react-native": reactNative, dotnet, go, dart, c };
 
-let stale = 0;
-for (const [file, html] of pages) {
-  const target = path.join(OUT_DIR, file);
-  const current = fs.existsSync(target) ? read(target) : null;
-  if (current === html) continue;
+if (path.resolve(process.argv[1] || "") === fileURLToPath(import.meta.url)) main();
+
+function main() {
+
+  const pages = new Map();
+  const summary = [];
+  for (const key of SDK_ORDER) {
+    const s = EXTRACT[key]();
+    pages.set(`${key}-api.html`, apiPage(s));
+    pages.set(`${key}-builtins.html`, builtinsPage(s));
+    summary.push({ sdk: key, items: countItems(s), builtins: s.builtins.length, renamed: s.builtins.filter((r) => r.note).length, undocumented: (gaps[key] || []).length });
+  }
+
+  let stale = 0;
+  for (const [file, html] of pages) {
+    const target = path.join(OUT_DIR, file);
+    const current = fs.existsSync(target) ? read(target) : null;
+    if (current === html) continue;
+    if (checkMode) {
+      console.error(`docs/tools/${file} is ${current === null ? "missing" : "out of date"}`);
+      stale++;
+    } else {
+      fs.writeFileSync(target, html);
+      console.log(`wrote docs/tools/${file}`);
+    }
+  }
+  if (!checkMode || showGaps) {
+    for (const row of summary) {
+      console.log(`${row.sdk.padEnd(11)} ${String(row.items).padStart(4)} API names (${row.undocumented} undescribed), ${row.builtins} builtins${row.renamed ? `, ${row.renamed} renamed` : ""}`);
+    }
+  }
+  if (showGaps) {
+    for (const key of SDK_ORDER) if (gaps[key]) console.log(`\n${key}: no description in the source\n  ${gaps[key].join("\n  ")}`);
+  }
   if (checkMode) {
-    console.error(`docs/tools/${file} is ${current === null ? "missing" : "out of date"}`);
-    stale++;
-  } else {
-    fs.writeFileSync(target, html);
-    console.log(`wrote docs/tools/${file}`);
+    if (stale) {
+      console.error(`${stale} page(s) differ from what the BioLang source at ${biolangRoot} gives. Run: node scripts/generate-sdk-api.mjs`);
+      process.exit(1);
+    }
+    console.log(`SDK API pages are up to date with ${biolangRoot}`);
   }
-}
-if (!checkMode || showGaps) {
-  for (const row of summary) {
-    console.log(`${row.sdk.padEnd(11)} ${String(row.items).padStart(4)} API names (${row.undocumented} undescribed), ${row.builtins} builtins${row.renamed ? `, ${row.renamed} renamed` : ""}`);
-  }
-}
-if (showGaps) {
-  for (const key of SDK_ORDER) if (gaps[key]) console.log(`\n${key}: no description in the source\n  ${gaps[key].join("\n  ")}`);
-}
-if (checkMode) {
-  if (stale) {
-    console.error(`${stale} page(s) differ from what the BioLang source at ${biolangRoot} gives. Run: node scripts/generate-sdk-api.mjs`);
-    process.exit(1);
-  }
-  console.log(`SDK API pages are up to date with ${biolangRoot}`);
 }

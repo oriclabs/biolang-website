@@ -117,7 +117,7 @@ println(enriched)</code></pre>
   {gene: "KRAS", log2fc: 0.4, pvalue: 0.42}
 ])
 
-# sort_by with a comparison closure
+# sort_by with a key closure
 let by_fc = data |> sort_by(|r| -r.log2fc)
 println(by_fc)
 

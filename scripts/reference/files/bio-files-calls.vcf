@@ -1,0 +1,16 @@
+##fileformat=VCFv4.2
+##contig=<ID=chr1,length=1000>
+##contig=<ID=chr2,length=500>
+##INFO=<ID=DP,Number=1,Type=Integer,Description="Total depth">
+##INFO=<ID=AF,Number=A,Type=Float,Description="Allele frequency">
+##INFO=<ID=DB,Number=0,Type=Flag,Description="In dbSNP">
+##FILTER=<ID=LowQual,Description="Low quality">
+##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">
+##FORMAT=<ID=DP,Number=1,Type=Integer,Description="Read depth">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO	FORMAT	S1	S2
+chr1	100	rs101	A	G	50	PASS	DP=30;AF=0.5;DB	GT:DP	0/1:30	0/0:25
+chr1	150	.	C	T	42	PASS	DP=28;AF=1.0	GT:DP	1/1:28	0/1:20
+chr1	220	.	G	A	12	LowQual	DP=8;AF=0.5	GT:DP	0/1:8	0/0:10
+chr1	300	.	AT	A	60	PASS	DP=40;AF=0.5	GT:DP	0/1:40	0/1:35
+chr2	50	.	C	A	35	PASS	DP=22;AF=0.5	GT:DP	0/1:22	1/1:18
+chr2	120	rs102	T	C,G	55	PASS	DP=33;AF=0.4,0.1	GT:DP	1/2:33	0/1:30

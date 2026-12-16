@@ -1,0 +1,76 @@
+## to_stream
+# A stream over a list; `collect` reads it back into a list.
+let s = to_stream(["S1", "S2", "S3"])
+collect(s)
+
+## to_stream
+# A table becomes a stream of row records.
+let t = table({gene: ["TP53", "BRCA1", "EGFR"], count: [120, 45, 310]})
+to_stream(t) |> stream_take(2)
+
+## collect
+# Read every remaining item of a stream into a list.
+let s = to_stream([10, 20, 30, 40])
+next(s)
+collect(s)
+
+## collect
+# A range becomes a list too.
+collect(range(1, 6))
+
+## collect
+# A stream can be consumed only once: collecting it again is an error.
+let s = to_stream(["a", "b"])
+let first = collect(s)
+let again = try { collect(s) } catch e { "already consumed" }
+[first, again]
+
+## next
+# Take items one at a time; nil when the stream is exhausted.
+let s = to_stream(["chr1", "chr2"])
+[next(s), next(s), next(s)]
+
+## stream_take
+# The first n items, consumed from the stream.
+let s = to_stream(["r1", "r2", "r3", "r4", "r5"])
+let first = stream_take(s, 2)
+{first: first, rest: collect(s)}
+
+## stream_take
+# Fewer items when the stream ends first.
+stream_take(["r1", "r2"], 5)
+
+## stream_skip
+# Discard the first n items and keep the rest.
+stream_skip(to_stream([1, 2, 3, 4, 5]), 2) |> collect()
+
+## stream_chunks
+# Lists of n consecutive items; the last list may be shorter.
+stream_chunks(to_stream(["S1", "S2", "S3", "S4", "S5"]), 2) |> collect()
+
+## stream_batch
+# Call a function on each batch of up to n items: here the sum of each batch of read counts.
+stream_batch(to_stream([120, 45, 310, 98, 60]), 2, |batch| sum(batch))
+
+## stream_batch
+# It also takes a list.
+stream_batch(["ACGT", "GGCC", "TTAA"], 2, |batch| len(batch))
+
+## stream_concat
+# The items of one stream or list followed by those of another.
+stream_concat(to_stream(["lane1_r1", "lane1_r2"]), ["lane2_r1"]) |> collect()
+
+## stream_lines
+# Lines of a text file, read lazily: here the sequence lines of a FASTQ file.
+write_text("reads.fastq", "@r1\nACGTACGT\n+\nIIIIIIII\n@r2\nGGCCTTAA\n+\nIIIIIIII\n")
+stream_lines("reads.fastq") |> stream_chunks(4) |> map(|rec| rec[1]) |> collect()
+
+## stream_lines
+# Only the lines asked for are read.
+write_lines("big.txt", range(1, 1001))
+stream_lines("big.txt") |> stream_take(3)
+
+## memory_usage
+# This process's memory now and at its peak, in bytes; the numbers depend on the machine, so this checks how they relate.
+let m = memory_usage()
+{has_rss: m.rss_bytes > 0, peak_at_least_now: m.peak_rss_bytes >= m.rss_bytes}

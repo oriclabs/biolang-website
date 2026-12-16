@@ -1,0 +1,158 @@
+## count_lines
+# The number of lines in a file (text-counts.tsv: a header and four rows), read without loading it whole.
+count_lines("text-counts.tsv")
+
+## cut
+# One 0-based field from each line.
+let txt = "gene\tcount\nTP53\t12\nEGFR\t40"
+cut(txt, "\t", 0)
+
+## cut
+# A list of fields gives a list per line, in the order asked for.
+let txt = "gene\tcount\nTP53\t12\nEGFR\t40"
+cut(txt, "\t", [1, 0])
+
+## cut
+# A line that lacks the field gives an empty string.
+cut("TP53,12\nMYC", ",", 1)
+
+## grep
+# The lines of a string that match a regex.
+let txt = "gene\tcount\nTP53\t12\nEGFR\t40\nMYC\t7"
+grep(txt, "^[TM]")
+
+## grep
+# A file path searches the file's lines.
+grep("text-counts.tsv", "TP53")
+
+## grep
+# `invert` keeps the lines that do not match: here everything but the header.
+grep("text-counts.tsv", "^sample", {invert: true})
+
+## grep
+# `ignore_case` matches regardless of case.
+grep(["tp53", "TP53", "Tp53", "MYC"], "tp53", {ignore_case: true})
+
+## grep
+# `count` returns the number of matching lines instead of the lines.
+grep("text-counts.tsv", "^S1", {count: true})
+
+## grep
+# `line_numbers` returns [line number, line] pairs, counting from 1.
+grep("text-counts.tsv", "TP53", {line_numbers: true})
+
+## grep_count
+# The number of matching lines in a file, string or list.
+[grep_count("text-counts.tsv", "TP53"), grep_count(["chr1", "chr2", "1"], "^chr")]
+
+## lines
+# A string split into lines; CRLF works, and a trailing newline adds no empty line.
+lines("TP53\nEGFR\r\nMYC\n")
+
+## paste
+# Two lists joined element by element with a tab.
+paste(["TP53", "EGFR"], [12, 40])
+
+## paste
+# With a separator; the shorter list is padded with empty strings.
+paste(["TP53", "EGFR", "MYC"], ["12"], ",")
+
+## regex_captures
+# The whole match, then each capture group: parsing a region string.
+regex_captures("chr17:7661779-7687538", "(chr\\w+):(\\d+)-(\\d+)")
+
+## regex_captures
+# A group that did not take part is nil, and no match at all gives nil.
+[regex_captures("x", "(a)?x"), regex_captures("TP53", "BRCA")]
+
+## regex_find
+# Every non-overlapping match; a regex literal works as the pattern.
+regex_find("rs123 and rs4567, then rs89", /rs\d+/)
+
+## regex_find
+# Matches in a DNA sequence: TATA-box-like motifs.
+regex_find(dna"GGTATAAAGGCTATATAGC", "TATA[AT]A")
+
+## regex_find_all
+# The same as regex_find.
+regex_find_all("ENSG00000141510 and ENSG00000146648", "ENSG\\d+")
+
+## regex_match
+# Whether the regex matches; ^ and $ require the whole string to match.
+["chr17", "chrX", "chrUn_gl000220"] |> map(|c| regex_match(c, "^chr[0-9XYM]+$"))
+
+## regex_match
+# Without anchors a match anywhere counts.
+regex_match("sample_R1_001.fastq.gz", "_R1_")
+
+## regex_replace
+# $1, $2 insert capture groups.
+regex_replace("chr17:7661779", "chr(\\w+):(\\d+)", "$1 at $2")
+
+## regex_replace
+# ${name} inserts a named group.
+regex_replace("gene_id=TP53;", "gene_id=(?P<id>\\w+);", "${id}")
+
+## regex_replace_all
+# The same as regex_replace: every match is replaced, here runs of spaces.
+regex_replace_all("TP53   EGFR  MYC", " +", " ")
+
+## regex_split
+# Splitting at each regex match.
+regex_split("TP53; EGFR,MYC ,KRAS", "\\s*[;,]\\s*")
+
+## scan_bio
+# Biological mentions found in free text: gene symbols, rsIDs, accessions and species.
+scan_bio("TP53 and BRCA1 variants such as rs28934578 were found in GSE12345 samples from Homo sapiens.")
+
+## scan_bio
+# URLs to data files are found too.
+let r = scan_bio("Download https://example.org/data/sample1.vcf.gz and NM_000546 first.")
+[r.files, r.accessions, r.total]
+
+## shell norun
+# Needs an external program: runs the command through the system shell.
+let r = shell("samtools --version")
+r.exit_code == 0
+
+## shell norun
+# Needs an external program: a record names the folder to run in.
+shell("ls", {cwd: "results"}).stdout
+
+## tee
+# Writes the value's text to a file and passes the value on.
+let kept = [12, 40, 7] |> tee("counts.txt") |> filter(|n| n > 10)
+[kept, read_text("counts.txt")]
+
+## to_html
+# A standalone HTML page; here only its table rows are shown.
+let t = from_records([{gene: "TP53", count: 12}, {gene: "EGFR", count: 40}])
+lines(to_html(t)) |> filter(|l| starts_with(l, "<tr>"))
+
+## to_html
+# A list becomes bullet items.
+lines(to_html(["TP53", "EGFR"])) |> filter(|l| contains(l, "<li>"))
+
+## to_markdown
+# A table as a Markdown pipe table.
+to_markdown(from_records([{gene: "TP53", count: 12}, {gene: "EGFR", count: 40}]))
+
+## to_markdown
+# A record as bold key lines.
+to_markdown({sample: "S1", reads: 1200})
+
+## to_markdown
+# A list as bullets.
+to_markdown(["TP53", "EGFR"])
+
+## uniq_count
+# Each distinct value with its count, highest first.
+uniq_count(["A", "C", "A", "G", "A", "C"])
+
+## wc
+# Lines, words, characters and bytes of a string.
+wc("TP53 12\nEGFR 40")
+
+## wc
+# An existing file path counts the file.
+wc("text-counts.tsv")

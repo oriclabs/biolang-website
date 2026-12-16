@@ -1,0 +1,157 @@
+## ascii
+# The code point of the first character.
+[ascii("A"), ascii("a"), ascii("ACGT")]
+
+## ascii
+# Phred+33 quality characters back to scores.
+chars("II?5#") |> map(|c| ascii(c) - 33)
+
+## char_at
+# The character at a 0-based index, or nil past the end.
+[char_at("BRCA1", 4), char_at("BRCA1", 9)]
+
+## chars
+# A string as a list of one-character strings.
+chars("TP53")
+
+## chars
+# A sequence works too; here counting the Gs.
+chars(dna"GGATCCG") |> count_if(|b| b == "G")
+
+## chr
+# The character for a code point.
+[chr(65), chr(97)]
+
+## chr
+# Phred scores to Phred+33 quality characters.
+[40, 30, 20, 2] |> map(|q| chr(q + 33)) |> join()
+
+## ends_with
+# Whether a string ends with the suffix, such as a file extension.
+["reads.fastq.gz", "reads.fq", "calls.vcf.gz"] |> map(|f| ends_with(f, ".gz"))
+
+## format
+# Numbered placeholders take the value at that position.
+format("{0}:{1}-{2}", "chr17", 7661779, 7687538)
+
+## format
+# Empty placeholders take the values in order.
+format("{} has {} reads", "S1", 1200)
+
+## index_of
+# The 0-based position of a substring, or -1 when absent.
+[index_of("chr17:7674220", ":"), index_of("ACGT", "N")]
+
+## index_of
+# The position of an item in a list.
+index_of(["TP53", "EGFR", "MYC"], "MYC")
+
+## is_subsequence
+# The letters appear in order, not necessarily next to each other.
+[is_subsequence("ACT", "AGCGTT"), is_subsequence("TCA", "AGCGTT")]
+
+## lcp_array
+# Shared prefix lengths of neighbouring suffixes in suffix-array order.
+let text = "banana"
+[suffix_array(text), lcp_array(text)]
+
+## lcs
+# One longest common subsequence of two sequences.
+lcs("ACCGGTCG", "GTCGTTCG")
+
+## lower
+# Lowercase.
+lower("BRCA1")
+
+## pad_left
+# Padded on the left to a width: zero-padded sample numbers.
+[1, 12, 123] |> map(|i| "S" + pad_left(str(i), 3, "0"))
+
+## pad_left
+# A string already that wide is returned unchanged.
+pad_left("12345", 3, "0")
+
+## pad_right
+# Padded on the right, for aligned columns.
+["TP53", "BRCA1", "MYC"] |> map(|g| pad_right(g, 6, ".") + "|")
+
+## repeat
+# A string repeated n times.
+repeat("CAG", 5)
+
+## repeat
+# A list's elements repeated n times.
+repeat([0, 1], 3)
+
+## replace
+# Every occurrence of a literal substring replaced.
+replace("chr1_chr2", "chr", "")
+
+## replace
+# Replacing with a longer string.
+replace("1,2,X", ",", ", ")
+
+## split
+# Parts between separators; empty parts are kept.
+split("TP53,,EGFR,MYC", ",")
+
+## split
+# Splitting a region string.
+let parts = split("chr17:7661779-7687538", ":")
+[parts[0], split(parts[1], "-")]
+
+## split
+# An empty separator splits into characters.
+split("ACG", "")
+
+## starts_with
+# Whether a string begins with the prefix.
+["chr1", "1", "chrX"] |> map(|c| starts_with(c, "chr"))
+
+## str_len
+# The number of characters; ï counts as one.
+[str_len("TP53"), str_len("naïve")]
+
+## str_repeat
+# A string repeated n times, here as a ruler line.
+str_repeat("-", 20)
+
+## str_replace
+# Every occurrence replaced.
+str_replace("sample.01.R1", ".", "_")
+
+## substr
+# Characters from a 0-based start to the end.
+substr("chr17:7674220", 6)
+
+## substr
+# With a length, that many characters; out-of-range parts are clamped.
+[substr("ACGTACGT", 2, 4), substr("ACGT", 2, 100)]
+
+## suffix_array
+# Start positions of the suffixes in sorted order: a < ana < anana < banana < na < nana.
+suffix_array("banana")
+
+## suffix_array
+# The suffix array of a DNA sequence.
+suffix_array(dna"ACGTACG")
+
+## trim
+# Leading and trailing whitespace removed, such as from a line read from a file.
+trim("  TP53\t\n")
+
+## trim_left
+# Only leading whitespace removed (shown between brackets).
+"[" + trim_left("  TP53  ") + "]"
+
+## trim_right
+# Only trailing whitespace removed (shown between brackets).
+"[" + trim_right("  TP53  ") + "]"
+
+## upper
+# Uppercase.
+upper("brca1")
+
+## upper
+# Normalising soft-masked bases before comparing.
+upper("acgtNNacGT") == "ACGTNNACGT"

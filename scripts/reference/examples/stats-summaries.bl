@@ -1,0 +1,150 @@
+## mean
+# The average of a few numbers.
+mean([2, 4, 9])
+
+## mean
+# Whole numbers give a Float too.
+mean([1, 2])
+
+## median
+# The middle value; with an even count, the mean of the two middle ones.
+median([7, 1, 3, 10])
+
+## median
+# The median ignores one extreme value that would pull the mean.
+let counts = [12, 15, 14, 13, 980]
+{median: median(counts), mean: mean(counts)}
+
+## mode
+# The most frequent read length.
+mode([150, 151, 150, 149, 150, 151])
+
+## sum
+# A list of Ints sums to an Int.
+sum([120, 340, 95])
+
+## sum
+# Any Float makes the result a Float.
+sum([1, 2.5, 3])
+
+## cumsum
+# Running total of reads per lane.
+cumsum([1200, 950, 1100, 1300])
+
+## cumsum
+# On a table, the running total goes into a new `<column>_cumsum` column.
+let t = table({day: [1, 2, 3, 4], cases: [3, 5, 2, 6]})
+cumsum(t, "cases")
+
+## cumsum
+# With `by`, the total restarts in each group.
+let t = table({site: ["A", "A", "A", "B", "B"], cases: [3, 5, 2, 1, 4]})
+cumsum(t, "cases", {by: "site"})
+
+## variance
+# Sample variance with n - 1 in the denominator.
+variance([2.0, 4.0, 4.0, 6.0])
+
+## stdev
+# Sample standard deviation of replicate measurements.
+stdev([2, 4, 4, 4, 5, 5, 7, 9])
+
+## cv
+# Coefficient of variation of replicate expression values.
+cv([98.0, 102.0, 105.0, 95.0, 100.0])
+
+## iqr
+# Interquartile range: the 75th percentile minus the 25th.
+iqr([1, 2, 3, 4, 5, 6, 7, 8])
+
+## mad
+# Median absolute deviation, scaled to estimate the SD of normal data.
+mad([2.1, 2.4, 2.2, 2.5, 2.3, 9.8])
+
+## mad
+# With constant 1 it is the raw median absolute deviation.
+mad([2.1, 2.4, 2.2, 2.5, 2.3, 9.8], 1)
+
+## quantile
+# The median by the default type 7 definition.
+quantile([1.0, 2.0, 3.0, 4.0], 0.5)
+
+## quantile
+# Several probabilities at once give a list.
+quantile([3, 7, 8, 5, 12, 14, 21, 13, 18], [0.25, 0.5, 0.75])
+
+## quantile
+# `type` picks one of R's nine definitions; type 1 returns an observed value.
+quantile([1.0, 2.0, 3.0, 4.0], 0.5, {type: 1})
+
+## skewness
+# A long right tail gives positive skewness (type 2, the default).
+skewness([1, 2, 2, 3, 3, 3, 4, 10])
+
+## skewness
+# Type 1 is the plain moment ratio.
+skewness([1, 2, 2, 3, 3, 3, 4, 10], 1)
+
+## kurtosis
+# Excess kurtosis; one outlier makes the tails heavy.
+kurtosis([1, 2, 2, 3, 3, 3, 4, 10])
+
+## kurtosis
+# Type 3, the default of R's e1071.
+kurtosis([1, 2, 2, 3, 3, 3, 4, 10], 3)
+
+## geometric_mean
+# The average fold change of three ratios.
+geometric_mean([2.0, 0.5, 4.0])
+
+## harmonic_mean
+# The average speed over equal distances driven at 40 and 60.
+harmonic_mean([40, 60])
+
+## trimmed_mean
+# Drop 10% from each end before averaging.
+trimmed_mean([1, 2, 3, 4, 5, 6, 7, 8, 9, 100], 0.1)
+
+## winsorize
+# Replace 10% at each end with the nearest value kept.
+winsorize([1, 2, 3, 4, 5, 6, 7, 8, 9, 100], 0.1)
+
+## summary
+# Summary of a numeric list.
+summary([12, 15, 9, 22, 18, 14])
+
+## summary
+# For a table, one row per column.
+let t = table({gene: ["TP53", "BRCA1", "MYC"], length: [19149, 81189, 5364], exons: [11, 23, 3]})
+summary(t)
+
+## table1
+# Baseline characteristics of two treatment arms, with a test per variable.
+let t = table({
+  arm: ["A", "A", "A", "A", "B", "B", "B", "B"],
+  age: [54, 61, 47, 58, 63, 52, 49, 66],
+  sex: ["F", "M", "F", "F", "M", "M", "F", "M"]
+})
+table1(t, "arm")
+
+## table1
+# `vars` limits the table to chosen columns.
+let t = table({
+  arm: ["A", "A", "A", "A", "B", "B", "B", "B"],
+  age: [54, 61, 47, 58, 63, 52, 49, 66],
+  bmi: [24.1, 27.3, 22.8, 25.5, 29.0, 26.2, 23.4, 28.1],
+  sex: ["F", "M", "F", "F", "M", "M", "F", "M"]
+})
+table1(t, "arm", ["bmi"])
+
+## normalize
+# `zscore`: mean 0 and sample SD 1.
+normalize([1.0, 2.0, 3.0], "zscore")
+
+## normalize
+# `minmax` rescales to 0 to 1.
+normalize([10, 15, 30, 20], "minmax")
+
+## normalize
+# `quantile` gives rank / (n - 1).
+normalize([10, 15, 30, 20], "quantile")

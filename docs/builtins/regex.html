@@ -23,11 +23,11 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">Regex</h1>
-        <p class="text-lg text-slate-400 mb-8">6 functions for regular expression matching, searching, and replacement. Patterns use Rust/PCRE-compatible syntax.</p>
+        <p class="text-lg text-slate-400 mb-8">6 functions for regular expression matching, searching, and replacement. Patterns use the syntax of Rust's regex crate, which is close to PCRE but has no look-around or backreferences.</p>
 
         <section class="mb-12" id="regex_match">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">regex_match</span></h2>
-          <p class="text-slate-400 mt-2">Test if the entire string matches a pattern.</p>
+          <p class="text-slate-400 mt-2">Test whether the pattern matches anywhere in the string. Anchor it with <code>^</code> and <code>$</code> to test the whole string.</p>
           <pre><code class="language-text">regex_match(s, pattern) -> bool</code></pre>
           <pre><code class="language-biolang">regex_match("ATCGATCG", "^[ATCG]+$")   # true
 regex_match("ATCXATCG", "^[ATCG]+$")   # false (X is not ATCG)
@@ -41,7 +41,7 @@ regex_match(header, "^>\\w+\\|\\w+\\|\\w+$")   # true</code></pre>
         <section class="mb-12" id="regex_find">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">regex_find</span></h2>
           <p class="text-slate-400 mt-2">Find every non-overlapping match of a pattern. Returns a list of the matched text, empty when nothing matches. Accepts a string or a DNA, RNA or protein sequence. Same as <code>regex_find_all</code>.</p>
-          <pre><code class="language-text">regex_find(s, pattern) -> string | nil</code></pre>
+          <pre><code class="language-text">regex_find(s, pattern) -> List[Str]    # every match</code></pre>
           <pre><code class="language-biolang"># regex_find returns every non-overlapping match, as a list
 regex_find("Gene: BRCA1, Variant: c.5266dupC", "\\bc\\.[\\w]+")
 # ["c.5266dupC"]

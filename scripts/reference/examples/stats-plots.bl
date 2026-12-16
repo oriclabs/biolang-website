@@ -1,0 +1,107 @@
+## grouped_bar_plot
+# Counts of variant classes in tumour and normal samples, bars side by side.
+let class = ["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", "SNV", "indel", "CNV", "SNV", "indel"]
+let tissue = ["tumour", "tumour", "tumour", "normal", "tumour", "normal", "normal", "tumour", "tumour", "tumour", "normal", "tumour"]
+grouped_bar_plot(class, tissue)
+
+## grouped_bar_plot
+# `facets` splits the counts into small multiples, here by sequencing centre.
+let class = ["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", "SNV", "indel", "CNV", "SNV", "indel"]
+let tissue = ["tumour", "tumour", "tumour", "normal", "tumour", "normal", "normal", "tumour", "tumour", "tumour", "normal", "tumour"]
+let centre = ["A", "A", "A", "A", "A", "A", "B", "B", "B", "B", "B", "B"]
+grouped_bar_plot(class, tissue, {facets: centre, title: "Variant classes by centre"})
+
+## grouped_bar_plot
+# Custom `colors`, axis labels and legend title; a nil group shows as NA.
+let class = ["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", "SNV"]
+let tissue = ["tumour", "tumour", nil, "normal", "tumour", "normal", "normal", "tumour"]
+grouped_bar_plot(class, tissue, {colors: ["#1b9e77", "#d95f02"], x_label: "Variant class", y_label: "Variants", legend_title: "Tissue"})
+
+## grouped_bar_plot
+# The `publication` theme.
+let class = ["SNV", "SNV", "indel", "SNV", "CNV", "indel", "SNV", "SNV", "indel", "CNV"]
+let tissue = ["tumour", "tumour", "tumour", "normal", "tumour", "normal", "normal", "tumour", "tumour", "tumour"]
+grouped_bar_plot(class, tissue, {theme: "publication"})
+
+## grouped_boxplot_plot
+# Expression of three genes in two conditions, boxes side by side.
+set_seed(42)
+let genes = ["TP53", "MYC", "EGFR"]
+let gene = range(0, 36) |> map(|i| genes[i % 3])
+let cond = range(0, 36) |> map(|i| if i < 18 { "control" } else { "treated" })
+let expr = range(0, 36) |> map(|i| 5 + (i % 3) + (if i < 18 { 0 } else { 1.5 }) + rnorm(1)[0])
+grouped_boxplot_plot(expr, gene, cond)
+
+## grouped_boxplot_plot
+# Labels, a title and the `okabe_ito` palette.
+set_seed(42)
+let genes = ["TP53", "MYC", "EGFR"]
+let gene = range(0, 36) |> map(|i| genes[i % 3])
+let cond = range(0, 36) |> map(|i| if i < 18 { "control" } else { "treated" })
+let expr = range(0, 36) |> map(|i| 5 + (i % 3) + (if i < 18 { 0 } else { 1.5 }) + rnorm(1)[0])
+grouped_boxplot_plot(expr, gene, cond, {title: "Expression by gene", y_label: "log2 expression", x_label: "Gene", legend_title: "Condition", palette: "okabe_ito"})
+
+## grouped_boxplot_plot
+# The `classic` theme with custom `colors`.
+set_seed(42)
+let genes = ["TP53", "MYC", "EGFR"]
+let gene = range(0, 36) |> map(|i| genes[i % 3])
+let cond = range(0, 36) |> map(|i| if i < 18 { "control" } else { "treated" })
+let expr = range(0, 36) |> map(|i| 5 + (i % 3) + (if i < 18 { 0 } else { 1.5 }) + rnorm(1)[0])
+grouped_boxplot_plot(expr, gene, cond, {theme: "classic", colors: ["#888888", "#cc3311"]})
+
+## grouped_density_plot
+# Overlaid densities of insert sizes from two libraries.
+set_seed(42)
+let sizes = concat(rnorm(150, 300, 40), rnorm(150, 380, 55))
+let lib = concat(range(0, 150) |> map(|i| "lib1"), range(0, 150) |> map(|i| "lib2"))
+grouped_density_plot(sizes, lib)
+
+## grouped_density_plot
+# Labels and a title; a nil group shows as its own NA level.
+set_seed(42)
+let sizes = concat(rnorm(150, 300, 40), rnorm(150, 380, 55))
+let lib = concat(range(0, 140) |> map(|i| "lib1"), range(0, 10) |> map(|i| nil), range(0, 150) |> map(|i| "lib2"))
+grouped_density_plot(sizes, lib, {title: "Insert size", x_label: "Insert size (bp)", legend_title: "Library"})
+
+## grouped_density_plot
+# The `viridis` palette with `points` set to 100 for a coarser curve.
+set_seed(42)
+let sizes = concat(rnorm(100, 300, 40), rnorm(100, 380, 55), rnorm(100, 450, 30))
+let lib = concat(range(0, 100) |> map(|i| "lib1"), range(0, 100) |> map(|i| "lib2"), range(0, 100) |> map(|i| "lib3"))
+grouped_density_plot(sizes, lib, {palette: "viridis", points: 100})
+
+## scatterplot_matrix
+# Pairwise scatterplots of four measurements, densities on the diagonal.
+set_seed(42)
+let a = rnorm(60, 10, 2)
+let t = table({
+  length: a,
+  width: a |> map(|v| v * 0.5 + rnorm(1, 0, 0.6)[0]),
+  mass: a |> map(|v| v * v * 0.2 + rnorm(1, 0, 3)[0]),
+  gc: rnorm(60, 45, 4)
+})
+scatterplot_matrix(t)
+
+## scatterplot_matrix
+# `columns` picks variables; `boxed_panels` draws square boxed panels.
+set_seed(42)
+let a = rnorm(60, 10, 2)
+let t = table({
+  length: a,
+  width: a |> map(|v| v * 0.5 + rnorm(1, 0, 0.6)[0]),
+  mass: a |> map(|v| v * v * 0.2 + rnorm(1, 0, 3)[0]),
+  gc: rnorm(60, 45, 4)
+})
+scatterplot_matrix(t, {columns: ["length", "width", "mass"], boxed_panels: true})
+
+## scatterplot_matrix
+# Without the smooth curve or spread band, with a wider `panel_gap` and a title.
+set_seed(42)
+let a = rnorm(60, 10, 2)
+let t = table({
+  length: a,
+  width: a |> map(|v| v * 0.5 + rnorm(1, 0, 0.6)[0]),
+  mass: a |> map(|v| v * v * 0.2 + rnorm(1, 0, 3)[0])
+})
+scatterplot_matrix(t, {smooth: false, spread: false, panel_gap: 20, title: "Seed measurements"})

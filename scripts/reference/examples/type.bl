@@ -1,0 +1,130 @@
+## is_aligned_read
+# True for an AlignedRead built by aligned_read(), false for a plain record with the same fields.
+let fields = {qname: "read1", flag: 0, rname: "chr1", pos: 100, mapq: 60, cigar: "4M", seq: "ACGT", qual: "IIII"}
+[is_aligned_read(aligned_read(fields)), is_aligned_read(fields)]
+
+## is_bool
+# Only true and false are Bools; 0 and "true" are not.
+[is_bool(true), is_bool(false), is_bool(0), is_bool("true")]
+
+## is_db
+# True for a database handle from sqlite(); here an in-memory one.
+let db = sqlite()
+[is_db(db), is_db("counts.db")]
+
+## is_dna
+# A dna"…" literal is DNA; the same letters in a plain string are not.
+[is_dna(dna"ACGT"), is_dna("ACGT"), is_dna(rna"ACGU")]
+
+## is_enum
+# True for a variant of a declared enum, with or without data.
+enum Call { Snp, Indel(len) }
+[is_enum(Snp), is_enum(Indel(3)), is_enum("Snp")]
+
+## is_float
+# An Int is not a Float, even when the values are equal.
+[is_float(2.0), is_float(2), is_float(7 / 2)]
+
+## is_function
+# Named functions, lambdas and builtins are callable; their results are not.
+fn double(x) { x * 2 }
+[is_function(double), is_function(|x| x + 1), is_function(mean), is_function(double(2))]
+
+## is_future
+# Calling an async function gives a future; await_all turns it into its value.
+async fn count_reads(n) { n * 1000 }
+let job = count_reads(4)
+[is_future(job), is_future(await_all([job])[0])]
+
+## is_gene
+# True for a Gene from gene(); a gene symbol string is not one.
+[is_gene(gene("TP53")), is_gene("TP53")]
+
+## is_genome
+# True for a Genome from genome(), such as the built-in GRCh38.
+[is_genome(genome("GRCh38")), is_genome("GRCh38")]
+
+## is_int
+# A Float is not an Int, even a whole one.
+[is_int(42), is_int(42.0), is_int("42")]
+
+## is_interval
+# True for an Interval from interval(); a record with chrom, start and end is not one.
+[is_interval(interval("chr1", 1000, 2000)), is_interval({chrom: "chr1", start: 1000, end: 2000})]
+
+## is_kmer
+# True for an encoded k-mer from kmer_encode(); the same bases as a string are not.
+[is_kmer(kmer_encode(dna"ACGTA", 5)), is_kmer("ACGTA")]
+
+## is_list
+# Lists only; a Set, a Range and a string are not lists.
+[is_list([1, 2]), is_list(set([1, 2])), is_list(1..3), is_list("ab")]
+
+## is_map
+# A map comprehension gives a Map; a record literal is a Record, not a Map.
+let lengths = {g: len(g) for g in ["TP53", "BRCA1"]}
+[is_map(lengths), is_map({TP53: 4})]
+
+## is_matrix
+# True for a dense Matrix; a list of rows is not one until matrix() builds it.
+let rows = [[1, 2], [3, 4]]
+[is_matrix(matrix(rows)), is_matrix(rows)]
+
+## is_nil
+# Only nil is nil; 0, "" and empty lists are values.
+[is_nil(nil), is_nil(0), is_nil(""), is_nil([])]
+
+## is_num
+# Ints and Floats are numbers; numeric strings are not.
+[is_num(3), is_num(2.5), is_num("3")]
+
+## is_protein
+# A protein"…" literal is a Protein; a plain string is not.
+[is_protein(protein"MKTAYIAK"), is_protein("MKTAYIAK")]
+
+## is_quality
+# A qual"…" literal is a quality-score sequence; the same text as a string is not.
+[is_quality(qual"IIII#"), is_quality("IIII#")]
+
+## is_range
+# 1..5 is a Range; range(1, 5) gives a List.
+[is_range(1..5), is_range(range(1, 5))]
+
+## is_record
+# Record literals and records made by functions are records; a Map is not.
+[is_record({gene: "TP53", count: 12}), is_record(to_record(interval("chr1", 0, 10))), is_record([1])]
+
+## is_regex
+# A /…/ literal is a regex; the same pattern in a string is not.
+[is_regex(/^chr[0-9]+$/), is_regex("^chr[0-9]+$")]
+
+## is_rna
+# An rna"…" literal is RNA; DNA and plain strings are not.
+[is_rna(rna"ACGU"), is_rna(dna"ACGT"), is_rna("ACGU")]
+
+## is_set
+# set() makes a Set; a list with distinct items is still a list.
+[is_set(set(["a", "b"])), is_set(["a", "b"])]
+
+## is_sparse
+# True for a sparse matrix; a dense Matrix gives false.
+let rows = [[0, 1], [2, 0]]
+[is_sparse(sparse_matrix(rows)), is_sparse(matrix(rows))]
+
+## is_stream
+# to_stream() gives a stream; the list it came from is not one.
+let xs = [1, 2, 3]
+[is_stream(to_stream(xs)), is_stream(xs)]
+
+## is_str
+# Strings only; sequences such as DNA are their own types.
+[is_str("TP53"), is_str(dna"ACGT"), is_str(53)]
+
+## is_table
+# A table from from_records(); the list of records it came from is not a table.
+let recs = [{gene: "TP53", count: 12}]
+[is_table(from_records(recs)), is_table(recs)]
+
+## is_variant
+# True for a Variant from variant(); a record with VCF fields is not one.
+[is_variant(variant("chr17", 7674220, "C", "T")), is_variant({chrom: "chr17", pos: 7674220, ref: "C", alt: "T"})]

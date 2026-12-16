@@ -55,7 +55,7 @@ seq = kmer_decode(kmer_encode(dna"AAAA", 4))    # =&gt; "AAAA"</code></pre>
           contains a base other than A, C, G or T is skipped. When there are more than 50,000
           distinct k-mers and no top-N is given, the result is a stream in the same order instead
           of a table; take what you need with <code>head(n)</code> or <code>collect()</code>.
-          Accepts DNA, RNA, strings, lists of sequences, records with a <code>seq</code> field,
+          Accepts DNA, RNA, strings, lists of sequences, tables or lists of records with a <code>seq</code> field,
           and FASTQ streams.
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCG"
@@ -125,7 +125,7 @@ spectrum |> println()</code></pre>
 
 # Extract minimizers: minimizers(seq, k, window)
 let mins = minimizers(seq, 7, 11)
-# Returns a table with kmer and pos columns
+# Returns a list of records with kmer and pos fields
 
 mins |> each(|m| println(m.pos, m.kmer))
 
@@ -220,12 +220,12 @@ fastq("data/reads.fastq")
         <h2>kmer_index</h2>
         <p>
           Build an index from every k-mer in a sequence to the sorted list of all positions where
-          it starts. Returns <code>Map&lt;Str, List&lt;Int&gt;&gt;</code>. This is particularly
+          it starts. Returns a record from each k-mer to a <code>List&lt;Int&gt;</code>. This is particularly
           useful for repeat detection, seed-and-extend alignment, and any workflow that needs to
           know <em>where</em> a k-mer occurs rather than just <em>how often</em>.
         </p>
         <p>
-          <strong>Signature:</strong> <code>kmer_index(seq, k) &rarr; Map&lt;Str, List&lt;Int&gt;&gt;</code>
+          <strong>Signature:</strong> <code>kmer_index(seq, k) &rarr; Record</code>
         </p>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCG"
 let idx = kmer_index(seq, 3)

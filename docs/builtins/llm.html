@@ -23,7 +23,7 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-2">LLM Chat</h1>
-        <p class="text-lg text-slate-400 mb-8">5 functions for integrating large language models into BioLang scripts. Supports Anthropic, OpenAI, Ollama, and any OpenAI-compatible API. Auto-detects from environment variables.</p>
+        <p class="text-lg text-slate-400 mb-8">3 functions for integrating large language models into BioLang scripts. Supports Anthropic, OpenAI, Ollama, and any OpenAI-compatible API. Auto-detects from environment variables.</p>
         <p class="text-slate-400 mb-8"><code>chat</code> and <code>chat_code</code> send your prompt, and any data you put in it, to the provider. A script run from a URL is not allowed to send data out unless you start it with <code>bl run &lt;url&gt; --allow net-write</code>; see <a href="../tools/cli.html#run-url" class="text-violet-400 hover:text-violet-300">running a script from a URL</a>. If the provider rejects your key, the error names the environment variable to check.</p>
 
         <section class="mb-12" id="chat">
@@ -41,7 +41,7 @@ answer = chat("Which gene is this variant in?", calls)</code></pre>
 
         <section class="mb-12" id="chat_code">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">chat_code</span></h2>
-          <p class="text-slate-400 mt-2">Ask the LLM to generate BioLang code. Returns only the code block, stripped of markdown fencing.</p>
+          <p class="text-slate-400 mt-2">Ask the LLM to generate BioLang code. The model is told to answer with code only, without markdown fences, and its reply is returned as it comes.</p>
           <pre><code class="language-text">chat_code(description, context?) -> string</code></pre>
           <pre><code class="language-biolang">let code = chat_code("Read a FASTQ file, compute per-base quality stats, and make a boxplot")
 println(code)
@@ -52,15 +52,14 @@ println(code)
 
         <section class="mb-12" id="llm_models">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">llm_models</span></h2>
-          <p class="text-slate-400 mt-2">List available models from the configured provider.</p>
-          <pre><code class="language-text">llm_models() -> list</code></pre>
-          <pre><code class="language-biolang">let models = llm_models()
-for m in models {
-  println(m)
-}
-# claude-sonnet-4-20250514
-# claude-opus-4-20250514
-# (or gpt-4o, llama3, etc. depending on provider)</code></pre>
+          <p class="text-slate-400 mt-2">Shows the LLM setup found in the environment variables: whether one is configured, the provider, the model, the base URL, and the variables that choose them. Provider and model are nil, and base_url is left out, when none is set.</p>
+          <pre><code class="language-text">llm_models() -> {configured, provider, model, base_url, env_vars}</code></pre>
+          <pre><code class="language-biolang">let setup = llm_models()
+if setup.configured {
+  println(f"Using {setup.provider}, model {setup.model}")
+} else {
+  println("No LLM configured; set one of:", setup.env_vars)
+}</code></pre>
         </section>
 
 

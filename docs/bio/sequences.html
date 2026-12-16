@@ -63,7 +63,7 @@ complement(seq)           # => dna"TAGCTAGCTAGC"
 transcribe(seq)           # => rna"AUCGAUCGAUCG"
 
 # Base counts
-base_counts(seq)          # => {A: 3, T: 3, G: 3, C: 3, N: 0, GC: 0.5, total: 12}</code></pre>
+base_counts(seq)          # => {A: 3, C: 3, G: 3, GC: 0.5, N: 0, T: 3, total: 12}</code></pre>
           </div>
           <div class="code-tab-pane" data-lang="BioPython">
             <pre><code class="language-python">from Bio.Seq import Seq
@@ -479,7 +479,7 @@ let gc_rich = sequences
         <pre><code class="language-biolang"># DNA literals are validated when the source is parsed
 let seq = dna"ATCGATCG"
 
-# rna() checks its string and reports an invalid base; protein() only uppercases it
+# rna() and protein() check their string and report an invalid letter
 let rna_seq = rna("AUCGAUCG")
 let prot = protein("MKTLVF")
 

@@ -1,0 +1,138 @@
+## align
+# A global alignment with the default scores (match 2, mismatch -1, gap -2).
+align(dna"ACGTACGT", dna"ACGTTACGT")
+
+## align
+# `"local"` finds the best matching region and ignores the flanks.
+align(dna"AAACGTACGTGGGGG", dna"ACGTACGT", "local")
+
+## align
+# `"semiglobal"`: end gaps of both sequences are free.
+align(dna"TTTTACGTACGT", dna"ACGTACGTAAAA", "semiglobal")
+
+## align
+# `"fitting"` places all of the second sequence in a window of the first.
+align(dna"GGGGATTACAGGGG", dna"ATTACA", "fitting")
+
+## align
+# Own scores: match 1, mismatch -1, gap -2.
+align(dna"GATTACA", dna"GCATGCT", "global", 1, -1, -2)
+
+## align
+# `gap_open` (the 7th argument) adds a cost for opening each gap, so the alignment uses fewer, longer gaps.
+let a = dna"ACGTAACCGGTTACGT"
+let b = dna"ACGTACGGTACGT"
+[align(a, b, "global", 2, -1, -1), align(a, b, "global", 2, -1, -1, -4)] |> map(|r| {score: r.score, cigar: r.cigar, aligned_b: r.aligned_b})
+
+## align
+# Proteins scored with the BLOSUM62 `matrix` (the 8th argument) and a gap of -8.
+align(protein"HEAGAWGHEE", protein"PAWHEAE", "global", 0, 0, -8, 0, "blosum62")
+
+## msa
+# Aligns sequences of different lengths; without MAFFT or MUSCLE installed it aligns progressively.
+msa(["ACGTACGTAC", "ACGTTACGTAC", "ACGACGTAC", "ACGTACGTTAC"])
+
+## msa
+# The names are seq1, seq2, ...; the gapped sequences all have the same length.
+let aln = msa(["MKTAYIAKQR", "MKTAYIQR", "MKSAYIAKQR"])
+aln.names |> zip(aln.sequences)
+
+## aligned_read
+# A read built from SAM fields; missing fields default to empty or 0.
+aligned_read({qname: "read1", flag: 99, rname: "chr1", pos: 1000, mapq: 60, cigar: "8M", seq: "ACGTACGT", qual: "IIIIIIII"})
+
+## aligned_read
+# Its fields can be read back.
+let r = aligned_read({qname: "read2", flag: 16, rname: "chr2", pos: 500, mapq: 30, cigar: "4M1I3M", seq: "ACGTTACG", qual: "FFFFFFFF"})
+[r.qname, r.flag, r.rname, r.pos, r.cigar]
+
+## alignments
+# Streams each alignment of a file; this one has two in Stockholm format.
+write_text("families.sto", "# STOCKHOLM 1.0\nhuman ACGT-ACGT\nmouse ACGTTACGT\n//\n# STOCKHOLM 1.0\nhuman GGCATT\nrat   GGCA-T\nfrog  GCCATT\n//\n")
+alignments("families.sto") |> map(|a| {n_seqs: a.n_seqs, length: a.length, names: a.names}) |> collect()
+
+## alignments
+# `format` insists on one format.
+write_text("pair.aln", "CLUSTAL W\n\nhuman ACGT-ACGT\nmouse ACGTTACGT\n")
+alignments("pair.aln", {format: "clustal"}) |> collect()
+
+## parse_alignment
+# Reads one alignment from text; the format is found from the text.
+parse_alignment("CLUSTAL W\n\nhuman ACGT\nmouse AC-T\n")
+
+## parse_alignment
+# Aligned FASTA.
+parse_alignment(">a\nACGT-ACGT\n>b\nACGTTACGT\n>c\nACGT-ACGG\n").sequences
+
+## parse_alignment
+# A PHYLIP text read with `names: "relaxed"`.
+parse_alignment("3 8\nhuman_long ACGTACGT\nmouse ACGTTCGT\nrat ACGAACGT\n", {format: "phylip", names: "relaxed"}).names
+
+## parse_alignments
+# Every alignment in a text, here two PHYLIP blocks.
+parse_alignments(" 2 4\na ACGT\nb ACGA\n 2 4\na TTGT\nb TTGA\n") |> map(|a| a.sequences)
+
+## parse_alignments
+# Empty text gives an empty list.
+parse_alignments("")
+
+## alignment_text
+# An alignment record written as Clustal, the default.
+let aln = {names: ["human", "mouse", "rat"], sequences: ["ACGT-ACGT", "ACGTTACGT", "ACGT-ACGG"]}
+alignment_text(aln)
+
+## alignment_text
+# `format: "phylip"`.
+let aln = {names: ["human", "mouse", "rat"], sequences: ["ACGT-ACGT", "ACGTTACGT", "ACGT-ACGG"]}
+alignment_text(aln, {format: "phylip"})
+
+## alignment_text
+# `format: "stockholm"`.
+let aln = {names: ["human", "mouse", "rat"], sequences: ["ACGT-ACGT", "ACGTTACGT", "ACGT-ACGG"]}
+alignment_text(aln, {format: "stockholm"})
+
+## alignment_text
+# `format: "fasta"`.
+let aln = {names: ["human", "mouse", "rat"], sequences: ["ACGT-ACGT", "ACGTTACGT", "ACGT-ACGG"]}
+alignment_text(aln, {format: "fasta"})
+
+## blast
+# A local k-mer search (k = 11) of a query against a few records.
+let targets = [
+  {id: "geneA", sequence: "ATGGCGTACGTTAGCCTAGGCTAACGTTAGCATGCAT"},
+  {id: "geneB", sequence: "ATGGCGTACGTTAGCCTTTTTTTTTTTTTTTTTTTTT"},
+  {id: "geneC", sequence: "GGGGGGGGGGCCCCCCCCCCAAAAAAAAAATTTTTTT"}
+]
+blast("ATGGCGTACGTTAGCCTAGGCTAACG", targets)
+
+## parse_blast
+# BLAST tabular output (outfmt 6) as a table.
+let text = "q1\tP1\t98.2\t56\t1\t0\t3\t58\t11\t66\t2e-30\t104\nq1\tP7\t71.0\t40\t11\t1\t5\t44\t20\t59\t1e-8\t48\nq2\tP3\t88.5\t61\t7\t0\t1\t61\t1\t61\t5e-25\t90\n"
+parse_blast(text)
+
+## parse_blast
+# `columns` names the columns of a custom outfmt.
+parse_blast("q1\tP1\t98.2\t2e-30\nq2\tP3\t88.5\t5e-25\n", {columns: ["qseqid", "sseqid", "pident", "evalue"]})
+
+## parse_hmmer
+# A HMMER3 --tblout table.
+let text = "#                                                               --- full sequence ---- --- best 1 domain ---- --- domain number estimation ----\n# target name        accession  query name           accession    E-value  score  bias   E-value  score  bias   exp reg clu  ov env dom rep inc description of target\n#------------------- ---------- -------------------- ---------- --------- ------ ----- --------- ------ -----   --- --- --- --- --- --- --- --- ---------------------\nsp|P69905|HBA_HUMAN  -          Globin               PF00042.25   2.1e-30  105.3   0.1   2.4e-30  105.1   0.1   1.0   1   0   0   1   1   1   1 Hemoglobin subunit alpha\nsp|P68871|HBB_HUMAN  -          Globin               PF00042.25   5.6e-28   97.6   0.0   6.3e-28   97.4   0.0   1.0   1   0   0   1   1   1   1 Hemoglobin subunit beta\n"
+parse_hmmer(text)
+
+## score_matrix
+# BLOSUM62 as a 20 x 20 matrix with amino-acid names.
+score_matrix("blosum62")
+
+## score_matrix
+# PAM250.
+let m = score_matrix("pam250")
+[substitution_score(m, "W", "W"), substitution_score(m, "A", "S")]
+
+## substitution_score
+# The score of a pair of residues from BLOSUM62.
+let b62 = score_matrix("blosum62")
+[substitution_score(b62, "W", "W"), substitution_score(b62, "L", "I"), substitution_score(b62, "W", "G")]
+
+## substitution_score
+# Case does not matter.
+substitution_score(score_matrix("blosum45"), "k", "R")

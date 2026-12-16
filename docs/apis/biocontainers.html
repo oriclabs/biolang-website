@@ -25,7 +25,8 @@
         <h1>BioContainers Registry</h1>
         <p>
           BioLang provides native access to the BioContainers registry — over 9,000
-          containerized bioinformatics tools with versioned Docker and Singularity images.
+          containerized bioinformatics tools with versioned container images. BioLang reads the
+          registry's Docker images on Quay.io (<code>quay.io/biocontainers</code>).
           Search, browse, and inspect tools directly from BioLang with built-in functions.
           No import needed.
         </p>
@@ -102,8 +103,8 @@ println(latest.images)</code></pre>
         <pre><code class="language-biolang"># List all versions of gatk4
 let versions = biocontainers_versions("gatk4")
 versions |> println()
-# => [{ version: "4.5.0.0", images: ["quay.io/biocontainers/gatk4:4.5.0.0--...", ...] },
-#     { version: "4.4.0.0", images: ["quay.io/biocontainers/gatk4:4.4.0.0--...", ...] },
+# => [{ version: "4.5.0.0", images: ["quay.io/biocontainers/gatk4:4.5.0.0--..."] },
+#     { version: "4.4.0.0", images: ["quay.io/biocontainers/gatk4:4.4.0.0--..."] },
 #     ...]
 
 # Get the latest version image
@@ -112,7 +113,8 @@ println("Version:", latest.version)
 println("Image:", latest.images |> first())</code></pre>
         <p>
           Returns a List of Records: <code>{version, images}</code>, where
-          <code>images</code> is a List of URI strings.
+          <code>images</code> is a List of URI strings (one Quay.io Docker image per version),
+          highest version first.
         </p>
 
         <h2>Configuration</h2>

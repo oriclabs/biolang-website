@@ -1,0 +1,68 @@
+## atc_level
+# Paracetamol's ATC code N02BE01 truncated to each level.
+[1, 2, 3, 4, 5] |> map(|l| atc_level("N02BE01", l))
+
+## atc_level
+# A code that is not ATC gives nil.
+atc_level("XYZ", 2)
+
+## charlson_index
+# One patient's ICD-10 codes: score and the conditions found.
+charlson_index(["I21.9", "E11.9", "C50.9", "J44.1"])
+
+## charlson_index
+# `weights: "quan"` uses the Quan 2011 weights.
+charlson_index(["I21.9", "E11.9", "C50.9", "J44.1"], {weights: "quan"})
+
+## charlson_index
+# A long table of patient codes gives one row per patient; `id` and `code` name the columns.
+let dx = table({
+  patient: ["p1", "p1", "p1", "p2", "p2", "p3"],
+  icd: ["I21.9", "E11.9", "N18.4", "C78.0", "K70.3", "J45.9"]
+})
+charlson_index(dx, {id: "patient", code: "icd"})
+
+## charlson_index
+# With `hierarchy: false`, a milder and a more severe form of the same condition both count.
+charlson_index(["E11.9", "E11.2", "C50.9", "C78.0"], {hierarchy: false})
+
+## elixhauser_index
+# Elixhauser comorbidities with van Walraven weights (the default).
+elixhauser_index(["I50.9", "E11.9", "F32.9", "I10"])
+
+## elixhauser_index
+# `weights: "none"` counts the comorbidities: 3 here, where the van Walraven score is 4.
+let codes = ["I50.9", "F32.9", "I10"]
+{vw: elixhauser_index(codes).score, count: elixhauser_index(codes, {weights: "none"}).score}
+
+## elixhauser_index
+# One row per patient from a long table.
+let dx = table({
+  id: ["p1", "p1", "p1", "p2", "p2"],
+  code: ["I50.9", "E66.9", "F32.9", "C34.1", "D50.9"]
+})
+elixhauser_index(dx)
+
+## icd_chapter
+# The ICD-10 chapter of a code.
+icd_chapter("E11.9")
+
+## icd_chapter
+# A cancer code falls in chapter II.
+icd_chapter("C50.9")
+
+## icd_match
+# Does a code fall under a case definition? Prefixes and ranges both work.
+icd_match("I21.4", ["I20-I25", "E11"])
+
+## icd_match
+# A list of codes gives a list of Bool.
+icd_match(["E11.9", "E10.1", "I22.0", "J45.0"], ["I20-I25", "E11"])
+
+## icd_normalize
+# Clean a messy code: upper case, no spaces, a dot after the category.
+icd_normalize(" e119 ")
+
+## icd_normalize
+# `dot: false` drops the dot; works on a list too, and gives nil for non-ICD text.
+icd_normalize(["e11.9", "I 21 4", "hello"], {dot: false})

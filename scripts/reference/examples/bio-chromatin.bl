@@ -1,0 +1,143 @@
+## annotate_peaks
+# The nearest gene of each peak and whether the peak is in its promoter, inside it or distal.
+let peaks = table([{chrom: "chr1", start: 900, end: 1100}, {chrom: "chr1", start: 1600, end: 1700}, {chrom: "chr1", start: 9000, end: 9200}, {chrom: "chr3", start: 100, end: 200}])
+annotate_peaks(peaks, parse_gtf(read_text("bio-files-genes.gtf")))
+
+## peak_annotation
+# The nearest TSS of a genes table with chrom, tss and gene_name.
+let peaks = table([{chrom: "chr1", start: 900, end: 1100}, {chrom: "chr1", start: 4300, end: 4400}, {chrom: "chr3", start: 100, end: 200}])
+let genes = table([{chrom: "chr1", tss: 1000, gene_name: "ALPHA"}, {chrom: "chr1", tss: 4200, gene_name: "BETA"}])
+peak_annotation(peaks, genes)
+
+## merge_peaks
+# Overlapping and touching peaks become one; n_merged counts them.
+merge_peaks(table([{chrom: "chr1", start: 100, end: 200}, {chrom: "chr1", start: 150, end: 300}, {chrom: "chr1", start: 300, end: 350}, {chrom: "chr1", start: 500, end: 600}, {chrom: "chr2", start: 10, end: 50}]))
+
+## consensus_peaks
+# Regions found in at least two of three samples.
+let a = table([{chrom: "chr1", start: 100, end: 200}, {chrom: "chr1", start: 500, end: 600}])
+let b = table([{chrom: "chr1", start: 150, end: 250}, {chrom: "chr1", start: 900, end: 950}])
+let c = table([{chrom: "chr1", start: 180, end: 220}, {chrom: "chr1", start: 550, end: 650}])
+consensus_peaks([a, b, c])
+
+## consensus_peaks
+# `min_samples` 3 keeps only the region all three share.
+let a = table([{chrom: "chr1", start: 100, end: 200}, {chrom: "chr1", start: 500, end: 600}])
+let b = table([{chrom: "chr1", start: 150, end: 250}, {chrom: "chr1", start: 900, end: 950}])
+let c = table([{chrom: "chr1", start: 180, end: 220}, {chrom: "chr1", start: 550, end: 650}])
+consensus_peaks([a, b, c], 3)
+
+## frip_score
+# The fraction of reads in peaks.
+frip_score(3200000, 20000000)
+
+## atac_filter_peaks
+# Drops a peak that is too narrow, one that is too wide and one on a non-standard contig.
+let peaks = table([{chrom: "chr1", start: 100, end: 400}, {chrom: "chr1", start: 1000, end: 1010}, {chrom: "chr2", start: 0, end: 20000}, {chrom: "chrUn_KI270302v1", start: 50, end: 300}, {chrom: "chrX", start: 700, end: 950}])
+atac_filter_peaks(peaks)
+
+## atac_filter_peaks
+# A blacklist removes the peaks that overlap it; `standard_chromosomes: false` keeps other contigs.
+let peaks = table([{chrom: "chr1", start: 100, end: 400}, {chrom: "chr1", start: 1000, end: 1010}, {chrom: "chr2", start: 0, end: 20000}, {chrom: "chrUn_KI270302v1", start: 50, end: 300}, {chrom: "chrX", start: 700, end: 950}])
+let blacklist = table([{chrom: "chrX", start: 800, end: 900}])
+atac_filter_peaks(peaks, 20, 10000, blacklist, false)
+
+## atac_qc
+# Fragment-length QC of an ATAC-seq library.
+atac_qc([45, 60, 80, 95, 120, 140, 160, 190, 210, 250, 320, 380, 420, 520, 700])
+
+## tss_enrichment
+# A signal profile 2 x 300 + 1 positions long that peaks at its centre.
+let flank = 300
+let profile = range(0, 2 * flank + 1) |> map(|i| if abs(i - flank) <= 100 { 8.0 } else { 1.0 })
+tss_enrichment(profile, flank)
+
+## tss_enrichment_score
+# Nucleosome-free fragments near TSSs over those in a background window.
+let lengths = [80, 90, 120, 60, 140, 200, 85, 110, 95, 130]
+let distances = [10, -40, 75, 5, -90, 20, -1950, -1900, 30, -1980]
+tss_enrichment_score(lengths, distances, 2000)
+
+## nfr_enrichment
+# Fragments under 150 bp over those of 150 to 299 bp.
+nfr_enrichment([45, 60, 80, 95, 120, 140, 160, 190, 210, 250, 320])
+
+## nucleosome_fractions
+# The share of fragments in each nucleosome class.
+nucleosome_fractions([45, 60, 80, 95, 120, 140, 160, 190, 210, 250, 320, 380, 520, 800])
+
+## fragment_size_dist
+# Fragment lengths in 10 bp bins; only the bins that hold fragments are shown.
+fragment_size_dist([45, 48, 60, 62, 65, 180, 185, 190, 360, 1200]) |> filter(|r| r.count > 0)
+
+## beta_to_mvalue
+# Beta values to M-values; 0.5 is 0.
+beta_to_mvalue([0.1, 0.5, 0.8, 0.99])
+
+## mvalue_to_beta
+# M-values back to beta values.
+mvalue_to_beta([-3.17, 0, 2, 6.63])
+
+## differential_methylation
+# A Welch t-test per CpG (row) between samples 0-2 and 3-5.
+let betas = [[0.10, 0.12, 0.09, 0.70, 0.75, 0.72], [0.50, 0.52, 0.49, 0.51, 0.48, 0.50], [0.80, 0.82, 0.79, 0.30, 0.28, 0.35]]
+differential_methylation(betas, [0, 1, 2], [3, 4, 5])
+
+## dmr_find
+# Runs of at least three CpGs that differ by 0.1 or more in the same direction.
+let betas = [[0.50, 0.50, 0.50, 0.50], [0.10, 0.12, 0.70, 0.72], [0.15, 0.10, 0.65, 0.70], [0.20, 0.18, 0.80, 0.75], [0.50, 0.52, 0.49, 0.51], [0.90, 0.88, 0.40, 0.42], [0.85, 0.90, 0.30, 0.35]]
+dmr_find(betas, [0, 1], [2, 3])
+
+## dmr_find
+# With `min_cpgs` 2 the shorter run of two is found too.
+let betas = [[0.50, 0.50, 0.50, 0.50], [0.10, 0.12, 0.70, 0.72], [0.15, 0.10, 0.65, 0.70], [0.20, 0.18, 0.80, 0.75], [0.50, 0.52, 0.49, 0.51], [0.90, 0.88, 0.40, 0.42], [0.85, 0.90, 0.30, 0.35]]
+dmr_find(betas, [0, 1], [2, 3], 2)
+
+## epigenetic_age
+# No epigenetic clock ships with BioLang, so this is always an error; the message says so.
+try { epigenetic_age([[0.5, 0.6]], ["cg00000029", "cg00000108"]) } catch e { e }
+
+## ice_normalize
+# Balances a contact matrix so its rows and columns sum about equally.
+let contacts = table({b0: [10.0, 4.0, 1.0, 0.5], b1: [4.0, 20.0, 6.0, 1.0], b2: [1.0, 6.0, 12.0, 3.0], b3: [0.5, 1.0, 3.0, 8.0]})
+ice_normalize(contacts)
+
+## insulation_score
+# Insulation along an 8-bin matrix of two domains of 4 bins; the dip is at bin 4, where the second domain starts, and the edges are nil.
+let n = 8
+let rows = range(0, n) |> map(|i| range(0, n) |> map(|j| if (i < 4) == (j < 4) { 10.0 / (1 + abs(i - j)) } else { 1.0 / (1 + abs(i - j)) }))
+insulation_score(table(matrix(rows)), 2)
+
+## tad_boundaries
+# The local minima of an insulation-score list that drop by at least 2 x 0.3.
+tad_boundaries([nil, 0.4, 0.3, -0.8, 0.2, 0.5, 0.1, -0.2, 0.4, nil], 0.3)
+
+## tad_boundaries
+# A larger `min_delta` of 0.5 keeps only the deeper dip.
+tad_boundaries([nil, 0.4, 0.3, -0.8, 0.2, 0.5, 0.1, -0.2, 0.4, nil], 0.5)
+
+## expected_contacts
+# Each cell replaced by the mean contact at its distance from the diagonal.
+let contacts = table({b0: [10.0, 4.0, 1.0], b1: [4.0, 20.0, 6.0], b2: [1.0, 6.0, 12.0]})
+expected_contacts(contacts)
+
+## contact_map
+# Pairs of points closer than 8 angstroms.
+contact_map([[0, 0, 0], [3.8, 0, 0], [7.6, 0, 0], [11.4, 0, 0], [3.8, 5, 0]])
+
+## contact_map
+# A `cutoff` of 5 keeps only the closest pairs.
+contact_map([[0, 0, 0], [3.8, 0, 0], [7.6, 0, 0], [11.4, 0, 0], [3.8, 5, 0]], 5.0)
+
+## distance_decay
+# The mean contact at each distance from the diagonal.
+let contacts = table({b0: [10.0, 4.0, 1.0, 0.5], b1: [4.0, 20.0, 6.0, 1.0], b2: [1.0, 6.0, 12.0, 3.0], b3: [0.5, 1.0, 3.0, 8.0]})
+distance_decay(contacts)
+
+## conservation_scores
+# One score per column of an alignment: 1 where every sequence agrees.
+conservation_scores(["ACDEFG", "ACDEYG", "ACNEFA", "AC-EFG"])
+
+## conservation_scores
+# An alignment read from a Stockholm file.
+conservation_scores(read_alignment("bio-files-family.sto")) |> map(|x| round(x, 3))

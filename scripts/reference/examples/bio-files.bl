@@ -1,0 +1,367 @@
+## read_fasta
+# Every record of a FASTA file, as a table. small.fa holds two sequences.
+read_fasta("small.fa")
+
+## read_fasta
+# The table works with the table builtins, here keeping the longer sequences.
+read_fasta("small.fa") |> filter(|r| r.length > 20) |> select("id", "length")
+
+## read_fasta
+# A region such as "seq2:4-9" (1-based, both ends included) reads only that slice; it needs the .fai index that index_file writes.
+index_file("small.fa")
+read_fasta("small.fa", "seq2:4-9")
+
+## read_fastq
+# Every read of a FASTQ file with its quality string.
+read_fastq("bio-files-reads.fq")
+
+## read_bam norun
+# Needs a BAM file, which is binary and which BioLang cannot write: every alignment as a table, or only those in a region when the file has a .bai index.
+read_bam("sample.bam", "chr1:100-200")
+
+## read_sam
+# Every alignment of a SAM file. pos is 1-based, as in the file.
+read_sam("bio-files-aln.sam") |> select("qname", "flag", "rname", "pos", "mapq", "cigar", "tlen")
+
+## read_sam
+# A region keeps the reads that overlap it.
+read_sam("bio-files-aln.sam", "chr1:150-210") |> select("qname", "flag", "pos", "cigar")
+
+## read_cram norun
+# Needs a CRAM file and the indexed reference it was compressed against, which BioLang cannot write: the reads of a region as a table.
+read_cram("sample.cram", {reference: "genome.fa"})
+
+## read_bed
+# A BED file as a table, coordinates 0-based half-open as in the file.
+read_bed("bio-files-regions.bed")
+
+## read_bedgraph
+# The track line is skipped; each interval keeps its value.
+read_bedgraph("bio-files-signal.bedgraph")
+
+## read_bigwig norun
+# Needs a bigWig file, which is binary and which BioLang cannot write: the signal in the first 5,000 bases of chr1.
+read_bigwig("signal.bw", "chr1:1-5000")
+
+## read_gff
+# A GFF3 file as a table, 1-based with the end included.
+read_gff("bio-files-genes.gff3") |> select("seqid", "type", "start", "end", "strand", "phase")
+
+## read_gff
+# A GTF file reads the same way.
+read_gff("bio-files-genes.gtf") |> filter(|r| r.type == "gene") |> select("seqid", "type", "start", "end", "strand")
+
+## read_genbank
+# A GenBank record's main fields.
+let rec = read_genbank("bio-files-plasmid.gb")[0]
+{id: rec.id, length: rec.length, topology: rec.topology, organism: rec.organism, n_features: len(rec.features)}
+
+## read_genbank
+# The product of each CDS feature, read from its qualifiers.
+let rec = read_genbank("bio-files-plasmid.gb")[0]
+rec.features |> filter(|f| f.type == "CDS") |> map(|f| {location: f.location, strand: f.strand, product: f.qualifiers.product[0]})
+
+## read_vcf
+# The variants of a VCF file; the genotype is the first sample's.
+read_vcf("bio-files-calls.vcf") |> map(|v| {chrom: v.chrom, pos: v.pos, ref: v.ref, alt: v.alt, qual: v.qual, filter: v.filter})
+
+## read_vcf
+# The INFO field of one variant, as a record.
+read_vcf("bio-files-calls.vcf")[0].info
+
+## read_maf
+# A mutation annotation file as a table with its own column names.
+read_maf("bio-files-mutations.maf") |> select("Hugo_Symbol", "Chromosome", "Start_Position", "Variant_Classification", "Tumor_Sample_Barcode")
+
+## read_blast
+# BLAST tabular output (-outfmt 6) with BLAST's column names.
+read_blast("bio-files-hits.tsv")
+
+## read_blast
+# A table written with extra columns needs them named: `columns: "std qlen slen"`.
+read_blast("bio-files-hits-qlen.tsv", {columns: "std qlen slen"}) |> select("qseqid", "sseqid", "pident", "length", "qlen", "slen")
+
+## read_blast
+# With -outfmt 7, `no_hits: true` keeps a row for a query that found nothing.
+read_blast("bio-files-hits.out7", {no_hits: true}) |> select("qseqid", "sseqid", "evalue")
+
+## read_hmmer
+# A hmmscan --domtblout table, one row per domain.
+read_hmmer("bio-files-pfam.domtblout") |> select("target", "query", "domain", "i_evalue", "domain_bitscore", "env_start", "env_end")
+
+## read_hmmer
+# A --tblout table gives one row per target.
+read_hmmer("bio-files-pfam.tblout") |> select("target", "target_acc", "query", "evalue", "bitscore", "description")
+
+## read_alignment
+# A Stockholm alignment; the format is told from the first line.
+let aln = read_alignment("bio-files-family.sto")
+{format: aln.format, names: aln.names, sequences: aln.sequences, length: aln.length}
+
+## read_alignment
+# A Clustal file also carries its conservation line.
+let aln = read_alignment("bio-files-family.aln")
+{format: aln.format, sequences: aln.sequences, conservation: aln.conservation}
+
+## read_alignment
+# A PHYLIP file; `names: "strict"` says the names fill ten columns.
+let aln = read_alignment("bio-files-family.phy", {names: "strict"})
+{format: aln.format, names: aln.names, n_seqs: aln.n_seqs}
+
+## read_structure
+# The atoms of a PDB file as a table.
+read_structure("bio-files-mini.pdb") |> select("record", "serial", "atom", "resname", "chain", "resseq", "x", "y", "z")
+
+## read_structure
+# The alpha carbons of chain A.
+read_structure("bio-files-mini.pdb") |> filter(|a| a.chain == "A" && a.atom == "CA") |> select("resname", "resseq", "x", "y", "z")
+
+## read_structure
+# `details: true` adds occupancy, alternate location, insertion code and model.
+read_structure("bio-files-mini.cif", {details: true}) |> head(3)
+
+## write_fasta
+# Writes records to a FASTA file and returns how many; reading it back gives the same sequences.
+let n = write_fasta([{id: "a", description: "first", seq: dna"ATGCGT"}, {id: "b", seq: dna"GGCCTA"}], "out.fa")
+println(f"wrote {n}")
+read_text("out.fa")
+
+## write_fastq
+# Writes reads with their quality strings.
+write_fastq([{id: "r1", seq: "ACGTAC", quality: "IIIIII"}, {id: "r2", seq: "GGTTAA", quality: "IIII55"}], "out.fq")
+read_text("out.fq")
+
+## write_bed
+# Writes intervals as tab-separated BED.
+write_bed([{chrom: "chr1", start: 100, end: 250, name: "a", score: 5, strand: "+"}, {chrom: "chr2", start: 0, end: 80, name: "b", score: 1, strand: "-"}], "out.bed")
+read_text("out.bed")
+
+## write_bedgraph
+# Writes a signal track; a `score` column is taken as the value.
+write_bedgraph([{chrom: "chr1", start: 0, end: 100, score: 2.5}, {chrom: "chr1", start: 100, end: 200, score: 4}], "out.bedgraph")
+read_text("out.bedgraph")
+
+## write_gff
+# Reads a GFF3 file, keeps the genes and writes them out again.
+let genes = read_gff("bio-files-genes.gff3") |> filter(|r| r.type == "gene")
+write_gff(genes, "genes-only.gff3")
+read_text("genes-only.gff3")
+
+## write_genbank
+# A record made by hand, with one CDS feature, written as GenBank.
+write_genbank([{id: "MINE.1", seq: dna"ATGAAATAG", features: [{type: "CDS", start: 1, end: 9, strand: "+", qualifiers: {gene: "abc"}}]}], "mine.gb")
+read_text("mine.gb")
+
+## write_genbank
+# `format: "embl"` writes EMBL instead.
+let rec = read_genbank("bio-files-plasmid.gb")[0]
+write_genbank(rec, "plasmid.embl", {format: "embl"})
+read_text("plasmid.embl") |> lines() |> head(8)
+
+## write_vcf
+# Writes the passing variants of a VCF file to a new one.
+let pass = read_vcf("bio-files-calls.vcf") |> filter(|v| v.filter == "PASS")
+write_vcf(pass, "pass.vcf")
+
+## write_alignment
+# Converts a Stockholm alignment to aligned FASTA; the format comes from the extension.
+write_alignment(read_alignment("bio-files-family.sto"), "family.fa")
+read_text("family.fa")
+
+## write_alignment
+# `format: "clustal"` sets the format whatever the extension.
+write_alignment(read_alignment("bio-files-family.sto"), "family.txt", {format: "clustal"})
+read_text("family.txt")
+
+## fasta
+# Streams the records of a FASTA file; each has its GC fraction.
+fasta("small.fa") |> map(|r| {id: r.id, length: r.length, gc: r.gc}) |> collect()
+
+## fasta
+# `"table"` returns a table instead of a stream.
+fasta("small.fa", "table")
+
+## fastq
+# Streams reads one at a time, here keeping their ids and lengths.
+fastq("bio-files-reads.fq") |> map(|r| {id: r.id, length: r.length}) |> collect()
+
+## fastq
+# `{table: true}` returns a table.
+fastq("bio-files-reads.fq", {table: true}) |> select("id", "length")
+
+## bam norun
+# Needs a BAM file, which is binary and which BioLang cannot write: counts the reads with mapping quality 30 or more without loading the file.
+bam("sample.bam") |> filter(|r| r.mapq >= 30) |> count()
+
+## sam
+# Streams the alignments of a SAM file; here the mapped ones (flag 4 not set).
+sam("bio-files-aln.sam") |> filter(|r| r.flag & 4 == 0) |> map(|r| r.qname + "@" + str(r.pos)) |> collect()
+
+## sam
+# `"table"` returns a table.
+sam("bio-files-aln.sam", "table") |> select("qname", "flag", "rname", "pos")
+
+## cram norun
+# Needs a CRAM file and its reference, which BioLang cannot write: streams the reads a container at a time.
+cram("sample.cram", {reference: "genome.fa"}) |> count()
+
+## bed
+# Streams BED records; here the width of each.
+bed("bio-files-regions.bed") |> map(|r| r.end - r.start) |> collect()
+
+## bed
+# `"table"` returns a table.
+bed("bio-files-regions.bed", "table")
+
+## bedgraph
+# Streams the intervals of a bedGraph file, here those with a value above 1.
+bedgraph("bio-files-signal.bedgraph") |> filter(|r| r.value > 1) |> collect()
+
+## bigwig norun
+# Needs a bigWig file, which is binary and which BioLang cannot write: streams the signal of chr1.
+bigwig("signal.bw", "chr1") |> filter(|r| r.value > 10) |> collect()
+
+## gff
+# Streams GFF features, here the genes.
+gff("bio-files-genes.gff3") |> filter(|g| g.type == "gene") |> map(|g| {start: g.start, end: g.end, strand: g.strand}) |> collect()
+
+## gff
+# `"table"` returns a table.
+gff("bio-files-genes.gff3", "table") |> select("type", "start", "end")
+
+## genbank
+# Streams GenBank records one at a time.
+genbank("bio-files-plasmid.gb") |> map(|r| {id: r.id, topology: r.topology}) |> collect()
+
+## gb
+# Gigabases as bases.
+gb(3)
+
+## vcf
+# Streams variants, here those that passed the filters.
+vcf("bio-files-calls.vcf") |> filter(|v| v.filter == "PASS") |> map(|v| f"{v.chrom}:{v.pos} {v.ref}>{v.alt}") |> collect()
+
+## vcf
+# `"table"` returns all the variants as a list.
+len(vcf("bio-files-calls.vcf", "table"))
+
+## maf
+# Streams the rows of a MAF file, here the genes of one tumour.
+maf("bio-files-mutations.maf") |> filter(|m| m.Tumor_Sample_Barcode == "TUMOR-01") |> map(|m| m.Hugo_Symbol) |> collect()
+
+## maf
+# `"table"` returns a table.
+maf("bio-files-mutations.maf", "table") |> select("Hugo_Symbol", "Variant_Type")
+
+## index_file
+# Writes a .fai index beside a FASTA file and returns its path.
+index_file("small.fa")
+
+## index_file
+# With the index, `fasta` reads only a region.
+index_file("small.fa")
+fasta("small.fa", "seq1:1-9") |> collect()
+
+## sam_header
+# The @ lines of a SAM header, each split into its tag and fields.
+sam_header("bio-files-aln.sam")
+
+## genbank_text
+# The GenBank text of a record made by hand, without writing a file.
+genbank_text({id: "MINE.1", seq: dna"ATGAAATAG"})
+
+## genbank_text
+# `format: "embl"` gives EMBL text.
+genbank_text({id: "MINE.1", seq: dna"ATGAAATAG"}, {format: "embl"})
+
+## parse_genbank
+# GenBank records from text already in memory.
+let recs = parse_genbank(read_text("bio-files-plasmid.gb"))
+{id: recs[0].id, organism: recs[0].organism, length: recs[0].length}
+
+## parse_gtf
+# GTF text as a table with gene and transcript ids pulled out of the attributes.
+parse_gtf(read_text("bio-files-genes.gtf"))
+
+## parse_attr
+# A GFF3 attribute string as a record; a comma list becomes a list.
+parse_attr("ID=gene2;Name=BETA;Alias=B1,BETA1")
+
+## parse_attr
+# A GTF attribute string, asking for one key.
+parse_attr("gene_id \"G1\"; gene_name \"ALPHA\";", "gene_name")
+
+## parse_attr
+# The attributes field of a GFF record.
+let g = read_gff("bio-files-genes.gff3") |> filter(|r| r.type == "gene") |> first()
+parse_attr(g)
+
+## parse_info
+# An INFO string as a record: numbers converted, a flag becomes true.
+parse_info("DP=100;AF=0.25,0.5;DB")
+
+## parse_info
+# With a key, just that value.
+parse_info("DP=100;AF=0.25,0.5;DB", "DP")
+
+## parse_vcf_info
+# The same INFO string; "." gives an empty record.
+[parse_vcf_info("DP=10;AF=0.5,0.2;DB"), parse_vcf_info(".")]
+
+## vcf_parse
+# VCF text, not a path, as a table.
+vcf_parse(read_text("bio-files-calls.vcf"))
+
+## parse_featurecounts
+# featureCounts output as a gene-by-sample table of counts.
+parse_featurecounts(read_text("bio-files-counts.txt"))
+
+## parse_salmon
+# A Salmon quant.sf as a table.
+parse_salmon(read_text("bio-files-quant.sf"))
+
+## parse_sumstats
+# GWAS summary statistics; CHR, BP and P become chrom, pos and pval, and NA becomes nil.
+parse_sumstats(read_text("bio-files-gwas.tsv"))
+
+## parse_qual
+# Phred scores from a quality string: I is 40, 5 is 20 and # is 2.
+parse_qual("II5#")
+
+## mmcif_parse
+# Atoms from mmCIF text, with the author's chains and numbers.
+mmcif_parse(read_text("bio-files-mini.cif")) |> select("atom", "resname", "chain", "resseq", "x")
+
+## mmcif_parse
+# `names: "archive"` uses the label_ chains and numbers instead.
+mmcif_parse(read_text("bio-files-mini.cif"), {names: "archive"}) |> select("atom", "resname", "chain", "resseq", "x")
+
+## pdb_parse
+# ATOM and HETATM lines of PDB text as a table.
+pdb_parse(read_text("bio-files-mini.pdb")) |> select("record", "serial", "atom", "resname", "chain", "resseq", "element")
+
+## load_maxquant
+# LFQ intensities from a MaxQuant proteinGroups.txt; contaminant and reverse rows are dropped.
+load_maxquant("bio-files-proteinGroups.txt")
+
+## load_maxquant
+# A longer prefix keeps only the columns that start with it, here the controls, and cuts it from their names.
+load_maxquant("bio-files-proteinGroups.txt", "LFQ intensity ctrl_")
+
+## galaxy_to_bl
+# BioLang pipeline source from a Galaxy workflow record. Each step needs a name; one without is left out.
+let wf = {name: "Read QC", annotation: "Quality control of one sample", params: {reads: "reads.fq"}, steps: [{name: "FastQC", tool_id: "fastqc", inputs: ["reads.fq"], outputs: ["report.html"], params: {threads: 2}}, {name: "MultiQC", tool_id: "multiqc", inputs: ["report.html"], outputs: ["multiqc.html"], params: {}}]}
+galaxy_to_bl(wf)
+
+## nf_parse
+# The params, processes and workflow of a Nextflow file, read without running it.
+let nf = nf_parse("bio-files-pipe.nf")
+{dsl: nf.dsl, params: nf.params, processes: nf.processes |> map(|p| {name: p.name, container: p.container, cpus: p.cpus}), workflow: nf.workflow}
+
+## nf_to_bl
+# A BioLang pipeline written from a parsed Nextflow file.
+nf_to_bl(nf_parse("bio-files-pipe.nf"))
+
+## pipeline_steps
+# The steps of a pipeline record as a table.
+pipeline_steps({name: "demo", steps: [{name: "align", plugin: "bwa", params: {threads: 4}, depends_on: []}, {name: "call", plugin: "bcftools", params: {}, depends_on: ["align"]}]})

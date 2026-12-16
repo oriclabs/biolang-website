@@ -1,0 +1,366 @@
+## dbeta
+# Beta density at 0.3 for a Beta(2, 5) distribution.
+dbeta(0.3, 2, 5)
+
+## dbinom
+# Chance of exactly 3 heads in 10 fair coin tosses.
+dbinom(3, 10, 0.5)
+
+## dbinom
+# Chance that exactly 2 of 20 reads carry a variant present at 10%.
+dbinom(2, 20, 0.1)
+
+## dchisq
+# Chi-square density at 2 with 3 degrees of freedom.
+dchisq(2, 3)
+
+## dexp
+# Exponential density at 1 with the default rate of 1.
+dexp(1)
+
+## dexp
+# With `rate` 2 the density at 1 is lower.
+dexp(1, 2)
+
+## df
+# F density at 1.5 with 3 and 20 degrees of freedom.
+df(1.5, 3, 20)
+
+## dgamma
+# Gamma density at 2 with shape 2 and the default rate 1.
+dgamma(2, 2)
+
+## dgamma
+# The same point with rate 0.5.
+dgamma(2, 2, 0.5)
+
+## dgeom
+# Chance of 2 failures before the first success when each try succeeds with probability 0.3.
+dgeom(2, 0.3)
+
+## dhyper
+# Chance of drawing 3 marked genes in 10 draws from 20 marked and 80 unmarked.
+dhyper(3, 20, 80, 10)
+
+## dlnorm
+# Log-normal density at 1 with the default meanlog 0 and sdlog 1.
+dlnorm(1)
+
+## dlnorm
+# With meanlog 1 and sdlog 0.5.
+dlnorm(2, 1, 0.5)
+
+## dnbinom
+# Chance of 4 failures before the 3rd success, success probability 0.5.
+dnbinom(4, 3, 0.5)
+
+## dnorm
+# Standard normal density at 0.
+dnorm(0)
+
+## dnorm
+# Density at 110 for a normal with mean 100 and SD 15.
+dnorm(110, 100, 15)
+
+## dpois
+# Chance of exactly 2 events when 3 are expected.
+dpois(2, 3)
+
+## dt
+# Student's t density at 0 with 5 degrees of freedom.
+dt(0, 5)
+
+## dunif
+# Uniform density on the default range 0 to 1.
+dunif(0.4)
+
+## dunif
+# Uniform density on 0 to 4.
+dunif(1, 0, 4)
+
+## dweibull
+# Weibull density at 1 with shape 2 and the default scale 1.
+dweibull(1, 2)
+
+## dweibull
+# The same with scale 3.
+dweibull(1, 2, 3)
+
+## pbeta
+# Probability that a Beta(2, 5) variable is at most 0.3.
+pbeta(0.3, 2, 5)
+
+## pbinom
+# Probability of at most 3 heads in 10 fair tosses.
+pbinom(3, 10, 0.5)
+
+## pchisq
+# Cumulative probability of a chi-square of 3.84 with 1 degree of freedom.
+pchisq(3.84, 1)
+
+## pchisq
+# One minus it gives the p-value of a chi-square statistic.
+1 - pchisq(7.81, 3)
+
+## pexp
+# Probability that an exponential wait with rate 0.5 is at most 2.
+pexp(2, 0.5)
+
+## pexp
+# With the default rate 1.
+pexp(1)
+
+## pf
+# Cumulative probability of F = 3.1 with 3 and 20 degrees of freedom.
+pf(3.1, 3, 20)
+
+## pgamma
+# Gamma cumulative probability at 2 with shape 2.
+pgamma(2, 2)
+
+## pgamma
+# With rate 0.5 the same point is less far into the distribution.
+pgamma(2, 2, 0.5)
+
+## pgeom
+# Probability of at most 2 failures before the first success, success probability 0.3.
+pgeom(2, 0.3)
+
+## phyper
+# Probability of at most 3 marked genes in 10 draws from 20 marked and 80 unmarked.
+phyper(3, 20, 80, 10)
+
+## phyper
+# The upper tail gives a one-sided enrichment p-value: 8 or more of 10 marked.
+1 - phyper(7, 20, 80, 10)
+
+## plnorm
+# Log-normal cumulative probability at 1 with default parameters.
+plnorm(1)
+
+## plnorm
+# With meanlog 1 and sdlog 0.5.
+plnorm(2, 1, 0.5)
+
+## pnbinom
+# Probability of at most 4 failures before the 3rd success.
+pnbinom(4, 3, 0.5)
+
+## pnorm
+# Probability that a standard normal value is at most 1.96.
+pnorm(1.96)
+
+## pnorm
+# Share of a normal with mean 100 and SD 15 below 130.
+pnorm(130, 100, 15)
+
+## ppois
+# Probability of at most 2 events when 3 are expected.
+ppois(2, 3)
+
+## pt
+# Probability that a t variable with 10 degrees of freedom is at most 2.228.
+pt(2.228, 10)
+
+## pt
+# A two-sided p-value for t = 2.5 with 12 degrees of freedom.
+2 * (1 - pt(2.5, 12))
+
+## punif
+# Probability that a uniform value on 0 to 1 is at most 0.25.
+punif(0.25)
+
+## punif
+# On 10 to 20.
+punif(12, 10, 20)
+
+## pweibull
+# Weibull cumulative probability at 1, shape 2.
+pweibull(1, 2)
+
+## pweibull
+# With scale 3.
+pweibull(1, 2, 3)
+
+## qbeta
+# The 2.5% and 97.5% quantiles of Beta(8, 4) bound a 95% interval.
+[qbeta(0.025, 8, 4), qbeta(0.975, 8, 4)]
+
+## qbinom
+# The median number of successes in 20 trials with probability 0.3.
+qbinom(0.5, 20, 0.3)
+
+## qchisq
+# The 95th percentile of chi-square with 1 degree of freedom, the usual critical value.
+qchisq(0.95, 1)
+
+## qexp
+# The median of an exponential with the default rate 1.
+qexp(0.5)
+
+## qexp
+# With rate 0.2 the median wait is five times longer.
+qexp(0.5, 0.2)
+
+## qf
+# Critical F value at 5% for 3 and 20 degrees of freedom.
+qf(0.95, 3, 20)
+
+## qgamma
+# The 90th percentile of a gamma with shape 2.
+qgamma(0.9, 2)
+
+## qgamma
+# With rate 0.5.
+qgamma(0.9, 2, 0.5)
+
+## qlnorm
+# The median of the standard log-normal is 1.
+qlnorm(0.5)
+
+## qlnorm
+# The 95th percentile with meanlog 1 and sdlog 0.5.
+qlnorm(0.95, 1, 0.5)
+
+## qnorm
+# The standard normal value with 97.5% below it.
+qnorm(0.975)
+
+## qnorm
+# The 5th percentile of a normal with mean 100 and SD 15.
+qnorm(0.05, 100, 15)
+
+## qpois
+# The 95th percentile count when 4 events are expected.
+qpois(0.95, 4)
+
+## qt
+# The t multiplier for a 95% interval from 8 values.
+qt(0.975, 7)
+
+## qt
+# A 95% confidence interval for a mean built from it.
+let x = [4.8, 5.1, 5.6, 4.9, 5.3, 5.0, 5.4, 5.2]
+let half = qt(0.975, len(x) - 1) * stdev(x) / sqrt(len(x))
+[mean(x) - half, mean(x) + half]
+
+## qunif
+# The 30th percentile of a uniform on 0 to 1.
+qunif(0.3)
+
+## qunif
+# On 10 to 20.
+qunif(0.3, 10, 20)
+
+## qweibull
+# Weibull median with shape 2.
+qweibull(0.5, 2)
+
+## qweibull
+# With scale 3.
+qweibull(0.5, 2, 3)
+
+## rbeta
+# Five draws from Beta(2, 5), seeded so they repeat.
+set_seed(42)
+rbeta(5, 2, 5)
+
+## rbinom
+# Five draws of the number of successes in 10 trials with probability 0.3.
+set_seed(42)
+rbinom(5, 10, 0.3)
+
+## rchisq
+# Five chi-square draws with 3 degrees of freedom.
+set_seed(42)
+rchisq(5, 3)
+
+## rexp
+# Five exponential draws with the default rate 1.
+set_seed(42)
+rexp(5)
+
+## rexp
+# With rate 4 the draws are smaller on average.
+set_seed(42)
+rexp(5, 4)
+
+## rgamma
+# Five gamma draws with shape 2.
+set_seed(42)
+rgamma(5, 2)
+
+## rgamma
+# With rate 0.5.
+set_seed(42)
+rgamma(5, 2, 0.5)
+
+## rlnorm
+# Five log-normal draws with default parameters.
+set_seed(42)
+rlnorm(5)
+
+## rlnorm
+# With meanlog 2 and sdlog 0.3, like expression levels around e^2.
+set_seed(42)
+rlnorm(5, 2, 0.3)
+
+## rnorm
+# Five standard normal draws.
+set_seed(42)
+rnorm(5)
+
+## rnorm
+# Draws with mean 50 and SD 5; the sample mean is near 50.
+set_seed(1)
+mean(rnorm(1000, 50, 5))
+
+## rpois
+# Read counts for six samples when 20 reads are expected.
+set_seed(42)
+rpois(6, 20)
+
+## runif
+# Five uniform draws on 0 to 1.
+set_seed(42)
+runif(5)
+
+## runif
+# Draws on 10 to 20.
+set_seed(42)
+runif(5, 10, 20)
+
+## rweibull
+# Five Weibull draws with shape 1.5.
+set_seed(42)
+rweibull(5, 1.5)
+
+## rweibull
+# With scale 10.
+set_seed(42)
+rweibull(5, 1.5, 10)
+
+## set_seed
+# The same seed gives the same draws.
+set_seed(7)
+let a = rnorm(3)
+set_seed(7)
+let b = rnorm(3)
+a == b
+
+## fit_distribution
+# Fit a gamma distribution to simulated waiting times.
+set_seed(42)
+let x = rgamma(200, 2, 0.5)
+fit_distribution(x, "gamma")
+
+## fit_distribution
+# Compare candidates by AIC: the lower one fits better.
+set_seed(42)
+let x = rlnorm(200, 1, 0.5)
+let fits = ["normal", "lognormal", "gamma", "weibull"] |> map(|d| fit_distribution(x, d))
+fits |> map(|f| {distribution: f.distribution, aic: f.aic})
+
+## fit_distribution
+# Counts fitted with `poisson`.
+fit_distribution([3, 5, 2, 4, 6, 3, 4, 5, 2, 4], "poisson")

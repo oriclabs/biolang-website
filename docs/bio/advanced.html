@@ -127,8 +127,8 @@ find_pattern(seq.seq, "GGNNNCC")
           where the recognition sequence starts and ends, not where the enzyme cuts. Pass a
           built-in enzyme name (case does not matter), <code>"all"</code> to scan for every
           built-in enzyme at once, or a custom IUPAC pattern string. A string that is not a
-          built-in name is treated as a pattern, so a misspelled or missing enzyme name returns
-          an empty list rather than an error.
+          built-in name is treated as a pattern if it is all IUPAC letters; anything else, such as a
+          misspelled name like <code>"EcoR1"</code>, is an error that lists the built-in names.
         </p>
         <pre><code class="language-biolang"># restriction_sites(seq, enzyme_or_pattern)
 # Returns List&lt;{pos, end, strand, enzyme, site}&gt;

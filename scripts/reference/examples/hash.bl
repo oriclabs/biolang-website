@@ -1,0 +1,78 @@
+## base64_decode
+# Base64 text back to the original string.
+base64_decode("QUNHVA==")
+
+## base64_decode
+# Invalid Base64 is an error.
+try_call(|| base64_decode("not base64!")).ok
+
+## base64_encode
+# The Base64 form of a string.
+base64_encode("ACGT")
+
+## base64_encode
+# Encoding and decoding give the text back.
+let header = "@read1 sample=S1"
+base64_decode(base64_encode(header)) == header
+
+## crc32
+# A CRC-32 checksum as a non-negative integer.
+crc32("ACGT")
+
+## crc32
+# A quick fingerprint to spot changed sequences.
+[crc32("ATGGCC"), crc32("ATGGCC"), crc32("ATGGCA")]
+
+## hmac_sha256
+# A keyed hash: the same data under another key gives another digest.
+[hmac_sha256("sample=S1", "key-one"), hmac_sha256("sample=S1", "key-two")]
+
+## md5
+# The MD5 digest as 32 hex characters.
+md5("hello")
+
+## md5
+# Identical sequences give identical digests, so digests can find duplicates.
+["ACGTACGT", "TTGACCA", "ACGTACGT"] |> map(|s| md5(s)) |> unique() |> len()
+
+## sha1
+# The SHA-1 digest as 40 hex characters.
+sha1("hello")
+
+## sha256
+# The SHA-256 digest as 64 hex characters.
+sha256("hello")
+
+## sha256
+# A short identifier for a sequence: the first 12 hex characters of its digest.
+substr(sha256("ATGGCCTTAGGACCT"), 0, 12)
+
+## sha512
+# The SHA-512 digest; 128 hex characters long.
+let d = sha512("hello")
+[len(d), substr(d, 0, 16)]
+
+## sketch
+# A MinHash sketch: the n smallest hashes of the k-mers, here k = 5 and n = 4 (shown as text, as the hashes are 64-bit).
+str(sketch("ATGCGCGATATCGATCGATCG", 5, 4))
+
+## sketch
+# With the defaults (k = 21, n = 1000) a short sequence has one hash per distinct 21-mer, and a sequence shorter than k has none.
+let s = "ATGCGCGATATCGATCGATCGTAGCTAGCTAGCATCGATCG"
+[len(sketch(s)), len(sketch("ACGT"))]
+
+## sketch_dist
+# 0 for identical sequences; it grows as the sequences differ.
+let a = sketch("ATGCGCGATATCGATCGATCGTAGCTAGC", 5, 50)
+let b = sketch("ATGCGCGATATCGTTTTATCGTAGCTAGC", 5, 50)
+[sketch_dist(a, a), sketch_dist(a, b)]
+
+## verify_checksum
+# The digest length picks the algorithm: an MD5 digest here.
+write_text("ref.fa", ">seq1\nACGT\n")
+verify_checksum("ref.fa", md5(">seq1\nACGT\n"))
+
+## verify_checksum
+# SHA-256 in upper case matches too; a digest of other content does not.
+write_text("ref.fa", ">seq1\nACGT\n")
+[verify_checksum("ref.fa", upper(sha256(">seq1\nACGT\n"))), verify_checksum("ref.fa", sha256(">seq1\nACGA\n"))]

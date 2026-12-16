@@ -1,0 +1,156 @@
+## distance_matrix
+# p-distances (the default) between aligned sequences, named by sequence.
+let aln = {names: ["human", "chimp", "mouse", "rat"], sequences: ["ACGTACGTACGTACGTACGT", "ACGTACGTACGTACGAACGT", "ACCTACGTTCGTACGAACTT", "ACCTACGATCGTACGAACTT"]}
+distance_matrix(aln)
+
+## distance_matrix
+# `model: "jc"` corrects for multiple substitutions (Jukes-Cantor).
+let aln = {names: ["human", "chimp", "mouse", "rat"], sequences: ["ACGTACGTACGTACGTACGT", "ACGTACGTACGTACGAACGT", "ACCTACGTTCGTACGAACTT", "ACCTACGATCGTACGAACTT"]}
+distance_matrix(aln, {model: "jc"})
+
+## distance_matrix
+# `model: "k80"` (Kimura two-parameter) on a plain list; gap columns are skipped.
+distance_matrix(["ACGTACGTAC", "ACGTGCGTAC", "AC-TGCGTAT"], {model: "k80"})
+
+## distance_matrix
+# `model: "poisson"` for proteins.
+distance_matrix(["MKTAYIAKQRQISFVKSHFSRQ", "MKTAYIAKQRQLSFVKSHFSRQ", "MKSAYVAKQRQLSFVKAHFSRE"], {model: "poisson"})
+
+## neighbor_joining
+# A tree from an alignment: one node per row, children as indices, the root last.
+let aln = {names: ["human", "chimp", "mouse", "rat"], sequences: ["ACGTACGTACGTACGTACGT", "ACGTACGTACGTACGAACGT", "ACCTACGTTCGTACGAACTT", "ACCTACGATCGTACGAACTT"]}
+neighbor_joining(aln)
+
+## neighbor_joining
+# From a distance matrix; leaves are named node_0, node_1, ...; to_newick gives the text.
+neighbor_joining([[0, 5, 9, 9, 8], [5, 0, 10, 10, 9], [9, 10, 0, 8, 7], [9, 10, 8, 0, 3], [8, 9, 7, 3, 0]]) |> to_newick()
+
+## neighbor_joining
+# `model: "k80"` for the distances.
+let aln = {names: ["human", "chimp", "mouse", "rat"], sequences: ["ACGTACGTACGTACGTACGT", "ACGTACGTACGTACGAACGT", "ACCTACGTTCGTACGAACTT", "ACCTACGATCGTACGAACTT"]}
+neighbor_joining(aln, {model: "k80"}) |> to_newick()
+
+## upgma
+# An ultrametric tree from labels and a square distance table, as Newick.
+upgma(["A", "B", "C", "D"], table({A: [0, 2, 6, 6], B: [2, 0, 6, 6], C: [6, 6, 0, 4], D: [6, 6, 4, 0]}))
+
+## upgma
+# The table from nw_to_distance_matrix works too.
+let d = nw_to_distance_matrix("((human:0.1,chimp:0.1):0.4,(mouse:0.3,rat:0.3):0.2);")
+upgma(["human", "chimp", "mouse", "rat"], d)
+
+## nw_parse
+# A Newick string as a node table: node 0 is the root, parent -1.
+nw_parse("((human:0.1,chimp:0.12)ape:0.3,(mouse:0.35,rat:0.3):0.2);")
+
+## to_newick
+# A tree table written back as Newick, inner names kept.
+nw_parse("((human:0.1,chimp:0.12)ape:0.3,(mouse:0.35,rat:0.3):0.2);") |> to_newick()
+
+## to_newick
+# A name with spaces is written in quotes; lengths are left out when all are 0.
+nw_parse("(('Homo sapiens','Pan troglodytes'),'Mus musculus');") |> to_newick()
+
+## to_nexus
+# Two named trees in one Nexus text, tips numbered once in a translate table.
+to_nexus({before: "((a,b),c);", after: "(a,(b,c));"})
+
+## to_nexus
+# `translate: false` writes the names in the trees; `rooted: true` marks them [&R].
+to_nexus("((human:0.1,chimp:0.12):0.3,mouse:0.5);", {translate: false, rooted: true})
+
+## nexus_tree
+# The first tree of a Nexus text as Newick, with translate keys replaced by names.
+let text = "#NEXUS\nbegin trees;\n  translate 1 human, 2 chimp, 3 mouse;\n  tree t1 = [&R] ((1:0.1,2:0.12):0.3,3:0.5);\n  tree t2 = [&R] ((1:0.1,3:0.3):0.2,2:0.5);\nend;\n"
+nexus_tree(text)
+
+## nexus_trees
+# Every tree, with its name and whether it is rooted.
+let text = "#NEXUS\nbegin trees;\n  translate 1 human, 2 chimp, 3 mouse;\n  tree t1 = [&R] ((1:0.1,2:0.12):0.3,3:0.5);\n  tree t2 = [&U] ((1:0.1,3:0.3):0.2,2:0.5);\nend;\n"
+nexus_trees(text)
+
+## nexus_trees
+# What to_nexus writes reads back.
+nexus_trees(to_nexus("((a,b),c);"))[0].newick
+
+## nw_to_distance_matrix
+# Tip-to-tip distances along the branches.
+nw_to_distance_matrix("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2);")
+
+## patristic_distance
+# The branch length between two tips.
+patristic_distance("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2);", "human", "mouse")
+
+## patristic_distance
+# Two close tips.
+patristic_distance(nw_parse("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2);"), "human", "chimp")
+
+## tree_leaves
+# The tip labels in table order.
+tree_leaves(nw_parse("((human,chimp),(mouse,rat),chicken);"))
+
+## tree_ladderize
+# Smallest clades first at each node.
+tree_ladderize("(((a,b),c),d);") |> to_newick()
+
+## tree_ladderize
+# `largest_first: true` for the other way.
+tree_ladderize("(((a,b),c),d);", {largest_first: true}) |> to_newick()
+
+## tree_midpoint_root
+# The root moved half way between the two tips furthest apart.
+tree_midpoint_root("(a:1,b:2,(c:1,d:6):1);") |> to_newick()
+
+## tree_mrca
+# The node number (ape/ggtree numbering) of the common ancestor of tips.
+let tree = nw_parse("((human,chimp),(mouse,rat),chicken);")
+[tree_mrca(tree, ["human", "chimp"]), tree_mrca(tree, ["mouse", "rat"]), tree_mrca(tree, ["human", "rat"])]
+
+## tree_prune
+# Removing a tip joins the branches on either side.
+tree_prune("((a:1,b:1):1,c:2);", "b") |> to_newick()
+
+## tree_prune
+# `keep: true` keeps only the named tips.
+tree_prune("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);", ["human", "mouse", "chicken"], {keep: true}) |> to_newick()
+
+## tree_reroot
+# The root put on the branch to an outgroup.
+tree_reroot("((a:1,b:1):1,(c:1,d:1):1);", "c") |> to_newick()
+
+## tree_reroot
+# A list of tips as the outgroup, with `position` its share of the branch.
+tree_reroot("((human:0.1,chimp:0.12):0.3,(mouse:0.35,rat:0.3):0.2,chicken:0.8);", ["chicken"], {position: 0.25}) |> to_newick()
+
+## robinson_foulds
+# Two trees that group the tips differently.
+robinson_foulds("((a,b),(c,d));", "((a,c),(b,d));")
+
+## robinson_foulds
+# Branch-length differences as well, with lengths given.
+robinson_foulds("((a:1,b:1):1,(c:1,d:1):1);", "((a:1,b:2):1,(c:1,d:1):2);")
+
+## robinson_foulds
+# `shared_tips: true` compares the tips both trees have.
+robinson_foulds("((a,b),(c,(d,e)));", "((a,b),(c,d));", {shared_tips: true}).distance
+
+## reversal_distance
+# The fewest reversals between two orders of 1 to 10.
+reversal_distance([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [3, 1, 5, 2, 7, 4, 9, 6, 10, 8])
+
+## reversal_distance
+# One reversal undoes a reversed block.
+reversal_distance([1, 2, 3, 4, 5, 6], [1, 5, 4, 3, 2, 6])
+
+## sorting_reversals
+# One shortest series of reversals, as 1-based [from, to] pairs.
+sorting_reversals([3, 4, 1, 2], [1, 2, 3, 4])
+
+## de_bruijn_graph
+# Nodes are (k-1)-mers and each k-mer is an edge.
+de_bruijn_graph(["GAGG", "CAGG", "GGGG", "GGGA", "CAGG", "AGGG", "GGAG"], 4)
+
+## de_bruijn_graph
+# The graph of one read with k = 3.
+let g = de_bruijn_graph(["ACGTACG"], 3)
+g.edges |> map(|e| e.from + " -> " + e.to)

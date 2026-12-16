@@ -1,0 +1,271 @@
+## dna
+# A DNA sequence from a string. Lower-case letters are upper-cased.
+dna("atgcgtacgt")
+
+## dna
+# IUPAC ambiguity codes such as N and R are allowed.
+dna("ATGNNRCGT")
+
+## rna
+# An RNA sequence from a string; it uses U where DNA uses T.
+rna("augcuuagc")
+
+## protein
+# A protein sequence from one-letter amino-acid codes.
+protein("mktayiakqr")
+
+## complement
+# The complement of each base, in the same order (not reversed).
+complement(dna"ATGCCGTA")
+
+## complement
+# An RNA sequence complements A to U.
+complement(rna"AUGCCGUA")
+
+## reverse_complement
+# The opposite strand, read 5' to 3'.
+reverse_complement(dna"ATGCCGTA")
+
+## reverse_complement
+# A palindromic site such as the EcoRI site GAATTC is its own reverse complement.
+let site = dna"GAATTC"
+reverse_complement(site) == site
+
+## transcribe
+# Transcription turns every T into U.
+transcribe(dna"ATGGCCTTAGCA")
+
+## translate
+# Translation reads three bases per amino acid and stops at the first stop codon.
+translate(dna"ATGGCCAAATTTTAAGGG")
+
+## translate
+# `to_stop: false` keeps going through stop codons, shown as `*`.
+translate(dna"ATGGCCAAATTTTAAGGGTGA", {to_stop: false})
+
+## translate
+# `table: 2` uses the vertebrate mitochondrial code, where TGA is tryptophan (W) and not a stop.
+translate(dna"ATGTGAAAATAA", {table: 2})
+
+## translate
+# An RNA sequence translates the same way.
+translate(rna"AUGUUUGGCUAA")
+
+## translate
+# `cds: true` checks a whole coding sequence: a start codon, whole codons and one stop at the end.
+translate(dna"ATGGCCAAATTTTAA", {cds: true})
+
+## six_frame_translate
+# The protein of each of the six reading frames, up to its first stop.
+six_frame_translate(dna"ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG")
+
+## subseq
+# Bases 2 to 8, counted from 0 with the end left out.
+subseq(dna"ATGCGTACGTTAG", 2, 8)
+
+## subseq
+# Without an end, the slice runs to the end of the sequence.
+subseq(dna"ATGCGTACGTTAG", 9)
+
+## subseq
+# A protein slice stays a protein.
+subseq(protein"MKTAYIAKQR", 0, 4)
+
+## seq_len
+# The number of bases in a sequence.
+seq_len(dna"ATGCGTACGTTAG")
+
+## seq_len
+# It also counts the amino acids of a protein.
+seq_len(protein"MKTAYIAKQR")
+
+## gc_content
+# The share of G and C in a DNA sequence.
+gc_content(dna"ATGCGCGATA")
+
+## gc_content
+# N is left out of the count by default, so this is 4 GC out of 6 known bases.
+gc_content(dna"ATGCGCNNNN")
+
+## gc_content
+# `ambiguous: "count"` divides by the full length, N included.
+gc_content(dna"ATGCGCNNNN", {ambiguous: "count"})
+
+## gc_skew
+# GC skew in windows of 10 bases: positive where G outnumbers C.
+gc_skew(dna"GGGGGCGGATCCCCCGCCATGCGCGCATAT", 10)
+
+## validate
+# Checks a FASTA file; the format comes from the extension.
+validate("small.fa")
+
+## validate
+# A FASTQ record whose quality line is shorter than its sequence is reported.
+write_text("broken.fq", "@r1\nACGTACGT\n+\nIIII\n")
+validate("broken.fq")
+
+## validate_seq
+# True for valid DNA letters, IUPAC codes included.
+validate_seq(dna"ATGCRYN")
+
+## validate_seq
+# A string with letters that are not nucleotide codes (X, Q) is false.
+validate_seq("ATGXQ")
+
+## codon_usage
+# Counts of each codon, read in frame from the first base.
+codon_usage(dna"ATGGCCGCCAAAGCCTAA")
+
+## find_orfs
+# Open reading frames of at least 12 bases on the forward strand.
+find_orfs(dna"CCATGGCCAAATTTTAACCCATGAAACCCGGGTTTAAATAGCC", 12)
+
+## find_orfs
+# A larger `min_length` keeps only the longer frame.
+find_orfs(dna"CCATGGCCAAATTTTAACCCATGAAACCCGGGTTTAAATAGCC", 20)
+
+## find_pattern
+# Exact matches of a pattern on both strands.
+find_pattern(dna"GAATTCAAGGATCCTTGAATTC", "GGATCC")
+
+## find_pattern
+# An IUPAC pattern with one mismatch allowed.
+find_pattern(dna"ATGCATGCTTGCATGG", "TGCATG", 1)
+
+## iupac_match
+# R stands for A or G and N for any base.
+iupac_match(dna"GAATTC", "RAWWTN")
+
+## iupac_match
+# A pattern of another length never matches.
+iupac_match(dna"GAATTC", "GAAT")
+
+## iupac_scan
+# Every start where the HinfI site GANTC matches, overlaps included.
+iupac_scan("GAATCGACTCGAGTC", "GANTC")
+
+## restriction_sites
+# Where EcoRI cuts.
+restriction_sites(dna"AAGAATTCGGCCGAATTCTT", "EcoRI")
+
+## restriction_sites
+# A recognition site in IUPAC letters instead of an enzyme name.
+restriction_sites(dna"AAGAATTCGGACTCTT", "GANTC")
+
+## restriction_sites
+# `"all"` lists the sites of every known enzyme.
+restriction_sites(dna"AAGAATTCGGATCCAAGCTTGG", "all")
+
+## tm
+# Below 14 bases the Wallace rule: 2 per A or T, 4 per G or C.
+tm(dna"GATTACA")
+
+## tm
+# From 14 bases on, the basic formula with length and GC content.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC")
+
+## tm
+# `method: "nn"`: the nearest-neighbour model with the default table and 50 mM Na+.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC", {method: "nn"}) |> round(2)
+
+## tm
+# `table` picks another set of nearest-neighbour values.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC", {method: "nn", table: "santalucia_2004"}) |> round(2)
+
+## tm
+# `mg` adds 1.5 mM magnesium and `salt_correction` the matching correction.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC", {method: "nn", mg: 1.5, salt_correction: "owczarzy_2008"}) |> round(2)
+
+## tm
+# `conc` sets the primer concentration in nM; a higher one raises Tm.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC", {method: "nn", conc: 250}) |> round(2)
+
+## tm
+# `method: "gc"` with `formula: 1`, from length and GC content.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC", {method: "gc", formula: 1}) |> round(2)
+
+## tm
+# `method: "wallace"` applies 2(A+T) + 4(G+C) at any length.
+tm(dna"CGTTCCAAAGATGTGGGCATGAGCTTAC", {method: "wallace"})
+
+## primer_design
+# Primer pairs around a target region at bases 150 to 200 of a 400-base template.
+set_seed(7)
+let bases = ["A", "C", "G", "T"]
+let template = dna(join(range(0, 400) |> map(|i| bases[random_int(0, 3)]), ""))
+primer_design(template, 150, 200)
+
+## primer_design
+# Wider Tm and GC limits allow more candidates.
+set_seed(7)
+let bases = ["A", "C", "G", "T"]
+let template = dna(join(range(0, 400) |> map(|i| bases[random_int(0, 3)]), ""))
+primer_design(template, 150, 200, {min_tm: 50, max_tm: 70, min_gc: 0.3, max_gc: 0.7})
+
+## splice_sites
+# GT donor and AG acceptor dinucleotides on both strands.
+splice_sites(dna"CAGGTAAGTCTTTCAGG")
+
+## cpg_density
+# CG dinucleotides counted along a sequence.
+cpg_density("ACGCGTTACGATCGAA")
+
+## cpg_islands
+# A CpG-rich stretch flanked by AT-rich sequence.
+let island = repeat("CGGCGCTACG", 40)
+let flank = repeat("ATTATAATTA", 30)
+cpg_islands(dna(flank + island + flank))
+
+## cpg_islands
+# A `min_length` of 500 is longer than the 400-base island, so nothing is found.
+let island = repeat("CGGCGCTACG", 40)
+let flank = repeat("ATTATAATTA", 30)
+cpg_islands(dna(flank + island + flank), 500)
+
+## entropy
+# Shannon entropy in windows of 8 bases moved 4 at a time: low in a repeat, high in mixed sequence.
+entropy(dna"AAAAAAAAAAAAACGTTGCAGTCA", 8, 4)
+
+## edit_distance
+# The fewest edits that turn one sequence into the other.
+edit_distance(dna"GATTACA", dna"GACTATA")
+
+## edit_distance
+# Strings of different lengths work too.
+edit_distance("kitten", "sitting")
+
+## hamming_distance
+# Positions that differ between two equal-length sequences.
+hamming_distance(dna"GATTACA", dna"GACTATA")
+
+## base_counts
+# Counts of each base and the GC fraction.
+base_counts(dna"ATGCGCNNTA")
+
+## base_counts
+# RNA counts U where DNA has T.
+base_counts(rna"AUGCGCUUA")
+
+## consensus
+# The most common base in each column of aligned sequences.
+consensus([dna"ATGCA", dna"ATGGA", dna"TTGCA"])
+
+## consensus
+# Gaps do not vote, so the column with one gap and two Ts gives T.
+consensus(["AC-GT", "ACTGT", "ACTGT"])
+
+## kb
+# Kilobases as bases.
+kb(5)
+
+## kb
+# A Float is truncated after scaling.
+kb(1.5)
+
+## mb
+# Megabases as bases.
+mb(3)
+
+## bp
+# Base pairs as an Int; a Float is truncated.
+bp(1500.7)

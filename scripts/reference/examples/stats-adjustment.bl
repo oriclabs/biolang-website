@@ -1,0 +1,40 @@
+## p_adjust
+# Benjamini-Hochberg adjustment of p-values from five genes; the order is kept.
+p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], "bh")
+
+## p_adjust
+# `holm` controls the family-wise error rate.
+p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], "holm")
+
+## p_adjust
+# `by` (Benjamini-Yekutieli) is valid under any dependence.
+p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], "by")
+
+## p_adjust
+# `hochberg` and `hommel` side by side.
+let p = [0.01, 0.04, 0.03, 0.20, 0.002]
+{hochberg: p_adjust(p, "hochberg"), hommel: p_adjust(p, "hommel")}
+
+## p_adjust
+# `bonferroni` multiplies by the number of tests.
+p_adjust([0.01, 0.04, 0.03, 0.20, 0.002], "bonferroni")
+
+## bh_adjust
+# FDR-adjusted p-values, the same as p_adjust(p, "bh").
+bh_adjust([0.01, 0.04, 0.03, 0.20, 0.002])
+
+## bh_adjust
+# Keep the genes with adjusted p below 0.05.
+let t = table({gene: ["TP53", "MYC", "EGFR", "KRAS", "BRCA1"], p: [0.01, 0.04, 0.03, 0.20, 0.002]})
+let adj = bh_adjust(t.p)
+zip(t.gene, adj) |> filter(|g| g[1] < 0.05) |> map(|g| g[0])
+
+## bonferroni_adjust
+# Each p-value times the number of tests, capped at 1.
+bonferroni_adjust([0.01, 0.04, 0.03, 0.20, 0.002])
+
+## genomic_inflation norun
+# Not run here: in 1.9.1 this builtin turns each p-value into a chi-square value with the one-sided z, so its lambda is too low (0.5 gives almost 0 instead of 1). Use `lambda_gc()`, which gives the right value, until the fix is released. Uniform p-values, as from a study with no true signal, should give lambda near 1.
+set_seed(42)
+genomic_inflation(runif(2000))
+
