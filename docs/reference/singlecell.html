@@ -2280,8 +2280,19 @@ let back = read_anndata(path)
   <script>
 (function () {
   var root = document.documentElement;
+  // The language chosen anywhere on biolang.dev or learn.biolang.dev (a cookie,
+  // as js/code-tabs.js keeps it) wins when it is one of the SDKs here; "All
+  // languages" is this page's own choice.
   var saved = null;
   try { saved = localStorage.getItem("reference-language"); } catch (e) {}
+  var shared = (document.cookie.match(/(?:^|; )biolang_language=([^;]*)/) || [])[1];
+  if (shared && document.querySelector('.ref-langs button[data-lang="' + decodeURIComponent(shared) + '"]')) saved = decodeURIComponent(shared);
+  function share(lang) {
+    var text = "biolang_language=" + (lang === "all" ? "" : encodeURIComponent(lang)) + "; Path=/; SameSite=Lax; Max-Age=" + (lang === "all" ? 0 : 31536000);
+    if (location.protocol === "https:") text += "; Secure";
+    if (/(^|\.)biolang\.dev$/.test(location.hostname)) text += "; Domain=.biolang.dev";
+    document.cookie = text;
+  }
   function show(lang) {
     if (lang && lang !== "all") root.setAttribute("data-ref-lang", lang); else root.removeAttribute("data-ref-lang");
     document.querySelectorAll(".ref-langs button").forEach(function (b) {
@@ -2294,6 +2305,7 @@ let back = read_anndata(path)
       var b = e.target.closest("button");
       if (!b) return;
       try { localStorage.setItem("reference-language", b.dataset.lang); } catch (err) {}
+      share(b.dataset.lang);
       show(b.dataset.lang);
     });
   });
