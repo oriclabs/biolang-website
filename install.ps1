@@ -11,8 +11,9 @@
 #   BIOLANG_INSTALL_DIR   where to put the binaries
 #                         default: %LOCALAPPDATA%\Programs\BioLang\bin
 #   BIOLANG_NO_MODIFY_PATH  set to 1 to skip adding that directory to PATH
-#   BIOLANG_INSTALL_NO_VERIFY  set to 1 to install even when the archive
-#                         cannot be checked against checksums.sha256
+#   BIOLANG_INSTALL_REQUIRE_VERIFY  set to 1 to stop, rather than warn, when
+#                         the archive cannot be checked against checksums.sha256
+#   BIOLANG_INSTALL_NO_VERIFY  set to 1 to skip the check
 
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"   # Invoke-WebRequest is far slower with the progress bar
@@ -64,10 +65,11 @@ try {
     }
 
     # ── Checksum ──
-    # This script is piped from the internet into a shell, so an archive that
-    # cannot be checked is not installed: no checksums.sha256, no entry for the
-    # archive in it, or a digest that differs all stop here.
-    # BIOLANG_INSTALL_NO_VERIFY=1 installs anyway, for whoever decides that.
+    # A different checksum always stops the install. When the check cannot
+    # run (no checksums.sha256, no entry for the archive), a notice says so and
+    # the install goes on; BIOLANG_INSTALL_REQUIRE_VERIFY=1 stops it instead.
+    # That becomes the default once releases are signed (BioLang 1.10).
+    # BIOLANG_INSTALL_NO_VERIFY=1 skips the check.
     if ($env:BIOLANG_INSTALL_NO_VERIFY -eq "1") {
         Say "warning: BIOLANG_INSTALL_NO_VERIFY=1, so $archive is installed without checking its checksum."
     } else {
@@ -85,13 +87,12 @@ try {
         } catch {
             $sums = $null
         }
-        if (-not $sums) {
-            Fail "could not download checksums.sha256 for $tag, so $archive cannot be checked.`n  Nothing was installed. Try again, or see https://github.com/$Repo/releases/tag/$tag"
-        }
+        $unchecked = $null
+        if (-not $sums) { $unchecked = "could not download checksums.sha256 for $tag." }
         # A line is "<digest>  <name>" or "<digest> *<name>"; releases up to
         # v1.1.0 named artifacts/<name>/<name>.
         $expected = $null
-        foreach ($line in ($sums -split "`n")) {
+        foreach ($line in ([string]$sums -split "`n")) {
             $parts = $line.Trim() -split '\s+', 2
             if ($parts.Count -eq 2 -and $parts[1].TrimStart('*') -match ('(^|/)' + [regex]::Escape($archive) + '$') `
                     -and $parts[0] -match '^[0-9A-Fa-f]{64}$') {
@@ -99,14 +100,24 @@ try {
                 break
             }
         }
-        if (-not $expected) {
-            Fail "checksums.sha256 of $tag has no SHA-256 for $archive, so it cannot be checked.`n  Nothing was installed."
+        if (-not $unchecked -and -not $expected) { $unchecked = "checksums.sha256 of $tag has no SHA-256 for $archive." }
+        if ($unchecked) {
+            if ($env:BIOLANG_INSTALL_REQUIRE_VERIFY -eq "1") {
+                Fail "$unchecked`n  $archive cannot be checked, and BIOLANG_INSTALL_REQUIRE_VERIFY=1, so nothing was installed.`n  Try again, or see https://github.com/$Repo/releases/tag/$tag"
+            }
+            Write-Host ""
+            Write-Host "NOTICE: $archive was NOT checked: $unchecked" -ForegroundColor Yellow
+            Write-Host "  Installing anyway. To stop instead in this case, run again with" -ForegroundColor Yellow
+            Write-Host "  BIOLANG_INSTALL_REQUIRE_VERIFY=1, or check the download yourself against" -ForegroundColor Yellow
+            Write-Host "  https://github.com/$Repo/releases/tag/$tag" -ForegroundColor Yellow
+            Write-Host ""
+        } else {
+            $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
+            if ($expected -ne $actual) {
+                Fail "checksum mismatch for ${archive}: it is not the file the release published.`n  expected $expected`n  actual   $actual`n  Nothing was installed."
+            }
+            Say "Checksum verified."
         }
-        $actual = (Get-FileHash -Path $zip -Algorithm SHA256).Hash.ToLower()
-        if ($expected -ne $actual) {
-            Fail "checksum mismatch for ${archive}: it is not the file the release published.`n  expected $expected`n  actual   $actual`n  Nothing was installed."
-        }
-        Say "Checksum verified."
     }
 
     Say "Extracting..."

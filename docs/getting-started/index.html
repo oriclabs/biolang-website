@@ -88,10 +88,11 @@
           the install location.
         </p>
         <p>
-          An archive that cannot be checked is not installed: when the checksum file cannot be
-          downloaded, does not list the archive, or gives a different checksum, the installer stops
-          and says why. Set <code>BIOLANG_INSTALL_NO_VERIFY=1</code> only if you have checked the
-          download some other way. The same applies on Windows.
+          A download whose checksum differs from the published one is not installed. If the check
+          cannot run at all, for example because the checksum file could not be downloaded, the
+          installer prints a notice and installs anyway; set
+          <code>BIOLANG_INSTALL_REQUIRE_VERIFY=1</code> to stop instead. The same applies on
+          Windows.
         </p>
 
         <h2>Quick Install (Windows)</h2>

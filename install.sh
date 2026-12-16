@@ -7,6 +7,10 @@ REPO="oriclabs/biolang"
 INSTALL_DIR="${BIOLANG_INSTALL_DIR:-/usr/local/bin}"
 
 # The archive's SHA-256 against checksums.sha256 of the same release.
+# A different checksum always stops the install. When the check cannot run
+# at all (no checksum file, no entry, no hash tool), a notice says so and the
+# install goes on; BIOLANG_INSTALL_REQUIRE_VERIFY=1 stops it instead. That
+# becomes the default once releases are signed (BioLang 1.10).
 verify_archive() {
     if [ "${BIOLANG_INSTALL_NO_VERIFY:-}" = "1" ]; then
         say "warning: BIOLANG_INSTALL_NO_VERIFY=1, so $ARCHIVE is installed without checking its checksum."
@@ -14,16 +18,16 @@ verify_archive() {
     fi
     SUMS_URL="https://github.com/$REPO/releases/download/${LATEST}/checksums.sha256"
     if ! curl -fsSL "$SUMS_URL" -o "$TMPDIR/checksums.sha256"; then
-        err "could not download checksums.sha256 for ${LATEST}, so $ARCHIVE cannot be checked.
-  Nothing was installed. Try again, or see https://github.com/$REPO/releases/tag/${LATEST}"
+        unverified "could not download checksums.sha256 for ${LATEST}."
+        return 0
     fi
     # Releases up to v1.1.0 recorded artifacts/<name>/<name> rather than a
     # bare filename, so match on the trailing component either way.
     EXPECTED=$(awk -v a="$ARCHIVE" '$2 ~ ("(^|/|\\*)" a "$") { print tolower($1); exit }' "$TMPDIR/checksums.sha256")
     case "$EXPECTED" in
         ????????????????????????????????????????????????????????????????) ;;
-        *) err "checksums.sha256 of ${LATEST} has no SHA-256 for $ARCHIVE, so it cannot be checked.
-  Nothing was installed." ;;
+        *) unverified "checksums.sha256 of ${LATEST} has no SHA-256 for $ARCHIVE."
+           return 0 ;;
     esac
     if command -v sha256sum >/dev/null 2>&1; then
         ACTUAL=$(sha256sum "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
@@ -32,9 +36,8 @@ verify_archive() {
     elif command -v openssl >/dev/null 2>&1; then
         ACTUAL=$(openssl dgst -sha256 -r "$TMPDIR/$ARCHIVE" | cut -d' ' -f1)
     else
-        err "found no sha256sum, shasum or openssl to check $ARCHIVE with.
-  Nothing was installed. Install one of them, or set BIOLANG_INSTALL_NO_VERIFY=1
-  to install without the check."
+        unverified "found no sha256sum, shasum or openssl to compute a checksum with."
+        return 0
     fi
     ACTUAL=$(printf '%s' "$ACTUAL" | tr 'A-F' 'a-f')
     if [ "$EXPECTED" != "$ACTUAL" ]; then
@@ -44,6 +47,21 @@ verify_archive() {
   Nothing was installed."
     fi
     say "Checksum verified."
+}
+
+# The check could not run: stop if asked to, otherwise say so plainly and go on.
+unverified() {
+    if [ "${BIOLANG_INSTALL_REQUIRE_VERIFY:-}" = "1" ]; then
+        err "$1
+  $ARCHIVE cannot be checked, and BIOLANG_INSTALL_REQUIRE_VERIFY=1, so nothing was installed.
+  Try again, or see https://github.com/$REPO/releases/tag/${LATEST}"
+    fi
+    say ""
+    say "NOTICE: $ARCHIVE was NOT checked: $1"
+    say "  Installing anyway. To stop instead in this case, run again with"
+    say "  BIOLANG_INSTALL_REQUIRE_VERIFY=1, or check the download yourself against"
+    say "  https://github.com/$REPO/releases/tag/${LATEST}"
+    say ""
 }
 
 main() {
@@ -94,11 +112,8 @@ main() {
   To build from source instead: cargo install --git https://github.com/$REPO bl-cli"
     fi
 
-    # Verify against the checksums published with the release. This script is
-    # piped from the internet straight into a shell, so an archive that cannot
-    # be checked is not installed: no checksum file, no entry for the archive,
-    # or no tool to compute one all stop here. BIOLANG_INSTALL_NO_VERIFY=1
-    # installs anyway, for whoever decides that for themselves.
+    # Verify against the checksums published with the release (see
+    # verify_archive): a different checksum stops the install.
     verify_archive
 
     # Extract
