@@ -345,6 +345,49 @@ result[c("gene", "log2fc", "padj")]
     </div>
   </section>
 
+  <!-- BioContainers: tools in containers, run from a program -->
+  <section class="py-16 border-b border-slate-800/50">
+    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+      <div>
+        <h2 class="text-2xl font-bold text-white mb-3">Run BioContainers tools from your program</h2>
+        <p class="text-slate-400 mb-3">
+          Find a tool among the <a href="https://biocontainers.pro" class="text-violet-400 hover:text-violet-300">BioContainers</a>
+          images, pull the version you name, and run it on your files: samtools, seqkit, bwa, fastp and thousands more,
+          without installing them. What a tool prints comes back to the program, to read into a table or check against
+          BioLang&rsquo;s own readers.
+        </p>
+        <p class="text-slate-400 mb-4">
+          It works from BioLang and from the Python, R, .NET, Go, Dart and C packages.
+        </p>
+        <p class="text-sm border-l-4 border-amber-500 bg-amber-500/10 text-amber-100 px-4 py-3 rounded-r mb-4">
+          <strong>Docker is required.</strong> The tools run in containers on your computer, so Docker must be installed
+          and running (Podman, Singularity or Apptainer work too). They don&rsquo;t run in the browser, the Playground
+          or the JavaScript package.
+        </p>
+        <p class="text-sm">
+          <a href="https://learn.biolang.dev/tutorials/biocontainers/" class="text-violet-400 hover:text-violet-300">Tutorial: seqkit and samtools, checked against BioLang</a>
+          &middot;
+          <a href="docs/builtins/containers.html" class="text-violet-400 hover:text-violet-300">The container functions</a>
+        </p>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800">
+          <span class="text-sm font-medium text-slate-300">BioLang</span>
+        </div>
+        <div class="p-4">
+<pre class="!m-0 text-sm"><code class="language-biolang">container_available().runtime   # "docker"
+
+let samtools = tool_pull("samtools", "1.25--h9dcdb79_0").image
+let run = container_run(samtools, "samtools flagstat data/sample.bam")
+println(run.stdout)
+
+# the same count, from BioLang's own BAM reader
+flagstat(read_bam("data/sample.bam")).mapped</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Feature Cards -->
   <section class="py-20 bg-slate-950">
     <div class="max-w-6xl mx-auto px-6">
