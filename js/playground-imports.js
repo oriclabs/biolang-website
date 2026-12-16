@@ -21,8 +21,10 @@
     "void": 1, "throw": 1, "case": 1, "do": 1, "else": 1, "yield": 1, "await": 1,
   };
 
-  function isIdentifierStart(ch) { return /[A-Za-z_$\u0080-￿]/.test(ch); }
-  function isIdentifierPart(ch) { return /[A-Za-z0-9_$\u0080-￿]/.test(ch); }
+  var CONTROL = { "if": 1, "while": 1, "for": 1, "with": 1 };
+
+  function isIdentifierStart(ch) { return /[A-Za-z_$\u0080-\uFFFF]/.test(ch); }
+  function isIdentifierPart(ch) { return /[A-Za-z0-9_$\u0080-\uFFFF]/.test(ch); }
 
   // The code as tokens: { type, start, end, value }, type one of "ident",
   // "string", "template", "regex", "number" or "punct". Comments and
@@ -35,6 +37,8 @@
     // One entry per open ${ (the brace depth to return to the template at).
     var templates = [];
     var depth = 0;
+    // One entry per open "(": whether it opened the condition of if, while, for or with.
+    var parens = [];
 
     function last() { return out.length ? out[out.length - 1] : null; }
 
@@ -42,7 +46,8 @@
       var t = last();
       if (!t) return true;
       if (t.type === "ident") return KEYWORDS_BEFORE_EXPRESSION.hasOwnProperty(t.value);
-      if (t.type === "punct") return t.value !== ")" && t.value !== "]";
+      // ")" ends an expression, except the condition of if, while, for or with: a statement follows it.
+      if (t.type === "punct") return t.value === ")" ? !!t.control : t.value !== "]";
       return false;
     }
 
@@ -120,12 +125,33 @@
       }
       if (ch === "{") depth++;
       if (ch === "}") depth--;
+      if (ch === "(") {
+        var opener = last();
+        parens.push(!!opener && opener.type === "ident" && CONTROL.hasOwnProperty(opener.value));
+      }
       // "?." and "..." matter below only as not being a lone "." before import.
       var punct = code.slice(i, i + 3) === "..." ? "..." : ch;
       i += punct.length;
-      out.push({ type: "punct", start: start, end: i, value: punct });
+      var token = { type: "punct", start: start, end: i, value: punct };
+      if (ch === ")" && parens.length && parens.pop()) token.control = true;
+      out.push(token);
     }
     return out;
+  }
+
+  // Whether the "(" at list[open] begins a method's parameters: its ")" is followed by "{".
+  function isMethod(list, open) {
+    var level = 0;
+    for (var j = open; j < list.length; j++) {
+      var p = list[j];
+      if (p.type !== "punct") continue;
+      if (p.value === "(") level++;
+      else if (p.value === ")" && --level === 0) {
+        var body = list[j + 1];
+        return !!body && body.type === "punct" && body.value === "{";
+      }
+    }
+    return false;
   }
 
   function find(code) {
@@ -145,6 +171,8 @@
         continue;
       }
       if (t.value === "import" && after.type === "punct" && after.value === "(") {
+        // { import(x) { ... } } or class { static import() {} }: a method named import, not an import.
+        if (isMethod(list, k + 1)) continue;
         var argument = list[k + 2];
         var then = list[k + 3];
         if (argument && argument.type === "string" && then && then.type === "punct"
