@@ -167,36 +167,99 @@
   }
 
   // ── Client-side Search ──
+  //
+  // search-index.json (scripts/build-search-index.mjs) lists every page, the
+  // anchored sections of each, and every builtin with its summary. It is
+  // fetched the first time the box gets focus.
   function initSearch() {
     var input = document.getElementById('search-input');
     var results = document.getElementById('search-results');
     if (!input || !results) return;
-    var searchData = null;
+    var index = null, loading = null, shown = [], active = -1;
+    var KIND = { builtin: 0, page: 1, section: 2 };
 
-    input.addEventListener('focus', function () {
-      if (!searchData) {
-        searchData = [];
-        document.querySelectorAll('#sidebar a[data-nav]').forEach(function (a) {
-          searchData.push({ title: a.textContent.trim(), href: a.href, key: a.dataset.nav });
-        });
+    function load() {
+      if (!loading) {
+        loading = fetch('/search-index.json').then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        }).then(function (entries) {
+          index = entries.map(function (e) {
+            return { e: e, t: e.t.toLowerCase(), s: (e.s || '').toLowerCase() };
+          });
+          if (input.value.trim()) render();
+        }).catch(function () { loading = null; });
       }
-    });
+      return loading;
+    }
 
-    input.addEventListener('input', function () {
+    function rank(item, q, words) {
+      var t = item.t;
+      if (t === q || t === q.replace(/ /g, '_')) return 0;
+      if (t.indexOf(q) === 0) return 1;
+      var at = t.indexOf(q);
+      if (at > 0 && /[\s_\-.(]/.test(t.charAt(at - 1))) return 2;
+      if (at > 0) return 3;
+      if (words.every(function (w) { return t.indexOf(w) >= 0; })) return 4;
+      if (words.every(function (w) { return t.indexOf(w) >= 0 || item.s.indexOf(w) >= 0; })) return 5;
+      return -1;
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function render() {
       var q = input.value.toLowerCase().trim();
-      if (!q || !searchData) { results.classList.add('hidden'); results.innerHTML = ''; return; }
-      var matches = searchData.filter(function (item) {
-        return item.title.toLowerCase().includes(q) || item.key.toLowerCase().includes(q);
-      }).slice(0, 8);
-
-      if (matches.length === 0) {
-        results.innerHTML = '<div class="px-4 py-3 text-slate-500 text-sm">No results</div>';
+      active = -1;
+      if (!q) { results.classList.add('hidden'); results.innerHTML = ''; return; }
+      if (!index) {
+        results.innerHTML = '<div class="px-4 py-3 text-slate-500 text-sm">Loading the search index…</div>';
+        results.classList.remove('hidden');
+        load();
+        return;
+      }
+      var words = q.split(/\s+/);
+      var scored = [];
+      for (var i = 0; i < index.length; i++) {
+        var r = rank(index[i], q, words);
+        if (r >= 0) scored.push({ r: r, k: KIND[index[i].e.k], n: index[i].t.length, e: index[i].e });
+      }
+      scored.sort(function (a, b) { return a.r - b.r || a.k - b.k || a.n - b.n; });
+      shown = scored.slice(0, 10).map(function (x) { return x.e; });
+      if (!shown.length) {
+        results.innerHTML = '<div class="px-4 py-3 text-slate-500 text-sm">Nothing found for “' + escapeHtml(input.value.trim()) + '”</div>';
       } else {
-        results.innerHTML = matches.map(function (m) {
-          return '<a href="' + m.href + '" class="block px-4 py-2 text-sm text-slate-300 hover:bg-slate-700/50 hover:text-violet-400 transition-colors">' + m.title + '</a>';
+        results.innerHTML = shown.map(function (m, n) {
+          var title = m.k === 'builtin' ? '<code>' + escapeHtml(m.t) + '</code>' : escapeHtml(m.t);
+          var where = m.k === 'builtin' ? 'Builtin' + (m.p ? ' · ' + escapeHtml(m.p) : '') : m.k === 'section' ? escapeHtml(m.p || '') : 'Page';
+          return '<a href="/' + m.u + '" data-result="' + n + '" class="block px-4 py-2 text-sm text-slate-300 hover:bg-slate-700/50 hover:text-violet-400 transition-colors">'
+            + '<span class="block truncate">' + title + '</span>'
+            + '<span class="block text-xs text-slate-500 truncate">' + where + (m.s ? ' — ' + escapeHtml(m.s) : '') + '</span></a>';
         }).join('');
       }
       results.classList.remove('hidden');
+    }
+
+    function highlight(n) {
+      var links = results.querySelectorAll('a[data-result]');
+      if (!links.length) return;
+      active = (n + links.length) % links.length;
+      links.forEach(function (a, i) { a.classList.toggle('bg-slate-700/50', i === active); });
+      links[active].scrollIntoView({ block: 'nearest' });
+    }
+
+    input.addEventListener('focus', load);
+    input.addEventListener('input', render);
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); highlight(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); highlight(active - 1); }
+      else if (e.key === 'Enter') {
+        var target = shown[active >= 0 ? active : 0];
+        if (target) { e.preventDefault(); window.location.href = '/' + target.u; }
+      } else if (e.key === 'Escape') { results.classList.add('hidden'); input.blur(); }
     });
 
     document.addEventListener('click', function (e) {
