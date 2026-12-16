@@ -971,9 +971,12 @@ read_text(&quot;status.txt&quot;)</code></pre>
   // rather than put it in a selector, and ignore one that will not decode.
   var shared = null;
   try { shared = decodeURIComponent((document.cookie.match(/(?:^|; )biolang_language=([^;]*)/) || [])[1] || ""); } catch (e) {}
-  if (shared && Array.prototype.some.call(document.querySelectorAll(".ref-langs button"), function (b) { return b.dataset.lang === shared; })) saved = shared;
+  // BioLang, saved when a reader goes back to it anywhere, means no SDK: all
+  // languages here, whatever this page kept before.
+  if (shared === "biolang") saved = "all";
+  else if (shared && Array.prototype.some.call(document.querySelectorAll(".ref-langs button"), function (b) { return b.dataset.lang === shared; })) saved = shared;
   function share(lang) {
-    var text = "biolang_language=" + (lang === "all" ? "" : encodeURIComponent(lang)) + "; Path=/; SameSite=Lax; Max-Age=" + (lang === "all" ? 0 : 31536000);
+    var text = "biolang_language=" + encodeURIComponent(lang === "all" ? "biolang" : lang) + "; Path=/; SameSite=Lax; Max-Age=31536000";
     if (location.protocol === "https:") text += "; Secure";
     if (/(^|\.)biolang\.dev$/.test(location.hostname)) text += "; Domain=.biolang.dev";
     document.cookie = text;

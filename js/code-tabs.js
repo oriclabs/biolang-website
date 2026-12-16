@@ -53,6 +53,8 @@
     var m = document.cookie.match(new RegExp('(?:^|; )' + COOKIE[key] + '=([^;]*)'));
     return m ? decodeURIComponent(m[1]) : null;
   }
+  // BioLang is saved too, not left out: a site that also keeps an older
+  // choice of its own (Learn, the Reference pages) would otherwise go back to it.
   function write(key, value) {
     var text = COOKIE[key] + '=' + encodeURIComponent(value || '') + '; Path=/; SameSite=Lax; Max-Age=' + (value ? 31536000 : 0);
     if (location.protocol === 'https:') text += '; Secure';
@@ -234,14 +236,14 @@
     function forgetReference() { try { localStorage.removeItem('reference-language'); } catch (e) {} }
     language.addEventListener('change', function () {
       if (language.value === 'biolang') forgetReference();
-      write('language', language.value === 'biolang' ? null : language.value);
+      write('language', language.value);
       render();
     });
     beside.addEventListener('change', function () { write('beside', beside.value || 'none'); render(); });
     el.querySelector('#examples-reset').addEventListener('click', function () {
       language.value = 'biolang';
       beside.value = '';
-      write('language', null);
+      write('language', 'biolang');
       write('beside', 'none');
       forgetReference();
       render();
