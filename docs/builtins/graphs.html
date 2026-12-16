@@ -342,8 +342,9 @@ degree(grn, "TP53")              # 2 (outgoing only; the edge from MYC is not co
         </p>
 
         <pre><code class="language-biolang"># requires: internet connection (STRING API)
-# Query STRING for TP53 interaction partners
-let interactions = string_network(["TP53"], 9606)
+# Query STRING for the interactions among seven DNA-damage genes.
+# With one gene, STRING returns its ten strongest partners instead.
+let interactions = string_network(["TP53", "MDM2", "ATM", "CHEK2", "BRCA1", "BARD1", "CDKN1A"], 9606)
 
 # Build graph from STRING results — each record has {protein_a, protein_b, score}
 let ppi = graph()
@@ -367,12 +368,12 @@ println("Top 10 hub genes:")
 hub_genes |> each(|h| println("  " + h.gene + ": " + str(h.degree) + " interactions"))
 
 # Check connectivity between two genes
-let path = shortest_path(ppi, "MDM2", "BRCA1")
+let path = shortest_path(ppi, "CDKN1A", "BARD1")
 if path != nil {
-  println("Path from MDM2 to BRCA1: " + join(path, " -> "))
+  println("Path from CDKN1A to BARD1: " + join(path, " -> "))
   println("Distance: " + str(len(path) - 1) + " edges")
 } else {
-  println("MDM2 and BRCA1 are not connected")
+  println("CDKN1A and BARD1 are not connected")
 }
 
 # Identify network clusters
