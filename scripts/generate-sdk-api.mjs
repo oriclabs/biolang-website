@@ -776,7 +776,10 @@ function javascript() {
     { file: "session.d.ts", title: "Sessions", id: "sessions", module: "biolang",
       intro: "<code>BioLangSession</code> also has one method per WebAssembly builtin, from <code>generated-session-builtins.d.ts</code>: see <a href=\"javascript-builtins.html\">JavaScript builtins</a>." },
     { file: "values.d.ts", title: "Values", id: "values", module: "biolang/values", intro: "Also exported from <code>biolang</code>." },
-    { file: "somer.d.ts", title: "SOMER", id: "somer", module: "biolang/somer", intro: "Also exported from <code>biolang</code>." },
+    // SOMER runs BioLang on a remote service through the @somer/client package, which is not published: the names are
+    // listed because the package exports them, with a note that they cannot be used yet.
+    { file: "somer.d.ts", title: "SOMER", id: "somer", module: "biolang/somer",
+      intro: "<strong>Not usable yet.</strong> These connect a session to a SOMER service, which runs BioLang remotely, through the <code>@somer/client</code> package. That package is not published, so <code>connectSomer()</code> and the names below cannot be used. Also exported from <code>biolang</code>." },
     { file: "dsl.d.ts", title: "Building BioLang source", id: "dsl", module: "biolang/dsl", intro: "Also exported from <code>biolang/expressions</code>." },
     { file: "objects.d.ts", title: "Lazy objects", id: "objects", module: "biolang/objects", intro: "Also exported from <code>biolang/expressions</code>." },
     { file: "expressions.d.ts", title: "biolang/expressions", id: "expressions", module: "biolang/expressions" },
@@ -851,6 +854,7 @@ function javascript() {
   const exportsTable = Object.entries(pkg.exports).map(([key, value]) => ({
     key: key === "." ? pkg.name : `${pkg.name}${key.slice(1)}`,
     types: typeof value === "string" ? value : value.types || "",
+    note: key === "./somer" ? "Not usable yet: see SOMER" : "",
   }));
   return {
     sdk, title: "JavaScript and TypeScript", short: "JavaScript", guide: "javascript.html", lang: "typescript",
@@ -1620,7 +1624,7 @@ function apiPage(s) {
     body.push(`<div class="not-prose overflow-x-auto"><table class="w-full text-sm border-collapse">
 <thead><tr class="border-b border-slate-800 text-left"><th class="py-2 pr-4 font-semibold text-white">Import</th><th class="py-2 font-semibold text-white">Types from</th></tr></thead>
 <tbody class="align-top">
-${s.entryPoints.map((e) => `<tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>${esc(e.key)}</code></td><td class="py-2"><code>${esc(e.types)}</code></td></tr>`).join("\n")}
+${s.entryPoints.map((e) => `<tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>${esc(e.key)}</code></td><td class="py-2"><code>${esc(e.types)}</code>${e.note ? ` <a href="#somer">${esc(e.note)}</a>` : ""}</td></tr>`).join("\n")}
 </tbody></table></div>`);
   }
   if (s.packageDoc && s.packageDoc.blocks.length) {
