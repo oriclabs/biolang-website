@@ -98,14 +98,30 @@ function renderRows(sections, indent) {
 }
 
 function caption(platform, kind) {
-  const os = kind === "windows"
-    ? (Number((platform.OS.match(/10\.0\.(\d+)/) ?? [])[1]) >= 22000 ? "Windows 11" : "Windows 10")
-    : /WSL/.test(platform.OS) ? "Linux (WSL2)" : "Linux";
-  const cpu = platform.CPU.replace(/^\d+\w+ Gen /, "").replace(/\((R|TM)\)/g, "").replace(/Core\s+/, "").replace(/\s+/g, " ").trim();
+  // The runner row ("GitHub Actions windows-2025 (image ...)") names the machine
+  // better than the OS row: Windows Server 2025 and Windows 11 24H2 are both
+  // build 26100, and "Linux 7.0.0-1020-azure" does not say Ubuntu.
+  const runner = (platform.Runner ?? "").match(/GitHub Actions (\S+)/)?.[1];
+  const build = Number((platform.OS.match(/10\.0\.(\d+)/) ?? [])[1]);
+  let os;
+  if (kind === "windows") {
+    const server = runner?.match(/^windows-(\d{4})$/)?.[1];
+    os = server ? `Windows Server ${server} (build ${build})` : build >= 22000 ? "Windows 11" : "Windows 10";
+  } else {
+    const ubuntu = runner?.match(/^ubuntu-([\d.]+)$/)?.[1];
+    os = ubuntu ? `Ubuntu ${ubuntu}` : /WSL/.test(platform.OS) ? "Linux (WSL2)" : "Linux";
+  }
+  const where = runner ? ` on a GitHub-hosted runner (${runner})` : "";
+  // "12th Gen Intel(R) Core(TM) i9-12900K" -> "Intel i9-12900K"; an AMD name
+  // such as "AMD EPYC 7763 64-Core Processor" is left as it is.
+  const cpu = platform.CPU.replace(/^\d+\w+ Gen /, "").replace(/\((R|TM)\)/g, "").replace(/\bCore\s+(?=i\d)/, "").replace(/\s+/g, " ").trim();
+  // A runner is a VM: say how many virtual CPUs it had ("4", "2 cores / 4 threads").
+  const threads = (platform.Cores ?? "").match(/(\d+) threads/)?.[1] ?? (platform.Cores ?? "").match(/^(\d+)$/)?.[1];
+  const vcpu = runner && threads ? `, ${threads} vCPU` : "";
   const ram = `${Math.round(parseFloat(platform.RAM))} GB RAM`;
   const biolang = platform.BioLang.replace(/^bl\s+/, "");
   const month = new Date(platform.Date.replace(" ", "T")).toLocaleString("en-US", { month: "long", year: "numeric" });
-  return `${os} &mdash; ${cpu}, ${ram} &mdash; BioLang ${biolang}, Python ${platform.Python}, R ${platform.R} &mdash; re-measured ${month}`;
+  return `${os}${where} &mdash; ${cpu}${vcpu}, ${ram} &mdash; BioLang ${biolang}, Python ${platform.Python}, R ${platform.R} &mdash; measured ${month}`;
 }
 
 /** Replace the caption and tbody inside <div id="bench-<kind>">. */
