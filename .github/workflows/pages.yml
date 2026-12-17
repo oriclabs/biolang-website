@@ -2,7 +2,8 @@ name: Publish biolang.dev
 
 on:
   push:
-    branches: [main]
+    # main is biolang.dev; next, the docs for the next release, goes to a preview address.
+    branches: [main, next]
   schedule:
     # Source repositories cannot trigger another repository with their scoped
     # GITHUB_TOKEN. Polling keeps publication automatic without a PAT secret.
@@ -26,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: oriclabs/biolang
-          ref: ${{ inputs.biolang_ref || 'main' }}
+          ref: ${{ inputs.biolang_ref || (github.ref_name == 'next' && 'next' || 'main') }}
           path: _core
 
       - name: Check out BioLang Workflows
@@ -294,11 +295,11 @@ jobs:
             echo "::warning::Could not read the latest bl release; the update check will ask GitHub."
           fi
 
-      # Cloudflare Pages serves this site at biolang.dev.
+      # Cloudflare Pages serves main at biolang.dev, and next at next.biolang.pages.dev.
       - name: Publish to Cloudflare Pages
-        if: env.CLOUDFLARE_API_TOKEN != '' && github.ref == 'refs/heads/main'
+        if: env.CLOUDFLARE_API_TOKEN != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/next')
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy _core/website --project-name=biolang --branch=main
+          command: pages deploy _core/website --project-name=biolang --branch=${{ github.ref_name }}
