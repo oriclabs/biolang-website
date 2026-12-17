@@ -29,7 +29,7 @@
 <h1>JavaScript API reference</h1>
 <p>
   Every public name of the JavaScript SDK other than its builtins, with the description its source gives it.
-  This page is generated from the BioLang 1.9.1 source (<a href="https://github.com/oriclabs/biolang/blob/main/npm/index.d.ts"><code>npm/index.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/browser.d.ts"><code>npm/browser.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/session.d.ts"><code>npm/session.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/values.d.ts"><code>npm/values.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/somer.d.ts"><code>npm/somer.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/dsl.d.ts"><code>npm/dsl.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/objects.d.ts"><code>npm/objects.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/expressions.d.ts"><code>npm/expressions.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/mcp.d.ts"><code>npm/mcp.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/generated-session-builtins.d.ts"><code>npm/generated-session-builtins.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/package.json"><code>npm/package.json</code></a>),
+  This page is generated from the BioLang 1.9.2 source (<a href="https://github.com/oriclabs/biolang/blob/main/npm/index.d.ts"><code>npm/index.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/browser.d.ts"><code>npm/browser.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/session.d.ts"><code>npm/session.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/values.d.ts"><code>npm/values.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/somer.d.ts"><code>npm/somer.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/dsl.d.ts"><code>npm/dsl.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/objects.d.ts"><code>npm/objects.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/expressions.d.ts"><code>npm/expressions.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/mcp.d.ts"><code>npm/mcp.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/generated-session-builtins.d.ts"><code>npm/generated-session-builtins.d.ts</code></a>, <a href="https://github.com/oriclabs/biolang/blob/main/npm/package.json"><code>npm/package.json</code></a>),
   so it changes when the code does. A name the source leaves undescribed says so.
 </p>
 <p>
@@ -47,7 +47,7 @@
 <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/raw</code></td><td class="py-2"><code>./pkg-web/bl_wasm.d.ts</code></td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/dsl</code></td><td class="py-2"><code>./dsl.d.ts</code></td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/expressions</code></td><td class="py-2"><code>./expressions.d.ts</code></td></tr>
-<tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/somer</code></td><td class="py-2"><code>./somer.d.ts</code></td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/somer</code></td><td class="py-2"><code>./somer.d.ts</code> <a href="#somer">Not usable yet: see SOMER</a></td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/objects</code></td><td class="py-2"><code>./objects.d.ts</code></td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/values</code></td><td class="py-2"><code>./values.d.ts</code></td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4"><code>biolang/mcp</code></td><td class="py-2"><code>./mcp.d.ts</code></td></tr>
@@ -1181,7 +1181,7 @@ m.at(1, 0);   // 3</code></pre>
 <p>Turns JavaScript values into the tagged form the WebAssembly module takes; a session does this for you.</p>
 </section>
 <h2 id="somer">SOMER</h2>
-<p>From <code>biolang/somer</code>. Also exported from <code>biolang</code>.</p>
+<p>From <code>biolang/somer</code>. <strong>Not usable yet.</strong> These connect a session to a SOMER service, which runs BioLang remotely, through the <code>@somer/client</code> package. That package is not published, so <code>connectSomer()</code> and the names below cannot be used. Also exported from <code>biolang</code>.</p>
 <section id="somer-somerrunoptions">
 <h3><code>SomerRunOptions</code></h3>
 <pre><code class="language-typescript">export interface SomerRunOptions</code></pre>
