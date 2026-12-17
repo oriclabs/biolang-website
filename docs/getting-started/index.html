@@ -41,15 +41,38 @@
             and the lessons on <a href="https://learn.biolang.dev/">Learn</a>.
           </li>
         </ol>
-        <p>The packages:</p>
-        <pre><code class="language-bash">pip install biolang                       # Python
-install.packages("biolang",                # R
-  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))
-npm install biolang                       # JavaScript, TypeScript
-dotnet add package BioLang                # C#, F#
-go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the release
-dart pub add biolang                      # Dart, Flutter
-npm install @biolang/react-native         # React Native</code></pre>
+        <p>The packages, one command each:</p>
+        <div class="install-grid">
+          <div class="install-item">
+            <p class="install-for">Python</p>
+            <pre><code class="language-bash">pip install biolang</code></pre>
+          </div>
+          <div class="install-item">
+            <p class="install-for">JavaScript and TypeScript</p>
+            <pre><code class="language-bash">npm install biolang</code></pre>
+          </div>
+          <div class="install-item">
+            <p class="install-for">C# and F#</p>
+            <pre><code class="language-bash">dotnet add package BioLang</code></pre>
+          </div>
+          <div class="install-item">
+            <p class="install-for">Go, with the C library from the release</p>
+            <pre><code class="language-bash">go get github.com/oriclabs/biolang/sdk/go</code></pre>
+          </div>
+          <div class="install-item">
+            <p class="install-for">Dart and Flutter</p>
+            <pre><code class="language-bash">dart pub add biolang</code></pre>
+          </div>
+          <div class="install-item">
+            <p class="install-for">React Native</p>
+            <pre><code class="language-bash">npm install @biolang/react-native</code></pre>
+          </div>
+          <div class="install-item install-wide">
+            <p class="install-for">R</p>
+            <pre><code class="language-r">install.packages("biolang",
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))</code></pre>
+          </div>
+        </div>
         <p>
           C programs link the C library from the release. What each package runs on, and a first program in each:
           <a href="../tools/sdks.html">the SDK guides</a>. Coming from Python or R, or from JavaScript, these pages set
