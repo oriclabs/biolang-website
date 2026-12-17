@@ -25,17 +25,44 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Installation</h1>
+        <h2 id="three-ways">Three ways to use BioLang</h2>
+        <ol>
+          <li>
+            <strong>From your language.</strong> BioLang comes as a package for Python, R, JavaScript and TypeScript,
+            C# and F#, Go, Dart and Flutter, React Native and C. Install the package for yours and call BioLang&rsquo;s
+            builtins as its methods; you don&rsquo;t need <code>bl</code>.
+          </li>
+          <li>
+            <strong>The <code>bl</code> command line</strong>, to write BioLang programs and run them, with a REPL and
+            an editor language server. The rest of this page installs it.
+          </li>
+          <li>
+            <strong>In the browser, with nothing to install</strong>: the <a href="../../playground.html">Playground</a>,
+            and the lessons on <a href="https://learn.biolang.dev/">Learn</a>.
+          </li>
+        </ol>
+        <p>The packages:</p>
+        <pre><code class="language-bash">pip install biolang                       # Python
+install.packages("biolang",                # R
+  repos = c("https://oriclabs.r-universe.dev", "https://cloud.r-project.org"))
+npm install biolang                       # JavaScript, TypeScript
+dotnet add package BioLang                # C#, F#
+go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the release
+dart pub add biolang                      # Dart, Flutter
+npm install @biolang/react-native         # React Native</code></pre>
+        <p>
+          C programs link the C library from the release. What each package runs on, and a first program in each:
+          <a href="../tools/sdks.html">the SDK guides</a>. Coming from Python or R, or from JavaScript, these pages set
+          BioLang beside what you know: <a href="from-python-r.html">From Python/R</a>,
+          <a href="from-javascript.html">From JavaScript</a>.
+        </p>
+
+        <h2 id="command-line">The <code>bl</code> command line</h2>
         <p>
           The <code>bl</code> command line comes as a release archive holding <code>bl</code>, the
           language server <code>bl-lsp</code>, the <code>bl-convert</code> tool and a folder of
           bundled packages. Install it with the one-line installer, from the archive by hand, with
           Cargo, or by building from source.
-        </p>
-        <p>
-          Using BioLang from Python, R, JavaScript, React Native, .NET, Go, Dart, Flutter or C? Install that language's
-          package instead (<a href="../tools/sdks.html">SDKs</a>); it does not need
-          <code>bl</code>. To try BioLang without installing anything, use the
-          <a href="../../playground.html">Playground</a>.
         </p>
 
         <h2>System Requirements</h2>
