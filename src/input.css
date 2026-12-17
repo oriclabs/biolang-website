@@ -577,3 +577,10 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 .code-tabs-two > .code-tab-missing { grid-column: 1 / -1; order: -2; }
 .code-tabs-two > .code-tab-strip { order: -1; }
 .code-tab-missing { margin: 0 0 0.4rem; font-size: 0.8rem; color: rgb(var(--t-500, 100 116 139)); }
+
+/* The install commands on Getting Started: a label over each, two to a row
+   where there is room. */
+.install-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr)); gap: 0 1rem; }
+.install-wide { grid-column: 1 / -1; }
+.install-for { margin: 0.75rem 0 0.3rem; font-weight: 600; font-size: 0.9rem; }
+.install-item pre { margin: 0; }
