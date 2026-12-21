@@ -570,8 +570,40 @@ int main(void) {
       <p class="text-slate-400 text-center mt-8 max-w-3xl mx-auto">
         Every one runs the same engine, so a script gives the same answer from any of them.
         <a href="docs/examples/sdk-validation.html" class="text-violet-300 hover:text-violet-200">45 sample programs</a> are written in each language, and their
-        output is compared with Biopython&rsquo;s and Bioconductor&rsquo;s: 359 of 359 runs match. The React Native app runs 31 of them on iPhone and Android.
+        output is compared with Biopython&rsquo;s and Bioconductor&rsquo;s: 359 of 359 runs match.
       </p>
+      <!-- In apps: pictures from the apps' last CI runs (biolang-samples apps/ and mobile/), each linking to its Learn lesson -->
+      <div class="mt-12 max-w-4xl mx-auto">
+        <h3 class="text-xl font-semibold text-white text-center mb-2">In apps</h3>
+        <p class="text-slate-400 text-center mb-6 max-w-3xl mx-auto">
+          The same engine inside real apps: two dashboards, and three phone apps that run 34 of the samples on
+          iPhone and Android and check every output. Each picture is from the app&rsquo;s last test run; its lesson shows the code.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <figure>
+            <a href="https://learn.biolang.dev/apps/shiny/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/shiny-volcano.webp" width="960" height="645" loading="lazy" alt="The Shiny app: a volcano plot of 14,981 genes, with 341 up and 227 down" class="block w-full h-auto"></a>
+            <figcaption class="text-sm text-slate-400 mt-2">Shiny, in R: a study&rsquo;s volcano plot</figcaption>
+          </figure>
+          <figure>
+            <a href="https://learn.biolang.dev/apps/streamlit/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/streamlit-top.webp" width="960" height="645" loading="lazy" alt="The Streamlit app: a heatmap of the top 20 genes and PER1&rsquo;s levels by group" class="block w-full h-auto"></a>
+            <figcaption class="text-sm text-slate-400 mt-2">Streamlit, in Python: the top genes</figcaption>
+          </figure>
+        </div>
+        <div class="grid grid-cols-3 gap-4 sm:gap-6 mt-6 max-w-2xl mx-auto">
+          <figure>
+            <a href="https://learn.biolang.dev/apps/flutter/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/flutter-samples.webp" width="600" height="1333" loading="lazy" alt="The Flutter app on Android: 34 of 34 samples run, 33 pass, 1 within rounding" class="block w-full h-auto"></a>
+            <figcaption class="text-sm text-slate-400 mt-2">Flutter: every sample checked</figcaption>
+          </figure>
+          <figure>
+            <a href="https://learn.biolang.dev/apps/react-native/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/react-native-steroid.webp" width="600" height="1333" loading="lazy" alt="The React Native app on Android: a histogram and a volcano plot drawn by BioLang" class="block w-full h-auto"></a>
+            <figcaption class="text-sm text-slate-400 mt-2">React Native: a study&rsquo;s plots</figcaption>
+          </figure>
+          <figure>
+            <a href="https://learn.biolang.dev/apps/maui/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/maui-plots.webp" width="600" height="1333" loading="lazy" alt="The .NET MAUI app on Android: a histogram and box plots drawn by BioLang" class="block w-full h-auto"></a>
+            <figcaption class="text-sm text-slate-400 mt-2">.NET MAUI: plots</figcaption>
+          </figure>
+        </div>
+      </div>
       <p class="text-center mt-6">
         <a href="docs/tools/sdks.html" class="inline-block px-6 py-3 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-medium transition-colors">BioLang from other languages</a>
       </p>
