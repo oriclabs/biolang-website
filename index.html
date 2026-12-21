@@ -930,7 +930,7 @@ genes
   <section class="py-20 bg-slate-950">
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">BioLang vs Python</h2>
-      <p class="text-slate-400 text-center mb-12">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table.</p>
+      <p class="text-slate-400 text-center mb-12">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table. Press Run on the BioLang version: <code>reads.fastq</code> is a small sample file on this site.</p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
@@ -943,7 +943,7 @@ from Bio.SeqUtils import gc_fraction
 import pandas as pd
 
 rows = []
-for rec in SeqIO.parse("reads.fq", "fastq"):
+for rec in SeqIO.parse("reads.fastq", "fastq"):
     quals = rec.letter_annotations["phred_quality"]
     if sum(quals) / len(quals) >= 30:
         rows.append({"id": rec.id, "gc": gc_fraction(rec.seq)})
@@ -957,7 +957,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
             <span class="text-xs text-violet-400">6 lines</span>
           </div>
           <div class="p-4">
-<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fq")
+<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fastq")
   |> filter(|r| mean_phred(r.quality) >= 30)
   |> map(|r| {id: r.id, gc: gc_content(r.seq)})
   |> from_records()

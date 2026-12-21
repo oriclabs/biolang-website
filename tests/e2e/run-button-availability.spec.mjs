@@ -38,8 +38,8 @@ const packsRoot = path.join(biolangRoot, "packs");
 
 /**
  * Problems the manifests declare as needing the network. Their Run buttons are
- * *supposed* to be disabled — the browser cannot reach UniProt or NCBI without
- * CORS — so they are the one legitimate exception, read from the manifests
+ * *supposed* to open the Playground or, for a service that refuses web pages,
+ * be disabled, so they are the one legitimate exception, read from the manifests
  * rather than listed here so a new one does not have to be remembered.
  */
 function networkProblemIds() {

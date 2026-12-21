@@ -102,7 +102,7 @@ for (const url of PAGES) {
 
       // CLI Only blocks are collected and run through `bl` afterwards; clicking
       // them here would prove nothing, since the button is deliberately inert.
-      if (/CLI Only/i.test(label) || (await button.isDisabled())) {
+      if (/CLI Only|Playground/i.test(label) || (await button.isDisabled())) {
         collected.push({ url, index, source, reason: "cli-only" });
         continue;
       }
