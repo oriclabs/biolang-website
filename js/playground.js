@@ -489,7 +489,8 @@
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
     // Write operations are always CLI-only
     if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed|write_gff|write_genbank)\b/.test(text)) return true;
-    if (/\btrim_quality\s*\(\s*["']/.test(text)) return true;
+    // These open the path themselves.
+    if (/\b(trim_quality|read_stats)\s*\(\s*["']/.test(text)) return true;
     if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
     if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
     // Read operations are allowed — fetch bridge loads data from server
