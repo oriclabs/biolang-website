@@ -23,15 +23,18 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Advanced Sequence Analysis</h1>
-        <p>
-          These functions take DNA sequences (or plain strings). The pattern functions,
+        <p>These functions take DNA sequences (or plain strings).</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The pattern functions,
           find_pattern, restriction_sites and iupac_match, accept IUPAC ambiguity codes in the
-          pattern. They cover pattern searching with mismatch
+          pattern.</li>
+          <li>They cover pattern searching with mismatch
           tolerance, restriction digest simulation, sliding window extraction, GC skew profiling,
-          Shannon entropy scanning, and single-sequence IUPAC matching. All functions follow
+          Shannon entropy scanning, and single-sequence IUPAC matching.</li>
+          <li>All functions follow
           BioLang's pipe-first design and return lists of records that work with
-          <code>filter</code>, <code>map</code>, and <code>table</code>.
-        </p>
+          <code>filter</code>, <code>map</code>, and <code>table</code>.</li>
+        </ul>
 
         <h2>IUPAC Ambiguity Codes</h2>
         <p>
@@ -122,14 +125,17 @@ find_pattern(seq.seq, "GGNNNCC")
         <hr>
 
         <h2>restriction_sites</h2>
-        <p>
-          Locate restriction enzyme recognition sequences within a DNA sequence. Each hit gives
-          where the recognition sequence starts and ends, not where the enzyme cuts. Pass a
+        <p>Locate restriction enzyme recognition sequences within a DNA sequence.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Each hit gives
+          where the recognition sequence starts and ends, not where the enzyme cuts.</li>
+          <li>Pass a
           built-in enzyme name (case does not matter), <code>"all"</code> to scan for every
-          built-in enzyme at once, or a custom IUPAC pattern string. A string that is not a
+          built-in enzyme at once, or a custom IUPAC pattern string.</li>
+          <li>A string that is not a
           built-in name is treated as a pattern if it is all IUPAC letters; anything else, such as a
-          misspelled name like <code>"EcoR1"</code>, is an error that lists the built-in names.
-        </p>
+          misspelled name like <code>"EcoR1"</code>, is an error that lists the built-in names.</li>
+        </ul>
         <pre><code class="language-biolang"># restriction_sites(seq, enzyme_or_pattern)
 # Returns List&lt;{pos, end, strand, enzyme, site}&gt;
 #
@@ -270,14 +276,16 @@ seq.seq
         <hr>
 
         <h2>gc_skew</h2>
-        <p>
-          Compute per-window GC skew and its cumulative sum along a sequence. GC skew is defined
+        <p>Compute per-window GC skew and its cumulative sum along a sequence.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>GC skew is defined
           as <code>(G - C) / (G + C)</code> for each window; the last window may be shorter than
-          the window size. In many bacterial chromosomes the cumulative skew reaches its minimum
+          the window size.</li>
+          <li>In many bacterial chromosomes the cumulative skew reaches its minimum
           near the origin of replication (oriC) and its maximum near the terminus (ter), so it is
           a common first estimate of where the origin lies, to be checked with other evidence
-          such as DnaA boxes.
-        </p>
+          such as DnaA boxes.</li>
+        </ul>
         <pre><code class="language-biolang"># gc_skew(seq, window_size=1000)
 # Returns List&lt;{pos, end, g, c, skew, cumulative_skew}&gt;
 #

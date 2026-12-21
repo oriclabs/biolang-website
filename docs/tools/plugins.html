@@ -63,15 +63,19 @@
   "entrypoint": "main.py",
   "operations": ["gc_fraction", "kmer_table"]
 }</code></pre>
-        <p>
-          All seven fields are required. <code>spec_version</code> must be <code>"1"</code>, and
+        <p>All seven fields are required.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>spec_version</code> must be <code>"1"</code>, and
           the <code>entrypoint</code> file must exist in the plugin directory; otherwise the plugin
           is skipped and <code>import</code> fails with
-          <code>module or plugin 'seq-tools' not found</code>. <code>operations</code> lists the
-          function names the plugin exports. Parameters and return types are not declared, so
-          checking arguments is up to the plugin. <code>kind</code> picks the program that runs
-          the entry point:
-        </p>
+          <code>module or plugin 'seq-tools' not found</code>.</li>
+          <li><code>operations</code> lists the
+          function names the plugin exports.</li>
+          <li>Parameters and return types are not declared, so
+          checking arguments is up to the plugin.</li>
+          <li><code>kind</code> picks the program that runs
+          the entry point:</li>
+        </ul>
         <ul>
           <li><code>python</code>: <code>python3</code>, or <code>python</code> when <code>python3</code> cannot be started</li>
           <li><code>deno</code>: <code>deno run --allow-all</code></li>
@@ -310,14 +314,16 @@ object                 Record
 null                   nil</code></pre>
 
         <h2>Plugin Discovery</h2>
-        <p>
-          <code>import "name"</code> first looks for a BioLang module of that name. If there is
+        <p><code>import "name"</code> first looks for a BioLang module of that name.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>If there is
           none, it looks for <code>~/.biolang/plugins/&lt;name&gt;/plugin.json</code>, where the
-          home directory is <code>USERPROFILE</code>, or <code>HOME</code> when that is not set.
-          No other directory is searched for plugins. A script run from an <code>https://</code>
+          home directory is <code>USERPROFILE</code>, or <code>HOME</code> when that is not set.</li>
+          <li>No other directory is searched for plugins.</li>
+          <li>A script run from an <code>https://</code>
           URL may not load plugins unless you pass <code>--allow plugin</code> to
-          <code>bl run</code>.
-        </p>
+          <code>bl run</code>.</li>
+        </ul>
 
         <h2>Native Plugins</h2>
         <p>

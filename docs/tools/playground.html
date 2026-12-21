@@ -67,28 +67,33 @@
         </div>
 
         <h2>Stopping a run</h2>
-        <p>
-          On the <a href="../../playground.html">playground</a> and in the
+        <p>On the <a href="../../playground.html">playground</a> and in the
           <a href="../../workbench.html">Workbench</a> the interpreter runs in a Web Worker, so the page
-          stays usable while a script runs. <strong>Run</strong> becomes <strong>Stop</strong> for the
-          length of the run. Stopping ends the worker, because nothing else can interrupt code that is
+          stays usable while a script runs.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><strong>Run</strong> becomes <strong>Stop</strong> for the
+          length of the run.</li>
+          <li>Stopping ends the worker, because nothing else can interrupt code that is
           already running in it, and starts a fresh one: variables are cleared, and files opened in the
-          Workbench stay available. The Run buttons on documentation pages still run on the page itself.
-        </p>
+          Workbench stay available.</li>
+          <li>The Run buttons on documentation pages still run on the page itself.</li>
+        </ul>
 
         <h2>Plots and databases</h2>
         <p>
           The Examples menu has plots from bar charts to Circos plots, some of them from the
           <a href="https://learn.biolang.dev/">Learn</a> lessons on real data, and queries to live databases.
         </p>
-        <p>
-          The database functions run here too, with no key: NCBI (Gene, PubMed, ClinVar, GEO), Ensembl, UniProt,
-          Gene Ontology, Reactome, STRING, gnomAD, GTEx, cBioPortal, Open Targets, PDB and UCSC.
-          The request goes from your browser straight to the database. BioMart, KEGG and COSMIC do not run here,
+        <p>The database functions run here too, with no key: NCBI (Gene, PubMed, ClinVar, GEO), Ensembl, UniProt,
+          Gene Ontology, Reactome, STRING, gnomAD, GTEx, cBioPortal, Open Targets, PDB and UCSC.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The request goes from your browser straight to the database.</li>
+          <li>BioMart, KEGG and COSMIC do not run here,
           nor do the lists of nf-core pipelines and Galaxy tools: COSMIC needs a key, and the others do not let
-          web pages read their answers. Use them with the
-          <code>bl</code> command.
-        </p>
+          web pages read their answers.</li>
+          <li>Use them with the
+          <code>bl</code> command.</li>
+        </ul>
 
         <h2>Limitations</h2>
         <ul>

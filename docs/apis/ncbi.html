@@ -23,22 +23,28 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>NCBI</h1>
-        <p>
-          The NCBI client calls the National Center for Biotechnology Information
-          E-utilities. It covers database search, record and sequence retrieval, document
-          summaries and PubMed queries. There is no taxonomy function. BLAST is not part of this
+        <p>The NCBI client calls the National Center for Biotechnology Information
+          E-utilities.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>It covers database search, record and sequence retrieval, document
+          summaries and PubMed queries.</li>
+          <li>There is no taxonomy function.</li>
+          <li>BLAST is not part of this
           client: <code>blast_remote(sequence, [database])</code> submits a search to NCBI BLAST
           (database <code>"nt"</code> by default) and returns a Record with the request ID
-          (<code>rid</code>) and the status and results URLs, without waiting for the results.
-        </p>
-        <p>
-          NCBI allows about 3 requests per second without an API key and 10 with one. Set the
-          <code>NCBI_API_KEY</code> environment variable to use a key. BioLang
+          (<code>rid</code>) and the status and results URLs, without waiting for the results.</li>
+        </ul>
+        <p>NCBI allows about 3 requests per second without an API key and 10 with one.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Set the
+          <code>NCBI_API_KEY</code> environment variable to use a key.</li>
+          <li>BioLang
           spaces its NCBI requests to stay inside whichever limit applies, and sends a
           request again when NCBI answers that it is busy, so a loop of NCBI calls needs no
-          <code>sleep</code> of its own. A script that runs several NCBI calls at once on
-          different threads is paced as a whole.
-        </p>
+          <code>sleep</code> of its own.</li>
+          <li>A script that runs several NCBI calls at once on
+          different threads is paced as a whole.</li>
+        </ul>
 
         <h2>ncbi_search</h2>
         <p>
@@ -115,19 +121,23 @@ docs |> each(|d| println(d.uid, d.name, d.maplocation, d.organism.scientificname
         <p>
           Convenience functions for common lookups.
         </p>
-        <p>
-          <code>ncbi_gene(term, [max])</code> searches the gene database. A bare symbol such
+        <p><code>ncbi_gene(term, [max])</code> searches the gene database.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A bare symbol such
           as <code>"BRCA1"</code> &mdash; one word of letters, digits, <code>-</code>,
           <code>.</code> or <code>_</code> that is not all digits &mdash; is looked up as a
-          human gene symbol first (<code>BRCA1[sym] AND human[orgn] AND alive[prop]</code>). If that finds
+          human gene symbol first (<code>BRCA1[sym] AND human[orgn] AND alive[prop]</code>).</li>
+          <li>If that finds
           nothing, or the term has a field tag, a space or a wildcard, the term is searched
-          as written. When the search finds exactly one gene, the result is a Record:
-          <code>{id, symbol, name, description, organism, chromosome, location, summary}</code>.
-          Otherwise it is a List of ID strings (10 at most by default). A symbol can match
+          as written.</li>
+          <li>When the search finds exactly one gene, the result is a Record:
+          <code>{id, symbol, name, description, organism, chromosome, location, summary}</code>.</li>
+          <li>Otherwise it is a List of ID strings (10 at most by default).</li>
+          <li>A symbol can match
           more than one record &mdash; <code>ncbi_gene("MYC")</code> returns three IDs, with
           4609 (MYC) first &mdash; so check <code>type()</code> before reading fields when
-          the input is not known in advance.
-        </p>
+          the input is not known in advance.</li>
+        </ul>
         <pre><code class="language-biolang"># ncbi_gene(term, [max]) — a bare symbol is the human gene
 let gene = ncbi_gene("BRCA1")
 println(gene.id, gene.symbol, gene.chromosome, gene.location)
@@ -194,18 +204,22 @@ println(paper.journal, paper.pub_date)        # => Genome Res 2007 Mar
 println(paper.authors |> len(), "authors")
 println(paper.pub_types)
 println(paper.quality_indicators)             # => []</code></pre>
-        <p>
-          <code>paper_score</code> takes a PMID (Int or all-digit Str) or a search query; for
-          a query it summarises the first PubMed hit only. Despite the name it returns no
-          score. <code>quality_indicators</code> is the subset of a fixed keyword list
+        <p><code>paper_score</code> takes a PMID (Int or all-digit Str) or a search query; for
+          a query it summarises the first PubMed hit only.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Despite the name it returns no
+          score.</li>
+          <li><code>quality_indicators</code> is the subset of a fixed keyword list
           (meta-analysis, systematic review, randomized, cohort, case-control, double-blind,
           genome-wide, clinical trial and similar) found in the title or the publication
-          types. The abstract is not read, so an empty list says nothing about the study.
-          <code>doi</code> is the bare DOI, such as <code>10.1038/s41586-020-2832-5</code>,
-          and an empty string when PubMed lists none. An optional second argument names
+          types.</li>
+          <li>The abstract is not read, so an empty list says nothing about the study.</li>
+          <li><code>doi</code> is the bare DOI, such as <code>10.1038/s41586-020-2832-5</code>,
+          and an empty string when PubMed lists none.</li>
+          <li>An optional second argument names
           the Entrez database, used for the search and for the summary; the score is
-          designed around PubMed's fields, so other databases fill in less.
-        </p>
+          designed around PubMed's fields, so other databases fill in less.</li>
+        </ul>
 
         <h2>Practical Examples</h2>
         <h3>Gene Research Pipeline</h3>

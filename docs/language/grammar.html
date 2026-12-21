@@ -104,15 +104,19 @@ trait_method      = "fn" IDENT "(" [ param_list ] ")" [ "-&gt;" type_expr ] [ bl
 impl_block        = "impl" IDENT [ "for" IDENT ] "{" { fn_decl } "}" ;
 type_alias        = "type" IDENT "=" type_expr ;
 type_expr         = IDENT [ "&lt;" type_expr { "," type_expr } "&gt;" ] ;</code></pre>
-        <p>
-          Type annotations are accepted but not checked. A <code>where</code> clause on a function
+        <p>Type annotations are accepted but not checked.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A <code>where</code> clause on a function
           is checked on every call: <code>fn pos(x) where x &gt; 0 { x }</code> makes
-          <code>pos(-1)</code> fail with &ldquo;where clause failed: precondition not met&rdquo;. Enum variants are used by their bare
-          name (<code>Plus</code>, not <code>Strand.Plus</code>). A trait method with a body is a
+          <code>pos(-1)</code> fail with &ldquo;where clause failed: precondition not met&rdquo;.</li>
+          <li>Enum variants are used by their bare
+          name (<code>Plus</code>, not <code>Strand.Plus</code>).</li>
+          <li>A trait method with a body is a
           default: <code>impl Trait for Type</code> gets it unless the impl defines the method, and
-          leaving out a method without a body is a TypeError. Struct fields with
-          <code>= expression</code> are filled in when a literal leaves them out.
-        </p>
+          leaving out a method without a body is a TypeError.</li>
+          <li>Struct fields with
+          <code>= expression</code> are filled in when a literal leaves them out.</li>
+        </ul>
 
         <h2>Pipelines &amp; Stages</h2>
         <pre><code class="language-ebnf">pipeline_stmt     = "pipeline" ( IDENT | STRING ) [ "(" param_list ")" ] block ;
@@ -350,13 +354,14 @@ NEWLINE        = "\n" | "\r\n" ;</code></pre>
           <code>flags &amp; 4 == 0</code> is <code>(flags &amp; 4) == 0</code>. Before BioLang 1.9 it was
           read as <code>flags &amp; (4 == 0)</code>.
         </p>
-        <p>
-          Comparisons chain: <code>a &lt; b &lt; c</code> means <code>a &lt; b and b &lt; c</code>.
-          <code>not x</code> covers everything up to the next <code>and</code> or <code>or</code>,
-          so <code>not 1 == 2</code> is <code>true</code>. The right side of <code>|&gt;</code> is a
+        <p>Comparisons chain: <code>a &lt; b &lt; c</code> means <code>a &lt; b and b &lt; c</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>not x</code> covers everything up to the next <code>and</code> or <code>or</code>,
+          so <code>not 1 == 2</code> is <code>true</code>.</li>
+          <li>The right side of <code>|&gt;</code> is a
           call, so an operator after it applies to the pipe's result:
-          <code>xs |&gt; len() + 1</code> is <code>(xs |&gt; len()) + 1</code>.
-        </p>
+          <code>xs |&gt; len() + 1</code> is <code>(xs |&gt; len()) + 1</code>.</li>
+        </ul>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="style.html" class="text-violet-400 hover:text-violet-300 flex items-center gap-1">

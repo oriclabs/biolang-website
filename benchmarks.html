@@ -36,49 +36,22 @@
 <div class="max-w-2xl mx-auto mt-6 p-4 rounded-lg border border-amber-500/30 bg-amber-500/5 text-left">
   <p class="text-sm text-amber-300 font-semibold mb-1">Measured on 17 December 2026 with BioLang 1.9.1, the released binary, on GitHub-hosted runners: ubuntu-24.04 and windows-2025, each an AMD EPYC 7763 with 4 vCPU.</p>
   <p class="text-sm text-slate-400">
-    The suite times a whole script, so interpreter startup and library imports are included &mdash;
-    <code class="text-violet-300">import Bio</code> is a large part of every Python time, which
-    is most of the gap on the smaller tasks. BioLang&rsquo;s leads are smaller than in the August
-    2026 set (k-mer counting 2.0x now, 3.3x then), it loses some small parsing tasks (GFF3, VCF,
-    ClinVar) on both platforms, and on Windows, where each <code class="text-violet-300">bl</code>
-    process takes about 90&nbsp;ms to start against about 8&nbsp;ms on Linux, it loses every task
-    Python finishes in under 100&nbsp;ms. The August set (bl 1.0.0 and 1.1.0 on an Intel i9-12900K
-    desktop) is kept in
-    <a href="https://github.com/oriclabs/biolang/tree/main/benchmarks/results/archive/2026-08" class="text-violet-400 hover:text-violet-300">results/archive/2026-08</a>;
-    different hardware and versions, so not like-for-like.
+    Each time is for a whole script, so starting the interpreter and importing libraries count. That is
+    most of the gap on the smaller tasks. BioLang is slower on GFF3, VCF and ClinVar parsing, and on
+    Windows on every task Python finishes in under 100&nbsp;ms.
+    <a href="benchmark-notes.html" class="text-violet-400 hover:text-violet-300">Notes and corrections</a>
   </p>
 </div>
     </div>
   </section>
   <section class="max-w-5xl mx-auto px-6 py-12">
-    <h2 class="text-2xl font-bold text-white mb-2">Current per-operation results</h2>
-    <p class="text-slate-400 mb-2">
-      Produced by <a href="https://github.com/oriclabs/biolang/blob/main/bench/harness.py" class="text-violet-400 hover:text-violet-300">bench/harness.py</a>
-      inside <a href="https://github.com/oriclabs/biolang/blob/main/bench/Dockerfile" class="text-violet-400 hover:text-violet-300">bench/Dockerfile</a>,
-      which pins BioLang, Python and R in one image so all three are measured by the same
-      kernel and the same CPU. Median of 10 runs after 2 discarded,
-      with the median absolute deviation beside it. BioLang is timed by its own clock, which
-      includes the runtime&rsquo;s setup: an empty script (<code class="text-violet-300">let x = 1</code>) is
-      timed the same way and its median, 0.9&nbsp;ms on this runner, is subtracted from each BioLang
-      median. The raw medians and the baseline are kept in
-      <a href="https://github.com/oriclabs/biolang/blob/main/bench/results-container.json" class="text-violet-400 hover:text-violet-300">results-container.json</a>.
-    </p>
-    <p class="text-slate-400 mb-2">
-      <strong class="text-slate-200">BioLang is fastest in 3 of the 12 workloads</strong>:
-      translation (4.1&times; faster than Biopython), reversal distance (1.2&times; faster than a
-      pure-Python search) and, by 0.2&nbsp;ms, GC content in the comparison with R. It loses by 2.8 to
-      9.4 times wherever the work happens in interpreted BioLang, and against a C library &mdash;
-      edlib, pydivsufsort &mdash; it loses too. Every workload that reads the 1&nbsp;Mb FASTA takes
-      BioLang 11 to 13&nbsp;ms whatever it then does, while Biopython&rsquo;s whole reverse complement,
-      reading included, takes 3.1&nbsp;ms: reading the file is most of BioLang&rsquo;s time there.
-    </p>
-    <p class="text-slate-500 text-xs mb-6">
-      Every implementation is checked to return the same answer before any timing is believed;
-      this run had no disagreements. A container fixes reproducibility, not fairness &mdash; the
-      two worst bugs this harness has had were design bugs, and an image would have reproduced
-      both faithfully. One of them recurred while these very workloads were being added: the
-      Viterbi comparison charged BioLang 91&nbsp;ms of interpreted string building and reported
-      it as decode time, making a 4&times; gap look like 19&times;.
+    <h2 id="per-operation" class="text-2xl font-bold text-white mb-2">Per-operation results</h2>
+    <p class="text-slate-400 mb-4">
+      Here startup is taken out and one operation is timed on a 1&nbsp;Mb genome.
+      <strong class="text-slate-200">BioLang is fastest in 3 of the 12 workloads</strong>: translation
+      (4.1&times; faster than Biopython), reversal distance (1.2&times; faster than a pure-Python search)
+      and, by 0.2&nbsp;ms, GC content in the comparison with R. Work done in interpreted BioLang is 2.8 to
+      9.4 times slower, and C libraries such as edlib and pydivsufsort are faster too.
     </p>
     <div class="overflow-x-auto">
       <table class="w-full text-sm">
@@ -96,20 +69,20 @@
         </tbody>
       </table>
     </div>
-    <p class="text-slate-500 text-xs mt-4">
-      GitHub-hosted ubuntu-24.04 runner, Linux 7.0.0-1020-azure (x86_64), Intel Xeon 6973P-C, 4 vCPU
-      (<a href="https://github.com/oriclabs/biolang/actions/runs/49954637298" class="text-violet-400 hover:text-violet-300">run</a>; a different machine from the suite&rsquo;s EPYC runners) &middot;
-      BioLang 1.9.1 &middot; Python 3.12.16 &middot; Biopython 1.88 &middot; R 4.6.2, Bioconductor 3.24, Biostrings 2.82.0
-      &middot; input 1,000,000 bp synthetic genome, 1000 x 300 bp reads &middot; measured 17 December 2026.
-      Reproduce with <code class="text-slate-400">docker build -f bench/Dockerfile -t biolang-bench .</code>
-      then <code class="text-slate-400">docker run --rm -v "$PWD/bench:/out" biolang-bench</code>.
-      <br>Correction, December 2026: an earlier version of this table had a row for translating 1&nbsp;Mb, said to be 11.4&times; faster
-      than BioPython. It was not a fair test: BioLang&rsquo;s <code class="text-slate-400">translate()</code>
-      stopped at the first stop codon, and BioPython translated the whole sequence. Both now translate all of it
-      (<code class="text-slate-400">{to_stop: false}</code>), and the harness checks the protein lengths agree.
-      Also since the previous table, R and the Python suffix-array comparators read their input inside the
-      timed region, as BioLang and the other comparators already did.
-    </p>
+    <details class="mt-4 text-sm text-slate-400">
+      <summary class="cursor-pointer text-slate-300">How this was measured</summary>
+      <ul class="list-disc pl-5 mt-3 space-y-1">
+        <li>Median of 10 runs after 2 discarded; MAD is the median absolute deviation.</li>
+        <li>Every implementation must return the same answer before it is timed.</li>
+        <li>BioLang&rsquo;s own setup, 0.9&nbsp;ms here, is measured with an empty script and subtracted.</li>
+        <li>Reading the 1&nbsp;Mb FASTA is most of BioLang&rsquo;s time (11 to 13&nbsp;ms) in the workloads that read it.</li>
+        <li>GitHub-hosted ubuntu-24.04 runner, Intel Xeon 6973P-C, 4 vCPU (<a href="https://github.com/oriclabs/biolang/actions/runs/49954637298" class="text-violet-400 hover:text-violet-300">run</a>), 17 December 2026.</li>
+        <li>BioLang 1.9.1, Python 3.12.16, Biopython 1.88, R 4.6.2, Bioconductor 3.24, Biostrings 2.82.0.</li>
+        <li>Input: a synthetic genome of 1,000,000 bp and 1,000 reads of 300 bp.</li>
+        <li>Run it yourself: <code class="text-slate-400">docker build -f bench/Dockerfile -t biolang-bench .</code> then <code class="text-slate-400">docker run --rm -v "$PWD/bench:/out" biolang-bench</code>.</li>
+        <li>Source: <a href="https://github.com/oriclabs/biolang/blob/main/bench/harness.py" class="text-violet-400 hover:text-violet-300">harness.py</a>, <a href="https://github.com/oriclabs/biolang/blob/main/bench/Dockerfile" class="text-violet-400 hover:text-violet-300">Dockerfile</a> and the <a href="https://github.com/oriclabs/biolang/blob/main/bench/results-container.json" class="text-violet-400 hover:text-violet-300">raw results</a>.</li>
+      </ul>
+    </details>
   </section>
 
 
@@ -342,10 +315,8 @@
             </tbody>
           </table>
         </div>
-        <p class="text-slate-500 text-xs mt-4">BioLang is faster on 19 of the 32 tasks on Windows. Each <code>bl</code> process costs about 90&nbsp;ms to start on this runner &mdash; the 30&nbsp;KB FASTA parse, nearly all startup, takes 0.090s here and 0.008s on Linux &mdash; so BioLang loses every task Python finishes in under 100&nbsp;ms, and narrowly loses FASTA Large (51&nbsp;MB). The longer tasks keep their lead. The runner starts processes with <code>System.Diagnostics.Process</code>; the second of overhead per task in sets before August 2026 came from PowerShell&rsquo;s <code>Start-Process -Wait</code>, not from Windows.</p>
+        <p class="text-slate-500 text-xs mt-4">BioLang is faster on 19 of the 32 tasks on Windows. A <code>bl</code> process takes about 90&nbsp;ms to start there, against 8&nbsp;ms on Linux, so it loses every task Python finishes in under 100&nbsp;ms, and narrowly loses FASTA Large (51&nbsp;MB).</p>
       </div>
-
-      <p class="text-slate-500 text-xs mt-6 text-center">K-mer counting uses canonical (strand-agnostic) 21-mers in BioLang vs forward-only in Python &mdash; BioLang does strictly more work.</p>
     </div>
   </section>
 
