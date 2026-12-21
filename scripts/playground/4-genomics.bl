@@ -1,0 +1,76 @@
+# category: Plots: genomes and variants
+
+## Manhattan and Q-Q plots
+# 3,000 made-up variants with one real signal on chromosome 4.
+set_seed(5)
+let p = runif(3000)
+let gwas = range(0, 3000) |> map(|i| {
+  let chrom = i / 500 + 1
+  let near = abs(i - 1750)
+  {snp: f"rs{i + 1}", chrom: f"chr{int(chrom)}", pos: (i % 500) * 300000 + 1,
+   pvalue: if near < 8 { pow(10.0, near - 11) } else { p[i] }}
+}) |> to_table()
+println(manhattan(gwas, {title: "Manhattan plot"}))
+qq_plot(col(gwas, "pvalue"), {envelope: true, title: "Q-Q plot"})
+
+## Mutations along a protein
+# Known TP53 hotspots. The counts are made up.
+let muts = table({
+  position: [175, 220, 245, 248, 273, 282], count: [12, 3, 5, 8, 9, 5],
+  label: ["R175H", "Y220C", "G245S", "R248Q", "R273H", "R282W"]
+})
+lollipop(muts, {length: 393, title: "TP53"})
+
+## Oncoprint
+# Which patients carry a mutation in which gene?
+let muts = table({
+  gene: ["TP53", "TP53", "TP53", "KRAS", "KRAS", "EGFR", "PIK3CA"],
+  sample: ["S1", "S2", "S4", "S1", "S3", "S2", "S4"],
+  type: ["missense", "nonsense", "missense", "missense", "missense", "frameshift", "splice"]
+})
+oncoprint(muts)
+
+## Read depth and genes
+# Depth along a region, then the genes in it.
+let depth = table({
+  chrom: range(0, 100) |> map(|i| "chr1"),
+  pos: range(0, 100) |> map(|i| 1000 + i * 110),
+  coverage: range(0, 100) |> map(|i| 20 + 15 * sin(i / 8.0) + (if i > 55 and i < 70 { 25 } else { 0 }))
+})
+let genes = table({
+  chrom: ["chr1", "chr1", "chr1", "chr1"], start: [1000, 4000, 4500, 9000], end: [3000, 6000, 8000, 12000],
+  name: ["GENE1", "GENE2", "GENE3", "GENE4"], strand: ["+", "-", "+", "-"]
+})
+println(coverage_track(depth, {chromosome: "chr1", title: "Read depth"}))
+genome_track(genes, {title: "Genes"})
+
+## Copy number
+# Gains above 0.2 and losses below -0.2 are coloured.
+let segments = table({
+  chrom: ["chr1", "chr1", "chr2", "chr2", "chr3", "chr3"],
+  start: [1, 120000000, 1, 90000000, 1, 100000000],
+  end: [120000000, 248956422, 90000000, 242193529, 100000000, 198295559],
+  log2ratio: [0.45, 0.02, -0.6, 0.1, 0.0, 0.8]
+})
+cnv_plot(segments, {title: "Copy number"})
+
+## Circos plot
+# Chromosomes in a circle, with two rearrangements as ribbons.
+let genome = {
+  segments: table({chrom: ["chr1", "chr2", "chr3"], end: [248956422, 242193529, 198295559]}),
+  links: table({
+    source_chrom: ["chr1", "chr2"], source_start: [10000000, 50000000], source_end: [15000000, 56000000],
+    target_chrom: ["chr3", "chr1"], target_start: [90000000, 150000000], target_end: [96000000, 158000000]
+  })
+}
+circos(genome, {title: "Two rearrangements"})
+
+## Overlaps: Venn and UpSet
+# The same gene lists both ways. UpSet stays readable with many lists.
+let sets = {
+  ChIP: ["g1", "g2", "g3", "g4", "g5", "g6"],
+  RNA: ["g2", "g3", "g7", "g8"],
+  ATAC: ["g1", "g2", "g3", "g8", "g9"]
+}
+println(venn(sets, {title: "Venn diagram"}))
+upset_plot(sets, {title: "UpSet plot"})

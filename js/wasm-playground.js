@@ -656,6 +656,8 @@
       '})\n'
     }
   ];
+  // Plots and database queries (js/playground-examples.js).
+  EXAMPLES = EXAMPLES.concat(window.PlaygroundExamples || []);
 
   // Code that came from an example: replacing it loses nothing of the user's.
   var knownCode = {};
@@ -674,7 +676,8 @@
       if (ex.cat) {
         html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(ex.cat) + '</div>';
       } else {
-        html += '<button type="button" data-ex="' + i + '">' + escapeHtml(ex.name) + '</button>';
+        html += '<button type="button" data-ex="' + i + '">' + escapeHtml(ex.name)
+          + (ex.network ? '<span class="pg-ex-note"> \u00b7 needs the network</span>' : '') + '</button>';
       }
     }
     exList.innerHTML = html;
@@ -746,7 +749,7 @@
   }
 
   // ── First visit: what to do, where the output will go ──
-  var STARTERS = ['Hello DNA', 'GC Content Analysis', 'K-mer Counting', 'Descriptive Stats'];
+  var STARTERS = ['Hello DNA', 'K-mer Counting', 'Volcano and MA plots', 'A gene in NCBI and Ensembl'];
 
   function showWelcome() {
     if (output.firstChild) return;
