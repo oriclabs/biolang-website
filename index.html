@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>BioLang — A domain-specific language for bioinformatics</title>
-  <meta name="description" content="A domain-specific language (DSL) for bioinformatics with pipe-first syntax, native DNA types, 1000+ builtins, 21 bio API clients, and pure Rust performance.">
+  <meta name="description" content="A domain-specific language (DSL) for bioinformatics with pipe-first syntax, native DNA types, 1,300+ builtins, 21 bio API clients, and pure Rust performance.">
   <link rel="canonical" href="https://biolang.dev/">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
@@ -23,12 +23,12 @@
     <div class="max-w-6xl mx-auto px-6 py-14 md:py-20 relative">
       <div class="grid md:grid-cols-2 gap-12 items-center">
         <div>
-          <p class="text-sm text-slate-400 mb-4">Version 1.9.1</p>
+          <p class="text-sm text-slate-400 mb-4">Version 1.9.2</p>
           <h1 class="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
             A domain-specific language for bioinformatics
           </h1>
           <p class="text-lg text-slate-400 mb-8 leading-relaxed max-w-lg">
-            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1000+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, JavaScript, TypeScript, React Native, C#, F#, Go, Dart, Flutter or C</a>, or build it into any app as WebAssembly.
+            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1,300+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, JavaScript, TypeScript, React Native, C#, F#, Go, Dart, Flutter or C</a>, or build it into any app as WebAssembly.
           </p>
           <div class="flex flex-wrap gap-3">
             <a href="docs/getting-started/index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">
@@ -155,7 +155,7 @@ report</code></pre>
           <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
           <div>
             <span class="text-white font-medium">No import ceremony</span>
-            <span class="text-slate-400"> &mdash; DNA types, FASTA readers, GC content, k-mers, interval queries, and 1000+ functions are available immediately. No <code class="text-xs">pip install</code>, no <code class="text-xs">import</code> boilerplate.</span>
+            <span class="text-slate-400"> &mdash; DNA types, FASTA readers, GC content, k-mers, interval queries, and 1,300+ functions are available immediately. No <code class="text-xs">pip install</code>, no <code class="text-xs">import</code> boilerplate.</span>
           </div>
         </div>
         <div class="flex gap-3">
@@ -680,7 +680,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
           <div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-4">
             <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
           </div>
-          <h3 class="text-lg font-semibold text-white mb-2">1000+ Builtins</h3>
+          <h3 class="text-lg font-semibold text-white mb-2">1,300+ Builtins</h3>
           <p class="text-sm text-slate-400">Statistics, tables, matrices, file I/O (FASTA/FASTQ/VCF/BAM/BED/GFF), plotting, k-mers, alignment, motifs — all built in.</p>
         </div>
         <!-- Card 4 -->
@@ -882,7 +882,7 @@ Pipe trace
     <div class="max-w-4xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Try it in your browser</h2>
       <p class="text-slate-400 text-center mb-4">BioLang runs right here via WebAssembly. Click <strong class="text-violet-400">Run</strong> on any example below — no install needed.</p>
-      <p class="text-slate-500 text-center text-sm mb-10">First click downloads the runtime (~4 MB), then it's cached for the session. Every code block across the docs is interactive too.</p>
+      <p class="text-slate-500 text-center text-sm mb-10">First click downloads the runtime (about 6 MB), then it's cached for the session. Every code block across the docs is interactive too.</p>
       <div class="grid md:grid-cols-2 gap-6 overflow-hidden">
         <div class="min-w-0">
           <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">DNA Operations</h3>
@@ -1037,7 +1037,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
   <section class="py-12 border-y border-slate-800 bg-slate-900/20">
     <div class="max-w-4xl mx-auto px-6 flex flex-wrap justify-center gap-8 md:gap-16 text-center">
       <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">1000+</div>
+        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">1,300+</div>
         <div class="text-sm text-slate-500 mt-1">Built-in Functions</div>
       </div>
       <div>
@@ -1184,8 +1184,8 @@ print(pd.DataFrame(rows).describe())</code></pre>
       <h2 class="text-3xl font-bold text-white text-center mb-4">A workbench, not just a playground</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
         Editor, file tree, console, and plots &mdash; the same interpreter as the CLI, compiled to
-        WebAssembly. Open it in a browser with nothing installed, or run the desktop build when you
-        need the things a browser cannot do.
+        WebAssembly. Open it in a browser with nothing installed, or build the desktop app from
+        source when you need the things a browser cannot do.
       </p>
 
       <div class="grid md:grid-cols-2 gap-5 mb-8">
@@ -1203,8 +1203,8 @@ print(pd.DataFrame(rows).describe())</code></pre>
           <h3 class="text-lg font-bold text-white mb-2">Real files, real tools</h3>
           <p class="text-sm text-slate-400">
             The same workbench as a native app: your own filesystem, the <code class="text-violet-300">bl</code>
-            CLI, remote execution over SSH, and the APIs a browser cannot reach because they send no
-            CORS headers.
+            CLI, remote execution over SSH, and the few databases that refuse web pages, such as KEGG
+            and BioMart. Built from source for now.
           </p>
         </div>
       </div>
@@ -1230,7 +1230,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
           <span class="text-slate-200">bl repl</span>
         </div>
         <div class="text-cyan-400 text-sm mt-2">
-          BioLang v1.9.1 REPL — type :help for commands<br>
+          BioLang v1.9.2 REPL — type :help for commands<br>
           <span class="text-violet-400">bl&gt;</span> <span class="text-slate-200">dna"ATCG" |> gc_content()</span><br>
           <span class="text-green-400">0.5</span>
         </div>
