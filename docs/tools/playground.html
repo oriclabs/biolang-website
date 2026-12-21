@@ -60,11 +60,7 @@
             <tbody class="divide-y divide-slate-800">
               <tr>
                 <td class="py-3 px-4"><kbd class="px-2 py-1 bg-slate-800 rounded text-xs font-mono">Ctrl</kbd> + <kbd class="px-2 py-1 bg-slate-800 rounded text-xs font-mono">Enter</kbd></td>
-                <td class="py-3 px-4">Run current block</td>
-              </tr>
-              <tr>
-                <td class="py-3 px-4"><kbd class="px-2 py-1 bg-slate-800 rounded text-xs font-mono">Shift</kbd> + <kbd class="px-2 py-1 bg-slate-800 rounded text-xs font-mono">Ctrl</kbd> + <kbd class="px-2 py-1 bg-slate-800 rounded text-xs font-mono">Enter</kbd></td>
-                <td class="py-3 px-4">Run all above + this</td>
+                <td class="py-3 px-4">Run the code</td>
               </tr>
             </tbody>
           </table>
@@ -80,9 +76,23 @@
           Workbench stay available. The Run buttons on documentation pages still run on the page itself.
         </p>
 
+        <h2>Plots and databases</h2>
+        <p>
+          The Examples menu has plots from bar charts to Circos plots, some of them from the
+          <a href="https://learn.biolang.dev/">Learn</a> lessons on real data, and queries to live databases.
+        </p>
+        <p>
+          The database functions run here too, with no key: NCBI (Gene, PubMed, ClinVar, GEO), Ensembl, UniProt,
+          Gene Ontology, Reactome, STRING, gnomAD, GTEx, cBioPortal, Open Targets, PDB and UCSC.
+          The request goes from your browser straight to the database. BioMart, KEGG and COSMIC do not run here,
+          nor do the lists of nf-core pipelines and Galaxy tools: COSMIC needs a key, and the others do not let
+          web pages read their answers. Use them with the
+          <code>bl</code> command.
+        </p>
+
         <h2>Limitations</h2>
         <ul>
-          <li>File I/O reads via synchronous XHR (<code>__blFetch.sync</code>) — works for URLs only</li>
+          <li>Files are read from web addresses only, such as <code>read_csv("https://...")</code>, and the site must allow other pages to read them (CORS)</li>
           <li>No filesystem access (use the REPL for local files)</li>
           <li>Single-threaded — no parallel execution</li>
           <li>About 5 MB to download on the first visit (cached by the service worker)</li>

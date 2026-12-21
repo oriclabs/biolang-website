@@ -1,0 +1,44 @@
+# category: Plots: charts
+
+## Bar chart
+# How many of each base? A bar chart always starts at zero.
+let seq = dna"ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAA"
+let n = base_counts(seq)
+let counts = table({base: ["A", "C", "G", "T"], count: [n.A, n.C, n.G, n.T]})
+plot(counts, {type: "bar", x: "base", y: "count", title: "Bases in the start of TP53"})
+
+## Line chart with two groups
+# One line for each column named in `y`.
+let growth = table({
+  day: [1, 2, 3, 4, 5, 6],
+  control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3],
+  treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]
+})
+plot(growth, {type: "line", x: "day", y: ["control", "treated"], title: "Cell growth"})
+
+## Histogram
+# 500 read lengths around 150, in 25 bins.
+set_seed(1)
+let lengths = rnorm(500, 150, 12)
+println(f"mean {mean(lengths):.1f}, median {median(lengths):.1f}")
+histogram(lengths, {bins: 25, title: "Read lengths", xlabel: "Bases", ylabel: "Reads"})
+
+## Scatter plot with a fitted line
+# Two genes measured in the same samples. lm() fits the line.
+let genes = table({
+  a: [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4],
+  b: [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]
+})
+let line = lm(col(genes, "a"), col(genes, "b"))
+println(f"slope {line.slope:.2f}, R squared {line.r_squared:.3f}")
+layered_plot(genes, {
+  x: "a", y: "b", title: "Two genes that rise together",
+  layers: [{geom: "point", size: 3}, {geom: "abline", slope: line.slope, intercept: line.intercept}]
+})
+
+## One plot, four themes
+# The same histogram four ways. Print a plot to show more than one.
+let quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]
+["default", "minimal", "publication", "dark"] |> each(|theme| {
+  println(histogram(quality, {bins: 6, theme: theme, title: f"Theme: {theme}", xlabel: "Phred score", ylabel: "Reads"}))
+})

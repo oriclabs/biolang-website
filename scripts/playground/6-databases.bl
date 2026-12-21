@@ -1,0 +1,113 @@
+# category: Databases: live answers
+# network
+
+## A gene in NCBI and Ensembl
+# Asks the databases now, from your browser. No key is needed.
+let gene = ncbi_gene("BRCA1")
+println(f"{gene.symbol}: {gene.description}")
+println(gene.summary)
+
+let place = ensembl_symbol("homo_sapiens", "BRCA1")
+println(f"\nchr{place.chromosome}:{place.start}-{place.end} ({place.id})")
+
+## A protein in UniProt
+# TP53's entry, and where the protein's domains lie.
+let p = uniprot_entry("P04637")
+println(f"{p.name}, {p.sequence_length} amino acids")
+println(p.function)
+
+uniprot_features("P04637")
+  |> to_table()
+  |> filter(|f| f.type == "Region" or f.type == "DNA binding")
+  |> select("type", "location", "description")
+
+## Where is a gene active? (GTEx)
+# The six tissues with the most albumin RNA.
+let top = gtex_top_tissues("ALB", 6) |> to_table()
+let bars = table({
+  tissue: col(top, "tissue_id") |> map(|t| replace(t, "_", " ")),
+  tpm: col(top, "median") |> map(|m| log10(m + 1))
+})
+println(top |> select("tissue_id", "median"))
+plot(bars, {type: "bar", x: "tissue", y: "tpm", title: "ALB, log10(TPM + 1)", width: 900})
+
+## Who works with TP53? (STRING)
+# Partners of TP53, with a score from 0 to 1 for each link.
+let links = string_network(["TP53", "MDM2", "CDKN1A", "BAX", "ATM", "CHEK2"], 9606) |> to_table()
+println(links |> arrange("-score"))
+
+let terms = string_enrichment(["TP53", "MDM2", "CDKN1A", "BAX", "ATM", "CHEK2"], 9606)
+println("\nWhat they have in common:")
+terms |> to_table() |> filter(|t| t.category == "KEGG") |> arrange("fdr") |> select("description", "gene_count", "fdr") |> head(8)
+
+## Rare variants in a gene (gnomAD)
+# Every known PCSK9 variant, by how common it is.
+let gene = gnomad_gene("PCSK9")
+let variants = to_table(gene.variants)
+let seen = variants |> filter(|v| v.af != nil and v.af > 0)
+println(f"{nrow(variants)} variants, {nrow(seen)} with a frequency")
+println(f"{nrow(seen |> filter(|v| v.af < 0.001))} are rarer than 1 in 1,000")
+histogram(col(seen, "af") |> map(|f| log10(f)), {bins: 30, title: "PCSK9 variants in gnomAD", xlabel: "log10 allele frequency", ylabel: "Variants"})
+
+## What does a variant do? (Ensembl VEP)
+# The effect of one TP53 change on the protein, and its place in the older genome build.
+let effect = ensembl_vep("ENST00000269305.9:c.817C>T")[0]
+println(f"Most severe: {effect.most_severe_consequence}")
+println(effect.transcript_consequences |> to_table() |> head(5))
+
+let old = liftover("17", 7673803, 7673803, "GRCh38", "GRCh37")
+println(f"GRCh38 17:{old.input_start} is GRCh37 {old.mapped_chrom}:{old.mapped_start}")
+
+## Disease variants (ClinVar)
+# Up to ten pathogenic variants in the LDL receptor gene.
+clinvar_pathogenic("LDLR", 10) |> to_table() |> select("variation_name", "clinical_significance", "review_status")
+
+## Mutations in a cancer study (cBioPortal)
+# TP53 mutations in the TCGA breast cancer study, drawn along the protein.
+let muts = cbio_mutations("brca_tcga_pan_can_atlas_2018", "TP53") |> to_table()
+println(f"{nrow(muts)} mutations")
+let missense = muts |> filter(|m| m.mutation_type == "Missense_Mutation")
+let counted = missense |> count_by("protein_change")
+let spots = counted |> map(|r| {
+  position: int(regex_find(r.key, "[0-9]+")[0]), count: r.count,
+  label: if r.count >= 6 { replace(r.key, "p.", "") } else { "" }
+}) |> to_table()
+lollipop(spots, {length: 393, max_labels: 200, title: "TP53 in breast cancer"})
+
+## A protein structure (PDB)
+# Hemoglobin: the entry and its chains.
+let entry = pdb_entry("4HHB")
+println(entry.title)
+println(f"{entry.method}, {entry.resolution} angstroms")
+pdb_chains("4HHB") |> to_table() |> select("description", "chains", "polymer_type")
+
+## Drugs and diseases for a target (Open Targets)
+# EGFR's strongest disease links, and how many drugs act on it.
+let egfr = "ENSG00000146648"
+let drugs = ot_drugs(egfr) |> to_table()
+println(f"{len(unique(col(drugs, "name")))} drugs in {nrow(drugs)} drug and disease pairs")
+let links = ot_associations(egfr, 8) |> to_table()
+forest_plot(table({
+  label: col(links, "disease_name"), estimate: col(links, "score"),
+  lower: col(links, "score"), upper: col(links, "score")
+}), {title: "EGFR: association score", reference: 0})
+
+## Papers and citations (PubMed)
+# Find papers, read an abstract, make a reference.
+let found = pubmed_search("BRCA1 PARP inhibitor", 5)
+println(f"{found.count} papers. The first five: {found.ids}")
+println(pubmed_abstract(found.ids[0]))
+println(cite("10.1038/nature12373", "vancouver"))
+
+## Fetch a sequence and analyse it
+# TP53's messenger RNA from NCBI: its bases, and a plot of GC along it.
+let record = ncbi_fetch("NM_000546", "nucleotide")
+let lines = split(record, "\n")
+println(lines[0])
+let seq = lines |> filter(|l| !starts_with(l, ">")) |> join("")
+println(f"{len(seq)} bases, GC {gc_content(dna(seq)) * 100:.1f}%")
+let step = 50
+let windows = range(0, idiv(len(seq) - 200, step)) |> map(|i| {
+  start: i * step, gc: gc_content(dna(substr(seq, i * step, 200))) * 100
+}) |> to_table()
+plot(windows, {type: "line", x: "start", y: "gc", title: "GC% along TP53's mRNA, 200 bases at a time"})
