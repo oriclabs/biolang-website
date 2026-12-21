@@ -26,7 +26,7 @@
         <h1>BioLang from other languages</h1>
         <p>
           You can call BioLang from Python, R, JavaScript, TypeScript, C#, F#, Go, Dart and C, and in
-          phone apps from Flutter and React Native. Each SDK lets you call any BioLang builtin with
+          phone apps from Flutter, React Native and .NET MAUI. Each SDK lets you call any BioLang builtin with
           your own language's values, or run BioLang code in a session that keeps its variables and
           functions between calls.
         </p>
@@ -56,7 +56,7 @@ go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the rele
           Every SDK runs the same Rust engine that <code>bl run</code> runs, so a script gives the same
           answer whichever language starts it. Python and R compile the engine into their package. Go,
           .NET, Dart and React Native load it as a C library (<code>biolang.dll</code>, <code>libbiolang.so</code> or
-          <code>libbiolang.dylib</code>) through a C interface of eleven functions, which C programs
+          <code>libbiolang.dylib</code>) through a C interface of twelve functions, which C programs
           can also call directly. JavaScript runs the engine compiled to WebAssembly.
         </p>
         <p>
@@ -67,8 +67,8 @@ go get github.com/oriclabs/biolang/sdk/go # Go, with the C library from the rele
         </p>
         <p>
           The same <a href="../examples/sdk-validation.html">sample programs</a> are written in every language, and each
-          one's output is compared with Biopython's or Bioconductor's on Windows, Linux and macOS. A
-          React Native app runs 31 of them on iPhone and Android.
+          one's output is compared with Biopython's or Bioconductor's on Windows, Linux and macOS. Phone
+          apps in Flutter, React Native and .NET MAUI run 34 of them on iPhone and Android.
         </p>
         <p>
           The correctness suite also runs 14 bioinformatics tasks through the Python, R, .NET, Go and
@@ -175,7 +175,7 @@ Where they differ:
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4">Where the C library runs: Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library</td><td class="py-2 pr-4">Yes, from another goroutine</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">.NET</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon</td><td class="py-2 pr-4">C library, in the package</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">Windows, Linux, macOS, Android and iOS, with the engine fetched at build time</td><td class="py-2 pr-4">C library, fetched by the package</td><td class="py-2 pr-4">Yes, for a call on a background isolate</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases; the 14 tasks</td></tr>
-<tr class="border-b border-slate-900"><td class="py-2 pr-4"><a href="react-native.html">React Native</a></td><td class="py-2 pr-4">iPhone (iOS 15.1 or later) and Android (7.0 or later)</td><td class="py-2 pr-4">C library, fetched by the package</td><td class="py-2 pr-4">Yes, for a call made with an <code>Async</code> method</td><td class="py-2 pr-4">The app's own files; network yes</td><td class="py-2 pr-4">Shared cases; 31 samples on both systems</td></tr>
+<tr class="border-b border-slate-900"><td class="py-2 pr-4"><a href="react-native.html">React Native</a></td><td class="py-2 pr-4">iPhone (iOS 15.1 or later) and Android (7.0 or later)</td><td class="py-2 pr-4">C library, fetched by the package</td><td class="py-2 pr-4">Yes, for a call made with an <code>Async</code> method</td><td class="py-2 pr-4">The app's own files; network yes</td><td class="py-2 pr-4">Shared cases; 34 samples on both systems</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">Windows x64; Linux x64, arm64; macOS Intel, Apple silicon; Android arm64, armv7, x86_64; iOS</td><td class="py-2 pr-4">The library</td><td class="py-2 pr-4">Yes, from another thread</td><td class="py-2 pr-4">Yes</td><td class="py-2 pr-4">Shared cases</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">Node, and browsers (in a Worker)</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No: a call runs to the end; run it in a Worker to keep a page responsive</td><td class="py-2 pr-4">Node: yes. Browser: files you hand it; no file system</td><td class="py-2 pr-4">The sample programs; not in the shared cases yet</td></tr>
 <tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">Browsers and Node, or your own app</td><td class="py-2 pr-4">WebAssembly</td><td class="py-2 pr-4">No</td><td class="py-2 pr-4">Files you hand it</td><td class="py-2 pr-4">Not in the shared cases yet</td></tr>
@@ -211,7 +211,7 @@ reading and writing files and the bio APIs. The WebAssembly ones run a subset th
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">Dart values: lists, maps, <code>Dna</code>, <code>BlTable</code> (with <code>toRecords()</code>)</td><td class="py-2 pr-4">Every builtin as a method, such as <code>session.gcContent</code>; <code>call</code> by name; <code>eval</code> for any code</td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">C</td><td class="py-2 pr-4">All of them</td><td class="py-2 pr-4">JSON text in the wire format</td><td class="py-2 pr-4">Call and evaluate functions in <code>biolang.h</code></td></tr>
 <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4">The 1,084 in the WebAssembly build: no writing files, starting programs or bio API clients</td><td class="py-2 pr-4">JavaScript values and tables; a large value stays in the engine and is paged</td><td class="py-2 pr-4">Every builtin as a camelCase method, such as <code>bl.gcContent</code>; JavaScript functions BioLang can call; <code>biolang/expressions</code> to build code</td></tr>
-<tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">1,084 in the full build, 731 in the core build</td><td class="py-2 pr-4">JSON from <code>evaluate</code></td><td class="py-2 pr-4">Your own loader; <code>list_builtins()</code> says what a build has</td></tr>
+<tr><td class="py-2 pr-4">WebAssembly module</td><td class="py-2 pr-4">The npm package's full build has 1,084, this site's newer one 1,229; 731 in the core build</td><td class="py-2 pr-4">JSON from <code>evaluate</code></td><td class="py-2 pr-4">Your own loader; <code>list_builtins()</code> says what a build has</td></tr>
 </tbody>
 </table>
 </div>
@@ -244,7 +244,7 @@ Each guide has the full list of conversions under <em>Values</em>.
 
         <h2>Versions</h2>
         <p>
-          Every SDK carries the engine's version: <code>biolang</code> 1.9.1 holds engine 1.9.1, and the
+          Every SDK carries the engine's version: <code>biolang</code> 1.9.2 holds engine 1.9.2, and the
           Go module's tag for release <code>v1.x.y</code> is <code>sdk/go/v1.x.y</code>. A minor release (1.9) may add builtins
           and fix wrong results; a script that worked keeps working unless it relied on a result that
           was wrong. A major release (2.0) may change behaviour, and the changelog says how.

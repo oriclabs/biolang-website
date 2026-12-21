@@ -1,6 +1,6 @@
 // BioLang Playground — WASM-powered inline code execution for docs
 // Auto-adds Run buttons to all language-biolang code blocks
-// Lazy-loads WASM on first Run click (~4 MB), then cached for session
+// Lazy-loads WASM on first Run click (about 6 MB), then cached for session
 
 (function () {
   'use strict';
@@ -482,7 +482,7 @@
 
   // ── Warm the runtime on intent ──
   //
-  // The module is a ~3 MB download and it only starts when someone presses Run,
+  // The module is a download of about 6 MB and it only starts when someone presses Run,
   // so the whole wait lands after the click. Starting it when the pointer
   // reaches a runnable block, or the button takes focus, buys most of that time
   // back before the press.
@@ -640,7 +640,7 @@
     // Lazy-load WASM
     timingEl.textContent = '';
     outputEl.style.display = 'block';
-    resultEl.innerHTML = blBusyHtml('Downloading BioLang runtime (~3 MB, once per visit)...');
+    resultEl.innerHTML = blBusyHtml('Downloading BioLang runtime (about 6 MB, once per visit)...');
     var pre = outputEl.previousElementSibling || outputEl.parentNode.querySelector('pre');
     if (pre) pre.style.borderRadius = '8px 8px 0 0';
 
