@@ -154,7 +154,7 @@
   }
 
   function blHasUnavailableDataFile(code) {
-    var re = /\b(?:read_csv|csv|tsv|read_fasta|fasta|read_fastq|fastq|read_vcf|vcf|read_bed|bed|read_gff|gff)\s*\(\s*/g;
+    var re = /\b(?:csv|tsv|fasta|fastq|vcf|bed|gff|read_(?:csv|tsv|fasta|fastq|vcf|bed|gff|gtf|text|lines|json|gmt|genbank|structure|bigwig)|bigwig|bam|sam|count_lines|stream_lines|verify_checksum)\s*\(\s*/g;
     var match;
     while ((match = re.exec(code))) {
       var rest = code.slice(re.lastIndex);
@@ -488,7 +488,7 @@
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
     // Write operations are always CLI-only
-    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed)\b/.test(text)) return true;
+    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed|write_gff|write_genbank)\b/.test(text)) return true;
     if (/\btrim_quality\s*\(\s*["']/.test(text)) return true;
     if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
     if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
