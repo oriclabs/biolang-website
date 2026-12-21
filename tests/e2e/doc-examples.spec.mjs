@@ -77,7 +77,9 @@ for (const url of PAGES) {
     // The playground attaches buttons after fetching the builtin catalog. A page
     // with no runnable block never gets one, which is not a failure.
     const anyButton = page.locator(".bl-run-btn").first();
-    const hasButtons = await anyButton
+    // Only BioLang code gets a button, so without any there is nothing to wait for.
+    const hasCode = (await page.locator("code.language-biolang, code.language-bio").count()) > 0;
+    const hasButtons = hasCode && await anyButton
       .waitFor({ state: "attached", timeout: 20_000 })
       .then(() => true)
       .catch(() => false);
