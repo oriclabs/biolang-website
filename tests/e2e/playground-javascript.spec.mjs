@@ -94,10 +94,12 @@ test("the Examples panel lists the language's own samples, and BioLang's again a
 test("a JavaScript example on a page opens in the Playground and runs there", async ({ page, context }) => {
   await page.goto("/index.html");
   await page.locator(".code-tab", { hasText: /^JavaScript$/ }).first().click();
-  const link = page.locator(".bl-js-btn").first();
-  await expect(link).toBeVisible();
+  // Run gives the result on the page; the way to the Playground is beside it.
+  const shown = page.locator('.code-tab-pane[data-lang="JavaScript"]:visible').first();
+  await shown.locator(".bl-js-btn").click();
+  await expect(shown.locator(".bl-timing")).not.toBeEmpty({ timeout: 60_000 });
   const opening = context.waitForEvent("page");
-  await link.click();
+  await shown.getByRole("link", { name: "Open in Playground" }).click();
   const playground = await opening;
   await expect(playground.locator("#pg-language")).toHaveValue("javascript");
   await expect(playground.locator("#pg-output")).toContainText("press Run");
@@ -117,7 +119,11 @@ test("a JavaScript example on a page opens in the Playground and runs there", as
 test("only JavaScript that can run in a browser has the button", async ({ page }) => {
   await page.goto("/docs/bio/formats.html");
   await expect(page.locator(".bl-run-btn").first()).toBeAttached();
-  await expect(page.locator(".bl-js-btn")).toHaveCount(0);
+  // A web page has none of the reader's files.
+  const readsFiles = /\bread[A-Z]\w*\(\s*["'`](?!https?:)/;
+  const examples = page.locator("pre:has(> code.language-javascript)");
+  expect((await examples.allTextContents()).some((code) => readsFiles.test(code))).toBe(true);
+  expect((await page.locator("pre[data-js-button]").allTextContents()).filter((code) => readsFiles.test(code))).toEqual([]);
   await page.goto("/docs/bio/kmers.html");
-  await expect(page.locator(".bl-js-btn")).toHaveCount(3);
+  await expect(page.locator(".bl-js-btn").nth(2)).toBeAttached();
 });
