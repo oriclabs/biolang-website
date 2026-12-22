@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Benchmark notes — BioLang</title>
+  <meta name="description" content="Corrections to the BioLang benchmarks, and how the results changed between sets.">
+  <link rel="icon" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="."></div>
+  <main class="max-w-3xl mx-auto px-6 pt-20 pb-16">
+    <h1 class="text-3xl font-bold text-white mb-4">Benchmark notes</h1>
+    <p class="text-slate-400 mb-10">Corrections, and what changed between sets of results. The current results are on the <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">benchmarks page</a>.</p>
+
+    <h2 class="text-xl font-semibold text-white mb-3">Corrections, December 2026</h2>
+    <ul class="list-disc pl-5 space-y-3 text-slate-400 mb-10">
+      <li><strong class="text-slate-200">Translation.</strong> An earlier table said BioLang translated 1&nbsp;Mb 11.4&times; faster than BioPython. The test was not fair: BioLang&rsquo;s <code>translate()</code> stopped at the first stop codon, and BioPython translated the whole sequence. Both now translate all of it (<code>{to_stop: false}</code>), and the harness checks that the protein lengths agree.</li>
+      <li><strong class="text-slate-200">Reading the input.</strong> R and the Python suffix-array programs now read their input inside the timed part, as BioLang and the others already did.</li>
+      <li><strong class="text-slate-200">Viterbi decoding.</strong> While these workloads were being added, the test counted 91&nbsp;ms of building a string in BioLang as decoding time, which made a 4&times; gap look like 19&times;. It was corrected before the current table.</li>
+    </ul>
+
+    <h2 class="text-xl font-semibold text-white mb-3">The August 2026 set</h2>
+    <ul class="list-disc pl-5 space-y-3 text-slate-400">
+      <li>It ran bl 1.0.0 and 1.1.0 on a desktop with an Intel i9-12900K, so it cannot be compared directly with the current set. It is kept in <a href="https://github.com/oriclabs/biolang/tree/main/benchmarks/results/archive/2026-08" class="text-violet-400 hover:text-violet-300">results/archive/2026-08</a>.</li>
+      <li>BioLang&rsquo;s leads are smaller now: k-mer counting was 3.3x and is 2.0x.</li>
+      <li>Windows sets before August 2026 had about a second of extra time per task. It came from PowerShell&rsquo;s <code>Start-Process -Wait</code>; the runner now starts programs with <code>System.Diagnostics.Process</code>.</li>
+    </ul>
+  </main>
+  <div data-component="footer" data-base-path="."></div>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -24,13 +24,16 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Large data and memory</h1>
-        <p>
-          There are two ways to read a file. <code>read_fastq(path)</code> and the other
+        <p>There are two ways to read a file.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>read_fastq(path)</code> and the other
           <code>read_</code> functions give a table with every record, so the whole file has to fit in
-          memory. <code>fastq(path)</code>, <code>sam</code>, <code>bam</code>, <code>vcf</code> and
-          <code>bed</code> give a stream, which reads a record when you ask for it. A stream needs
-          about the same memory for a small file and a large one.
-        </p>
+          memory.</li>
+          <li><code>fastq(path)</code>, <code>sam</code>, <code>bam</code>, <code>vcf</code> and
+          <code>bed</code> give a stream, which reads a record when you ask for it.</li>
+          <li>A stream needs
+          about the same memory for a small file and a large one.</li>
+        </ul>
         <p>
           Use a table when the file is small next to your memory: a table often takes ten times the size
           of the file, and can take much more. Otherwise use a stream. This page describes BioLang 1.9.1
@@ -168,12 +171,14 @@ void main() {
         </p>
 
         <h2 id="memory">How much memory it takes</h2>
-        <p>
-          The most memory each program used, for files of 1,000,000 records: a FASTQ of 216 MB with
+        <p>The most memory each program used, for files of 1,000,000 records: a FASTQ of 216 MB with
           reads of 100 bases, the same reads aligned as a SAM of 244 MB and a BAM of 43 MB, a VCF of 41 MB
-          and a BED of 41 MB. The figures include the language itself; R on its own takes about
-          60 MB. Read in batches of 5,000:
-        </p>
+          and a BED of 41 MB.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The figures include the language itself; R on its own takes about
+          60 MB.</li>
+          <li>Read in batches of 5,000:</li>
+        </ul>
         <div class="not-prose overflow-x-auto my-6">
           <table class="w-full text-sm border-collapse">
             <thead><tr class="border-b border-slate-800 text-left"><th class="py-2 pr-4 font-semibold text-white">Format</th><th class="py-2 pr-4 font-semibold text-white">Python</th><th class="py-2 pr-4 font-semibold text-white">R</th><th class="py-2 pr-4 font-semibold text-white">JavaScript</th><th class="py-2 pr-4 font-semibold text-white">Go</th><th class="py-2 pr-4 font-semibold text-white">C#</th><th class="py-2 pr-4 font-semibold text-white">Dart</th></tr></thead>
@@ -220,13 +225,15 @@ void main() {
             </tbody>
           </table>
         </div>
-        <p>
-          To stay clear of them, give BioLang the path and not the data, and bring back only the
-          result. The engine then holds the sequence, at one byte a base, and your program holds a
-          number. With an index beside the file, the readers can also
-          <a href="../bio/formats.html#regions">read one region</a> and leave out the rest, though not in JavaScript.
-          <a href="../bio/formats.html#sdk-formats">Which formats each SDK reads</a> is on the formats page.
-        </p>
+        <p>To stay clear of them, give BioLang the path and not the data, and bring back only the
+          result.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The engine then holds the sequence, at one byte a base, and your program holds a
+          number.</li>
+          <li>With an index beside the file, the readers can also
+          <a href="../bio/formats.html#regions">read one region</a> and leave out the rest, though not in JavaScript.</li>
+          <li><a href="../bio/formats.html#sdk-formats">Which formats each SDK reads</a> is on the formats page.</li>
+        </ul>
 
         <h2 id="compare">Biopython and Bioconductor</h2>
         <p>
@@ -247,11 +254,10 @@ void main() {
           </table>
         </div>
         <p>
-          Most of Bioconductor's figure is its packages: before any data is read, loading Rsamtools takes
-          390 MB, ShortRead 780 MB and VariantAnnotation 900 MB. The data itself it holds compactly. A
-          million alignments with every field came to 930 MB in all, where BioLang's
-          <code>read_bam</code> table takes 3 GB. If you need all the reads in memory at once,
-          Bioconductor is the better choice.
+          If you need all the reads in memory at once, Bioconductor is the better choice: a million
+          alignments with every field took 930 MB in all, where BioLang's <code>read_bam</code> table
+          takes 3 GB. Most of Bioconductor's figure is its packages, 390 MB for Rsamtools, 780 MB for
+          ShortRead and 900 MB for VariantAnnotation before any data is read.
         </p>
 
         <h2 id="errors">When memory runs out</h2>

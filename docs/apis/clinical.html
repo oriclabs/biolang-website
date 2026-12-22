@@ -23,13 +23,15 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Clinical and population data</h1>
-        <p>
-          Six clients cover variant interpretation, population allele frequencies, tissue
+        <p>Six clients cover variant interpretation, population allele frequencies, tissue
           expression and cancer cohorts: ClinVar, gnomAD, GTEx, GEO, cBioPortal and Open
-          Targets. All are global functions, need no API key, and return a Record or a List
-          of Records. Each section lists the fields a call returns and what it leaves out;
-          several calls return only the first page the service sends.
-        </p>
+          Targets.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>All are global functions, need no API key, and return a Record or a List
+          of Records.</li>
+          <li>Each section lists the fields a call returns and what it leaves out;
+          several calls return only the first page the service sends.</li>
+        </ul>
         <p>
           Every client retries a busy service, and answers to plain lookups are kept in the disk
           cache described in the <a href="index.html" class="text-violet-400 hover:text-violet-300">overview</a> (gnomAD and Open
@@ -87,20 +89,22 @@ clinvar_pathogenic("BRCA1", 20)
   |> filter(|p| contains(lower(p.clinical_significance), "pathogenic"))
   |> filter(|p| not contains(p.clinical_significance, "Conflicting"))
   |> each(|p| println(p.uid, p.clinical_significance, p.variation_name))</code></pre>
-        <p>
-          <code>variation_name</code> is ClinVar's own name for the variant, usually an HGVS
-          expression; there are no separate chromosome, position or allele fields.
-          <code>clinical_significance</code> and <code>review_status</code> come from the
+        <p><code>variation_name</code> is ClinVar's own name for the variant, usually an HGVS
+          expression; there are no separate chromosome, position or allele fields.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>clinical_significance</code> and <code>review_status</code> come from the
           germline classification when the record has one, otherwise from the clinical
-          impact or oncogenicity classification. <code>conditions</code> has one entry per
+          impact or oncogenicity classification.</li>
+          <li><code>conditions</code> has one entry per
           submitted condition and repeats names (variation 15333 lists
-          &ldquo;Hb SS disease&rdquo; three times), so pass it through <code>unique()</code>.
-          <code>accessions</code> are RCV accessions. <code>gene</code> is the first gene
+          &ldquo;Hb SS disease&rdquo; three times), so pass it through <code>unique()</code>.</li>
+          <li><code>accessions</code> are RCV accessions.</li>
+          <li><code>gene</code> is the first gene
           ClinVar lists and can be an empty string, as it is for some duplications and
-          deletions.
-          The functions return ClinVar's first <code>max</code> hits in its own order; they
-          do not sort by significance.
-        </p>
+          deletions.</li>
+          <li>The functions return ClinVar's first <code>max</code> hits in its own order; they
+          do not sort by significance.</li>
+        </ul>
         <p>
           <code>clinvar_pathogenic</code> searches with ClinVar's own classification
           filter, so every row is Pathogenic, Likely pathogenic or the two combined. It is
@@ -153,43 +157,52 @@ gnomad_populations("1-55051215-G-GA")
   |> sort_by(|p| p.af)
   |> reverse()
   |> each(|p| println(p.population, p.ac, p.an, p.af))</code></pre>
-        <p>
-          <code>ac</code>, <code>an</code>, <code>af</code> and <code>n_homozygotes</code>
+        <p><code>ac</code>, <code>an</code>, <code>af</code> and <code>n_homozygotes</code>
           are the exome counts when the variant has an exome allele count above zero, and
-          the genome counts otherwise. A variant called in exomes only, with no carrier
-          left after filtering, keeps its exome <code>an</code> with <code>ac</code> 0.
-          They are never the two combined.
-          <code>gnomad_populations</code> does the opposite and reads the genome
+          the genome counts otherwise.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A variant called in exomes only, with no carrier
+          left after filtering, keeps its exome <code>an</code> with <code>ac</code> 0.</li>
+          <li>They are never the two combined.</li>
+          <li><code>gnomad_populations</code> does the opposite and reads the genome
           populations when the variant has genome data, so its rows do not add up to the
-          counts <code>gnomad_variant</code> gives for the same variant. It returns every
+          counts <code>gnomad_variant</code> gives for the same variant.</li>
+          <li>It returns every
           group gnomAD lists, including per-sex rows such as <code>afr_XX</code> and
           sub-cohorts such as <code>1kg:ceu</code> (112 rows for the example above), and
-          computes <code>af</code> as <code>ac / an</code>.
-        </p>
-        <p>
-          <code>consequence</code> and <code>lof</code> are those of the canonical
+          computes <code>af</code> as <code>ac / an</code>.</li>
+        </ul>
+        <p><code>consequence</code> and <code>lof</code> are those of the canonical
           transcript; <code>lof</code> is an empty string unless gnomAD has a
-          loss-of-function call. <code>gene</code> is the symbol of the canonical transcript's gene, for
+          loss-of-function call.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>gene</code> is the symbol of the canonical transcript's gene, for
           <code>gnomad_variant</code> and for the variants inside a
-          <code>gnomad_gene</code> result alike. <code>gnomad_gene</code> returns every variant in one call
+          <code>gnomad_gene</code> result alike.</li>
+          <li><code>gnomad_gene</code> returns every variant in one call
           (4,544 for PCSK9) and looks the gene up on GRCh38 only, so it fails with
           &ldquo;gene not found&rdquo; for a GRCh37 dataset such as
-          <code>"gnomad_r2_1"</code>. In a gene result, a variant with no exome allele
+          <code>"gnomad_r2_1"</code>.</li>
+          <li>In a gene result, a variant with no exome allele
           count and no genome data has <code>ac</code>, <code>an</code> and <code>af</code>
           of 0 (1,360 of the PCSK9 variants), so filter on <code>an &gt; 0</code> before
-          reading frequencies.
-        </p>
+          reading frequencies.</li>
+        </ul>
 
         <h2 id="gtex">GTEx</h2>
-        <p>
-          Tissue expression and eQTLs from the GTEx Portal. Every call uses dataset
-          <code>gtex_v8</code>; there is no argument to choose another release. GTEx
+        <p>Tissue expression and eQTLs from the GTEx Portal.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Every call uses dataset
+          <code>gtex_v8</code>; there is no argument to choose another release.</li>
+          <li>GTEx
           indexes genes by the versioned GENCODE ID that release uses, such as
-          <code>ENSG00000141510.16</code> for TP53. <code>gtex_expression</code> and <code>gtex_top_tissues</code> also take a
+          <code>ENSG00000141510.16</code> for TP53.</li>
+          <li><code>gtex_expression</code> and <code>gtex_top_tissues</code> also take a
           gene symbol or an unversioned Ensembl ID and looks the versioned ID up first; a
-          name GTEx does not know is an error. The eQTL functions still need the versioned
-          ID.
-        </p>
+          name GTEx does not know is an error.</li>
+          <li>The eQTL functions still need the versioned
+          ID.</li>
+        </ul>
         <div class="not-prose overflow-x-auto mb-8">
           <table class="w-full text-sm text-left">
             <thead class="text-violet-400 border-b border-slate-700">
@@ -229,15 +242,17 @@ eqtls
   |> sort_by(|e| e.p_value)
   |> take(5)
   |> each(|e| println(e.rs_id, e.variant_id, e.nes, e.p_value))</code></pre>
-        <p>
-          <code>gtex_eqtls</code> returns the first 250 rows the service sends and does not
-          fetch further pages, so a gene with more significant eQTLs is cut off at 250.
-          <code>q_value</code> is always nil because GTEx does not send one, and
-          <code>p_value</code> is nil for a row that has none. <code>nes</code> is the
-          normalized effect size. The tissue argument is a <code>tissue_id</code> from
+        <p><code>gtex_eqtls</code> returns the first 250 rows the service sends and does not
+          fetch further pages, so a gene with more significant eQTLs is cut off at 250.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>q_value</code> is always nil because GTEx does not send one, and
+          <code>p_value</code> is nil for a row that has none.</li>
+          <li><code>nes</code> is the
+          normalized effect size.</li>
+          <li>The tissue argument is a <code>tissue_id</code> from
           <code>gtex_tissues()</code>, such as <code>Whole_Blood</code>; any other spelling
-          fails with HTTP 422.
-        </p>
+          fails with HTTP 422.</li>
+        </ul>
 
         <h2 id="geo">GEO</h2>
         <p>
@@ -282,20 +297,24 @@ sleep(400)
 
 # Its first three samples
 geo_samples("GSE2553", 3) |> each(|s| println(s.accession, s.title))</code></pre>
-        <p>
-          In a sample record <code>characteristics</code> is always an empty list, and
+        <p>In a sample record <code>characteristics</code> is always an empty list, and
           <code>source</code> holds the sample's summary text (for GSM48757,
           &ldquo;Malignant Fibrous Histiocytoma (channel 1) Pooled sarcoma cell lines
-          (channel 2)&rdquo;), not a source-name field. The Entrez summaries these functions
-          read do not carry per-channel characteristics. <code>geo_samples</code> returns
-          the first <code>max</code> samples only: GSE2553 has 181 and the default gives 50.
-          <code>platform</code> is one <code>GPL</code> accession, or several joined with
-          <code>;</code>. <code>geo_search</code> sends the query as written and adds no entry-type
+          (channel 2)&rdquo;), not a source-name field.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The Entrez summaries these functions
+          read do not carry per-channel characteristics.</li>
+          <li><code>geo_samples</code> returns
+          the first <code>max</code> samples only: GSE2553 has 181 and the default gives 50.</li>
+          <li><code>platform</code> is one <code>GPL</code> accession, or several joined with
+          <code>;</code>.</li>
+          <li><code>geo_search</code> sends the query as written and adds no entry-type
           filter; add <code>AND gse[Entry Type]</code> to the query to be sure of series
-          only. The GEO
+          only.</li>
+          <li>The GEO
           endpoint is set with <code>BIOLANG_NCBI_EUTILS_URL</code> or the
-          <code>ncbi_eutils</code> key in <code>apis.yaml</code>, the same setting ClinVar uses.
-        </p>
+          <code>ncbi_eutils</code> key in <code>apis.yaml</code>, the same setting ClinVar uses.</li>
+        </ul>
 
         <h2 id="cbioportal">cBioPortal</h2>
         <p>
@@ -343,25 +362,28 @@ println(first_mut.sample_id, first_mut.protein_change, first_mut.mutation_type)
 
 # How many are missense?
 println(muts |> filter(|m| m.mutation_type == "Missense_Mutation") |> len(), "missense")</code></pre>
-        <p>
-          <code>cbio_studies()</code> without a keyword returns the first 50 studies by ID,
-          not the whole catalogue; pass a keyword to narrow it.
-          <code>cbio_mutations</code> assumes the study's mutation profile is named
+        <p><code>cbio_studies()</code> without a keyword returns the first 50 studies by ID,
+          not the whole catalogue; pass a keyword to narrow it.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>cbio_mutations</code> assumes the study's mutation profile is named
           <code>{study_id}_mutations</code> and its sample list
-          <code>{study_id}_all</code>. That holds for most public studies; where it does
-          not, the call fails with HTTP 404. It returns at most 500 rows and does not fetch
-          more, so a frequently mutated gene in a large study is truncated.
-          <code>mutation_type</code> and <code>variant_classification</code> hold the same
-          value.
-        </p>
-        <p>
-          <code>cbio_clinical</code> returns sample-level attributes in long form, one row
-          per sample and attribute, with every <code>value</code> a Str. It stops at the
+          <code>{study_id}_all</code>.</li>
+          <li>That holds for most public studies; where it does
+          not, the call fails with HTTP 404.</li>
+          <li>It returns at most 500 rows and does not fetch
+          more, so a frequently mutated gene in a large study is truncated.</li>
+          <li><code>mutation_type</code> and <code>variant_classification</code> hold the same
+          value.</li>
+        </ul>
+        <p><code>cbio_clinical</code> returns sample-level attributes in long form, one row
+          per sample and attribute, with every <code>value</code> a Str.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>It stops at the
           first 500 rows, which for a study the size of <code>brca_tcga</code> covers only
-          some samples; patient-level attributes such as survival are not returned.
-          <code>cbio_expression</code> reads the <code>{study_id}_rna_seq_v2_mrna</code>
-          profile and fails for a study that has no profile of that name.
-        </p>
+          some samples; patient-level attributes such as survival are not returned.</li>
+          <li><code>cbio_expression</code> reads the <code>{study_id}_rna_seq_v2_mrna</code>
+          profile and fails for a study that has no profile of that name.</li>
+        </ul>
 
         <h2 id="opentargets">Open Targets</h2>
         <p>
@@ -411,29 +433,32 @@ ot_drugs("ENSG00000146648")
   |> map(|d| d.name)
   |> unique()
   |> println()</code></pre>
-        <p>
-          <code>ot_drugs</code> gives one row per drug and indication, so a drug tried in
+        <p><code>ot_drugs</code> gives one row per drug and indication, so a drug tried in
           many diseases appears many times (1,489 rows for 82 drugs against EGFR); use
-          <code>unique()</code> on <code>name</code> or <code>id</code> to count drugs.
-          <code>max_stage</code> is the stage name the service reports for the drug, such as
+          <code>unique()</code> on <code>name</code> or <code>id</code> to count drugs.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>max_stage</code> is the stage name the service reports for the drug, such as
           <code>PHASE_1</code>, <code>PHASE_2_3</code>, <code>APPROVAL</code>,
-          <code>WITHDRAWAL</code> or <code>UNKNOWN</code>. It describes the drug, not the
-          row's indication, and is the same on every row of a drug.
-          <code>max_phase</code> is a number BioLang derives from it: 4 for
+          <code>WITHDRAWAL</code> or <code>UNKNOWN</code>.</li>
+          <li>It describes the drug, not the
+          row's indication, and is the same on every row of a drug.</li>
+          <li><code>max_phase</code> is a number BioLang derives from it: 4 for
           <code>APPROVAL</code> and <code>PHASE_4</code>, 3 for <code>PHASE_3</code> and
           <code>PHASE_2_3</code>, 2 for <code>PHASE_2</code> and <code>PHASE_1_2</code>, 1
-          for <code>PHASE_1</code>, and 0 for anything else. A withdrawn drug therefore has
-          <code>max_phase</code> 0 even if it was once approved.
-        </p>
-        <p>
-          <code>datatypes_score</code> is the score of the first data type the service
-          lists for the association, not a summary across data types. In
+          for <code>PHASE_1</code>, and 0 for anything else.</li>
+          <li>A withdrawn drug therefore has
+          <code>max_phase</code> 0 even if it was once approved.</li>
+        </ul>
+        <p><code>datatypes_score</code> is the score of the first data type the service
+          lists for the association, not a summary across data types.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>In
           <code>ot_safety</code>, each effect is a direction such as
           <code>Inhibition/Decrease/Downregulation</code>, followed by the dosing in
-          parentheses when there is one; <code>effects</code> can be empty.
-          <code>ot_target</code> with an ID the service does not know, including a gene
-          symbol, is an error that says so.
-        </p>
+          parentheses when there is one; <code>effects</code> can be empty.</li>
+          <li><code>ot_target</code> with an ID the service does not know, including a gene
+          symbol, is an error that says so.</li>
+        </ul>
       </article>
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">
         <a href="others.html" class="text-violet-400 hover:text-violet-300">&larr; Other API Clients</a>

@@ -13,16 +13,16 @@
     *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
     :root{
       --bg:#080c14;--p1:#0d1117;--p2:#151b2b;--p3:#1a2233;
-      --b:#1e293b;--bf:#7c3aed;
-      --acc:#a78bfa;--cy:#22d3ee;--gn:#34d399;--am:#fbbf24;--rd:#f87171;--or:#fb923c;--pk:#f472b6;
-      --tx:#e2e8f0;--dm:#8b98ad;--mt:#334155;--ft:#7d8aa0;
+      --b:#334155;--bf:#c4b5fd;
+      --acc:#c4b5fd;--cy:#22d3ee;--gn:#34d399;--am:#fbbf24;--rd:#fca5a5;--or:#fb923c;--pk:#f472b6;
+      --tx:#e2e8f0;--dm:#c5ccd6;--mt:#334155;--ft:#b0b9c6;
       --f:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
     html:not(.dark){
       --bg:#f1f5f9;--p1:#fff;--p2:#f8fafc;--p3:#f1f5f9;
-      --b:#e2e8f0;--bf:#7c3aed;
-      --acc:#7c3aed;--cy:#0e7490;--gn:#047857;--am:#b45309;--rd:#b91c1c;--or:#c2410c;--pk:#be185d;
-      --tx:#1e293b;--dm:#475569;--mt:#cbd5e1;--ft:#5b6b82;
+      --b:#cbd5e1;--bf:#43308f;
+      --acc:#43308f;--cy:#0b4f62;--gn:#04543d;--am:#713404;--rd:#8c1f2f;--or:#7f2a0a;--pk:#881344;
+      --tx:#1e293b;--dm:#38424c;--mt:#cbd5e1;--ft:#464f58;
     }
     html,body{height:100%;font-family:var(--f);background:var(--bg);color:var(--tx);overflow:hidden;font-size:12px;line-height:1.5}
     ::selection{background:rgba(124,58,237,.3)}
@@ -64,7 +64,7 @@
     .search-bar .filter{padding:4px 10px;border-radius:4px;border:1px solid var(--b);background:var(--p2);color:var(--dm);cursor:pointer}
     .search-bar .filter:hover{border-color:var(--acc);color:var(--tx)}
     .search-bar .filter.on{background:rgba(124,58,237,.15);color:var(--acc);border-color:var(--acc)}
-    .search-btn{padding:4px 14px;border-radius:4px;border:none;background:#7c3aed;color:#fff;cursor:pointer;font-weight:600}
+    .search-btn{padding:4px 14px;border-radius:4px;border:none;background:#43308f;color:#fff;cursor:pointer;font-weight:600}
     .search-btn:hover{opacity:.9}
 
     /* ── Results list ── */
@@ -542,34 +542,53 @@ let ncbiDb = "nuccore";
 let ncbiResults = [];
 let ncbiSelected = -1;
 
+// Only the newest search of a panel may show its results: an earlier one can
+// answer later.
+const searches = {};
+const newSearch = panel => { const id = searches[panel] = (searches[panel] || 0) + 1; $(panel + "-detail").classList.add("hidden"); return () => searches[panel] === id; };
+
 // DB filter buttons
 document.querySelectorAll("#panel-ncbi .filter").forEach(btn => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#panel-ncbi .filter").forEach(b => b.classList.remove("on"));
     btn.classList.add("on");
+    if (ncbiDb === btn.dataset.db) return;
     ncbiDb = btn.dataset.db;
+    // What is listed came from the other database.
+    newSearch("ncbi");
+    ncbiResults = [];
+    ncbiSelected = -1;
+    $("ncbi-count").textContent = 0;
+    $("ncbi-result-count").textContent = "";
+    $("ncbi-results").innerHTML = '<div class="result-empty">Press Enter to search ' + esc(ncbiDb) + '</div>';
   });
 });
 
 async function ncbiSearch(query) {
   if (!query) return;
-  $("ncbi-results").innerHTML = '<div class="result-loading">Searching NCBI ' + ncbiDb + '...</div>';
+  const current = newSearch("ncbi");
+  const db = ncbiDb;
+  ncbiSelected = -1;
+  $("ncbi-results").innerHTML = '<div class="result-loading">Searching NCBI ' + db + '...</div>';
   try {
     // E-utilities esearch
-    const searchUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=" + ncbiDb + "&term=" + encodeURIComponent(query) + "&retmax=25&retmode=json";
+    const searchUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=" + db + "&term=" + encodeURIComponent(query) + "&retmax=25&retmode=json&sort=relevance";
     const searchRes = await fetch(searchUrl).then(r => r.json());
+    if (!current()) return;
     const ids = searchRes.esearchresult?.idlist || [];
     $("ncbi-count").textContent = searchRes.esearchresult?.count || 0;
     $("ncbi-result-count").textContent = ids.length + " of " + (searchRes.esearchresult?.count || 0) + " results";
     if (!ids.length) { $("ncbi-results").innerHTML = '<div class="result-empty">No results found</div>'; return; }
 
     // esummary for details
-    const sumUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=" + ncbiDb + "&id=" + ids.join(",") + "&retmode=json";
+    const sumUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=" + db + "&id=" + ids.join(",") + "&retmode=json";
     const sumRes = await fetch(sumUrl).then(r => r.json());
-    ncbiResults = ids.map(id => ({ id, ...sumRes.result?.[id] })).filter(r => r.uid);
+    if (!current()) return;
+    ncbiResults = ids.map(id => ({ id, ...sumRes.result?.[id], db })).filter(r => r.uid);
 
     renderNcbiResults();
   } catch (e) {
+    if (!current()) return;
     $("ncbi-results").innerHTML = '<div class="result-empty">Error: ' + esc(String(e)) + '</div>';
   }
 }
@@ -585,7 +604,7 @@ function renderNcbiResults() {
       '<div class="result-tags">' +
         (org ? '<span class="result-tag org">' + esc(org) + '</span>' : '') +
         (len ? '<span class="result-tag type">' + esc(String(len)) + ' bp</span>' : '') +
-        '<span class="result-tag">' + ncbiDb + '</span>' +
+        '<span class="result-tag">' + r.db + '</span>' +
       '</div></div>';
   }).join("");
   $("ncbi-results").querySelectorAll(".result-item").forEach(el => {
@@ -598,30 +617,38 @@ async function showNcbiDetail(idx) {
   renderNcbiResults();
   const r = ncbiResults[idx];
   const det = $("ncbi-detail");
+  const hasSequence = r.db === "nuccore" || r.db === "protein";
   det.classList.remove("hidden");
   det.innerHTML = '<div class="detail-header"><span class="detail-title">' + esc(r.accessionversion || r.uid) + '</span><button class="detail-close" onclick="this.closest(\'.detail\').classList.add(\'hidden\')">&times;</button></div>' +
     '<div class="detail-actions">' +
       '<button class="detail-btn primary" id="ncbi-send-editor">📝 Send to Editor</button>' +
-      '<button class="detail-btn" id="ncbi-fetch-fasta">🧬 Fetch FASTA</button>' +
+      (hasSequence ? '<button class="detail-btn" id="ncbi-fetch-fasta">🧬 Fetch FASTA</button>' : '') +
       '<button class="detail-btn" id="ncbi-copy-acc">📋 Copy Accession</button>' +
     '</div>' +
     '<div class="detail-scroll">' +
       detailSection("Title", r.title || r.description || "") +
       detailSection("Accession", r.accessionversion || r.caption || r.uid) +
-      detailSection("Organism", r.organism?.scientificname || r.source || "N/A") +
-      detailSection("Length", r.slen || r.length || "N/A") +
-      detailSection("Update", r.updatedate || "N/A") +
+      (r.db === "gene" ? detailSection("Symbol", r.name) : "") +
+      (r.db === "pubmed"
+        ? detailSection("Journal", r.fulljournalname || r.source || "N/A") + detailSection("Published", r.pubdate || "N/A")
+        : detailSection("Organism", r.organism?.scientificname || r.organism || "N/A")) +
+      (hasSequence ? detailSection("Length", r.slen || "N/A") + detailSection("Update", r.updatedate || "N/A") : "") +
+      (r.summary ? detailSection("Summary", r.summary) : "") +
       detailSection("UID", r.uid) +
     '</div>';
 
   $("ncbi-send-editor")?.addEventListener("click", () => {
     const acc = r.accessionversion || r.uid;
-    appendEditorCode('# NCBI: ' + acc + '\nlet seq = ncbi_sequence("' + acc + '")\nprintln(seq)\n');
+    appendEditorCode('# NCBI: ' + acc + '\n' + (
+      r.db === "gene" ? 'let gene = ncbi_summary("' + r.uid + '", "gene")\nprintln(gene)\n'
+      : r.db === "pubmed" ? 'let abstract = pubmed_abstract("' + r.uid + '")\nprintln(abstract)\n'
+      : r.db === "protein" ? 'let seq = ncbi_fetch("' + acc + '", "protein")\nprintln(seq)\n'
+      : 'let seq = ncbi_sequence("' + acc + '")\nprintln(seq)\n'));
     switchTab("editor");
   });
   $("ncbi-fetch-fasta")?.addEventListener("click", async () => {
     try {
-      const url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=" + ncbiDb + "&id=" + r.uid + "&rettype=fasta&retmode=text";
+      const url = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=" + r.db + "&id=" + r.uid + "&rettype=fasta&retmode=text";
       const text = await fetch(url).then(r => r.text());
       const name = (r.accessionversion || r.uid) + ".fasta";
       localFiles.set(name, text);
@@ -652,6 +679,7 @@ $("uniprot-organism").addEventListener("click", function() { uniprotHuman = !uni
 
 async function uniprotSearch(query) {
   if (!query) return;
+  const current = newSearch("uniprot");
   $("uniprot-results").innerHTML = '<div class="result-loading">Searching UniProt...</div>';
   try {
     let q = query;
@@ -659,6 +687,7 @@ async function uniprotSearch(query) {
     if (uniprotHuman) q += " AND organism_id:9606";
     const url = "https://rest.uniprot.org/uniprotkb/search?query=" + encodeURIComponent(q) + "&size=25&format=json&fields=accession,id,protein_name,organism_name,length,gene_names";
     const res = await fetch(url).then(r => r.json());
+    if (!current()) return;
     uniprotResults = res.results || [];
     $("uniprot-count").textContent = uniprotResults.length;
     $("uniprot-result-count").textContent = uniprotResults.length + " results";
@@ -680,6 +709,7 @@ async function uniprotSearch(query) {
       el.addEventListener("click", () => showUniprotDetail(parseInt(el.dataset.idx)));
     });
   } catch (e) {
+    if (!current()) return;
     $("uniprot-results").innerHTML = '<div class="result-empty">Error: ' + esc(String(e)) + '</div>';
   }
 }
@@ -701,7 +731,7 @@ async function showUniprotDetail(idx) {
       detailSection("Organism", r.organism?.scientificName || "N/A") +
       detailSection("Length", (r.sequence?.length || "N/A") + " aa") +
       detailSection("Accession", r.primaryAccession) +
-      (r.sequence?.value ? detailSection("Sequence", '<span class="seq">' + esc(r.sequence.value) + '</span>') : '') +
+      (r.sequence?.value ? detailSection("Sequence", r.sequence.value, "seq") : '') +
     '</div>';
 
   $("uni-send")?.addEventListener("click", () => {
@@ -730,6 +760,7 @@ let pdbResults = [];
 
 async function pdbSearch(query) {
   if (!query) return;
+  const current = newSearch("pdb");
   $("pdb-results").innerHTML = '<div class="result-loading">Searching PDB...</div>';
   try {
     const body = {
@@ -739,6 +770,7 @@ async function pdbSearch(query) {
     const res = await fetch("https://search.rcsb.org/rcsbsearch/v2/query", {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
     }).then(r => r.json());
+    if (!current()) return;
     const ids = (res.result_set || []).map(r => r.identifier);
     $("pdb-count").textContent = res.total_count || 0;
     $("pdb-result-count").textContent = ids.length + " of " + (res.total_count || 0) + " results";
@@ -751,6 +783,7 @@ async function pdbSearch(query) {
         return { id, title: d.struct?.title || "", method: d.exptl?.[0]?.method || "", resolution: d.rcsb_entry_info?.resolution_combined?.[0] || null, organism: d.rcsb_entry_info?.organism_scientific_name || "" };
       } catch { return { id, title: "", method: "", resolution: null }; }
     }));
+    if (!current()) return;
     pdbResults = summaries;
 
     $("pdb-results").innerHTML = pdbResults.map((r, i) => {
@@ -765,6 +798,7 @@ async function pdbSearch(query) {
       el.addEventListener("click", () => showPdbDetail(parseInt(el.dataset.idx)));
     });
   } catch (e) {
+    if (!current()) return;
     $("pdb-results").innerHTML = '<div class="result-empty">Error: ' + esc(String(e)) + '</div>';
   }
 }
@@ -1203,8 +1237,9 @@ $("btn-theme").addEventListener("click", () => {
 });
 
 function truncate(s, n) { return s.length > n ? s.substring(0, n) + "…" : s; }
-function detailSection(label, val) {
-  return '<div class="detail-section"><div class="detail-label">' + esc(label) + '</div><div class="detail-value">' + (val.startsWith("<") ? val : esc(val)) + '</div></div>';
+// The value is shown as text, whatever a database puts in it.
+function detailSection(label, val, className) {
+  return '<div class="detail-section"><div class="detail-label">' + esc(label) + '</div><div class="detail-value"><span class="' + (className || "") + '">' + esc(String(val ?? "")) + '</span></div></div>';
 }
 
 // Network status

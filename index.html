@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>BioLang — A domain-specific language for bioinformatics</title>
-  <meta name="description" content="A domain-specific language (DSL) for bioinformatics with pipe-first syntax, native DNA types, 1000+ builtins, 21 bio API clients, and pure Rust performance.">
+  <meta name="description" content="A domain-specific language (DSL) for bioinformatics with pipe-first syntax, native DNA types, 1,300+ builtins, 21 bio API clients, and pure Rust performance.">
   <link rel="canonical" href="https://biolang.dev/">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
@@ -23,12 +23,12 @@
     <div class="max-w-6xl mx-auto px-6 py-14 md:py-20 relative">
       <div class="grid md:grid-cols-2 gap-12 items-center">
         <div>
-          <p class="text-sm text-slate-400 mb-4">Version 1.9.1</p>
+          <p class="text-sm text-slate-400 mb-4">Version 1.9.2</p>
           <h1 class="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
             A domain-specific language for bioinformatics
           </h1>
           <p class="text-lg text-slate-400 mb-8 leading-relaxed max-w-lg">
-            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1000+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, JavaScript, TypeScript, React Native, C#, F#, Go, Dart, Flutter or C</a>, or build it into any app as WebAssembly.
+            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1,300+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, JavaScript, TypeScript, React Native, C#, F#, Go, Dart, Flutter or C</a>, or build it into any app as WebAssembly.
           </p>
           <div class="flex flex-wrap gap-3">
             <a href="docs/getting-started/index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">
@@ -155,7 +155,7 @@ report</code></pre>
           <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
           <div>
             <span class="text-white font-medium">No import ceremony</span>
-            <span class="text-slate-400"> &mdash; DNA types, FASTA readers, GC content, k-mers, interval queries, and 1000+ functions are available immediately. No <code class="text-xs">pip install</code>, no <code class="text-xs">import</code> boilerplate.</span>
+            <span class="text-slate-400"> &mdash; DNA types, FASTA readers, GC content, k-mers, interval queries, and 1,300+ functions are available immediately. No <code class="text-xs">pip install</code>, no <code class="text-xs">import</code> boilerplate.</span>
           </div>
         </div>
         <div class="flex gap-3">
@@ -245,9 +245,7 @@ report</code></pre>
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
-        You don&rsquo;t have to leave the language you already work in. Call BioLang&rsquo;s functions
-        like any others, and get ordinary values back: a pandas data frame in Python, a data frame in R.
-        Python and R below, each beside the same analysis written with the usual packages, then the same thing from JavaScript, C#, Go, Dart and C; every SDK, React Native, F#, Flutter and WebAssembly too, in the table after.
+        Call BioLang&rsquo;s functions from Python, R, JavaScript, C#, Go, Dart or C, and get ordinary values back, such as a data frame.
       </p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
@@ -680,7 +678,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
           <div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-4">
             <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
           </div>
-          <h3 class="text-lg font-semibold text-white mb-2">1000+ Builtins</h3>
+          <h3 class="text-lg font-semibold text-white mb-2">1,300+ Builtins</h3>
           <p class="text-sm text-slate-400">Statistics, tables, matrices, file I/O (FASTA/FASTQ/VCF/BAM/BED/GFF), plotting, k-mers, alignment, motifs — all built in.</p>
         </div>
         <!-- Card 4 -->
@@ -705,7 +703,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
             <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           </div>
           <h3 class="text-lg font-semibold text-white mb-2">Rust Performance</h3>
-          <p class="text-sm text-slate-400">Native Rust I/O via noodles, and sequence work that runs in compiled code rather than a loop: on whole scripts <strong class="text-slate-200">2.3x</strong> faster than BioPython on GC content across 51&nbsp;MB and <strong class="text-slate-200">2.0x</strong> on k-mer counting, and per operation <strong class="text-slate-200">4.1x</strong> faster at translation. It loses elsewhere &mdash; per operation, reverse complement is 3.7x slower than BioPython, k-mer counting <strong class="text-slate-200">2.8x slower</strong> than a Python dict, and an interpreted loop 9.4x slower than CPython; on Windows, small whole-script tasks lose to process startup. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
+          <p class="text-sm text-slate-400">Files are read and sequences processed in compiled Rust. Whole scripts run <strong class="text-slate-200">2.0x</strong> faster than BioPython on k-mer counting; loops written in BioLang are slower than Python&rsquo;s. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
         </div>
       </div>
       <!-- Pipelines: the workflow features of the language, checked on 1.9.1 -->
@@ -882,7 +880,7 @@ Pipe trace
     <div class="max-w-4xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Try it in your browser</h2>
       <p class="text-slate-400 text-center mb-4">BioLang runs right here via WebAssembly. Click <strong class="text-violet-400">Run</strong> on any example below — no install needed.</p>
-      <p class="text-slate-500 text-center text-sm mb-10">First click downloads the runtime (~4 MB), then it's cached for the session. Every code block across the docs is interactive too.</p>
+      <p class="text-slate-500 text-center text-sm mb-10">First click downloads the runtime (about 6 MB), then it's cached for the session. Every code block across the docs is interactive too.</p>
       <div class="grid md:grid-cols-2 gap-6 overflow-hidden">
         <div class="min-w-0">
           <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">DNA Operations</h3>
@@ -930,7 +928,7 @@ genes
   <section class="py-20 bg-slate-950">
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">BioLang vs Python</h2>
-      <p class="text-slate-400 text-center mb-12">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table.</p>
+      <p class="text-slate-400 text-center mb-12">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table. Press Run on the BioLang version: <code>reads.fastq</code> is a small sample file on this site.</p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
@@ -943,7 +941,7 @@ from Bio.SeqUtils import gc_fraction
 import pandas as pd
 
 rows = []
-for rec in SeqIO.parse("reads.fq", "fastq"):
+for rec in SeqIO.parse("reads.fastq", "fastq"):
     quals = rec.letter_annotations["phred_quality"]
     if sum(quals) / len(quals) >= 30:
         rows.append({"id": rec.id, "gc": gc_fraction(rec.seq)})
@@ -957,7 +955,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
             <span class="text-xs text-violet-400">6 lines</span>
           </div>
           <div class="p-4">
-<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fq")
+<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fastq")
   |> filter(|r| mean_phred(r.quality) >= 30)
   |> map(|r| {id: r.id, gc: gc_content(r.seq)})
   |> from_records()
@@ -974,7 +972,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Benchmarked against BioPython &amp; Bioconductor</h2>
       <p class="text-slate-400 text-center mb-2">32 bioinformatics tasks on real-world data (NCBI, UniProt, ClinVar, ENCODE).</p>
-      <p class="text-slate-400 text-center mb-8 text-sm">These are <strong class="text-slate-300">whole-script times</strong>: interpreter startup and library imports included, which is what a one-off analysis actually costs. That framing flatters BioLang on small inputs, so read the large ones. Parsing a 30&nbsp;kB FASTA comes out 26.9&times; faster (0.008s against 0.215s), which is mostly Python&rsquo;s startup; counting k-mers across 51&nbsp;MB of chr22 comes out <strong class="text-slate-300">2.0&times;</strong>, and that is the figure that reflects the work rather than the launch. Measured 17 December 2026 with BioLang&nbsp;1.9.1 on GitHub-hosted runners (AMD EPYC 7763, 4 vCPU). The leads are smaller than in the August set, which ran bl&nbsp;1.0 and 1.1 on a desktop i9-12900K and is not like-for-like.</p>
+      <p class="text-slate-400 text-center mb-8 text-sm">Times are for the whole script, startup included, so small tasks favour BioLang and the large ones say more. BioLang is faster than Python on 27 of the 32 tasks on Linux and 19 on Windows.</p>
 
       <!-- Top wins highlight cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -1020,9 +1018,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
         </table>
       </div>
 
-      <p class="text-slate-500 text-xs mb-6">Linux, GitHub-hosted ubuntu-24.04 runner &mdash; AMD EPYC 7763, 4 vCPU, 15 GB RAM; Python 3.12, Biopython 1.88, R 4.6.2, Bioconductor 3.24; best of 3. BioLang is faster than Python on 27 of the 32 tasks here; Python wins GFF3, VCF and ClinVar parsing, where its C extensions dominate. On the Windows runner BioLang wins 19 of 32: each <code>bl</code> process takes about 90&nbsp;ms to start there (about 8&nbsp;ms on Linux), so it loses every task Python finishes in under 100&nbsp;ms. K-mer counting uses canonical (strand-agnostic) 21-mers &mdash; BioLang does strictly more work.</p>
-
-      <p class="text-slate-500 text-xs mb-6">Take the startup out and the picture changes, so here it is too. Timed per operation on a 1&nbsp;Mb genome (median of 10, in bench/Dockerfile on a GitHub-hosted Linux runner with an Intel Xeon 6973P-C), every implementation checked to return the same answer before any timing is believed. BioLang is fastest in 3 of the 12 workloads: translation <strong class="text-slate-400">4.1&times; faster</strong> than BioPython, reversal distance 1.2&times; faster than a pure-Python search, and GC content level with BioPython (12.9 against 13.1&nbsp;ms). Viterbi decoding is 3.9&times; faster than pure Python but 6.2&times; slower than hmmlearn. It loses wherever the work happens in interpreted BioLang: k-mer counting <strong class="text-slate-400">2.8&times; slower</strong> than a Python dict, a plain loop <strong class="text-slate-400">9.4&times; slower</strong> than CPython. Reading the 1&nbsp;Mb FASTA is most of BioLang&rsquo;s time in the sequence workloads (11 to 13&nbsp;ms each, whatever follows), so reverse complement is 3.7&times; behind BioPython and FASTA parsing 3.7&times;; against C it is 5.0&times; behind <a href="https://github.com/Martinsos/edlib" class="text-violet-400 hover:text-violet-300">edlib</a> on edit distance and 5.3&times; behind pydivsufsort on suffix arrays. BioLang&rsquo;s own clock includes runtime setup, so an empty script&rsquo;s median (0.9&nbsp;ms) is subtracted from every BioLang time; the raw figures are in results-container.json. The harness is <a href="https://github.com/oriclabs/biolang/blob/main/bench/harness.py" class="text-violet-400 hover:text-violet-300">bench/harness.py</a>, and <a href="https://github.com/oriclabs/biolang/blob/main/bench/Dockerfile" class="text-violet-400 hover:text-violet-300">bench/Dockerfile</a> pins all three toolchains so you can reproduce it.</p>
+      <p class="text-slate-500 text-xs mb-6">Linux, BioLang 1.9.1, December 2026. Without startup, operation by operation, BioLang is fastest in 3 of 12 workloads, and a loop written in BioLang is 9.4&times; slower than CPython. <a href="benchmarks.html#per-operation" class="text-violet-400 hover:text-violet-300">All the results, and how they were measured</a></p>
 
       <div class="text-center">
         <a href="benchmarks.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors border border-slate-700">
@@ -1037,7 +1033,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
   <section class="py-12 border-y border-slate-800 bg-slate-900/20">
     <div class="max-w-4xl mx-auto px-6 flex flex-wrap justify-center gap-8 md:gap-16 text-center">
       <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">1000+</div>
+        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">1,300+</div>
         <div class="text-sm text-slate-500 mt-1">Built-in Functions</div>
       </div>
       <div>
@@ -1104,12 +1100,12 @@ print(pd.DataFrame(rows).describe())</code></pre>
           </div>
         </div>
 
-        <!-- Viewer -->
+        <!-- BioPeek -->
         <div class="bg-slate-800/30 border border-slate-700/50 rounded-xl p-6 flex flex-col">
           <div class="flex items-center gap-3 mb-3">
             <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-cyan-500/15 text-cyan-400 text-xl shrink-0">&#128269;</span>
             <div>
-              <h3 class="text-lg font-bold text-cyan-400">Viewer</h3>
+              <h3 class="text-lg font-bold text-cyan-400">BioPeek</h3>
               <span class="text-xs text-slate-500">Inspect bio files</span>
             </div>
           </div>
@@ -1184,8 +1180,8 @@ print(pd.DataFrame(rows).describe())</code></pre>
       <h2 class="text-3xl font-bold text-white text-center mb-4">A workbench, not just a playground</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
         Editor, file tree, console, and plots &mdash; the same interpreter as the CLI, compiled to
-        WebAssembly. Open it in a browser with nothing installed, or run the desktop build when you
-        need the things a browser cannot do.
+        WebAssembly. Open it in a browser with nothing installed, or build the desktop app from
+        source when you need the things a browser cannot do.
       </p>
 
       <div class="grid md:grid-cols-2 gap-5 mb-8">
@@ -1203,8 +1199,8 @@ print(pd.DataFrame(rows).describe())</code></pre>
           <h3 class="text-lg font-bold text-white mb-2">Real files, real tools</h3>
           <p class="text-sm text-slate-400">
             The same workbench as a native app: your own filesystem, the <code class="text-violet-300">bl</code>
-            CLI, remote execution over SSH, and the APIs a browser cannot reach because they send no
-            CORS headers.
+            CLI, remote execution over SSH, and the few databases that refuse web pages, such as KEGG
+            and BioMart. Built from source for now.
           </p>
         </div>
       </div>
@@ -1230,7 +1226,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
           <span class="text-slate-200">bl repl</span>
         </div>
         <div class="text-cyan-400 text-sm mt-2">
-          BioLang v1.9.1 REPL — type :help for commands<br>
+          BioLang v1.9.2 REPL — type :help for commands<br>
           <span class="text-violet-400">bl&gt;</span> <span class="text-slate-200">dna"ATCG" |> gc_content()</span><br>
           <span class="text-green-400">0.5</span>
         </div>

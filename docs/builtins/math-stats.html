@@ -31,16 +31,18 @@
 
         <!-- Descriptive Stats -->
         <h2 class="text-2xl font-bold text-white mt-10 mb-6">Descriptive Statistics</h2>
-        <p class="mb-8">
-          <code>mean</code>, <code>stdev</code>, <code>anova</code> and <code>lm</code> are checked on every commit
+        <p class="mb-8"><code>mean</code>, <code>stdev</code>, <code>anova</code> and <code>lm</code> are checked on every commit
           against the certified values of the
           <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>:
-          nine univariate datasets, eleven one-way ANOVA datasets and nine linear regressions. <code>nls</code> is
-          checked against all 27 of NIST's nonlinear datasets. Sums are compensated, and
+          nine univariate datasets, eleven one-way ANOVA datasets and nine linear regressions.</p>
+        <ul class="list-disc pl-5 space-y-1 mb-8">
+          <li><code>nls</code> is
+          checked against all 27 of NIST's nonlinear datasets.</li>
+          <li>Sums are compensated, and
           <code>lm</code> solves by QR decomposition, so data with a large constant offset or nearly collinear
-          predictors keeps its precision.
-          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">The accuracy each dataset is held to</a>.
-        </p>
+          predictors keeps its precision.</li>
+          <li><a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">The accuracy each dataset is held to</a>.</li>
+        </ul>
 
         <section class="mb-12" id="mean">
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">mean</span></h2>
@@ -538,7 +540,12 @@ print(unname(round(exp(coef(fit)), 2)))</code></pre>
             </div>
           </div>
           <!-- /block-equivalents -->
-          <p class="text-sm text-slate-500 mt-3">Text columns, and coded columns declared <code>nominal</code> or <code>ordinal</code> with <code>set_measure</code>, enter as categories compared with the first level unless <code>reference</code> names another; terms are named as R names them (<code>sexmale</code>). <code>exposure</code> takes the follow-up column and logs it; <code>offset</code> takes a column that is already a log. When the counts are more spread out than Poisson allows, use <code>quasipoisson</code> or <code>negative_binomial</code>; the latter reports <code>theta</code> with its standard error. Check <code>converged</code> and <code>warnings</code>: a predictor that separates the outcomes completely is reported there.</p>
+          <p class="text-sm text-slate-500 mt-3">Text columns, and coded columns declared <code>nominal</code> or <code>ordinal</code> with <code>set_measure</code>, enter as categories compared with the first level unless <code>reference</code> names another; terms are named as R names them (<code>sexmale</code>).</p>
+          <ul class="list-disc pl-5 space-y-1 text-sm text-slate-500 mt-3">
+            <li><code>exposure</code> takes the follow-up column and logs it; <code>offset</code> takes a column that is already a log.</li>
+            <li>When the counts are more spread out than Poisson allows, use <code>quasipoisson</code> or <code>negative_binomial</code>; the latter reports <code>theta</code> with its standard error.</li>
+            <li>Check <code>converged</code> and <code>warnings</code>: a predictor that separates the outcomes completely is reported there.</li>
+          </ul>
           <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4 mt-4">
             <p class="text-sm text-cyan-200 mb-0">For residual, dispersion, influence, calibration, and zero-count clues, prefer <a href="guided-statistics.html" class="text-cyan-300 underline"><code>stat.glm_diagnostics</code></a>.</p>
           </div>
@@ -555,7 +562,11 @@ let fit = nls(substrate, rate, |s, p| p.vmax * s / (p.km + s), {vmax: 10, km: 1}
 println(fit.params.vmax, fit.params.km)
 println(fit.std_errors.vmax, fit.std_errors.km)</code></pre>
           <p class="text-slate-400 mt-3"><code>x</code> can be a table, and the model then receives one row at a time, so a model with several predictors reads <code>row.dose</code> and <code>row.hours</code>. <code>start</code> can also be a list, and the model then receives the parameters as a list. Options are <code>max_iter</code> (default 1000) and <code>tol</code> (default 1e-12).</p>
-          <p class="text-slate-400 mt-3">Starting values matter: a nonlinear fit finds the nearest minimum, not necessarily the best one. When the search finds no minimum, or ends where a parameter no longer affects the curve, <code>nls</code> stops with an error that says which, and returns no estimates. A division by zero in the model is treated as a point to step around; any other error it raises ends the fit and is reported as the model's own error.</p>
+          <p class="text-slate-400 mt-3">Starting values matter: a nonlinear fit finds the nearest minimum, not necessarily the best one.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mt-3">
+            <li>When the search finds no minimum, or ends where a parameter no longer affects the curve, <code>nls</code> stops with an error that says which, and returns no estimates.</li>
+            <li>A division by zero in the model is treated as a point to step around; any other error it raises ends the fit and is reported as the model's own error.</li>
+          </ul>
           <p class="text-sm text-slate-500 mt-3">Derivatives are taken numerically. On NIST's 27 nonlinear reference datasets <code>nls</code> fits all 27 from the nearer of NIST's two starting points and 25 from the farther, agreeing with the certified parameters to between 6.6 and 11 digits. <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#nonlinear-least-squares" class="text-violet-400 hover:text-violet-300">The two it refuses, and why</a>.</p>
         </section>
 
@@ -776,9 +787,12 @@ println(model_matrix(samples, "~ 0 + group").col_names)</code></pre>
 
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in SciPy and R</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. BioPython and Bioconductor do not do general statistics, so the references here are SciPy and R's own <code>stats</code>, the libraries these tests are usually run with. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>BioPython and Bioconductor do not do general statistics, so the references here are SciPy and R's own <code>stats</code>, the libraries these tests are usually run with.</li>
+            <li>Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: mean_ints median_odd stdev_sample variance_sample quantile_q1 ttest_welch mann_whitney chi_square_fit fisher_exact pearson spearman_rho spearman_p kendall_tau kendall_p p_adjust_bh ks_two_sample kruskal_wallis anova_oneway -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>mean</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">

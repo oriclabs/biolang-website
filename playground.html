@@ -6,84 +6,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0f172a">
   <title>Playground — BioLang</title>
-  <meta name="description" content="Try BioLang in your browser. No installation required. Write bioinformatics code with native DNA types, pipes, and 1000+ builtins.">
+  <meta name="description" content="Try BioLang in your browser. No installation required. Write bioinformatics code with native DNA types, pipes, and 1,200+ builtins.">
   <link rel="icon" href="assets/favicon.svg">
   <link rel="stylesheet" href="assets/styles.css">
   <style>
+    /* Colours are the site's own (design/tokens.css), so light, dark and
+       contrast are decided there. */
     :root {
-      --pg-bg: #0a0e1a;
-      --pg-editor-bg: #0d1117;
-      --pg-gutter: #1b2332;
-      --pg-output-bg: #080c14;
-      --pg-border: #1e293b;
-      --pg-accent: #a78bfa;
-      --pg-accent-dim: rgba(167, 139, 250, 0.15);
-      --pg-cyan: #22d3ee;
-      --pg-green: #34d399;
-      --pg-red: #f87171;
-      --pg-text: #e2e8f0;
-      --pg-text-dim: #8b98ad;
-      --pg-line-num: #7d8aa0;
-    }
-    html:not(.dark) {
-      --pg-bg: #f8fafc;
-      --pg-editor-bg: #ffffff;
-      --pg-gutter: #f1f5f9;
-      --pg-output-bg: #f8fafc;
-      --pg-border: #e2e8f0;
-      --pg-accent: #7c3aed;
-      --pg-accent-dim: rgba(124, 58, 237, 0.08);
-      --pg-cyan: #0e7490;
-      --pg-green: #047857;
-      --pg-red: #b91c1c;
-      --pg-text: #1e293b;
-      --pg-text-dim: #475569;
-      --pg-line-num: #5b6b82;
+      --pg-bg: var(--bl-bg);
+      --pg-panel: var(--bl-panel);
+      --pg-soft: var(--bl-panel-soft);
+      --pg-border: var(--bl-border);
+      --pg-outline: var(--bl-border-strong);
+      --pg-accent: var(--bl-accent);
+      --pg-accent-soft: var(--bl-accent-soft);
+      --pg-text: var(--bl-text);
+      --pg-text-dim: var(--bl-dim);
     }
 
     .pg-layout {
       display: grid;
-      grid-template-rows: auto 1fr;
+      grid-template-rows: auto auto minmax(0, 1fr);
       height: calc(100vh - 3.5rem);
+      padding: 0 12px 12px;
+      font-size: 14px;
+      color: var(--pg-text);
       background: var(--pg-bg);
-    }
-
-    .pg-workspace {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0;
-      min-height: 0;
-    }
-    @media (max-width: 768px) {
-      .pg-workspace {
-        grid-template-columns: 1fr;
-        grid-template-rows: 1fr 1fr;
-      }
-    }
-    @media (max-width: 767px) {
-      /* Leave room for the phone bar, and let the buttons wrap instead of
-         widening the page. The keyboard hint means nothing on a phone. */
-      .pg-layout {
-        height: calc(100dvh - 3.5rem - 56px - env(safe-area-inset-bottom, 0px));
-      }
-      .pg-toolbar { flex-wrap: wrap; }
-      .pg-toolbar .pg-kbd { display: none; }
-    }
-
-    .pg-panel {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      border: 1px solid var(--pg-border);
-    }
-    .pg-panel:first-child {
-      border-right: none;
-    }
-    @media (max-width: 768px) {
-      .pg-panel:first-child {
-        border-right: 1px solid var(--pg-border);
-        border-bottom: none;
-      }
     }
 
     /* Some monospace fonts (Cascadia Code, JetBrains Mono) ligate |> into one triangle. In a
@@ -95,41 +43,250 @@
       font-feature-settings: "liga" 0, "calt" 0;
     }
 
+    /* ── Toolbar ── */
+    .pg-toolbar {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 0;
+    }
+    .pg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 14px;
+      font: inherit;
+      font-weight: 500;
+      color: var(--pg-text);
+      background: var(--pg-panel);
+      border: 1px solid var(--pg-outline);
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pg-btn:hover { border-color: var(--pg-accent); background: var(--pg-accent-soft); }
+    .pg-btn[hidden] { display: none; }
+    .pg-btn:disabled { cursor: not-allowed; }
+    .pg-btn-run {
+      min-width: 92px;
+      font-weight: 600;
+      color: var(--bl-on-accent);
+      background: var(--bl-accent-solid);
+      border-color: var(--bl-accent-solid);
+    }
+    .pg-btn-run:hover { color: var(--bl-on-accent); background: var(--bl-accent-solid); filter: brightness(1.15); }
+    /* While a script runs this is the Stop button: it has to take clicks. */
+    .pg-btn-run.running { background: #8c1f2f; border-color: #8c1f2f; }
+    /* Off, Run must not look like a button to press: an outline, not a fill. */
+    .pg-btn-run:disabled {
+      color: var(--pg-text-dim);
+      background: transparent;
+      border-style: dashed;
+      border-color: var(--pg-outline);
+      filter: none;
+    }
+    .pg-btn-examples {
+      font-weight: 600;
+      color: var(--pg-accent);
+      background: var(--pg-accent-soft);
+      border-color: var(--pg-accent);
+    }
+    .pg-btn-examples:hover,
+    .pg-btn-examples[aria-expanded="true"] {
+      color: var(--bl-on-accent);
+      background: var(--bl-accent-solid);
+      border-color: var(--bl-accent-solid);
+    }
+    .pg-btn-sm { min-height: 28px; padding: 0 10px; font-size: 13px; }
+    .pg-select {
+      min-height: 38px;
+      padding: 0 8px;
+      font: inherit;
+      color: var(--pg-text);
+      background: var(--pg-panel);
+      border: 1px solid var(--pg-outline);
+      border-radius: 6px;
+      max-width: 16rem;
+    }
+    .pg-btn:focus-visible,
+    .pg-select:focus-visible,
+    .pg-tab:focus-visible,
+    .pg-output-wrap:focus-visible,
+    #pg-examples-search:focus-visible {
+      outline: 2px solid var(--pg-accent);
+      outline-offset: 2px;
+    }
+    .pg-kbd {
+      padding: 2px 6px;
+      font-size: 12px;
+      color: var(--pg-text-dim);
+      border: 1px solid var(--pg-border);
+      border-radius: 4px;
+    }
+    .pg-status {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+      font-size: 13px;
+      color: var(--pg-text-dim);
+    }
+    .pg-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bl-green); }
+    .pg-status-dot.loading { background: var(--bl-amber); }
+    .pg-status-dot.error { background: var(--bl-red); }
+
+    /* BioLang's own controls give way to the SDK ones, and back. */
+    #pg-app:not([data-language="biolang"]) [data-biolang-only],
+    #pg-app[data-language="biolang"] [data-sdk-only] { display: none !important; }
+
+    /* ── Examples: topics beside the list ──
+       The panel hangs from the toolbar, not the button, so it has the room to
+       be wide. */
+    .pg-examples-dropdown {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      width: min(920px, 100%);
+      height: min(580px, calc(100vh - 9rem));
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--pg-panel);
+      border: 1px solid var(--pg-outline);
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgb(0 0 0 / 0.25);
+      z-index: 50;
+    }
+    .pg-examples-dropdown.open { display: flex; }
+    .pg-ex-search-wrap { padding: 10px; border-bottom: 1px solid var(--pg-border); }
+    #pg-examples-search {
+      width: 100%;
+      min-height: 38px;
+      padding: 0 12px;
+      font: inherit;
+      color: var(--pg-text);
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-outline);
+      border-radius: 6px;
+    }
+    #pg-examples-search::placeholder { color: var(--pg-text-dim); opacity: 1; }
+    .pg-ex-body { display: flex; flex: 1; min-height: 0; }
+    .pg-examples-dropdown button {
+      font: inherit;
+      text-align: left;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    #pg-examples-topics {
+      flex: 0 0 240px;
+      padding: 8px;
+      overflow-y: auto;
+      background: var(--pg-bg);
+      border-right: 1px solid var(--pg-border);
+    }
+    #pg-examples-topics button {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+    }
+    #pg-examples-topics button span { color: var(--pg-text-dim); }
+    #pg-examples-topics:not(.searching) button[aria-pressed="true"] {
+      font-weight: 600;
+      color: var(--pg-accent);
+      background: var(--pg-accent-soft);
+    }
+    .pg-ex-results { flex: 1; min-width: 0; overflow-y: auto; padding-bottom: 8px; }
+    #pg-examples-list button { display: block; width: 100%; padding: 8px 16px; }
+    .pg-ex-cat { padding: 14px 16px 4px; font-weight: 600; color: var(--pg-accent); }
+    .pg-ex-name { font-weight: 600; }
+    .pg-ex-note { color: var(--pg-text-dim); }
+    .pg-ex-about {
+      display: block;
+      color: var(--pg-text-dim);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #pg-examples-topics button:hover,
+    #pg-examples-list button:hover { background: var(--pg-accent-soft); }
+    .pg-examples-dropdown button:focus-visible {
+      background: var(--pg-accent-soft);
+      outline: 2px solid var(--pg-accent);
+      outline-offset: -2px;
+    }
+    #pg-examples-list button[aria-current="true"] { box-shadow: inset 4px 0 0 var(--pg-accent); }
+    .pg-ex-none { margin: 0; padding: 16px; color: var(--pg-text-dim); }
+    .pg-ex-none[hidden] { display: none; }
+
+    /* ── Code and output, with a divider to drag between them ── */
+    .pg-workspace {
+      grid-row: 3;
+      display: grid;
+      grid-template-columns: minmax(240px, var(--pg-split, 50%)) 12px minmax(240px, 1fr);
+      min-height: 0;
+    }
+    .pg-split { position: relative; cursor: col-resize; touch-action: none; }
+    .pg-split::after {
+      content: "";
+      position: absolute;
+      top: calc(50% - 20px);
+      left: 4px;
+      width: 4px;
+      height: 40px;
+      border-radius: 2px;
+      background: var(--pg-outline);
+    }
+    .pg-split:hover::after, .pg-split:focus-visible::after { background: var(--pg-accent); }
+    .pg-split:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: -2px; border-radius: 6px; }
+    .pg-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--pg-panel);
+      border: 1px solid var(--pg-outline);
+      border-radius: 8px;
+    }
     .pg-panel-header {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      height: 36px;
-      background: var(--pg-gutter);
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 8px 0 14px;
+      background: var(--pg-soft);
       border-bottom: 1px solid var(--pg-border);
       flex-shrink: 0;
     }
-    .pg-panel-label {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+    .pg-panel-label { font-weight: 600; }
+    .pg-title {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
       color: var(--pg-text-dim);
     }
+    .pg-panel-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
+    .pg-timing { font-size: 13px; color: var(--pg-text-dim); margin-right: 4px; }
 
-    .pg-editor-wrap {
-      flex: 1;
-      position: relative;
-      overflow: hidden;
-      background: var(--pg-editor-bg);
-    }
-
+    .pg-editor-wrap { flex: 1; position: relative; overflow: hidden; }
     #pg-editor {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      padding: 16px 16px 16px 52px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 14px;
-      line-height: 1.6;
+      padding: 16px 16px 16px 60px;
+      font-family: var(--bl-font-code);
+      font-size: 15px;
+      line-height: 24px;
       color: var(--pg-text);
       background: transparent;
       border: none;
@@ -141,374 +298,213 @@
       caret-color: var(--pg-accent);
       z-index: 2;
     }
-    #pg-editor::selection {
-      background: var(--pg-accent-dim);
+    /* The coloured copy of the code lies under the editor, whose own text is
+       then see-through: same font, size and padding, so the two line up. */
+    #pg-colours {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
     }
-
+    #pg-colours pre {
+      margin: 0;
+      padding: 16px 16px 16px 60px;
+      width: max-content;
+      font-family: var(--bl-font-code);
+      font-size: 15px;
+      line-height: 24px;
+      tab-size: 2;
+      color: var(--pg-text);
+      background: none;
+    }
+    .pg-editor-wrap.coloured #pg-editor { color: transparent; }
+    /* Windows' high contrast mode picks the colours itself. */
+    @media (forced-colors: active) {
+      #pg-colours { display: none; }
+      .pg-editor-wrap.coloured #pg-editor { color: CanvasText; }
+    }
+    #pg-editor::selection { background: rgb(var(--bl-accent-rgb) / 0.25); }
+    #pg-editor-panel:has(#pg-editor:focus-visible) { border-color: var(--pg-accent); }
     .pg-line-numbers {
       position: absolute;
       top: 0;
       left: 0;
-      width: 40px;
-      padding: 16px 8px 16px 0;
+      bottom: 0;
+      width: 46px;
+      padding: 16px 10px 16px 0;
       text-align: right;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      /* The editor's line height (14px x 1.6), so number n sits beside line n. */
-      line-height: 22.4px;
-      color: var(--pg-line-num);
+      font-family: var(--bl-font-code);
+      font-size: 13px;
+      /* The editor's line height, so number n sits beside line n. */
+      line-height: 24px;
+      color: var(--bl-muted);
+      background: var(--pg-bg);
+      border-right: 1px solid var(--pg-border);
       pointer-events: none;
       user-select: none;
-      z-index: 1;
+      z-index: 3;
       overflow: hidden;
       /* One number per line: the numbers are separated by newlines. */
       white-space: pre;
     }
+    /* Shown while the editor has focus: how a keyboard user gets out. */
+    .pg-editor-hint { display: none; font-size: 13px; color: var(--pg-text-dim); }
+    #pg-editor-panel:has(#pg-editor:focus) .pg-editor-hint { display: inline; }
+    @media (max-width: 1100px) { #pg-editor-panel .pg-editor-hint { display: none !important; } }
 
-    .pg-output-wrap {
-      flex: 1;
-      overflow: auto;
-      background: var(--pg-output-bg);
-      padding: 16px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 13px;
-      line-height: 1.6;
-      color: var(--pg-text);
-    }
-    .pg-output-wrap:empty::before {
-      content: 'Output will appear here...';
-      color: var(--pg-text-dim);
-      font-style: italic;
-    }
-
-    .pg-output-line { white-space: pre-wrap; word-break: break-word; }
-    .pg-output-error { color: var(--pg-red); }
-    .pg-output-result { color: var(--pg-green); }
-    .pg-output-type { color: var(--pg-text-dim); font-size: 11px; }
-    .pg-output-stdout { color: var(--pg-text); }
-
-    .pg-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 6px 12px;
-      background: var(--pg-bg);
-      border-bottom: 1px solid var(--pg-border);
-      flex-shrink: 0;
-    }
-
-    .pg-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      font-weight: 500;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s;
-      white-space: nowrap;
-    }
-    .pg-btn-run {
-      background: #7c3aed;
-      color: #fff;
-      border-color: #7c3aed;
-    }
-    .pg-btn-run:hover {
-      filter: brightness(1.15);
-      box-shadow: 0 0 12px rgba(167, 139, 250, 0.3);
-    }
-    /* While a script runs this is the Stop button: it has to take clicks. */
-    .pg-btn-run.running {
-      background: #b91c1c;
-      border-color: #b91c1c;
-    }
-    .pg-btn-secondary {
-      background: transparent;
-      color: var(--pg-text-dim);
-      border-color: var(--pg-border);
-    }
-    .pg-btn-secondary:hover {
-      color: var(--pg-text);
-      border-color: var(--pg-accent);
-      background: var(--pg-accent-dim);
-    }
-
-    .pg-examples-btn {
-      position: relative;
-    }
-    .pg-examples-dropdown {
-      display: none;
-      position: absolute;
-      top: 100%;
-      left: 0;
-      margin-top: 4px;
-      min-width: 260px;
-      background: var(--pg-editor-bg);
-      border: 1px solid var(--pg-border);
-      border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-      z-index: 50;
-      max-height: 320px;
-      overflow-y: auto;
-    }
-    .pg-examples-dropdown.open { display: block; }
-    .pg-examples-dropdown button {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 8px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--pg-text);
-      background: none;
-      border: none;
-      cursor: pointer;
-      transition: background 0.1s;
-    }
-    .pg-examples-dropdown button:hover {
-      background: var(--pg-accent-dim);
-      color: var(--pg-accent);
-    }
-    .pg-examples-dropdown .pg-ex-cat {
-      padding: 8px 14px 4px;
-      font-size: 10px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--pg-text-dim);
-      cursor: default;
-    }
-    .pg-examples-dropdown .pg-ex-cat:hover {
-      background: none;
-      color: var(--pg-text-dim);
-    }
-
-    /* BioLang's own controls give way to the SDK ones, and back. */
-    #pg-app:not([data-language="biolang"]) [data-biolang-only],
-    #pg-app[data-language="biolang"] [data-sdk-only] { display: none !important; }
-    .pg-select {
-      padding: 5px 8px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--pg-text);
-      background: var(--pg-editor-bg);
-      border: 1px solid var(--pg-border);
-      border-radius: 6px;
-      max-width: 16rem;
-    }
-    .pg-select:focus-visible { outline: 2px solid var(--pg-accent); outline-offset: 1px; }
-    .pg-btn:disabled { opacity: 0.5; cursor: not-allowed; filter: none; box-shadow: none; }
-    /* Off, Run must not look like a button to press: an outline, not purple. */
-    .pg-btn-run:disabled {
-      opacity: 1;
-      background: transparent;
-      color: var(--pg-text-dim);
-      border-color: var(--pg-border);
-    }
-    .pg-sdk-bar {
+    .pg-sdk-bar, .pg-restore-bar {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
       gap: 6px 10px;
-      padding: 6px 12px;
-      font-size: 12px;
-      color: var(--pg-text-dim);
+      padding: 8px 14px;
       border-bottom: 1px solid var(--pg-border);
       flex-shrink: 0;
     }
+    .pg-sdk-bar { color: var(--pg-text-dim); }
     .pg-sdk-bar code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-family: var(--bl-font-code);
       color: var(--pg-text);
-      background: var(--pg-editor-bg);
-      padding: 2px 6px;
+      background: var(--pg-soft);
+      padding: 3px 8px;
       border-radius: 4px;
     }
-    .pg-sdk-link { color: var(--pg-accent); }
-    .pg-sdk-bar [hidden] { display: none; }
-
-    .pg-status {
-      margin-left: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      color: var(--pg-text-dim);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .pg-status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--pg-green);
-    }
-    .pg-status-dot.loading {
-      background: var(--pg-accent);
-      animation: pulse-dot 1s ease-in-out infinite;
-    }
-    .pg-status-dot.error {
-      background: var(--pg-red);
-    }
-    @keyframes pulse-dot {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 1; }
-    }
-
-    .pg-kbd {
-      display: inline-block;
-      padding: 1px 5px;
-      font-size: 10px;
-      border: 1px solid var(--pg-border);
-      border-radius: 3px;
-      color: var(--pg-text-dim);
-      background: var(--pg-gutter);
-    }
-
-    /* DNA helix decoration */
-    .pg-helix {
-      position: absolute;
-      right: -40px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 80px;
-      height: 300px;
-      opacity: 0.03;
-      pointer-events: none;
-      z-index: 0;
-    }
+    .pg-sdk-link { color: var(--pg-accent); text-decoration: underline; }
+    .pg-sdk-bar [hidden], .pg-restore-bar[hidden] { display: none; }
+    .pg-restore-bar { background: var(--pg-accent-soft); }
+    .pg-restore-bar span { margin-right: auto; }
 
     .pg-vars-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 8px 6px 14px;
+      font-size: 13px;
+      background: var(--pg-soft);
       border-top: 1px solid var(--pg-border);
-      padding: 6px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      color: var(--pg-text-dim);
-      background: var(--pg-gutter);
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 12px;
-      max-height: 60px;
-      overflow-y: auto;
     }
-    .pg-var-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .pg-var-name { color: var(--pg-cyan); }
-    .pg-var-type { color: var(--pg-text-dim); }
-    /* Controls sit beside what they act on: Format on the editor, Copy and
-       Clear on the output, Clear variables on the variables. */
-    .pg-panel-actions { display: flex; align-items: center; gap: 6px; }
-    .pg-btn-sm {
-      padding: 2px 10px;
-      font-size: 11px;
-      background: transparent;
-      color: var(--pg-text-dim);
-      border-color: var(--pg-border);
-    }
-    .pg-btn-sm:hover { color: var(--pg-text); border-color: var(--pg-accent); }
-    .pg-timing {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      color: var(--pg-text-dim);
-      margin-right: 4px;
-    }
-    .pg-btn:focus-visible,
-    .pg-link:focus-visible,
-    .pg-output-wrap:focus-visible,
-    #pg-examples-search:focus-visible {
-      outline: 2px solid var(--pg-accent);
-      outline-offset: 2px;
-    }
-    /* Shown while the editor has focus: how a keyboard user gets out. */
-    .pg-editor-hint {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11px;
-      color: var(--pg-text-dim);
-      visibility: hidden;
-    }
-    #pg-editor-panel:has(#pg-editor:focus) .pg-editor-hint { visibility: visible; }
-    @media (max-width: 767px) { .pg-editor-hint { display: none; } }
-    .pg-restore-bar {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 6px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--pg-text);
-      background: var(--pg-accent-dim);
-      border-bottom: 1px solid var(--pg-border);
-      flex-shrink: 0;
-    }
-    .pg-restore-bar[hidden] { display: none; }
-    .pg-restore-bar span { margin-right: auto; }
-    .pg-vars-bar { align-items: center; flex-wrap: nowrap; max-height: none; overflow: visible; }
+    /* Nothing to list, nothing to clear. */
+    .pg-vars-bar:has(#pg-vars:empty) { display: none; }
     .pg-vars-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px 12px;
+      gap: 4px 14px;
       flex: 1;
       min-width: 0;
       max-height: 48px;
       overflow-y: auto;
+      font-family: var(--bl-font-code);
     }
-    .pg-examples-dropdown {
-      min-width: 320px;
-      max-width: calc(100vw - 24px);
-      max-height: min(70vh, 520px);
-      padding-bottom: 4px;
+    .pg-var-tag { display: inline-flex; gap: 6px; }
+    .pg-var-name { font-weight: 600; }
+    .pg-var-type { color: var(--pg-text-dim); }
+
+    .pg-output-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      font-family: var(--bl-font-code);
+      font-size: 14px;
+      line-height: 1.6;
     }
-    .pg-ex-search-wrap {
-      position: sticky;
-      top: 0;
-      padding: 8px;
-      background: var(--pg-editor-bg);
-      border-bottom: 1px solid var(--pg-border);
-    }
-    #pg-examples-search {
-      width: 100%;
-      padding: 6px 10px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--pg-text);
+    .pg-output-wrap:empty::before { content: 'The output appears here.'; color: var(--pg-text-dim); }
+    .pg-output-line { white-space: pre-wrap; word-break: break-word; }
+    /* Tables, and records laid out a field to a line, keep their columns and
+       scroll sideways when they are wide. */
+    .pg-output-line.pg-block {
+      margin: 6px 0;
+      padding: 8px 12px;
+      white-space: pre;
+      overflow-x: auto;
       background: var(--pg-bg);
       border: 1px solid var(--pg-border);
       border-radius: 6px;
+      color: var(--pg-text);
     }
-    #pg-examples-search::placeholder { color: var(--pg-text-dim); opacity: 1; }
-    .pg-examples-dropdown button:focus-visible {
-      background: var(--pg-accent-dim);
-      color: var(--pg-accent);
-      outline: 2px solid var(--pg-accent);
-      outline-offset: -2px;
+    .pg-key { color: var(--pg-accent); }
+    .pg-output-error {
+      margin: 6px 0;
+      padding: 8px 12px;
+      color: var(--bl-red);
+      background: var(--bl-red-soft);
+      border-left: 4px solid var(--bl-red);
     }
-    .pg-ex-note { color: var(--pg-text-dim); }
-    .pg-ex-none {
-      margin: 0;
-      padding: 8px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 12px;
-      color: var(--pg-text-dim);
+    .pg-output-result { color: var(--bl-green); }
+    .pg-output-type, .pg-output-note { color: var(--pg-text-dim); }
+
+    .pg-figure { margin: 8px 0 14px; }
+    .pg-figure > div:first-child {
+      padding: 8px;
+      overflow-x: auto;
+      background: #fff;
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
     }
-    .pg-ex-none[hidden] { display: none; }
-    .pg-welcome p { margin: 0 0 12px; color: var(--pg-text); }
-    .pg-starters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-    .pg-link {
-      padding: 0;
-      font: inherit;
-      color: var(--pg-accent);
-      background: none;
-      border: none;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-      cursor: pointer;
+    .pg-figure svg { max-width: 100%; height: auto; }
+    .pg-figure-actions { display: flex; gap: 6px; margin-top: 6px; font-family: var(--bl-font-text); }
+
+    /* ── Before the first run ── */
+    .pg-welcome { font-family: var(--bl-font-text); font-size: 15px; max-width: 44rem; }
+    .pg-welcome p { margin: 0 0 12px; }
+    .pg-welcome h2 { margin: 24px 0 10px; font-size: 16px; font-weight: 600; }
+    .pg-starters, .pg-topics { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pg-topics { margin-bottom: 20px; }
+    .pg-topics .pg-btn span { color: var(--pg-text-dim); font-weight: 400; }
+
+    /* ── Phones: one of the two at a time ── */
+    .pg-tabs { display: none; }
+    @media (max-width: 767px) {
+      /* Leave room for the phone bar, and let the buttons wrap instead of
+         widening the page. The keyboard hint means nothing on a phone. */
+      .pg-layout {
+        height: calc(100dvh - 3.5rem - 56px - env(safe-area-inset-bottom, 0px));
+        padding: 0 8px 8px;
+      }
+      .pg-toolbar { flex-wrap: wrap; padding: 8px 0; }
+      .pg-toolbar .pg-kbd, .pg-status { display: none; }
+      .pg-status:has(.loading, .error) { display: flex; }
+      .pg-toolbar .pg-btn, .pg-toolbar .pg-select { min-height: 44px; }
+      .pg-btn-sm { min-height: 36px; }
+      .pg-examples-dropdown {
+        width: 100%;
+        height: calc(100dvh - 3.5rem - 56px - 8rem - env(safe-area-inset-bottom, 0px));
+      }
+      .pg-ex-body { flex-direction: column; }
+      #pg-examples-topics {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 4px;
+        overflow: auto hidden;
+        border-right: none;
+        border-bottom: 1px solid var(--pg-border);
+      }
+      #pg-examples-topics button { width: auto; min-height: 44px; align-items: center; white-space: nowrap; }
+      .pg-ex-about { white-space: normal; }
+
+      .pg-tabs { grid-row: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 8px; }
+      .pg-tab {
+        min-height: 44px;
+        font: inherit;
+        font-weight: 600;
+        color: var(--pg-text-dim);
+        background: none;
+        border: none;
+        border-bottom: 3px solid var(--pg-border);
+      }
+      .pg-tab[aria-pressed="true"] { color: var(--pg-accent); border-bottom-color: var(--pg-accent); }
+      .pg-workspace { grid-template-columns: minmax(0, 1fr); }
+      .pg-split { display: none; }
+      #pg-app[data-pane="code"] #pg-output-panel,
+      #pg-app[data-pane="output"] #pg-editor-panel { display: none; }
+      /* 16px keeps iPhones from zooming in when the editor is tapped. */
+      #pg-editor, #pg-colours pre { font-size: 16px; }
     }
-    .pg-output-note { color: var(--pg-text-dim); font-style: italic; }
+    @media (prefers-reduced-motion: no-preference) {
+      .pg-status-dot.loading { animation: pulse-dot 1s ease-in-out infinite; }
+    }
+    @keyframes pulse-dot { 50% { opacity: 0.4; } }
+
     .sr-only {
       position: absolute;
       width: 1px;
@@ -526,7 +522,7 @@
   <noscript><style>body>*{opacity:1!important}</style></noscript>
   <div data-component="header" data-base-path="."></div>
 
-  <div class="pg-layout" id="pg-app" data-language="biolang">
+  <div class="pg-layout" id="pg-app" data-language="biolang" data-pane="code">
     <!-- Toolbar -->
     <div class="pg-toolbar">
       <select class="pg-select" id="pg-language" aria-label="Language" title="BioLang and JavaScript run in this page; the other SDKs show their code and the command that runs it">
@@ -544,9 +540,9 @@
         Run
       </button>
       <kbd class="pg-kbd" id="pg-shortcut">Ctrl+Enter</kbd>
-      <select class="pg-select" id="pg-sdk-example" aria-label="Example" data-sdk-only></select>
-      <div class="pg-examples-btn" id="pg-examples" data-biolang-only>
-        <button type="button" class="pg-btn pg-btn-secondary" id="pg-examples-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="pg-examples-menu">
+      <div class="pg-examples-btn" id="pg-examples">
+        <button type="button" class="pg-btn pg-btn-examples" id="pg-examples-toggle" aria-haspopup="dialog" aria-expanded="false" aria-controls="pg-examples-menu">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 3h1M5 3h8M1 7h1M5 7h8M1 11h1M5 11h8"/></svg>
           <span id="pg-examples-label">Examples</span>
           <svg width="8" height="5" viewBox="0 0 8 5" fill="currentColor" aria-hidden="true"><path d="M0 0l4 5 4-5z"/></svg>
         </button>
@@ -554,16 +550,27 @@
           <div class="pg-ex-search-wrap">
             <input type="search" id="pg-examples-search" placeholder="Search examples" aria-label="Search examples" autocomplete="off" spellcheck="false">
           </div>
-          <div id="pg-examples-list"></div>
-          <p class="pg-ex-none" id="pg-examples-none" hidden>No examples match.</p>
+          <div class="pg-ex-body">
+            <div id="pg-examples-topics" role="group" aria-label="Topics"></div>
+            <div class="pg-ex-results" id="pg-examples-results">
+              <div id="pg-examples-list"></div>
+              <p class="pg-ex-none" id="pg-examples-none" hidden>No examples match.</p>
+            </div>
+          </div>
         </div>
       </div>
-      <button type="button" class="pg-btn pg-btn-secondary" id="pg-share" title="Copy a link that opens this code" data-biolang-only>Share</button>
-      <a class="pg-btn pg-btn-secondary" id="pg-core30" data-biolang-only href="docs/getting-started/core-30.html" title="The 30 functions and five pieces of syntax most scripts use" style="text-decoration: none">Core 30</a>
+      <button type="button" class="pg-btn" id="pg-share" title="Copy a link that opens this code" data-biolang-only>Share</button>
+      <a class="pg-btn" id="pg-core30" data-biolang-only href="docs/getting-started/core-30.html" title="The 30 functions and five pieces of syntax most scripts use" style="text-decoration: none">Core 30</a>
       <div class="pg-status">
         <span class="pg-status-dot loading" id="pg-status-dot"></span>
-        <span id="pg-status-text">Loading WASM...</span>
+        <span id="pg-status-text">Loading BioLang</span>
       </div>
+    </div>
+
+    <!-- On a phone, which of the two is shown -->
+    <div class="pg-tabs" role="group" aria-label="Show">
+      <button type="button" class="pg-tab" data-pane="code" aria-pressed="true">Code</button>
+      <button type="button" class="pg-tab" data-pane="output" aria-pressed="false">Output</button>
     </div>
 
     <!-- Workspace: Editor + Output -->
@@ -571,9 +578,11 @@
       <!-- Editor panel -->
       <div class="pg-panel" id="pg-editor-panel">
         <div class="pg-panel-header">
-          <span class="pg-panel-label">Editor</span>
+          <span class="pg-panel-label">Code</span>
+          <span class="pg-title" id="pg-title"></span>
           <div class="pg-panel-actions">
             <span class="pg-editor-hint" aria-hidden="true">Esc then Tab leaves the editor</span>
+            <button type="button" class="pg-btn pg-btn-sm" id="pg-next" title="Open the next example" hidden>Next example</button>
             <button type="button" class="pg-btn pg-btn-sm" id="pg-format" title="Tidy the code's layout" data-biolang-only>Format</button>
           </div>
         </div>
@@ -591,6 +600,7 @@
         </div>
         <div class="pg-editor-wrap">
           <div class="pg-line-numbers" id="pg-line-nums" aria-hidden="true"></div>
+          <div id="pg-colours" aria-hidden="true"><pre></pre></div>
           <textarea id="pg-editor" aria-label="Code editor" aria-describedby="pg-editor-help" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
 # BioLang Playground — try it live!
 let seq = dna"ATCGATCGATCGATCGATCG"
@@ -620,6 +630,8 @@ println(f"\n3-mer counts: {kmers}")
         </div>
       </div>
 
+      <div class="pg-split" id="pg-split" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Width of the code" aria-valuemin="20" aria-valuemax="80" aria-valuenow="50" title="Drag to resize; double-click for halves"></div>
+
       <!-- Output panel -->
       <div class="pg-panel" id="pg-output-panel">
         <div class="pg-panel-header">
@@ -627,6 +639,7 @@ println(f"\n3-mer counts: {kmers}")
           <div class="pg-panel-actions">
             <span class="pg-timing" id="pg-timing"></span>
             <button type="button" class="pg-btn pg-btn-sm" id="pg-copy" title="Copy the output">Copy</button>
+            <button type="button" class="pg-btn pg-btn-sm" id="pg-save" title="Save the printed output as a text file">Save</button>
             <button type="button" class="pg-btn pg-btn-sm" id="pg-clear" title="Clear the output">Clear</button>
           </div>
         </div>
@@ -640,8 +653,12 @@ println(f"\n3-mer counts: {kmers}")
 
   <script src="js/main.js"></script>
   <script src="js/safe-svg.js"></script>
+  <script src="assets/vendor/highlight/highlight.min.js"></script>
+  <script src="js/biolang-highlight.js"></script>
+  <script src="js/result-format.js"></script>
   <script src="js/bl-engine.js"></script>
   <script src="js/playground-languages.js"></script>
+  <script src="js/playground-examples.js"></script>
   <script src="js/wasm-playground.js"></script>
 </body>
 </html>

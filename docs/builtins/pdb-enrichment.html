@@ -346,17 +346,21 @@ ora
             <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, Map &rarr; Table</span>
           </div>
           <div class="p-4">
-            <p class="text-sm text-slate-400 mb-3">
-              Performs Gene Set Enrichment Analysis on a pre-ranked gene list. The
+            <p class="text-sm text-slate-400 mb-3">Performs Gene Set Enrichment Analysis on a pre-ranked gene list.</p>
+            <ul class="list-disc pl-5 space-y-1 text-sm text-slate-400 mb-3">
+              <li>The
               <code>ranked_genes</code> table must have <code>gene</code> and
               <code>score</code> columns (e.g., log2 fold change or signed
-              <code>-log10(p)</code>). Uses a permutation test (1000 permutations) to
-              compute enrichment scores and significance. Returns a table with:
+              <code>-log10(p)</code>).</li>
+              <li>Uses a permutation test (1000 permutations) to
+              compute enrichment scores and significance.</li>
+              <li>Returns a table with:
               <code>term</code>, <code>es</code> (enrichment score), <code>nes</code>
               (normalized ES), <code>p_value</code>, <code>fdr</code>, and
-              <code>leading_edge</code> (the core enrichment genes). No p-value is below 1/1001;
-              <a href="#gsea_multilevel"><code>gsea_multilevel</code></a> estimates smaller ones.
-            </p>
+              <code>leading_edge</code> (the core enrichment genes).</li>
+              <li>No p-value is below 1/1001;
+              <a href="#gsea_multilevel"><code>gsea_multilevel</code></a> estimates smaller ones.</li>
+            </ul>
             <pre><code class="language-biolang"># Prepare ranked gene list (e.g., from differential expression)
 let de_results = read_tsv("de_results.tsv")
 let ranked = de_results
@@ -380,15 +384,18 @@ gsea_results
             <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded">Table, Map &rarr; Record</span>
           </div>
           <div class="p-4">
-            <p class="text-sm text-slate-400 mb-3">
-              <code>gsea</code> counts among 1000 random sets, so none of its p-values is below
-              1/1001. <code>gsea_multilevel</code> estimates small p-values with the adaptive
-              multilevel split of fgsea, and gives their error. <code>results</code> has
+            <p class="text-sm text-slate-400 mb-3"><code>gsea</code> counts among 1000 random sets, so none of its p-values is below
+              1/1001.</p>
+            <ul class="list-disc pl-5 space-y-1 text-sm text-slate-400 mb-3">
+              <li><code>gsea_multilevel</code> estimates small p-values with the adaptive
+              multilevel split of fgsea, and gives their error.</li>
+              <li><code>results</code> has
               <code>term</code>, <code>size</code>, <code>es</code>, <code>nes</code>,
               <code>p_value</code>, <code>fdr</code>, <code>log2_error</code> and
-              <code>leading_edge</code>. <code>left_out</code> lists the sets that were too small or
-              too large, and <code>notes</code> says what else to know about the run.
-            </p>
+              <code>leading_edge</code>.</li>
+              <li><code>left_out</code> lists the sets that were too small or
+              too large, and <code>notes</code> says what else to know about the run.</li>
+            </ul>
             <div class="overflow-x-auto">
               <table>
                 <thead>

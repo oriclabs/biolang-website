@@ -376,16 +376,19 @@ pairs |> println()   # one row per pair: pop_a, pop_b, fst</code></pre>
         <!-- ── ld_decay ── -->
         <section id="ld-decay" class="mt-12">
           <h3><code>ld_decay(variants, window_bp=1_000_000)</code></h3>
-          <p>
-            Takes every pair of variants within <code>window_bp</code> base pairs of each other,
+          <p>Takes every pair of variants within <code>window_bp</code> base pairs of each other,
             gives each pair an r&sup2; value, and averages those values in 10 equal-width distance
-            bins. It reads only positions and allele frequencies, never genotypes or haplotypes,
+            bins.</p>
+          <ul class="list-disc pl-5 space-y-1">
+            <li>It reads only positions and allele frequencies, never genotypes or haplotypes,
             so the r&sup2; of a pair is the <strong>largest value its two allele frequencies
             allow</strong>: D<sub>max</sub>&sup2; / (p<sub>1</sub>q<sub>1</sub>p<sub>2</sub>q<sub>2</sub>),
-            capped at 1. The result shows how that frequency-based upper bound is spread over
-            distance, not the LD actually present in a sample. For r&sup2; measured from phased
-            data, use <code>ld_r2(hap_a, hap_b)</code>, which takes two 0/1 haplotype vectors.
-          </p>
+            capped at 1.</li>
+            <li>The result shows how that frequency-based upper bound is spread over
+            distance, not the LD actually present in a sample.</li>
+            <li>For r&sup2; measured from phased
+            data, use <code>ld_r2(hap_a, hap_b)</code>, which takes two 0/1 haplotype vectors.</li>
+          </ul>
           <p>
             Input is a <code>List&lt;{pos: Int, freq: Float}&gt;</code> — one record per SNP
             containing its chromosomal position and an allele frequency. SNPs are assumed to be
@@ -857,9 +860,12 @@ println("Pipeline complete — output written to population_expression_report.cs
 
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in Python and R</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>SciPy</em> when it uses SciPy, and <em>Python</em> or <em>R</em> otherwise. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>A tab says <em>SciPy</em> when it uses SciPy, and <em>Python</em> or <em>R</em> otherwise.</li>
+            <li>Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: hardy_weinberg tpm -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>hardy_weinberg</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">

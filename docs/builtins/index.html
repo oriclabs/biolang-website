@@ -23,7 +23,7 @@
       <article class="prose prose-invert max-w-none">
         <h1 class="text-4xl font-bold text-white mb-4">Builtins Reference</h1>
         <p class="text-lg text-slate-400 mb-8">
-          BioLang ships with <strong class="text-violet-400">1000+ built-in functions</strong> spanning
+          BioLang ships with <strong class="text-violet-400">1,300+ built-in functions</strong> spanning
           bioinformatics, statistics, data wrangling, visualization, and systems programming.
           Every builtin is available without imports &mdash; just call it. The <code>stat.*</code> entries below come from the statistics package: <code>import "statistics" as stat</code>.
         </p>
@@ -76,7 +76,7 @@
           </div>
         </div>
 
-        <p class="text-sm text-slate-500 mb-4" id="result-count">Showing all 1000+ builtins</p>
+        <p class="text-sm text-slate-500 mb-4" id="result-count">Showing all 1,300+ builtins</p>
 
         <!-- Master Table -->
         <div class="overflow-x-auto">
@@ -250,8 +250,8 @@
               <tr class="border-b border-slate-800/50 hover:bg-slate-900/50" data-cat="llm"><td class="py-2 px-3"><a href="llm.html" class="text-violet-400 hover:text-violet-300 font-mono">llm_models</a></td><td class="py-2 px-3"><span class="text-xs bg-purple-500/20 text-purple-400 px-2 py-0.5 rounded">LLM</span></td><td class="py-2 px-3 font-mono text-xs text-cyan-400">llm_models() -> record</td><td class="py-2 px-3 text-slate-400">Show the configured provider and model</td></tr>
 
               <!-- Transfer -->
-              <tr class="border-b border-slate-800/50 hover:bg-slate-900/50" data-cat="transfer"><td class="py-2 px-3"><a href="transfer.html" class="text-violet-400 hover:text-violet-300 font-mono">s3_download</a></td><td class="py-2 px-3"><span class="text-xs bg-slate-500/20 text-slate-400 px-2 py-0.5 rounded">Transfer</span></td><td class="py-2 px-3 font-mono text-xs text-cyan-400">s3_download(s3_url, path?) -> record</td><td class="py-2 px-3 text-slate-400">Download from S3</td></tr>
-              <tr class="border-b border-slate-800/50 hover:bg-slate-900/50" data-cat="transfer"><td class="py-2 px-3"><a href="transfer.html" class="text-violet-400 hover:text-violet-300 font-mono">sra_fastq</a></td><td class="py-2 px-3"><span class="text-xs bg-slate-500/20 text-slate-400 px-2 py-0.5 rounded">Transfer</span></td><td class="py-2 px-3 font-mono text-xs text-cyan-400">sra_fastq(accession, outdir?) -> record</td><td class="py-2 px-3 text-slate-400">Download FASTQ from SRA</td></tr>
+              <tr class="border-b border-slate-800/50 hover:bg-slate-900/50" data-cat="transfer"><td class="py-2 px-3"><a href="transfer.html" class="text-violet-400 hover:text-violet-300 font-mono">s3_download</a></td><td class="py-2 px-3"><span class="text-xs bg-slate-500/20 text-slate-300 px-2 py-0.5 rounded">Transfer</span></td><td class="py-2 px-3 font-mono text-xs text-cyan-400">s3_download(s3_url, path?) -> record</td><td class="py-2 px-3 text-slate-400">Download from S3</td></tr>
+              <tr class="border-b border-slate-800/50 hover:bg-slate-900/50" data-cat="transfer"><td class="py-2 px-3"><a href="transfer.html" class="text-violet-400 hover:text-violet-300 font-mono">sra_fastq</a></td><td class="py-2 px-3"><span class="text-xs bg-slate-500/20 text-slate-300 px-2 py-0.5 rounded">Transfer</span></td><td class="py-2 px-3 font-mono text-xs text-cyan-400">sra_fastq(accession, outdir?) -> record</td><td class="py-2 px-3 text-slate-400">Download FASTQ from SRA</td></tr>
 
               <!-- Advanced -->
               <tr class="border-b border-slate-800/50 hover:bg-slate-900/50" data-cat="advanced"><td class="py-2 px-3"><a href="advanced.html" class="text-violet-400 hover:text-violet-300 font-mono">par_map</a></td><td class="py-2 px-3"><span class="text-xs bg-violet-500/20 text-violet-300 px-2 py-0.5 rounded">Advanced</span></td><td class="py-2 px-3 font-mono text-xs text-cyan-400">par_map(list, fn) -> list</td><td class="py-2 px-3 text-slate-400">Parallel map, one thread per core, order kept</td></tr>
@@ -367,9 +367,6 @@
           </a>
         </div>
 
-        <p class="text-sm text-slate-500 mt-6 italic">
-          New in recent releases: additional sequence utilities, expanded sparse matrix ops, and new bio plot types bring the total to 1000+ functions. Check the individual category pages for the latest additions.
-        </p>
       </article>
 
       <nav class="mt-12 flex justify-between border-t border-slate-800 pt-6">

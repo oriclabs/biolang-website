@@ -1,0 +1,49 @@
+# category: Plots: from Learn lessons
+
+## What does a steroid do to 14,981 genes?
+# Real data, read from GitHub: airway cells with and without a steroid.
+# The lesson explains each step: https://learn.biolang.dev/tutorials/visualization/
+let data = "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/"
+let results = read_csv(data + "steroid_results.csv")
+let certain = results |> filter(|r| r.padj < 0.05)
+println(f"{nrow(results)} genes, {nrow(certain)} changed")
+println(histogram(col(results, "log2fc"), {bins: 20, bin_rule: "span", title: "Most genes hardly change"}))
+volcano(results, {p: "padj", title: "With the steroid, against without"})
+
+## The top 20 genes as a heatmap
+# Real data. Each row is one gene, scaled to its own mean.
+# The lesson explains each step: https://learn.biolang.dev/tutorials/visualization/
+let data = "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/"
+let levels = read_csv(data + "steroid_levels.csv")
+let samples = columns(levels) |> filter(|c| c != "gene")
+let scores = levels |> map(|r| normalize(samples |> map(|s| r[s]), "zscore"))
+println(heatmap(scores, {row_labels: col(levels, "gene"), col_labels: samples, title: "The top 20 genes"}))
+
+# One gene up close
+let row = (levels |> filter(|r| r.gene == "PER1"))[0]
+let one = table({group: samples |> map(|s| split(s, "_")[0]), level: samples |> map(|s| row[s])})
+layered_plot(one, {
+  x: "group", y: "level", x_levels: ["untreated", "treated"], title: "PER1",
+  layers: [{geom: "boxplot"}, {geom: "point"}]
+})
+
+## From read counts to changed genes
+# Real data: 8 samples from 4 donors. This takes some seconds.
+# The lesson explains each step: https://learn.biolang.dev/tutorials/rnaseq-de/
+let data = "https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/"
+let samples = read_tsv(data + "airway_samples.tsv")
+let names = col(samples, "sample")
+let counts = filter_low_counts(read_tsv(data + "airway_counts.tsv"), 10, 4)
+let factors = size_factors(counts)
+let depth = mean(names |> map(|s| sum(col(counts, s))))
+let logs = range(0, len(names)) |> reduce(counts, |t, i| {
+  let total = factors[i] * depth
+  t |> mutate(names[i], |r| log2(r[names[i]] / total * 1000000.0 + 1.0))
+})
+
+# The donor matters as well as the steroid, so both are in the model
+let design = model_matrix(samples, "~ cell + dex", {rows: "sample", reference: {dex: "untrt"}})
+let results = gene_lm_test(gene_lm_fit(logs, design), "dextrt").results
+let changed = results |> filter(|r| r.padj < 0.05)
+println(f"tested {nrow(results)} genes, {nrow(changed)} changed")
+volcano(results, {p: "padj", title: "With the steroid, against without"})

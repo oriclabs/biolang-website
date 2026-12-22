@@ -45,7 +45,7 @@ if (!candidate) {
 // Page paths, extensionless, as the published site serves them.
 let pages = execFileSync("git", ["ls-files", "*.html"], { cwd: root, encoding: "utf8" })
   .split(/\r?\n/)
-  .filter((file) => file && !/^(tests|components|extension)\//.test(file) && file !== "test.html" && file !== "404.html")
+  .filter((file) => file && !/^(tests|components|extension)\//.test(file) && file !== "404.html")
   .filter((file) => file.startsWith(only))
   .map((file) => file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, ""));
 if (limit) pages = pages.slice(0, limit);

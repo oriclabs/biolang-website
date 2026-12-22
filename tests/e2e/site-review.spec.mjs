@@ -103,3 +103,37 @@ test("a damaged shared link says so and leaves the editor alone", async ({ page 
   await expect(page.locator("#pg-output")).toContainText("does not hold readable code");
   await expect(page.locator("#pg-editor")).not.toHaveValue("");
 });
+
+test("a workbench result keeps the database it came from", async ({ page }) => {
+  let release;
+  const held = new Promise((resolve) => { release = resolve; });
+  await page.route(/eutils\.ncbi\.nlm\.nih\.gov/, async (route) => {
+    const url = new URL(route.request().url());
+    const db = url.searchParams.get("db");
+    if (url.searchParams.get("term") === "slow") await held;
+    const id = db === "gene" ? "672" : "111";
+    const json = url.pathname.includes("esearch")
+      ? { esearchresult: { idlist: [id], count: "1" } }
+      : { result: { [id]: { uid: id, title: `from ${db}`, name: "BRCA1", accessionversion: db === "gene" ? undefined : "NM_1.1" } } };
+    await route.fulfill({ json, headers: { "Access-Control-Allow-Origin": "*" } });
+  });
+  await page.goto("/workbench.html");
+  await page.locator(".tab", { hasText: "NCBI" }).click();
+  const search = async (text) => { await page.locator("#ncbi-q").fill(text); await page.locator("#ncbi-q").press("Enter"); };
+  // An answer that comes after the database was changed is not shown.
+  await search("slow");
+  await page.locator(".filter[data-db=gene]").click();
+  release();
+  await page.waitForTimeout(500);
+  await expect(page.locator("#ncbi-results .result-item")).toHaveCount(0);
+  await search("BRCA1");
+  await expect(page.locator("#ncbi-results .result-item")).toContainText("from gene");
+  await page.locator("#ncbi-results .result-item").click();
+  await page.locator("#ncbi-send-editor").click();
+  await expect(page.locator(".panel.active textarea").first()).toHaveValue(/ncbi_summary\("672", "gene"\)/);
+  // Changing the database clears the list and the open result.
+  await page.locator(".tab", { hasText: "NCBI" }).click();
+  await page.locator(".filter[data-db=protein]").click();
+  await expect(page.locator("#ncbi-results .result-item")).toHaveCount(0);
+  await expect(page.locator("#ncbi-detail")).toBeHidden();
+});

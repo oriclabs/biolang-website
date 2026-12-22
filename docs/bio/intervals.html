@@ -300,14 +300,16 @@ cat(length(clean_exons), &quot;clean exon regions\n&quot;)</code></pre>
         <!-- /block-equivalents -->
 
         <h2>Closest</h2>
-        <p>
-          <code>closest(a, b)</code> returns every row of table <code>a</code> with a
+        <p><code>closest(a, b)</code> returns every row of table <code>a</code> with a
           <code>distance</code> column: the distance to the nearest row of <code>b</code> on the same
           chromosome, measured between the two intervals' midpoints, so intervals that overlap can
-          still be some distance apart. It does not say which row of <code>b</code> was nearest. For
+          still be some distance apart.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>It does not say which row of <code>b</code> was nearest.</li>
+          <li>For
           the matching row and the distance bedtools reports, 0 when they overlap, use
-          <a href="#bed-closest"><code>bed_closest()</code></a>:
-        </p>
+          <a href="#bed-closest"><code>bed_closest()</code></a>:</li>
+        </ul>
         <!-- block-equivalents: intervals-closest -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
           <div class="code-tab-pane" data-lang="BioLang">
@@ -379,14 +381,16 @@ print(result)</code></pre>
         <!-- /block-equivalents -->
 
         <h2>Interval Tree</h2>
-        <p>
-          For repeated overlap queries against one collection, build an index with
-          <code>interval_tree()</code>. It sorts the intervals of each chromosome by start, so a
+        <p>For repeated overlap queries against one collection, build an index with
+          <code>interval_tree()</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>It sorts the intervals of each chromosome by start, so a
           query binary-searches past every interval that starts after the query ends and checks
-          only the ones before it. <code>query_overlaps(tree, chrom, start, end)</code> returns the
+          only the ones before it.</li>
+          <li><code>query_overlaps(tree, chrom, start, end)</code> returns the
           overlapping rows as a table, and <code>query_nearest(tree, chrom, pos, k)</code> the
-          <code>k</code> nearest:
-        </p>
+          <code>k</code> nearest:</li>
+        </ul>
         <pre><code class="language-biolang"># Build an interval tree from a BED file
 let tree = read_bed("data/regions.bed") |&gt; interval_tree()
 
@@ -442,14 +446,15 @@ write_bed(result, "clean_promoter_peaks.bed")</code></pre>
           implement the most-used <em>bedtools</em> operations natively, without shelling out to
           external tools. All coordinate arithmetic follows the zero-based, half-open convention.
         </p>
-        <p>
-          <code>intersect</code>, <code>subtract</code>, <code>closest</code> and <code>bulk_overlaps</code>
+        <p><code>intersect</code>, <code>subtract</code>, <code>closest</code> and <code>bulk_overlaps</code>
           warn about two inputs that cannot mean what was intended: one side naming chromosomes
           <code>chr1</code> and the other <code>1</code>, so that nothing overlaps, or a table with BED
-          columns combined with one that has GFF columns, whose starts differ by one for the same base.
-          <code>chrM</code> against <code>MT</code> counts as the same mismatch. The result is unchanged;
-          the warning says what to change, and is shown once per run.
-        </p>
+          columns combined with one that has GFF columns, whose starts differ by one for the same base.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>chrM</code> against <code>MT</code> counts as the same mismatch.</li>
+          <li>The result is unchanged;
+          the warning says what to change, and is shown once per run.</li>
+        </ul>
         <p>
           <code>strip_chr</code> and <code>add_chr</code> take a table as well as a name or an interval,
           and return a copy with its <code>chrom</code>, <code>chr</code> or <code>seqid</code> column
@@ -547,15 +552,18 @@ println("Exonic bases removed:", bp_before - bp_after, "bp")
 write_bed(outside, "regions_outside_exons.bed")</code></pre>
 
         <h3 id="bed-merge">bed_merge(a, gap?)</h3>
-        <p>
-          Merges overlapping or adjacent intervals within <code>a</code>. The optional
+        <p>Merges overlapping or adjacent intervals within <code>a</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The optional
           <code>gap</code> parameter (default <code>0</code>) allows intervals separated by at
           most <em>gap</em> bases to be merged as well — useful for collapsing nearly-adjacent
-          peaks into a single region. The algorithm sorts by <code>(chrom, start)</code> and
-          then greedily extends intervals. The returned table has the same columns as <code>a</code>;
+          peaks into a single region.</li>
+          <li>The algorithm sorts by <code>(chrom, start)</code> and
+          then greedily extends intervals.</li>
+          <li>The returned table has the same columns as <code>a</code>;
           non-coordinate columns are taken from the <strong>first row</strong> of each merged
-          group.
-        </p>
+          group.</li>
+        </ul>
         <pre><code class="language-biolang">let exons = read_bed("data/exons.bed")
 
 # Strict merge: only overlapping / book-ended intervals
@@ -604,9 +612,12 @@ proximal
   |&gt; println()</code></pre>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. The files are the ones these guides use, served at <a href="https://biolang.dev/books/data/" class="text-violet-400 hover:text-violet-300">biolang.dev/books/data</a>; the Python and R tabs start by downloading any they need into a <code>data</code> folder, so they run as pasted. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>The files are the ones these guides use, served at <a href="https://biolang.dev/books/data/" class="text-violet-400 hover:text-violet-300">biolang.dev/books/data</a>; the Python and R tabs start by downloading any they need into a <code>data</code> folder, so they run as pasted.</li>
+            <li>A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: bed_total_width bed_overlapping -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_bed</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">

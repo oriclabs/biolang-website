@@ -44,7 +44,13 @@
 
         <section class="mb-12" id="themes">
           <h2 class="text-2xl font-bold text-white">Themes and Palettes</h2>
-          <p class="text-slate-400 mt-2"><code>theme</code> is <code>"publication"</code>, <code>"minimal"</code>, <code>"ggplot"</code>, <code>"classic"</code> or <code>"dark"</code>. <code>"dark"</code> works on every plot and suits a dark page or slide. The others apply to the plots that list <code>theme</code> in their signature. On the dark theme the marks stand out at least 3 to 1 from the page. Colours that would not, such as the usual blue, are drawn lighter, also when you name one yourself.</p>
+          <p class="text-slate-400 mt-2"><code>theme</code> is <code>"publication"</code>, <code>"minimal"</code>, <code>"ggplot"</code>, <code>"classic"</code> or <code>"dark"</code>.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mt-2">
+            <li><code>"dark"</code> works on every plot and suits a dark page or slide.</li>
+            <li>The others apply to the plots that list <code>theme</code> in their signature.</li>
+            <li>On the dark theme the marks stand out at least 3 to 1 from the page.</li>
+            <li>Colours that would not, such as the usual blue, are drawn lighter, also when you name one yourself.</li>
+          </ul>
           <p class="text-slate-400 mt-2"><code>palette</code> colours the groups or values of the plots that list it:</p>
           <table class="w-full text-sm">
             <thead><tr class="border-b border-slate-800"><th class="text-left py-2 px-3 text-slate-400">Palette</th><th class="text-left py-2 px-3 text-slate-400">For</th></tr></thead>
@@ -77,7 +83,14 @@ Warning: umap_plot(): unknown option 'titel' is ignored; did you mean 'title'?</
 
         <section class="mb-12" id="marks">
           <h2 class="text-2xl font-bold text-white">Names on the Marks</h2>
-          <p class="text-slate-400 mt-2">Rest the pointer on a point, a cell or a step and it shows the gene, sample or variant and its values. They are in the SVG as a <code>&lt;title&gt;</code> and as <code>data-label</code> and <code>data-value</code>. The volcano, MA, Manhattan, PCA, UMAP and scatter plots, the heatmaps, <code>forest_plot</code> and <code>kaplan_meier</code> have them. A plot names up to 1,000 marks. <code>{names: 200}</code> sets another number, <code>true</code> names all and <code>false</code> none. <code>{name_col: "symbol"}</code> chooses the column.</p>
+          <p class="text-slate-400 mt-2">Rest the pointer on a point, a cell or a step and it shows the gene, sample or variant and its values.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mt-2">
+            <li>They are in the SVG as a <code>&lt;title&gt;</code> and as <code>data-label</code> and <code>data-value</code>.</li>
+            <li>The volcano, MA, Manhattan, PCA, UMAP and scatter plots, the heatmaps, <code>forest_plot</code> and <code>kaplan_meier</code> have them.</li>
+            <li>A plot names up to 1,000 marks.</li>
+            <li><code>{names: 200}</code> sets another number, <code>true</code> names all and <code>false</code> none.</li>
+            <li><code>{name_col: "symbol"}</code> chooses the column.</li>
+          </ul>
         </section>
 
         <section class="mb-12" id="plot">
@@ -290,7 +303,13 @@ save_svg(svg, "plot.svg")</code></pre>
           <h2 class="text-2xl font-bold text-white"><span class="text-violet-400 font-mono">save_pdf</span> / <span class="text-violet-400 font-mono">save_png</span></h2>
           <pre><code class="language-text">save_pdf(svg_or_spec, path, opts?) -> string     # width_mm, height_mm
 save_png(svg_or_spec, path, opts?) -> string     # scale or dpi</code></pre>
-          <p class="text-slate-400 mt-2"><code>save_pdf</code> writes a PDF of one page. Lines stay lines and text stays text, so it can be searched and edited. The points of a large scatter that the plot drew as one image stay an image. <code>width_mm</code> alone keeps the shape of the figure; with both sides the figure is fitted inside the page. The PDF and the PNG are not available in the browser.</p>
+          <p class="text-slate-400 mt-2"><code>save_pdf</code> writes a PDF of one page.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mt-2">
+            <li>Lines stay lines and text stays text, so it can be searched and edited.</li>
+            <li>The points of a large scatter that the plot drew as one image stay an image.</li>
+            <li><code>width_mm</code> alone keeps the shape of the figure; with both sides the figure is fitted inside the page.</li>
+            <li>The PDF and the PNG are not available in the browser.</li>
+          </ul>
           <pre><code class="language-biolang">println(save_pdf(figure, "figure.pdf", {width_mm: 170}))
 println(save_png(figure, "figure.png", {dpi: 150}))</code></pre>
           <pre><code class="language-text">figure.pdf

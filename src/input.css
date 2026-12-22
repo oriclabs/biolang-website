@@ -495,7 +495,12 @@ html .hljs-built_in, html .hljs-type, html .hljs-title, html .hljs-section, html
 html .hljs-attribute, html .hljs-variable, html .hljs-template-variable, html .hljs-symbol, html .hljs-selector-pseudo { color: var(--bl-blue); }
 html .hljs-comment, html .hljs-quote, html .hljs-code, html .hljs-formula, html .hljs-meta { color: var(--bl-muted); }
 html .hljs-operator, html .hljs-punctuation, html .hljs-subst { color: var(--bl-dim); }
-html .hljs-deletion { color: var(--bl-red); }
+html .hljs-deletion { color: var(--bl-red); background: transparent; }
+html .hljs-addition { background: transparent; }
+/* As specific as the theme's own two-class rules, which would win otherwise. */
+html .hljs-title.class_, html .hljs-title.function_, html .hljs-title.class_.inherited__,
+html .hljs-selector-attr, html .hljs-selector-class, html .hljs-selector-id, html .hljs-bullet { color: var(--bl-blue); }
+html .hljs-variable.language_, html .hljs-template-tag { color: var(--bl-accent); }
 
 /* One colour for emphasised words and figures, not a gradient. */
 .bg-clip-text.text-transparent {
@@ -577,3 +582,6 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 .code-tabs-two > .code-tab-missing { grid-column: 1 / -1; order: -2; }
 .code-tabs-two > .code-tab-strip { order: -1; }
 .code-tab-missing { margin: 0 0 0.4rem; font-size: 0.8rem; color: rgb(var(--t-500, 100 116 139)); }
+
+/* On a phone the buttons would cover the first line of a JavaScript example. */
+@media (max-width: 640px) { pre[data-js-button] { padding-top: 3rem !important; } }

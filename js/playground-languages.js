@@ -23,7 +23,6 @@
   function byId(id) { return document.getElementById(id); }
   var app = byId("pg-app");
   var picker = byId("pg-language");
-  var examplePicker = byId("pg-sdk-example");
   var bar = byId("pg-sdk-bar");
   var barText = byId("pg-sdk-text");
   var command = byId("pg-sdk-command");
@@ -68,7 +67,6 @@
         })
         .then(function (json) {
           data = json;
-          fillExamplePicker();
           return json;
         });
       loading.catch(function () { loading = null; });
@@ -76,30 +74,13 @@
     return loading;
   }
 
-  function fillExamplePicker() {
-    examplePicker.textContent = "";
-    var groups = {};
-    data.examples.forEach(function (item) {
-      var group = groups[item.group];
-      if (!group) {
-        group = groups[item.group] = document.createElement("optgroup");
-        group.label = item.group;
-        examplePicker.appendChild(group);
-      }
-      var option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = item.title;
-      group.appendChild(option);
-    });
-  }
-
   function find(id) {
     for (var i = 0; i < data.examples.length; i++) if (data.examples[i].id === id) return data.examples[i];
     return data.examples[0];
   }
 
-  // Whether this site has the npm package's files beside its module: built
-  // from a BioLang that has them (1.10 and later).
+  // Whether this site has the npm package's files beside its module: the
+  // published site does, a plain checkout does not.
   function canRunJavaScript() {
     if (javascriptRuns === null) {
       javascriptRuns = fetch("wasm/npm/browser.js", { method: "HEAD", cache: "no-store" })
@@ -128,6 +109,9 @@
   }
 
   function updateBar() {
+    // Code from a shared link is no sample: there is no command to give.
+    bar.style.display = example ? "" : "none";
+    if (!example) return;
     var name = languageName(language);
     command.textContent = example.run[language];
     sourceLink.href = data.repository + "/blob/main/" + example.sources[language];
@@ -181,10 +165,10 @@
   function showExample(id, fromLanguage) {
     if (!fromLanguage) keepDraft();
     example = find(id);
-    examplePicker.value = example.id;
     store(EXAMPLE_KEY, example.id);
     var kept = drafts[language] || {};
     // An emptied editor is a draft too.
+    ui.openedExample({ id: example.id, name: example.title, code: example.code[language] });
     ui.setEditor(Object.prototype.hasOwnProperty.call(kept, example.id) ? kept[example.id] : example.code[language]);
     updateBar();
     updateRun();
@@ -203,6 +187,7 @@
     if (next === "biolang") {
       example = null;
       showingExpected = false;
+      ui.setExamples(null);
       if (biolangCode !== null) ui.setEditor(biolangCode);
       updateRun();
       ui.clearOutput();
@@ -211,8 +196,11 @@
     }
     ui.runButton.disabled = true;
     ui.status("Loading examples");
+    // The Examples panel lists this language's samples in place of BioLang's.
+    ui.setExamples([]);
     loadExamples().then(function () {
       if (language !== next) return;
+      ui.setExamples(data.examples);
       showExample(example ? example.id : stored(EXAMPLE_KEY), true);
     }, function (error) {
       if (language !== next) return;
@@ -220,6 +208,29 @@
       ui.appendOutput("The " + languageName(next) + " examples could not be loaded: " + error.message, "error");
       ui.status("Not loaded");
     });
+  }
+
+  // Code in another language, from a shared link. Like any shared code it
+  // waits for Run.
+  function openShared(next, code) {
+    if (ui.isRunning()) ui.stop();
+    if (language === "biolang") biolangCode = ui.editor.value;
+    else keepDraft();
+    language = next;
+    app.dataset.language = next;
+    picker.value = next;
+    example = null;
+    showingExpected = false;
+    ui.setExamples([]);
+    ui.setEditor(code);
+    updateBar();
+    updateRun();
+    ui.clearOutput();
+    ui.appendOutput("Code from a shared link. Read it, then " + (next === "javascript" ? "press Run." : "run it on your computer."), "note");
+    loadExamples().then(function () {
+      if (language !== next || example) return;
+      ui.setExamples(data.examples);
+    }, function () { /* the code itself needs no sample */ });
   }
 
   // ── JavaScript, in a sandboxed frame ──
@@ -310,10 +321,6 @@
   function init(page) {
     ui = page;
     picker.addEventListener("change", function () { choose(picker.value); });
-    examplePicker.addEventListener("change", function () {
-      if (ui.isRunning()) ui.stop();
-      showExample(examplePicker.value);
-    });
     ui.editor.addEventListener("input", function () {
       if (language === "biolang" || !example) return;
       keepDraft();
@@ -337,7 +344,7 @@
       };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
     });
-    // A shared link holds BioLang: it opens in BioLang whatever was chosen last.
+    // A shared link opens in its own language, whatever was chosen last.
     var last = stored(LANGUAGE_KEY);
     if (last && !ui.sharedLink() && picker.querySelector('option[value="' + last + '"]')) choose(last);
   }
@@ -346,5 +353,12 @@
     init: init,
     current: function () { return language; },
     run: run,
+    choose: choose,
+    openShared: openShared,
+    // Chosen in the Examples panel.
+    open: function (id) {
+      if (ui.isRunning()) ui.stop();
+      showExample(id);
+    },
   };
 })();
