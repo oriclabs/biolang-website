@@ -1,0 +1,76 @@
+name: Playground tests
+
+# The browser tests of the Playground and the workbench, on every pull request
+# that could change them. The engine is the published site's own: building it
+# takes ten minutes, and these tests are about the pages around it.
+
+on:
+  pull_request:
+    paths:
+      - "js/**"
+      - "sw.js"
+      - "playground*.html"
+      - "workbench.html"
+      - "notebook/**"
+      - "scripts/playground/**"
+      - "tests/e2e/**"
+      - ".github/workflows/playground-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playground-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BL_BASE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the test browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: The npm package's browser files
+        uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang
+          ref: main
+          path: _core
+          sparse-checkout: npm
+
+      - name: Build the site, with the published engine
+        run: |
+          node scripts/build-site.mjs --out _site
+          mkdir -p _site/wasm/npm/pkg-web
+          for f in bl_wasm.js bl_wasm_bg.wasm builtins.json; do
+            curl -fsS --retry 3 -o "_site/wasm/$f" "https://biolang.dev/wasm/$f"
+          done
+          # As in pages.yml, which explains it.
+          for f in _core/npm/*.js; do
+            case "${f##*/}" in index.js|mcp.js) ;; *) cp "$f" _site/wasm/npm/ ;; esac
+          done
+          echo 'export * from "../../bl_wasm.js"; export { default } from "../../bl_wasm.js";' > _site/wasm/npm/pkg-web/bl_wasm.js
+
+      - name: Run the tests
+        run: |
+          npx --yes http-server _site -p 3000 -c-1 --cors --ext html --silent &
+          npx --yes wait-on http://localhost:3000/playground.html
+          npx playwright test playground-ux playground-javascript playground-examples stop-button site-review notebook-run
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: tests/e2e/report

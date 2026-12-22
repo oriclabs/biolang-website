@@ -680,7 +680,7 @@ async function executeRange(start, end) {
       await new Promise(resolve => requestAnimationFrame(resolve));
       let result;
       try {
-        result = JSON.parse(await wasm.evaluate(executableSource(cell.source)));
+        result = window.BlResultFormat.parseExact(await wasm.evaluate(executableSource(cell.source)));
       } catch (error) {
         if (error?.stopped) {
           cell.status = "stopped";

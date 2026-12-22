@@ -304,7 +304,7 @@
     engine.evaluate(source).then(function (resultJson) {
       var result;
       try {
-        result = JSON.parse(resultJson);
+        result = window.BlResultFormat.parseExact(resultJson);
       } catch (e) {
         appendOutput('Could not parse result', 'error');
         finishRun(t0);
@@ -1336,7 +1336,8 @@
         editor.scrollTop = 0;
         editor.dispatchEvent(new Event('scroll'));
         updateLineNumbers();
-        hideRestore();
+        // The replaced BioLang code is offered again on coming back to it.
+        restoreBar.hidden = stashed === null || language() !== 'biolang';
         saveCode();
         recognise();
       },
