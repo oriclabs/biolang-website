@@ -50,14 +50,38 @@
       html += i + '\n';
     }
     lineNums.textContent = html;
-    // Sync scroll
+    colour();
+    syncScroll();
+  }
+
+  function syncScroll() {
     lineNums.style.paddingTop = (16 - editor.scrollTop) + 'px';
+    colours.style.transform = 'translate(' + -editor.scrollLeft + 'px,' + -editor.scrollTop + 'px)';
+  }
+
+  // ── Syntax colours ──
+  // A coloured copy of the code under the see-through text of the editor.
+  // Without the highlighter, or for very long code, the text stays plain.
+  var colours = document.querySelector('#pg-colours pre');
+  var GRAMMARS = { biolang: 'biolang', javascript: 'javascript', python: 'python', r: 'r',
+    csharp: 'csharp', go: 'go', c: 'c', dart: 'java' }; // Dart's own is not in the bundle
+
+  function colour() {
+    var hl = window.hljs;
+    if (hl && !hl.getLanguage('biolang') && window.registerBioLang) window.registerBioLang(hl);
+    var grammar = GRAMMARS[language()];
+    var on = Boolean(hl && grammar && hl.getLanguage(grammar)) && editor.value.length < 60000;
+    if (on) {
+      // The last, empty line needs something in it to have a height.
+      colours.innerHTML = hl.highlight(editor.value, { language: grammar, ignoreIllegals: true }).value + '\n';
+    } else {
+      colours.textContent = '';
+    }
+    editor.parentElement.classList.toggle('coloured', on);
   }
 
   editor.addEventListener('input', updateLineNumbers);
-  editor.addEventListener('scroll', function () {
-    lineNums.style.paddingTop = (16 - editor.scrollTop) + 'px';
-  });
+  editor.addEventListener('scroll', syncScroll);
 
   // Strip leading newline from initial textarea content
   editor.value = editor.value.replace(/^\n/, '');
@@ -394,17 +418,83 @@
   }
 
   function appendSvg(svgStr) {
-    var wrapper = document.createElement('div');
-    wrapper.style.cssText = 'background:#fff;border:1px solid var(--pg-border);border-radius:6px;padding:8px;margin:8px 0;overflow-x:auto;max-width:100%';
     var svg = window.BlSafeSvg.sanitize(svgStr);
     // Not a drawing after all: show it as the text it is.
     if (!svg) { appendOutput(svgStr, 'stdout'); return; }
-    svg.style.maxWidth = '100%';
-    svg.style.height = 'auto';
-    wrapper.appendChild(svg);
-    output.appendChild(wrapper);
+    var figure = document.createElement('div');
+    figure.className = 'pg-figure';
+    var frame = document.createElement('div');
+    frame.appendChild(svg);
+    figure.appendChild(frame);
+    var actions = document.createElement('div');
+    actions.className = 'pg-figure-actions';
+    ['SVG', 'PNG'].forEach(function (kind) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pg-btn pg-btn-sm';
+      b.textContent = 'Save ' + kind;
+      b.addEventListener('click', function () { saveFigure(svg, kind, b); });
+      actions.appendChild(b);
+    });
+    figure.appendChild(actions);
+    output.appendChild(figure);
     output.scrollTop = output.scrollHeight;
   }
+
+  // ── Saving results ──
+  // Made in the page; nothing is uploaded.
+  function download(blob, extension) {
+    var name = (opened ? opened.name : 'biolang').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = (name || 'biolang') + '.' + extension;
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+  }
+
+  function saveFigure(svg, kind, button) {
+    // The size it was drawn at, whatever the window makes of it.
+    var box = svg.viewBox && svg.viewBox.baseVal;
+    var width = parseFloat(svg.getAttribute('width')) || (box && box.width) || svg.clientWidth;
+    var height = parseFloat(svg.getAttribute('height')) || (box && box.height) || svg.clientHeight;
+    var copy = svg.cloneNode(true);
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    var blob = new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' });
+    if (kind === 'SVG') { download(blob, 'svg'); return; }
+    var url = URL.createObjectURL(blob);
+    var image = new Image();
+    image.onload = function () {
+      // Twice the size, to stay sharp on a slide or in print.
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * 2);
+      canvas.height = Math.round(height * 2);
+      var context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function (png) {
+        if (png) download(png, 'png');
+        else flash(button, 'Could not save');
+      }, 'image/png');
+    };
+    image.onerror = function () { URL.revokeObjectURL(url); flash(button, 'Could not save'); };
+    image.src = url;
+  }
+
+  // What was printed, without the page's own notes and buttons.
+  function outputText() {
+    return Array.prototype.map.call(output.querySelectorAll('.pg-output-line:not(.pg-output-note)'),
+      function (line) { return line.textContent; }).join('\n');
+  }
+
+  document.getElementById('pg-save').addEventListener('click', function () {
+    var text = outputText();
+    if (text) download(new Blob([text + '\n'], { type: 'text/plain' }), 'txt');
+    else flash(this, 'No text yet');
+  });
 
   // ── Variables bar ──
   function updateVarsBar() {
@@ -451,8 +541,7 @@
   });
 
   if (copyBtn) copyBtn.addEventListener('click', function () {
-    if (output.querySelector('.pg-welcome')) return;
-    var text = output.innerText.trim();
+    var text = outputText();
     if (!text) return;
     var copied = navigator.clipboard && navigator.clipboard.writeText
       ? navigator.clipboard.writeText(text) : Promise.reject();

@@ -225,3 +225,48 @@ test("on a phone, a run shows the output and Code goes back", async ({ page }) =
   await expect(page.locator("#pg-editor")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });
+
+test("the code is coloured, and lines up with what is typed", async ({ page }) => {
+  await ready(page);
+  const colours = page.locator("#pg-colours pre");
+  await expect(colours.locator(".hljs-comment").first()).toHaveText(/BioLang Playground/);
+  const editor = page.locator("#pg-editor");
+  const long = Array.from({ length: 80 }, (_, i) => `let value_${i} = "${"x".repeat(150)}" # <b>${i}</b>`).join("\n");
+  await editor.fill(long);
+  // textContent: nothing in the code became markup.
+  expect((await colours.textContent()).trimEnd()).toBe(long);
+  const same = await page.evaluate(() => {
+    const e = document.getElementById("pg-editor"), p = document.querySelector("#pg-colours pre");
+    e.scrollTop = 500; e.scrollLeft = 300; e.dispatchEvent(new Event("scroll"));
+    const a = getComputedStyle(e), b = getComputedStyle(p);
+    return { fonts: ["fontFamily", "fontSize", "lineHeight", "paddingLeft", "paddingTop", "letterSpacing", "tabSize"].filter((k) => a[k] !== b[k]),
+      width: Math.abs(p.scrollWidth - e.scrollWidth), moved: p.style.transform };
+  });
+  expect(same.fonts).toEqual([]);
+  // A text box leaves its right padding (16px) out of its own width.
+  expect(same.width).toBeLessThanOrEqual(16);
+  expect(same.moved).toBe("translate(-300px, -500px)");
+});
+
+test("a plot saves as SVG and PNG, the printed text as a file", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-output [data-starter]", { hasText: "Volcano" }).click();
+  await expect(page.locator(".pg-figure")).toHaveCount(2);
+  const saved = async (button) => {
+    const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+    const parts = [];
+    for await (const part of await file.createReadStream()) parts.push(part);
+    return { name: file.suggestedFilename(), bytes: Buffer.concat(parts) };
+  };
+  const figure = page.locator(".pg-figure").first();
+  const svg = await saved(figure.getByRole("button", { name: "Save SVG" }));
+  expect(svg.name).toBe("volcano-and-ma-plots.svg");
+  expect(svg.bytes.toString()).toMatch(/^<svg[\s\S]*<\/svg>$/);
+  const png = await saved(figure.getByRole("button", { name: "Save PNG" }));
+  expect(png.name).toBe("volcano-and-ma-plots.png");
+  expect(png.bytes.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.bytes.length).toBeGreaterThan(5000);
+  const text = await saved(page.locator("#pg-save"));
+  expect(text.bytes.toString()).toContain("genes pass both cut-offs");
+  expect(text.bytes.toString()).not.toContain("Save SVG");
+});

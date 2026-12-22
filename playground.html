@@ -298,6 +298,32 @@
       caret-color: var(--pg-accent);
       z-index: 2;
     }
+    /* The coloured copy of the code lies under the editor, whose own text is
+       then see-through: same font, size and padding, so the two line up. */
+    #pg-colours {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #pg-colours pre {
+      margin: 0;
+      padding: 16px 16px 16px 60px;
+      width: max-content;
+      font-family: var(--bl-font-code);
+      font-size: 15px;
+      line-height: 24px;
+      tab-size: 2;
+      color: var(--pg-text);
+      background: none;
+    }
+    .pg-editor-wrap.coloured #pg-editor { color: transparent; }
+    /* Windows' high contrast mode picks the colours itself. */
+    @media (forced-colors: active) {
+      #pg-colours { display: none; }
+      .pg-editor-wrap.coloured #pg-editor { color: CanvasText; }
+    }
     #pg-editor::selection { background: rgb(var(--bl-accent-rgb) / 0.25); }
     #pg-editor-panel:has(#pg-editor:focus-visible) { border-color: var(--pg-accent); }
     .pg-line-numbers {
@@ -317,7 +343,7 @@
       border-right: 1px solid var(--pg-border);
       pointer-events: none;
       user-select: none;
-      z-index: 1;
+      z-index: 3;
       overflow: hidden;
       /* One number per line: the numbers are separated by newlines. */
       white-space: pre;
@@ -394,6 +420,17 @@
     .pg-output-result { color: var(--bl-green); }
     .pg-output-type, .pg-output-note { color: var(--pg-text-dim); }
 
+    .pg-figure { margin: 8px 0 14px; }
+    .pg-figure > div:first-child {
+      padding: 8px;
+      overflow-x: auto;
+      background: #fff;
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
+    }
+    .pg-figure svg { max-width: 100%; height: auto; }
+    .pg-figure-actions { display: flex; gap: 6px; margin-top: 6px; font-family: var(--bl-font-text); }
+
     /* ── Before the first run ── */
     .pg-welcome { font-family: var(--bl-font-text); font-size: 15px; max-width: 44rem; }
     .pg-welcome p { margin: 0 0 12px; }
@@ -448,7 +485,7 @@
       #pg-app[data-pane="code"] #pg-output-panel,
       #pg-app[data-pane="output"] #pg-editor-panel { display: none; }
       /* 16px keeps iPhones from zooming in when the editor is tapped. */
-      #pg-editor { font-size: 16px; }
+      #pg-editor, #pg-colours pre { font-size: 16px; }
     }
     @media (prefers-reduced-motion: no-preference) {
       .pg-status-dot.loading { animation: pulse-dot 1s ease-in-out infinite; }
@@ -550,6 +587,7 @@
         </div>
         <div class="pg-editor-wrap">
           <div class="pg-line-numbers" id="pg-line-nums" aria-hidden="true"></div>
+          <div id="pg-colours" aria-hidden="true"><pre></pre></div>
           <textarea id="pg-editor" aria-label="Code editor" aria-describedby="pg-editor-help" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off">
 # BioLang Playground — try it live!
 let seq = dna"ATCGATCGATCGATCGATCG"
@@ -588,6 +626,7 @@ println(f"\n3-mer counts: {kmers}")
           <div class="pg-panel-actions">
             <span class="pg-timing" id="pg-timing"></span>
             <button type="button" class="pg-btn pg-btn-sm" id="pg-copy" title="Copy the output">Copy</button>
+            <button type="button" class="pg-btn pg-btn-sm" id="pg-save" title="Save the printed output as a text file">Save</button>
             <button type="button" class="pg-btn pg-btn-sm" id="pg-clear" title="Clear the output">Clear</button>
           </div>
         </div>
@@ -601,6 +640,8 @@ println(f"\n3-mer counts: {kmers}")
 
   <script src="js/main.js"></script>
   <script src="js/safe-svg.js"></script>
+  <script src="assets/vendor/highlight/highlight.min.js"></script>
+  <script src="js/biolang-highlight.js"></script>
   <script src="js/bl-engine.js"></script>
   <script src="js/playground-languages.js"></script>
   <script src="js/playground-examples.js"></script>

@@ -21,7 +21,7 @@ window.PlaygroundExamples = [
  },
  {
   "name": "One plot, four themes",
-  "code": "# The same histogram four ways. Print a plot to show more than one.\nlet quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]\n[\"default\", \"minimal\", \"publication\", \"dark\"] |> each(|theme| {\n  println(histogram(quality, {bins: 6, theme: theme, title: f\"Theme: {theme}\", xlabel: \"Phred score\", ylabel: \"Reads\"}))\n})\n"
+  "code": "# The same histogram four ways. Print a plot to show more than one.\nlet quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]\n# default: axes only. publication: a pale grid and the title on the left.\n# ggplot: a grey panel with white lines, as in R. dark: for slides and dark pages.\n[\"default\", \"publication\", \"ggplot\", \"dark\"] |> each(|theme| {\n  println(histogram(quality, {bins: 6, theme: theme, title: f\"Theme: {theme}\", xlabel: \"Phred score\", ylabel: \"Reads\"}))\n})\n"
  },
  {
   "cat": "Plots: statistics"
