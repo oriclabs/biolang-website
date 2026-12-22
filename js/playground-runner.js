@@ -6,9 +6,10 @@
 // when the page asks, and it imports the real npm package, `biolang`, from
 // the site's copy (wasm/npm/), which the site serves with CORS for this.
 //
-// Messages in:   { type: "run", id, code, base, modules } | { type: "stop" }
+// Messages in:   { type: "run", id, code, base, modules, files } | { type: "stop" }
 //   base      the address of the site's wasm/ folder
 //   modules   other modules the code may import, by name: { name: source }
+//   files     files the code may read, by name: { name: text }
 // Messages out:  { type: "output", id, stream: "stdout" | "stderr", text }
 //                { type: "done", id, error? }
 (function () {
@@ -55,19 +56,28 @@
     "}",
     "self.addEventListener('unhandledrejection', function (event) { failed(event.reason); });",
     "self.onmessage = function (event) {",
-    "  import(event.data).then(function () { postMessage({ done: true }); }, failed);",
+    "  self.sampleFiles = event.data.files;",
+    "  import(event.data.url).then(function () { postMessage({ done: true }); }, failed);",
     "};",
   ].join("\n");
 
   // `import ... from "biolang"` gets the site's copy of the package, whose
-  // BioLang.create() loads the module the site already serves.
+  // BioLang.create() loads the module the site already serves. The sample
+  // files the page gave are read first; the rest is the package's own way.
   function packageShim(base) {
     var browser = JSON.stringify(base + "npm/browser.js");
     return "export * from " + browser + ";\n"
       + "import { BioLang as Package } from " + browser + ";\n"
       + "export class BioLang extends Package {\n"
-      + "  static create(options = {}) {\n"
-      + "    return Package.create({ wasmUrl: " + JSON.stringify(base + "bl_wasm.js") + ", ...options });\n"
+      + "  static async create(options = {}) {\n"
+      + "    const session = await Package.create({ wasmUrl: " + JSON.stringify(base + "bl_wasm.js") + ", ...options });\n"
+      + "    const files = globalThis.sampleFiles ?? {};\n"
+      + "    const bridge = globalThis.__blFetch;\n"
+      + "    if (bridge && Object.keys(files).length) {\n"
+      + "      const sync = bridge.sync;\n"
+      + "      bridge.sync = (url) => (Object.hasOwn(files, url) ? files[url] : sync.call(bridge, url));\n"
+      + "    }\n"
+      + "    return session;\n"
       + "  }\n"
       + "}\n";
   }
@@ -122,7 +132,7 @@
       reply({ type: "done", id: id, error: event.message || "the code could not be loaded" });
       forget();
     };
-    worker.postMessage(url);
+    worker.postMessage({ url: url, files: message.files || {} });
   }
 
   window.addEventListener("message", function (event) {

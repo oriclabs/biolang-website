@@ -22,9 +22,12 @@ test("the playground stays usable while a script runs, and Stop ends it", async 
   await expect(page.locator("#pg-run")).toHaveText(/Stop/);
   await pageAnswers(page);
   await expect(page.locator("#pg-status-text")).toHaveText(/Running/);
+  // A long run says that it is going on, and for how long.
+  await expect(page.locator("#pg-progress")).toHaveText(/Running: [2-9] s/);
 
   await page.locator("#pg-run").click();
   await expect(page.locator("#pg-output")).toContainText("Stopped");
+  await expect(page.locator("#pg-progress")).toBeHidden();
   await expect(page.locator("#pg-run")).toHaveText(/Run/);
   await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });
 
