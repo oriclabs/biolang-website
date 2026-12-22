@@ -77,6 +77,12 @@ jobs:
           BIOLANG_DIR: ${{ github.workspace }}/_results
         run: node scripts/benchmark-tables.mjs
 
+      # The page's engine can be ahead of the release people install.
+      - name: Run the Playground's examples
+        env:
+          BIOLANG_CLI: ${{ github.workspace }}/_bl/bl
+        run: node scripts/check-playground-examples.mjs
+
       - name: Run every documentation sample
         env:
           BIOLANG_CLI: ${{ github.workspace }}/_bl/bl

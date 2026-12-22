@@ -9,19 +9,19 @@ window.PlaygroundExamples = [
  },
  {
   "name": "Line chart with two groups",
-  "code": "# One line for each column named in `y`.\nlet growth = table({\n  day: [1, 2, 3, 4, 5, 6],\n  control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3],\n  treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]\n})\nplot(growth, {type: \"line\", x: \"day\", y: [\"control\", \"treated\"], title: \"Cell growth\"})\n"
+  "code": "# One line for each column named in `y`.\nlet growth = table({\n  day: [1, 2, 3, 4, 5, 6],\n  control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3],\n  treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]\n})\nplot(growth, {type: \"line\", theme: \"publication\", x: \"day\", y: [\"control\", \"treated\"], title: \"Cell growth\"})\n"
  },
  {
   "name": "Histogram",
   "code": "# 500 read lengths around 150, in 25 bins.\nset_seed(1)\nlet lengths = rnorm(500, 150, 12)\nprintln(f\"mean {mean(lengths):.1f}, median {median(lengths):.1f}\")\nhistogram(lengths, {bins: 25, title: \"Read lengths\", xlabel: \"Bases\", ylabel: \"Reads\"})\n"
  },
  {
-  "name": "Scatter plot with a fitted line",
-  "code": "# Two genes measured in the same samples. lm() fits the line.\nlet genes = table({\n  a: [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4],\n  b: [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]\n})\nlet line = lm(col(genes, \"a\"), col(genes, \"b\"))\nprintln(f\"slope {line.slope:.2f}, R squared {line.r_squared:.3f}\")\nlayered_plot(genes, {\n  x: \"a\", y: \"b\", title: \"Two genes that rise together\",\n  layers: [{geom: \"point\", size: 3}, {geom: \"abline\", slope: line.slope, intercept: line.intercept}]\n})\n"
+  "name": "Scatter plot and its fitted line",
+  "code": "# Two genes measured in the same samples, then the line through them.\nlet genes = table({\n  a: [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4],\n  b: [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]\n})\nprintln(plot(genes, {type: \"scatter\", theme: \"publication\", x: \"a\", y: \"b\", title: \"Two genes that rise together\"}))\nlet fit = linear_fit_data(col(genes, \"a\"), col(genes, \"b\"))\nprintln(f\"slope {fit.slope:.2f}, intercept {fit.intercept:.2f}\")\nplot(fit.data, {\n  type: \"confidence\", theme: \"publication\", x: \"x\", y: \"fitted\",\n  ymin: \"confidence_lower\", ymax: \"confidence_upper\",\n  title: \"The line, and where it lies with 95% confidence\", xlabel: \"a\", ylabel: \"b\"\n})\n"
  },
  {
   "name": "One plot, four themes",
-  "code": "# The same histogram four ways. Print a plot to show more than one.\nlet quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]\n# default: axes only. publication: a pale grid and the title on the left.\n# ggplot: a grey panel with white lines, as in R. dark: for slides and dark pages.\n[\"default\", \"publication\", \"ggplot\", \"dark\"] |> each(|theme| {\n  println(histogram(quality, {bins: 6, theme: theme, title: f\"Theme: {theme}\", xlabel: \"Phred score\", ylabel: \"Reads\"}))\n})\n"
+  "code": "# The same histogram four ways. Nearly every plot takes a `theme` like this.\nlet quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]\n# ggplot: as in R, and what histogram() uses by itself. classic: axes only.\n# publication: a pale grid. dark: for slides and dark pages.\n[\"ggplot\", \"classic\", \"publication\", \"dark\"] |> each(|theme| {\n  println(histogram(quality, {bins: 6, theme: theme, title: f\"Theme: {theme}\", xlabel: \"Phred score\", ylabel: \"Reads\"}))\n})\n"
  },
  {
   "cat": "Plots: statistics"
@@ -59,7 +59,7 @@ window.PlaygroundExamples = [
  },
  {
   "name": "Volcano and MA plots",
-  "code": "# 2,000 made-up genes, 100 of them changed on purpose.\nset_seed(11)\nlet noise = rnorm(2000)\nlet de = range(0, 2000) |> map(|i| {\n  let shift = if i < 60 { 2.2 } else if i < 100 { -2.2 } else { 0.0 }\n  let change = shift + noise[i] * 0.45\n  {gene: f\"gene{i + 1}\", baseMean: pow(2.0, 4 + (i * 37 % 100) / 10.0), log2fc: change,\n   pvalue: 2 * (1 - pnorm(abs(change) / 0.45))}\n}) |> to_table()\nlet hits = de |> filter(|r| r.pvalue < 0.001 and abs(r.log2fc) > 1)\nprintln(f\"{nrow(hits)} genes pass both cut-offs\")\nprintln(volcano(de, {title: \"Volcano plot\"}))\nma_plot(de, {title: \"MA plot\"})\n"
+  "code": "# 2,000 made-up genes, 100 of them changed on purpose.\nset_seed(11)\nlet noise = rnorm(2000)\nlet spread = runif(2000)\nlet de = range(0, 2000) |> map(|i| {\n  let shift = if i < 60 { 2.2 } else if i < 100 { -2.2 } else { 0.0 }\n  let error = 0.35 + spread[i] * 0.35  # some genes are noisier\n  let change = shift + noise[i] * error\n  {gene: f\"gene{i + 1}\", baseMean: pow(2.0, 4 + (i * 37 % 100) / 10.0), log2fc: change,\n   pvalue: 2 * (1 - pnorm(abs(change) / error))}\n}) |> to_table()\nlet hits = de |> filter(|r| r.pvalue < 0.001 and abs(r.log2fc) > 1)\nprintln(f\"{nrow(hits)} genes pass both cut-offs\")\nprintln(volcano(de, {title: \"Volcano plot\"}))\nma_plot(de, {title: \"MA plot\"})\n"
  },
  {
   "name": "Clustered heatmap",
