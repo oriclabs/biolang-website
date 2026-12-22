@@ -61,7 +61,13 @@ jobs:
           repository: oriclabs/biolang
           ref: main
           path: _core
-          sparse-checkout: npm
+          sparse-checkout: |
+            npm
+            crates/bl-runtime
+
+      # pages.yml runs it too: a failure there stops the publish after the merge.
+      - name: Check API documentation coverage
+        run: node tests/check_api_docs.mjs --biolang-source _core
 
       - name: Build the site, with the published engine
         run: |
