@@ -24,6 +24,8 @@
   var exSearch   = document.getElementById('pg-examples-search');
   var exList     = document.getElementById('pg-examples-list');
   var exNone     = document.getElementById('pg-examples-none');
+  var exTopics   = document.getElementById('pg-examples-topics');
+  var exResults  = document.getElementById('pg-examples-results');
   var announcer  = document.getElementById('pg-announce');
   var copyBtn    = document.getElementById('pg-copy');
   var shortcutEl = document.getElementById('pg-shortcut');
@@ -32,7 +34,11 @@
   var restoreBtn = document.getElementById('pg-restore');
   var restoreText = document.getElementById('pg-restore-text');
   var restoreDismiss = document.getElementById('pg-restore-dismiss');
-  var NO_VARS = '<span style="color:var(--pg-text-dim)">No variables</span>';
+  var NO_VARS = ''; // an empty list hides the bar
+  var app        = document.getElementById('pg-app');
+  var titleEl    = document.getElementById('pg-title');
+  var nextBtn    = document.getElementById('pg-next');
+  var split      = document.getElementById('pg-split');
 
   if (!editor) return;
 
@@ -44,18 +50,79 @@
       html += i + '\n';
     }
     lineNums.textContent = html;
-    // Sync scroll
+    colour();
+    syncScroll();
+  }
+
+  function syncScroll() {
     lineNums.style.paddingTop = (16 - editor.scrollTop) + 'px';
+    colours.style.transform = 'translate(' + -editor.scrollLeft + 'px,' + -editor.scrollTop + 'px)';
+  }
+
+  // ── Syntax colours ──
+  // A coloured copy of the code under the see-through text of the editor.
+  // Without the highlighter, or for very long code, the text stays plain.
+  var colours = document.querySelector('#pg-colours pre');
+  var GRAMMARS = { biolang: 'biolang', javascript: 'javascript', python: 'python', r: 'r',
+    csharp: 'csharp', go: 'go', c: 'c', dart: 'java' }; // Dart's own is not in the bundle
+
+  function colour() {
+    var hl = window.hljs;
+    if (hl && !hl.getLanguage('biolang') && window.registerBioLang) window.registerBioLang(hl);
+    var grammar = GRAMMARS[language()];
+    var on = Boolean(hl && grammar && hl.getLanguage(grammar)) && editor.value.length < 60000;
+    if (on) {
+      // The last, empty line needs something in it to have a height.
+      colours.innerHTML = hl.highlight(editor.value, { language: grammar, ignoreIllegals: true }).value + '\n';
+    } else {
+      colours.textContent = '';
+    }
+    editor.parentElement.classList.toggle('coloured', on);
   }
 
   editor.addEventListener('input', updateLineNumbers);
-  editor.addEventListener('scroll', function () {
-    lineNums.style.paddingTop = (16 - editor.scrollTop) + 'px';
-  });
+  editor.addEventListener('scroll', syncScroll);
 
   // Strip leading newline from initial textarea content
   editor.value = editor.value.replace(/^\n/, '');
   updateLineNumbers();
+
+  // ── Code or output, on a phone ──
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.pg-tab'));
+  function showPane(name) {
+    app.dataset.pane = name;
+    tabs.forEach(function (tab) { tab.setAttribute('aria-pressed', String(tab.dataset.pane === name)); });
+  }
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () { showPane(tab.dataset.pane); });
+  });
+
+  // ── The divider ──
+  // Dragged, or moved with the arrow keys; its place is kept in this browser.
+  var SPLIT_KEY = 'bl-playground-split';
+  function setSplit(percent, keep) {
+    percent = Math.round(Math.min(80, Math.max(20, percent)));
+    split.parentElement.style.setProperty('--pg-split', percent + '%');
+    split.setAttribute('aria-valuenow', String(percent));
+    if (keep) try { localStorage.setItem(SPLIT_KEY, String(percent)); } catch (e) { /* not kept */ }
+  }
+  try { if (Number(localStorage.getItem(SPLIT_KEY))) setSplit(Number(localStorage.getItem(SPLIT_KEY))); } catch (e) { /* halves */ }
+  split.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    split.setPointerCapture(e.pointerId);
+  });
+  split.addEventListener('pointermove', function (e) {
+    if (!split.hasPointerCapture(e.pointerId)) return;
+    var box = split.parentElement.getBoundingClientRect();
+    setSplit((e.clientX - box.left) / box.width * 100, true);
+  });
+  split.addEventListener('dblclick', function () { setSplit(50, true); });
+  split.addEventListener('keydown', function (e) {
+    var step = e.key === 'ArrowLeft' ? -5 : e.key === 'ArrowRight' ? 5 : 0;
+    if (!step) return;
+    e.preventDefault();
+    setSplit(Number(split.getAttribute('aria-valuenow')) + step, true);
+  });
 
   // ── Your code, kept between visits ──
   // In this browser only (localStorage); it is not sent anywhere. The
@@ -210,6 +277,7 @@
 
   function runCode() {
     if (running) return;
+    showPane('output');
     if (language() !== 'biolang') {
       runSdk();
       return;
@@ -246,13 +314,13 @@
       // What the script printed. A printed plot is in there as the text of
       // its SVG, and comes again below as a figure: leave the text out.
       var printed = (result.output || '').replace(/<svg[\s\S]*?<\/svg>\n?/g, '');
+      // Tables come with their values too, whole where the text is shortened.
+      var tables = (result.results || []).filter(function (item) { return item && item.kind === 'table' && item.columns; });
       if (printed.trim()) {
-        var lines = printed.split('\n');
-        for (var i = 0; i < lines.length; i++) {
-          if (lines[i] !== '' || i < lines.length - 1) {
-            appendOutput(lines[i], 'stdout');
-          }
-        }
+        window.BlResultFormat.blocks(printed).forEach(function (block) {
+          appendOutput(block.text, 'stdout', null, block.kind);
+          if (block.kind === 'table') appendTableCopy(takeTable(tables, block.text));
+        });
       }
 
       // Plots, printed or left as the last value, as figures.
@@ -265,7 +333,12 @@
       // Show result or error
       if (result.ok) {
         if (!valueIsPlot && result.value && result.value !== 'nil' && result.value !== '()') {
-          appendOutput(result.value, 'result', result.type);
+          var shown = window.BlResultFormat.blocks(result.value);
+          if (shown.length === 1) {
+            appendOutput(shown[0].text, 'result', result.type, shown[0].kind);
+            if (shown[0].kind === 'table') appendTableCopy(takeTable(tables, shown[0].text));
+          }
+          else appendOutput(result.value, 'result', result.type);
         }
       } else if (result.error) {
         appendOutput(result.error, 'error');
@@ -320,6 +393,8 @@
       timingEl.textContent = took;
       statusText.textContent = 'Ready';
     }
+    // Read from the start, unless it went wrong at the end.
+    if (t0 !== null && !output.querySelector('.pg-output-error')) output.scrollTop = 0;
     running = false;
     runBtn.classList.remove('running');
     runBtn.innerHTML = RUN_LABEL;
@@ -327,14 +402,17 @@
     return took;
   }
 
-  function appendOutput(text, kind, typeName) {
+  // `layout` is 'table' or 'data' for text with columns or indents to keep.
+  function appendOutput(text, kind, typeName, layout) {
     var line = document.createElement('div');
     line.className = 'pg-output-line';
     if (kind === 'error') line.className += ' pg-output-error';
     else if (kind === 'result') line.className += ' pg-output-result';
     else if (kind === 'note') line.className += ' pg-output-note';
     else line.className += ' pg-output-stdout';
-    line.textContent = text;
+    if (layout === 'table' || layout === 'data') line.className += ' pg-block';
+    if (layout === 'data') colourKeys(line, text);
+    else line.textContent = text;
 
     if (typeName && kind === 'result') {
       var typeSpan = document.createElement('span');
@@ -347,18 +425,158 @@
     output.scrollTop = output.scrollHeight;
   }
 
+  // The field names of a laid-out record, in the accent colour.
+  function colourKeys(line, text) {
+    text.split('\n').forEach(function (row, i) {
+      if (i) line.appendChild(document.createTextNode('\n'));
+      var indent = /^ */.exec(row)[0];
+      var key = window.BlResultFormat.KEY.exec(row.slice(indent.length));
+      if (!key) { line.appendChild(document.createTextNode(row)); return; }
+      line.appendChild(document.createTextNode(indent));
+      var name = document.createElement('span');
+      name.className = 'pg-key';
+      name.textContent = key[1];
+      line.appendChild(name);
+      line.appendChild(document.createTextNode(row.slice(indent.length + key[1].length)));
+    });
+  }
+
+  // The values of a printed table: the first left of the same size and names.
+  function takeTable(tables, text) {
+    var lines = text.split('\n');
+    var size = /^Table: (\d+) rows x (\d+) cols/.exec(lines[0]);
+    for (var i = 0; size && i < tables.length; i++) {
+      var t = tables[i];
+      if (t.totalRows === +size[1] && t.columns.length === +size[2] && (lines[1] || '').trim().indexOf(String(t.columns[0]).slice(0, 8)) === 0) {
+        return tables.splice(i, 1)[0];
+      }
+    }
+    return null;
+  }
+
+  // Tabs between columns, which spreadsheets paste as columns.
+  function appendTableCopy(table) {
+    if (!table || !table.rows.length) return;
+    var actions = document.createElement('div');
+    actions.className = 'pg-figure-actions';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pg-btn pg-btn-sm';
+    b.textContent = 'Copy table';
+    b.title = 'Copy with columns, to paste into a spreadsheet';
+    b.addEventListener('click', function () {
+      var text = [table.columns].concat(table.rows).map(function (row) {
+        return row.map(function (value) {
+          return value === null || value === undefined ? '' : String(value).replace(/[\t\r\n]+/g, ' ');
+        }).join('\t');
+      }).join('\n');
+      var part = table.rows.length < table.totalRows;
+      var copied = navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(text) : Promise.reject();
+      copied.then(function () { flash(b, part ? 'Copied the first ' + table.rows.length + ' of ' + table.totalRows + ' rows' : 'Copied'); },
+                  function () { flash(b, 'Could not copy'); });
+    });
+    actions.appendChild(b);
+    output.appendChild(actions);
+  }
+
   function appendSvg(svgStr) {
-    var wrapper = document.createElement('div');
-    wrapper.style.cssText = 'background:#fff;border-radius:4px;padding:8px;margin:4px 0;overflow-x:auto;max-width:100%';
     var svg = window.BlSafeSvg.sanitize(svgStr);
     // Not a drawing after all: show it as the text it is.
     if (!svg) { appendOutput(svgStr, 'stdout'); return; }
-    svg.style.maxWidth = '100%';
-    svg.style.height = 'auto';
-    wrapper.appendChild(svg);
-    output.appendChild(wrapper);
+    var figure = document.createElement('div');
+    figure.className = 'pg-figure';
+    var frame = document.createElement('div');
+    frame.appendChild(svg);
+    figure.appendChild(frame);
+    var actions = document.createElement('div');
+    actions.className = 'pg-figure-actions';
+    ['SVG', 'PNG'].forEach(function (kind) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pg-btn pg-btn-sm';
+      b.textContent = 'Save ' + kind;
+      b.addEventListener('click', function () { saveFigure(svg, kind, b); });
+      actions.appendChild(b);
+    });
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'pg-btn pg-btn-sm';
+      copy.textContent = 'Copy image';
+      copy.addEventListener('click', function () {
+        // Safari wants the promise itself, made while the click is handled.
+        navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(svg) })])
+          .then(function () { flash(copy, 'Copied'); }, function () { flash(copy, 'Could not copy'); });
+      });
+      actions.appendChild(copy);
+    }
+    figure.appendChild(actions);
+    output.appendChild(figure);
     output.scrollTop = output.scrollHeight;
   }
+
+  // ── Saving results ──
+  // Made in the page; nothing is uploaded.
+  function download(blob, extension) {
+    var name = (opened ? opened.name : 'biolang').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    var link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = (name || 'biolang') + '.' + extension;
+    link.click();
+    setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+  }
+
+  function saveFigure(svg, kind, button) {
+    if (kind === 'SVG') { download(drawing(svg).blob, 'svg'); return; }
+    pngOf(svg).then(function (png) { download(png, 'png'); }, function () { flash(button, 'Could not save'); });
+  }
+
+  // The plot at the size it was drawn at, whatever the window makes of it.
+  function drawing(svg) {
+    var box = svg.viewBox && svg.viewBox.baseVal;
+    var width = parseFloat(svg.getAttribute('width')) || (box && box.width) || svg.clientWidth;
+    var height = parseFloat(svg.getAttribute('height')) || (box && box.height) || svg.clientHeight;
+    var copy = svg.cloneNode(true);
+    copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    copy.setAttribute('width', width);
+    copy.setAttribute('height', height);
+    return { width: width, height: height, blob: new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }) };
+  }
+
+  function pngOf(svg) {
+    var plot = drawing(svg);
+    var url = URL.createObjectURL(plot.blob);
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      image.onload = function () {
+        // Twice the size, to stay sharp on a slide or in print.
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(plot.width * 2);
+        canvas.height = Math.round(plot.height * 2);
+        var context = canvas.getContext('2d');
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (png) { if (png) resolve(png); else reject(new Error('no image')); }, 'image/png');
+      };
+      image.onerror = function () { URL.revokeObjectURL(url); reject(new Error('not drawn')); };
+      image.src = url;
+    });
+  }
+
+  // What was printed, without the page's own notes and buttons.
+  function outputText() {
+    return Array.prototype.map.call(output.querySelectorAll('.pg-output-line:not(.pg-output-note)'),
+      function (line) { return line.textContent; }).join('\n');
+  }
+
+  document.getElementById('pg-save').addEventListener('click', function () {
+    var text = outputText();
+    if (text) download(new Blob([text + '\n'], { type: 'text/plain' }), 'txt');
+    else flash(this, 'No text yet');
+  });
 
   // ── Variables bar ──
   function updateVarsBar() {
@@ -405,8 +623,7 @@
   });
 
   if (copyBtn) copyBtn.addEventListener('click', function () {
-    if (output.querySelector('.pg-welcome')) return;
-    var text = output.innerText.trim();
+    var text = outputText();
     if (!text) return;
     var copied = navigator.clipboard && navigator.clipboard.writeText
       ? navigator.clipboard.writeText(text) : Promise.reject();
@@ -430,7 +647,8 @@
   // The code travels in the link itself, after the #, which browsers do not
   // send to any server. Opening such a link fills the editor and stops there:
   // code from someone else runs when the reader presses Run.
-  var SHARE_PREFIX = '#code=';
+  // #code= holds BioLang; another language's link names it: #javascript=.
+  function sharePrefix() { return '#' + (language() === 'biolang' ? 'code' : language()) + '='; }
   var MAX_SHARE_URL = 8000;
 
   function encodeShared(text) {
@@ -460,7 +678,7 @@
   var shareBtn = document.getElementById('pg-share');
   if (shareBtn) shareBtn.addEventListener('click', function () {
     if (!editor.value.trim()) return;
-    var url = location.href.split('#')[0] + SHARE_PREFIX + encodeShared(editor.value);
+    var url = location.href.split('#')[0] + sharePrefix() + encodeShared(editor.value);
     if (url.length > MAX_SHARE_URL) {
       flash(shareBtn, 'Too long for a link');
       return;
@@ -474,14 +692,22 @@
 
   // True when the address held a shared link, readable or not.
   function loadShared() {
-    if (location.hash.indexOf(SHARE_PREFIX) !== 0) return false;
-    var code = decodeShared(location.hash.slice(SHARE_PREFIX.length));
+    var link = /^#([a-z]+)=(.*)$/.exec(location.hash);
+    var picker = document.getElementById('pg-language');
+    if (!link || (link[1] !== 'code' && !picker.querySelector('option[value="' + link[1] + '"]'))) return false;
+    var code = decodeShared(link[2]);
     if (code === null) {
       appendOutput('This link does not hold readable code.', 'error');
       return true;
     }
+    if (link[1] !== 'code' && link[1] !== 'biolang') {
+      window.PlaygroundLanguages.openShared(link[1], code);
+      return true;
+    }
+    if (language() !== 'biolang') window.PlaygroundLanguages.choose('biolang');
     editor.value = code;
     updateLineNumbers();
+    recognise();
     var welcome = output.querySelector('.pg-welcome');
     if (welcome) welcome.remove();
     appendOutput('Code from a shared link. Read it, then press Run.', 'stdout');
@@ -669,42 +895,111 @@
     return -1;
   }
 
-  function buildExamplesMenu() {
+  // The topic chosen beside the list; '' is all of them.
+  var topic = '';
+
+  // What an example shows is its first comment line.
+  function aboutExample(code) {
+    var first = /^# *(.+)/.exec(code || '');
+    return first ? first[1] : '';
+  }
+
+  function exampleRow(attribute, name, about, note) {
+    return '<button type="button" ' + attribute + '><span class="pg-ex-name">' + escapeHtml(name) + '</span>'
+      + (note ? '<span class="pg-ex-note"> \u00b7 ' + escapeHtml(note) + '</span>' : '')
+      + (about ? '<span class="pg-ex-about">' + escapeHtml(about) + '</span>' : '') + '</button>';
+  }
+
+  // The topics are the headings of the list, with how many examples each has.
+  function buildTopics() {
+    var topics = [];
+    Array.prototype.forEach.call(exList.children, function (node) {
+      if (node.classList.contains('pg-ex-cat')) topics.push({ name: node.textContent, count: 0 });
+      else if (topics.length) topics[topics.length - 1].count++;
+    });
+    var all = { name: '', count: exampleButtons().length };
+    exTopics.innerHTML = [all].concat(topics).map(function (t) {
+      return '<button type="button" data-topic="' + escapeHtml(t.name) + '" aria-pressed="' + (t.name === topic) + '">'
+        + escapeHtml(t.name || 'All examples') + ' <span>' + t.count + '</span></button>';
+    }).join('');
+  }
+
+  function chooseTopic(name) {
+    topic = name;
+    Array.prototype.forEach.call(exTopics.children, function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.topic === name));
+    });
+    filterExamples();
+    exResults.scrollTop = 0;
+  }
+
+  exTopics.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-topic]');
+    if (!btn) return;
+    exSearch.value = '';
+    chooseTopic(btn.dataset.topic);
+  });
+
+  // The samples of the SDK language chosen, or null while it is BioLang.
+  var sdkExamples = null;
+  var packRows = ''; // the example packs' rows, once their catalog is here
+
+  function renderExamples() {
     var html = '';
-    for (var i = 0; i < EXAMPLES.length; i++) {
-      var ex = EXAMPLES[i];
-      if (ex.cat) {
-        html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(ex.cat) + '</div>';
-      } else {
-        html += '<button type="button" data-ex="' + i + '">' + escapeHtml(ex.name)
-          + (ex.network ? '<span class="pg-ex-note"> \u00b7 needs the network</span>' : '') + '</button>';
-      }
+    if (sdkExamples) {
+      var group = null;
+      sdkExamples.forEach(function (item) {
+        if (item.group !== group) html += topicHeading(group = item.group);
+        html += exampleRow('data-sdk-ex="' + escapeHtml(item.id) + '"', item.title, item.summary, '');
+      });
+    } else {
+      EXAMPLES.forEach(function (ex, i) {
+        html += ex.cat ? topicHeading(ex.cat)
+          : exampleRow('data-ex="' + i + '"', ex.name, aboutExample(ex.code), ex.network ? 'needs the network' : '');
+      });
+      html += packRows;
     }
     exList.innerHTML = html;
     updateExampleCount();
+    filterExamples();
+  }
 
-    exList.addEventListener('click', function (e) {
-      var packBtn = e.target.closest('[data-pack-ex]');
-      if (packBtn) {
-        loadPackProblem(packBtn.dataset.packEx, packBtn);
-        return;
-      }
-      var btn = e.target.closest('[data-ex]');
-      if (!btn) return;
+  function topicHeading(name) {
+    return '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(name) + '</div>';
+  }
+
+  exList.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.packEx) {
+      loadPackProblem(btn.dataset.packEx, btn);
+    } else if (btn.dataset.sdkEx) {
+      openSdkExample(btn.dataset.sdkEx);
+    } else {
       var ex = EXAMPLES[parseInt(btn.dataset.ex, 10)];
       if (ex && ex.code) loadIntoEditor(ex.code, ex.name);
-    });
+    }
+  });
+
+  // Its code and the output it is known to give; Run is the reader's to press.
+  function openSdkExample(id) {
+    closeExamples(false);
+    window.PlaygroundLanguages.open(id);
+    showPane('code');
   }
 
   function exampleButtons() {
-    return Array.prototype.slice.call(exList.querySelectorAll('[data-ex],[data-pack-ex]'));
+    return Array.prototype.slice.call(exList.querySelectorAll('button'));
   }
 
   function updateExampleCount() {
-    exLabel.textContent = 'Examples (' + exampleButtons().length + ')';
+    var count = exampleButtons().length;
+    exLabel.textContent = count ? 'Examples (' + count + ')' : 'Examples';
+    buildTopics();
   }
 
-  // Every word typed must appear in the example's name or its group's.
+  // Every word typed must appear in the example's name, its description or its
+  // topic's name. A search looks in every topic.
   function filterExamples() {
     var words = exSearch.value.toLowerCase().split(/\s+/).filter(Boolean);
     var heading = null;
@@ -721,12 +1016,15 @@
         continue;
       }
       var hay = ((heading ? heading.textContent : '') + ' ' + node.textContent).toLowerCase();
-      var show = words.every(function (w) { return hay.indexOf(w) >= 0; });
+      var show = words.length
+        ? words.every(function (w) { return hay.indexOf(w) >= 0; })
+        : !topic || (heading && heading.textContent === topic);
       node.style.display = show ? '' : 'none';
       if (show) { headingShown = true; any = true; }
     }
     closeGroup();
     exNone.hidden = any;
+    exTopics.classList.toggle('searching', words.length > 0);
   }
 
   function visibleExamples() {
@@ -738,6 +1036,11 @@
     exToggle.setAttribute('aria-expanded', 'true');
     exSearch.value = '';
     filterExamples();
+    exampleButtons().forEach(function (b) {
+      var ex = EXAMPLES[parseInt(b.dataset.ex, 10)];
+      if (sdkExamples ? opened && b.dataset.sdkEx === opened.id : ex && ex.code === editor.value) b.setAttribute('aria-current', 'true');
+      else b.removeAttribute('aria-current');
+    });
     exSearch.focus();
   }
 
@@ -748,6 +1051,47 @@
     if (returnFocus) exToggle.focus();
   }
 
+  // ── Which example is in the editor ──
+  var opened = null; // { name, code } of the example last opened
+
+  function showTitle() {
+    if (!opened && !editor.value.trim()) titleEl.textContent = '';
+    else if (!opened) titleEl.textContent = editor.value === STARTER ? 'A first look' : 'Your code';
+    else titleEl.textContent = opened.name + (editor.value === opened.code ? '' : ' (edited)');
+    titleEl.title = titleEl.textContent;
+    nextBtn.hidden = nextExample() === null;
+  }
+
+  // The example after the open one, in the menu's order.
+  function nextExample() {
+    if (!opened) return null;
+    var i;
+    if (sdkExamples) {
+      for (i = 0; i < sdkExamples.length; i++) if (sdkExamples[i].id === opened.id) return sdkExamples[i + 1] || null;
+      return null;
+    }
+    i = indexOfExample(opened.name);
+    if (i < 0) return null;
+    for (i++; i < EXAMPLES.length; i++) if (EXAMPLES[i].code) return EXAMPLES[i];
+    return null;
+  }
+
+  // Saved code that is an example, unchanged, is still that example.
+  function recognise() {
+    if (language() !== 'biolang') { showTitle(); return; }
+    opened = null;
+    EXAMPLES.forEach(function (ex) { if (ex.code && ex.code === editor.value) opened = { name: ex.name, code: ex.code }; });
+    showTitle();
+  }
+
+  editor.addEventListener('input', showTitle);
+  nextBtn.addEventListener('click', function () {
+    var next = nextExample();
+    if (!next) return;
+    if (sdkExamples) openSdkExample(next.id);
+    else loadIntoEditor(next.code, next.name);
+  });
+
   // ── First visit: what to do, where the output will go ──
   var STARTERS = ['Hello DNA', 'K-mer Counting', 'Volcano and MA plots', 'A gene in NCBI and Ensembl'];
 
@@ -756,7 +1100,7 @@
     var box = document.createElement('div');
     box.className = 'pg-welcome';
     var intro = document.createElement('p');
-    intro.textContent = 'Press Run (' + SHORTCUT + ') to run the code in the editor, or start from an example:';
+    intro.textContent = 'Press Run (' + SHORTCUT + ') to run the code, or start from one of these:';
     box.appendChild(intro);
     var list = document.createElement('div');
     list.className = 'pg-starters';
@@ -765,15 +1109,30 @@
       if (i < 0) return;
       var b = document.createElement('button');
       b.type = 'button';
-      b.className = 'pg-btn pg-btn-secondary';
+      b.className = 'pg-btn';
       b.dataset.starter = String(i);
       b.textContent = name;
       list.appendChild(b);
     });
     box.appendChild(list);
+    var heading = document.createElement('h2');
+    heading.textContent = 'Examples by topic';
+    box.appendChild(heading);
+    var topics = document.createElement('div');
+    topics.className = 'pg-topics';
+    Array.prototype.forEach.call(exTopics.children, function (from) {
+      if (!from.dataset.topic) return;
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pg-btn';
+      b.dataset.openTopic = from.dataset.topic;
+      b.innerHTML = from.innerHTML;
+      topics.appendChild(b);
+    });
+    box.appendChild(topics);
     var all = document.createElement('button');
     all.type = 'button';
-    all.className = 'pg-link';
+    all.className = 'pg-btn pg-btn-examples';
     all.id = 'pg-browse';
     all.textContent = 'Browse all examples';
     box.appendChild(all);
@@ -787,9 +1146,11 @@
       if (ex) loadIntoEditor(ex.code, ex.name);
       return;
     }
-    if (e.target.closest('#pg-browse')) {
+    var byTopic = e.target.closest('[data-open-topic]');
+    if (byTopic || e.target.closest('#pg-browse')) {
       e.stopPropagation();
       openExamples();
+      chooseTopic(byTopic ? byTopic.dataset.openTopic : '');
     }
   });
 
@@ -805,6 +1166,7 @@
     if (stashed === null) return;
     editor.value = stashed;
     hideRestore();
+    recognise();
     updateLineNumbers();
     saveCode();
     editor.focus();
@@ -822,8 +1184,12 @@
       restoreBar.hidden = false;
     }
     editor.value = code;
+    editor.scrollTop = 0;
     updateLineNumbers();
     saveCode();
+    opened = name ? { name: name, code: code } : null;
+    showTitle();
+    showPane('output');
     closeExamples(false);
     // Start clean and run. A script still running is stopped first, which
     // replaces the interpreter: the example then has to wait for the new one,
@@ -863,26 +1229,20 @@
       .then(function (catalog) {
         var html = '';
         (catalog.packs || []).forEach(function (pack) {
-          html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(pack.name) + '</div>';
+          html += topicHeading(pack.name);
           (pack.index || []).forEach(function (problem) {
             var key = pack.id + ':' + problem.id;
             packProblems[key] = { pack: pack, problem: problem };
             // Say up front which ones need the network, so a reader does not
             // discover it only after pressing Run and waiting on a request.
-            var suffix = problem.network ? ' · needs NCBI'
-              : problem.status !== 'solved' ? ' · partial'
+            var suffix = problem.network ? 'needs NCBI'
+              : problem.status !== 'solved' ? 'partial'
               : '';
-            html += '<button type="button" data-pack-ex="' + escapeHtml(key) + '">'
-              + escapeHtml(problem.id + ' — ' + problem.title)
-              + (suffix ? '<span class="pg-ex-note">' + escapeHtml(suffix) + '</span>' : '')
-              + '</button>';
+            html += exampleRow('data-pack-ex="' + escapeHtml(key) + '"', problem.id + ' — ' + problem.title, '', suffix);
           });
         });
-        if (html) {
-          exList.insertAdjacentHTML('beforeend', html);
-          updateExampleCount();
-          filterExamples();
-        }
+        packRows = html;
+        if (html && !sdkExamples) renderExamples();
       })
       .catch(function () { /* no catalog published; built-in examples still work */ });
   }
@@ -913,7 +1273,7 @@
       });
   }
 
-  buildExamplesMenu();
+  renderExamples();
   loadPacksIntoMenu();
 
   exToggle.addEventListener('click', function (e) {
@@ -934,7 +1294,8 @@
       return;
     }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') return;
-    var items = visibleExamples();
+    var items = exTopics.contains(document.activeElement)
+      ? Array.prototype.slice.call(exTopics.children) : visibleExamples();
     if (!items.length) return;
     var at = items.indexOf(document.activeElement);
     if ((e.key === 'Home' || e.key === 'End') && at < 0) return;
@@ -950,7 +1311,9 @@
   });
 
   // A shared link wins over saved code; saved code over the starter.
-  var shared = loadShared();
+  // One in another language waits for the language selector, below.
+  var sharedOther = /^#(?!code=|biolang=)[a-z]+=/.test(location.hash);
+  var shared = !sharedOther && loadShared();
   if (!shared) {
     var saved = savedCode();
     if (saved) {
@@ -959,6 +1322,7 @@
     }
     showWelcome();
   }
+  recognise();
 
   if (window.PlaygroundLanguages) {
     window.PlaygroundLanguages.init({
@@ -974,22 +1338,31 @@
         updateLineNumbers();
         hideRestore();
         saveCode();
+        recognise();
       },
       clearOutput: function () {
         output.innerHTML = '';
         timingEl.textContent = '';
       },
       appendOutput: appendOutput,
+      setExamples: function (list) {
+        sdkExamples = list;
+        opened = null;
+        topic = '';
+        renderExamples();
+      },
+      openedExample: function (item) { opened = item; },
       showWelcome: showWelcome,
       isRunning: function () { return running; },
       stop: stopRun,
       status: function (text) { statusText.textContent = text; },
       restoreStatus: function () {
         runBtn.title = RUN_TITLE;
-        statusText.textContent = ready ? 'Ready' : (statusDot.classList.contains('error') ? 'Failed to load' : 'Loading WASM...');
+        statusText.textContent = ready ? 'Ready' : (statusDot.classList.contains('error') ? 'Failed to load' : 'Loading BioLang');
       },
-      sharedLink: function () { return shared; },
+      sharedLink: function () { return shared || sharedOther; },
     });
+    if (sharedOther) loadShared();
   }
 
   // ── Utility ──

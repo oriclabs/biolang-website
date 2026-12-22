@@ -96,6 +96,9 @@ for (const pg of PAGES) {
     const total = await buttons.count();
     test.skip(total === 0, "page loads a runner but exposes no Run buttons");
 
+    // The plot galleries fold their code away; a reader opens it first.
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+
     // Disabled buttons are the runner's own "CLI Only" markers, and a live
     // database example opens in the Playground: neither is clicked here.
     const enabled = [];

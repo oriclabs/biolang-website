@@ -14,7 +14,7 @@ let growth = table({
   control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3],
   treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2]
 })
-plot(growth, {type: "line", x: "day", y: ["control", "treated"], title: "Cell growth"})
+plot(growth, {type: "line", theme: "publication", x: "day", y: ["control", "treated"], title: "Cell growth"})
 
 ## Histogram
 # 500 read lengths around 150, in 25 bins.
@@ -23,22 +23,26 @@ let lengths = rnorm(500, 150, 12)
 println(f"mean {mean(lengths):.1f}, median {median(lengths):.1f}")
 histogram(lengths, {bins: 25, title: "Read lengths", xlabel: "Bases", ylabel: "Reads"})
 
-## Scatter plot with a fitted line
-# Two genes measured in the same samples. lm() fits the line.
+## Scatter plot and its fitted line
+# Two genes measured in the same samples, then the line through them.
 let genes = table({
   a: [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4],
   b: [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1]
 })
-let line = lm(col(genes, "a"), col(genes, "b"))
-println(f"slope {line.slope:.2f}, R squared {line.r_squared:.3f}")
-layered_plot(genes, {
-  x: "a", y: "b", title: "Two genes that rise together",
-  layers: [{geom: "point", size: 3}, {geom: "abline", slope: line.slope, intercept: line.intercept}]
+println(plot(genes, {type: "scatter", theme: "publication", x: "a", y: "b", title: "Two genes that rise together"}))
+let fit = linear_fit_data(col(genes, "a"), col(genes, "b"))
+println(f"slope {fit.slope:.2f}, intercept {fit.intercept:.2f}")
+plot(fit.data, {
+  type: "confidence", theme: "publication", x: "x", y: "fitted",
+  ymin: "confidence_lower", ymax: "confidence_upper",
+  title: "The line, and where it lies with 95% confidence", xlabel: "a", ylabel: "b"
 })
 
 ## One plot, four themes
-# The same histogram four ways. Print a plot to show more than one.
+# The same histogram four ways. Nearly every plot takes a `theme` like this.
 let quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37]
-["default", "minimal", "publication", "dark"] |> each(|theme| {
+# ggplot: as in R, and what histogram() uses by itself. classic: axes only.
+# publication: a pale grid. dark: for slides and dark pages.
+["ggplot", "classic", "publication", "dark"] |> each(|theme| {
   println(histogram(quality, {bins: 6, theme: theme, title: f"Theme: {theme}", xlabel: "Phred score", ylabel: "Reads"}))
 })

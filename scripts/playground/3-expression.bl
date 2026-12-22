@@ -4,11 +4,13 @@
 # 2,000 made-up genes, 100 of them changed on purpose.
 set_seed(11)
 let noise = rnorm(2000)
+let spread = runif(2000)
 let de = range(0, 2000) |> map(|i| {
   let shift = if i < 60 { 2.2 } else if i < 100 { -2.2 } else { 0.0 }
-  let change = shift + noise[i] * 0.45
+  let error = 0.35 + spread[i] * 0.35  # some genes are noisier
+  let change = shift + noise[i] * error
   {gene: f"gene{i + 1}", baseMean: pow(2.0, 4 + (i * 37 % 100) / 10.0), log2fc: change,
-   pvalue: 2 * (1 - pnorm(abs(change) / 0.45))}
+   pvalue: 2 * (1 - pnorm(abs(change) / error))}
 }) |> to_table()
 let hits = de |> filter(|r| r.pvalue < 0.001 and abs(r.log2fc) > 1)
 println(f"{nrow(hits)} genes pass both cut-offs")
