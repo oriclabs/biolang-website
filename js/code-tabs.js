@@ -239,9 +239,12 @@
     var sdks = SDKS.filter(function (id) { return ids.indexOf(id) >= 0; });
     var tools = TOOLS.filter(function (id) { return ids.indexOf(id) >= 0; }).concat(
       ids.filter(function (id) { return SDKS.indexOf(id) < 0 && TOOLS.indexOf(id) < 0; }).sort());
+    // JavaScript, which every page opens with, heads the list.
+    var js = sdks.indexOf('javascript') >= 0;
+    if (js) sdks = sdks.filter(function (id) { return id !== 'javascript'; });
     var option = function (id) { return '<option value="' + id + '">' + found[id] + '</option>'; };
     var options = function (first) {
-      return first
+      return (js ? option('javascript') : '') + first
         + (sdks.length ? '<optgroup label="BioLang in another language">' + sdks.map(option).join('') + '</optgroup>' : '')
         + (tools.length ? '<optgroup label="Other tools">' + tools.map(option).join('') + '</optgroup>' : '');
     };
@@ -251,8 +254,8 @@
       + ' where they were run and gave the same answer. Your choice is kept on every page of biolang.dev and learn.biolang.dev.</p>'
       + '<div class="examples-bar-choices"><label>Show the examples in <select id="examples-language">'
       + options('<option value="biolang">BioLang</option>') + '</select></label>'
-      + '<label>beside them <select id="examples-beside">' + options('<option value="">nothing</option><option value="biolang">BioLang</option>') + '</select></label>'
-      + '<button type="button" id="examples-reset">BioLang only</button></div>';
+      + '<label>beside them <select id="examples-beside">' + '<option value="">nothing</option>' + options('<option value="biolang">BioLang</option>') + '</select></label>'
+      + '<button type="button" id="examples-reset">Reset</button></div>';
     return el;
   }
 
@@ -296,10 +299,11 @@
       render();
     });
     beside.addEventListener('change', function () { write('beside', beside.value || 'none'); render(); });
+    // Back to what a first visit shows: JavaScript, with nothing beside it.
     el.querySelector('#examples-reset').addEventListener('click', function () {
-      language.value = 'biolang';
+      language.value = has(language, 'javascript') ? 'javascript' : 'biolang';
       beside.value = '';
-      write('language', 'biolang');
+      write('language', '');
       write('beside', 'none');
       forgetReference();
       render();

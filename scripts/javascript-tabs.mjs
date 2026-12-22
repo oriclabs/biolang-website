@@ -12,6 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse } from "parse5";
 import { namesOf } from "./biolang-to-javascript.mjs";
+import { SERVED } from "./sample-files.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DATA = path.join(root, "scripts", "javascript-examples.json");
@@ -77,10 +78,21 @@ const NEXT = '<p class="code-tab-next">This runs in the browser, here or in the 
 // One that also reads or writes a file, or asks a service that refuses web
 // pages (the list js/playground.js has), runs nowhere as JavaScript.
 const REFUSES = new RegExp(`\\.(${fs.readFileSync(new URL("../js/playground.js", import.meta.url), "utf8").match(/var BL_NOT_IN_BROWSER = \[([\s\S]*?)\];/)[1].match(/"\w+"/g).map((name) => name.slice(1, -1).replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase())).join("|")})\\(`);
+// The sample files it reads, when the site serves every one of them.
+function given(made) {
+  const whole = `${made.before ?? ""}\n${made.js}`;
+  const names = [...new Set([...whole.matchAll(/"([^"\s]+\.[A-Za-z]\w{0,9})"/g)].map((m) => m[1]))].filter((name) => !/^https?:/.test(name));
+  // What it saves is left out of the run (js/playground.js), if it is not read again.
+  const saved = new Set([...whole.matchAll(/\.(?:write|save)[A-Z]\w*\((?:[^;]*?,\s*)?"([^"\s]+\.\w+)"/g)].map((m) => m[1]));
+  const writes = (name) => [...whole.matchAll(/\.(?:write|save)[A-Z]\w*\((?:[^;]*?,\s*)?"([^"\s]+\.\w+)"/g)].filter((m) => m[1] === name).length;
+  for (const name of saved) if (whole.split(`"${name}"`).length - 1 > writes(name)) saved.delete(name);
+  const read = names.filter((name) => !saved.has(name));
+  return (read.length || made.write || !names.length && !/\.(?:read|open)\w*\(/.test(whole)) && read.every((name) => SERVED.has(name.replace(/^data\//, ""))) ? read : null;
+}
 function nowhere(made) {
   if (!made.next) return null;
   const whole = `${made.before ?? ""}\n${made.js}`;
-  if (made.files || made.write || /\.(write|save)[A-Z]\w*\(/.test(whole)) return "files";
+  if ((made.files || made.write) && !given(made) || /\.(append[A-Z]\w*|writeFile|writeF64Matrix|indexFile|loadMaxquant|readF64Matrix)\(/.test(whole)) return "files";
   return REFUSES.test(whole) ? "service" : null;
 }
 
@@ -106,12 +118,38 @@ function reason(why) {
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+const bareOf = (js) => js.replace(/"(?:[^"\\\n]|\\.)*"|\/\/[^\n]*/g, (all) => " ".repeat(all.length));
+const wordOf = (name) => new RegExp(`(?<![\\w$.])${name.replace(/\$/g, "\\$")}(?![\\w$])`);
+
+/**
+ * An example that gives a new value to a name of an earlier one declares it
+ * here, so that it runs when copied (the page's runner takes that back), and
+ * leaves out the earlier code when it uses no other name of it.
+ */
+function ownNames(made) {
+  if (!made.js || !made.before) return made;
+  const bare = bareOf(made.js); // of the same length, without quotes and comments
+  const js = made.js.replace(/^([A-Za-z_$][\w$]*) = /gm, (all, name, at) => {
+    const end = bare.indexOf(";", at);
+    const statement = bare.slice(at + all.length, end < 0 ? undefined : end);
+    return new RegExp(`^let ${name.replace(/\$/g, "\\$")} = `, "m").test(made.before) && bare.search(wordOf(name)) === at && !wordOf(name).test(statement) ? `let ${all}` : all;
+  });
+  const now = bareOf(js);
+  const names = (text) => [...text.matchAll(/^(?:let|const|(?:async )?function\*?|class) (?:([A-Za-z_$][\w$]*)|[[{]([^\]}]*)[\]}])/gm)]
+    .flatMap((m) => m[1] ? [m[1]] : m[2].split(",").map((part) => part.split(":").pop().split("=")[0].replace("...", "").trim())).filter(Boolean);
+  const own = new Set(names(now));
+  // What an arrow function is given is its own too.
+  for (const m of now.matchAll(/(?:\(([\w$, ]*)\)|\b([\w$]+)) =>/g)) (m[1] ?? m[2]).split(",").forEach((name) => own.add(name.trim()));
+  const needed = names(bareOf(made.before)).some((name) => wordOf(name).test(now) && !own.has(name));
+  return { ...made, js, before: needed ? made.before : undefined };
+}
+
 /** The page with a JavaScript tab beside each BioLang example that has one. */
 export function addTabs(html, data) {
   const edits = [];
   const done = new Set();
   for (const e of examplesOf(html)) {
-    const made = data[e.key];
+    const made = data[e.key] && ownNames(data[e.key]);
     if (e.has || !made || done.has(e.tabs)) continue;
     if (!made.js || nowhere(made)) {
       const none = `<div class="code-tab-pane" data-lang="JavaScript" data-none><p class="code-tab-none">${escape(reason(nowhere(made) || made.why))}</p></div>`;
@@ -122,9 +160,11 @@ export function addTabs(html, data) {
     const before = made.before ? ` data-before="${escape(made.before)}"` : "";
     const [pre, code] = e.classes;
     const edit = e.editable === undefined ? "" : ` contenteditable="${escape(e.editable)}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable JavaScript example"`;
-    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.free ? " data-needs-value" : made.files ? " data-needs-file" : ""}${made.uses ? ` data-files="${escape(made.uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape((made.write ? START.replace("create()", "create({ write: true })") : START) + "\n" + made.js)}</code></pre>${made.free ? FREE : made.unrun ? UNRUN : made.files ? FILES : ""}${made.next ? NEXT : ""}</div>`;
+    const uses = made.uses ?? (made.files ? given(made) : null);
+    const needs = made.files && !uses;
+    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.free ? " data-needs-value" : needs ? " data-needs-file" : ""}${uses ? ` data-files="${escape(uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape((made.write ? START.replace("create()", "create({ write: true })") : START) + "\n" + made.js)}</code></pre>${made.free ? FREE : made.unrun && !uses ? UNRUN : needs ? FILES : ""}${made.next ? NEXT : ""}</div>`;
     // It ran, so it has a Run button, however short it is (js/playground.js).
-    if (!e.runnable && !made.files) edits.push([e.start + "<pre".length, " data-runnable"]);
+    if (!e.runnable && !needs && !made.free) edits.push([e.start + "<pre".length, " data-runnable"]);
     if (e.tabs === null) {
       edits.push([e.start, '<div class="code-tabs"><div class="code-tab-pane" data-lang="BioLang">'], [e.end, `</div>${pane}</div>`]);
     } else {

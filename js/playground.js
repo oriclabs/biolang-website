@@ -14,6 +14,8 @@
   })();
 
   window.__blFiles = window.__blFiles || {};
+  // Where the sample files that are not in books/data/ are (the Reference's).
+  var __blFolders = {};
 
   if (!window.__blFetch) {
     window.__blFetch = {
@@ -24,7 +26,9 @@
         var fetchUrl = url;
         var isRelative = !/^https?:\/\//.test(url) && !/^\//.test(url);
         var tryPaths = isRelative
-          ? [_pageBasePath + url, "/books/data/" + url.replace(/^data\//, "")]
+          ? (__blFolders[url.replace(/^data\//, "")]
+            ? ["/" + __blFolders[url.replace(/^data\//, "")] + url.replace(/^data\//, "")]
+            : [_pageBasePath + url, "/books/data/" + url.replace(/^data\//, "")])
           : [fetchUrl];
 
         for (var pi = 0; pi < tryPaths.length; pi++) {
@@ -111,6 +115,11 @@
         if (n) local[n] = true;
       });
     }
+    // A pipeline with its stages, and the cases of an enum, which are called too.
+    re = /\b(?:pipeline|stage)\s+([A-Za-z_]\w*)/g;
+    while ((m = re.exec(code))) local[m[1]] = true;
+    re = /\benum\s+[A-Za-z_]\w*\s*\{([^}]*)\}/g;
+    while ((m = re.exec(code))) (m[1].match(/\b[A-Z]\w*/g) || []).forEach(function (n) { local[n] = true; });
     re = /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\b/g;
     while ((m = re.exec(code))) local[m[1]] = true;
     // The bar of a pipe, |>, opens no parameters.
@@ -249,7 +258,7 @@
       // a field of a record, not a builtin, so the builtin list says nothing
       // about it. The runtime reports it properly if it does not exist.
       if (m.index > 0 && code.charAt(m.index - 1) === ".") continue;
-      if (local[n] || __blAvailablePageLocals[n] || known[n] || __BL_KEYWORDS[n]) continue;
+      if (local[n] || __blAvailablePageLocals[n] || known[n] || __BL_KEYWORDS[n] || BL_SAVES.indexOf(n) >= 0) continue;
       if (bad.indexOf(n) === -1) bad.push(n);
     }
     return bad;
@@ -297,7 +306,7 @@
       '  var mod = await import("' + basePath + '/bl_wasm.js");',
       '  await mod.default();',
       '  mod.init();',
-      '  window.__blWasm = { evaluate: mod.evaluate, reset: mod.reset, list_builtins: mod.list_builtins };',
+      '  window.__blWasm = { evaluate: mod.evaluate, reset: mod.reset, list_builtins: mod.list_builtins, register_file: mod.register_file };',
       '  window.dispatchEvent(new Event("bl-wasm-ready"));',
       '} catch(e) {',
       '  window.__blWasmError = e;',
@@ -514,19 +523,119 @@
   // "CLI Only" and the JavaScript beside it "Node.js Only".
   var BL_WRITES = [
     "write_csv", "write_tsv", "write_json", "write_text", "write_lines", "write_fasta", "write_fastq",
-    "write_vcf", "write_bed", "write_gff", "write_genbank", "write_html",
+    "write_vcf", "write_bed", "write_gff", "write_genbank", "write_html", "write_markdown", "write_alignment",
+    "append_text",
   ];
-  // Files a page cannot fetch as text.
+  // Those that save a table, some text or a plot. A page has nowhere to save it:
+  // the run leaves that step out and says so, and shows a plot instead.
+  var BL_SAVES_TEXT = BL_WRITES.concat(["write_excel", "write_parquet", "write_bedgraph"]);
+  var BL_SAVES_PLOT = ["save_svg", "save_png", "save_pdf", "save_plot"];
+  var BL_SAVES = BL_SAVES_TEXT.concat(BL_SAVES_PLOT);
+  var BL_NOT_SAVED = 'not saved: a web page cannot write files. On your computer this step writes one.';
+  // Files a page has only when they are the site's own samples.
   var BL_BINARY_READS = [
     "read_sam", "read_bam", "read_excel", "excel_sheets", "read_sav", "read_dta", "read_sas", "read_h5ad", "read_10x",
   ];
   // They open or write a path, need a clock or a process, or a model's key.
   var BL_LOCAL_CALLS = [
-    "open", "save", "write_file", "mkdir", "save_plot", "save_svg", "save_png",
-    "checkpoint", "resume_checkpoint", "write_excel", "bench", "exit", "chat", "chat_code", "llm", "ask_llm",
+    "open", "save", "write_file", "mkdir",
+    "checkpoint", "resume_checkpoint", "bench", "chat", "chat_code", "llm", "ask_llm",
+    "index_file", "load_maxquant", "read_f64_matrix", "write_f64_matrix", "read_pdf", "unzip",
   ];
   var BL_OPENS_PATH = ["trim_quality", "read_stats", "filter_reads"];
-  var BL_ANY_NAME_RE = new RegExp('\\b(' + BL_WRITES.concat(BL_BINARY_READS).join('|') + ')\\b');
+  function camel(name) { return name.replace(/_([a-z0-9])/g, function (_, letter) { return letter.toUpperCase(); }); }
+  var BL_SAVES_RE = new RegExp('\\b(' + BL_SAVES.concat(BL_SAVES.map(camel)).join('|') + ')\\s*\\(', 'g');
+  // The names of files that some code saves: all quoted names in the calls.
+  function savedNames(text) {
+    var names = [], m;
+    BL_SAVES_RE.lastIndex = 0;
+    while ((m = BL_SAVES_RE.exec(text))) {
+      var depth = 1, quote = '', k = BL_SAVES_RE.lastIndex, from = k;
+      for (; k < text.length && depth; k++) {
+        var c = text.charAt(k);
+        if (quote) { if (c === '\\') k++; else if (c === quote) quote = ''; }
+        else if (c === '"' || c === "'" || c === '`') quote = c;
+        else if (c === '(') depth++;
+        else if (c === ')') depth--;
+      }
+      (text.slice(from, k).match(/["'`][^"'`\n]*\.[a-z]\w*["'`]/g) || []).forEach(function (q) {
+        q = q.slice(1, -1);
+        if (!__blDataFiles[q.replace(/^data\//, '')]) names.push(q);
+      });
+    }
+    return names;
+  }
+  // What earlier examples of the page save, which a later one may read.
+  var __blSaved = {};
+  // Whether code reads back what it, or an example before it, would save.
+  function readsSaved(text) {
+    var own = savedNames(text);
+    return own.some(function (name) { return text.split(name).length - 1 > own.filter(function (o) { return o === name; }).length; })
+      || Object.keys(__blSaved).some(function (name) { return own.indexOf(name) < 0 && text.indexOf(name) >= 0; });
+  }
+  // BioLang functions in place of those that save, for the ones the code uses.
+  function withoutSaving(text) {
+    BL_SAVES_RE.lastIndex = 0;
+    var used = {}, m;
+    while ((m = BL_SAVES_RE.exec(text))) if (!new RegExp('\\bfn\\s+' + m[1] + '\\b').test(text)) used[m[1]] = true;
+    return Object.keys(used).map(function (name) {
+      var plot = BL_SAVES_PLOT.indexOf(name) >= 0;
+      return 'fn ' + name + '(a = nil, b = nil, c = nil, d = nil) {\n'
+        + (plot ? '  println(if type(a) == "Str" { a } else { render_plot(a) })\n' : '')
+        + '  println("' + name + '(): ' + BL_NOT_SAVED + '")\n}';
+    }).join('\n');
+  }
+  var BL_BINARY_READS_RE = new RegExp('\\b(' + BL_BINARY_READS.join('|') + ')\\b');
+  // With a second path they write what they keep.
+  var BL_TWO_PATHS_RE = /\b(?:trim_[a-z]+|filter_reads|trim[A-Z][a-z]+|filterReads)\s*\(\s*["'][^"']*["']\s*,\s*["']/;
+  // A call that is given the name of a data file, and those that only look at the name.
+  var BL_FILE_ARGUMENT_RE = /\b([a-z_]\w*)\s*\(\s*"([^"\s:]+\.(?:bam|cram|sam|fa|fasta|fna|fq|fastq|vcf|bcf|bed|bedgraph|bw|bigwig|bb|gtf|gff|gff3|gz|csv|tsv|domtblout|tblout|gb|gbk|pdb|cif|h5|h5ad|mtx|xlsx|mzml|maf|sf))"/gi;
+  var BL_ON_NAMES = { basename: 1, dirname: 1, extension: 1, stem: 1, join_path: 1, path_join: 1, abs_path: 1, print: 1, println: 1, str: 1, len: 1,
+    split: 1, contains: 1, starts_with: 1, ends_with: 1, replace: 1, format: 1, regex_match: 1, regex_find: 1, regex_replace: 1, file_exists: 1, is_file: 1, is_dir: 1, upper: 1, lower: 1 };
+
+  // The site's sample files that some code names, as it names them.
+  function sampleNames(text) {
+    var found = {};
+    (text.match(/["'][\w.\/-]+\.[A-Za-z]\w*["']/g) || []).forEach(function (quoted) {
+      var name = quoted.slice(1, -1);
+      if (__blDataFiles[name.replace(/^data\//, '')]) found[name] = true;
+    });
+    // With the index beside each, which a read of a region uses.
+    Object.keys(found).forEach(function (name) {
+      ['.bai', '.crai', '.fai'].forEach(function (index) { if (__blDataFiles[name.replace(/^data\//, '') + index]) found[name + index] = true; });
+    });
+    return Object.keys(found);
+  }
+  // Under an example, where to get the sample files it reads, for who runs it
+  // on their own computer.
+  function sayFiles(after, text) {
+    var names = sampleNames(text);
+    if (!names.length || getWasmBasePath() !== '/wasm') return;
+    var note = document.createElement('p');
+    note.className = 'code-files';
+    note.textContent = names.length > 1 ? 'Sample files: ' : 'Sample file: ';
+    names.forEach(function (name, i) {
+      var plain = name.replace(/^data\//, '');
+      var link = document.createElement('a');
+      link.href = '/' + (__blFolders[plain] || 'books/data/') + plain;
+      link.download = plain.replace(/^.*\//, '');
+      link.textContent = plain.replace(/^.*\//, '');
+      if (i) note.appendChild(document.createTextNode(', '));
+      note.appendChild(link);
+    });
+    var folder = names.map(function (name) { return name.replace(/\/?[^\/]*$/, ''); }).filter(Boolean)[0];
+    note.appendChild(document.createTextNode('. To run this on your computer, save '
+      + (names.length > 1 ? 'them' : 'it') + (folder ? ' in a folder named ' + folder + ' beside your program.' : ' beside your program.')));
+    after.insertAdjacentElement('afterend', note);
+  }
+  function namesOtherFile(text) {
+    var m;
+    BL_FILE_ARGUMENT_RE.lastIndex = 0;
+    while ((m = BL_FILE_ARGUMENT_RE.exec(text))) {
+      if (!BL_ON_NAMES[m[1]] && BL_SAVES.indexOf(m[1]) < 0 && !__blDataFiles[m[2].replace(/^data\//, '')]) return true;
+    }
+    return false;
+  }
   var BL_LOCAL_CALL_RE = new RegExp('\\b(' + BL_LOCAL_CALLS.join('|') + ')\\s*\\(');
   var BL_OPENS_PATH_RE = new RegExp('\\b(' + BL_OPENS_PATH.join('|') + ')\\s*\\(\\s*["\']');
 
@@ -546,9 +655,13 @@
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
     // Read operations are allowed: the fetch bridge loads data from the server.
-    if (BL_ANY_NAME_RE.test(text) || BL_LOCAL_CALL_RE.test(text) || BL_OPENS_PATH_RE.test(text)) return true;
-    // Fragment files are opened by path.
-    if (/"[^"]*fragments[^"]*\.tsv"/.test(text)) return true;
+    // Drawn with characters: only bl does that.
+    if (/\brender_plot\([\s\S]*format: "ascii"/.test(text)) return true;
+    // One that may stop bl; in an error branch it is not reached here.
+    if (/\bexit\(/.test(text) && !/\bcatch\b/.test(text)) return true;
+    if (readsSaved(text) || BL_LOCAL_CALL_RE.test(text) || BL_TWO_PATHS_RE.test(text) || namesOtherFile(text)) return true;
+    // Opened by path or read as bytes: the page hands over its own samples.
+    if (!sampleNames(text).length && (BL_BINARY_READS_RE.test(text) || BL_OPENS_PATH_RE.test(text) || /"[^"]*fragments[^"]*\.tsv"/.test(text))) return true;
     // Live databases run in the Playground (whereToRun), all but these.
     if (BL_NOT_IN_BROWSER_RE.test(text)) return true;
     // Notebooks and pipelines
@@ -566,6 +679,9 @@
     return /^\s*#\s*illustrative\b/im.test(text) || !blStripComments(text).trim();
   }
 
+  // Every name the blocks so far define.
+  var __blPageNames = { 'true': 1, 'false': 1, 'nil': 1 };
+
   function shouldSkipBlock(code) {
     var text = code.textContent || '';
     // Skip REPL interaction (bl> prompt)
@@ -573,10 +689,23 @@
     if (nothingToRun(text)) return true;
     text = blStripComments(text);
     // Skip very short blocks (single-line comments or trivial)
+    // One line that calls a function of the runtime gives a value to show.
+    var known = __blKnownBuiltins();
+    var calls = known && (blStripNonCode(text).match(/\b[a-z_]\w*(?=\()/g) || []).some(function (name) { return known[name]; });
     var lines = text.trim().split('\n');
-    if (lines.length < 2 && !text.includes('let ') && !text.includes('print') && !text.includes('|>') && !text.includes('println')) return true;
     // Skip blocks that are just output (no code keywords)
     var hasCode = /\b(let|fn|if|for|while|print|println|dna"|rna"|protein"|import|\|>)\b/.test(text);
+    if (calls && (lines.length < 2 || !hasCode)) {
+      // One that uses a name nothing gives a value to is a pattern to copy.
+      text = text.replace(/\/(?:[^\/\n\\]|\\.)+\/(?=[),\s])/g, '""');
+      var code_ = blStripNonCode(text), own = __blLocalNames(code_);
+      code_ = code_.replace(/\bcatch\s+(\w+)/g, function (_, name) { own[name] = true; return ''; });
+      return (code_.match(/(^|[^\w."])[a-z_]\w*(?!\w|"|\s*[:(])/g) || []).some(function (word) {
+        var name = word.replace(/^\W+/, '');
+        return name && !own[name] && !known[name] && !__BL_KEYWORDS[name] && !__blPageNames[name];
+      });
+    }
+    if (lines.length < 2 && !text.includes('let ') && !text.includes('print') && !text.includes('|>') && !text.includes('println')) return true;
     if (!hasCode) return true;
     return false;
   }
@@ -584,6 +713,7 @@
   function autoMarkRunnable() {
     var blocks = document.querySelectorAll('code.language-biolang, code.language-bio');
     blocks.forEach(function(code) {
+      if (!code.closest('.ref-result')) Object.assign(__blPageNames, __blTopLevelNames(code.textContent));
       // What an example gives is not code, whatever the highlighter guessed.
       if (shouldSkipBlock(code) || code.closest('.ref-result')) return;
       var pre = code.parentElement;
@@ -654,6 +784,7 @@
   function addPlaygroundButtons() {
     __blAvailablePageLocals = {};
     __blUnavailablePageLocals = {};
+    __blSaved = {};
     document.querySelectorAll('pre[data-runnable]').forEach(function (pre) {
       // The button is appended to the wrapper around `pre`, not inside it, so
       // looking for it inside `pre` never matched and every extra call to this
@@ -680,10 +811,13 @@
       Object.keys(topLevel).forEach(function(name) {
         if (where === 'cli') __blUnavailablePageLocals[name] = true;
         else if (where === 'playground') __blPlaygroundLocals[name] = true;
-        else __blAvailablePageLocals[name] = true;
+        else { __blAvailablePageLocals[name] = true; delete __blUnavailablePageLocals[name]; }
       });
+      savedNames(blStripComments(source)).forEach(function (name) { __blSaved[name] = true; });
       var blockIndex = allBlocks.length;
       allBlocks.push({ pre: pre, cliRequired: cliRequired, where: where, source: source });
+
+      sayFiles(wrapper, blStripComments(source));
 
       // Run button — positioned over the code block
       var btn = document.createElement('button');
@@ -736,8 +870,10 @@
       return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
     }).join('|') + ')\\(' + (then || ''));
   }
-  var JS_LOCAL_CALL_RE = methodCalls(BL_WRITES.concat(BL_BINARY_READS, BL_LOCAL_CALLS), '\\bbl\\.');
-  var JS_OPENS_PATH_RE = methodCalls(BL_OPENS_PATH, '\\bbl\\.', '\\s*["\'`]');
+  var JS_LOCAL_CALL_RE = methodCalls(BL_LOCAL_CALLS, '\\bbl\\.');
+  // "https:" alone stands for a sample file the page hands over.
+  var JS_BINARY_READS_RE = methodCalls(BL_BINARY_READS, '\\bbl\\.', '(?!\\s*"https:")');
+  var JS_OPENS_PATH_RE = methodCalls(BL_OPENS_PATH, '\\bbl\\.', '(?!\\s*"https:")\\s*["\'`]');
   var JS_NETWORK_CALL_RE = methodCalls(BL_NETWORK_CALLS);
   var JS_NOT_IN_BROWSER_RE = methodCalls(BL_NOT_IN_BROWSER);
 
@@ -748,7 +884,9 @@
     return imports.every(function (line) { return /["']biolang["']$/.test(line); })
       && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
       && !JS_NOT_IN_BROWSER_RE.test(source)
-      && !/\bBioLang\.create\(\{[^)]*\bwrite: true/.test(source) && !JS_LOCAL_CALL_RE.test(source) && !JS_OPENS_PATH_RE.test(source)
+      && !(/\bbl\.exit\(/.test(source) && !/\bcatch\b/.test(source))
+      && !readsSaved(source) && !JS_LOCAL_CALL_RE.test(source) && !JS_BINARY_READS_RE.test(source)
+      && !JS_OPENS_PATH_RE.test(source) && !BL_TWO_PATHS_RE.test(source)
       && !/"[^"]*fragments[^"]*\.tsv"/.test(source)
       // A file of the reader's own: the page has only what a URL gives.
       && !/\bread[A-Z]\w*\(\s*["'`](?!https?:|\$\{)/.test(source)
@@ -758,7 +896,25 @@
 
   // Prints when run, not only in a function it defines.
   function prints(source) {
-    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|\w+\.each\(|for\b|if\b|try\b)/m.test(source);
+    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|(const \w+ = )?\w+\.println\(|\w+\.each\(|for\b|if\b|try\b)/m.test(source);
+  }
+
+  // The code with its values printed, for an example that shows them in
+  // comments only: the last thing it gives, as BioLang shows. null when
+  // it makes nothing. The code is Prettier's, so a line that is not indented
+  // and opens with a name begins a statement.
+  function showingValues(source) {
+    var parts = source.split(/^(?=[A-Za-z_$/])/m);
+    for (var i = parts.length - 1; i >= 0; i--) {
+      var made = /^(?:const|let) ([\w$]+) = /.exec(parts[i]);
+      if (made && made[1] === 'bl') return null;
+      if (made) return source.replace(/\n*$/, '\n') + 'bl.println(' + made[1] + ');\n';
+      var end = /^bl\.\w+\(/.test(parts[i]) ? parts[i].lastIndexOf(');') : -1;
+      if (end < 0) continue;
+      parts[i] = 'bl.println(' + parts[i].slice(0, end + 1) + ');' + parts[i].slice(end + 2);
+      return parts.join('');
+    }
+    return null;
   }
 
   var javascriptLoading = null;
@@ -791,19 +947,18 @@
       else if (follows && earlier) earlier = source = earlier + '\n' + source;
       else return;
       // One that waits for the reader's own table, or shows a mistake, runs nowhere as it is.
-      if (/^\/\/\s*illustrative\b/im.test(source) || pre.hasAttribute('data-js-button') || pre.hasAttribute('data-needs-value') || !prints(source)) return;
+      if (/^\/\/\s*illustrative\b/im.test(source) || pre.hasAttribute('data-js-button') || pre.hasAttribute('data-needs-value')) return;
+      if (!prints(source) && !showingValues(source)) return;
       var files = (pre.getAttribute('data-files') || '').split(' ').filter(Boolean);
       // JavaScript written in the page names the site's own files itself.
-      (source.match(/["'](?:data\/)?[\w.-]+\.\w+["']/g) || []).forEach(function (quoted) {
-        var name = quoted.slice(1, -1);
-        if (__blDataFiles[name.replace(/^data\//, '')] && files.indexOf(name) < 0) files.push(name);
-      });
+      sampleNames(before + '\n' + source).forEach(function (name) { if (files.indexOf(name) < 0) files.push(name); });
       var here = !pre.hasAttribute('data-needs-file') && runsInBrowser(before + '\n' + source, files);
       pre.setAttribute('data-js-button', '');
       var wrapper = document.createElement('div');
       wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
       pre.parentNode.insertBefore(wrapper, pre);
       wrapper.appendChild(pre);
+      sayFiles(wrapper, source);
       var btn = document.createElement('button');
       btn.className = 'bl-js-btn';
       btn.style.cssText = RUN_STYLE;
@@ -818,8 +973,11 @@
         return;
       }
       // An example that can be edited runs as it is now.
-      var now = function () { return code.isContentEditable ? code.innerText.trim() + '\n' : source; };
-      var whole = before ? source.replace(/^(const bl = await BioLang\.create\([^\n]*\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
+      var now = function () {
+        var text = code.isContentEditable ? code.innerText.trim() + '\n' : source;
+        return prints(text) ? text : showingValues(text) || text;
+      };
+      var whole = before ? goingOn(source, before).replace(/^(const bl = await BioLang\.create\([^\n]*\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
       if (JS_NETWORK_CALL_RE.test(whole) && !pre.closest('[data-live]')) {
         btn.innerHTML = '&#9654; Open in Playground';
         btn.title = 'Asks a live database: opens in the Playground, where Run sends the request from your browser';
@@ -833,6 +991,12 @@
     });
   }
 
+  // Code that runs after earlier examples does not declare their names again.
+  function goingOn(source, before) {
+    return before ? source.replace(/^let (\w+) = /gm, function (all, name) {
+      return new RegExp('^let ' + name + ' = ', 'm').test(before) ? name + ' = ' : all;
+    }) : source;
+  }
   function runJavaScript(source, before, btn, outputEl, pre, files) {
     var timingEl = outputEl.querySelector('.bl-timing');
     var resultEl = outputEl.querySelector('.bl-result');
@@ -846,9 +1010,11 @@
     var t0 = performance.now();
     var lines = [];
     loadJavaScriptRunner().then(function (runner) {
-      return runner.run(source, {
+      return runner.run(goingOn(source, before), {
         before: before,
         files: files,
+        folders: __blFolders,
+        saves: { text: BL_SAVES_TEXT.map(camel), plot: BL_SAVES_PLOT.map(camel), says: BL_NOT_SAVED },
         onOutput: function (text, kind) {
           var drawn = kind === 'svg' && svgOutputHtml(text);
           lines.push(drawn || '<span style="color:' + (kind === 'error' ? 'rgb(var(--t-red-400, 248 113 113))' : 'rgb(var(--t-200, 226 232 240))') + '">' + escapeHtml(text) + '</span>');
@@ -908,7 +1074,7 @@
     outputEl.style.display = 'none';
 
     if (wasm) {
-      executeCode(code, btn, timingEl, resultEl, outputEl, blockIndex);
+      handOver(code, blockIndex).then(function () { executeCode(code, btn, timingEl, resultEl, outputEl, blockIndex); });
       return;
     }
 
@@ -925,8 +1091,28 @@
         resetButton(btn);
         return;
       }
-      executeCode(code, btn, timingEl, resultEl, outputEl, blockIndex);
+      handOver(code, blockIndex).then(function () { executeCode(code, btn, timingEl, resultEl, outputEl, blockIndex); });
     });
+  }
+
+  // Gives the runtime the bytes of the sample files that this block and those
+  // before it name: many readers open a file by its path, or are not text.
+  var __blHanded = {};
+  function handOver(code, blockIndex) {
+    if (!wasm.register_file) return Promise.resolve();
+    var texts = allBlocks.slice(0, blockIndex || 0).filter(function (b) { return !b.cliRequired; }).map(function (b) { return b.source; });
+    var names = sampleNames(blStripComments(texts.concat(code).join('\n'))).filter(function (name) {
+      return !__blHanded[name] && !(window.__blFiles && window.__blFiles[name]);
+    });
+    return Promise.all(names.map(function (name) {
+      var plain = name.replace(/^data\//, '');
+      return fetch('/' + (__blFolders[plain] || 'books/data/') + plain).then(function (response) {
+        return response.ok ? response.arrayBuffer() : Promise.reject();
+      }).then(function (bytes) {
+        wasm.register_file(name, new Uint8Array(bytes));
+        __blHanded[name] = true;
+      }).catch(function () { /* the run says what it could not read */ });
+    }));
   }
 
   function executeCode(code, btn, timingEl, resultEl, outputEl, blockIndex) {
@@ -951,6 +1137,8 @@
     // re-runs idempotent — without it, running the same block twice would
     // accumulate state.
     if (wasm.reset) { try { wasm.reset(); } catch(_) {} }
+    var instead = withoutSaving(allBlocks.slice(0, blockIndex || 0).map(function (b) { return b.source; }).concat(code).join('\n'));
+    if (instead) { try { wasm.evaluate(instead); } catch (_) { /* the run says what it could not do */ } }
     // Generated pack pages mark their blocks standalone: Rosalind problems are
     // independent, so replaying the fourteen before this one would only burn a
     // second or two reproducing state nothing here reads.
@@ -986,6 +1174,17 @@
       timingEl.textContent = formatElapsed(t0);
       resetButton(btn);
       return;
+    }
+
+    // An example that ends by naming a value shows that value.
+    var none = !result.value || /^(null|nil|Nil|\(\)|None)$/.test(result.value);
+    var named = result.ok && none && !(result.output && result.output.trim())
+      && /(?:^|\n)let\s+(\w+)\s*=(?![\s\S]*\nlet\s)/.exec(blStripNonCode(blStripComments(code)));
+    if (named) {
+      try {
+        var shown = JSON.parse(wasm.evaluate(named[1]));
+        if (shown.ok && shown.type !== 'Function') result = shown;
+      } catch (_) { /* its run stands as it was */ }
     }
 
     var lines = [];
@@ -1026,7 +1225,7 @@
     }
 
     if (lines.length === 0) {
-      lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">(no output)</span>');
+      lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">' + (/^\s*fn\s/m.test(code) ? 'It defines functions, for later examples to use.' : '(no output)') + '</span>');
     }
 
     resultEl.innerHTML = lines.join('\n');
@@ -1076,6 +1275,11 @@
         // inline and declares it here, and those files exist regardless of what
         // the host site happens to publish.
         (catalog.dataFiles || []).forEach(function(name) { __blDataFiles[name] = true; });
+        (catalog.referenceFiles || []).forEach(function(name) {
+          if (__blDataFiles[name]) return;
+          __blDataFiles[name] = true;
+          __blFolders[name] = 'scripts/reference/files/';
+        });
       })
       .catch(function() {
         // Keep the existing regex checks when the generated catalog is absent.
