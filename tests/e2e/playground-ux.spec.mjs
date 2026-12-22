@@ -319,3 +319,63 @@ test("a table is copied with its columns and whole values, a plot as an image", 
   await expect(page.locator(".pg-figure .pg-figure-actions")).toContainText("Copied");
   expect(await page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain("image/png");
 });
+
+test("numbers keep every digit when results are laid out, parsed or copied", async ({ page, context }) => {
+  const { layOut, parseExact } = format;
+  const pad = "long enough to need more than one line ".repeat(2);
+  for (const number of ["1e-400", "1e400", "0.12345678901234567890", "9007199254740993", "1.0", "-0.0", "1.5E+3"]) {
+    const text = `{"value": ${number}, "note": "${pad}"}`;
+    expect(layOut(text)).toBe(`{\n  "value": ${number},\n  "note": "${pad}"\n}`);
+  }
+  // Only what JavaScript cannot hold becomes text; strings are never touched.
+  expect(parseExact('[9007199254740993, 9007199254740992, 1e-400, 0.1, 1.0, 1e21, -0.0, "x \\" 9007199254740993"]'))
+    .toEqual(["9007199254740993", 9007199254740992, "1e-400", 0.1, 1, 1e21, -0, 'x " 9007199254740993']);
+
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await ready(page);
+  await page.locator("#pg-editor").fill("println(table({id: [9007199254740993, -9223372036854775807]}))");
+  await page.locator("#pg-run").click();
+  await page.getByRole("button", { name: "Copy table" }).click();
+  await expect(page.locator(".pg-figure-actions")).toContainText("Copied");
+  expect((await page.evaluate(() => navigator.clipboard.readText())).split(/\r?\n/)).toEqual(["id", "9007199254740993", "-9223372036854775807"]);
+});
+
+test("replaced code can still be restored after a look at another language", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-editor").fill("let mine = 42");
+  await page.locator("#pg-examples-toggle").click();
+  await page.locator("#pg-examples-list button:visible").first().click();
+  const bar = page.locator("#pg-restore-bar");
+  await expect(bar).toBeVisible();
+  await page.locator("#pg-language").selectOption("python");
+  await expect(bar).toBeHidden();
+  await page.locator("#pg-language").selectOption("biolang");
+  await expect(bar).toBeVisible();
+  await page.locator("#pg-restore").click();
+  await expect(page.locator("#pg-editor")).toHaveValue("let mine = 42");
+});
+
+test("the Playground opens and runs offline after a visit to another page", async ({ page, context }) => {
+  await page.goto("/index.html?offline-test", { waitUntil: "load" });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await expect.poll(() => page.evaluate(async () => (await Promise.all(["/js/playground-examples.js", "/js/result-format.js", "/playground.html"].map((f) => caches.match(f)))).every(Boolean))).toBe(true);
+  await page.reload({ waitUntil: "load" });
+  // The engine is kept when a page asks for it, not on every visit.
+  await page.evaluate(() => navigator.serviceWorker.controller.postMessage({ type: "cache-tools" }));
+  await expect.poll(() => page.evaluate(async () => !!(await caches.match("/wasm/bl_wasm_bg.wasm"))), { timeout: 60_000 }).toBe(true);
+  await page.evaluate(async () => {
+    // The saved page as it is published: with the versions in its links.
+    for (const name of await caches.keys()) {
+      const cache = await caches.open(name);
+      const saved = await cache.match("/playground.html");
+      if (saved) await cache.put("/playground.html", new Response((await saved.text()).replace(/(src="[^"]+\.js)(\?v=\w+)?"/g, '$1?v=0123456789"'), { headers: { "Content-Type": "text/html" } }));
+    }
+  });
+  await context.setOffline(true);
+  await page.goto("/playground.html?offline-test", { waitUntil: "load" });
+  await expect(page.locator("#pg-status-text")).toHaveText("Ready");
+  await page.locator("#pg-editor").fill("println(6 * 7)");
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output")).toContainText("42");
+  await context.setOffline(false);
+});

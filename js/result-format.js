@@ -77,14 +77,81 @@
     return '[\n' + lines.join('\n') + '\n' + indent + ']';
   }
 
+  // ── JSON whose numbers keep every digit ──
+  // JSON.parse turns 9007199254740993 into ...992 and 1e-400 into 0. Results
+  // are shown and copied as BioLang gave them, so numbers stay text here.
+  var NUMBER = /-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+
+  function stringEnd(text, from) {
+    var i = from + 1;
+    while (i < text.length && text[i] !== '"') i += text[i] === '\\' ? 2 : 1;
+    return i + 1;
+  }
+
+  // The digits and the power of ten of a number, however it is written.
+  function digits(number) {
+    var parts = /^(-?)(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(number);
+    if (!parts) return number;
+    var all = (parts[2] + (parts[3] || '')).replace(/^0+/, '');
+    var power = Number(parts[4] || 0) - (parts[3] || '').length;
+    var short = all.replace(/0+$/, '');
+    return short ? parts[1] + short + 'e' + (power + all.length - short.length) : '0';
+  }
+
+  // JSON.parse, but a number JavaScript cannot hold arrives as its text.
+  function parseExact(text) {
+    var out = '';
+    var from = 0;
+    var i = 0;
+    while (i < text.length) {
+      var c = text[i];
+      if (c === '"') { i = stringEnd(text, i); continue; }
+      if (c === '-' || (c >= '0' && c <= '9')) {
+        NUMBER.lastIndex = i;
+        var found = NUMBER.exec(text);
+        if (found) {
+          if (digits(found[0]) !== digits(String(Number(found[0])))) {
+            out += text.slice(from, i) + '"' + found[0] + '"';
+            from = i + found[0].length;
+          }
+          i += found[0].length;
+          continue;
+        }
+      }
+      i++;
+    }
+    return JSON.parse(out + text.slice(from));
+  }
+
+  // Valid JSON over several lines. Only the spaces between its parts change.
+  function indentJson(text) {
+    var out = '';
+    var depth = 0;
+    function line() { return '\n' + new Array(depth + 1).join('  '); }
+    for (var i = 0; i < text.length;) {
+      var c = text[i];
+      if (c === '"') { var end = stringEnd(text, i); out += text.slice(i, end); i = end; continue; }
+      i++;
+      if (/\s/.test(c)) continue;
+      if (c === '{' || c === '[') {
+        while (/\s/.test(text[i])) i++;
+        if (text[i] === CLOSE[c]) { out += c + text[i++]; continue; }
+        depth++;
+        out += c + line();
+      } else if (c === '}' || c === ']') { depth--; out += line() + c; }
+      else if (c === ',') out += c + line();
+      else out += c === ':' ? ': ' : c;
+    }
+    return out;
+  }
+
   // One record, list or JSON text, laid out; anything else comes back as is.
   function layOut(text) {
     if (!/^\s*[{[]/.test(text) || text.length <= WIDTH || text.length > 200000) return text;
     if (/^\s*(\{\s*"|\[\s*[{["\d])/.test(text)) {
       try {
-        var value = JSON.parse(text);
-        // Numbers a double cannot hold would change: keep those as printed.
-        if (!/\d{16}/.test(text)) return JSON.stringify(value, null, 2);
+        JSON.parse(text);
+        return indentJson(text);
       } catch (e) { /* BioLang's own form */ }
     }
     var trimmed = text.trim();
@@ -122,7 +189,7 @@
     return found;
   }
 
-  var api = { layOut: layOut, blocks: blocks, KEY: KEY };
+  var api = { layOut: layOut, blocks: blocks, parseExact: parseExact, KEY: KEY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.BlResultFormat = api;
 })();
