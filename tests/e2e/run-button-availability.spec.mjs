@@ -150,14 +150,14 @@ test("a block whose comment mentions a call still offers Run", async ({ page }) 
 });
 
 test("both languages refuse what a browser cannot do, and nothing offers to run a mistake or a comment", async ({ page }) => {
-  // One that only saves runs without that step, and says so before and after.
+  // One that only saves runs, and offers the file, as it says before.
   await page.goto("/docs/reference/table.html");
   const writes = page.locator(".code-tab-pane[data-lang='JavaScript']", { hasText: "bl.writeCsv(" }).filter({ hasNotText: /read(Text|Lines|Csv)\(/ }).first();
-  await expect(writes.locator(".code-not-saved")).toContainText("does not save");
+  await expect(writes.locator(".code-not-saved")).toContainText("to download");
   await writes.locator("xpath=..").getByRole("tab", { name: "JavaScript", exact: true }).click();
   await expect(writes.locator(".bl-js-btn")).toHaveText("▶ Run");
   await writes.locator(".bl-js-btn").click();
-  await expect(writes.locator(".bl-result")).toContainText("a web page cannot write files", { timeout: 60_000 });
+  await expect(writes.locator("a.bl-download")).toBeVisible({ timeout: 60_000 });
   // One that needs a disk, or a function the page does not have, has no Run.
   for (const url of ["/docs/reference/provenance.html", "/docs/reference/stream.html", "/docs/builtins/pdb-enrichment.html"]) {
     await page.goto(url);

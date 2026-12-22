@@ -1,0 +1,66 @@
+# The text of a file, as the functions that save write it. A web page cannot
+# save, so its runs offer this text as a download instead (js/playground.js).
+# tests/check_save_text.mjs compares each with what the released bl writes.
+fn __bl_shown(v) { if contains(["DNA", "RNA", "Protein"], type(v)) { type(v) + "(" + str(v) + ")" } else { str(v) } }
+fn __bl_field(v, sep) {
+  if v == nil { "" } else {
+    let s = __bl_shown(v)
+    let t = if type(v) == "Float" and ends_with(s, ".0") { substr(s, 0, len(s) - 2) } else { s }
+    if contains(t, sep) or contains(t, "\"") or contains(t, "\n") or contains(t, "\r") { "\"" + replace(t, "\"", "\"\"") + "\"" } else { t }
+  }
+}
+fn __bl_joined(rows) { if len(rows) == 0 { "" } else { join(rows, "\n") + "\n" } }
+fn __bl_rows(x) { if type(x) == "Table" { to_records(x) } else { collect(x) } }
+fn __bl_get(r, k) { if has_key(r, k) { r[k] } else { nil } }
+fn __bl_letters(s) { if type(s) == "Str" { s } else { str(s) } }
+fn __bl_delimited(t, sep, header) {
+  let cols = colnames(t)
+  let head = if header { [cols |> map(|c| __bl_field(c, sep)) |> join(sep)] } else { [] }
+  __bl_joined(head + (to_records(t) |> map(|r| cols |> map(|c| __bl_field(r[c], sep)) |> join(sep))))
+}
+fn __bl_text_write_csv(t, path, options = nil) {
+  let o = if options == nil { {} } else { options }
+  let sep = __bl_get(o, "sep") ?? __bl_get(o, "separator") ?? ","
+  {text: __bl_delimited(t, sep, __bl_get(o, "header") ?? true), gives: {rows: nrow(t), cols: ncol(t), output: path}}
+}
+fn __bl_text_write_tsv(t, path) { {text: __bl_delimited(t, "\t", true), gives: {rows: nrow(t), cols: ncol(t), output: path}} }
+fn __bl_text_write_text(path, text) { {text: text, gives: nil} }
+fn __bl_text_write_lines(path, lines) { {text: __bl_joined(lines |> map(|l| __bl_shown(l))), gives: nil} }
+fn __bl_text_write_json(v, path) { {text: json_pretty(v), gives: nil} }
+fn __bl_text_write_fasta(records, path) {
+  let rows = __bl_rows(records)
+  let lines = rows |> flat_map(|r| {
+    let d = __bl_get(r, "description")
+    let s = __bl_letters(r.seq)
+    [">" + str(r.id) + (if d == nil or str(d) == "" { "" } else { " " + str(d) })] + (range(0, len(s), 80) |> map(|i| substr(s, i, 80)) |> collect())
+  })
+  {text: __bl_joined(lines), gives: len(rows)}
+}
+fn __bl_text_write_fastq(records, path) {
+  let rows = __bl_rows(records)
+  let lines = rows |> map(|r| {
+    let s = __bl_letters(r.seq)
+    let q = __bl_get(r, "quality")
+    "@" + str(r.id) + "\n" + s + "\n+\n" + (if q == nil { repeat("I", len(s)) } else { str(q) })
+  })
+  {text: __bl_joined(lines), gives: len(rows)}
+}
+fn __bl_text_write_bed(records, path) {
+  let names = ["chrom", "start", "end", "name", "score", "strand", "thick_start", "thick_end", "item_rgb", "block_count", "block_sizes", "block_starts"]
+  let rows = __bl_rows(records)
+  let lines = rows |> map(|r| {
+    let filled = range(0, 12) |> filter(|i| i < 3 or __bl_get(r, names[i]) != nil) |> collect()
+    range(0, filled[len(filled) - 1] + 1) |> map(|i| {
+      let v = __bl_get(r, names[i])
+      if v != nil { __bl_shown(v) } else if contains(["start", "end", "score", "item_rgb", "block_count"], names[i]) { "0" } else if names[i] == "thick_start" { str(r.start) } else if names[i] == "thick_end" { str(r.end) } else { "." }
+    }) |> join("\t")
+  })
+  {text: __bl_joined(lines), gives: len(rows)}
+}
+# With options it is changed on the way, which is left to bl.
+fn __bl_text_save_svg(plot, path, options = nil) {
+  {text: if options != nil { nil } else if type(plot) == "Str" { plot } else { render_plot(plot) }, gives: path}
+}
+fn __bl_text_save_plot(plot, path, options = nil) {
+  if ends_with(path, ".svg") { __bl_text_save_svg(plot, path, options) } else { {text: nil, gives: nil} }
+}
