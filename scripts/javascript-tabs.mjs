@@ -124,9 +124,12 @@ export function addTabs(html, data) {
   let at = 0;
   for (const [where, text] of edits.sort((a, b) => a[0] - b[0])) { out += html.slice(at, where) + text; at = where; }
   out += html.slice(at);
-  // The script that shows the tabs, where the page has none yet.
+  // The script that shows the tabs, where the page has none yet: before the
+  // one that adds the Run buttons or, on a page without them, before main.js.
   if (!/<script[^>]+js\/code-tabs\.js/.test(out)) {
-    out = out.replace(/<script src="([^"]*)js\/playground\.js[^"]*"><\/script>/, (tag, base) => `<script src="${base}js/code-tabs.js"></script>\n  ${tag}`);
+    const place = ["playground", "main"].map((name) => new RegExp(`<script src="([^"]*)js/${name}\\.js[^"]*"></script>`)).find((tag) => tag.test(out));
+    if (!place) throw new Error("no place on the page for js/code-tabs.js");
+    out = out.replace(place, (tag, base) => `<script src="${base}js/code-tabs.js"></script>\n  ${tag}`);
   }
   return out;
 }
