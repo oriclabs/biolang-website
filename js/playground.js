@@ -550,17 +550,19 @@
     var names = [], m;
     BL_SAVES_RE.lastIndex = 0;
     while ((m = BL_SAVES_RE.exec(text))) {
-      var depth = 1, quote = '', k = BL_SAVES_RE.lastIndex, from = k;
+      var depth = 1, quote = '', k = BL_SAVES_RE.lastIndex, own = '';
       for (; k < text.length && depth; k++) {
         var c = text.charAt(k);
+        // What is inside a call within it, such as read_csv("a.csv"), is read.
+        if (depth === 1) own += c;
         if (quote) { if (c === '\\') k++; else if (c === quote) quote = ''; }
         else if (c === '"' || c === "'" || c === '`') quote = c;
         else if (c === '(') depth++;
         else if (c === ')') depth--;
       }
-      (text.slice(from, k).match(/["'`][^"'`\n]*\.[a-z]\w*["'`]/g) || []).forEach(function (q) {
-        q = q.slice(1, -1);
-        if (!__blDataFiles[q.replace(/^data\//, '')]) names.push(q);
+      (own.match(/["'`][^"'`\n]*\.[a-z]\w*["'`]/g) || []).forEach(function (q) {
+        // Also one named like a sample file: read back, it would give the sample.
+        names.push(q.slice(1, -1));
       });
     }
     return names;
@@ -570,8 +572,9 @@
   // Whether code reads back what it, or an example before it, would save.
   function readsSaved(text) {
     var own = savedNames(text);
-    return own.some(function (name) { return text.split(name).length - 1 > own.filter(function (o) { return o === name; }).length; })
-      || Object.keys(__blSaved).some(function (name) { return own.indexOf(name) < 0 && text.indexOf(name) >= 0; });
+    var times = function (name) { return text.split(/["'`]/).filter(function (part) { return part === name; }).length; };
+    return own.some(function (name) { return times(name) > own.filter(function (o) { return o === name; }).length; })
+      || Object.keys(__blSaved).some(function (name) { return own.indexOf(name) < 0 && times(name) > 0; });
   }
   // BioLang functions in place of those that save, for the ones the code uses.
   function withoutSaving(text) {
@@ -609,8 +612,9 @@
   // Under an example, where to get the sample files it reads, for who runs it
   // on their own computer.
   function sayFiles(after, text) {
+    if (getWasmBasePath() !== '/wasm') return;
     var names = sampleNames(text);
-    if (!names.length || getWasmBasePath() !== '/wasm') return;
+    if (!names.length) return;
     var note = document.createElement('p');
     note.className = 'code-files';
     note.textContent = names.length > 1 ? 'Sample files: ' : 'Sample file: ';
@@ -626,6 +630,16 @@
     var folder = names.map(function (name) { return name.replace(/\/?[^\/]*$/, ''); }).filter(Boolean)[0];
     note.appendChild(document.createTextNode('. To run this on your computer, save '
       + (names.length > 1 ? 'them' : 'it') + (folder ? ' in a folder named ' + folder + ' beside your program.' : ' beside your program.')));
+    after.insertAdjacentElement('afterend', note);
+  }
+  // Before Run is pressed: the step that saves is left out here.
+  function sayNotSaved(after, text) {
+    BL_SAVES_RE.lastIndex = 0;
+    if (!BL_SAVES_RE.test(text)) return;
+    var names = savedNames(text).filter(function (name, i, all) { return all.indexOf(name) === i; });
+    var note = document.createElement('p');
+    note.className = 'code-files code-not-saved';
+    note.textContent = 'Run shows the result here, but does not save ' + (names.length ? names.join(', ') : 'the file') + ': a web page cannot write files.';
     after.insertAdjacentElement('afterend', note);
   }
   function namesOtherFile(text) {
@@ -813,11 +827,13 @@
         else if (where === 'playground') __blPlaygroundLocals[name] = true;
         else { __blAvailablePageLocals[name] = true; delete __blUnavailablePageLocals[name]; }
       });
-      savedNames(blStripComments(source)).forEach(function (name) { __blSaved[name] = true; });
+      // A standalone example does not run after the others.
+      if (!pre.hasAttribute('data-standalone')) savedNames(blStripComments(source)).forEach(function (name) { __blSaved[name] = true; });
       var blockIndex = allBlocks.length;
       allBlocks.push({ pre: pre, cliRequired: cliRequired, where: where, source: source });
 
       sayFiles(wrapper, blStripComments(source));
+      if (where === 'page') sayNotSaved(wrapper, blStripComments(source));
 
       // Run button — positioned over the code block
       var btn = document.createElement('button');
@@ -878,6 +894,8 @@
   var JS_NOT_IN_BROWSER_RE = methodCalls(BL_NOT_IN_BROWSER);
 
   function runsInBrowser(source, files) {
+    // Before the names below are taken out: a saved file may be named like a sample.
+    if (readsSaved(source)) return false;
     // The site's own sample files are handed to the code.
     (files || []).forEach(function (name) { source = source.split('"' + name + '"').join('"https:"'); });
     var imports = source.match(/^\s*import\b[^;]*?["'][^"']+["']/gm) || [];
@@ -885,7 +903,7 @@
       && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
       && !JS_NOT_IN_BROWSER_RE.test(source)
       && !(/\bbl\.exit\(/.test(source) && !/\bcatch\b/.test(source))
-      && !readsSaved(source) && !JS_LOCAL_CALL_RE.test(source) && !JS_BINARY_READS_RE.test(source)
+      && !JS_LOCAL_CALL_RE.test(source) && !JS_BINARY_READS_RE.test(source)
       && !JS_OPENS_PATH_RE.test(source) && !BL_TWO_PATHS_RE.test(source)
       && !/"[^"]*fragments[^"]*\.tsv"/.test(source)
       // A file of the reader's own: the page has only what a URL gives.
@@ -959,6 +977,7 @@
       pre.parentNode.insertBefore(wrapper, pre);
       wrapper.appendChild(pre);
       sayFiles(wrapper, source);
+      if (here) sayNotSaved(wrapper, source);
       var btn = document.createElement('button');
       btn.className = 'bl-js-btn';
       btn.style.cssText = RUN_STYLE;

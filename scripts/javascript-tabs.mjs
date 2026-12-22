@@ -85,7 +85,8 @@ function given(made) {
   // What it saves is left out of the run (js/playground.js), if it is not read again.
   const saved = new Set([...whole.matchAll(/\.(?:write|save)[A-Z]\w*\((?:[^;]*?,\s*)?"([^"\s]+\.\w+)"/g)].map((m) => m[1]));
   const writes = (name) => [...whole.matchAll(/\.(?:write|save)[A-Z]\w*\((?:[^;]*?,\s*)?"([^"\s]+\.\w+)"/g)].filter((m) => m[1] === name).length;
-  for (const name of saved) if (whole.split(`"${name}"`).length - 1 > writes(name)) saved.delete(name);
+  // Read again, it would be missing, or be the sample file of that name.
+  if ([...saved].some((name) => whole.split(`"${name}"`).length - 1 > writes(name))) return null;
   const read = names.filter((name) => !saved.has(name));
   return (read.length || made.write || !names.length && !/\.(?:read|open)\w*\(/.test(whole)) && read.every((name) => SERVED.has(name.replace(/^data\//, ""))) ? read : null;
 }

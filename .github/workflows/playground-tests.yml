@@ -64,6 +64,7 @@ jobs:
           sparse-checkout: |
             npm
             crates/bl-runtime
+            packs
 
       # pages.yml runs it too: a failure there stops the publish after the merge.
       - name: Check API documentation coverage
@@ -88,10 +89,13 @@ jobs:
           echo 'export * from "../../bl_wasm.js"; export { default } from "../../bl_wasm.js";' > _site/wasm/npm/pkg-web/bl_wasm.js
 
       - name: Run the tests
+        env:
+          # run-button-availability reads the packs from it.
+          BIOLANG_SOURCE: _core
         run: |
           npx --yes http-server _site -p 3000 -c-1 --cors --ext html --silent &
           npx --yes wait-on http://localhost:3000/playground.html
-          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs docs-runner-keywords stop-button site-review notebook-run
+          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs docs-runner-keywords run-button-availability stop-button site-review notebook-run
 
       - uses: actions/upload-artifact@v4
         if: failure()
