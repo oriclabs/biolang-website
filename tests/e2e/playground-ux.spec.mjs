@@ -49,6 +49,23 @@ test("the examples can be searched and used from the keyboard", async ({ page })
   await expect(page.locator("#pg-examples-menu")).toBeHidden();
 });
 
+test("a topic narrows the examples, and a search looks in all of them", async ({ page }) => {
+  await page.goto("/playground.html");
+  await page.locator("#pg-examples-toggle").click();
+  const visible = page.locator("#pg-examples-list [data-ex]:visible");
+  const all = await visible.count();
+  const topic = page.locator("#pg-examples-topics button", { hasText: "Databases" });
+  await topic.click();
+  await expect(topic).toHaveAttribute("aria-pressed", "true");
+  await expect(topic).toContainText(String(await visible.count()));
+  expect(await visible.count()).toBeLessThan(all);
+  await page.locator("#pg-examples-search").fill("histogram");
+  await expect(visible.first()).toContainText("Histogram");
+  // The panel fits the window.
+  const box = await page.locator("#pg-examples-menu").boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+});
+
 test("Escape closes the examples and returns focus to the button", async ({ page }) => {
   await ready(page);
   await page.locator("#pg-examples-toggle").click();
@@ -166,4 +183,45 @@ test("the shortcut hint matches the keyboard", async ({ browser }) => {
   await page.goto("/playground.html");
   await expect(page.locator("#pg-shortcut")).toHaveText(/⌘/);
   await mac.close();
+});
+
+test("the open example is named, and Next example opens the one after it", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-output [data-open-topic]", { hasText: "Plots: charts" }).click();
+  const shown = page.locator("#pg-examples-list [data-ex]:visible");
+  await expect(shown.first()).toContainText("Bar chart");
+  await shown.first().click();
+  await expect(page.locator("#pg-title")).toHaveText("Bar chart");
+  await expect(page.locator("#pg-output svg")).toHaveCount(1);
+  await page.locator("#pg-next").click();
+  await expect(page.locator("#pg-title")).toHaveText("Line chart with two groups");
+  await page.locator("#pg-editor").press("End");
+  await page.locator("#pg-editor").pressSequentially("#");
+  await expect(page.locator("#pg-title")).toHaveText(/\(edited\)$/);
+});
+
+test("the divider moves with the keyboard and stays where it was put", async ({ page }) => {
+  await ready(page);
+  const width = async () => (await page.locator("#pg-editor-panel").boundingBox()).width;
+  const before = await width();
+  await page.locator("#pg-split").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  const wider = await width();
+  expect(wider).toBeGreaterThan(before + 50);
+  await page.reload();
+  expect(Math.abs(await width() - wider)).toBeLessThan(2);
+});
+
+test("on a phone, a run shows the output and Code goes back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/playground.html");
+  await expect(page.locator("#pg-status-dot")).not.toHaveClass(/loading/, { timeout: 60_000 });
+  await expect(page.locator("#pg-output")).toBeHidden();
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output")).toBeVisible();
+  await expect(page.locator("#pg-output")).toContainText("Rev-comp");
+  await page.locator(".pg-tab", { hasText: "Code" }).click();
+  await expect(page.locator("#pg-editor")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 });

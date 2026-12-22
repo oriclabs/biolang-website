@@ -1,0 +1,37 @@
+import fs from "node:fs";
+import { expect, test } from "@playwright/test";
+
+// JavaScript in the Playground, with the npm package's files the site serves
+// under wasm/npm (.github/workflows/pages.yml). Every sample must print what
+// the samples' own CI checks.
+const { examples } = JSON.parse(fs.readFileSync("js/playground-sdk-examples.json", "utf8"));
+
+test("every JavaScript sample runs and prints what its CI expects", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("/playground.html");
+  await page.locator("#pg-language").selectOption("javascript");
+  const run = page.locator("#pg-run");
+  const output = page.locator("#pg-output");
+  for (const { id } of examples) {
+    await page.locator("#pg-sdk-example").selectOption(id);
+    await expect(run).toBeEnabled();
+    await run.click();
+    await expect(output, id).toContainText("This is the output the samples", { timeout: 30_000 });
+    await expect(output.locator(".pg-output-error"), id).toHaveCount(0);
+  }
+});
+
+test("edited JavaScript runs, and Stop ends it", async ({ page }) => {
+  await page.goto("/playground.html");
+  await page.locator("#pg-language").selectOption("javascript");
+  const run = page.locator("#pg-run");
+  await expect(run).toBeEnabled();
+  await page.locator("#pg-editor").fill('import { BioLang } from "biolang";\nconst bl = await BioLang.create();\nconsole.log(bl.mean([1, 3]), 6 * 7);\n');
+  await run.click();
+  await expect(page.locator("#pg-output")).toContainText("2 42", { timeout: 30_000 });
+  await page.locator("#pg-editor").fill("while (true) {}");
+  await run.click();
+  await expect(run).toHaveText(/Stop/);
+  await run.click();
+  await expect(page.locator("#pg-output")).toContainText("Stopped");
+});

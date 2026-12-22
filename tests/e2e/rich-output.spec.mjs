@@ -74,13 +74,13 @@ test("tutorial figures use a compact responsive publication gallery", async ({ p
   const output = await runExample(page, "let p = plot(data");
   const figures = output.locator(".bl-svg-output");
   await expect(figures).toHaveCount(3);
-  await expect(figures.locator("svg")).toHaveCount(3);
+  await expect(figures.locator(":scope > svg")).toHaveCount(3);
 
   const desktop = await output.evaluate((panel) => {
     const frame = panel.querySelector("pre.bl-visual-result-frame");
     const gallery = frame.querySelector(".bl-visual-gallery");
     return {
-      themes: Array.from(gallery.querySelectorAll(".bl-svg-output svg"), (svg) =>
+      themes: Array.from(gallery.querySelectorAll(".bl-svg-output > svg"), (svg) =>
         svg.getAttribute("data-biolang-theme"),
       ),
       frameOverflowY: getComputedStyle(frame).overflowY,
@@ -90,7 +90,8 @@ test("tutorial figures use a compact responsive publication gallery", async ({ p
     };
   });
   expect(desktop).toEqual({
-    themes: ["publication", "publication", "publication"],
+    // The third is a layered_plot(), which has themes of its own.
+    themes: ["publication", "publication", null],
     frameOverflowY: "visible",
     hasInternalScroll: false,
     display: "grid",

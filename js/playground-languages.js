@@ -98,8 +98,8 @@
     return data.examples[0];
   }
 
-  // Whether this site has the npm package's files beside its module: built
-  // from a BioLang that has them (1.10 and later).
+  // Whether this site has the npm package's files beside its module: the
+  // published site does, a plain checkout does not.
   function canRunJavaScript() {
     if (javascriptRuns === null) {
       javascriptRuns = fetch("wasm/npm/browser.js", { method: "HEAD", cache: "no-store" })
