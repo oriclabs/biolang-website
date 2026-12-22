@@ -64,7 +64,7 @@ if (left) process.exit(1);
 const { addTabs, readData } = await import("./javascript-tabs.mjs");
 const examples = readData();
 for (const page of pages) {
-  if (page.route !== "index" && !page.route.startsWith("docs/")) continue;
+  if (!["index", "home-preview"].includes(page.route) && !page.route.startsWith("docs/")) continue;
   const target = path.join(out, page.route + ".html");
   const html = fs.readFileSync(target, "utf8");
   const made = addTabs(html, examples);

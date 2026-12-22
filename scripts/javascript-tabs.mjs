@@ -145,7 +145,7 @@ export const plain = (text) => text
 
 /** The pages whose examples get JavaScript, as paths from the repository. */
 export function pages() {
-  const list = ["index.html"];
+  const list = ["index.html", ...(fs.existsSync(path.join(root, "home-preview.html")) ? ["home-preview.html"] : [])];
   (function walk(folder) {
     for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
       if (entry.isDirectory()) walk(`${folder}/${entry.name}`);
