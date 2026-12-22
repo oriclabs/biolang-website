@@ -6,10 +6,12 @@
 // or touch the page. js/playground-runner.js does the work in there.
 //
 //   BlJavaScript.available()   a promise: whether this site has the package
-//   BlJavaScript.run(source, { modules, onOutput, before, files })
+//   BlJavaScript.run(source, { modules, onOutput, before, files, saves })
 //     onOutput(text, kind)     kind: "stdout", "error" or "svg"
 //     before                   code that runs first, its output not shown
+//     saves                    { text, plot, says }: the functions that save, which only say so here
 //     files                    names of the site's sample files the code reads
+//     folders                  { name: folder } of those not in books/data/
 //     gives { done, stop }; done resolves with { error, printed }
 (function () {
   "use strict";
@@ -75,14 +77,16 @@
     }
   });
 
-  // The site's sample files (books/data/), which the frame cannot fetch.
-  function sampleFiles(names) {
+  // The site's sample files, which the frame cannot fetch: in books/data/, or
+  // where `folders` says (js/playground.js has the list).
+  function sampleFiles(names, folders) {
     var files = {};
     return Promise.all((names || []).map(function (name) {
-      return fetch(root + "books/data/" + name.replace(/^data\//, "")).then(function (response) {
+      var plain = name.replace(/^data\//, "");
+      return fetch(root + ((folders || {})[plain] || "books/data/") + plain).then(function (response) {
         if (!response.ok) throw new Error(name + " could not be loaded");
-        return response.text();
-      }).then(function (text) { files[name] = text; });
+        return response.arrayBuffer();
+      }).then(function (bytes) { files[name] = new Uint8Array(bytes); });
     })).then(function () { return files; });
   }
 
@@ -103,11 +107,11 @@
       delete runs[other];
     });
     runs[id] = { printed: "", waiting: Boolean(options.before), onOutput: options.onOutput, finish: finish };
-    Promise.all([runner(), sampleFiles(options.files)]).then(function (got) {
+    Promise.all([runner(), sampleFiles(options.files, options.folders)]).then(function (got) {
       var ready = got[0];
       if (!runs[id]) return;
       ready.contentWindow.postMessage({
-        type: "run", id: id, code: code, base: root + "wasm/", modules: options.modules || {}, files: got[1],
+        type: "run", id: id, code: code, base: root + "wasm/", modules: options.modules || {}, files: got[1], saves: options.saves,
       }, "*");
     }).catch(function (error) {
       if (!runs[id]) return;
