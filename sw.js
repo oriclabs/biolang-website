@@ -1,5 +1,5 @@
 // biolang.dev site worker — offline support
-const CACHE_NAME = "biolang-site-v18";
+const CACHE_NAME = "biolang-site-v19";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 // Registering the worker as `sw.js?offline-test` switches the bypass off, so
@@ -21,6 +21,10 @@ const ASSETS = [
   "/workbench.html",
   "/playground.html",
   "/js/wasm-playground.js",
+  "/js/biolang-highlight.js",
+  "/js/result-format.js",
+  "/js/playground-languages.js",
+  "/js/playground-examples.js",
   "/js/main.js",
   "/js/safe-svg.js",
   "/js/bl-engine.js",
@@ -141,9 +145,11 @@ self.addEventListener("fetch", function(e) {
         }
         return res;
       }).catch(function() {
-        // Offline, the module is asked for under the address its script
-        // carries (?v=...), and was saved under the plain one.
-        return caches.match(e.request, { ignoreSearch: paired }).then(function(r) {
+        // Offline, a file is asked for under the address its page carries
+        // (?v=...). One saved when this worker installed has the plain one.
+        return caches.match(e.request).then(function(r) {
+          return r || caches.match(e.request, { ignoreSearch: true });
+        }).then(function(r) {
           return r || new Response("", { status: 503 });
         });
       })
