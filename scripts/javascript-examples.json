@@ -363,7 +363,7 @@
    "js": "// Encode a k-mer in packed 2-bit form\nconst code = bl.kmerEncode(bl.dna(\"ATCG\"), 4);\nbl.println(code); // Kmer(ATCG)\n\n// Decode back to string\nconst seq = bl.kmerDecode(code);\nbl.println(seq);"
   },
   "092e1df834c9eecf": {
-   "js": "bl.isDna(bl.dna(\"ATCGATCG\")); // true\nbl.isDna(\"ATCGATCG\"); // false (a plain string, not a DNA value)\nbl.isRna(bl.rna(\"AUCGAUCG\")); // true\nbl.isProtein(bl.protein(\"MKLVFG\")); // true\nbl.validateSeq(\"ATCXATCG\"); // false (X is not a valid base)\n\n// Validate input\nfunction processSequence(seq) {\n  if (bl.isDna(seq)) {\n    return console.log(\"Processing DNA sequence\");\n  } else if (bl.isRna(seq)) {\n    return console.log(\"Processing RNA sequence\");\n  } else if (bl.isProtein(seq)) {\n    return console.log(\"Processing protein sequence\");\n  } else {\n    return console.log(\"Unknown sequence type\");\n  }\n}\n\n// Guard in pipeline\nconst inputs = [bl.dna(\"ATCGATCG\"), \"not a sequence\", bl.protein(\"MKLVFG\")];\nconst validDna = bl.filter(inputs, bl.isDna); // [DNA(ATCGATCG)]"
+   "js": "bl.isDna(bl.dna(\"ATCGATCG\")); // true\nbl.isDna(\"ATCGATCG\"); // false (a plain string, not a DNA value)\nbl.isRna(bl.rna(\"AUCGAUCG\")); // true\nbl.isProtein(bl.protein(\"MKLVFG\")); // true\nbl.validateSeq(\"ATCXATCG\"); // false (X is not a valid base)\n\n// Validate input\nfunction processSequence(seq) {\n  if (bl.isDna(seq)) {\n    return console.log(\"Processing DNA sequence\");\n  } else if (bl.isRna(seq)) {\n    return console.log(\"Processing RNA sequence\");\n  } else if (bl.isProtein(seq)) {\n    return console.log(\"Processing protein sequence\");\n  } else {\n    return console.log(\"Unknown sequence type\");\n  }\n}\n\n// Guard in pipeline\nconst inputs = [bl.dna(\"ATCGATCG\"), \"not a sequence\", bl.protein(\"MKLVFG\")];\nconst validDna = bl.filter(inputs, (s) => bl.isDna(s)); // [DNA(ATCGATCG)]"
   },
   "0965b4b3e85fbb25": {
    "js": "const plan = bl.powerTTest(0.5, 0.05, 0.8);\nbl.println(\"Required per group:\", plan.n);"
@@ -557,7 +557,7 @@
    "js": "const muts = bl.table({\n  symbol: [\"TP53\", \"TP53\", \"KRAS\", \"EGFR\"],\n  patient: [\"P1\", \"P2\", \"P1\", \"P3\"],\n  type: [\"missense\", \"nonsense\", \"frameshift\", \"missense\"],\n});\nbl.println(bl.oncoprint(muts, { gene: \"symbol\", sample: \"patient\" }));"
   },
   "0e4a55bac2de9bc0": {
-   "js": "// Align all FASTA records against a single reference\nconst refSeq = bl.dna(\"ATGGATTTCAAGCTAATATACC\");\nconst queries = bl.map(bl.readFasta(\"data/sequences.fasta\"), (r) => r.seq);\n\nconst hits = bl.map(queries, (q) => {\n  const r = bl.align(refSeq, q, \"local\");\n  return { score: r.score, identity: r.identity, cigar: r.cigar };\n});\n\nbl.each(\n  bl.head(\n    bl.sort(hits, (a, b) => b.score - a.score),\n    10,\n  ),\n  bl.println,\n);",
+   "js": "// Align all FASTA records against a single reference\nconst refSeq = bl.dna(\"ATGGATTTCAAGCTAATATACC\");\nconst queries = bl.map(bl.readFasta(\"data/sequences.fasta\"), (r) => r.seq);\n\nconst hits = bl.map(queries, (q) => {\n  const r = bl.align(refSeq, q, \"local\");\n  return { score: r.score, identity: r.identity, cigar: r.cigar };\n});\n\nbl.each(\n  bl.head(\n    bl.sort(hits, (a, b) => b.score - a.score),\n    10,\n  ),\n  (hit) => bl.println(hit),\n);",
    "uses": [
     "data/sequences.fasta"
    ],
@@ -992,8 +992,7 @@
   "170777de34d6a667": {
    "js": "// |> inserts as first arg\nbl.map([1, 2, 3], (x) => x * 2); // map([1,2,3], |x| x * 2)\n\n// If you need it in a different position, use a lambda\nbl.println(((s) => bl.replace(s, \"h\", \"H\"))(\"hello\"));",
    "files": true,
-   "unrun": true,
-   "before": "// illustrative: the first half of this block is a deliberate error\n// Error: fastq() returns a stream, and the second use fails\nconst s = bl.fastq(\"data/reads.fastq\");\nlet count = bl.count(s);\nlet avgQ = bl.mean(bl.map(s, (r) => bl.meanPhred(r.quality))); // Error: stream already consumed\n\n// Fix: use read_fastq() for a reusable table\nconst records = bl.readFastq(\"data/reads.fastq\");\ncount = bl.len(records);\navgQ = bl.mean(bl.map(records, (r) => bl.meanPhred(r.quality)));"
+   "unrun": true
   },
   "1720180c7161f806": {
    "js": "bl.indexFile(\"small.fa\");\nbl.println(bl.collect(bl.fasta(\"small.fa\", \"seq1:1-9\")));",
@@ -1262,10 +1261,8 @@
    ]
   },
   "1c5489f8c8bbc342": {
-   "js": "bl.println(bl.len(bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => bl.isSnp(v))));",
-   "files": true,
-   "unrun": true,
-   "before": "// Read a BED file into a table\nlet regions = bl.readBed(\"data/regions.bed\");\n\n// Columns: chrom, start, end, name, score, strand (BED6)\nbl.println(\n  bl.mutate(\n    bl.filter(regions, (r) => r.score > 100),\n    \"width\",\n    (r) => r.end - r.start,\n  ),\n);\n\n// Convert BED records to intervals for set operations\nconst intervals = bl.collect(\n  bl.map(bl.readBed(\"data/regions.bed\"), (r) =>\n    bl.interval(r.chrom, r.start, r.end, r.strand),\n  ),\n);\n\n// Write rows back to BED. write_bed takes a table or a list of records\n// with chrom, start and end fields; it does not write Interval values.\nbl.writeBed(\n  bl.filter(regions, (r) => r.score > 100),\n  \"output.bed\",\n);\n\n// Read a GFF3 file\nlet annotations = bl.readGff(\"data/annotations.gff\");\n\n// Fields: seqid, source, type, start, end, score, strand, phase, attributes\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(annotations, (r) => r.type === \"gene\"),\n      (r) => ({\n        gene_id: bl.parseAttr(r.attributes, \"ID\"),\n        name: bl.parseAttr(r.attributes, \"Name\"),\n        chrom: r.seqid,\n        start: r.start,\n        end: r.end,\n      }),\n    ),\n  ),\n);\n\n// How many genes the exons belong to\nbl.println(\n  bl.len(\n    bl.unique(\n      bl.map(\n        bl.filter(bl.readGff(\"data/annotations.gff\"), (r) => r.type === \"exon\"),\n        (r) => bl.parseAttr(r.attributes, \"Parent\"),\n      ),\n    ),\n  ),\n);\n\n// Read a VCF file\nlet variants = bl.readVcf(\"data/variants.vcf\");\n\n// Fields: chrom, pos, id, ref, alt, qual, filter, info\nbl.println(bl.filter(variants, (v) => v.qual > 30 && v.filter === \"PASS\"));\n\n// Access variant fields\nbl.writeCsv(\n  bl.table(\n    bl.map(bl.readVcf(\"data/variants.vcf\"), (v) => ({\n      chrom: v.chrom,\n      pos: v.pos,\n      ref_allele: v.ref,\n      alt_allele: v.alt,\n      qual: v.qual,\n    })),\n  ),\n  \"variant_summary.csv\",\n);\n\n// Write filtered VCF\nbl.writeVcf(\n  bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => v.chrom === \"chr1\"),\n  \"chr1_variants.vcf\",\n);\n\nlet reads = bl.readBam(\"sample.bam\", \"chr17:7661779-7687538\");\nconst calls = bl.readVcf(\"cohort.vcf.gz\", \"chr17:7,661,779-7,687,538\");\nconst whole = bl.readVcf(\"cohort.vcf.gz\", { region: \"chr17\" });\nconst bases = bl.readFasta(\"genome.fa\", \"chr17:7661779-7661800\");\n\n// Each format has a dedicated reader\nvariants = bl.readVcf(\"data/variants.vcf\");\nreads = bl.readFastq(\"data/reads.fastq\");\nconst alignments = bl.readBam(\"data/aligned.bam\");\nregions = bl.readBed(\"data/regions.bed\");\nannotations = bl.readGff(\"data/annotations.gff\");\nconst sequences = bl.readFasta(\"data/sequences.fasta\");\n\n// Construct a variant: variant(chrom, pos, ref, alt)\nconst v = bl.variant(\"chr17\", 7674220, \"G\", \"A\");\n\n// Access variant fields\nbl.println(v.chrom, \":\", v.pos, v.ref, \">\", v.alt);\n\n// VCF reader returns Variant values\nvariants = bl.readVcf(\"data/variants.vcf\");\nfor (const v of variants) {\n  if (v.filter === \"PASS\" && v.qual > 30) {\n    bl.println(v.chrom, v.pos, v.ref, \">\", v.alt);\n  }\n}\n\n// Type checking\nbl.println(bl.type(v)); // \"Variant\"\nbl.println(bl.isSnp(v)); // true\nbl.println(bl.variantType(v)); // \"Snp\""
+   "js": "const rows = bl.table(bl.readVcf(\"data/variants.vcf\")).toRows();\nconst snps = rows.filter((v) => bl.isSnp(bl.variant(v.chrom, v.pos, v.ref, v.alt)));\nbl.println(snps.length);",
+   "files": true
   },
   "1c5a4a0d80f4e24f": {
    "why": "not translated: the function dirname, which nothing defines"
@@ -3981,7 +3978,7 @@
    "js": "// Upregulated genes from a differential expression analysis\nconst deGenes = [\n  \"TP53\",\n  \"CDKN1A\",\n  \"BAX\",\n  \"GADD45A\",\n  \"MDM2\",\n  \"CCND1\",\n  \"CDK4\",\n  \"RB1\",\n  \"E2F1\",\n  \"BRCA1\",\n  \"CHEK2\",\n  \"ATM\",\n  \"ATR\",\n  \"RAD51\",\n  \"XRCC5\",\n];\nconsole.log(`DE genes: ${bl.len(deGenes)}`);"
   },
   "5a9eae4831bd9dfa": {
-   "js": "// Load samples from a sample sheet\n// A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns\nconst samples = bl.readCsv(\"data/sample_sheet.csv\");\n\n// Validate all files exist before starting\nconst missing = [];\nfor (const s of samples) {\n  // push returns a new list, so assign it back\n  if (!bl.fileExists(s[\"fastq_r1\"])) {\n    missing = bl.push(missing, s[\"fastq_r1\"]);\n  }\n  if (!bl.fileExists(s[\"fastq_r2\"])) {\n    missing = bl.push(missing, s[\"fastq_r2\"]);\n  }\n}\n\nif (bl.len(missing) > 0) {\n  console.log(\"Missing files:\");\n  for (const f of missing) {\n    console.log(`  ${f}`);\n  }\n  bl.exit(1);\n}\n\nconsole.log(\n  `All ${bl.len(samples)} samples validated, ${bl.len(samples) * 2} files found`,\n);",
+   "js": "// Load samples from a sample sheet\n// A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns\nconst samples = bl.readCsv(\"data/sample_sheet.csv\");\n\n// Validate all files exist before starting\nlet missing = [];\nfor (const s of samples) {\n  // push returns a new list, so assign it back\n  if (!bl.fileExists(s[\"fastq_r1\"])) {\n    missing = bl.push(missing, s[\"fastq_r1\"]);\n  }\n  if (!bl.fileExists(s[\"fastq_r2\"])) {\n    missing = bl.push(missing, s[\"fastq_r2\"]);\n  }\n}\n\nif (bl.len(missing) > 0) {\n  console.log(\"Missing files:\");\n  for (const f of missing) {\n    console.log(`  ${f}`);\n  }\n  bl.exit(1);\n}\n\nconsole.log(\n  `All ${bl.len(samples)} samples validated, ${bl.len(samples) * 2} files found`,\n);",
    "files": true,
    "unrun": true
   },
@@ -4446,10 +4443,7 @@
    "next": true
   },
   "658845af975cf398": {
-   "js": "// Use assert for conditions that should never be false\nconst bamRecords = bl.collect(bl.readBam(\"aligned.bam\"));\nconst total = bl.len(bamRecords);\n\n// Sanity checks\nif (!(total > 0)) throw new Error(\"BAM file has no reads\");\n\nconst mapped = bl.filter(bamRecords, (r) => (bl.int(r.flag) & 4) === 0); // & binds looser than ==, so bracket it\nconst mappedPct = (bl.float(bl.len(mapped)) / bl.float(total)) * 100.0;\nif (!(mappedPct > 50.0))\n  throw new Error(`Mapping rate too low: ${bl.round(mappedPct, 1)}%`);\n\n// Assertions in data processing\nconst variants = bl.collect(\n  bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => v.filter === \"PASS\"),\n);\n\nif (!(bl.len(variants) > 0)) throw new Error(\"No PASS variants found after filtering\");\n\n// Count transitions and transversions\nconst transitions = bl.filter(\n  variants,\n  (v) =>\n    bl.isSnp(v) &&\n    ((v.ref === \"A\" && v.alt === \"G\") ||\n      (v.ref === \"G\" && v.alt === \"A\") ||\n      (v.ref === \"C\" && v.alt === \"T\") ||\n      (v.ref === \"T\" && v.alt === \"C\")),\n);\nconst transversions = bl.filter(\n  variants,\n  (v) => bl.isSnp(v) && !bl.contains([\"AG\", \"GA\", \"CT\", \"TC\"], `${v.ref}${v.alt}`),\n);\nconst tiTv = bl.float(bl.len(transitions)) / bl.float(bl.len(transversions));\nif (!(tiTv > 1.5 && tiTv < 4.0))\n  throw new Error(`Ti/Tv ratio ${bl.round(tiTv, 2)} outside expected range [1.5, 4.0]`);",
-   "files": true,
-   "unrun": true,
-   "before": "// Add context to error messages\nfunction loadReference(path) {\n  try {\n    return bl.fasta(path);\n  } catch (e) {\n    return bl.error(\n      `Failed to load reference genome at '${path}': ${bl.str(e.message)}`,\n    );\n  }\n}\n\nfunction loadConfig(path) {\n  try {\n    const config = bl.readJson(path);\n    // Validate required fields\n    const required = [\"reference\", \"output_dir\", \"samples\"];\n    for (const field of required) {\n      if (!bl.hasKey(config, field)) {\n        bl.error(`Config missing required field: '${field}'`);\n      }\n    }\n    return config;\n  } catch (e) {\n    return bl.error(`Invalid config file '${path}': ${bl.str(e.message)}`);\n  }\n}\n\n// Usage with clear error messages\nconst config = loadConfig(\"pipeline.json\");\nconst ref = loadReference(config[\"reference\"]);"
+   "why": "the JavaScript stops: Variant must remain a session-bound BioLang handle"
   },
   "65b28c49f179cca4": {
    "js": "bl.println(bl.deltaDeltaCt([4.5, 5.0, 6.6], [6.6, 6.6, 6.6]));"
@@ -4849,10 +4843,8 @@
    "files": true
   },
   "6d53b5556cdc221d": {
-   "js": "// Construct a variant: variant(chrom, pos, ref, alt)\nconst v = bl.variant(\"chr17\", 7674220, \"G\", \"A\");\n\n// Access variant fields\nbl.println(v.chrom, \":\", v.pos, v.ref, \">\", v.alt);\n\n// VCF reader returns Variant values\nvariants = bl.readVcf(\"data/variants.vcf\");\nfor (const v of variants) {\n  if (v.filter === \"PASS\" && v.qual > 30) {\n    bl.println(v.chrom, v.pos, v.ref, \">\", v.alt);\n  }\n}\n\n// Type checking\nbl.println(bl.type(v)); // \"Variant\"\nbl.println(bl.isSnp(v)); // true\nbl.println(bl.variantType(v)); // \"Snp\"",
-   "files": true,
-   "unrun": true,
-   "before": "// Read a BED file into a table\nlet regions = bl.readBed(\"data/regions.bed\");\n\n// Columns: chrom, start, end, name, score, strand (BED6)\nbl.println(\n  bl.mutate(\n    bl.filter(regions, (r) => r.score > 100),\n    \"width\",\n    (r) => r.end - r.start,\n  ),\n);\n\n// Convert BED records to intervals for set operations\nconst intervals = bl.collect(\n  bl.map(bl.readBed(\"data/regions.bed\"), (r) =>\n    bl.interval(r.chrom, r.start, r.end, r.strand),\n  ),\n);\n\n// Write rows back to BED. write_bed takes a table or a list of records\n// with chrom, start and end fields; it does not write Interval values.\nbl.writeBed(\n  bl.filter(regions, (r) => r.score > 100),\n  \"output.bed\",\n);\n\n// Read a GFF3 file\nlet annotations = bl.readGff(\"data/annotations.gff\");\n\n// Fields: seqid, source, type, start, end, score, strand, phase, attributes\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(annotations, (r) => r.type === \"gene\"),\n      (r) => ({\n        gene_id: bl.parseAttr(r.attributes, \"ID\"),\n        name: bl.parseAttr(r.attributes, \"Name\"),\n        chrom: r.seqid,\n        start: r.start,\n        end: r.end,\n      }),\n    ),\n  ),\n);\n\n// How many genes the exons belong to\nbl.println(\n  bl.len(\n    bl.unique(\n      bl.map(\n        bl.filter(bl.readGff(\"data/annotations.gff\"), (r) => r.type === \"exon\"),\n        (r) => bl.parseAttr(r.attributes, \"Parent\"),\n      ),\n    ),\n  ),\n);\n\n// Read a VCF file\nlet variants = bl.readVcf(\"data/variants.vcf\");\n\n// Fields: chrom, pos, id, ref, alt, qual, filter, info\nbl.println(bl.filter(variants, (v) => v.qual > 30 && v.filter === \"PASS\"));\n\n// Access variant fields\nbl.writeCsv(\n  bl.table(\n    bl.map(bl.readVcf(\"data/variants.vcf\"), (v) => ({\n      chrom: v.chrom,\n      pos: v.pos,\n      ref_allele: v.ref,\n      alt_allele: v.alt,\n      qual: v.qual,\n    })),\n  ),\n  \"variant_summary.csv\",\n);\n\n// Write filtered VCF\nbl.writeVcf(\n  bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => v.chrom === \"chr1\"),\n  \"chr1_variants.vcf\",\n);\n\nlet reads = bl.readBam(\"sample.bam\", \"chr17:7661779-7687538\");\nconst calls = bl.readVcf(\"cohort.vcf.gz\", \"chr17:7,661,779-7,687,538\");\nconst whole = bl.readVcf(\"cohort.vcf.gz\", { region: \"chr17\" });\nconst bases = bl.readFasta(\"genome.fa\", \"chr17:7661779-7661800\");\n\n// Each format has a dedicated reader\nvariants = bl.readVcf(\"data/variants.vcf\");\nreads = bl.readFastq(\"data/reads.fastq\");\nconst alignments = bl.readBam(\"data/aligned.bam\");\nregions = bl.readBed(\"data/regions.bed\");\nannotations = bl.readGff(\"data/annotations.gff\");\nconst sequences = bl.readFasta(\"data/sequences.fasta\");"
+   "js": "// Construct a variant: variant(chrom, pos, ref, alt)\nconst v = bl.variant(\"chr17\", 7674220, \"G\", \"A\");\n\n// Access variant fields\nbl.println(v.chrom, \":\", v.pos, v.ref, \">\", v.alt);\n\n// The VCF reader returns Variant values; as a table they are rows to loop over\nconst variants = bl.table(bl.readVcf(\"data/variants.vcf\")).toRows();\nfor (const row of variants) {\n  if (row.filter === \"PASS\" && row.qual > 30) {\n    bl.println(row.chrom, row.pos, row.ref, \">\", row.alt);\n  }\n}\n\n// Type checking\nbl.println(bl.type(v)); // \"Variant\"\nbl.println(bl.isSnp(v)); // true\nbl.println(bl.variantType(v)); // \"Snp\"",
+   "files": true
   },
   "6d62be51e5a5035c": {
    "js": "bl.println(bl.liftover(\"17\", 43044295, 43125483, \"GRCh38\", \"GRCh37\"));"
@@ -5591,9 +5583,7 @@
    "next": true
   },
   "7ea34571280f6ea9": {
-   "js": "// Read a VCF file\nconst variants = bl.readVcf(\"data/variants.vcf\");\n\n// Fields: chrom, pos, id, ref, alt, qual, filter, info\nbl.println(bl.filter(variants, (v) => v.qual > 30 && v.filter === \"PASS\"));\n\n// Access variant fields\nbl.writeCsv(\n  bl.table(\n    bl.map(bl.readVcf(\"data/variants.vcf\"), (v) => ({\n      chrom: v.chrom,\n      pos: v.pos,\n      ref_allele: v.ref,\n      alt_allele: v.alt,\n      qual: v.qual,\n    })),\n  ),\n  \"variant_summary.csv\",\n);\n\n// Write filtered VCF\nbl.println(\n  bl.writeVcf(\n    bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => v.chrom === \"chr1\"),\n    \"chr1_variants.vcf\",\n  ),\n);",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: Variant must remain a session-bound BioLang handle"
   },
   "7eb42a461559f556": {
    "why": "JavaScript gives something else"
@@ -7399,7 +7389,7 @@
    "js": "const t = bl.now();\nbl.println([bl.type(t), bl.year(t) >= 2024, bl.contains(t, \"T\")]);"
   },
   "aa708099e9ba7a8d": {
-   "js": "// Define expected columns and types\nfunction validateTable(data, schema) {\n  const issues = [];\n\n  // Check required columns\n  const cols = bl.colnames(data);\n  for (const colName of bl.keys(schema)) {\n    const spec = schema[colName];\n    if (!bl.contains(cols, colName)) {\n      issues = bl.push(issues, `Missing required column: ${colName}`);\n      continue;\n    }\n\n    // Check for unexpected nil values\n    if (spec.required) {\n      const nulls = bl.len(\n        bl.filter(data, (row) => row[colName] === null || row[colName] === \"\"),\n      );\n      if (nulls > 0) {\n        issues = bl.push(\n          issues,\n          `${nulls} missing values in required column: ${colName}`,\n        );\n      }\n    }\n  }\n\n  return issues;\n}\n\nconst schema = {\n  sample_id: { required: true },\n  fastq_r1: { required: true },\n  fastq_r2: { required: true },\n  condition: { required: true },\n};\n\nconst data = bl.readCsv(\"data/sample_sheet.csv\");\nconst issues = validateTable(data, schema);\nbl.println(\n  (() => {\n    if (bl.len(issues) > 0) {\n      console.log(\"Sample sheet validation failed:\");\n      for (const issue of issues) {\n        console.log(`  - ${issue}`);\n      }\n      return bl.exit(1);\n    }\n  })(),\n);",
+   "js": "// Define expected columns and types\nfunction validateTable(data, schema) {\n  let issues = [];\n\n  // Check required columns\n  const cols = bl.colnames(data);\n  for (const colName of bl.keys(schema)) {\n    const spec = schema[colName];\n    if (!bl.contains(cols, colName)) {\n      issues = bl.push(issues, `Missing required column: ${colName}`);\n      continue;\n    }\n\n    // Check for unexpected nil values\n    if (spec.required) {\n      const nulls = bl.len(\n        bl.filter(data, (row) => row[colName] === null || row[colName] === \"\"),\n      );\n      if (nulls > 0) {\n        issues = bl.push(\n          issues,\n          `${nulls} missing values in required column: ${colName}`,\n        );\n      }\n    }\n  }\n\n  return issues;\n}\n\nconst schema = {\n  sample_id: { required: true },\n  fastq_r1: { required: true },\n  fastq_r2: { required: true },\n  condition: { required: true },\n};\n\nconst data = bl.readCsv(\"data/sample_sheet.csv\");\nconst issues = validateTable(data, schema);\nbl.println(\n  (() => {\n    if (bl.len(issues) > 0) {\n      console.log(\"Sample sheet validation failed:\");\n      for (const issue of issues) {\n        console.log(`  - ${issue}`);\n      }\n      return bl.exit(1);\n    }\n  })(),\n);",
    "files": true,
    "unrun": true
   },
@@ -8189,9 +8179,7 @@
    "js": "bl.println(bl.qunif(0.3));"
   },
   "bb651be2a89cb445": {
-   "js": "// Use each to inspect data mid-pipeline\nconst nPass = 0;\n\nconst variants = bl.collect(\n  bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => v.filter === \"PASS\"),\n);\n\nbl.each(variants, (v) => {\n  nPass = nPass + 1;\n});\nconsole.log(`Total PASS variants: ${nPass}`);\n\n// Filter to SNPs and write\nconst snps = bl.filter(variants, (v) => bl.len(v.ref) === 1 && bl.len(v.alt) === 1);\nbl.println(bl.writeVcf(snps, \"snps.vcf\"));",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: Variant must remain a session-bound BioLang handle"
   },
   "bb9c57e55f2943ad": {
    "js": "// Build a gene from its fields (GRCh38 coordinates)\nconst brca1 = bl.gene({\n  symbol: \"BRCA1\",\n  chrom: \"chr17\",\n  start: 43044295,\n  end: 43125483,\n  strand: \"-\",\n});\n\n// Field access\nbl.println(brca1.symbol, \"on\", brca1.chrom, brca1.start, \"-\", brca1.end);\n\n// Type checking\nbl.println(bl.type(brca1)); // \"Gene\""
@@ -11098,6 +11086,10 @@
   },
   "ffeea52f7eccd716": {
    "js": "const hv = bl.table({\n  gene: [\n    \"CD3E\",\n    \"MS4A1\",\n    \"LYZ\",\n    \"ACTB\",\n    \"GAPDH\",\n    \"NKG7\",\n    \"PPBP\",\n    \"RPL3\",\n    \"S100A8\",\n    \"CD79A\",\n  ],\n  mean: [1.2, 0.8, 3.1, 5.2, 4.8, 0.9, 0.3, 4.0, 2.2, 0.7],\n  dispersion: [3.4, 4.1, 5.0, 1.1, 0.9, 3.9, 6.2, 1.0, 4.4, 3.6],\n});\nbl.println(bl.variableFeaturePlot(hv, { n: 6, label: 2, title: \"Two labelled\" }));"
+  },
+  "e0e3c9ffed2406c1": {
+   "js": "// Each call stops with an error; catch gives its message\n// A FASTA file passed to the FASTQ reader\ntry {\n  bl.readFastq(\"data/sequences.fasta\");\n} catch (e) {\n  console.log(e.message);\n}\n\n// And the other way round\ntry {\n  bl.readFasta(\"data/reads.fastq\");\n} catch (e) {\n  console.log(e.message);\n}\n\n// A SAM file passed to the BAM reader\ntry {\n  bl.collect(bl.bam(\"data/aligned.sam\"));\n} catch (e) {\n  console.log(e.message);\n}",
+   "files": true
   }
  }
 }

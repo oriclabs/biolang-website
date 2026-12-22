@@ -1,10 +1,11 @@
 import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
+import { showBioLang } from "./language.mjs";
 import { examples } from "../../scripts/build-playground-examples.mjs";
 
 // These are about the BioLang examples; the pages show JavaScript first.
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+  await showBioLang(context, baseURL);
 });
 
 // The plot and database examples in the Playground's menu (scripts/playground).

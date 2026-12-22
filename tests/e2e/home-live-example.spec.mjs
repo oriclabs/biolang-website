@@ -201,3 +201,17 @@ test('a database example asks on the page, and keeps its saved answer when the s
     await expect(example.locator('figcaption')).toContainText('A saved answer');
   }
 });
+
+test('Run clears the saved result and says when its own is there, also when it is the same', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.locator('[data-example="dna"]').click();
+  const example = page.locator('[data-example-body="dna"]'), plot = example.locator('.home-plot'), status = example.getByRole('status');
+  await expect(status).toHaveText('Saved example. Press Run to run it here.');
+  const saved = await example.locator('.home-printed').innerText();
+  for (const again of [false, true]) {
+    await example.getByRole('button', { name: /Run/ }).filter({ visible: true }).click();
+    await expect(plot, String(again)).toHaveAttribute('data-state', 'running');
+    await expect(status).toHaveText(/^✓ Run in your browser in .*, just now\.$/, { timeout: 60_000 });
+    expect(await example.locator('.home-printed').innerText()).toBe(saved);
+  }
+});

@@ -64,6 +64,7 @@ jobs:
           sparse-checkout: |
             npm
             crates/bl-runtime
+            packs
 
       # pages.yml runs it too: a failure there stops the publish after the merge.
       - name: Check API documentation coverage
@@ -73,9 +74,14 @@ jobs:
         run: |
           node scripts/build-site.mjs --out _site
           mkdir -p _site/wasm/npm/pkg-web
-          for f in bl_wasm.js bl_wasm_bg.wasm builtins.json; do
+          mkdir -p wasm
+          for f in bl_wasm.js bl_wasm_bg.wasm; do
             curl -fsS --retry 3 -o "_site/wasm/$f" "https://biolang.dev/wasm/$f"
+            cp "_site/wasm/$f" wasm/
           done
+          # The list of functions and sample files, as pages.yml writes it.
+          node tests/write_wasm_builtins.mjs
+          cp wasm/builtins.json _site/wasm/
           # As in pages.yml, which explains it.
           for f in _core/npm/*.js; do
             case "${f##*/}" in index.js|mcp.js) ;; *) cp "$f" _site/wasm/npm/ ;; esac
@@ -83,10 +89,13 @@ jobs:
           echo 'export * from "../../bl_wasm.js"; export { default } from "../../bl_wasm.js";' > _site/wasm/npm/pkg-web/bl_wasm.js
 
       - name: Run the tests
+        env:
+          # run-button-availability reads the packs from it.
+          BIOLANG_SOURCE: _core
         run: |
           npx --yes http-server _site -p 3000 -c-1 --cors --ext html --silent &
           npx --yes wait-on http://localhost:3000/playground.html
-          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs stop-button site-review notebook-run
+          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs docs-runner-keywords run-button-availability stop-button site-review notebook-run
 
       - uses: actions/upload-artifact@v4
         if: failure()

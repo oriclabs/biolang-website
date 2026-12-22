@@ -52,6 +52,10 @@ jobs:
           _bl/bl --version
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
+      # The page makes the files it offers itself (js/save-text.bl).
+      - name: A page's downloads are the files that bl writes
+        run: BIOLANG_CLI=_bl/bl node tests/check_save_text.mjs
+
       # The samples read the data files that ship with the books, so the
       # source is checked out at the same release as the binary.
       - name: Check out BioLang at that release
