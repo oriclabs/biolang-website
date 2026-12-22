@@ -115,3 +115,32 @@ test('an example without a JavaScript version shows BioLang, and its tab says wh
   await expect(block.locator('.code-tab-none')).toContainText('import');
   await expect(block.locator('.code-tab-none')).toBeVisible();
 });
+
+test("two languages side by side each have their name above their own code", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/docs/bio/sequences.html");
+  await page.locator("#examples-beside").selectOption("biopython");
+  const blocks = await page.locator(".code-tabs-two").evaluateAll(all => all.map(block => {
+    const at = el => { const r = el.getBoundingClientRect(); return { left: r.left, top: r.top }; };
+    return {
+      note: !!block.querySelector(".code-tab-note"),
+      labels: [...block.querySelectorAll(":scope > .code-tab-strip > .code-tab")].map(at),
+      panes: [...block.querySelectorAll(":scope > .code-tab-pane:not([hidden])")].sort((a, b) => a.style.order - b.style.order).map(at),
+    };
+  }));
+  expect(blocks.length).toBeGreaterThan(5);
+  expect(blocks.some(b => b.note)).toBe(true);
+  for (const { labels, panes } of blocks) {
+    expect(labels).toHaveLength(2);
+    expect(labels[1].top).toBeCloseTo(labels[0].top, 0);
+    for (const i of [0, 1]) expect(labels[i].left).toBeCloseTo(panes[i].left, 0);
+  }
+});
+
+test("no example has tabs inside its tabs, and pages without Run buttons have tabs too", async ({ page }) => {
+  await page.goto("/docs/bio/alignment.html");
+  await expect(page.locator(".code-tab-strip").first()).toBeVisible();
+  await expect(page.locator(".code-tabs .code-tabs")).toHaveCount(0);
+  await page.goto("/docs/builtins/sqlite.html");
+  await expect(page.locator(".code-tabs > .code-tab-pane:visible")).toHaveCount(await page.locator(".code-tabs").count());
+});

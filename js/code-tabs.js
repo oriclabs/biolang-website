@@ -308,7 +308,24 @@
     render();
   }
 
+  // Some examples were compared twice, and their BioLang pane is a block of
+  // tabs itself. One block is left: the code of the pane's own language stays
+  // in it, and a language the outer block lacks becomes a pane of that.
+  function flatten(inner) {
+    var pane = inner.parentElement.closest('.code-tab-pane');
+    var outer = pane && pane.parentElement;
+    if (!outer || !outer.classList.contains('code-tabs')) return;
+    var own = idOf(pane.getAttribute('data-lang') || '');
+    if (!panesOf(inner).some(function (p) { return p.id === own; })) return;
+    panesOf(inner).forEach(function (p) {
+      if (p.id === own) while (p.pane.firstChild) inner.parentNode.insertBefore(p.pane.firstChild, inner);
+      else if (!panesOf(outer).some(function (q) { return q.id === p.id; })) outer.appendChild(p.pane);
+    });
+    inner.remove();
+  }
+
   function init() {
+    document.querySelectorAll('.code-tab-pane .code-tabs').forEach(flatten);
     var blocks = Array.prototype.slice.call(document.querySelectorAll('.code-tabs'));
     // A block inside another block's pane is that pane's content: only the
     // outermost blocks follow the bar.
