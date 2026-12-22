@@ -151,8 +151,62 @@ test("what the npm package cannot do says what works with this release", async (
   expect(await notes.count()).toBeGreaterThan(0);
   // Its button is there and works, and nothing promises a later release.
   await expect(page.locator(".code-tab-pane", { has: notes }).locator("button.bl-node-only")).toHaveCount(0);
-  await expect(page.locator(".code-tab-none", { hasText: "It works with files on your computer" }).first()).toBeAttached();
   await expect(page.locator(".code-tab-next", { hasText: /package has this from/ })).toHaveCount(0);
+  await page.goto("/docs/bio/formats.html");
+  await expect(page.locator(".code-tab-none", { hasText: "It works with files on your computer" }).first()).toBeAttached();
   await page.goto("/docs/apis/galaxy.html");
   await expect(page.locator(".code-tab-none", { hasText: "a service that refuses web pages" }).first()).toBeAttached();
+});
+
+test("an example that prints nothing itself runs and shows its values", async ({ page }) => {
+  await page.goto("/docs/bio/sequences.html");
+  const block = page.locator(".code-tabs", { hasText: "Build a table of sequence properties" }).first();
+  for (const language of ["JavaScript", "BioLang"]) expect((await run(block, language)).text).toContain("revcomp");
+});
+
+test("the site's sample files run in both languages, the binary ones too", async ({ page }) => {
+  await page.goto("/docs/reference/singlecell.html");
+  const block = page.locator(".code-tabs", { hasText: 'read_h5ad("singlecell-pbmc.h5ad"' }).first();
+  for (const language of ["JavaScript", "BioLang"]) {
+    const { text } = await run(block, language);
+    expect(text).not.toBe("");
+    expect(text).not.toContain("✖");
+  }
+});
+
+test("Reset goes back to JavaScript, which a first visit shows", async ({ page }) => {
+  await page.goto("/docs/bio/sequences.html");
+  const language = page.locator("#examples-language");
+  await expect(language).toHaveValue("javascript");
+  await language.selectOption("biolang");
+  await page.reload();
+  await expect(language).toHaveValue("biolang");
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(language).toHaveValue("javascript");
+  await page.reload();
+  await expect(language).toHaveValue("javascript");
+});
+
+test("an example that ends by saving a file runs, says so, and links its sample file", async ({ page }) => {
+  await page.goto("/docs/bio/intervals.html");
+  const block = page.locator(".code-tabs", { hasText: "exon_blocks.bed" }).first();
+  // Declared again, so that the code runs when it is copied.
+  await expect(pane(block, "JavaScript").locator("code")).toContainText('let exons = bl.readBed("data/exons.bed");');
+  for (const language of ["JavaScript", "BioLang"]) {
+    const { text } = await run(block, language);
+    expect(text).toContain("5 blocks after a 1 kb gap merge");
+    expect(text).toContain("a web page cannot write files");
+    expect(text).not.toContain("✖");
+    const link = pane(block, language).getByRole("link", { name: "exons.bed" });
+    expect((await page.request.get(await link.getAttribute("href"))).ok()).toBe(true);
+  }
+});
+
+test("a saved plot is shown, and BAM files are read", async ({ page }) => {
+  await page.goto("/docs/builtins/plotting.html");
+  const plot = page.locator(".code-tabs", { hasText: "umap.svg" }).first();
+  for (const language of ["JavaScript", "BioLang"]) expect((await run(plot, language)).plots).toHaveLength(1);
+  await page.goto("/docs/reference/bio-files.html");
+  const bam = page.locator(".code-tabs", { hasText: 'bam("sample.bam") |> filter' }).first();
+  for (const language of ["JavaScript", "BioLang"]) expect((await run(bam, language)).text).toMatch(/^\d+$/);
 });

@@ -522,21 +522,15 @@ let sequences = read_fasta("data/sequences.fasta")</code></pre>
           as a FASTA file passed to <code>fastq()</code>. The check is only that first character, so
           not every mismatch is caught:
         </p>
-        <pre><code class="language-biolang"># illustrative: each call below stops with the error shown under it
-# Wrong function for the file format
-read_fastq("data/sequences.fasta")
-# TypeError: fastq(): file appears to be FASTA format
-#   (starts with >), not FASTQ. Use fasta() instead
+        <pre><code class="language-biolang"># Each call stops with an error; catch gives its message
+# A FASTA file passed to the FASTQ reader
+try { read_fastq("data/sequences.fasta") } catch e { println(e) }
 
-# Works both ways
-read_fasta("data/reads.fastq")
-# TypeError: fasta(): file appears to be FASTQ format
-#   (starts with @), not FASTA. Use fastq() instead
+# And the other way round
+try { read_fasta("data/reads.fastq") } catch e { println(e) }
 
 # A SAM file passed to the BAM reader
-bam("aligned.sam")
-# TypeError: bam(): file appears to be SAM (text) format,
-#   not BAM (binary). Use sam() instead</code></pre>
+try { bam("data/aligned.sam") |> collect() } catch e { println(e) }</code></pre>
 
         <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 my-6">
           <h4 class="text-amber-400 font-semibold mb-2">Streams vs Tables</h4>
