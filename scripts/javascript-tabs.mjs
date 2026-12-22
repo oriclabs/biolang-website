@@ -41,6 +41,7 @@ export function examplesOf(html) {
           code: textOf(code).trim(),
           standalone: attr(node, "data-standalone") !== undefined,
           classes: [attr(node, "class") ?? "", classes(code).filter((c) => c !== "language-biolang" && c !== "language-bio").join(" ")],
+          editable: attr(code, "contenteditable"),
           runnable: attr(node, "data-runnable") !== undefined,
           start: node.sourceCodeLocation.startOffset, end: node.sourceCodeLocation.endOffset,
           tabs: tabs ? tabs.sourceCodeLocation.endTag.startOffset : null,
@@ -81,7 +82,8 @@ export function addTabs(html, data) {
     if (e.has || !made?.js || done.has(e.tabs)) continue;
     const before = made.before ? ` data-before="${escape(made.before)}"` : "";
     const [pre, code] = e.classes;
-    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}><code class="language-javascript${code && ` ${escape(code)}`}">${escape(START + "\n" + made.js)}</code></pre>${made.next ? NEXT : ""}</div>`;
+    const edit = e.editable === undefined ? "" : ` contenteditable="${escape(e.editable)}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable JavaScript example"`;
+    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape(START + "\n" + made.js)}</code></pre>${made.next ? NEXT : ""}</div>`;
     // It ran, so it has a Run button, however short it is (js/playground.js).
     if (!e.runnable) edits.push([e.start + "<pre".length, " data-runnable"]);
     if (e.tabs === null) {

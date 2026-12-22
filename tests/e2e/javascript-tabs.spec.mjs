@@ -56,3 +56,30 @@ test("the chosen language stays, and the code opens in the Playground", async ({
   await expect(playground.locator("#pg-language")).toHaveValue("javascript");
   await expect(playground.locator("#pg-editor")).toHaveValue(/BioLang\.create\(\)/);
 });
+
+test("JavaScript is the first tab, and a tab picked once holds for every example and page", async ({ page }) => {
+  await page.goto("/docs/builtins/collections.html");
+  const first = both(page).first(), last = both(page).last();
+  await expect(first.getByRole("tab").first()).toHaveText("JavaScript");
+  await expect(pane(first, "JavaScript")).toBeVisible();
+  await expect(pane(first, "BioLang")).toBeHidden();
+  // Nothing was chosen, so an example without JavaScript says nothing of it.
+  await expect(page.locator(".code-tab-missing")).toHaveCount(0);
+
+  await last.scrollIntoViewIfNeeded();
+  const before = (await last.boundingBox()).y;
+  await last.getByRole("tab", { name: "BioLang", exact: true }).click();
+  await expect(pane(last, "BioLang")).toBeVisible();
+  expect(Math.abs((await last.boundingBox()).y - before)).toBeLessThan(3);
+  await expect(pane(first, "BioLang")).toBeVisible();
+  await expect(page.locator("#examples-language")).toHaveValue("biolang");
+
+  for (const url of ["/docs/reference/bio-motifs.html", "/index.html"]) {
+    await page.goto(url);
+    await expect(pane(both(page).first(), "BioLang")).toBeVisible();
+    await expect(pane(both(page).first(), "JavaScript")).toBeHidden();
+  }
+  await both(page).first().getByRole("tab", { name: "JavaScript", exact: true }).press("Enter");
+  await page.goto("/docs/bio/sequences.html");
+  await expect(pane(both(page).first(), "JavaScript")).toBeVisible();
+});

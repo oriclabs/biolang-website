@@ -297,14 +297,15 @@ const camel = (n) => n.replace(/_([a-z0-9])/g, (all, letter) => letter.toUpperCa
 
 /**
  * @param {string} source BioLang code
- * @param {{ isBuiltin: (name: string) => boolean, before?: string, show?: boolean }} about
+ * @param {{ isBuiltin: (name: string) => boolean, before?: string, show?: boolean, asText?: boolean }} about
  *   isBuiltin: whether a name is a BioLang builtin; before: the code of the
  *   page's earlier examples that this one uses
  * @returns {{ before: string, code: string }} the statements in JavaScript,
  *   without the import; the last value of the code is printed
- *   unless show is false
+ *   unless show is false. With asText, a value inside a text is written by
+ *   bl.str(), as BioLang writes it: a list with its brackets.
  */
-export function toJavaScript(source, { isBuiltin, before = "", show = true }) {
+export function toJavaScript(source, { isBuiltin, before = "", show = true, asText = false }) {
   const [earlier, tree] = [before, source].map((s) => parse(s.replace(/\r\n/g, "\n")));
   const scopes = [new Map()];
   const lookup = (n) => { for (let i = scopes.length - 1; i >= 0; i--) if (scopes[i].has(n)) return scopes[i].get(n); return null; };
@@ -449,6 +450,7 @@ export function toJavaScript(source, { isBuiltin, before = "", show = true }) {
       if (parsed.length !== 1 || parsed[0].kind !== "value") throw new Error("a statement in a text");
       let code = out(parsed[0].value);
       if (digits) code = [`${wrap(...code, 19)}.${digits.endsWith("e") ? "toExponential" : "toFixed"}(${parseInt(digits.slice(1), 10)})`, 20];
+      else if (asText && !/^(?:bl\.str\(|[`"\d])/.test(code[0])) code = [`bl.str(${code[0]})`, 20];
       made += `\${${code[0]}}`;
       i = j + 1;
     }

@@ -4,6 +4,11 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 /**
  * Run buttons must be enabled for every pack problem that runs in the browser.
  *

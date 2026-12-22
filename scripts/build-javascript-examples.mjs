@@ -99,10 +99,10 @@ const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
 async function decideOn(e, { BioLang, builtins, next }) {
   let made;
-  let quiet = null;
+  let again = null;
   if (byHand[e.key]) made = byHand[e.key];
   else {
-    try { made = toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before }); quiet = () => toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before, show: false }); } catch (error) { return { why: `not translated: ${error.message}` }; }
+    try { made = toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before }); again = (how) => toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before, ...how }); } catch (error) { return { why: `not translated: ${error.message}` }; }
   }
   let given = "";
   let result;
@@ -126,7 +126,13 @@ async function decideOn(e, { BioLang, builtins, next }) {
   try {
     printed = await run(made);
     // BioLang shows nothing for nil, such as what a function that prints gives.
-    if (printed !== plain(given) && result.type === "Nil" && quiet) { made = quiet(); printed = await run(made); }
+    // A list inside a text needs BioLang's own way of writing it.
+    const other = result.type === "Nil" ? [{ show: false }, { asText: true }, { show: false, asText: true }] : [{ asText: true }];
+    for (const how of again ? other : []) {
+      if (printed === plain(given)) break;
+      made = again(how);
+      printed = await run(made);
+    }
   } catch (error) { return { why: `the JavaScript stops: ${String(error?.message ?? error).split("\n")[0].slice(0, 120)}` }; }
   if (printed !== plain(given)) return { why: "JavaScript gives something else", ...(process.env.SHOW && { differs: [made.code, plain(given).slice(0, 300), printed.slice(0, 300)] }) };
   const tidy = async (code) => (await format(code, { parser: "babel", printWidth: 88 })).trimEnd();

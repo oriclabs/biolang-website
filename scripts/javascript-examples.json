@@ -2708,10 +2708,10 @@
    "js": "bl.barChart({ A: 2500, T: 2300, C: 2600, G: 2400 });"
   },
   "4618b845cc320a26": {
-   "why": "JavaScript gives something else"
+   "js": "const coding = bl.dna(\"ATGAAAGCTTTTGACTGA\");\nconst prot = bl.translate(coding);\nconsole.log(`Protein: ${bl.str(prot)}`);\n\nconst seq = bl.dna(\"ATCGATCGATCG\");\nconst kmerList = bl.kmers(seq, 4);\nconsole.log(`4-mers: ${bl.str(kmerList)}`);"
   },
   "461d72df822aa812": {
-   "why": "JavaScript gives something else"
+   "js": "// Directed graph: edges have a direction\nlet dg = bl.graph(true);\n\ndg = bl.addEdge(dg, \"TP53\", \"CDKN1A\", { type: \"activates\" });\ndg = bl.addEdge(dg, \"TP53\", \"BAX\", { type: \"activates\" });\ndg = bl.addEdge(dg, \"MDM2\", \"TP53\", { type: \"inhibits\" });\ndg = bl.addEdge(dg, \"TP53\", \"MDM2\", { type: \"activates\" });\n\n// In directed graphs, neighbors returns outgoing connections only\nconst tp53Targets = bl.neighbors(dg, \"TP53\");\nconsole.log(`TP53 activates/inhibits: ${bl.str(tp53Targets)}`);\n// [\"BAX\", \"CDKN1A\", \"MDM2\"]\n\n// MDM2 only has one outgoing edge\nconst mdm2Targets = bl.neighbors(dg, \"MDM2\");\nconsole.log(`MDM2 targets: ${bl.str(mdm2Targets)}`);\n// [\"TP53\"]"
   },
   "463a8a3451146ea0": {
    "js": "const seq = bl.dna(\"ATCGATCGATCG\");\n\nbl.subseq(seq, 0, 4); // => dna\"ATCG\"\nbl.println(bl.subseq(seq, 4, 8)); // => dna\"ATCG\""
@@ -3439,7 +3439,7 @@
    "js": "bl.println(\n  bl.mergePeaks(\n    bl.table([\n      { chrom: \"chr1\", start: 100, end: 200 },\n      { chrom: \"chr1\", start: 150, end: 300 },\n      { chrom: \"chr1\", start: 300, end: 350 },\n      { chrom: \"chr1\", start: 500, end: 600 },\n      { chrom: \"chr2\", start: 10, end: 50 },\n    ]),\n  ),\n);"
   },
   "583544a40f74065a": {
-   "why": "JavaScript gives something else"
+   "js": "// analysis.bl — basic sequence analysis report\n\nconst seq = bl.dna(\"ATGGCTAGCAAATTTCCCGGGATCGATCGATCGATGA\");\n\n// Compute properties using pipes\nconst gc = bl.gcContent(seq);\nconst length = bl.len(seq);\nconst protein = bl.translate(bl.transcribe(seq));\n\n// Find all ATG positions (potential start codons)\nconst starts = bl.findMotif(seq, bl.dna(\"ATG\"));\n\n// Print report\nconsole.log(\"=== Sequence Analysis Report ===\");\nconsole.log(`Length:      ${bl.str(length)} bp`);\nconsole.log(`GC content:  ${bl.str(bl.round(gc * 100.0, 2))}%`);\nconsole.log(`Protein:     ${bl.str(protein)}`);\nconsole.log(`Protein len: ${bl.str(bl.len(protein))} aa`);\nconsole.log(`ATG sites:   ${bl.str(starts)}`);\nconsole.log(\"\");\n\n// Base composition bar chart\nconst counts = bl.baseCounts(seq);\nfor (const base of [\"A\", \"T\", \"G\", \"C\"]) {\n  const count = counts[base];\n  const bar = bl.repeat(\"#\", count);\n  console.log(`${bl.str(base)}: ${bl.str(bar)} (${bl.str(count)})`);\n}"
   },
   "585346e754d76a92": {
    "js": "const values = [\n  12.1, 12.4, 12.8, 13.0, 13.2, 13.0, 13.5, 13.9, 14.2, 14.8, 15.1, 15.6, 14.9, 16.0,\n  15.4,\n];\nconst groups = [\n  \"control\",\n  \"control\",\n  \"control\",\n  \"control\",\n  \"control\",\n  \"low\",\n  \"low\",\n  \"low\",\n  \"low\",\n  \"low\",\n  \"high\",\n  \"high\",\n  \"high\",\n  \"high\",\n  \"high\",\n];\nbl.println(\n  bl.statsGroupPlot(values, groups, {\n    group_order: [\"high\", \"low\", \"control\"],\n    x_label: \"Dose\",\n    y_label: \"Score\",\n    show_n: true,\n    title: \"Score by dose\",\n  }),\n);"

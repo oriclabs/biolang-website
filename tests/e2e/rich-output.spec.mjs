@@ -1,5 +1,10 @@
 import { test, expect } from "@playwright/test";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 let runMarker = 0;
 
 async function warmRuntime(page, sourceText) {

@@ -598,7 +598,7 @@
     });
     var open = outputEl.querySelector('.bl-open');
     // Made when Run is pressed: the names on the page are all known by then.
-    if (open) wrapper.addEventListener('click', function () { if (!open.href) open.href = link(); }, true);
+    if (open) wrapper.addEventListener('click', function () { open.href = link(); }, true);
     return outputEl;
   }
 
@@ -743,6 +743,8 @@
       btn.className = 'bl-js-btn';
       btn.style.cssText = RUN_STYLE;
       wrapper.appendChild(btn);
+      // An example that can be edited runs as it is now.
+      var now = function () { return code.isContentEditable ? code.innerText.trim() + '\n' : source; };
       var whole = before ? source.replace(/^(const bl = await BioLang\.create\(\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
       if (JS_NETWORK_CALL_RE.test(whole)) {
         btn.innerHTML = '&#9654; Open in Playground';
@@ -752,8 +754,8 @@
       }
       btn.innerHTML = '&#9654; Run';
       btn.title = 'Run this JavaScript here (loads BioLang on the first click)';
-      var outputEl = outputPanel(wrapper, pre, function () { return playgroundLink(whole, 'javascript'); });
-      btn.addEventListener('click', function () { runJavaScript(source, before, btn, outputEl, pre); });
+      var outputEl = outputPanel(wrapper, pre, function () { return playgroundLink(code.isContentEditable ? now() : whole, 'javascript'); });
+      btn.addEventListener('click', function () { runJavaScript(now(), before, btn, outputEl, pre); });
     });
   }
 
