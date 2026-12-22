@@ -99,6 +99,8 @@ for (const url of PAGES) {
     // from the button outwards.
     const buttons = page.locator(".bl-run-btn");
     const count = await buttons.count();
+    // The plot reference has over 200 examples: time for each of them.
+    test.setTimeout(Math.max(120_000, count * 2_000));
     const failures = [];
     let clicked = 0;
 

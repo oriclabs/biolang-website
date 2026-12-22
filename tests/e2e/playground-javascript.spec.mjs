@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -120,11 +121,17 @@ test("a JavaScript example on a page opens in the Playground and runs there", as
 test("only JavaScript that can run in a browser has the button", async ({ page }) => {
   await page.goto("/docs/bio/formats.html");
   await expect(page.locator(".bl-run-btn").first()).toBeAttached();
-  // A web page has none of the reader's files.
-  const readsFiles = /\bread[A-Z]\w*\(\s*["'`](?!https?:)/;
-  const examples = page.locator("pre:has(> code.language-javascript)");
-  expect((await examples.allTextContents()).some((code) => readsFiles.test(code))).toBe(true);
-  expect((await page.locator("pre[data-js-button]").allTextContents()).filter((code) => readsFiles.test(code))).toEqual([]);
+  // Run may read the site's own sample files; the reader's are for Node.js.
+  const served = new Set(readdirSync("books/data"));
+  const reads = (code) => [...code.matchAll(/\bread[A-Z]\w*\(\s*["'`](?!https?:)(?:data\/)?([^"'`]+)/g)].map((m) => m[1]);
+  await expect(page.locator(".bl-js-btn").first()).toBeAttached();
+  const buttons = await page.locator(".bl-js-btn").evaluateAll((all) => all.map((b) => ({ label: b.textContent.trim(), off: b.disabled, code: b.parentNode.querySelector("pre code").textContent })));
+  const run = buttons.filter((b) => !b.off);
+  expect(run.some((b) => reads(b.code).length)).toBe(true);
+  expect(run.flatMap((b) => reads(b.code)).filter((name) => !served.has(name))).toEqual([]);
+  const node = buttons.filter((b) => b.off);
+  expect(node.length).toBeGreaterThan(0);
+  expect(node.every((b) => /Node\.js Only$/.test(b.label))).toBe(true);
   await page.goto("/docs/bio/kmers.html");
   await expect(page.locator(".bl-js-btn").nth(2)).toBeAttached();
 });
