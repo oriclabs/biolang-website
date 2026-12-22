@@ -144,3 +144,15 @@ test("no example has tabs inside its tabs, and pages without Run buttons have ta
   await page.goto("/docs/builtins/sqlite.html");
   await expect(page.locator(".code-tabs > .code-tab-pane:visible")).toHaveCount(await page.locator(".code-tabs").count());
 });
+
+test("what the npm package cannot do says what works with this release", async ({ page }) => {
+  await page.goto("/docs/apis/ensembl.html");
+  const notes = page.locator(".code-tab-next", { hasText: "This runs in the browser" });
+  expect(await notes.count()).toBeGreaterThan(0);
+  // Its button is there and works, and nothing promises a later release.
+  await expect(page.locator(".code-tab-pane", { has: notes }).locator("button.bl-node-only")).toHaveCount(0);
+  await expect(page.locator(".code-tab-none", { hasText: "It works with files on your computer" }).first()).toBeAttached();
+  await expect(page.locator(".code-tab-next", { hasText: /package has this from/ })).toHaveCount(0);
+  await page.goto("/docs/apis/galaxy.html");
+  await expect(page.locator(".code-tab-none", { hasText: "a service that refuses web pages" }).first()).toBeAttached();
+});
