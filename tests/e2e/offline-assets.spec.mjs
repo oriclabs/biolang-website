@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const highlighted = (page) => page.locator("pre code span[class^='hljs-']");
+const highlighted = (page) => page.locator("pre code span[class^='hljs-']").filter({ visible: true });
 
 test("code on a docs page is highlighted without any other site", async ({ page, baseURL }) => {
   const elsewhere = [];

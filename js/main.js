@@ -309,18 +309,23 @@
 
   function initHeroPlaygroundLink() {
     var link = document.getElementById('hero-playground-link');
-    var editor = document.querySelector('[aria-label="Editable BioLang example"]');
-    if (!link || !editor || typeof TextEncoder === 'undefined') return;
+    var editors = document.querySelectorAll('[aria-label^="Editable "]');
+    if (!link || !editors.length || typeof TextEncoder === 'undefined') return;
     function update() {
+      // The one that shows: BioLang's or the JavaScript beside it.
+      var editor = Array.prototype.filter.call(editors, function (el) { return el.offsetParent; })[0] || editors[0];
+      var language = /JavaScript/.test(editor.getAttribute('aria-label')) ? 'javascript' : 'code';
       var bytes = new TextEncoder().encode(editor.innerText.replace(/\n+$/, ''));
       var binary = '';
       for (var i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
       var encoded = btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      var href = 'playground.html#code=' + encoded;
+      var href = 'playground.html#' + language + '=' + encoded;
       // Too long for a link: open the Playground without it rather than fail.
       link.href = href.length > MAX_PLAYGROUND_LINK ? 'playground.html' : href;
     }
-    editor.addEventListener('input', update);
+    Array.prototype.forEach.call(editors, function (editor) { editor.addEventListener('input', update); });
+    // Another tab may show by the time the link is used.
+    ['pointerdown', 'focus', 'mouseenter'].forEach(function (when) { link.addEventListener(when, update); });
     update();
   }
 
