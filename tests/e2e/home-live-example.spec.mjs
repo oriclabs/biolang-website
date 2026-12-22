@@ -59,3 +59,18 @@ test("the JavaScript beside it is editable, runs, and goes to the Playground as 
   await expect(playground.locator("#pg-language")).toHaveValue("javascript");
   await expect(playground.locator("#pg-editor")).toHaveValue(/GCGA/);
 });
+
+test('the first answers agree with the sections they lead to, and one example shows at a time', async ({ page }) => {
+  await page.goto('/index.html');
+  // The generated tile holds the current number of matching runs.
+  const runs = (await page.locator('a[href="/docs/examples/sdk-validation.html"]').last().textContent()).match(/\d+ of \d+ runs/)[0].replace(' runs', '');
+  await expect(page.locator('.home-glance')).toContainText(runs);
+  await expect(page.locator('#checked')).toContainText(`${runs} sample runs match`);
+  for (const link of await page.locator('.home-glance a').all()) {
+    await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);
+  }
+  await expect(page.locator('#languages details[open]')).toHaveCount(2);
+  await page.getByRole('button', { name: 'Statistics', exact: true }).click();
+  await expect(page.locator('[data-example-body]').filter({ visible: true })).toHaveCount(1);
+  await expect(page.locator('[data-example-body="2"]')).toBeVisible();
+});

@@ -600,3 +600,23 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 
 /* On a phone the buttons would cover the first line of a JavaScript example. */
 @media (max-width: 640px) { pre[data-js-button] { padding-top: 3rem !important; } }
+
+/* The home page: the at-a-glance answers, parts that fold, and one example at a time. */
+.home-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem 2rem; padding-top: 1.4rem; padding-bottom: 1.6rem; }
+.home-glance a { display: block; font-size: 0.9rem; line-height: 1.45; text-decoration: none; } .home-glance strong { display: block; font-size: 1rem; }
+.home-glance a:hover strong { text-decoration: underline; }
+section[id] { scroll-margin-top: 4rem; }
+.home-fold { border-top: 1px solid rgb(var(--b-700, 51 65 85)); }
+.home-fold:last-child { border-bottom: 1px solid rgb(var(--b-700, 51 65 85)); }
+.home-fold > summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 1rem; padding: 0.95rem 2rem 0.95rem 0; cursor: pointer; list-style: none; position: relative; }
+.home-fold > summary::-webkit-details-marker { display: none; }
+.home-fold > summary::after { content: "+"; position: absolute; right: 0.4rem; top: 0.7rem; font-size: 1.35rem; line-height: 1.2; }
+.home-fold[open] > summary::after { content: "\2212"; }
+.home-fold > summary:hover span:first-child { text-decoration: underline; }
+.home-fold-body { padding: 0.5rem 0 2rem; }
+.home-pick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.home-pick button { padding: 0.45rem 1rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.home-pick button[aria-pressed="true"] { background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); color: var(--bl-on-accent); }
+.home-apps { display: flex; flex-wrap: wrap; gap: 1rem; } .home-apps figure { width: min-content; } .home-apps img { height: 13rem; width: auto; max-width: none; }
+.home-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
+.code-tabs-card pre { max-height: 34rem; overflow: auto; }

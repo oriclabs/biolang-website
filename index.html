@@ -20,16 +20,14 @@
 
   <!-- Hero -->
   <section class="hero-gradient relative overflow-hidden">
-    <div class="max-w-6xl mx-auto px-6 py-14 md:py-20 relative">
+    <div class="max-w-6xl mx-auto px-6 py-8 md:py-10 relative">
       <div class="grid md:grid-cols-2 gap-12 items-center">
         <div>
-          <p class="text-sm text-slate-400 mb-4">Version 1.9.2</p>
-          <h1 class="text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
+          <p class="text-sm text-slate-400 mb-2">Version 1.9.2, early preview</p>
+          <h1 class="text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
             A domain-specific language for bioinformatics
           </h1>
-          <p class="text-lg text-slate-400 mb-8 leading-relaxed max-w-lg">
-            A DSL purpose-built for genomics and bioinformatics — native DNA/RNA/protein types, 1,300+ built-in functions, streaming I/O, 21 bio API clients, and Rust performance with a clean, pipe-first syntax. Use it on its own, or call it <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">from Python, R, JavaScript, TypeScript, React Native, C#, F#, Go, Dart, Flutter or C</a>, or build it into any app as WebAssembly.
-          </p>
+          <p class="text-lg text-slate-400 mb-6 leading-relaxed max-w-lg">Read sequencing files, analyse them, plot the result and look up genes, with one tool made for biology. Use it from the language you know, or as a language of its own.</p>
           <div class="flex flex-wrap gap-3">
             <a href="docs/getting-started/index.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">
               Get Started
@@ -63,209 +61,22 @@ report</code></pre>
     </div>
   </section>
 
-  <!-- Learn: tutorials and lessons, starting with the first one in each language -->
-  <section class="py-10 bg-slate-950 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-2xl font-bold text-white mb-3">Learn bioinformatics with BioLang</h2>
-      <p class="text-slate-400 mb-2 max-w-3xl"><a href="https://learn.biolang.dev/" class="text-violet-300 hover:text-violet-200 font-semibold">learn.biolang.dev</a> has the tutorials and the notebook lessons: real data, every step run, and the results shown, from RNA-seq to survival analysis.</p>
-      <p class="text-slate-400 mb-5 max-w-3xl">New here? Start with Hello Genomics: from one DNA sequence to a small report in ten short steps, no biology needed. Pick the language you already know:</p>
-      <div class="flex flex-wrap gap-3">
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=python" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">Python</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=r" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">R</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=javascript" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">JavaScript</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=dotnet" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">C#</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=go" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">Go</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=dart" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">Dart</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=c" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">C</a>
-        <a href="https://learn.biolang.dev/tutorials/hello-genomics/" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">BioLang</a>
-      </div>
-      <p class="text-slate-400 mt-4 max-w-3xl">Writing a phone app? Flutter uses the Dart package, and React Native has <a href="docs/tools/react-native.html" class="text-violet-300 hover:text-violet-200">a guide of its own</a>.</p>
+  <section class="border-b border-slate-800/50 bg-slate-950" aria-label="At a glance">
+    <div class="max-w-6xl mx-auto px-6 home-glance">
+      <a href="#languages"><strong class="text-white">From your language</strong><span class="text-slate-400">JavaScript, Python, R, C#, Go, Dart, Flutter, React Native and C, or on its own as a small language.</span></a>
+      <a href="#what"><strong class="text-white">What it does</strong><span class="text-slate-400">1,300+ functions: sequences, FASTQ to VCF, statistics, single cells, 42 plot types, 21 database clients, pipelines and containers.</span></a>
+      <a href="#try"><strong class="text-white">Where it runs</strong><span class="text-slate-400">In this browser with nothing to install, or as one program on Linux, macOS and Windows.</span></a>
+      <a href="#checked"><strong class="text-white">Is it right?</strong><span class="text-slate-400">359 of 359 sample runs match Biopython and Bioconductor, and 276 Rosalind answers are checked.</span></a>
+      <a href="#checked"><strong class="text-white">Is it fast?</strong><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux. Loops written in BioLang are slower.</span></a>
+      <a href="#learn"><strong class="text-white">Learn it</strong><span class="text-slate-400">Lessons on real data, 46 samples to copy, and a free book, in the language you know.</span></a>
+      <a href="#apps"><strong class="text-white">Apps included</strong><span class="text-slate-400">Playground, Notebook, Workbench, BioPeek for files, BioGist for genes, BioKhoj for papers.</span></a>
+      <a href="#start"><strong class="text-white">Who it is for</strong><span class="text-slate-400">Biologists, students and researchers. Free and open source, and still an early preview.</span></a>
     </div>
   </section>
-
-  <!-- Samples: every program of the biolang-samples repository, to read and copy -->
-  <section class="py-10 bg-slate-900/30 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-2xl font-bold text-white mb-3">Samples you can copy, in your language</h2>
-      <p class="text-slate-400 mb-2 max-w-3xl"><a href="https://samples.biolang.dev/" class="text-violet-300 hover:text-violet-200 font-semibold">samples.biolang.dev</a> has 46 small programs, each written in BioLang and the SDKs, beside Biopython and Bioconductor where they can do the same. Read two languages side by side, see what they print, then copy the code or download the whole project.</p>
-      <p class="text-slate-400 mb-5 max-w-3xl">Start with the sequence basics:</p>
-      <div class="flex flex-wrap gap-3">
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=javascript" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">JavaScript</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=python" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">Python</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=r" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">R</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=dotnet" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">C#</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=go" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">Go</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=dart" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">Dart</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=c" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">C</a>
-        <a href="https://samples.biolang.dev/samples/sequences/basics/?lang=biolang" class="px-4 py-2 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">BioLang</a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Tools Ribbon -->
-  <section class="py-6 bg-slate-950 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <!-- Six tools, in rows of two or three, so none is left alone on a row. -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
-        <a href="playground.html" target="_blank" class="group rounded-xl bg-emerald-500/5 border border-emerald-500/25 hover:border-emerald-400/50 hover:bg-emerald-500/10 transition-all p-4 flex items-center gap-3" style="text-decoration:none;color:inherit">
-          <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-400 text-xl shrink-0">&#9654;</span>
-          <div style="min-width:0">
-            <div class="text-sm font-semibold text-emerald-400 group-hover:text-emerald-300 transition-colors">Playground</div>
-            <div class="text-xs text-slate-500">Run code</div>
-          </div>
-        </a>
-        <a href="notebook/" target="_blank" class="group rounded-xl bg-violet-500/5 border border-violet-500/25 hover:border-violet-400/50 hover:bg-violet-500/10 transition-all p-4 flex items-center gap-3" style="text-decoration:none;color:inherit">
-          <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-violet-500/15 text-violet-400 text-sm font-mono shrink-0">{ }</span>
-          <div style="min-width:0">
-            <div class="text-sm font-semibold text-violet-400 group-hover:text-violet-300 transition-colors">Notebook</div>
-            <div class="text-xs text-slate-500">Run .bln</div>
-          </div>
-        </a>
-        <a href="https://registry.biolang.dev/" target="_blank" rel="noopener" class="group rounded-xl bg-sky-500/5 border border-sky-500/25 hover:border-sky-400/50 hover:bg-sky-500/10 transition-all p-4 flex items-center gap-3" style="text-decoration:none;color:inherit">
-          <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-sky-500/15 text-sky-400 text-xl shrink-0">&#9776;</span>
-          <div style="min-width:0">
-            <div class="text-sm font-semibold text-sky-400 group-hover:text-sky-300 transition-colors">Registry</div>
-            <div class="text-xs text-slate-500">Packages + datasets</div>
-          </div>
-        </a>
-        <a href="https://peek.biolang.dev/" target="_blank" class="group rounded-xl bg-cyan-500/5 border border-cyan-500/25 hover:border-cyan-400/50 hover:bg-cyan-500/10 transition-all p-4 flex items-center gap-3" style="text-decoration:none;color:inherit">
-          <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-cyan-500/15 text-cyan-400 text-xl shrink-0">&#128269;</span>
-          <div style="min-width:0">
-            <div class="text-sm font-semibold text-cyan-400 group-hover:text-cyan-300 transition-colors">BioPeek</div>
-            <div class="text-xs text-slate-500">File viewer</div>
-          </div>
-        </a>
-        <a href="https://gist.biolang.dev/" target="_blank" class="group rounded-xl bg-teal-500/5 border border-teal-500/25 hover:border-teal-400/50 hover:bg-teal-500/10 transition-all p-4 flex items-center gap-3" style="text-decoration:none;color:inherit">
-          <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-500/15 text-teal-400 text-xl shrink-0">&#128270;</span>
-          <div style="min-width:0">
-            <div class="text-sm font-semibold text-teal-400 group-hover:text-teal-300 transition-colors">BioGist</div>
-            <div class="text-xs text-slate-500">Gene intel</div>
-          </div>
-        </a>
-        <a href="https://khoj.biolang.dev/" target="_blank" class="group rounded-xl bg-yellow-500/5 border border-yellow-500/25 hover:border-yellow-400/50 hover:bg-yellow-500/10 transition-all p-4 flex items-center gap-3" style="text-decoration:none;color:inherit">
-          <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-yellow-500/15 text-yellow-400 text-xl shrink-0">&#128300;</span>
-          <div style="min-width:0">
-            <div class="text-sm font-semibold text-yellow-400 group-hover:text-yellow-300 transition-colors">BioKhoj</div>
-            <div class="text-xs text-slate-500">Research radar</div>
-          </div>
-        </a>
-      </div>
-    </div>
-  </section>
-
-  <!-- Early Preview Banner -->
-  <div class="max-w-4xl mx-auto px-6 pt-6 pb-2">
-    <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 text-sm text-amber-200">
-      <strong>Early Preview:</strong> BioLang is a new experimental language under active development. While we strive for stability, you may encounter rough edges. If you find issues, please <a href="https://github.com/oriclabs/biolang/issues" class="text-amber-400 underline hover:text-amber-300">report them on GitHub</a> &mdash; your feedback shapes the language.
-    </div>
-  </div>
-
-  <!-- Why a DSL? -->
-  <section class="py-12 bg-slate-900/20 border-b border-slate-800/50">
-    <div class="max-w-4xl mx-auto px-6">
-      <h2 class="text-2xl font-bold text-white mb-6 text-center">Why a domain-specific language?</h2>
-      <p class="text-slate-400 mb-8 text-center max-w-3xl mx-auto">
-        General-purpose languages like Python and R require stitching together dozens of packages to do bioinformatics.
-        BioLang is a <strong class="text-slate-200">DSL</strong> &mdash; every design decision, from the type system to the syntax,
-        is made for genomics workflows. Here's what that means in practice:
-      </p>
-      <div class="grid md:grid-cols-2 gap-x-10 gap-y-5 text-sm">
-        <div class="flex gap-3">
-          <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
-          <div>
-            <span class="text-white font-medium">No import ceremony</span>
-            <span class="text-slate-400"> &mdash; DNA types, FASTA readers, GC content, k-mers, interval queries, and 1,300+ functions are available immediately. No <code class="text-xs">pip install</code>, no <code class="text-xs">import</code> boilerplate.</span>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
-          <div>
-            <span class="text-white font-medium">Types that match the domain</span>
-            <span class="text-slate-400"> &mdash; <code class="text-xs">dna"ATCG"</code>, <code class="text-xs">Interval</code>, <code class="text-xs">Variant</code>, <code class="text-xs">AlignedRead</code>, <code class="text-xs">Quality</code> are first-class values with built-in methods, not strings pretending to be sequences.</span>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
-          <div>
-            <span class="text-white font-medium">Pipes match how bioinformatics thinks</span>
-            <span class="text-slate-400"> &mdash; <code class="text-xs">reads |&gt; filter |&gt; map |&gt; summarize</code>. Data flows through a pipeline, just like the biological workflow it models.</span>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
-          <div>
-            <span class="text-white font-medium">Safe by default</span>
-            <span class="text-slate-400"> &mdash; no null pointer exceptions, no silent type coercions. Errors point to the genomic operation that failed, not a stack trace in pandas internals.</span>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
-          <div>
-            <span class="text-white font-medium">Fast without C extensions</span>
-            <span class="text-slate-400"> &mdash; a single Rust binary whose builtins are compiled Rust. No NumPy wheel issues, no Cython compilation step. Single binary, runs everywhere.</span>
-          </div>
-        </div>
-        <div class="flex gap-3">
-          <span class="text-violet-400 mt-0.5 shrink-0">&#10003;</span>
-          <div>
-            <span class="text-white font-medium">Streaming by design</span>
-            <span class="text-slate-400"> &mdash; process 100 GB FASTQ files in constant memory. Lazy evaluation is the default, not an afterthought bolted onto eager collections.</span>
-          </div>
-        </div>
-      </div>
-      <p class="text-slate-500 text-sm mt-8 text-center">
-        BioLang is not a general-purpose language, and that's the point. It does one thing &mdash; bioinformatics scripting &mdash; and does it well.
-      </p>
-    </div>
-  </section>
-
-  <!-- Who is BioLang for? -->
-  <section class="py-14 bg-slate-950 border-b border-slate-800/50">
-    <div class="max-w-4xl mx-auto px-6">
-      <h2 class="text-2xl font-bold text-white mb-8 text-center">Who is BioLang for?</h2>
-      <div class="grid sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
-        <div class="flex gap-3 items-start">
-          <span class="text-2xl shrink-0">🧬</span>
-          <div>
-            <span class="text-white font-medium">Biologists</span>
-            <p class="text-sm text-slate-400 mt-0.5">Analyze sequences, variants, and expression data without learning a programming language first.</p>
-          </div>
-        </div>
-        <div class="flex gap-3 items-start">
-          <span class="text-2xl shrink-0">🎓</span>
-          <div>
-            <span class="text-white font-medium">Students</span>
-            <p class="text-sm text-slate-400 mt-0.5">The fastest on-ramp to bioinformatics. Write your first analysis in minutes, not days of environment setup.</p>
-          </div>
-        </div>
-        <div class="flex gap-3 items-start">
-          <span class="text-2xl shrink-0">⚡</span>
-          <div>
-            <span class="text-white font-medium">Researchers</span>
-            <p class="text-sm text-slate-400 mt-0.5">Quick one-off analyses without spinning up a Jupyter notebook. One command, instant results.</p>
-          </div>
-        </div>
-        <div class="flex gap-3 items-start">
-          <span class="text-2xl shrink-0">🔬</span>
-          <div>
-            <span class="text-white font-medium">Anyone tired of setup</span>
-            <p class="text-sm text-slate-400 mt-0.5">No conda environments, no dependency conflicts, no wheel compilation failures. Single binary, works everywhere.</p>
-          </div>
-        </div>
-      </div>
-      <p class="text-slate-500 text-sm mt-8 text-center max-w-2xl mx-auto">
-        BioLang isn't here to replace your existing tools. Start here for a first result, and when your analysis lives in Python or R, call BioLang from there.
-      </p>
-    </div>
-  </section>
-
-  <!-- The SDKs: BioLang from the language people already use -->
-  <section class="py-16 bg-slate-900/30 border-b border-slate-800/50">
+  <section id="languages" class="py-14 border-b border-slate-800/50">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
-      <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
-        Call BioLang&rsquo;s functions from <a href="docs/tools/javascript.html" class="text-violet-300 hover:text-violet-200">JavaScript</a>, <a href="docs/tools/python.html" class="text-violet-300 hover:text-violet-200">Python</a>, <a href="docs/tools/r.html" class="text-violet-300 hover:text-violet-200">R</a>, <a href="docs/tools/dotnet.html" class="text-violet-300 hover:text-violet-200">C#</a>, <a href="docs/tools/go.html" class="text-violet-300 hover:text-violet-200">Go</a>, <a href="docs/tools/dart.html" class="text-violet-300 hover:text-violet-200">Dart</a> or <a href="docs/tools/c.html" class="text-violet-300 hover:text-violet-200">C</a>, and get ordinary values back, such as a data frame. The same analysis in each, and in the usual Python and R packages without BioLang: all give the same result.
-      </p>
+      <h2 class="text-3xl font-bold text-white mb-3">Use it from your language</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">Call BioLang&rsquo;s functions from <a href="docs/tools/javascript.html" class="text-violet-300 hover:text-violet-200">JavaScript</a>, <a href="docs/tools/python.html" class="text-violet-300 hover:text-violet-200">Python</a>, <a href="docs/tools/r.html" class="text-violet-300 hover:text-violet-200">R</a>, <a href="docs/tools/dotnet.html" class="text-violet-300 hover:text-violet-200">C#</a>, <a href="docs/tools/go.html" class="text-violet-300 hover:text-violet-200">Go</a>, <a href="docs/tools/dart.html" class="text-violet-300 hover:text-violet-200">Dart</a> or <a href="docs/tools/c.html" class="text-violet-300 hover:text-violet-200">C</a>, and get ordinary values back, such as a data frame. The same analysis in each, and in the usual Python and R packages without BioLang: all give the same result.</p>
 <div class="code-tabs code-tabs-card">
 <div class="code-tab-pane" data-lang="JavaScript">
 <pre class="!m-0 text-sm"><code class="language-javascript">import { BioLang } from "biolang";
@@ -532,7 +343,12 @@ int main(void) {
    EGFR 0.028903037615953336 0.44529980377477174 */</code></pre>
 </div>
 </div>
-      <div class="not-prose overflow-x-auto mt-10 max-w-4xl mx-auto">
+      <p class="text-slate-400 mt-6 max-w-3xl">Every one runs the same engine, so a script gives the same answer from any of them.
+        <a href="docs/examples/sdk-validation.html" class="text-violet-300 hover:text-violet-200">45 sample programs</a> are written in each language, and their
+        output is compared with Biopython&rsquo;s and Bioconductor&rsquo;s: 359 of 359 runs match. <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">All the packages</a>.</p>
+      <div class="mt-6">
+      <details class="home-fold" open><summary><span class="font-semibold text-white">Install</span><span class="text-slate-400">One command for each language, and its guide.</span></summary>
+        <div class="home-fold-body"><div class="not-prose overflow-x-auto max-w-4xl">
         <table class="w-full text-sm border-collapse">
           <thead>
             <tr class="border-b border-slate-800 text-left">
@@ -553,335 +369,44 @@ int main(void) {
           <tr><td class="py-2 pr-4">WebAssembly, in any app</td><td class="py-2 pr-4">The module itself from <code>biolang.dev/wasm/</code>, full or core</td><td class="py-2 pr-4"><a href="docs/tools/embedding.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">WebAssembly guide</a></td></tr>
           </tbody>
         </table>
-      </div>
-      <p class="text-slate-400 text-center mt-8 max-w-3xl mx-auto">
-        Every one runs the same engine, so a script gives the same answer from any of them.
-        <a href="docs/examples/sdk-validation.html" class="text-violet-300 hover:text-violet-200">45 sample programs</a> are written in each language, and their
-        output is compared with Biopython&rsquo;s and Bioconductor&rsquo;s: 359 of 359 runs match.
-      </p>
-      <!-- In apps: pictures from the apps' last CI runs (biolang-samples apps/ and mobile/), each linking to its Learn lesson -->
-      <div class="mt-12 max-w-4xl mx-auto">
-        <h3 class="text-xl font-semibold text-white text-center mb-2">In apps</h3>
-        <p class="text-slate-400 text-center mb-6 max-w-3xl mx-auto">
-          The same engine inside real apps: two dashboards, and three phone apps that run 34 of the samples on
-          iPhone and Android and check every output. Each picture is from the app&rsquo;s last test run; its lesson shows the code.
-        </p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <figure>
+      </div></div>
+      </details>
+      <details class="home-fold" open><summary><span class="font-semibold text-white">In apps</span><span class="text-slate-400">Shiny, Streamlit, Flutter, React Native and .NET MAUI, with pictures.</span></summary>
+        <div class="home-fold-body"><p class="text-slate-400 mb-4 max-w-3xl">The same engine inside real apps: two dashboards, and three phone apps that run 34 of the samples on
+          iPhone and Android and check every output. Each picture is from the app&rsquo;s last test run; its lesson shows the code.</p><div class="home-apps"><figure>
             <a href="https://learn.biolang.dev/apps/shiny/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/shiny-volcano.webp" width="960" height="645" loading="lazy" alt="The Shiny app: a volcano plot of 14,981 genes, with 341 up and 227 down" class="block w-full h-auto"></a>
             <figcaption class="text-sm text-slate-400 mt-2">Shiny, in R: a study&rsquo;s volcano plot</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <a href="https://learn.biolang.dev/apps/streamlit/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/streamlit-top.webp" width="960" height="645" loading="lazy" alt="The Streamlit app: a heatmap of the top 20 genes and PER1&rsquo;s levels by group" class="block w-full h-auto"></a>
             <figcaption class="text-sm text-slate-400 mt-2">Streamlit, in Python: the top genes</figcaption>
-          </figure>
-        </div>
-        <div class="grid grid-cols-3 gap-4 sm:gap-6 mt-6 max-w-2xl mx-auto">
-          <figure>
+          </figure><figure>
             <a href="https://learn.biolang.dev/apps/flutter/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/flutter-samples.webp" width="600" height="1333" loading="lazy" alt="The Flutter app on Android: 34 of 34 samples run, 33 pass, 1 within rounding" class="block w-full h-auto"></a>
             <figcaption class="text-sm text-slate-400 mt-2">Flutter: every sample checked</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <a href="https://learn.biolang.dev/apps/react-native/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/react-native-steroid.webp" width="600" height="1333" loading="lazy" alt="The React Native app on Android: a histogram and a volcano plot drawn by BioLang" class="block w-full h-auto"></a>
             <figcaption class="text-sm text-slate-400 mt-2">React Native: a study&rsquo;s plots</figcaption>
-          </figure>
-          <figure>
+          </figure><figure>
             <a href="https://learn.biolang.dev/apps/maui/" class="block rounded-lg border border-slate-800 hover:border-violet-500/60 overflow-hidden transition-colors"><img src="assets/apps/maui-plots.webp" width="600" height="1333" loading="lazy" alt="The .NET MAUI app on Android: a histogram and box plots drawn by BioLang" class="block w-full h-auto"></a>
             <figcaption class="text-sm text-slate-400 mt-2">.NET MAUI: plots</figcaption>
-          </figure>
-        </div>
-      </div>
-      <p class="text-center mt-6">
-        <a href="docs/tools/sdks.html" class="inline-block px-6 py-3 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-medium transition-colors">BioLang from other languages</a>
-      </p>
-    </div>
-  </section>
-
-  <!-- BioContainers: tools in containers, run from a program -->
-  <section class="py-16 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
-      <div>
-        <h2 class="text-2xl font-bold text-white mb-3">Run BioContainers tools from your program</h2>
-        <p class="text-slate-400 mb-3">
-          Find a tool among the <a href="https://biocontainers.pro" class="text-violet-400 hover:text-violet-300">BioContainers</a>
-          images, pull the version you name, and run it on your files: samtools, seqkit, bwa, fastp and thousands more,
-          without installing them. What a tool prints comes back to the program, to read into a table or check against
-          BioLang&rsquo;s own readers.
-        </p>
-        <p class="text-slate-400 mb-4">
-          It works from BioLang and from the Python, R, .NET, Go, Dart and C packages.
-        </p>
-        <p class="text-sm border-l-4 border-amber-500 bg-amber-500/10 text-amber-100 px-4 py-3 rounded-r mb-4">
-          <strong>Docker is required.</strong> The tools run in containers on your computer, so Docker must be installed
-          and running (Podman, Singularity or Apptainer work too). They don&rsquo;t run in the browser, the Playground
-          or the JavaScript package.
-        </p>
-        <p class="text-sm">
-          <a href="https://learn.biolang.dev/tutorials/biocontainers/" class="text-violet-400 hover:text-violet-300">Tutorial: seqkit and samtools, checked against BioLang</a>
-          &middot;
-          <a href="docs/builtins/containers.html" class="text-violet-400 hover:text-violet-300">The container functions</a>
-        </p>
-      </div>
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-800">
-          <span class="text-sm font-medium text-slate-300">BioLang</span>
-        </div>
-        <div class="p-4">
-<pre class="!m-0 text-sm"><code class="language-biolang">container_available().runtime   # "docker"
-
-let samtools = tool_pull("samtools", "1.25--h9dcdb79_0").image
-let run = container_run(samtools, "samtools flagstat data/sample.bam")
-println(run.stdout)
-
-# the same count, from BioLang's own BAM reader
-flagstat(read_bam("data/sample.bam")).mapped</code></pre>
-        </div>
+          </figure></div></div>
+      </details>
       </div>
     </div>
   </section>
-
-  <!-- Feature Cards -->
-  <section class="py-20 bg-slate-950">
+  <section id="try" class="py-14 border-b border-slate-800/50 bg-slate-900/30">
     <div class="max-w-6xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">What's included</h2>
-      <p class="text-slate-400 text-center mb-12 max-w-2xl mx-auto">Everything you need from read to result &mdash; batteries included.</p>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-        <!-- Card 1 -->
-        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 hover:border-violet-500/30 transition-colors">
-          <div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-4">
-            <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white mb-2">Pipe-First Syntax</h3>
-          <p class="text-sm text-slate-400">Chain operations naturally with <code class="text-violet-400">|&gt;</code>. No nested function calls, no temp variables. Data flows left to right.</p>
-        </div>
-        <!-- Card 2 -->
-        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 hover:border-violet-500/30 transition-colors">
-          <div class="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center mb-4">
-            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white mb-2">Bio-Native Types</h3>
-          <p class="text-sm text-slate-400">First-class <code class="text-cyan-400">dna"..."</code>, <code class="text-cyan-400">rna"..."</code>, <code class="text-cyan-400">protein"..."</code> literals with built-in methods for complement, translate, GC content.</p>
-        </div>
-        <!-- Card 3 -->
-        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 hover:border-violet-500/30 transition-colors">
-          <div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-4">
-            <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white mb-2">1,300+ Builtins</h3>
-          <p class="text-sm text-slate-400">Statistics, tables, matrices, file I/O (FASTA/FASTQ/VCF/BAM/BED/GFF), plotting, k-mers, alignment, motifs — all built in.</p>
-        </div>
-        <!-- Card 4 -->
-        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 hover:border-violet-500/30 transition-colors">
-          <div class="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center mb-4">
-            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white mb-2">Streaming I/O</h3>
-          <p class="text-sm text-slate-400">Process multi-GB FASTQ/BAM files without loading into memory. Lazy streams + pipes = constant memory usage.</p>
-        </div>
-        <!-- Card 5 -->
-        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 hover:border-violet-500/30 transition-colors">
-          <div class="w-10 h-10 rounded-lg bg-violet-500/10 flex items-center justify-center mb-4">
-            <svg class="w-5 h-5 text-violet-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white mb-2">21 API Clients</h3>
-          <p class="text-sm text-slate-400">NCBI, Ensembl, UniProt, UCSC, KEGG, STRING, PDB, Reactome, GO, COSMIC, BioMart, nf-core, BioContainers, Galaxy ToolShed, NCBI Datasets — query any database in one line.</p>
-        </div>
-        <!-- Card 6 -->
-        <div class="bg-slate-900/50 border border-slate-800 rounded-xl p-6 hover:border-violet-500/30 transition-colors">
-          <div class="w-10 h-10 rounded-lg bg-cyan-500/10 flex items-center justify-center mb-4">
-            <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-          </div>
-          <h3 class="text-lg font-semibold text-white mb-2">Rust Performance</h3>
-          <p class="text-sm text-slate-400">Files are read and sequences processed in compiled Rust. Whole scripts run <strong class="text-slate-200">2.0x</strong> faster than BioPython on k-mer counting; loops written in BioLang are slower than Python&rsquo;s. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
-        </div>
-      </div>
-      <!-- Pipelines: the workflow features of the language, checked on 1.9.1 -->
-      <div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-start bg-slate-900/50 border border-slate-800 rounded-xl p-6">
-        <div>
-          <h3 class="text-lg font-semibold text-white mb-2">Pipelines built in</h3>
-          <p class="text-sm text-slate-400 mb-3">
-            Write a workflow as a <code>pipeline</code> of named stages, each using the ones before it.
-            <code>par_map</code> spreads work over every core, <code>checkpoint</code> saves a result so a rerun
-            can pick up from it, and <code>bl run --trace</code> shows each step&rsquo;s rows in, rows out and time.
-            The tools themselves can run in containers, as above.
-          </p>
-          <p class="text-sm">
-            <a href="docs/language/pipelines.html" class="text-violet-400 hover:text-violet-300">Pipelines</a>
-            &middot;
-            <a href="docs/builtins/advanced.html#par_map" class="text-violet-400 hover:text-violet-300">par_map</a>
-            &middot;
-            <a href="docs/reference/provenance.html#checkpoint" class="text-violet-400 hover:text-violet-300">checkpoint</a>
-            &middot;
-            <a href="docs/tools/cli.html" class="text-violet-400 hover:text-violet-300">bl run --trace</a>
-          </p>
-        </div>
-        <div class="min-w-0">
-<pre class="!m-0 text-sm"><code class="language-biolang"># Each stage names its result; later stages use it.
-pipeline gc_check(seqs) {
-  stage gc     -> seqs |> par_map(|s| gc_content(s))
-  stage high   -> gc |> filter(|g| g > 0.5)
-  stage report -> {total: len(seqs), high: len(high)}
-}
-
-println(gc_check([dna"ATGCGC", dna"ATATAT", dna"GGCCGA"]))
-# {high: 2, total: 3}</code></pre>
-<pre class="!mt-3 !mb-0 text-xs"><code class="language-text">$ bl run --trace gc.bl
-Pipe trace
-  line  stage                       in  out       time
-     3  par_map(|s| gc_content(s))   3    3       1 ms
-     4  filter(|g| g &gt; 0.5)          3    2    0.03 ms</code></pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Try it live — interactive WASM examples -->
-  <!-- Rosalind coverage: the one claim on this page a stranger can check -->
-  <section class="py-20 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">278 Rosalind problems, 276 answers checked in CI</h2>
-      <p class="text-slate-400 text-center mb-2 max-w-3xl mx-auto">
-        <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">Rosalind</a> is the bioinformatics
-        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark:
-        276 solutions carry a test of their answer, and CI runs every one of the 278 on each commit.
-      </p>
-      <p class="text-slate-500 text-center mb-8 text-sm">277 are solved. One, MEME, is partial, and its test checks its own result rather than Rosalind&rsquo;s. GBK and FRMT read live NCBI records that change, so they have no fixed answer to assert; CI checks that they run.</p>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <a href="/docs/examples/rosalind-armory.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">15 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Armory</div>
-          <div class="text-xs text-slate-500">14 solved, 1 partial</div>
-        </a>
-        <a href="/docs/examples/rosalind-algorithmic-heights.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">34 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Algorithmic Heights</div>
-          <div class="text-xs text-slate-500">34 solved</div>
-        </a>
-        <a href="/docs/examples/rosalind-stronghold.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">105 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Stronghold</div>
-          <div class="text-xs text-slate-500">105 solved</div>
-        </a>
-        <a href="/docs/examples/rosalind-textbook.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">124 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Textbook Track</div>
-          <div class="text-xs text-slate-500">124 solved</div>
-        </a>
-      </div>
-
-      <p class="text-center">
-        <a href="/docs/examples/rosalind.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
-      </p>
-      <p class="text-slate-500 text-xs text-center mt-6">
-        The solutions are kept in a private repository and run in public CI rather than published here &mdash;
-        <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">rosalind.info</a> asks that
-        solutions not be posted outside their site. <a href="/docs/examples/rosalind.html" class="text-violet-400 hover:text-violet-300">Why, and how to ask for one</a>.
-        The problems and their answers are theirs; each entry links to the original.
-      </p>
-    </div>
-  </section>
-
-  <!-- Correctness against BioPython and Bioconductor -->
-  <section class="py-20 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">The same answers as BioPython and Bioconductor</h2>
-      <p class="text-slate-400 text-center mb-2 max-w-3xl mx-auto">
-        Rosalind answers &ldquo;does this match a published answer&rdquo;. This answers the other half:
-        does it agree with the tools people already use. Each task is written three times &mdash; once in
-        BioLang, once in Python with BioPython, once in R with Bioconductor &mdash; and a comparator checks
-        the values they produce: floats to 1e-6, integers and strings exactly.
-      </p>
-      <p class="text-slate-500 text-center mb-8 text-sm">
-        Every run records the tool versions, the data source, the tolerance, and a SHA-256 over each side&rsquo;s
-        output, so &ldquo;identical&rdquo; is something you can check rather than something we assert.
-      </p>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <a href="/docs/examples/equivalents.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">94</div>
-          <div class="text-sm text-slate-300 mt-1">One-liners</div>
-          <div class="text-xs text-slate-500">side by side, tabbed</div>
-        </a>
-        <a href="https://github.com/oriclabs/biolang/tree/main/benchmarks/correctness" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">14</div>
-          <div class="text-sm text-slate-300 mt-1">Tasks, generated data</div>
-          <div class="text-xs text-slate-500">12 also against R</div>
-        </a>
-        <a href="https://github.com/oriclabs/biolang/tree/main/benchmarks/correctness/real_world" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">9</div>
-          <div class="text-sm text-slate-300 mt-1">Tasks, real data</div>
-          <div class="text-xs text-slate-500">E. coli, yeast, ClinVar</div>
-        </a>
-        <!-- validation:start (generated by scripts/generate-validation-report.mjs) -->
-        <a href="/docs/examples/sdk-validation.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">45</div>
-          <div class="text-sm text-slate-300 mt-1">Samples, bl and every SDK</div>
-          <div class="text-xs text-slate-500">359 of 359 runs match</div>
-        </a>
-        <!-- validation:end -->
-      </div>
-
-      <p class="text-center">
-        <a href="/docs/examples/equivalents.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium transition-colors">Compare BioLang, Python and R &rarr;</a>
-      </p>
-      <p class="text-slate-500 text-xs text-center mt-6 max-w-3xl mx-auto">
-        Agreement is strong evidence, not proof: it adopts BioPython&rsquo;s and Bioconductor&rsquo;s conventions as the
-        reference, and a shared misreading of a file format would be invisible to it. Where the languages genuinely
-        disagree &mdash; BioLang rounds halves away from zero, Python and R round to even &mdash; that is
-        <a href="/docs/examples/equivalents.html#conventions" class="text-violet-400 hover:text-violet-300">recorded rather than hidden</a>.
-      </p>
-    </div>
-  </section>
-
-  <!-- Statistics against NIST, file readers against the format specifications -->
-  <section class="py-16 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-10">
-      <div>
-        <h2 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h2>
-        <p class="text-slate-400 mb-3">
-          <code>mean</code>, <code>stdev</code>, <code>anova</code>, <code>lm</code> and <code>nls</code> are compared on
-          every commit with the certified values of 56 of the 58
-          <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>.
-        </p>
-        <p class="text-slate-500 text-sm">
-          Agreement is 12 or more digits on the ordinary datasets, 6.6 to 11 on the nonlinear fits, and falls to 2.5
-          on the three NIST built to break double-precision arithmetic.
-          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">Every dataset and the accuracy it is held to</a>.
-        </p>
-      </div>
-      <div>
-        <h2 class="text-2xl font-bold text-white mb-3">File readers tested on the awkward cases</h2>
-        <p class="text-slate-400 mb-3">
-          The SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ readers are run on every commit against corner cases taken from
-          the format specifications: multi-member gzip, every CIGAR operation, a FASTA section inside a GFF3 file,
-          <code>@</code> and <code>+</code> inside FASTQ quality strings.
-        </p>
-        <p class="text-slate-500 text-sm">
-          These are our tests of the specifications, not a certification by anyone else.
-          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#bio-format-and-interval-conformance-hts-specs--bedtools" class="text-violet-400 hover:text-violet-300">What is covered</a>.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section class="py-20 bg-slate-900/30 border-b border-slate-800/50">
-    <div class="max-w-4xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">Try it in your browser</h2>
-      <p class="text-slate-400 text-center mb-4">BioLang runs right here via WebAssembly. Click <strong class="text-violet-400">Run</strong> on any example below — no install needed.</p>
-      <p class="text-slate-500 text-center text-sm mb-10">First click downloads the runtime (about 6 MB), then it's cached for the session. Every code block across the docs is interactive too.</p>
-      <div class="equal-code grid md:grid-cols-2 gap-6 overflow-hidden">
-        <div class="min-w-0">
-          <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">DNA Operations</h3>
+      <h2 class="text-3xl font-bold text-white mb-3">Try it in your browser</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">Press <strong class="text-slate-200">Run</strong>: the code runs on this page, with nothing to install. The first run downloads the runtime (about 6 MB), which is then kept. The examples across the docs run too.</p>
+      <div class="home-pick" role="group" aria-label="Example"><button type="button" aria-pressed="true" data-example="0">DNA Operations</button><button type="button" aria-pressed="false" data-example="1">Translation &amp; K-mers</button><button type="button" aria-pressed="false" data-example="2">Statistics</button><button type="button" aria-pressed="false" data-example="3">Pipes &amp; Lambdas</button><button type="button" aria-pressed="false" data-example="4">A file of reads, beside Python</button></div>
+      <div data-example-body="0">
 <pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let seq = dna"ATCGATCGATCG"
 println(f"GC content: {gc_content(seq)}")
 println(f"Complement: {complement(seq)}")
 println(f"Rev-comp:   {reverse_complement(seq)}")
 println(f"Transcribe: {transcribe(seq)}")
 println(f"Length:     {seq_len(seq)} bp")</code></pre>
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Translation &amp; K-mers</h3>
+      </div>
+      <div data-example-body="1">
 <pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let coding = dna"ATGAAAGCTTTTGACTGA"
 let prot = translate(coding)
 println(f"Protein: {prot}")
@@ -889,36 +414,25 @@ println(f"Protein: {prot}")
 let seq = dna"ATCGATCGATCG"
 let kmer_list = kmers(seq, 4)
 println(f"4-mers: {kmer_list}")</code></pre>
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Statistics</h3>
+      </div>
+      <div data-example-body="2">
 <pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let normal = [5.2, 4.8, 5.1, 4.9, 5.3]
 let tumor = [8.1, 7.9, 8.5, 7.6, 8.3]
 let result = ttest(normal, tumor)
 println(f"t = {round(result.statistic, 3)}")
 println(f"p = {result.p_value}")
 println(f"Significant: {result.p_value &lt; 0.05}")</code></pre>
-        </div>
-        <div class="min-w-0">
-          <h3 class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">Pipes &amp; Lambdas</h3>
+      </div>
+      <div data-example-body="3">
 <pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang"># Pipe-first: data flows left to right
 let genes = ["BRCA1", "TP53", "EGFR", "KRAS"]
 genes
   |> filter(|g| len(g) &lt;= 4)
   |> map(|g| f"{g} ({len(g)} chars)")
   |> each(|g| println(g))</code></pre>
-        </div>
       </div>
-    </div>
-  </section>
-
-
-  <!-- Comparison -->
-  <section class="py-20 bg-slate-950">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">BioLang vs Python</h2>
-      <p class="text-slate-400 text-center mb-12">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table. Press Run on the BioLang side: <code>reads.fastq</code> is a small sample file on this site.</p>
-      <div class="grid md:grid-cols-2 gap-6">
+      <div data-example-body="4">
+<p class="text-slate-400 mb-4 max-w-3xl">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table. Press Run on the BioLang side: <code>reads.fastq</code> is a small sample file on this site.</p><div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
           <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
             <span class="text-sm font-medium text-slate-300">Python + BioPython + pandas</span>
@@ -956,15 +470,293 @@ print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
           </div>
         </div>
       </div>
+      </div>
+
     </div>
   </section>
+  <section id="learn" class="py-14 border-b border-slate-800/50">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold text-white mb-3">Learn, and copy what you need</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">Pick the language you already know. Every step was run, and its result is shown.</p>
+      <div class="grid md:grid-cols-2 gap-x-12 gap-y-8">
+        <div><h3 class="text-xl font-semibold text-white mb-2">Lessons on real data</h3>
+        <p class="text-slate-400 mb-4"><a href="https://learn.biolang.dev/" class="text-violet-300 hover:text-violet-200">learn.biolang.dev</a> has the tutorials, courses and notebook lessons, from RNA-seq to survival analysis. New here? Hello Genomics goes from one DNA sequence to a small report in ten short steps, no biology needed:</p>
+        <div class="flex flex-wrap gap-2"><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=javascript" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">JavaScript</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=python" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Python</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=r" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">R</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=dotnet" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">C#</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=go" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Go</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=dart" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Dart</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=c" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">C</a><a href="https://learn.biolang.dev/tutorials/hello-genomics/?language=biolang" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">BioLang</a></div>
+        <p class="text-sm text-slate-400 mt-3">For a phone app, Flutter uses the Dart package, and React Native has <a href="docs/tools/react-native.html" class="text-violet-300 hover:text-violet-200">its own guide</a>.</p></div>
+        <div><h3 class="text-xl font-semibold text-white mb-2">46 samples to copy</h3>
+        <p class="text-slate-400 mb-4"><a href="https://samples.biolang.dev/" class="text-violet-300 hover:text-violet-200">samples.biolang.dev</a> has small programs in BioLang and the SDKs, beside Biopython and Bioconductor where they can do the same. Read two languages side by side, see what they print, and download the project. Start with sequence basics:</p>
+        <div class="flex flex-wrap gap-2"><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=javascript" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">JavaScript</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=python" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Python</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=r" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">R</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=dotnet" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">C#</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=go" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Go</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=dart" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Dart</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=c" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">C</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=biolang" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">BioLang</a></div></div>
+        <div><h3 class="text-xl font-semibold text-white mb-2">278 Rosalind problems</h3>
+        <p class="text-slate-400 mb-4">The problem set used to teach bioinformatics worldwide, solved in BioLang and checked on every commit. <a href="/docs/examples/rosalind.html" class="text-violet-300 hover:text-violet-200">See what&rsquo;s covered</a>.</p>
+        </div>
+        <div><h3 class="text-xl font-semibold text-white mb-2">A free book</h3>
+        <p class="text-slate-400 mb-4"><a href="books/language/html/index.html" class="text-violet-300 hover:text-violet-200">The BioLang Language</a> is the complete reference: syntax, types, pipes, tables, streams, file I/O, bio APIs, statistics and visualization.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="what" class="py-14 border-b border-slate-800/50 bg-slate-900/30">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold text-white mb-3">What you get</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">General-purpose languages need dozens of packages stitched together to do bioinformatics. BioLang does one thing, bioinformatics scripting, and every choice in it is made for that.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-7">
+        <div><h3 class="font-semibold text-white mb-1">Types that match biology</h3><p class="text-sm text-slate-400"><code class="text-xs">dna&quot;ATCG&quot;</code>, <code class="text-xs">rna</code>, <code class="text-xs">protein</code>, <code class="text-xs">Interval</code>, <code class="text-xs">Variant</code>, <code class="text-xs">AlignedRead</code> and <code class="text-xs">Quality</code> are values with their own methods, not strings pretending to be sequences.</p></div>
+        <div><h3 class="font-semibold text-white mb-1">Pipes</h3><p class="text-sm text-slate-400"><code class="text-xs">reads |&gt; filter |&gt; map |&gt; summarize</code>: data flows left to right, as the analysis does, with no nested calls or temporary variables.</p></div>
+        <div><h3 class="font-semibold text-white mb-1">1,300+ functions, no imports</h3><p class="text-sm text-slate-400">Statistics, tables, matrices, 20+ file formats (FASTA, FASTQ, VCF, BAM, BED, GFF), 42 plot types, k-mers, alignment and motifs are there from the start.</p></div>
+        <div><h3 class="font-semibold text-white mb-1">Streaming by design</h3><p class="text-sm text-slate-400">Files of many gigabytes are read lazily, in constant memory, not loaded whole.</p></div>
+        <div><h3 class="font-semibold text-white mb-1">21 database clients</h3><p class="text-sm text-slate-400">NCBI, Ensembl, UniProt, UCSC, KEGG, STRING, PDB, Reactome, GO, COSMIC, BioMart, nf-core, BioContainers, Galaxy ToolShed, NCBI Datasets and more, in one line each.</p></div>
+        <div><h3 class="font-semibold text-white mb-1">One compiled program</h3><p class="text-sm text-slate-400">A single Rust binary: no conda, wheels or compiling. K-mer counting is 2.0x faster than BioPython; loops written in BioLang are slower than Python&rsquo;s. <a href="benchmarks.html" class="text-violet-300 hover:text-violet-200">Benchmarks</a></p></div>
+        <div><h3 class="font-semibold text-white mb-1">Safe by default</h3><p class="text-sm text-slate-400">No null pointer exceptions and no silent conversions. An error names the operation that failed.</p></div>
+        <div><h3 class="font-semibold text-white mb-1">Beside your tools</h3><p class="text-sm text-slate-400">It isn&rsquo;t here to replace them. Start here for a first result, and call it from Python or R when your analysis lives there.</p></div>
+      </div>
+      <div class="mt-8">
+      <details class="home-fold"><summary><span class="font-semibold text-white">Pipelines built in</span><span class="text-slate-400">Named stages, every core, saved results, and a trace of each step.</span></summary>
+        <div class="home-fold-body"><div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-start bg-slate-900/50 border border-slate-800 rounded-xl p-6">
+        <div>
+          <h3 class="text-lg font-semibold text-white mb-2">Pipelines built in</h3>
+          <p class="text-sm text-slate-400 mb-3">
+            Write a workflow as a <code>pipeline</code> of named stages, each using the ones before it.
+            <code>par_map</code> spreads work over every core, <code>checkpoint</code> saves a result so a rerun
+            can pick up from it, and <code>bl run --trace</code> shows each step&rsquo;s rows in, rows out and time.
+            The tools themselves can run in containers, as above.
+          </p>
+          <p class="text-sm">
+            <a href="docs/language/pipelines.html" class="text-violet-400 hover:text-violet-300">Pipelines</a>
+            &middot;
+            <a href="docs/builtins/advanced.html#par_map" class="text-violet-400 hover:text-violet-300">par_map</a>
+            &middot;
+            <a href="docs/reference/provenance.html#checkpoint" class="text-violet-400 hover:text-violet-300">checkpoint</a>
+            &middot;
+            <a href="docs/tools/cli.html" class="text-violet-400 hover:text-violet-300">bl run --trace</a>
+          </p>
+        </div>
+        <div class="min-w-0">
+<pre class="!m-0 text-sm"><code class="language-biolang"># Each stage names its result; later stages use it.
+pipeline gc_check(seqs) {
+  stage gc     -> seqs |> par_map(|s| gc_content(s))
+  stage high   -> gc |> filter(|g| g > 0.5)
+  stage report -> {total: len(seqs), high: len(high)}
+}
 
-  <!-- Benchmarks (at a glance) -->
-  <section class="py-20 bg-slate-900/30">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">Benchmarked against BioPython &amp; Bioconductor</h2>
-      <p class="text-slate-400 text-center mb-2">32 bioinformatics tasks on real-world data (NCBI, UniProt, ClinVar, ENCODE).</p>
-      <p class="text-slate-400 text-center mb-8 text-sm">Times are for the whole script, startup included, so small tasks favour BioLang and the large ones say more. BioLang is faster than Python on 27 of the 32 tasks on Linux and 19 on Windows.</p>
+println(gc_check([dna"ATGCGC", dna"ATATAT", dna"GGCCGA"]))
+# {high: 2, total: 3}</code></pre>
+<pre class="!mt-3 !mb-0 text-xs"><code class="language-text">$ bl run --trace gc.bl
+Pipe trace
+  line  stage                       in  out       time
+     3  par_map(|s| gc_content(s))   3    3       1 ms
+     4  filter(|g| g &gt; 0.5)          3    2    0.03 ms</code></pre>
+        </div>
+      </div></div>
+      </details>
+      <details class="home-fold"><summary><span class="font-semibold text-white">BioContainers tools from your program</span><span class="text-slate-400">Run samtools, bwa, fastp and thousands more in containers. Needs Docker.</span></summary>
+        <div class="home-fold-body"><div class="grid md:grid-cols-2 gap-8 items-center">
+      <div>
+        <p class="text-slate-400 mb-3">
+          Find a tool among the <a href="https://biocontainers.pro" class="text-violet-400 hover:text-violet-300">BioContainers</a>
+          images, pull the version you name, and run it on your files: samtools, seqkit, bwa, fastp and thousands more,
+          without installing them. What a tool prints comes back to the program, to read into a table or check against
+          BioLang&rsquo;s own readers.
+        </p>
+        <p class="text-slate-400 mb-4">
+          It works from BioLang and from the Python, R, .NET, Go, Dart and C packages.
+        </p>
+        <p class="text-sm border-l-4 border-amber-500 bg-amber-500/10 text-amber-100 px-4 py-3 rounded-r mb-4">
+          <strong>Docker is required.</strong> The tools run in containers on your computer, so Docker must be installed
+          and running (Podman, Singularity or Apptainer work too). They don&rsquo;t run in the browser, the Playground
+          or the JavaScript package.
+        </p>
+        <p class="text-sm">
+          <a href="https://learn.biolang.dev/tutorials/biocontainers/" class="text-violet-400 hover:text-violet-300">Tutorial: seqkit and samtools, checked against BioLang</a>
+          &middot;
+          <a href="docs/builtins/containers.html" class="text-violet-400 hover:text-violet-300">The container functions</a>
+        </p>
+      </div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800">
+          <span class="text-sm font-medium text-slate-300">BioLang</span>
+        </div>
+        <div class="p-4">
+<pre class="!m-0 text-sm"><code class="language-biolang">container_available().runtime   # "docker"
+
+let samtools = tool_pull("samtools", "1.25--h9dcdb79_0").image
+let run = container_run(samtools, "samtools flagstat data/sample.bam")
+println(run.stdout)
+
+# the same count, from BioLang's own BAM reader
+flagstat(read_bam("data/sample.bam")).mapped</code></pre>
+        </div>
+      </div>
+    </div></div>
+      </details>
+      <details class="home-fold"><summary><span class="font-semibold text-white">Who is BioLang for?</span><span class="text-slate-400">Biologists, students, researchers, and anyone tired of setup.</span></summary>
+        <div class="home-fold-body">
+      <div class="grid sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
+        <div class="flex gap-3 items-start">
+          <span class="text-2xl shrink-0">🧬</span>
+          <div>
+            <span class="text-white font-medium">Biologists</span>
+            <p class="text-sm text-slate-400 mt-0.5">Analyze sequences, variants, and expression data without learning a programming language first.</p>
+          </div>
+        </div>
+        <div class="flex gap-3 items-start">
+          <span class="text-2xl shrink-0">🎓</span>
+          <div>
+            <span class="text-white font-medium">Students</span>
+            <p class="text-sm text-slate-400 mt-0.5">The fastest on-ramp to bioinformatics. Write your first analysis in minutes, not days of environment setup.</p>
+          </div>
+        </div>
+        <div class="flex gap-3 items-start">
+          <span class="text-2xl shrink-0">⚡</span>
+          <div>
+            <span class="text-white font-medium">Researchers</span>
+            <p class="text-sm text-slate-400 mt-0.5">Quick one-off analyses without spinning up a Jupyter notebook. One command, instant results.</p>
+          </div>
+        </div>
+        <div class="flex gap-3 items-start">
+          <span class="text-2xl shrink-0">🔬</span>
+          <div>
+            <span class="text-white font-medium">Anyone tired of setup</span>
+            <p class="text-sm text-slate-400 mt-0.5">No conda environments, no dependency conflicts, no wheel compilation failures. Single binary, works everywhere.</p>
+          </div>
+        </div>
+      </div>
+      <p class="text-slate-500 text-sm mt-8 text-center max-w-2xl mx-auto">
+        BioLang isn't here to replace your existing tools. Start here for a first result, and when your analysis lives in Python or R, call BioLang from there.
+      </p>
+    </div>
+      </details>
+      </div>
+    </div>
+  </section>
+  <section id="checked" class="py-14 border-b border-slate-800/50">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold text-white mb-3">Checked and measured</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">Each claim opens to show how it is checked, and where it does not hold.</p>
+      <details class="home-fold"><summary><span class="font-semibold text-white">The same answers as BioPython and Bioconductor</span><span class="text-slate-400">359 of 359 sample runs match, in <code>bl</code> and every SDK.</span></summary>
+        <div class="home-fold-body">
+      <p class="text-slate-400  mb-2 max-w-3xl ">
+        Rosalind answers &ldquo;does this match a published answer&rdquo;. This answers the other half:
+        does it agree with the tools people already use. Each task is written three times &mdash; once in
+        BioLang, once in Python with BioPython, once in R with Bioconductor &mdash; and a comparator checks
+        the values they produce: floats to 1e-6, integers and strings exactly.
+      </p>
+      <p class="text-slate-500  mb-8 text-sm">
+        Every run records the tool versions, the data source, the tolerance, and a SHA-256 over each side&rsquo;s
+        output, so &ldquo;identical&rdquo; is something you can check rather than something we assert.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <a href="/docs/examples/equivalents.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">94</div>
+          <div class="text-sm text-slate-300 mt-1">One-liners</div>
+          <div class="text-xs text-slate-500">side by side, tabbed</div>
+        </a>
+        <a href="https://github.com/oriclabs/biolang/tree/main/benchmarks/correctness" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">14</div>
+          <div class="text-sm text-slate-300 mt-1">Tasks, generated data</div>
+          <div class="text-xs text-slate-500">12 also against R</div>
+        </a>
+        <a href="https://github.com/oriclabs/biolang/tree/main/benchmarks/correctness/real_world" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">9</div>
+          <div class="text-sm text-slate-300 mt-1">Tasks, real data</div>
+          <div class="text-xs text-slate-500">E. coli, yeast, ClinVar</div>
+        </a>
+        <!-- validation:start (generated by scripts/generate-validation-report.mjs) -->
+        <a href="/docs/examples/sdk-validation.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">45</div>
+          <div class="text-sm text-slate-300 mt-1">Samples, bl and every SDK</div>
+          <div class="text-xs text-slate-500">359 of 359 runs match</div>
+        </a>
+        <!-- validation:end -->
+      </div>
+
+      <p class="">
+        <a href="/docs/examples/equivalents.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-medium transition-colors">Compare BioLang, Python and R &rarr;</a>
+      </p>
+      <p class="text-slate-500 text-xs  mt-6 max-w-3xl ">
+        Agreement is strong evidence, not proof: it adopts BioPython&rsquo;s and Bioconductor&rsquo;s conventions as the
+        reference, and a shared misreading of a file format would be invisible to it. Where the languages genuinely
+        disagree &mdash; BioLang rounds halves away from zero, Python and R round to even &mdash; that is
+        <a href="/docs/examples/equivalents.html#conventions" class="text-violet-400 hover:text-violet-300">recorded rather than hidden</a>.
+      </p>
+    </div>
+      </details>
+      <details class="home-fold"><summary><span class="font-semibold text-white">Rosalind problems</span><span class="text-slate-400">278 problems run in CI, and 276 answers are checked.</span></summary>
+        <div class="home-fold-body">
+      <p class="text-slate-400  mb-2 max-w-3xl ">
+        <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">Rosalind</a> is the bioinformatics
+        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark:
+        276 solutions carry a test of their answer, and CI runs every one of the 278 on each commit.
+      </p>
+      <p class="text-slate-500  mb-8 text-sm">277 are solved. One, MEME, is partial, and its test checks its own result rather than Rosalind&rsquo;s. GBK and FRMT read live NCBI records that change, so they have no fixed answer to assert; CI checks that they run.</p>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <a href="/docs/examples/rosalind-armory.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">15 problems</div>
+          <div class="text-sm text-slate-300 mt-1">Armory</div>
+          <div class="text-xs text-slate-500">14 solved, 1 partial</div>
+        </a>
+        <a href="/docs/examples/rosalind-algorithmic-heights.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">34 problems</div>
+          <div class="text-sm text-slate-300 mt-1">Algorithmic Heights</div>
+          <div class="text-xs text-slate-500">34 solved</div>
+        </a>
+        <a href="/docs/examples/rosalind-stronghold.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">105 problems</div>
+          <div class="text-sm text-slate-300 mt-1">Stronghold</div>
+          <div class="text-xs text-slate-500">105 solved</div>
+        </a>
+        <a href="/docs/examples/rosalind-textbook.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
+          <div class="text-2xl font-bold text-green-400">124 problems</div>
+          <div class="text-sm text-slate-300 mt-1">Textbook Track</div>
+          <div class="text-xs text-slate-500">124 solved</div>
+        </a>
+      </div>
+
+      <p class="">
+        <a href="/docs/examples/rosalind.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
+      </p>
+      <p class="text-slate-500 text-xs  mt-6">
+        The solutions are kept in a private repository and run in public CI rather than published here &mdash;
+        <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">rosalind.info</a> asks that
+        solutions not be posted outside their site. <a href="/docs/examples/rosalind.html" class="text-violet-400 hover:text-violet-300">Why, and how to ask for one</a>.
+        The problems and their answers are theirs; each entry links to the original.
+      </p>
+    </div>
+      </details>
+      <details class="home-fold"><summary><span class="font-semibold text-white">Statistics against NIST, and file readers</span><span class="text-slate-400">56 of the 58 NIST reference datasets, and the awkward cases of each file format.</span></summary>
+        <div class="home-fold-body"><div class="grid md:grid-cols-2 gap-8">
+      <div>
+        <h2 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h2>
+        <p class="text-slate-400 mb-3">
+          <code>mean</code>, <code>stdev</code>, <code>anova</code>, <code>lm</code> and <code>nls</code> are compared on
+          every commit with the certified values of 56 of the 58
+          <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>.
+        </p>
+        <p class="text-slate-500 text-sm">
+          Agreement is 12 or more digits on the ordinary datasets, 6.6 to 11 on the nonlinear fits, and falls to 2.5
+          on the three NIST built to break double-precision arithmetic.
+          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">Every dataset and the accuracy it is held to</a>.
+        </p>
+      </div>
+      <div>
+        <h2 class="text-2xl font-bold text-white mb-3">File readers tested on the awkward cases</h2>
+        <p class="text-slate-400 mb-3">
+          The SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ readers are run on every commit against corner cases taken from
+          the format specifications: multi-member gzip, every CIGAR operation, a FASTA section inside a GFF3 file,
+          <code>@</code> and <code>+</code> inside FASTQ quality strings.
+        </p>
+        <p class="text-slate-500 text-sm">
+          These are our tests of the specifications, not a certification by anyone else.
+          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#bio-format-and-interval-conformance-hts-specs--bedtools" class="text-violet-400 hover:text-violet-300">What is covered</a>.
+        </p>
+      </div>
+    </div></div>
+      </details>
+      <details class="home-fold"><summary><span class="font-semibold text-white">Speed</span><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux, 19 on Windows.</span></summary>
+        <div class="home-fold-body">
+      <p class="text-slate-400  mb-2">32 bioinformatics tasks on real-world data (NCBI, UniProt, ClinVar, ENCODE).</p>
+      <p class="text-slate-400  mb-8 text-sm">Times are for the whole script, startup included, so small tasks favour BioLang and the large ones say more. BioLang is faster than Python on 27 of the 32 tasks on Linux and 19 on Windows.</p>
 
       <!-- Top wins highlight cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -1019,192 +811,32 @@ print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
         </a>
       </div>
     </div>
-  </section>
+      </details>
 
-  <!-- Stats Bar -->
-  <section class="py-12 border-y border-slate-800 bg-slate-900/20">
-    <div class="max-w-4xl mx-auto px-6 flex flex-wrap justify-center gap-8 md:gap-16 text-center">
-      <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">1,300+</div>
-        <div class="text-sm text-slate-500 mt-1">Built-in Functions</div>
-      </div>
-      <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">21</div>
-        <div class="text-sm text-slate-500 mt-1">Bio API Clients</div>
-      </div>
-      <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">20+</div>
-        <div class="text-sm text-slate-500 mt-1">File Formats</div>
-      </div>
-      <div>
-        <div class="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">42</div>
-        <div class="text-sm text-slate-500 mt-1">Plot Types</div>
-      </div>
-      <div>
-        <div class="text-3xl font-bold text-orange-400">Rust</div>
-        <div class="text-sm text-slate-500 mt-1">Pure Performance</div>
+    </div>
+  </section>
+  <section id="apps" class="py-14 border-b border-slate-800/50 bg-slate-900/30">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold text-white mb-3">Apps in your browser</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">They run on your computer through WebAssembly, and can be installed to work offline. The <a href="https://registry.biolang.dev/" class="text-violet-300 hover:text-violet-200">registry</a> has packages and datasets for them.</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-7">
+        <div><h3 class="text-lg font-semibold text-white mb-1">Playground</h3><p class="text-sm text-slate-400 mb-2">Write and run code, with charts in the result.</p><p class="home-links text-sm font-semibold"><a href="playground.html" class="text-violet-300 hover:text-violet-200">Open</a> <a href="docs/tools/playground.html" class="text-violet-300 hover:text-violet-200">Help</a></p></div>
+        <div><h3 class="text-lg font-semibold text-white mb-1">Notebook</h3><p class="text-sm text-slate-400 mb-2">Edit and run <code>.bln</code> files: text, code, data, tables and plots. A later cell runs the earlier code it needs.</p><p class="home-links text-sm font-semibold"><a href="notebook/" class="text-violet-300 hover:text-violet-200">Open</a> <a href="docs/tools/notebook.html" class="text-violet-300 hover:text-violet-200">Help</a></p></div>
+        <div><h3 class="text-lg font-semibold text-white mb-1">Workbench</h3><p class="text-sm text-slate-400 mb-2">Editor, file tree, console and plots, with the example packs and their data. Also a desktop app, built from source for now, with your own files, the <code>bl</code> CLI, SSH, and databases that refuse web pages.</p><p class="home-links text-sm font-semibold"><a href="/workbench/" class="text-violet-300 hover:text-violet-200">Open</a></p></div>
+        <div><h3 class="text-lg font-semibold text-white mb-1">BioPeek</h3><p class="text-sm text-slate-400 mb-2">Drop in FASTA, FASTQ, VCF, BED, GFF or CSV for statistics (N50, GC%, Q30, Ti/Tv), sortable tables, filters and export. Your data stays on your machine.</p><p class="home-links text-sm font-semibold"><a href="https://peek.biolang.dev/" class="text-violet-300 hover:text-violet-200">Open</a> <a href="https://chromewebstore.google.com/detail/biopeek/dpeahehokmlmjabfladeafoidnfaodai" class="text-violet-300 hover:text-violet-200">Chrome</a> <a href="https://addons.mozilla.org/addon/biopeek" class="text-violet-300 hover:text-violet-200">Firefox</a> <a href="docs/tools/viewer-help.html" class="text-violet-300 hover:text-violet-200">Help</a></p></div>
+        <div><h3 class="text-lg font-semibold text-white mb-1">BioGist</h3><p class="text-sm text-slate-400 mb-2">Finds the genes, variants, accessions and species on any web page, with details from NCBI, UniProt, gnomAD and ClinVar.</p><p class="home-links text-sm font-semibold"><a href="https://gist.biolang.dev/" class="text-violet-300 hover:text-violet-200">Open</a> <a href="https://chromewebstore.google.com/detail/biogist/degdkeiicghnkmgocjkpafjijacgeomd" class="text-violet-300 hover:text-violet-200">Chrome</a> <a href="https://addons.mozilla.org/addon/biogist" class="text-violet-300 hover:text-violet-200">Firefox</a> <a href="extension/biogist/shared/help.html" class="text-violet-300 hover:text-violet-200">Help</a></p></div>
+        <div><h3 class="text-lg font-semibold text-white mb-1">BioKhoj</h3><p class="text-sm text-slate-400 mb-2">Watches genes, drugs and variants across PubMed and bioRxiv, ranks the new papers, and sends a weekly digest.</p><p class="home-links text-sm font-semibold"><a href="https://khoj.biolang.dev/" class="text-violet-300 hover:text-violet-200">Open</a> <a href="https://chromewebstore.google.com/detail/biokhoj/joabebeooikdbjnheamlbcnjlodoaflb" class="text-violet-300 hover:text-violet-200">Chrome</a> <a href="https://addons.mozilla.org/addon/biokhoj" class="text-violet-300 hover:text-violet-200">Firefox</a> <a href="https://khoj.biolang.dev/help" class="text-violet-300 hover:text-violet-200">Help</a></p></div>
       </div>
     </div>
   </section>
 
-  <!-- Browser Tools -->
-  <section class="py-16 bg-gradient-to-b from-slate-900 to-slate-950">
-    <div class="max-w-5xl mx-auto px-6">
-      <div class="text-center mb-10">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-medium mb-4">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-          Browser Tools &mdash; Installable PWAs
-        </div>
-        <h2 class="text-3xl font-bold text-white mb-3">Everything runs in your browser</h2>
-        <p class="text-slate-400 max-w-2xl mx-auto">No installation, no server, no uploads. BioLang compiles to WebAssembly so you can analyze bioinformatics data entirely client-side. All tools work offline as installable PWAs.</p>
-      </div>
-
-      <div class="grid md:grid-cols-2 gap-5">
-        <!-- Playground -->
-        <div class="bg-slate-800/30 border border-slate-700/50 rounded-xl p-6 flex flex-col">
-          <div class="flex items-center gap-3 mb-3">
-            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-500/15 text-emerald-400 text-xl shrink-0">&#9654;</span>
-            <div>
-              <h3 class="text-lg font-bold text-emerald-400">Playground</h3>
-              <span class="text-xs text-slate-500">Run code instantly</span>
-            </div>
-          </div>
-          <p class="text-sm text-slate-400 mb-4 flex-1">Write and execute BioLang code blocks with persistent state, inline SVG charts, and syntax highlighting. Great for experimenting and learning.</p>
-          <div class="flex items-center gap-3">
-            <a href="playground.html" class="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition-colors">Open &rarr;</a>
-            <a href="docs/tools/playground.html" class="text-xs text-slate-500 hover:text-slate-400 transition-colors">Help</a>
-          </div>
-        </div>
-
-        <!-- Notebook -->
-        <div class="bg-slate-800/30 border border-slate-700/50 rounded-xl p-6 flex flex-col">
-          <div class="flex items-center gap-3 mb-3">
-            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-violet-500/15 text-violet-400 text-sm font-mono shrink-0">{ }</span>
-            <div>
-              <h3 class="text-lg font-bold text-violet-400">Notebook</h3>
-              <span class="text-xs text-slate-500">Edit and run .bln files</span>
-            </div>
-          </div>
-          <p class="text-sm text-slate-400 mb-4 flex-1">Open local or public notebooks, edit Markdown and code cells, attach data, and render tables and plots. Later cells automatically run required earlier code.</p>
-          <div class="flex items-center gap-3">
-            <a href="notebook/" class="text-sm font-medium text-violet-400 hover:text-violet-300 transition-colors">Open &rarr;</a>
-            <a href="docs/tools/notebook.html" class="text-xs text-slate-500 hover:text-slate-400 transition-colors">Help</a>
-          </div>
-        </div>
-
-        <!-- BioPeek -->
-        <div class="bg-slate-800/30 border border-slate-700/50 rounded-xl p-6 flex flex-col">
-          <div class="flex items-center gap-3 mb-3">
-            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-cyan-500/15 text-cyan-400 text-xl shrink-0">&#128269;</span>
-            <div>
-              <h3 class="text-lg font-bold text-cyan-400">BioPeek</h3>
-              <span class="text-xs text-slate-500">Inspect bio files</span>
-            </div>
-          </div>
-          <p class="text-sm text-slate-400 mb-4 flex-1">Drop FASTA, FASTQ, VCF, BED, GFF, CSV files for instant parsing, statistics (N50, GC%, Q30, Ti/Tv), sortable tables, column filters, multi-format export, URL loading, and BioLang analysis. Data never leaves your machine.</p>
-          <div class="flex items-center gap-3">
-            <a href="https://peek.biolang.dev/" class="text-sm font-medium text-cyan-400 hover:text-cyan-300 transition-colors">Open &rarr;</a>
-            <a href="https://chromewebstore.google.com/detail/biopeek/dpeahehokmlmjabfladeafoidnfaodai" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-cyan-400 transition-colors">Chrome</a>
-            <a href="https://addons.mozilla.org/addon/biopeek" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-cyan-400 transition-colors">Firefox</a>
-            <a href="docs/tools/viewer-help.html" class="text-xs text-slate-500 hover:text-slate-400 transition-colors">Help</a>
-          </div>
-        </div>
-
-        <!-- BioGist -->
-        <div class="bg-slate-800/30 border border-slate-700/50 rounded-xl p-6 flex flex-col">
-          <div class="flex items-center gap-3 mb-3">
-            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-500/15 text-teal-400 text-xl shrink-0">&#128270;</span>
-            <div>
-              <h3 class="text-lg font-bold text-teal-400">BioGist</h3>
-              <span class="text-xs text-slate-500">Gene intelligence sidebar</span>
-            </div>
-          </div>
-          <p class="text-sm text-slate-400 mb-4 flex-1">Auto-detects genes, variants, accessions, and species on any webpage. Click any entity for instant details from NCBI, UniProt, gnomAD, and ClinVar. Chrome sidebar extension + PWA.</p>
-          <div class="flex items-center gap-3">
-            <a href="https://gist.biolang.dev/" class="text-sm font-medium text-teal-400 hover:text-teal-300 transition-colors">Try PWA &rarr;</a>
-            <a href="https://chromewebstore.google.com/detail/biogist/degdkeiicghnkmgocjkpafjijacgeomd" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-teal-400 transition-colors">Chrome</a>
-            <a href="https://addons.mozilla.org/addon/biogist" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-teal-400 transition-colors">Firefox</a>
-            <a href="extension/biogist/shared/help.html" class="text-xs text-slate-500 hover:text-slate-400 transition-colors">Help</a>
-          </div>
-        </div>
-
-        <!-- BioKhoj -->
-        <div class="bg-slate-800/30 border border-slate-700/50 rounded-xl p-6 flex flex-col">
-          <div class="flex items-center gap-3 mb-3">
-            <span class="flex items-center justify-center w-10 h-10 rounded-lg bg-yellow-500/15 text-yellow-400 text-xl shrink-0">&#128300;</span>
-            <div>
-              <h3 class="text-lg font-bold text-yellow-400">BioKhoj</h3>
-              <span class="text-xs text-slate-500">Research radar</span>
-            </div>
-          </div>
-          <p class="text-sm text-slate-400 mb-4 flex-1">Personal literature monitor. Watch genes, drugs, and variants across PubMed and bioRxiv. Signal scoring ranks papers by relevance. Background checks, co-mention detection, and weekly digest. Chrome sidebar extension + PWA.</p>
-          <div class="flex items-center gap-3">
-            <a href="https://khoj.biolang.dev/" class="text-sm font-medium text-yellow-400 hover:text-yellow-300 transition-colors">Open PWA &rarr;</a>
-            <a href="https://chromewebstore.google.com/detail/biokhoj/joabebeooikdbjnheamlbcnjlodoaflb" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-yellow-400 transition-colors">Chrome</a>
-            <a href="https://addons.mozilla.org/addon/biokhoj" target="_blank" rel="noopener" class="text-xs text-slate-500 hover:text-yellow-400 transition-colors">Firefox</a>
-            <a href="https://khoj.biolang.dev/help" class="text-xs text-slate-500 hover:text-slate-400 transition-colors">Help</a>
-          </div>
-        </div>
-      </div>
+  <div class="max-w-4xl mx-auto px-6 pt-6 pb-2">
+    <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 text-sm text-amber-200">
+      <strong>Early Preview:</strong> BioLang is a new experimental language under active development. While we strive for stability, you may encounter rough edges. If you find issues, please <a href="https://github.com/oriclabs/biolang/issues" class="text-amber-400 underline hover:text-amber-300">report them on GitHub</a> &mdash; your feedback shapes the language.
     </div>
-  </section>
-
-  <!-- Books -->
-  <section class="py-16 bg-slate-950 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <div class="text-center mb-10">
-        <h2 class="text-3xl font-bold text-white mb-3">Free BioLang books</h2>
-        <p class="text-slate-400">A complete reference for the language, free to read online.</p>
-      </div>
-      <div class="grid max-w-2xl mx-auto gap-5">
-        <a href="books/language/html/index.html" class="group bg-slate-800/30 border border-violet-500/20 hover:border-violet-400/40 rounded-xl p-6 transition-all">
-          <div class="text-xs font-semibold text-violet-400 uppercase tracking-wider mb-2">Reference</div>
-          <h3 class="text-lg font-bold text-white group-hover:text-violet-300 transition-colors mb-2">The BioLang Language</h3>
-          <p class="text-sm text-slate-400">Comprehensive reference for every language feature: syntax, types, pipes, tables, streams, file I/O, bio APIs, statistics, and visualization.</p>
-        </a>
-        </div>
-    </div>
-  </section>
-
-  <!-- Workbench -->
-  <section class="py-20 border-b border-slate-800/50">
-    <div class="max-w-5xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white text-center mb-4">A workbench, not just a playground</h2>
-      <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
-        Editor, file tree, console, and plots &mdash; the same interpreter as the CLI, compiled to
-        WebAssembly. Open it in a browser with nothing installed, or build the desktop app from
-        source when you need the things a browser cannot do.
-      </p>
-
-      <div class="grid md:grid-cols-2 gap-5 mb-8">
-        <div class="bg-slate-800/30 border border-violet-500/20 rounded-xl p-6">
-          <div class="text-xs font-semibold text-violet-400 uppercase tracking-wider mb-2">In the browser</div>
-          <h3 class="text-lg font-bold text-white mb-2">Nothing to install</h3>
-          <p class="text-sm text-slate-400">
-            Write and run BioLang in a tab. Every example pack installs into the workspace on a
-            single link, with the sample data the documentation reads. Work is kept locally between
-            visits.
-          </p>
-        </div>
-        <div class="bg-slate-800/30 border border-cyan-500/20 rounded-xl p-6">
-          <div class="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-2">On the desktop</div>
-          <h3 class="text-lg font-bold text-white mb-2">Real files, real tools</h3>
-          <p class="text-sm text-slate-400">
-            The same workbench as a native app: your own filesystem, the <code class="text-violet-300">bl</code>
-            CLI, remote execution over SSH, and the few databases that refuse web pages, such as KEGG
-            and BioMart. Built from source for now.
-          </p>
-        </div>
-      </div>
-
-      <p class="text-center">
-        <a href="/workbench/" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">Open the workbench</a>
-      </p>
-    </div>
-  </section>
-
+  </div>
   <!-- Install -->
-  <section class="py-20 bg-slate-950">
+  <section id="start" class="py-20 bg-slate-950">
     <div class="max-w-2xl mx-auto px-6 text-center">
       <h2 class="text-3xl font-bold text-white mb-4">Get started in seconds</h2>
       <p class="text-slate-400 mb-8">Single binary, no runtime dependencies.</p>
@@ -1241,5 +873,17 @@ print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
   <script src="js/copy-code.js"></script>
   <script src="js/code-tabs.js"></script>
   <script src="js/playground.js"></script>
+  <script>
+    // One example at a time; without JavaScript all of them show.
+    (function () {
+      var buttons = document.querySelectorAll('.home-pick button'), bodies = document.querySelectorAll('[data-example-body]');
+      function pick(id) {
+        buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.example === id)); });
+        bodies.forEach(function (b) { b.hidden = b.dataset.exampleBody !== id; });
+      }
+      buttons.forEach(function (b) { b.addEventListener('click', function () { pick(b.dataset.example); }); });
+      pick('0');
+    })();
+  </script>
 </body>
 </html>
