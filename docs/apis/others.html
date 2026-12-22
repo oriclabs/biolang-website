@@ -163,18 +163,22 @@ ids |> take(5) |> each(|id| {
 })</code></pre>
 
         <h2>Reactome (Pathway Database)</h2>
-        <p>
-          Search Reactome with <code>reactome_search</code> and find pathways for a gene
-          with <code>reactome_pathways</code>. <code>reactome_search(query)</code> returns a
+        <p>Search Reactome with <code>reactome_search</code> and find pathways for a gene
+          with <code>reactome_pathways</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>reactome_search(query)</code> returns a
           List of Records <code>{id, name, schema_class, species}</code>; the hits are of
           every kind (<code>schema_class</code> is Pathway, Reaction, Protein, Complex and
-          so on) and from every species. <code>reactome_pathways(gene, [species])</code>
+          so on) and from every species.</li>
+          <li><code>reactome_pathways(gene, [species])</code>
           returns <code>{id, name, species}</code> for pathways only; the species defaults
-          to <code>"Homo sapiens"</code>. <code>reactome_pathways</code> asks Reactome's mapping service for every pathway
+          to <code>"Homo sapiens"</code>.</li>
+          <li><code>reactome_pathways</code> asks Reactome's mapping service for every pathway
           of the gene (a symbol or UniProt accession, or an Ensembl gene ID); a gene with no
-          pathways gives an empty list. <code>reactome_search</code> returns the first
-          page of hits only.
-        </p>
+          pathways gives an empty list.</li>
+          <li><code>reactome_search</code> returns the first
+          page of hits only.</li>
+        </ul>
         <pre><code class="language-biolang"># Search Reactome for DNA repair pathways
 let results = reactome_search("DNA repair")
 results
@@ -193,18 +197,19 @@ genes |> each(|g| {
 })</code></pre>
 
         <h2>Gene Ontology (GO)</h2>
-        <p>
-          Look up GO terms, retrieve annotations, and navigate
-          the ontology hierarchy through QuickGO. Functions include:
+        <p>Look up GO terms, retrieve annotations, and navigate
+          the ontology hierarchy through QuickGO.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Functions include:
           <code>go_term</code>, <code>go_annotations</code>,
           <code>go_children</code>, <code>go_parents</code>,
-          <code>go_ancestors</code>, and <code>go_descendants</code>.
-          <code>go_annotations(gene, [limit])</code> takes a gene product ID such as a UniProt
+          <code>go_ancestors</code>, and <code>go_descendants</code>.</li>
+          <li><code>go_annotations(gene, [limit])</code> takes a gene product ID such as a UniProt
           accession (<code>"P04637"</code>) or a human gene symbol, which is first looked up as
           the reviewed human UniProt entry with that gene name; it returns up to
           <code>limit</code> annotations (default 25), each
-          <code>{go_id, go_name, aspect, evidence, gene_product_id}</code>.
-        </p>
+          <code>{go_id, go_name, aspect, evidence, gene_product_id}</code>.</li>
+        </ul>
         <pre><code class="language-biolang"># Look up a GO term by ID
 let term = go_term("GO:0006915")       # Apoptotic process
 println(term.name)                    # => apoptotic process
@@ -230,14 +235,14 @@ println(children |> len(), "child terms")
 children |> each(|c| println(c.id, c.name))</code></pre>
 
         <h2>COSMIC (Catalogue of Somatic Mutations in Cancer)</h2>
-        <p>
-          <code>cosmic_gene(gene)</code> queries somatic mutation data for a gene and returns
-          a List of Records <code>{id, gene, cds, aa, primary_site, mutation_type, count}</code>.
-          It needs the <code>COSMIC_API_KEY</code> environment variable; without it the call
-          fails with <code>auth error: COSMIC_API_KEY environment variable not set</code>.
-          The example below has not been run against the live service for this page, because
-          that requires a key.
-        </p>
+        <p><code>cosmic_gene(gene)</code> queries somatic mutation data for a gene and returns
+          a List of Records <code>{id, gene, cds, aa, primary_site, mutation_type, count}</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>It needs the <code>COSMIC_API_KEY</code> environment variable; without it the call
+          fails with <code>auth error: COSMIC_API_KEY environment variable not set</code>.</li>
+          <li>The example below has not been run against the live service for this page, because
+          that requires a key.</li>
+        </ul>
         <pre><code class="language-biolang"># Query mutations in a gene
 let mutations = cosmic_gene("TP53")
 mutations |> map(|m| {
@@ -260,14 +265,17 @@ let egfr = cosmic_gene("EGFR")
 println(f"EGFR: {egfr |> len()} mutations found")</code></pre>
 
         <h2>BioMart (Ensembl BioMart)</h2>
-        <p>
-          Bulk data retrieval from Ensembl BioMart via <code>biomart_query</code>.
-          Takes three positional arguments: dataset, attributes (a list of names), and
-          filters (a list of <code>[name, value]</code> pairs, both strings). It returns a
-          List of rows. Each row is a List of Str values in the order the attributes were
-          asked for; there is no header row and numbers are not converted. Build records
-          from the rows when you want a table.
-        </p>
+        <p>Bulk data retrieval from Ensembl BioMart via <code>biomart_query</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Takes three positional arguments: dataset, attributes (a list of names), and
+          filters (a list of <code>[name, value]</code> pairs, both strings).</li>
+          <li>It returns a
+          List of rows.</li>
+          <li>Each row is a List of Str values in the order the attributes were
+          asked for; there is no header row and numbers are not converted.</li>
+          <li>Build records
+          from the rows when you want a table.</li>
+        </ul>
         <pre><code class="language-biolang"># Query gene attributes in a genomic region
 # Filters are [name, value] pairs; several values go in one comma-separated string
 let genes = biomart_query(

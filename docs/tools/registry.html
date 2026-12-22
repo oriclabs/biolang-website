@@ -85,13 +85,15 @@ bl data path oriclabs/nhanes-bdsr-teaching</code></pre>
         </p>
 
         <h2>Trust</h2>
-        <p>
-          Every entry carries the manifest URL and its <code>manifestSha256</code>, so a client can
-          check that the thing it fetched is the thing the registry described. Verified entries must
+        <p>Every entry carries the manifest URL and its <code>manifestSha256</code>, so a client can
+          check that the thing it fetched is the thing the registry described.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Verified entries must
           point at an immutable tag or commit &mdash; never <code>main</code>, <code>master</code> or
-          <code>latest</code>. Preview entries may track a moving branch while content is being
-          prepared, and clients are required to label them as such.
-        </p>
+          <code>latest</code>.</li>
+          <li>Preview entries may track a moving branch while content is being
+          prepared, and clients are required to label them as such.</li>
+        </ul>
         <p>
           Provider manifests are declarative. They select an adapter that is already compiled into the
           client; they cannot carry shell commands, JavaScript, URL templates that execute as code, or

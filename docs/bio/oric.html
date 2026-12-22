@@ -23,24 +23,28 @@
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>Origin of Replication (<code>oric</code> package)</h1>
-        <p>
-          The <code>oric</code> package (version 0.1.0) looks for a candidate bacterial origin of
+        <p>The <code>oric</code> package (version 0.1.0) looks for a candidate bacterial origin of
           replication (oriC) from two signals: the <strong>cumulative GC skew</strong>, which changes
           direction at the origin and at the terminus of a circular chromosome, and
-          <strong>DnaA boxes</strong>, the 9-base sites the DnaA initiator protein binds. It adds the
-          AT content of the candidate region and gives a confidence score from 0 to 5. It is a
-          candidate finder written in BioLang on top of core builtins, not a definitive origin caller.
-        </p>
+          <strong>DnaA boxes</strong>, the 9-base sites the DnaA initiator protein binds.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>It adds the
+          AT content of the candidate region and gives a confidence score from 0 to 5.</li>
+          <li>It is a
+          candidate finder written in BioLang on top of core builtins, not a definitive origin caller.</li>
+        </ul>
 
         <h2>Installation</h2>
-        <p>
-          <code>oric</code> is one of the packages in the <code>packages</code> folder of the BioLang
-          repository. The release archives ship that folder beside <code>bl</code>, so with a release
-          install the import below works without installing anything. When running a <code>bl</code>
+        <p><code>oric</code> is one of the packages in the <code>packages</code> folder of the BioLang
+          repository.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The release archives ship that folder beside <code>bl</code>, so with a release
+          install the import below works without installing anything.</li>
+          <li>When running a <code>bl</code>
           built from source, run from inside a checkout (any <code>packages/</code> directory at or
           above the script or the working directory is searched) or add that <code>packages</code>
-          folder to <code>BIOLANG_PATH</code>.
-        </p>
+          folder to <code>BIOLANG_PATH</code>.</li>
+        </ul>
 
         <h2>Import</h2>
         <pre><code class="language-biolang">import "oric" as oric</code></pre>

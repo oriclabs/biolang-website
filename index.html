@@ -245,9 +245,7 @@ report</code></pre>
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
-        You don&rsquo;t have to leave the language you already work in. Call BioLang&rsquo;s functions
-        like any others, and get ordinary values back: a pandas data frame in Python, a data frame in R.
-        Python and R below, each beside the same analysis written with the usual packages, then the same thing from JavaScript, C#, Go, Dart and C; every SDK, React Native, F#, Flutter and WebAssembly too, in the table after.
+        Call BioLang&rsquo;s functions from Python, R, JavaScript, C#, Go, Dart or C, and get ordinary values back, such as a data frame.
       </p>
       <div class="grid md:grid-cols-2 gap-6">
         <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
@@ -705,7 +703,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
             <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
           </div>
           <h3 class="text-lg font-semibold text-white mb-2">Rust Performance</h3>
-          <p class="text-sm text-slate-400">Native Rust I/O via noodles, and sequence work that runs in compiled code rather than a loop: on whole scripts <strong class="text-slate-200">2.3x</strong> faster than BioPython on GC content across 51&nbsp;MB and <strong class="text-slate-200">2.0x</strong> on k-mer counting, and per operation <strong class="text-slate-200">4.1x</strong> faster at translation. It loses elsewhere &mdash; per operation, reverse complement is 3.7x slower than BioPython, k-mer counting <strong class="text-slate-200">2.8x slower</strong> than a Python dict, and an interpreted loop 9.4x slower than CPython; on Windows, small whole-script tasks lose to process startup. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
+          <p class="text-sm text-slate-400">Files are read and sequences processed in compiled Rust. Whole scripts run <strong class="text-slate-200">2.0x</strong> faster than BioPython on k-mer counting; loops written in BioLang are slower than Python&rsquo;s. <a href="benchmarks.html" class="text-violet-400 hover:text-violet-300">See benchmarks &rarr;</a></p>
         </div>
       </div>
       <!-- Pipelines: the workflow features of the language, checked on 1.9.1 -->
@@ -974,7 +972,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
     <div class="max-w-5xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Benchmarked against BioPython &amp; Bioconductor</h2>
       <p class="text-slate-400 text-center mb-2">32 bioinformatics tasks on real-world data (NCBI, UniProt, ClinVar, ENCODE).</p>
-      <p class="text-slate-400 text-center mb-8 text-sm">These are <strong class="text-slate-300">whole-script times</strong>: interpreter startup and library imports included, which is what a one-off analysis actually costs. That framing flatters BioLang on small inputs, so read the large ones. Parsing a 30&nbsp;kB FASTA comes out 26.9&times; faster (0.008s against 0.215s), which is mostly Python&rsquo;s startup; counting k-mers across 51&nbsp;MB of chr22 comes out <strong class="text-slate-300">2.0&times;</strong>, and that is the figure that reflects the work rather than the launch. Measured 17 December 2026 with BioLang&nbsp;1.9.1 on GitHub-hosted runners (AMD EPYC 7763, 4 vCPU). The leads are smaller than in the August set, which ran bl&nbsp;1.0 and 1.1 on a desktop i9-12900K and is not like-for-like.</p>
+      <p class="text-slate-400 text-center mb-8 text-sm">Times are for the whole script, startup included, so small tasks favour BioLang and the large ones say more. BioLang is faster than Python on 27 of the 32 tasks on Linux and 19 on Windows.</p>
 
       <!-- Top wins highlight cards -->
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
@@ -1020,9 +1018,7 @@ print(pd.DataFrame(rows).describe())</code></pre>
         </table>
       </div>
 
-      <p class="text-slate-500 text-xs mb-6">Linux, GitHub-hosted ubuntu-24.04 runner &mdash; AMD EPYC 7763, 4 vCPU, 15 GB RAM; Python 3.12, Biopython 1.88, R 4.6.2, Bioconductor 3.24; best of 3. BioLang is faster than Python on 27 of the 32 tasks here; Python wins GFF3, VCF and ClinVar parsing, where its C extensions dominate. On the Windows runner BioLang wins 19 of 32: each <code>bl</code> process takes about 90&nbsp;ms to start there (about 8&nbsp;ms on Linux), so it loses every task Python finishes in under 100&nbsp;ms. K-mer counting uses canonical (strand-agnostic) 21-mers &mdash; BioLang does strictly more work.</p>
-
-      <p class="text-slate-500 text-xs mb-6">Take the startup out and the picture changes, so here it is too. Timed per operation on a 1&nbsp;Mb genome (median of 10, in bench/Dockerfile on a GitHub-hosted Linux runner with an Intel Xeon 6973P-C), every implementation checked to return the same answer before any timing is believed. BioLang is fastest in 3 of the 12 workloads: translation <strong class="text-slate-400">4.1&times; faster</strong> than BioPython, reversal distance 1.2&times; faster than a pure-Python search, and GC content level with BioPython (12.9 against 13.1&nbsp;ms). Viterbi decoding is 3.9&times; faster than pure Python but 6.2&times; slower than hmmlearn. It loses wherever the work happens in interpreted BioLang: k-mer counting <strong class="text-slate-400">2.8&times; slower</strong> than a Python dict, a plain loop <strong class="text-slate-400">9.4&times; slower</strong> than CPython. Reading the 1&nbsp;Mb FASTA is most of BioLang&rsquo;s time in the sequence workloads (11 to 13&nbsp;ms each, whatever follows), so reverse complement is 3.7&times; behind BioPython and FASTA parsing 3.7&times;; against C it is 5.0&times; behind <a href="https://github.com/Martinsos/edlib" class="text-violet-400 hover:text-violet-300">edlib</a> on edit distance and 5.3&times; behind pydivsufsort on suffix arrays. BioLang&rsquo;s own clock includes runtime setup, so an empty script&rsquo;s median (0.9&nbsp;ms) is subtracted from every BioLang time; the raw figures are in results-container.json. The harness is <a href="https://github.com/oriclabs/biolang/blob/main/bench/harness.py" class="text-violet-400 hover:text-violet-300">bench/harness.py</a>, and <a href="https://github.com/oriclabs/biolang/blob/main/bench/Dockerfile" class="text-violet-400 hover:text-violet-300">bench/Dockerfile</a> pins all three toolchains so you can reproduce it.</p>
+      <p class="text-slate-500 text-xs mb-6">Linux, BioLang 1.9.1, December 2026. Without startup, operation by operation, BioLang is fastest in 3 of 12 workloads, and a loop written in BioLang is 9.4&times; slower than CPython. <a href="benchmarks.html#per-operation" class="text-violet-400 hover:text-violet-300">All the results, and how they were measured</a></p>
 
       <div class="text-center">
         <a href="benchmarks.html" class="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition-colors border border-slate-700">

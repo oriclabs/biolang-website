@@ -241,14 +241,17 @@ for (i in seq_len(ncol(matrix))) {
         <!-- /block-equivalents -->
 
         <h2>pwm_scan</h2>
-        <p>
-          Scan a sequence with a PWM to find high-scoring matches. Each window is scored as the sum,
+        <p>Scan a sequence with a PWM to find high-scoring matches.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Each window is scored as the sum,
           over its positions, of log2(frequency / 0.25), with a frequency of 0 counted as 0.001, so
-          a base never seen at a position costs about 8 bits. <code>pwm_scan</code> returns a list
-          of <code>{pos, score}</code> records for the windows scoring at least the threshold. The
-          threshold is in bits, not a fraction of the best score, and defaults to <code>0</code>.
-          The PWM should be built from sites of equal length:
-        </p>
+          a base never seen at a position costs about 8 bits.</li>
+          <li><code>pwm_scan</code> returns a list
+          of <code>{pos, score}</code> records for the windows scoring at least the threshold.</li>
+          <li>The
+          threshold is in bits, not a fraction of the best score, and defaults to <code>0</code>.</li>
+          <li>The PWM should be built from sites of equal length:</li>
+        </ul>
         <pre><code class="language-biolang"># Build a PWM from known binding sites (aligned, all the same length)
 let sites = [
   dna"TATAAT",
@@ -521,9 +524,12 @@ let records = find_pattern(seq, "ATCG")
 #  {pos:4, strand:"+", matched:"ATCG", mismatches:0}, ...]</code></pre>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function.</li>
+            <li>Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: consensus iupac_match iupac_mismatch motif_count_iupac find_motif -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>consensus</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
