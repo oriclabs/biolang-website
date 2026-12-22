@@ -104,3 +104,12 @@ test("JavaScript is the first tab, and a tab picked once holds for every example
   await page.goto("/docs/bio/sequences.html");
   await expect(pane(both(page).first(), "JavaScript")).toBeVisible();
 });
+
+test('an example without a JavaScript version shows BioLang, and its tab says why', async ({ page }) => {
+  await page.goto('/docs/language/modules.html');
+  const block = page.locator('.code-tabs').first();
+  await expect(block.getByRole('tab', { name: 'BioLang' })).toHaveAttribute('aria-selected', 'true');
+  await block.getByRole('tab', { name: 'JavaScript' }).click();
+  await expect(block.locator('.code-tab-none')).toContainText('import');
+  await expect(block.locator('.code-tab-none')).toBeVisible();
+});

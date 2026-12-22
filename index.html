@@ -264,17 +264,35 @@ report</code></pre>
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white text-center mb-4">Use it from your language</h2>
       <p class="text-slate-400 text-center mb-10 max-w-3xl mx-auto">
-        Call BioLang&rsquo;s functions from Python, R, JavaScript, C#, Go, Dart or C, and get ordinary values back, such as a data frame.
+        Call BioLang&rsquo;s functions from <a href="docs/tools/javascript.html" class="text-violet-300 hover:text-violet-200">JavaScript</a>, <a href="docs/tools/python.html" class="text-violet-300 hover:text-violet-200">Python</a>, <a href="docs/tools/r.html" class="text-violet-300 hover:text-violet-200">R</a>, <a href="docs/tools/dotnet.html" class="text-violet-300 hover:text-violet-200">C#</a>, <a href="docs/tools/go.html" class="text-violet-300 hover:text-violet-200">Go</a>, <a href="docs/tools/dart.html" class="text-violet-300 hover:text-violet-200">Dart</a> or <a href="docs/tools/c.html" class="text-violet-300 hover:text-violet-200">C</a>, and get ordinary values back, such as a data frame. The same analysis in each, and in the usual Python and R packages without BioLang: all give the same result.
       </p>
-      <div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-            <span class="text-sm font-medium text-slate-300">Python</span>
-            <a href="docs/tools/python.html" class="text-xs text-violet-300 hover:text-violet-200">Python SDK</a>
-          </div>
-          <div class="p-4">
-<div class="code-tabs" data-verified-note="both print the same">
-<div class="code-tab-pane" data-lang="BioLang">
+<div class="code-tabs code-tabs-card">
+<div class="code-tab-pane" data-lang="JavaScript">
+<pre class="!m-0 text-sm"><code class="language-javascript">import { BioLang } from "biolang";
+
+const bl = await BioLang.create();
+const seq = bl.dna("ATGCGA");
+console.log(bl.gcContent(seq));
+console.log(String(bl.translate(seq)));
+
+const cpm = bl.table({
+  gene: ["TP53", "MYC", "EGFR"],
+  ctrl_1: [120, 45, 300],
+  ctrl_2: [131, 48, 291],
+  drug_1: [262, 46, 305],
+  drug_2: [251, 43, 298],
+});
+const result = bl.diffExpr(cpm, [0, 0, 1, 1]);
+for (const r of result.toRows()) console.log(r.gene, r.log2fc, r.padj);
+
+// It prints:
+// 0.5
+// MR
+// TP53 1.0254350473762706 0.010520704219466478
+// MYC -0.06206096813225161 0.44529980377477174
+// EGFR 0.028903037615953336 0.44529980377477174</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="BioLang + Python">
 <pre class="!m-0 text-sm"><code class="language-python">import biolang as bl
 import pandas as pd
 
@@ -294,6 +312,26 @@ print(result[["gene", "log2fc", "padj"]])
 # 0  TP53  1.025435  0.010521
 # 1   MYC -0.062061  0.445300
 # 2  EGFR  0.028903  0.445300</code></pre>
+</div>
+<div class="code-tab-pane" data-lang="BioLang + base R">
+<pre class="!m-0 text-sm"><code class="language-r">library(biolang)
+
+seq &lt;- bl_dna("ATGCGA")
+bl$gc_content(seq)    # 0.5
+bl$translate(seq)     # Protein MR
+
+# Which genes changed? Two controls, two treated.
+cpm &lt;- data.frame(
+  gene = c("TP53", "MYC", "EGFR"),
+  ctrl_1 = c(120, 45, 300), ctrl_2 = c(131, 48, 291),
+  drug_1 = c(262, 46, 305), drug_2 = c(251, 43, 298)
+)
+result &lt;- bl$diff_expr(cpm, c(0L, 0L, 1L, 1L))
+result[c("gene", "log2fc", "padj")]
+#   gene      log2fc      padj
+# 1 TP53  1.02543505 0.0105207
+# 2  MYC -0.06206097 0.4452998
+# 3 EGFR  0.02890304 0.4452998</code></pre>
 </div>
 <div class="code-tab-pane" data-lang="Biopython + SciPy">
 <pre class="!m-0 text-sm"><code class="language-python">import numpy as np
@@ -326,36 +364,6 @@ print(cpm[["gene", "log2fc", "padj"]])
 # 1   MYC -0.062061  0.445300
 # 2  EGFR  0.028903  0.445300</code></pre>
 </div>
-</div>
-          </div>
-        </div>
-        <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-            <span class="text-sm font-medium text-slate-300">R</span>
-            <a href="docs/tools/r.html" class="text-xs text-violet-300 hover:text-violet-200">R SDK</a>
-          </div>
-          <div class="p-4">
-<div class="code-tabs" data-verified-note="both print the same">
-<div class="code-tab-pane" data-lang="BioLang">
-<pre class="!m-0 text-sm"><code class="language-r">library(biolang)
-
-seq &lt;- bl_dna("ATGCGA")
-bl$gc_content(seq)    # 0.5
-bl$translate(seq)     # Protein MR
-
-# Which genes changed? Two controls, two treated.
-cpm &lt;- data.frame(
-  gene = c("TP53", "MYC", "EGFR"),
-  ctrl_1 = c(120, 45, 300), ctrl_2 = c(131, 48, 291),
-  drug_1 = c(262, 46, 305), drug_2 = c(251, 43, 298)
-)
-result &lt;- bl$diff_expr(cpm, c(0L, 0L, 1L, 1L))
-result[c("gene", "log2fc", "padj")]
-#   gene      log2fc      padj
-# 1 TP53  1.02543505 0.0105207
-# 2  MYC -0.06206097 0.4452998
-# 3 EGFR  0.02890304 0.4452998</code></pre>
-</div>
 <div class="code-tab-pane" data-lang="Bioconductor + base R">
 <pre class="!m-0 text-sm"><code class="language-r">library(Biostrings)
 
@@ -379,42 +387,6 @@ cpm[c("gene", "log2fc", "padj")]
 # 1 TP53  1.02543505 0.0105207
 # 2  MYC -0.06206097 0.4452998
 # 3 EGFR  0.02890304 0.4452998</code></pre>
-</div>
-</div>
-          </div>
-        </div>
-      </div>
-      <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden mt-6">
-        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-          <span class="text-sm font-medium text-slate-300">Or from another language</span>
-          <a href="docs/tools/sdks.html" class="text-xs text-violet-300 hover:text-violet-200">All SDKs</a>
-        </div>
-        <div class="p-4">
-<div class="code-tabs" data-verified-note="each prints the same">
-<div class="code-tab-pane" data-lang="JavaScript">
-<pre class="!m-0 text-sm"><code class="language-javascript">import { BioLang } from "biolang";
-
-const bl = await BioLang.create();
-const seq = bl.dna("ATGCGA");
-console.log(bl.gcContent(seq));
-console.log(String(bl.translate(seq)));
-
-const cpm = bl.table({
-  gene: ["TP53", "MYC", "EGFR"],
-  ctrl_1: [120, 45, 300],
-  ctrl_2: [131, 48, 291],
-  drug_1: [262, 46, 305],
-  drug_2: [251, 43, 298],
-});
-const result = bl.diffExpr(cpm, [0, 0, 1, 1]);
-for (const r of result.toRows()) console.log(r.gene, r.log2fc, r.padj);
-
-// It prints:
-// 0.5
-// MR
-// TP53 1.0254350473762706 0.010520704219466478
-// MYC -0.06206096813225161 0.44529980377477174
-// EGFR 0.028903037615953336 0.44529980377477174</code></pre>
 </div>
 <div class="code-tab-pane" data-lang="C#">
 <pre class="!m-0 text-sm"><code class="language-csharp">using BioLang;
@@ -560,8 +532,6 @@ int main(void) {
    EGFR 0.028903037615953336 0.44529980377477174 */</code></pre>
 </div>
 </div>
-        </div>
-      </div>
       <div class="not-prose overflow-x-auto mt-10 max-w-4xl mx-auto">
         <table class="w-full text-sm border-collapse">
           <thead>
@@ -572,6 +542,7 @@ int main(void) {
             </tr>
           </thead>
           <tbody class="align-top text-slate-300">
+          <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4"><code>npm install biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/javascript.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">JavaScript guide</a></td></tr>
           <tr class="border-b border-slate-900"><td class="py-2 pr-4">Python</td><td class="py-2 pr-4"><code>pip install biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/python.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Python guide</a></td></tr>
           <tr class="border-b border-slate-900"><td class="py-2 pr-4">R</td><td class="py-2 pr-4"><code>install.packages("biolang")</code> from R-universe</td><td class="py-2 pr-4"><a href="docs/tools/r.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">R guide</a></td></tr>
           <tr class="border-b border-slate-900"><td class="py-2 pr-4">Go</td><td class="py-2 pr-4"><code>go get</code> the module, plus the C library</td><td class="py-2 pr-4"><a href="docs/tools/go.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Go guide</a></td></tr>
@@ -579,7 +550,6 @@ int main(void) {
           <tr class="border-b border-slate-900"><td class="py-2 pr-4">Dart, Flutter</td><td class="py-2 pr-4"><code>dart pub add biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/dart.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">Dart guide</a></td></tr>
           <tr class="border-b border-slate-900"><td class="py-2 pr-4">React Native</td><td class="py-2 pr-4"><code>npm install @biolang/react-native</code></td><td class="py-2 pr-4"><a href="docs/tools/react-native.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">React Native guide</a></td></tr>
           <tr class="border-b border-slate-900"><td class="py-2 pr-4">C, and anything that calls C</td><td class="py-2 pr-4"><code>biolang.h</code> and the library, also for Android and iOS</td><td class="py-2 pr-4"><a href="docs/tools/c.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">C guide</a></td></tr>
-          <tr class="border-b border-slate-900"><td class="py-2 pr-4">JavaScript, TypeScript</td><td class="py-2 pr-4"><code>npm install biolang</code></td><td class="py-2 pr-4"><a href="docs/tools/javascript.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">JavaScript guide</a></td></tr>
           <tr><td class="py-2 pr-4">WebAssembly, in any app</td><td class="py-2 pr-4">The module itself from <code>biolang.dev/wasm/</code>, full or core</td><td class="py-2 pr-4"><a href="docs/tools/embedding.html" class="inline-block whitespace-nowrap px-3 py-1 rounded-md border border-slate-700 hover:border-violet-500/60 text-slate-200 hover:text-white text-xs font-medium transition-colors">WebAssembly guide</a></td></tr>
           </tbody>
         </table>

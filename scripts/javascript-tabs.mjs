@@ -57,7 +57,7 @@ export function examplesOf(html) {
     const needed = new Set();
     const add = (k) => {
       for (const name of names[k].used) {
-        if (names[k].defined.has(name)) continue;
+        if (names[k].defined.has(name) && !names[k].own.has(name)) continue;
         for (let j = k - 1; j >= 0; j--) if (names[j].defined.has(name)) { if (!needed.has(j)) { needed.add(j); add(j); } break; }
       }
     };
@@ -73,6 +73,22 @@ const NEXT = '<p class="code-tab-next">The npm package has this from 1.10; the e
 
 const FILES = '<p class="code-tab-next">It uses a file, which this page does not have: run it with Node.</p>';
 
+const UNRUN = '<p class="code-tab-next">Written from the BioLang code. It was not run to its end, as the files it reads are yours: run it with Node.</p>';
+const FREE = '<p class="code-tab-next">Written from the BioLang code. It was not run, as the values it starts from are yours.</p>';
+
+/** Why an example has no JavaScript, for its reader. */
+function reason(why) {
+  let m;
+  if ((m = /the function (\w+), which nothing/.exec(why))) return `${m[1]}() is part of the bl program, and not of the JavaScript package.`;
+  if ((m = /not translated: an? (\w+) statement/.exec(why))) return `BioLang's ${m[1]} has no counterpart in the JavaScript package.`;
+  if (/"match" where|a pattern after|lib\/qc/.test(why)) return "This shows BioLang's own syntax, which JavaScript writes in other ways.";
+  if (/remote service|network error|auth error|timed out/.test(why)) return "It asks a live database, and its JavaScript was not checked.";
+  if (/something else|only BioLang stops|stops elsewhere/.test(why)) return "The JavaScript package gives another result here, so there is no equal version.";
+  if (/^it does not run in WebAssembly|^the code before/.test(why)) return "It needs the bl program: the JavaScript package runs in WebAssembly, which cannot do this.";
+  if (/^the JavaScript stops/.test(why)) return "The JavaScript package cannot take one of these values.";
+  return "It uses BioLang syntax that has no direct counterpart in JavaScript.";
+}
+
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /** The page with a JavaScript tab beside each BioLang example that has one. */
@@ -81,11 +97,17 @@ export function addTabs(html, data) {
   const done = new Set();
   for (const e of examplesOf(html)) {
     const made = data[e.key];
-    if (e.has || !made?.js || done.has(e.tabs)) continue;
+    if (e.has || !made || done.has(e.tabs)) continue;
+    if (!made.js) {
+      const none = `<div class="code-tab-pane" data-lang="JavaScript" data-none><p class="code-tab-none">${escape(reason(made.why))}</p></div>`;
+      if (e.tabs === null) edits.push([e.start, '<div class="code-tabs"><div class="code-tab-pane" data-lang="BioLang">'], [e.end, `</div>${none}</div>`]);
+      else { done.add(e.tabs); edits.push([e.tabs, none]); }
+      continue;
+    }
     const before = made.before ? ` data-before="${escape(made.before)}"` : "";
     const [pre, code] = e.classes;
     const edit = e.editable === undefined ? "" : ` contenteditable="${escape(e.editable)}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable JavaScript example"`;
-    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.files ? " data-needs-file" : ""}${made.uses ? ` data-files="${escape(made.uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape(START + "\n" + made.js)}</code></pre>${made.files ? FILES : ""}${made.next ? NEXT : ""}</div>`;
+    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.files ? " data-needs-file" : ""}${made.uses ? ` data-files="${escape(made.uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape((made.write ? START.replace("create()", "create({ write: true })") : START) + "\n" + made.js)}</code></pre>${made.free ? FREE : made.unrun ? UNRUN : made.files ? FILES : ""}${made.next ? NEXT : ""}</div>`;
     // It ran, so it has a Run button, however short it is (js/playground.js).
     if (!e.runnable && !made.files) edits.push([e.start + "<pre".length, " data-runnable"]);
     if (e.tabs === null) {

@@ -106,21 +106,22 @@ async function decideOn(e, { BioLang, builtins, next }) {
   let again = null;
   if (byHand[e.key]) made = byHand[e.key];
   else {
-    try { made = toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before }); again = (how) => toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before, ...how }); } catch (error) { return { why: `not translated: ${error.message}` }; }
+    const anyName = !e.standalone;
+    try { made = toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before, anyName }); again = (how) => toJavaScript(e.code, { isBuiltin: (n) => builtins.has(n), before: e.before, anyName, ...how }); } catch (error) { return { why: `not translated: ${error.message}` }; }
   }
   let given = "";
   let result;
   try {
-    const session = await BioLang.create({ onOutput() {} });
-    if (e.before) { const first = session.run(e.before); if (!first.ok) return { why: "the code before it does not run in WebAssembly" }; }
-    result = session.run(e.code);
+    const session = await BioLang.create({ write: true, onOutput() {} });
+    result = e.before ? session.run(e.before) : null;
+    if (!result || result.ok) result = session.run(e.code);
     session.dispose?.();
-  } catch { return { why: "it does not run in WebAssembly" }; }
-  if (!result.ok) return { why: "it does not run in WebAssembly" };
+  } catch (error) { result = { ok: false, error }; }
+  if (!result.ok) return sameStop(e, made, result, BioLang);
   given = result.output + (result.type && result.type !== "Nil" ? `\n${result.value}` : "");
   const run = async (js) => {
     let printed = "";
-    const session = await BioLang.create({ onOutput: (text) => { printed += text; } });
+    const session = await BioLang.create({ write: true, onOutput: (text) => { printed += text; } });
     const show = (...values) => { printed += `${values.map((v) => (typeof v === "string" ? v : String(v))).join(" ")}\n`; };
     await new AsyncFunction("bl", "console", `${js.before ?? ""}\nconsole.log("\\u0001");\n${js.code}`)(session, { log: show });
     session.dispose?.();
@@ -142,17 +143,41 @@ async function decideOn(e, { BioLang, builtins, next }) {
   // A page has only the site's sample files: what needs another, or writes
   // one, has no Run button.
   let files = false;
+  let write = false;
   process.chdir(served);
   try { files = (await run(made)) !== printed; } catch { files = true; }
-  for (const name of fs.readdirSync(served)) if (name !== "data" && !SERVED.includes(name)) { files = true; fs.rmSync(path.join(served, name), { recursive: true, force: true }); }
+  for (const name of fs.readdirSync(served)) if (name !== "data" && !SERVED.includes(name)) { files = true; write = true; fs.rmSync(path.join(served, name), { recursive: true, force: true }); }
   const uses = files ? [] : [...new Set([...`${made.before ?? ""}\n${made.code}`.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]))].filter((name) => SERVED.includes(name.replace(/^data\//, "")));
   process.chdir(work);
   const tidy = async (code) => (await format(code, { parser: "babel", printWidth: 88 })).trimEnd();
-  return { js: await tidy(made.code), ...(next && { next }), ...(files && !asks(e) && { files }), ...(uses.length && { uses }), ...(made.before && { before: await tidy(made.before) }) };
+  return { js: await tidy(made.code), ...(next && { next }), ...(files && !asks(e) && { files }), ...(write && { write }), ...(uses.length && { uses }), ...(made.before && { before: await tidy(made.before) }) };
+}
+
+// Where BioLang stops at a file or a value the page does not show, the
+// JavaScript must stop there too, with the same words.
+const words = (error) => String(error?.message ?? error).split("\n")[0].replace(/^\w*Error: /, "").trim();
+const NO_FILE = /no such file|not found|has not been provided|cannot open|could not open|os error 2|ENOENT|404|undefined variable|is not defined/i;
+async function sameStop(e, made, result, BioLang) {
+  const stop = words(result.error ?? result.message ?? result.value);
+  if (process.env.SHOW) e.stop = stop;
+  if (!NO_FILE.test(stop)) return { why: `it does not run in WebAssembly: ${stop.slice(0, 100)}` };
+  try {
+    const session = await BioLang.create({ write: true, onOutput() {} });
+    await new AsyncFunction("bl", "console", `${made.before ?? ""}\n${made.code}`)(session, { log() {} });
+    session.dispose?.();
+  } catch (error) {
+    // A name the page leaves to the reader (its own table, say): each language says so its own way.
+    const free = /undefined variable '(\w+)'/.exec(stop)?.[1];
+    if (words(error) === stop || (free && words(error) === `${free.replace(/_([a-z0-9])/g, (all, l) => l.toUpperCase())} is not defined`)) {
+      const tidy = async (code) => (await format(code, { parser: "babel", printWidth: 88 })).trimEnd();
+      return { js: await tidy(made.code), files: true, unrun: true, ...(free && { free }), ...(made.before && { before: await tidy(made.before) }) };
+    }
+    return { why: `it stops elsewhere: ${words(error).slice(0, 80)} / ${stop.slice(0, 80)}` };
+  }
+  return { why: `only BioLang stops: ${stop.slice(0, 100)}` };
 }
 
 async function decide(e) {
-  if (e.page.startsWith("docs/language/")) return { why: "this page is about BioLang's own syntax" };
   if (asks(e) && !network) return { why: NOT_ASKED };
   let made;
   for (const engine of engines) {

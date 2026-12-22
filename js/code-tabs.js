@@ -69,7 +69,8 @@
     }).map(function (pane) {
       var label = pane.getAttribute('data-lang') || '';
       var id = idOf(label);
-      return { id: id, name: nameOf(id, label), label: label, pane: pane };
+      // none: the pane only says why the example is not in that language.
+      return { id: id, name: nameOf(id, label), label: label, pane: pane, none: pane.hasAttribute('data-none') };
     });
   }
 
@@ -143,7 +144,9 @@
   var redraw = null;
   function pairTabs(block, pair, id) {
     pair.forEach(function (p) { p.pane.style.order = ''; });
-    tabs(block, pair, true, pair[1].id === id ? 1 : 0, function (picked) {
+    // Where the example has no JavaScript, BioLang shows and the other tab says why.
+    tabs(block, pair, true, pair[1].id === id || pair[0].none ? 1 : 0, function (picked) {
+      if (picked === 'javascript' && pair[0].none) return;
       // The examples above change height: keep this one where it is.
       var top = block.getBoundingClientRect().top;
       write('language', picked);
@@ -172,7 +175,8 @@
     var panes = panesOf(block);
     if (!panes.length) return;
     var find = function (id) { return panes.filter(function (p) { return p.id === id; })[0] || null; };
-    var first = find(language) || find('biolang') || panes[0];
+    var asked = find(language);
+    var first = (asked && !asked.none && asked) || find('biolang') || panes[0];
     var second = beside && beside !== first.id ? find(beside) : null;
     var missing = [language, beside].filter(function (id, i, all) {
       // JavaScript shows first unasked; only a choice of it is worth a note.
