@@ -40,6 +40,8 @@ export function examplesOf(html) {
         found.push({
           code: textOf(code).trim(),
           standalone: attr(node, "data-standalone") !== undefined,
+          // The longest line for the JavaScript, where its place is narrow.
+          width: Number(attr(node, "data-width")) || undefined,
           classes: [attr(node, "class") ?? "", classes(code).filter((c) => c !== "language-biolang" && c !== "language-bio").join(" ")],
           editable: attr(code, "contenteditable"),
           runnable: attr(node, "data-runnable") !== undefined,
@@ -107,7 +109,7 @@ export function addTabs(html, data) {
     const before = made.before ? ` data-before="${escape(made.before)}"` : "";
     const [pre, code] = e.classes;
     const edit = e.editable === undefined ? "" : ` contenteditable="${escape(e.editable)}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable JavaScript example"`;
-    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.files ? " data-needs-file" : ""}${made.uses ? ` data-files="${escape(made.uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape((made.write ? START.replace("create()", "create({ write: true })") : START) + "\n" + made.js)}</code></pre>${made.free ? FREE : made.unrun ? UNRUN : made.files ? FILES : ""}${made.next ? NEXT : ""}</div>`;
+    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.free ? " data-needs-value" : made.files ? " data-needs-file" : ""}${made.uses ? ` data-files="${escape(made.uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape((made.write ? START.replace("create()", "create({ write: true })") : START) + "\n" + made.js)}</code></pre>${made.free ? FREE : made.unrun ? UNRUN : made.files ? FILES : ""}${made.next ? NEXT : ""}</div>`;
     // It ran, so it has a Run button, however short it is (js/playground.js).
     if (!e.runnable && !made.files) edits.push([e.start + "<pre".length, " data-runnable"]);
     if (e.tabs === null) {

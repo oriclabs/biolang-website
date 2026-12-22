@@ -1,9 +1,22 @@
 {
- "6532eb3a19ebde61": {
-  "code": "// Each step takes the result of the one before\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\", \"KRAS\"];\nconst short = bl.filter(genes, (g) => g.length <= 4);\nconst labels = bl.map(short, (g) => `${g} (${g.length} chars)`);\nbl.each(labels, (label) => bl.println(label));"
- },
  "b316a087d1559962": {
   "code": "const good = bl.filter(\n  bl.readFastq(\"reads.fastq\"),\n  (r) => bl.meanPhred(r.quality) >= 30,\n);\nconst rows = bl.map(good, (r) => ({ gc: bl.gcContent(r.seq) }));\n\nlet stats = bl.describe(bl.fromRecords(rows));\nfor (const c of [\"mean\", \"std\", \"max\"]) {\n  stats = bl.mutate(stats, c, (r) => bl.round(r[c], 3));\n}\nconst show = [\"count\", \"mean\", \"std\", \"min\", \"max\"];\nbl.println(bl.select(stats, ...show));",
   "width": 58
+ },
+ "8b20147faf74d341": {
+  "code": "const variants = bl.toTable(bl.readVcf(\"variants.vcf\"));\nconsole.log(`${bl.nrow(variants)} variants`);\n\nconst columns = [\"chrom\", \"pos\", \"ref\", \"alt\", \"qual\"];\nconst calls = bl.select(variants, ...columns);\nbl.println(bl.arrange(calls, \"-qual\"));",
+  "width": 62
+ },
+ "d83b9f633ef035ae": {
+  "code": "const p = bl.uniprotEntry(\"P04637\");\nconsole.log(`${p.name}, ${p.sequence_length} amino acids`);\n\nconst parts = bl.toTable(bl.uniprotFeatures(\"P04637\"));\nconst kinds = [\"DNA binding\", \"Region\"];\nconst found = bl.filter(parts, (f) => kinds.includes(f.type));\nconst columns = [\"type\", \"location\", \"description\"];\nbl.println(bl.head(bl.select(found, ...columns), 5));",
+  "width": 62
+ },
+ "f19b0b8bc3ef254f": {
+  "code": "const entry = bl.pdbEntry(\"4HHB\");\nconsole.log(entry.title);\nconsole.log(`${entry.method}, ${entry.resolution} angstroms`);\n\nconst chains = bl.toTable(bl.pdbChains(\"4HHB\"));\nbl.println(bl.select(chains, \"description\", \"chains\"));",
+  "width": 62
+ },
+ "405a37f4a859fd4d": {
+  "code": "const record = bl.ncbiSequence(\"NM_000546\");\nconst [title, ...lines] = record.split(\"\\n\");\nconsole.log(title);\n\nconst bases = bl.dna(lines.join(\"\"));\nconst gc = bl.gcContent(bases) * 100;\nconsole.log(`${bl.len(bases)} bases`);\nconsole.log(`GC content: ${gc.toFixed(1)}%`);",
+  "width": 62
  }
 }

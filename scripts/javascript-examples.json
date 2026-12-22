@@ -47,8 +47,9 @@
   },
   "01d5114e8ee59301": {
    "js": "bl.each(\n  bl.take(\n    bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality) >= 30),\n    5,\n  ),\n  (r) => console.log(`Read: ${r.id}, len=${bl.len(r.seq)}`),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "01fc85627574f45b": {
    "js": "bl.writeJson({ sample: \"S1\", lanes: [1, 2] }, \"sample.json\");\nbl.println(bl.readText(\"sample.json\"));",
@@ -114,8 +115,10 @@
   },
   "031c454fbf5a94f3": {
    "js": "// Intersect two BED tables (tables with chrom, start, end columns)\nconst exons = bl.readBed(\"data/regions.bed\");\nconst peaks = bl.readBed(\"data/regions.bed\");\n\n// Keep the exons that overlap any peak: each exon once, not clipped\nconst shared = bl.intersect(exons, peaks);\nbl.println(bl.nrow(shared), \"overlapping regions\");",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/regions.bed"
+   ]
   },
   "032e21f16759d068": {
    "why": "the JavaScript stops: Assignment to constant variable."
@@ -428,8 +431,9 @@
   },
   "0bf4113db1bb50ca": {
    "js": "// Build a small gene annotation table\nconst annotations = bl.fromRecords([\n  { gene: \"BRCA1\", chromosome: \"chr17\", start: 43044295, end: 43170245 },\n  { gene: \"TP53\", chromosome: \"chr17\", start: 7661779, end: 7687550 },\n  { gene: \"EGFR\", chromosome: \"chr7\", start: 55019017, end: 55211628 },\n]);\n\n// Inner join: only genes present in both tables\nconst annotated = bl.innerJoin(expr, annotations, \"gene\");\n\nbl.println(bl.colnames(annotated));\n// [gene, sample1, sample2, sample3, condition, pvalue, log2fc, chromosome, start, end]\n\n// Left join: keep all expression rows, add annotations where available\nconst full = bl.leftJoin(expr, annotations, \"gene\");\n\n// Other join types are also available:\n// right_join(t1, t2, \"key\"), outer_join(t1, t2, \"key\"),\n// anti_join(t1, t2, \"key\"), semi_join(t1, t2, \"key\")",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "0c0498d1fded290f": {
@@ -456,8 +460,9 @@
   },
   "0c5bfaa88f273787": {
    "js": "// Select specific columns\nconst subset = bl.select(expr, \"gene\", \"sample1\", \"condition\");\n\n// Select all columns except one\nconst noCondition = bl.dropCols(expr, \"condition\");\n\n// Rename columns\nconst renamed = bl.rename(\n  bl.rename(bl.rename(expr, \"sample1\", \"control_1\"), \"sample2\", \"control_2\"),\n  \"sample3\",\n  \"treated_1\",\n);\n\n// Add a computed column\nconst withMean = bl.mutate(\n  expr,\n  \"mean_expr\",\n  (row) => (row.sample1 + row.sample2 + row.sample3) / 3.0,\n);\nbl.println(withMean);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "0c6fc527a7e236f8": {
@@ -516,8 +521,9 @@
   },
   "0de2aafa8f0fd1f3": {
    "js": "// Search for the DnaA box consensus (TTATCCACA) exactly\n// The DnaA replication initiator protein recognises this motif near oriC\nconst chrom = bl.first(bl.readFasta(\"data/ecoli_K12.fasta\"));\n\nconst boxes = bl.findPattern(chrom.seq, \"TTATCCACA\");\nbl.println(bl.len(boxes), \"exact DnaA boxes found\");\nbl.each(boxes, (h) => bl.println(h.strand, h.pos, h.matched));",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/ecoli_K12.fasta"
+   ]
   },
   "0de415ddc3a9171b": {
    "js": "bl.println(\n  bl.round(\n    bl.tm(bl.dna(\"CGTTCCAAAGATGTGGGCATGAGCTTAC\"), {\n      method: \"nn\",\n      table: \"santalucia_2004\",\n    }),\n    2,\n  ),\n);"
@@ -552,8 +558,9 @@
   },
   "0e4a55bac2de9bc0": {
    "js": "// Align all FASTA records against a single reference\nconst refSeq = bl.dna(\"ATGGATTTCAAGCTAATATACC\");\nconst queries = bl.map(bl.readFasta(\"data/sequences.fasta\"), (r) => r.seq);\n\nconst hits = bl.map(queries, (q) => {\n  const r = bl.align(refSeq, q, \"local\");\n  return { score: r.score, identity: r.identity, cigar: r.cigar };\n});\n\nbl.each(\n  bl.head(\n    bl.sort(hits, (a, b) => b.score - a.score),\n    10,\n  ),\n  bl.println,\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/sequences.fasta"
+   ],
    "before": "const a = bl.dna(\"ACGTACGT\");\nconst b = bl.dna(\"ACGTTACGT\");\n\nconst r = bl.align(a, b);\nbl.println(r.score); // alignment score\nbl.println(r.aligned_a); // \"ACG-TACGT\"\nbl.println(r.aligned_b); // \"ACGTTACGT\"\nbl.println(r.identity); // 0.888...\nbl.println(r.cigar); // \"3M1I5M\""
   },
   "0e4b693c8378660b": {
@@ -566,9 +573,10 @@
    "js": "bl.println(bl.replace(\"1,2,X\", \",\", \", \"));"
   },
   "0e892c990fb1cea8": {
-   "js": "const lengths = bl.collect(bl.map(bl.fastq(\"data/reads.fastq\"), (r) => bl.len(r.seq)));\nconsole.log(`Read lengths: ${lengths}`);",
-   "files": true,
-   "unrun": true
+   "js": "const lengths = bl.collect(bl.map(bl.fastq(\"data/reads.fastq\"), (r) => bl.len(r.seq)));\nconsole.log(`Read lengths: ${bl.str(lengths)}`);",
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "0eab9345d70596c0": {
    "why": "it does not run in WebAssembly: no samples given"
@@ -590,9 +598,10 @@
    "js": "const cov = bl.table({\n  chrom: [\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n    \"chr1\",\n  ],\n  pos: [1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900],\n  coverage: [5, 12, 30, 41, 38, 35, 22, 15, 9, 4],\n});\nbl.println(bl.coverageTrack(cov, { chromosome: \"chr1\", title: \"Read depth\" }));"
   },
   "0f37cc99b7961b91": {
-   "js": "// Top 21-mers across all reads, streamed one read at a time\nbl.println(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21, 50));\n\n// Or the full k-mer profile\nbl.println(bl.barChart(bl.head(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21), 20)));",
-   "files": true,
-   "unrun": true
+   "js": "// Top 21-mers across all reads, streamed one read at a time\nbl.println(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21, 50));\n\n// Or the full k-mer profile\nbl.barChart(bl.head(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21), 20));",
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "0f58fb4a20f118ae": {
    "why": "not translated: the function container_available, which nothing defines"
@@ -645,8 +654,11 @@
   },
   "105339a92094ad56": {
    "js": "bl.println(\n  bl.len(bl.intersect(bl.readBed(\"data/regions.bed\"), bl.readBed(\"data/exons.bed\"))),\n);",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/regions.bed",
+    "data/exons.bed"
+   ]
   },
   "107433cddcac5b04": {
    "js": "const trial = bl.readCsv(\"stats-guided-trial.csv\");\nconst r = bl.statsReport(trial, { format: \"html\" });\nbl.println({\n  format: r.format,\n  mime_type: r.mime_type,\n  starts_with: bl.slice(r.content, 0, 15),\n});",
@@ -931,9 +943,13 @@
   },
   "15fd8e77d7a9d9d1": {
    "js": "// Filter by condition\nconst controls = bl.filter(expr, (row) => row.condition === \"control\");\nconsole.log(`Control genes: ${bl.nrow(controls)}`);\n\n// Filter by expression level\nconst highExpr = bl.filter(expr, (row) => row.sample1 > 100.0);\n\n// Combine conditions — use |> into for left-to-right binding\nconst interesting = bl.filter(\n  expr,\n  (row) => row.condition === \"treatment\" && row.sample1 > 10.0,\n);\n\n// Filter using a list of gene names\nconst targetGenes = [\"TP53\", \"BRCA1\", \"EGFR\", \"KRAS\"];\nconst targets = bl.filter(expr, (row) => targetGenes.includes(row.gene));\nconsole.log(`Found ${bl.nrow(targets)} target genes`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
+  },
+  "16212ff966575379": {
+   "js": "const site = \"https://raw.githubusercontent.com\";\nconst data = `${site}/oriclabs/biolang-samples/8854498/data`;\nconst genes = bl.readCsv(`${data}/steroid_results.csv`);\nbl.println(\n  bl.histogram(bl.col(genes, \"log2fc\"), {\n    bins: 40,\n    title: \"Most genes hardly change\",\n    xlabel: \"log2 fold change\",\n    ylabel: \"Genes\",\n  }),\n);"
   },
   "165b12e4831feace": {
    "js": "bl.println(bl.detectAdapters(\"bio-reads-sample.fq\"));",
@@ -1045,8 +1061,9 @@
   },
   "17e44a358c7c7c1e": {
    "js": "// Collect quality scores from a stream, then compute stats\nconst qualities = bl.collect(\n  bl.map(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality)),\n);\n\nconsole.log(`Reads: ${bl.len(qualities)}`);\nconsole.log(`Mean quality: ${bl.mean(qualities)}`);\nconsole.log(`Min quality: ${bl.min(qualities)}`);\nconsole.log(`Max quality: ${bl.max(qualities)}`);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "17e4690e8b9cbfe9": {
    "js": "const seq = bl.dna(\"ATCGATCGATCG\");\nconsole.log(`GC content: ${bl.gcContent(seq)}`);\nconsole.log(`Complement: ${bl.complement(seq)}`);\nconsole.log(`Rev-comp:   ${bl.reverseComplement(seq)}`);\nconsole.log(`Transcribe: ${bl.transcribe(seq)}`);\nconsole.log(`Length:     ${bl.seqLen(seq)} bp`);"
@@ -1180,8 +1197,10 @@
   },
   "1aea579e261535c3": {
    "js": "// Subtract one table's intervals from another\nconst exons = bl.readBed(\"data/regions.bed\");\nconst repeats = bl.readBed(\"data/regions.bed\");\n\n// Drop the exons that overlap any repeat: whole rows, not clipped\nconst cleanExons = bl.subtract(exons, repeats);\nbl.println(bl.nrow(cleanExons), \"clean exon regions\");",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/regions.bed"
+   ]
   },
   "1aebfb20489c9628": {
    "why": "not translated: the function plan_backend, which nothing defines"
@@ -1222,8 +1241,9 @@
   },
   "1c13e0e5a6da32d1": {
    "js": "// Group by the \"condition\" column and compute stats\nconst groups = bl.groupBy(expr, \"condition\");\n\n// summarize takes a Map (from group_by) and a callback |key, subtable| => Record\nconst summary = bl.summarize(groups, (key, g) => ({\n  condition: key,\n  count: bl.nrow(g),\n  mean_s1: bl.mean(bl.col(g, \"sample1\")),\n  max_s1: bl.max(bl.col(g, \"sample1\")),\n  std_s1: bl.stdev(bl.col(g, \"sample1\")),\n}));\n\nbl.println(summary);\n// Table: 2 rows x 5 cols\n//  condition | count | mean_s1            | max_s1 | std_s1\n//       |  |               |   |\n//  ----------+-------+--------------------+--------+-------------------\n//  control   | 4     | 5.25               | 7.5    | 1.9570385790780926\n//  treatment | 6     | 13.116666666666667 | 22.1   | 4.987350666101861\n\n// Add a flag column, then group and summarize\nconst flagged = bl.mutate(expr, \"high_expr\", (row) => row.sample1 > 10.0);\nconst flagGroups = bl.groupBy(flagged, \"condition\");\nconst flagSummary = bl.summarize(flagGroups, (key, g) => ({\n  condition: key,\n  n: bl.nrow(g),\n}));",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "1c20b69a0180ff37": {
@@ -1237,8 +1257,9 @@
   },
   "1c4c0e5afc86e06a": {
    "js": "// BioLang has no memory profiler; what you load is what you hold.\n// read_fasta keeps every record in memory\nconst data = bl.readFasta(\"data/sequences.fasta\");\nconsole.log(`Loaded ${bl.len(data)} sequences`);\n\n// For large datasets, stream the records into kmer_count\nconst topKmers = bl.kmerCount(bl.fasta(\"data/sequences.fasta\"), 21, 50); // top 50 k-mers\n\nconsole.log(\"Top 50 21-mers:\");\nbl.println(topKmers);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sequences.fasta"
+   ]
   },
   "1c5489f8c8bbc342": {
    "js": "bl.println(bl.len(bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => bl.isSnp(v))));",
@@ -1354,8 +1375,13 @@
   },
   "1fd5c66487a588df": {
    "js": "// Build a pipeline -- no reads are filtered or mapped yet\nconst readStream = bl.filter(\n  bl.map(\n    bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality) >= 20),\n    (r) => r.seq,\n  ),\n  (s) => bl.len(s) >= 50,\n);\n\n// The reads are processed here, up to the first 1000 that pass:\nconst results = bl.take(readStream, 1000);\nconsole.log(`Got ${bl.len(results)} sequences`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ],
    "before": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");"
   },
   "1fe2a7826b34f3f7": {
@@ -1508,6 +1534,9 @@
   "23a1209393d1052b": {
    "js": "for (const pair of bl.enumerate([\"TP53\", \"EGFR\"])) {\n  console.log(`${pair[0] + 1}. ${pair[1]}`);\n}"
   },
+  "23b389317e94ea22": {
+   "js": "const site = \"https://raw.githubusercontent.com\";\nconst data = `${site}/oriclabs/biolang-samples/8854498/data`;\nconst genes = bl.readCsv(`${data}/steroid_results.csv`);\nbl.println(\n  bl.volcano(genes, {\n    p: \"padj\",\n    title: \"With the steroid, against without\",\n  }),\n);"
+  },
   "23c20db54f6f2c2a": {
    "js": "bl.setSeed(42);\nconst genes = [\"TP53\", \"MYC\", \"EGFR\"];\nconst gene = bl.map(bl.range(0, 36), (i) => genes[i % 3]);\nconst cond = bl.map(bl.range(0, 36), (i) => (i < 18 ? \"control\" : \"treated\"));\nconst expr = bl.map(\n  bl.range(0, 36),\n  (i) => 5 + (i % 3) + (i < 18 ? 0 : 1.5) + bl.rnorm(1)[0],\n);\nbl.println(bl.groupedBoxplotPlot(expr, gene, cond));"
   },
@@ -1588,8 +1617,9 @@
   },
   "25be36d10e87736b": {
    "js": "// Log and forward each read\nconst results = bl.collect(\n  bl.map(\n    bl.map(\n      bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => r.length >= 100),\n      (r) => {\n        console.log(`Processing read ${r.id}`);\n        return r;\n      },\n    ),\n    (r) => bl.gcContent(r.seq),\n  ),\n);\n\nconsole.log(`Computed GC for ${bl.len(results)} reads`);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "25be3c77c67bee91": {
    "js": "bl.println(bl.kmers(bl.dna(\"ACGTACG\"), 3));"
@@ -1858,8 +1888,11 @@
   },
   "2c3e7d15149b86ba": {
    "js": "// Which regions of interest overlap an exon, and by how much\nexons = bl.readBed(\"data/exons.bed\");\nregions = bl.readBed(\"data/regions.bed\");\n\nconst overlaps = bl.bedIntersect(regions, exons);\n\n// overlaps has every regions column plus overlap_start, overlap_end, overlap_length\nbl.println(bl.nrow(overlaps), \"region-exon overlaps\");\n\n// Summarise per region (read_bed names the fourth column \"name\")\nbl.println(\n  bl.sortBy(\n    bl.summarize(bl.groupBy(overlaps, \"name\"), (name, rows) => ({\n      name,\n      exon_count: bl.len(rows),\n      overlap_bp: bl.sum(bl.col(rows, \"overlap_length\")),\n    })),\n    (row) => -row.overlap_bp,\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "next": true,
+   "uses": [
+    "data/regions.bed",
+    "data/exons.bed"
+   ],
    "before": "// Merge overlapping intervals in a table (collapses overlapping rows)\n// The table must have chrom, start, end columns\nlet regions = bl.readBed(\"data/regions.bed\");\nconst merged = bl.mergeIntervals(regions);\nbl.println(bl.nrow(merged), \"merged regions\");\n\n// Subtract one table's intervals from another\nlet exons = bl.readBed(\"data/regions.bed\");\nconst repeats = bl.readBed(\"data/regions.bed\");\n\n// Drop the exons that overlap any repeat: whole rows, not clipped\nconst cleanExons = bl.subtract(exons, repeats);\nbl.println(bl.nrow(cleanExons), \"clean exon regions\");"
   },
   "2c410f4b125fe9ea": {
@@ -1907,8 +1940,10 @@
   },
   "2d7fa2c903b5ec16": {
    "js": "// Find closest intervals between two tables\n// Returns a table with the closest match for each row in the first table\nconst queries = bl.readBed(\"data/regions.bed\");\nconst genes = bl.readBed(\"data/regions.bed\");\n\nconst result = bl.closest(queries, genes);\nbl.println(result);",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/regions.bed"
+   ]
   },
   "2d8410653524e0d0": {
    "why": "the JavaScript stops: Assignment to constant variable."
@@ -2267,9 +2302,7 @@
    "js": "const targets = [\n  { id: \"geneA\", sequence: \"ATGGCGTACGTTAGCCTAGGCTAACGTTAGCATGCAT\" },\n  { id: \"geneB\", sequence: \"ATGGCGTACGTTAGCCTTTTTTTTTTTTTTTTTTTTT\" },\n  { id: \"geneC\", sequence: \"GGGGGGGGGGCCCCCCCCCCAAAAAAAAAATTTTTTT\" },\n];\nbl.println(bl.blast(\"ATGGCGTACGTTAGCCTAGGCTAACG\", targets));"
   },
   "3522aa1a9136719c": {
-   "js": "// Process in chunks of 10,000 records; each chunk is a List,\n// and only one chunk is held in memory at a time\nfor (const chunk of bl.streamChunks(bl.fastq(\"data/reads.fastq\"), 10000)) {\n  const gcVals = bl.map(chunk, (r) => bl.gcContent(r.seq));\n  console.log(`Chunk: ${bl.len(chunk)} reads, mean GC ${bl.round(bl.mean(gcVals), 3)}`);\n}\n\n// Count with periodic progress\nlet total = 0;\nfor (const chunk of bl.streamChunks(bl.fastq(\"data/reads.fastq\"), 50000)) {\n  total = total + bl.len(chunk);\n  console.log(`Processed ${total} reads...`);\n}\nconsole.log(`Done. Total: ${total} reads`);",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: A Stream handle cannot be iterated"
   },
   "352468ef1dd34566": {
    "js": "const seq = bl.protein(\"MVHLTPEEKSAVTALWGKVNVDEVGGEALGRLLVVYPWTQRFFESFGDLS\");\nbl.println(\n  bl.map([3.0, 7.0, 10.0], (ph) => ({\n    ph,\n    charge: bl.round(bl.proteinProperties(seq, { ph }).charge, 2),\n  })),\n);"
@@ -2363,8 +2396,9 @@
   },
   "37d9c4bfcf3fae40": {
    "js": "// Reading a whole genome into memory is sometimes necessary\n// but be aware of the cost (~3 GB for human genome)\n\n// Option 1: Stream and process without full load\nbl.each(bl.fasta(\"data/sequences.fasta\"), (record) => {\n  const gc = bl.gcContent(record.seq);\n  return console.log(`${record.id}: GC=${bl.round(gc, 3)}`);\n});\n\n// Option 2: Load only what you need\nconst seqs = bl.collect(\n  bl.filter(bl.fasta(\"data/sequences.fasta\"), (r) => r.id === \"chr1\"),\n);\n\n// Option 3: Work in batches (chunk needs a table or list, so this loads the file)\nbl.each(bl.chunk(bl.readFasta(\"data/sequences.fasta\"), 100), (batch) =>\n  console.log(`Processing batch of ${bl.len(batch)} sequences`),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sequences.fasta"
+   ]
   },
   "37e734337c44f662": {
    "js": "bl.println(\n  bl.selectRows(\n    bl.matrix([\n      [1, 2],\n      [3, 4],\n      [5, 6],\n    ]),\n    [0, 2],\n  ),\n);"
@@ -2537,8 +2571,10 @@
   },
   "3c2ec9405040d7b7": {
    "js": "// Merge overlapping intervals in a table (collapses overlapping rows)\n// The table must have chrom, start, end columns\nconst regions = bl.readBed(\"data/regions.bed\");\nconst merged = bl.mergeIntervals(regions);\nbl.println(bl.nrow(merged), \"merged regions\");",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/regions.bed"
+   ]
   },
   "3c3a12d3badd1d09": {
    "js": "bl.println(bl.kmerEncode(bl.dna(\"GGTAC\"), 5));"
@@ -2604,8 +2640,9 @@
   },
   "3d8db3f1d2e3b1b2": {
    "js": "// Build an interval tree from a BED file\nconst tree = bl.intervalTree(bl.readBed(\"data/regions.bed\"));\n\n// Query the tree for overlapping intervals\nconst hits = bl.queryOverlaps(tree, \"chr1\", 50000, 51000);\nbl.println(bl.nrow(hits), \"annotations overlap the query region\");\n\n// The 2 intervals nearest position 50000 on chr1\nconst nearest = bl.queryNearest(tree, \"chr1\", 50000, 2);\nbl.println(nearest);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/regions.bed"
+   ]
   },
   "3d9c3dde5a922517": {
    "js": "bl.println(bl.eulerianCycle({ A: [\"B\"], B: [\"C\"], C: [\"A\"] }, \"B\"));"
@@ -2686,6 +2723,14 @@
   "3f428f8fa3108736": {
    "js": "bl.println(\n  bl.venn(\n    {\n      A: [\"a\", \"b\", \"c\", \"d\"],\n      B: [\"b\", \"c\", \"e\"],\n      C: [\"c\", \"d\", \"e\", \"f\"],\n      D: [\"a\", \"c\", \"f\", \"g\"],\n    },\n    { title: \"Four sets\" },\n  ),\n);"
   },
+  "3f6d2ae1806e8033": {
+   "js": "const exons = bl.readBed(\"exons.bed\");\nconst targets = bl.readBed(\"regions.bed\");\nconsole.log(\n  `${bl.len(exons)} exons, ${bl.len(targets)} targets`,\n);\nbl.println(bl.head(exons, 3));\nbl.println(bl.intersect(exons, targets));",
+   "next": true,
+   "uses": [
+    "exons.bed",
+    "regions.bed"
+   ]
+  },
   "3f82905433835850": {
    "js": "bl.chunk([1, 2, 3, 4, 5], 2); // [[1, 2], [3, 4], [5]]\n\n// Process reads in batches\nconst reads = bl.range(0, 1000);\nconst batches = bl.chunk(reads, 100); // 10 batches of 100"
   },
@@ -2727,9 +2772,17 @@
   },
   "403ff909be861342": {
    "js": "// Take the first 100 reads\nconst first100 = bl.take(bl.fastq(\"data/reads.fastq\"), 100);\nconsole.log(`First 100: ${bl.len(first100)} reads`);\n\n// Skip the first 50, then take 10\nconst sample = bl.take(bl.streamSkip(bl.fastq(\"data/reads.fastq\"), 50), 10);\nconsole.log(`Sample: ${bl.len(sample)} reads`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ],
    "before": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");"
+  },
+  "405a37f4a859fd4d": {
+   "js": "const record = bl.ncbiSequence(\"NM_000546\");\nconst [title, ...lines] = record.split(\"\\n\");\nconsole.log(title);\n\nconst bases = bl.dna(lines.join(\"\"));\nconst gc = bl.gcContent(bases) * 100;\nconsole.log(`${bl.len(bases)} bases`);\nconsole.log(`GC content: ${gc.toFixed(1)}%`);"
   },
   "405ff47a69194091": {
    "js": "g = bl.removeNode(g, \"MDM2\");\n\nbl.hasNode(g, \"MDM2\"); // false\nbl.println(bl.hasEdge(g, \"TP53\", \"MDM2\")); // false (edge removed too)",
@@ -2960,9 +3013,10 @@
    "js": "const t = bl.table({\n  gene: [\"TP53\", \"BRCA1\", \"EGFR\", \"KRAS\"],\n  count: [120, 45, 310, 98],\n  tpm: [5.2, 1.1, 12.8, 3.4],\n});\nbl.println(bl.describe(t));"
   },
   "45cd314f6d499592": {
-   "js": "// Functions can return result records\nfunction parseScore(text) {\n  const val = (() => {\n    try {\n      return bl.float(text);\n    } catch (_) {\n      return null;\n    }\n  })();\n  if (val === null) {\n    return { ok: false, error: `Cannot parse '${text}' as a number` };\n  } else if (val < 0.0 || val > 100.0) {\n    return { ok: false, error: `Score ${val} out of range [0, 100]` };\n  } else {\n    return { ok: true, value: val };\n  }\n}\n\n// Parse all rows\nconst results = bl.map(bl.readCsv(\"data/expression.csv\"), (row) =>\n  parseScore(row[\"sample1\"]),\n);\n\n// Handle mixed results\nconst successes = bl.map(\n  bl.filter(results, (r) => r.ok),\n  (r) => r.value,\n);\nconst failures = bl.map(\n  bl.filter(results, (r) => !r.ok),\n  (r) => r.error,\n);\n\nconsole.log(`Parsed: ${bl.len(successes)}, Errors: ${bl.len(failures)}`);\nbl.println(\n  bl.len(failures) > 0 ? console.log(`First error: ${bl.first(failures)}`) : null,\n);",
-   "files": true,
-   "unrun": true
+   "js": "// Functions can return result records\nfunction parseScore(text) {\n  const val = (() => {\n    try {\n      return bl.float(text);\n    } catch (_) {\n      return null;\n    }\n  })();\n  if (val === null) {\n    return { ok: false, error: `Cannot parse '${text}' as a number` };\n  } else if (val < 0.0 || val > 100.0) {\n    return { ok: false, error: `Score ${val} out of range [0, 100]` };\n  } else {\n    return { ok: true, value: val };\n  }\n}\n\n// Parse all rows\nconst results = bl.map(bl.readCsv(\"data/expression.csv\"), (row) =>\n  parseScore(row[\"sample1\"]),\n);\n\n// Handle mixed results\nconst successes = bl.map(\n  bl.filter(results, (r) => r.ok),\n  (r) => r.value,\n);\nconst failures = bl.map(\n  bl.filter(results, (r) => !r.ok),\n  (r) => r.error,\n);\n\nconsole.log(`Parsed: ${bl.len(successes)}, Errors: ${bl.len(failures)}`);\nif (bl.len(failures) > 0) {\n  console.log(`First error: ${bl.first(failures)}`);\n}",
+   "uses": [
+    "data/expression.csv"
+   ]
   },
   "45ceb99949a96d23": {
    "js": "const cohort = bl.readCsv(\"stats-models-households.csv\");\nbl.println(bl.glmer(\"infected ~ vaccinated + age + (1 | household)\", cohort));",
@@ -3063,8 +3117,9 @@
   },
   "472faa42f544bbf7": {
    "js": "// Build a table from a list of records\nconst data = bl.fromRecords([\n  { gene: \"TP53\", expr: 142.5, pvalue: 0.001 },\n  { gene: \"BRCA1\", expr: 87.3, pvalue: 0.023 },\n  { gene: \"MYC\", expr: 512.4, pvalue: 0.0001 },\n  { gene: \"EGFR\", expr: 245.1, pvalue: 0.045 },\n]);\n\nbl.println(data);\n// Table: 4 rows x 3 cols\n//  gene  | expr  | pvalue\n//   |  |\n//  ------+-------+-------\n//  TP53  | 142.5 | 0.001\n//  BRCA1 | 87.3  | 0.023\n//  MYC   | 512.4 | 0.0001\n//  EGFR  | 245.1 | 0.045",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "47333dd3129e4f0d": {
@@ -3084,8 +3139,13 @@
   },
   "47c9a19cb1d72da2": {
    "js": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ]
   },
   "47cb0aea387165b2": {
    "js": "bl.println(\n  bl.kaplanMeier([5, 8, 12, 12, 15, 20, 22, 30], [1, 1, 0, 1, 1, 0, 1, 0], {\n    interval: \"log\",\n  }),\n);"
@@ -3358,9 +3418,7 @@
    "js": "const studies = bl.table({\n  label: [\"Study A\", \"Study B\", \"Study C\", \"Study D\"],\n  estimate: [1.4, 0.9, 1.8, 1.2],\n  lower: [1.05, 0.6, 1.2, 0.95],\n  upper: [1.9, 1.3, 2.6, 1.5],\n});\nbl.println(bl.forestPlot(studies, { scale: \"log\", title: \"Odds ratios\" }));"
   },
   "4da98737c8e83df6": {
-   "js": "// FASTQ files with zero-length reads (can happen after trimming)\nconst reads = bl.readFastq(\"data/reads.fastq\");\n\n// mean_phred on an empty quality value returns 0.0\nbl.println(bl.meanPhred(bl.qual(\"\"))); // 0.0\n\n// Filter empty reads when they should not contribute to the analysis\nconst safeReads = bl.filter(reads, (r) => bl.len(r.seq) > 0);\nconst avgQual = bl.mean(bl.map(safeReads, (r) => bl.meanPhred(r.quality)));\nconsole.log(`Average quality: ${bl.round(avgQual, 1)}`);",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: Unknown BioLang builtin or function 'qual'."
   },
   "4db9be473e92ab32": {
    "why": "not translated: the function gunzip, which nothing defines"
@@ -3393,6 +3451,9 @@
   },
   "4ef48faf3ebc4426": {
    "why": "JavaScript gives something else"
+  },
+  "4ef8267f2f175374": {
+   "js": "const site = \"https://raw.githubusercontent.com\";\nconst data = `${site}/oriclabs/biolang-samples/8854498/data`;\nconst levels = bl.readCsv(`${data}/steroid_levels.csv`);\nbl.println(\n  bl.heatmap(levels, {\n    title: \"The 20 genes that change most\",\n  }),\n);"
   },
   "4f0c12485b7d83b4": {
    "js": "bl.saveSvg(\n  bl.volcano(test.results, { p: \"padj\", title: \"Treated and control\" }),\n  \"volcano.svg\",\n);\nbl.println(bl.saveSvg(bl.maPlot(test.results), \"ma.svg\"));",
@@ -3441,8 +3502,9 @@
   },
   "502b7b1fd695d931": {
    "js": "// Pivot from wide to long format\nconst long = bl.pivotLonger(\n  expr,\n  [\"sample1\", \"sample2\", \"sample3\"],\n  \"sample\",\n  \"expression\",\n);\n\nbl.println(long);\n// Table: 30 rows x 6 cols\n//  gene  | condition | pvalue | log2fc | sample  | expression\n//   |      |   |   |    |\n//  ------+-----------+--------+--------+---------+-----------\n//  BRCA1 | treatment | 0.002  | 1.45   | sample1 | 12.5\n//  BRCA1 | treatment | 0.002  | 1.45   | sample2 | 11.8\n//  BRCA1 | treatment | 0.002  | 1.45   | sample3 | 13.2\n//  ...\n\n// Pivot back from long to wide\nconst wide = bl.pivotWider(long, \"sample\", \"expression\");",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "5042b96f2fe9e4fb": {
@@ -3552,8 +3614,9 @@
   },
   "5220dd0b3fab6cc0": {
    "js": "// A chain on a stream is lazy: nothing is read until something consumes it\nconst readStream = bl.map(\n  bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality) >= 30.0),\n  (r) => bl.len(r.seq),\n);\n// No data has been read yet\n\n// collect, count, each, take, kmer_count and similar steps consume it.\n// A stream can be consumed only once, so keep the result if you need it twice.\nconst lengths = bl.collect(readStream); // reads the file now\nbl.println(bl.mean(lengths)); // => 60.0",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "524b7c71a78ab8b3": {
    "why": "not translated: the function chat, which nothing defines"
@@ -3651,8 +3714,11 @@
   },
   "54877b7e0bc54ba8": {
    "js": "// Analyze motif occurrences in promoter sequences\nconst seqs = bl.readFasta(\"data/promoter_candidates.fasta\");\n\n// Count a known motif (the -10 box, TATAAT) in each sequence\nbl.println(\n  bl.filter(\n    bl.table(bl.map(seqs, (r) => ({ id: r.id, hits: bl.motifCount(r.seq, \"TATAAT\") }))),\n    (r) => r.hits > 0,\n  ),\n);\n\n// Build a PWM from the 10 bases starting at each sequence's first hit\nconst sites = bl.map(\n  bl.filter(\n    bl.map(seqs, (r) => ({ rec: r, hit: bl.motifFind(r.seq, \"TATAAT\") })),\n    (x) => bl.len(x.hit) > 0,\n  ),\n  (x) => bl.subseq(x.rec.seq, x.hit[0].start, x.hit[0].start + 10),\n);\nconst matrix = bl.pwm(sites);\nbl.println(\"PWM built from\", bl.len(sites), \"sites\");\n\n// Scan another sequence with it\nconst target = bl.dna(\"GCGCTTGACAATTAATCATCGGCTCGTATAATGTGTGGAATTG\");\nconst hits = bl.pwmScan(target, matrix, 4.0);\nbl.println(bl.len(hits), \"PWM hits found\");",
-   "files": true,
-   "unrun": true,
+   "next": true,
+   "uses": [
+    "data/sequences.fasta",
+    "data/promoter_candidates.fasta"
+   ],
    "before": "const seq = bl.dna(\"ATCGATCGATCGATCG\");\n\n// Count exact matches\nlet n = bl.motifCount(seq, \"ATCG\");\nbl.println(n, \"occurrences\");\n\n// IUPAC degenerate patterns\nn = bl.motifCount(seq, \"RTCG\"); // R = A or G\nbl.println(n, \"degenerate matches\");\n\n// Scan a FASTA file for a regulatory element\nbl.println(\n  bl.filter(\n    bl.table(\n      bl.map(bl.readFasta(\"data/sequences.fasta\"), (r) => ({\n        gene: r.id,\n        tata_boxes: bl.motifCount(r.seq, \"TATAWAW\"),\n      })),\n    ),\n    (r) => r.tata_boxes > 0,\n  ),\n);"
   },
   "549aed651454585d": {
@@ -3837,9 +3903,10 @@
    "before": "// Look up by gene symbol\nconst gene = bl.ensemblSymbol(\"human\", \"BRCA1\");\nbl.println(gene.id); // => \"ENSG00000012048\"\nbl.println(gene.symbol); // => \"BRCA1\"\nbl.println(gene.chromosome); // => \"17\"\nbl.println(gene.biotype); // => \"protein_coding\"\n\n// Other species\nconst mouseGene = bl.ensemblSymbol(\"mouse\", \"Brca1\");\nbl.println(mouseGene.id);\nbl.println(mouseGene.species);\n\nconst zebrafish = bl.ensemblSymbol(\"zebrafish\", \"brca2\");\nbl.println(zebrafish.id);\n\n// VEP consequence prediction using HGVS notation\nlet results = bl.ensemblVep(\"17:g.7675088C>T\");\nbl.each(results, (r) => {\n  bl.println(\"Alleles: \" + r.allele_string);\n  bl.println(\"Most severe: \" + r.most_severe_consequence);\n\n  return bl.each(r.transcript_consequences, (tc) => {\n    bl.println(tc.gene_id + \" / \" + tc.transcript_id);\n    bl.println(\"  Impact: \" + tc.impact);\n    return bl.println(\"  Consequences: \", tc.consequences);\n  });\n});\n\n// Transcript-level HGVS notation\nresults = bl.ensemblVep(\"ENST00000357654:c.5382dupC\");\nbl.each(results, (r) => bl.println(r.most_severe_consequence));\n\n// Get genomic sequence (default type)\nconst result = bl.ensemblSequence(\"ENSG00000012048\");\nbl.println(result.id);\nbl.println(bl.len(result.seq)); // Full genomic span including introns\nbl.println(result.molecule);\n\n// Get CDS (coding sequence) — pass type as second argument\nconst cds = bl.ensemblSequence(\"ENST00000357654\", \"cds\");\nbl.println(bl.len(cds.seq));\nbl.println(bl.gcContent(bl.dna(cds.seq)));\n\n// Get protein sequence\nconst prot = bl.ensemblSequence(\"ENSP00000350283\", \"protein\");\nbl.println(bl.len(prot.seq));\nbl.println(\"Protein length:\", bl.len(prot.seq));"
   },
   "58a822d8da747c77": {
-   "js": "// Small datasets — entirely in-memory (fast)\nconst counts = bl.kmerCount(bl.dna(\"ATCGATCGATCG\"), 4);\n\n// Large FASTQ — stream the reads instead of loading them all\nbl.println(bl.head(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21), 20));\n\n// Only the most frequent: a small result, the same counting memory\nbl.println(\n  bl.barChart(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21, 100), { limit: 20 }),\n); // the 20 most frequent",
-   "files": true,
-   "unrun": true
+   "js": "// Small datasets — entirely in-memory (fast)\nconst counts = bl.kmerCount(bl.dna(\"ATCGATCGATCG\"), 4);\n\n// Large FASTQ — stream the reads instead of loading them all\nbl.println(bl.head(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21), 20));\n\n// Only the most frequent: a small result, the same counting memory\nbl.barChart(bl.kmerCount(bl.fastq(\"data/reads.fastq\"), 21, 100), { limit: 20 }); // the 20 most frequent",
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "58bdb7f66f246f52": {
    "js": "bl.println(bl.dunif(0.4));"
@@ -3894,8 +3961,9 @@
   },
   "5a30db6e8ba13803": {
    "js": "// PCA on gene expression matrix (genes x samples)\nconst expr = bl.matrixFromTable(bl.readCsv(\"data/expression.csv\"), [\n  \"sample1\",\n  \"sample2\",\n  \"sample3\",\n]);\nconst result = bl.pca(expr, 2);\n\nbl.println(\"Variance explained:\", result.explained_variance_ratio);\n// [0.9999, 0.0001]\n\n// Plot first two principal components\n// The coordinates come back as a matrix; a table gives them column names\nconst scores = bl.matrixToTable(result.transformed);\nbl.println(\n  bl.plot(scores, {\n    type: \"scatter\",\n    x: \"V1\",\n    y: \"V2\",\n    title: \"PCA - Gene Expression\",\n  }),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/expression.csv"
+   ]
   },
   "5a3b8631d73ea895": {
    "js": "const db = bl.table({\n  pathway: [\n    \"Glycolysis\",\n    \"Glycolysis\",\n    \"Glycolysis\",\n    \"Glycolysis\",\n    \"TCA cycle\",\n    \"TCA cycle\",\n    \"TCA cycle\",\n    \"TCA cycle\",\n    \"Urea cycle\",\n    \"Urea cycle\",\n    \"Urea cycle\",\n  ],\n  metabolite: [\n    \"glucose\",\n    \"pyruvate\",\n    \"lactate\",\n    \"fructose-6-phosphate\",\n    \"citrate\",\n    \"succinate\",\n    \"fumarate\",\n    \"malate\",\n    \"arginine\",\n    \"ornithine\",\n    \"citrulline\",\n  ],\n});\nbl.println(bl.pathwayEnrichment([\"glucose\", \"pyruvate\", \"lactate\", \"citrate\"], db));"
@@ -3948,8 +4016,10 @@
   },
   "5b36af34ffe04d45": {
    "js": "// BioLang 1.9 has no JIT: a function like this runs in the interpreter,\n// once per read. Where a builtin does the same job (mean_phred here,\n// for a plain mean), the builtin is faster\n\nfunction customQualityScore(qualString) {\n  let s = 0.0;\n  let weightSum = 0.0;\n  // parse_qual turns the quality string into Phred scores\n  for (const q of bl.parseQual(qualString)) {\n    const weight = 1.0 / (1.0 + bl.pow(2.718, -0.1 * (q - 20.0)));\n    s = s + q * weight;\n    weightSum = weightSum + weight;\n  }\n  return s / weightSum;\n}\n\n// Apply to all reads\nconst scores = bl.collect(\n  bl.map(bl.readFastq(\"data/reads.fastq\"), (r) => customQualityScore(r.quality)),\n);",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "5b52b2e6389d4781": {
    "why": "not translated: the function bgzip, which nothing defines"
@@ -4212,8 +4282,10 @@
   },
   "615d9c3d7f3ea37c": {
    "js": "// Predict oriC for every sequence in a multi-FASTA file\nbl.println(\n  bl.table(\n    bl.map(bl.readFasta(\"data/bacteria_genomes.fasta\"), (rec) => ({\n      genome: rec.id,\n      oric: bl.first(bl.sortBy(bl.gcSkew(rec.seq, 10000), (w) => w.cumulative_skew))\n        .pos,\n      ter: bl.last(bl.sortBy(bl.gcSkew(rec.seq, 10000), (w) => w.cumulative_skew)).pos,\n    })),\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/genome.fasta",
+    "data/bacteria_genomes.fasta"
+   ],
    "before": "// Count a specific k-mer in every 500 bp window\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\n\nbl.println(\n  bl.table(\n    bl.map(bl.windows(seq.seq, 500, 100), (w) => ({\n      pos: w.pos,\n      cg_count: bl.motifCount(w.seq, \"CG\"),\n    })),\n  ),\n);"
   },
   "616eaeb6dd49bd7c": {
@@ -4288,8 +4360,12 @@
   },
   "62de2593d919cb95": {
    "js": "// Stream — consumed once (good for large files)\nlet records = bl.fasta(\"data/sequences.fasta\");\nbl.collect(bl.map(records, (r) => r.id)); // [BRCA1_exon10, TP53_exon7, EGFR_exon19, KRAS_exon2, MYC_exon2]\n\n// Table — reusable (good for small/medium files)\nrecords = bl.readFasta(\"data/sequences.fasta\");\nbl.map(records, (r) => r.id); // works\nbl.map(records, (r) => r.seq); // still works — it's a Table\n\n// Other short readers are also lazy:\nbl.vcf(\"data/variants.vcf\");\nbl.bed(\"data/regions.bed\");\nbl.println(bl.gff(\"data/annotations.gff\"));",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ]
   },
   "6321c363dd30c1ea": {
    "js": "const r = bl.statsExplore([12.1, 12.4, 12.8, 13.0, 13.2, 13.5, 29.0], {\n  name: \"protein concentration\",\n});\nbl.println(bl.statsExplain(r, \"quick\"));"
@@ -4319,6 +4395,9 @@
   "6424832b3985ba10": {
    "js": "function findFirst(items, predicate) {\n  for (const item of items) {\n    if (predicate(item)) {\n      return item;\n    }\n  }\n  return null;\n}\n\nconst nums = [3, 7, 12, 5, 18, 2];\nconst firstBig = findFirst(nums, (x) => x > 10);\nconsole.log(`First > 10: ${firstBig}`); // First > 10: 12",
    "before": "// Inline form with then/else\nconst x = 42;\nconst label = x > 50 ? \"big\" : \"small\";\nbl.println(label); // small\n\n// Block form with braces\nconst score = 85;\nconst grade = score >= 90 ? \"A\" : score >= 80 ? \"B\" : score >= 70 ? \"C\" : \"F\";\nbl.println(grade); // B\n\n// Iterate over a list\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\"];\nfor (const gene of genes) {\n  if (bl.len(gene) <= 4) {\n    console.log(`${gene} is short`);\n  } else {\n    console.log(`${gene} is long`);\n  }\n}\n// BRCA1 is long\n// TP53 is short\n// EGFR is short\n\n// Iterate over a range\nfor (const i of bl.range(5)) {\n  console.log(`Index: ${i}`);\n}\n\n// Iterate with enumerate\nconst items = [\"alpha\", \"beta\", \"gamma\"];\nfor (const pair of bl.enumerate(items)) {\n  console.log(`${pair[0]}: ${pair[1]}`);\n}\n// 0: alpha\n// 1: beta\n// 2: gamma"
+  },
+  "642a7a9251e95ca2": {
+   "js": "const patients = bl.table({\n  months: [\n    3, 5, 8, 12, 14, 18, 21, 6, 11, 16, 20, 24, 24, 24,\n  ],\n  died: [1, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 0, 0, 0],\n  drug: bl.map(bl.range(0, 14), (i) =>\n    i < 7 ? \"standard\" : \"new\",\n  ),\n});\nbl.println(\n  bl.kaplanMeier(patients, {\n    time: \"months\",\n    event: \"died\",\n    group: \"drug\",\n    title: \"Survival by treatment\",\n  }),\n);"
   },
   "643bfe304873b5c7": {
    "js": "bl.println(bl.geoPlatforms(\"Mus musculus\", 5));",
@@ -4365,9 +4444,6 @@
   "65294dbe279adffb": {
    "js": "// TP53 and its strongest disease associations\nconst target = bl.otTarget(\"ENSG00000141510\");\nbl.println(target.approved_symbol, target.approved_name, target.biotype);\n// => TP53 tumor protein p53 protein_coding\n\nbl.each(bl.otAssociations(\"ENSG00000141510\", 5), (a) =>\n  bl.println(a.disease_id, a.disease_name, a.score),\n);\n\n// Drugs against EGFR (ENSG00000146648) whose stage is APPROVAL\nbl.println(\n  bl.unique(\n    bl.map(\n      bl.filter(bl.otDrugs(\"ENSG00000146648\"), (d) => d.max_stage === \"APPROVAL\"),\n      (d) => d.name,\n    ),\n  ),\n);",
    "next": true
-  },
-  "6532eb3a19ebde61": {
-   "js": "// Each step takes the result of the one before\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\", \"KRAS\"];\nconst short = bl.filter(genes, (g) => g.length <= 4);\nconst labels = bl.map(short, (g) => `${g} (${g.length} chars)`);\nbl.each(labels, (label) => bl.println(label));"
   },
   "658845af975cf398": {
    "js": "// Use assert for conditions that should never be false\nconst bamRecords = bl.collect(bl.readBam(\"aligned.bam\"));\nconst total = bl.len(bamRecords);\n\n// Sanity checks\nif (!(total > 0)) throw new Error(\"BAM file has no reads\");\n\nconst mapped = bl.filter(bamRecords, (r) => (bl.int(r.flag) & 4) === 0); // & binds looser than ==, so bracket it\nconst mappedPct = (bl.float(bl.len(mapped)) / bl.float(total)) * 100.0;\nif (!(mappedPct > 50.0))\n  throw new Error(`Mapping rate too low: ${bl.round(mappedPct, 1)}%`);\n\n// Assertions in data processing\nconst variants = bl.collect(\n  bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => v.filter === \"PASS\"),\n);\n\nif (!(bl.len(variants) > 0)) throw new Error(\"No PASS variants found after filtering\");\n\n// Count transitions and transversions\nconst transitions = bl.filter(\n  variants,\n  (v) =>\n    bl.isSnp(v) &&\n    ((v.ref === \"A\" && v.alt === \"G\") ||\n      (v.ref === \"G\" && v.alt === \"A\") ||\n      (v.ref === \"C\" && v.alt === \"T\") ||\n      (v.ref === \"T\" && v.alt === \"C\")),\n);\nconst transversions = bl.filter(\n  variants,\n  (v) => bl.isSnp(v) && !bl.contains([\"AG\", \"GA\", \"CT\", \"TC\"], `${v.ref}${v.alt}`),\n);\nconst tiTv = bl.float(bl.len(transitions)) / bl.float(bl.len(transversions));\nif (!(tiTv > 1.5 && tiTv < 4.0))\n  throw new Error(`Ti/Tv ratio ${bl.round(tiTv, 2)} outside expected range [1.5, 4.0]`);",
@@ -4616,8 +4692,10 @@
   },
   "6a844d368c5e2d6f": {
    "js": "// Simulate an EcoRI + BamHI double digest of a PCR product\nconst insert = bl.dna(\"GAATTCNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNGGATCC\");\n\nconst ecori = bl.restrictionSites(insert, \"EcoRI\");\nconst bamhi = bl.restrictionSites(insert, \"BamHI\");\n\nbl.println(\"EcoRI sites:\", bl.len(ecori));\nbl.println(\"BamHI sites:\", bl.len(bamhi));\n\n// Survey all built-in enzymes to find unique cutters\nconst allSites = bl.restrictionSites(vector.seq, \"all\");\n\nconst enzymes = bl.unique(bl.map(allSites, (s) => s.enzyme));\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(\n        bl.map(enzymes, (enzyme) => ({\n          enzyme,\n          sites: bl.filter(allSites, (s) => s.enzyme === enzyme),\n        })),\n        (group) => bl.len(group.sites) === 1,\n      ),\n      (group) => ({\n        enzyme: group.enzyme,\n        pos: group.sites[0].pos,\n        site: group.sites[0].site,\n      }),\n    ),\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/genome.fasta",
+    "data/pUC19.fasta"
+   ],
    "before": "// Sigma-70 -10 element consensus: TATAAT (W=A|T, so TATAWT is more sensitive)\nconst promoterRegion = bl.dna(\n  \"GCTTTATAATAGCAAACTTTTCAATCGCTTTATAATAGCGCTTTATAATAGCAAAC\",\n);\n\nconst hits = bl.findPattern(promoterRegion, \"TATAWT\");\nbl.each(hits, (h) => bl.println(\"pos:\", h.pos, \"strand:\", h.strand, \"seq:\", h.matched));\n\n// N wildcard: find all 7-mers starting with GG and ending with CC\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\nbl.println(bl.table(bl.findPattern(seq.seq, \"GGNNNCC\")));\n\n// Find all EcoRI sites in a cloning vector\n// EcoRI recognises GAATTC and cuts between G and AATTC\nconst vector = bl.first(bl.readFasta(\"data/pUC19.fasta\"));\n\nconst ecoriSites = bl.restrictionSites(vector.seq, \"EcoRI\");\nbl.println(bl.len(ecoriSites), \"EcoRI sites in pUC19\");\nbl.each(ecoriSites, (s) => bl.println(\"pos:\", s.pos, \"site:\", s.site));\n\n// Predict fragment sizes after digestion\nconst positions = bl.collect(bl.map(ecoriSites, (s) => s.pos));\nconst vecLen = bl.len(vector.seq);\n\n// Append the circular wrap-around position then compute gaps\nconst cuts = bl.flatten([positions, [positions[0] + vecLen]]);\nbl.each(\n  bl.map(bl.zip(cuts, bl.drop(cuts, 1)), (pair) => pair[1] - pair[0]),\n  (fragSize) => bl.println(\"Fragment:\", fragSize, \"bp\"),\n);"
   },
   "6ab764b66839a13d": {
@@ -4743,8 +4821,13 @@
   },
   "6d0cc5e6cfa6c1bd": {
    "js": "// Filter FASTQ reads by quality and length\nconst hq = bl.collect(\n  bl.filter(\n    bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality) >= 30),\n    (r) => bl.len(r.seq) >= 50,\n  ),\n);\n\nconsole.log(`High quality reads: ${bl.len(hq)}`);\n\n// Compute statistics on the filtered reads\nconst lengths = bl.map(hq, (r) => bl.len(r.seq));\nconst totalBases = bl.reduce(lengths, (a, b) => a + b);\nconsole.log(`Total bases: ${totalBases}`);\nconsole.log(`Mean read length: ${totalBases / bl.len(hq)}`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ],
    "before": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");"
   },
   "6d13b9ea9e642150": {
@@ -4836,8 +4919,9 @@
   },
   "6ee98330a7600776": {
    "js": "// Read a CSV file into a table\nconst data = bl.readCsv(\"data/expression.csv\");\nbl.println(data);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/expression.csv"
+   ]
   },
   "6efd9f2ba86d5912": {
    "js": "bl.println(bl.powerCluster(5, 10, 20, 0.05, { clusters: 8 }));"
@@ -5095,10 +5179,7 @@
    "js": "bl.println([bl.round(2.5), bl.round(-2.5), bl.round(2.4)]);"
   },
   "75ba518e4c26a4e4": {
-   "js": "// read_stats scans the path without building an in-memory read table\nconst stats = bl.readStats(\"data/reads.fastq\");\n\n// read_stats computes quality and length metrics in constant memory\nconsole.log(`Total reads: ${stats.total_reads}`);\nconsole.log(`Mean length: ${bl.round(stats.length.mean, 1)}`);\nconsole.log(`Mean quality: ${bl.round(stats.quality.mean, 1)}`);",
-   "files": true,
-   "unrun": true,
-   "before": "// FASTQ files with zero-length reads (can happen after trimming)\nconst reads = bl.readFastq(\"data/reads.fastq\");\n\n// mean_phred on an empty quality value returns 0.0\nbl.println(bl.meanPhred(bl.qual(\"\"))); // 0.0\n\n// Filter empty reads when they should not contribute to the analysis\nconst safeReads = bl.filter(reads, (r) => bl.len(r.seq) > 0);\nconst avgQual = bl.mean(bl.map(safeReads, (r) => bl.meanPhred(r.quality)));\nconsole.log(`Average quality: ${bl.round(avgQual, 1)}`);"
+   "why": "the JavaScript stops: Unknown BioLang builtin or function 'qual'."
   },
   "75be513096b19499": {
    "js": "const quals = [38, 37, 22, 15, 36];\nbl.println([bl.findIndex(quals, (q) => q < 20), bl.findIndex(quals, (q) => q < 10)]);"
@@ -5238,6 +5319,9 @@
    "next": true,
    "files": true
   },
+  "790c360b015f27bc": {
+   "js": "const apes =\n  \"((((Human:6,Chimp:6):2,Gorilla:8):6,Orangutan:14):5,Gibbon:19);\";\nbl.println(\n  bl.phyloTree(apes, { title: \"The ape family tree\" }),\n);"
+  },
   "79138dbaeb4caa10": {
    "js": "bl.println(bl.findMotif(bl.dna(\"GATATATGCATATACTT\"), \"ATAT\"));"
   },
@@ -5301,6 +5385,9 @@
   },
   "7a5f768634ea8637": {
    "why": "not translated: a enum statement"
+  },
+  "7a6bb347f49d755f": {
+   "js": "const found = bl.align(\"ACGTTGCATGGA\", \"ACGTGCATCGA\");\nbl.println(found.aligned1);\nbl.println(found.aligned2);\nconsole.log(\n  `Identity: ${bl.round(found.identity * 100, 1)}%`,\n);\nconsole.log(`Gaps:     ${found.gaps}`);\nconsole.log(`CIGAR:    ${found.cigar}`);"
   },
   "7aa21e1d5fdc10f2": {
    "why": "not translated: the function bgzip, which nothing defines"
@@ -5477,8 +5564,9 @@
   },
   "7e368faf74c3cd93": {
    "js": "// Count a specific k-mer in every 500 bp window\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\n\nbl.println(\n  bl.table(\n    bl.map(bl.windows(seq.seq, 500, 100), (w) => ({\n      pos: w.pos,\n      cg_count: bl.motifCount(w.seq, \"CG\"),\n    })),\n  ),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/genome.fasta"
+   ]
   },
   "7e37ec7afdd7e628": {
    "js": "const exprMatrix = bl.matrix([\n  [10.2, 8.5, 12.1, 9.8],\n  [5.3, 4.8, 5.9, 5.1],\n  [20.1, 18.7, 22.3, 19.5],\n]);\nbl.println(\n  bl.saveSvg(\n    bl.heatmap(exprMatrix, {\n      row_labels: [\"BRCA1\", \"TP53\", \"EGFR\"],\n      col_labels: [\"S1\", \"S2\", \"S3\", \"S4\"],\n      colors: \"viridis\",\n      title: \"Gene Expression Heatmap\",\n    }),\n    \"heatmap.svg\",\n  ),\n);",
@@ -5508,9 +5596,7 @@
    "unrun": true
   },
   "7eb42a461559f556": {
-   "js": "// Small logging helpers for pipeline scripts\n// (named log_line, since log is the built-in logarithm)\nfunction logLine(level, msg) {\n  return console.log(`[${bl.now()}] [${level}] ${msg}`);\n}\n\nfunction logInfo(msg) {\n  return logLine(\"INFO\", msg);\n}\nfunction logWarn(msg) {\n  return logLine(\"WARN\", msg);\n}\nfunction logError(msg) {\n  return logLine(\"ERROR\", msg);\n}\n\nlogInfo(\"Starting QC pipeline\");\nlogInfo(\"Input: sample.fq.gz\");\n\nconst reads = bl.readFastq(\"data/reads.fastq\");\nconst total = bl.count(reads);\nlogInfo(`Total reads: ${total}`);\n\nif (total < 1000) {\n  logWarn(\"Very few reads detected, results may be unreliable\");\n}\n\nbl.println(logInfo(\"Pipeline complete\"));",
-   "files": true,
-   "unrun": true
+   "why": "JavaScript gives something else"
   },
   "7ebf984daec66e8b": {
    "js": "bl.setSeed(42);\nconst x = bl.map(bl.range(0, 60), (i) => i % 20);\nconst g = bl.map(bl.range(0, 60), (i) => (i < 20 ? \"A\" : i < 40 ? \"B\" : \"C\"));\nconst y = bl.map(\n  bl.range(0, 60),\n  (i) => (i % 20) * (i < 20 ? 0.5 : i < 40 ? 1.0 : 1.5) + bl.rnorm(1)[0],\n);\nbl.println(\n  bl.statsFacetPlot(y, g, {\n    plot: \"scatter\",\n    x,\n    columns: 3,\n    x_label: \"Time\",\n    y_label: \"Signal\",\n  }),\n);"
@@ -5789,9 +5875,7 @@
    "js": "bl.println(bl.chiSquare([360, 480, 160], [360, 480, 160]));"
   },
   "85c9a441e61e25e2": {
-   "js": "// Count reads without loading them all\nconst n = bl.count(bl.fastq(\"data/reads.fastq\"));\n\nconsole.log(`Total reads: ${n}`); // counted one by one, constant memory\n\n// Take the first N records: take reads only those records and returns a List\nconst first100 = bl.take(bl.fastq(\"data/reads.fastq\"), 100);\n\nconsole.log(`First 100 reads loaded, ${bl.len(first100)} records`);\n\n// `drop` needs a List, not a Stream. Bound memory with `take` first.\nconst slice = bl.take(bl.drop(bl.take(bl.fastq(\"data/reads.fastq\"), 1100), 1000), 100);\n\n// Iterate manually with for\nlet totalBases = 0;\nfor (const read of bl.fastq(\"data/reads.fastq\")) {\n  totalBases = totalBases + read.length;\n}\nconsole.log(`Total bases: ${totalBases}`);",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: A Stream handle cannot be iterated"
   },
   "85d3c1db64ae14c0": {
    "js": "const data = bl.fromRecords([\n  { gene: \"BRCA1\", log2fc: 2.5, pvalue: 0.001, chrom: \"chr17\" },\n  { gene: \"TP53\", log2fc: -1.8, pvalue: 0.005, chrom: \"chr17\" },\n  { gene: \"EGFR\", log2fc: 3.1, pvalue: 0.0001, chrom: \"chr7\" },\n]);\n\n// Keep only specific columns\nconst subset = bl.select(data, \"gene\", \"pvalue\");\nbl.println(subset);"
@@ -5817,8 +5901,9 @@
   },
   "8637ba37678b8b88": {
    "js": "const seq = bl.dna(\"ATCGATCGATCGATCG\");\n\n// Count exact matches\nlet n = bl.motifCount(seq, \"ATCG\");\nbl.println(n, \"occurrences\");\n\n// IUPAC degenerate patterns\nn = bl.motifCount(seq, \"RTCG\"); // R = A or G\nbl.println(n, \"degenerate matches\");\n\n// Scan a FASTA file for a regulatory element\nbl.println(\n  bl.filter(\n    bl.table(\n      bl.map(bl.readFasta(\"data/sequences.fasta\"), (r) => ({\n        gene: r.id,\n        tata_boxes: bl.motifCount(r.seq, \"TATAWAW\"),\n      })),\n    ),\n    (r) => r.tata_boxes > 0,\n  ),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sequences.fasta"
+   ]
   },
   "8643ff985211b2fd": {
    "why": "not translated: the function mkdir, which nothing defines"
@@ -5909,13 +5994,8 @@
    "js": "bl.hasEdge(g, \"TP53\", \"MDM2\"); // true\nbl.println(bl.hasEdge(g, \"MDM2\", \"BARD1\")); // false",
    "before": "const g = bl.addEdge(\n  bl.addEdge(\n    bl.addEdge(bl.graph(), \"TP53\", \"MDM2\", { weight: 0.99, source: \"STRING\" }),\n    \"TP53\",\n    \"BRCA1\",\n    { weight: 0.95, source: \"STRING\" },\n  ),\n  \"BRCA1\",\n  \"BARD1\",\n  { weight: 0.97, source: \"STRING\" },\n);\n\n// Nodes TP53, MDM2, BRCA1, and BARD1 are created automatically"
   },
-  "87e07093aca86066": {
-   "js": "const normal = [5.2, 4.8, 5.1, 4.9, 5.3];\nconst tumor = [8.1, 7.9, 8.5, 7.6, 8.3];\nconst result = bl.ttest(normal, tumor);\nconsole.log(`t = ${bl.round(result.statistic, 3)}`);\nconsole.log(`p = ${result.p_value}`);\nconsole.log(`Significant: ${result.p_value < 0.05}`);"
-  },
   "87ebdc96ea4d04c8": {
-   "js": "bl.println(bl.len(bl.filter(bl.readVcf(\"data/variants.vcf\"), (v) => bl.isSnp(v))));",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: Variant must remain a session-bound BioLang handle"
   },
   "87f14f31a4418f9d": {
    "js": "bl.println(\n  bl.ksTest(\n    [0.61, 0.29, 0.06, 0.59, -1.73, -0.74, 0.51, -0.56, 0.39, 1.64],\n    [2.2, 1.66, 1.38, 0.2, 1.36, 0.0, 0.94, 2.1, 1.17, 1.02],\n  ),\n);"
@@ -6056,6 +6136,12 @@
   },
   "8b1cb6b1a15d7280": {
    "js": "const classValue = [\"SNV\", \"SNV\", \"indel\", \"SNV\", \"CNV\", \"indel\", \"SNV\", \"SNV\"];\nconst tissue = [\n  \"tumour\",\n  \"tumour\",\n  null,\n  \"normal\",\n  \"tumour\",\n  \"normal\",\n  \"normal\",\n  \"tumour\",\n];\nbl.println(\n  bl.groupedBarPlot(classValue, tissue, {\n    colors: [\"#1b9e77\", \"#d95f02\"],\n    x_label: \"Variant class\",\n    y_label: \"Variants\",\n    legend_title: \"Tissue\",\n  }),\n);"
+  },
+  "8b20147faf74d341": {
+   "js": "const variants = bl.toTable(bl.readVcf(\"variants.vcf\"));\nconsole.log(`${bl.nrow(variants)} variants`);\n\nconst columns = [\"chrom\", \"pos\", \"ref\", \"alt\", \"qual\"];\nconst calls = bl.select(variants, ...columns);\nbl.println(bl.arrange(calls, \"-qual\"));",
+   "uses": [
+    "variants.vcf"
+   ]
   },
   "8b70525ab72c161b": {
    "js": "bl.println(bl.read10xH5(\"singlecell-pbmc.h5\").matrix);",
@@ -6218,8 +6304,9 @@
   },
   "8f3a48e73dc75229": {
    "js": "// Compute stats in a single streaming pass using reduce\nconst lengths = bl.collect(\n  bl.map(bl.readFastq(\"data/reads.fastq\"), (r) => bl.len(r.seq)),\n);\n\nconsole.log(`Read count: ${bl.len(lengths)}`);\nconsole.log(`Mean length: ${bl.round(bl.mean(lengths), 1)}`);\nconsole.log(`Min: ${bl.min(lengths)}, Max: ${bl.max(lengths)}`);\n\n// Multiple aggregations in a single pass using reduce\nconst result = bl.reduce(\n  bl.toRecords(bl.readFastq(\"data/reads.fastq\")),\n  { total: 0, gc_sum: 0.0, n: 0 },\n  (acc, r) => ({\n    total: acc.total + bl.len(r.seq),\n    gc_sum: acc.gc_sum + (bl.gcContent(r.seq) ?? 0.0),\n    n: acc.n + 1,\n  }),\n);\n\nconsole.log(`Total bases: ${result.total}`);\nconsole.log(`Mean GC: ${bl.round(result.gc_sum / result.n, 3)}`);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "8f456242120f91fc": {
    "why": "JavaScript gives something else"
@@ -6279,8 +6366,10 @@
   },
   "912f3fcfb8dbfb20": {
    "js": "// Find all sites matching a degenerate recognition sequence\n// e.g. a hypothetical enzyme that cuts GRCGYC (R=AG, Y=CT)\nconst customSites = bl.restrictionSites(vector.seq, \"GRCGYC\");\nbl.each(customSites, (s) => bl.println(s.pos, s.site));",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/genome.fasta",
+    "data/pUC19.fasta"
+   ],
    "before": "// Sigma-70 -10 element consensus: TATAAT (W=A|T, so TATAWT is more sensitive)\nconst promoterRegion = bl.dna(\n  \"GCTTTATAATAGCAAACTTTTCAATCGCTTTATAATAGCGCTTTATAATAGCAAAC\",\n);\n\nconst hits = bl.findPattern(promoterRegion, \"TATAWT\");\nbl.each(hits, (h) => bl.println(\"pos:\", h.pos, \"strand:\", h.strand, \"seq:\", h.matched));\n\n// N wildcard: find all 7-mers starting with GG and ending with CC\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\nbl.println(bl.table(bl.findPattern(seq.seq, \"GGNNNCC\")));\n\n// Find all EcoRI sites in a cloning vector\n// EcoRI recognises GAATTC and cuts between G and AATTC\nconst vector = bl.first(bl.readFasta(\"data/pUC19.fasta\"));\n\nconst ecoriSites = bl.restrictionSites(vector.seq, \"EcoRI\");\nbl.println(bl.len(ecoriSites), \"EcoRI sites in pUC19\");\nbl.each(ecoriSites, (s) => bl.println(\"pos:\", s.pos, \"site:\", s.site));\n\n// Predict fragment sizes after digestion\nconst positions = bl.collect(bl.map(ecoriSites, (s) => s.pos));\nconst vecLen = bl.len(vector.seq);\n\n// Append the circular wrap-around position then compute gaps\nconst cuts = bl.flatten([positions, [positions[0] + vecLen]]);\nbl.each(\n  bl.map(bl.zip(cuts, bl.drop(cuts, 1)), (pair) => pair[1] - pair[0]),\n  (fragSize) => bl.println(\"Fragment:\", fragSize, \"bp\"),\n);"
   },
   "914f24b213a0c3fd": {
@@ -6349,8 +6438,10 @@
   },
   "923483b3cdd83c08": {
    "js": "// Read a GFF3 file\nconst annotations = bl.readGff(\"data/annotations.gff\");\n\n// Fields: seqid, source, type, start, end, score, strand, phase, attributes\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(annotations, (r) => r.type === \"gene\"),\n      (r) => ({\n        gene_id: bl.parseAttr(r.attributes, \"ID\"),\n        name: bl.parseAttr(r.attributes, \"Name\"),\n        chrom: r.seqid,\n        start: r.start,\n        end: r.end,\n      }),\n    ),\n  ),\n);\n\n// How many genes the exons belong to\nbl.println(\n  bl.len(\n    bl.unique(\n      bl.map(\n        bl.filter(bl.readGff(\"data/annotations.gff\"), (r) => r.type === \"exon\"),\n        (r) => bl.parseAttr(r.attributes, \"Parent\"),\n      ),\n    ),\n  ),\n);",
-   "files": true,
-   "unrun": true
+   "next": true,
+   "uses": [
+    "data/annotations.gff"
+   ]
   },
   "923e734ed373f7a7": {
    "js": "bl.println(bl.readCsv(\"table-plate.csv\", { comment: \"#\" }));",
@@ -6603,8 +6694,9 @@
   },
   "97f71222cc465112": {
    "js": "// Read as a table (reusable) — best for interactive use\nlet records = bl.readFasta(\"data/sequences.fasta\");\n\n// Read as a stream (lazy, one-time) — best for large files\nrecords = bl.fasta(\"data/sequences.fasta\");\n\n// Process with pipes\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(records, (r) => bl.len(r.seq) > 1000),\n      (r) => ({ id: r.id, gc: bl.gcContent(r.seq) }),\n    ),\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/sequences.fasta"
+   ],
    "before": "// DNA literal — validates ACGT alphabet\nconst seq = bl.dna(\"ATCGATCGATCG\");\n\n// RNA literal — validates AUCG alphabet\nconst rnaSeq = bl.rna(\"AUCGAUCGAUCG\");\n\n// Protein literal — validates amino acid one-letter codes\nconst prot = bl.protein(\"MKTLVFGADRHWYCNQEIPS\");"
   },
   "98082b53f0e53a9a": {
@@ -6668,8 +6760,9 @@
   },
   "99217adae71df050": {
    "js": "const tsvData = bl.readTsv(\"data/gene_info.tsv\");",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/gene_info.tsv"
+   ]
   },
   "99344e223d3a9468": {
    "js": "bl.println(bl.maxPhred(\"##55?I\"));"
@@ -6698,8 +6791,13 @@
   },
   "99ae35d5073b398e": {
    "js": "const hq = bl.collect(\n  bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality) >= 30),\n);\nconsole.log(`High quality reads: ${bl.len(hq)}`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ],
    "before": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");"
   },
   "99dd9ecaaa0c9ef4": {
@@ -6736,8 +6834,11 @@
   },
   "9ac52d6734d6ac01": {
    "js": "// Build a PWM from known binding sites (aligned, all the same length)\nconst sites = [\n  bl.dna(\"TATAAT\"),\n  bl.dna(\"TATAAT\"),\n  bl.dna(\"TAAAAT\"),\n  bl.dna(\"TATACT\"),\n  bl.dna(\"TATGAT\"),\n];\nconst matrix = bl.pwm(sites);\n\n// Scan a promoter sequence — pwm_scan(seq, pwm, threshold?)\nconst promoter = bl.dna(\"GGCTTGACAGCGCTATAATGCGC\");\n\n// With the default threshold, 0\nlet hits = bl.pwmScan(promoter, matrix);\n\n// With a custom threshold (third argument), in bits\nhits = bl.pwmScan(promoter, matrix, 8.0);\n\nbl.each(hits, (h) => bl.println(h.pos, h.score));\n\n// Scan every record of a FASTA file\nbl.println(\n  bl.table(\n    bl.flatten(\n      bl.map(\n        bl.filter(\n          bl.map(bl.readFasta(\"data/promoter_candidates.fasta\"), (chr) => ({\n            chrom: chr.id,\n            sites: bl.pwmScan(chr.seq, matrix, 8.0),\n          })),\n          (r) => bl.len(r.sites) > 0,\n        ),\n        (r) => bl.map(r.sites, (s) => ({ chrom: r.chrom, pos: s.pos, score: s.score })),\n      ),\n    ),\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "next": true,
+   "uses": [
+    "data/sequences.fasta",
+    "data/promoter_candidates.fasta"
+   ],
    "before": "const seq = bl.dna(\"ATCGATCGATCGATCG\");\n\n// Count exact matches\nlet n = bl.motifCount(seq, \"ATCG\");\nbl.println(n, \"occurrences\");\n\n// IUPAC degenerate patterns\nn = bl.motifCount(seq, \"RTCG\"); // R = A or G\nbl.println(n, \"degenerate matches\");\n\n// Scan a FASTA file for a regulatory element\nbl.println(\n  bl.filter(\n    bl.table(\n      bl.map(bl.readFasta(\"data/sequences.fasta\"), (r) => ({\n        gene: r.id,\n        tata_boxes: bl.motifCount(r.seq, \"TATAWAW\"),\n      })),\n    ),\n    (r) => r.tata_boxes > 0,\n  ),\n);"
   },
   "9ac87a1d2c73f402": {
@@ -6806,8 +6907,10 @@
   },
   "9c38115d5c35e09d": {
    "js": "// Scan a sequence for AT-rich regions using 200 bp windows, 50 bp step\nconst chrom = bl.first(bl.readFasta(\"data/ecoli_K12.fasta\"));\n\nbl.println(\n  bl.table(\n    bl.filter(\n      bl.map(bl.windows(chrom.seq, 200, 50), (w) => {\n        const bases = bl.baseCounts(w.seq);\n        return {\n          pos: w.pos,\n          end: w.end,\n          at_pct: ((bases.A + bases.T) / w.length) * 100.0,\n        };\n      }),\n      (w) => w.at_pct > 70.0,\n    ),\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/genome.fasta",
+    "data/ecoli_K12.fasta"
+   ],
    "before": "// Sigma-70 -10 element consensus: TATAAT (W=A|T, so TATAWT is more sensitive)\nconst promoterRegion = bl.dna(\n  \"GCTTTATAATAGCAAACTTTTCAATCGCTTTATAATAGCGCTTTATAATAGCAAAC\",\n);\n\nconst hits = bl.findPattern(promoterRegion, \"TATAWT\");\nbl.each(hits, (h) => bl.println(\"pos:\", h.pos, \"strand:\", h.strand, \"seq:\", h.matched));\n\n// N wildcard: find all 7-mers starting with GG and ending with CC\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\nbl.println(bl.table(bl.findPattern(seq.seq, \"GGNNNCC\")));"
   },
   "9c403ab7657f206d": {
@@ -7302,7 +7405,7 @@
   },
   "aa77b47e2e53bb45": {
    "js": "const x = [\n  [10.2, 8.1, 3.3, 5.0],\n  [11.0, 8.4, 3.1, 5.2],\n  [9.8, 7.9, 3.6, 4.8],\n  [4.1, 2.2, 7.9, 5.1],\n  [3.8, 2.6, 8.4, 4.9],\n  [4.5, 2.0, 8.1, 5.3],\n];\nbl.println(bl.pca(x, 2));",
-   "files": true
+   "next": true
   },
   "aa9c98c3dc386238": {
    "js": "const de = bl.readCsv(\"plot-de.csv\");\nbl.println(\n  bl.volcano(de, { fc_threshold: 2, p_threshold: 0.001, title: \"Stricter thresholds\" }),\n);",
@@ -7315,10 +7418,7 @@
    "js": "bl.println(bl.statsNormalDiagram());"
   },
   "aafe40e42d1a297f": {
-   "js": "// Eager: read_fastq returns a reusable in-memory Table\nconst allReads = bl.readFastq(\"data/reads.fastq\");\n// This can exhaust memory for large files!\n\n// Lazy: fastq returns a one-pass Stream\nconst passingCount = bl.count(\n  bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => bl.meanPhred(r.quality) >= 30.0),\n);\nconsole.log(`Passing reads: ${passingCount}`);\n\n// If you need to collect, sample first\nconst sample = bl.collect(bl.take(bl.fastq(\"data/reads.fastq\"), 10000));\nconst avgLen = bl.mean(bl.map(sample, (r) => bl.len(r.seq)));\nconsole.log(`Estimated average read length: ${avgLen}`);",
-   "files": true,
-   "unrun": true,
-   "before": "// FASTQ files with zero-length reads (can happen after trimming)\nconst reads = bl.readFastq(\"data/reads.fastq\");\n\n// mean_phred on an empty quality value returns 0.0\nbl.println(bl.meanPhred(bl.qual(\"\"))); // 0.0\n\n// Filter empty reads when they should not contribute to the analysis\nconst safeReads = bl.filter(reads, (r) => bl.len(r.seq) > 0);\nconst avgQual = bl.mean(bl.map(safeReads, (r) => bl.meanPhred(r.quality)));\nconsole.log(`Average quality: ${bl.round(avgQual, 1)}`);"
+   "why": "the JavaScript stops: Unknown BioLang builtin or function 'qual'."
   },
   "ab162a2adb8c92fc": {
    "why": "it stops elsewhere: save_svg() write failed: ENOENT: no such file or directory, open 'C:\\Users\\rajba / save_svg() write failed: ENOENT: no such file or directory, open 'C:\\Users\\rajba"
@@ -7368,7 +7468,7 @@
   },
   "ac280a714575c488": {
    "js": "const x = [\n  [10.2, 8.1, 3.3, 5.0],\n  [11.0, 8.4, 3.1, 5.2],\n  [9.8, 7.9, 3.6, 4.8],\n  [4.1, 2.2, 7.9, 5.1],\n  [3.8, 2.6, 8.4, 4.9],\n  [4.5, 2.0, 8.1, 5.3],\n];\nconst p = bl.pca(x);\nbl.println({ explained_variance_ratio: p.explained_variance_ratio, scores: p.scores });",
-   "files": true
+   "next": true
   },
   "ac2a7f17c6cb0ea0": {
    "why": "JavaScript gives something else"
@@ -7482,8 +7582,9 @@
   },
   "aee503e7cefef3fc": {
    "js": "// Sort by sample1 expression (ascending)\nconst sortedAsc = bl.arrange(expr, \"sample1\");\n\n// Sort descending\nconst sortedDesc = bl.arrange(expr, \"sample1\", \"desc\");\n\n// Get the top 5 highest expressed genes\nconst top5 = bl.head(bl.arrange(expr, \"sample1\", \"desc\"), 5);\n\nconsole.log(\"Top 5 genes by expression:\");\nbl.println(top5);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "af149f0c42b61093": {
@@ -7639,9 +7740,7 @@
    "js": "bl.println(\n  bl.violin(\n    bl.table({ WT: [30, 32, 28, 35, 31, 29, 33], KO: [22, 25, 20, 18, 24, 23, 21] }),\n    { ylab: \"Expression\", width: 400, height: 300 },\n  ),\n);"
   },
   "b210371320ae9106": {
-   "js": "// Handle failures gracefully in parallel processing\n// A paired-end sample sheet with sample_id, fastq_r1 and fastq_r2 columns\nconst samples = bl.toRecords(bl.readCsv(\"data/sample_sheet.csv\"));\n\nconst results = bl.parMap(samples, (sample) => {\n  try {\n    const name = sample[\"sample_id\"];\n    const nReads = bl.count(bl.readFastq(sample[\"fastq_r1\"]));\n    return { sample: name, status: \"ok\", reads: nReads, error: null };\n  } catch (e) {\n    return {\n      sample: sample[\"sample_id\"],\n      status: \"failed\",\n      reads: 0,\n      error: bl.str(e.message),\n    };\n  }\n});\n\nconst succeeded = bl.filter(results, (r) => r.status === \"ok\");\nconst failed = bl.filter(results, (r) => r.status === \"failed\");\n\nconsole.log(`Succeeded: ${bl.len(succeeded)}`);\nconsole.log(`Failed: ${bl.len(failed)}`);\n\nbl.println(\n  (() => {\n    if (bl.len(failed) > 0) {\n      console.log(\"\\nFailed samples:\");\n      for (const f of failed) {\n        console.log(`  ${f.sample}: ${f.error}`);\n      }\n    }\n  })(),\n);",
-   "files": true,
-   "unrun": true
+   "why": "JavaScript gives something else"
   },
   "b2317fb742d0b7b9": {
    "why": "not translated: the function plan_backend, which nothing defines"
@@ -7679,8 +7778,9 @@
   },
   "b2c110655aa44263": {
    "js": "bl.println(\n  bl.arrange(\n    bl.select(\n      bl.filter(bl.readCsv(\"data/sample_sheet.csv\"), (row) => row.tissue === \"tumor\"),\n      \"sample_id\",\n      \"condition\",\n    ),\n    \"sample_id\",\n  ),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sample_sheet.csv"
+   ]
   },
   "b2d9dc3363d693c1": {
    "js": "const genes = bl.fromRecords([\n  { chrom: \"chr1\", start: 1000, end: 5000, name: \"GENE_A\" },\n  { chrom: \"chr1\", start: 8000, end: 12000, name: \"GENE_B\" },\n]);\nbl.println(bl.queryNearest(bl.intervalTree(genes), \"chr1\", 6000));"
@@ -7926,10 +8026,7 @@
    "why": "not translated: the function teams, which nothing defines"
   },
   "b71069d367c10b13": {
-   "js": "// Compute statistics in a single pass using reduce with initial value\nconst stats = bl.reduce(\n  bl.fastq(\"data/reads.fastq\"),\n  (acc, read) => ({\n    n: acc.n + 1,\n    total_bases: acc.total_bases + read.length,\n    total_gc: acc.total_gc + bl.gcContent(read.seq),\n  }),\n  { n: 0, total_bases: 0, total_gc: 0.0 },\n);\n\nconsole.log(`Reads:       ${stats.n}`);\nconsole.log(`Total bases: ${stats.total_bases}`);\nconsole.log(`Mean GC:     ${bl.round(stats.total_gc / stats.n, 4)}`);\n\n// Collect GC values and summarize\nconst gcList = bl.collect(\n  bl.map(bl.fastq(\"data/reads.fastq\"), (r) => bl.gcContent(r.seq)),\n);\n\nconsole.log(`Mean GC: ${bl.round(bl.mean(gcList), 4)}`);\nconsole.log(`GC range: ${bl.min(gcList)} - ${bl.max(gcList)}`);",
-   "files": true,
-   "unrun": true,
-   "before": "// Count reads without loading them all\nconst n = bl.count(bl.fastq(\"data/reads.fastq\"));\n\nconsole.log(`Total reads: ${n}`); // counted one by one, constant memory\n\n// Take the first N records: take reads only those records and returns a List\nconst first100 = bl.take(bl.fastq(\"data/reads.fastq\"), 100);\n\nconsole.log(`First 100 reads loaded, ${bl.len(first100)} records`);\n\n// `drop` needs a List, not a Stream. Bound memory with `take` first.\nconst slice = bl.take(bl.drop(bl.take(bl.fastq(\"data/reads.fastq\"), 1100), 1000), 100);\n\n// Iterate manually with for\nlet totalBases = 0;\nfor (const read of bl.fastq(\"data/reads.fastq\")) {\n  totalBases = totalBases + read.length;\n}\nconsole.log(`Total bases: ${totalBases}`);"
+   "why": "the JavaScript stops: A Stream handle cannot be iterated"
   },
   "b746bec6f2d0ae26": {
    "js": "// Fetch BRCA1 protein\nconst entry = bl.uniprotEntry(\"P38398\");\n\nbl.println(entry.accession); // => \"P38398\"\nbl.println(entry.name); // => \"Breast cancer type 1 susceptibility protein\"\nbl.println(entry.organism); // => \"Homo sapiens\"\nbl.println(entry.sequence_length); // => 1863\nbl.println(entry.gene_names); // => [\"BRCA1\"]\n\n// Function annotation\nbl.println(entry.function);\n\n// The sequence comes from uniprot_fasta(), as FASTA text\nconst fasta = bl.uniprotFasta(\"P38398\");\nbl.println(bl.len(fasta), \"characters of FASTA\");\n\n// Features are fetched separately with uniprot_features()\nconst features = bl.uniprotFeatures(\"P38398\");\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(features, (f) => f.type === \"Domain\"),\n      (f) => ({ type: f.type, location: f.location, description: f.description }),\n    ),\n  ),\n);",
@@ -7968,6 +8065,9 @@
   "b7da471da4a54968": {
    "js": "bl.println([bl.idiv(7, 2), bl.idiv(-7, 2), 7 / 2]);"
   },
+  "b7e0baf1c9db0191": {
+   "js": "const gene = bl.ncbiGene(\"BRCA1\");\nconsole.log(`${gene.symbol}: ${gene.description}`);\nconsole.log(`Species:    ${gene.organism}`);\nconsole.log(`Chromosome: ${gene.location}`);\nconsole.log(`NCBI gene:  ${gene.id}`);"
+  },
   "b82b3bf2c69a3abd": {
    "js": "bl.println(bl.ncbiGene(\"kinase AND human[orgn]\", 5));"
   },
@@ -7989,6 +8089,9 @@
   },
   "b8a707b71c9f7691": {
    "js": "bl.println(bl.pt(2.228, 10));"
+  },
+  "b8a99f12b54890f9": {
+   "js": "const plasmid = bl.dna(\n  \"TTGAATTCGGCATGCGGATCCAAGCTTGGAATTCAT\",\n);\nbl.each([\"EcoRI\", \"BamHI\", \"HindIII\"], (enzyme) => {\n  const sites = bl.restrictionSites(plasmid, enzyme);\n  return console.log(`${enzyme}: ${bl.len(sites)} cut(s)`);\n});\nbl.println(bl.restrictionSites(plasmid, \"EcoRI\"));"
   },
   "b8b540718665657a": {
    "js": "bl.println(bl.histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7], { title: \"Default bins\" }));"
@@ -8025,9 +8128,14 @@
   },
   "b9eadbbf4e42ea0e": {
    "js": "// Find all EcoRI sites in a cloning vector\n// EcoRI recognises GAATTC and cuts between G and AATTC\nconst vector = bl.first(bl.readFasta(\"data/pUC19.fasta\"));\n\nconst ecoriSites = bl.restrictionSites(vector.seq, \"EcoRI\");\nbl.println(bl.len(ecoriSites), \"EcoRI sites in pUC19\");\nbl.each(ecoriSites, (s) => bl.println(\"pos:\", s.pos, \"site:\", s.site));\n\n// Predict fragment sizes after digestion\nconst positions = bl.collect(bl.map(ecoriSites, (s) => s.pos));\nconst vecLen = bl.len(vector.seq);\n\n// Append the circular wrap-around position then compute gaps\nconst cuts = bl.flatten([positions, [positions[0] + vecLen]]);\nbl.each(\n  bl.map(bl.zip(cuts, bl.drop(cuts, 1)), (pair) => pair[1] - pair[0]),\n  (fragSize) => bl.println(\"Fragment:\", fragSize, \"bp\"),\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/genome.fasta",
+    "data/pUC19.fasta"
+   ],
    "before": "// Sigma-70 -10 element consensus: TATAAT (W=A|T, so TATAWT is more sensitive)\nconst promoterRegion = bl.dna(\n  \"GCTTTATAATAGCAAACTTTTCAATCGCTTTATAATAGCGCTTTATAATAGCAAAC\",\n);\n\nconst hits = bl.findPattern(promoterRegion, \"TATAWT\");\nbl.each(hits, (h) => bl.println(\"pos:\", h.pos, \"strand:\", h.strand, \"seq:\", h.matched));\n\n// N wildcard: find all 7-mers starting with GG and ending with CC\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\nbl.println(bl.table(bl.findPattern(seq.seq, \"GGNNNCC\")));"
+  },
+  "b9f7dd921c09b12e": {
+   "js": "const v = bl.clinvarLookup(\"rs80357906\");\nbl.println(v.title);\nconsole.log(`Gene: ${v.gene}`);\nconsole.log(`Type: ${v.variation_type}`);"
   },
   "ba04309131cf3f51": {
    "js": "bl.println(bl.lcs(\"ACCGGTCG\", \"GTCGTTCG\"));"
@@ -8446,8 +8554,9 @@
   },
   "c57b087151300a71": {
    "js": "// Sigma-70 -10 element consensus: TATAAT (W=A|T, so TATAWT is more sensitive)\nconst promoterRegion = bl.dna(\n  \"GCTTTATAATAGCAAACTTTTCAATCGCTTTATAATAGCGCTTTATAATAGCAAAC\",\n);\n\nconst hits = bl.findPattern(promoterRegion, \"TATAWT\");\nbl.each(hits, (h) => bl.println(\"pos:\", h.pos, \"strand:\", h.strand, \"seq:\", h.matched));\n\n// N wildcard: find all 7-mers starting with GG and ending with CC\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\nbl.println(bl.table(bl.findPattern(seq.seq, \"GGNNNCC\")));",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/genome.fasta"
+   ]
   },
   "c57f7f68290aa4cd": {
    "js": "// Library sizes (total reads per sample)\nconst sampleCols = [\n  \"S1_ctrl\",\n  \"S2_ctrl\",\n  \"S3_ctrl\",\n  \"S1_treat\",\n  \"S2_treat\",\n  \"S3_treat\",\n];\n\nconst libSizes = bl.fromRecords(\n  bl.map(sampleCols, (s) => ({ sample: s, total_reads: bl.sum(bl.col(counts, s)) })),\n);\n\nconsole.log(\"\\n=== Library Sizes ===\");\nbl.println(libSizes);\n\n// How many genes have zero counts in all samples?\nconst zeroGenes = bl.filter(counts, (row) => bl.all(sampleCols, (s) => row[s] === 0));\nconsole.log(`Genes with zero counts in all samples: ${bl.nrow(zeroGenes)}`);\n\n// Filter out very low-count genes\nconst minCount = 10;\nconst minSamples = 3;\n\nconst expressed = bl.filter(counts, (row) => {\n  const nAbove = bl.countIf(sampleCols, (s) => row[s] >= minCount);\n  return nAbove >= minSamples;\n});\nconsole.log(`Genes after filtering: ${bl.nrow(expressed)}`);",
@@ -8508,8 +8617,13 @@
   },
   "c6d25465abaee36c": {
    "js": "const s = bl.fastq(\"data/reads.fastq\");\n\n// First consumption works\nconst data = bl.collect(s);\nconsole.log(`Got ${bl.len(data)} reads`);\n\n// To process again, create a new stream\nconst s2 = bl.fastq(\"data/reads.fastq\");\nconst count = bl.reduce(\n  bl.map(s2, (r) => 1),\n  (a, b) => a + b,\n);\nconsole.log(`Count: ${count}`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ],
    "before": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");"
   },
   "c712aaf20eae186e": {
@@ -8607,8 +8721,13 @@
   },
   "c947de17149f3048": {
    "js": "const allReads = bl.collect(bl.fastq(\"data/reads.fastq\"));\nconsole.log(`Total reads: ${bl.len(allReads)}`);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/reads.fastq",
+    "data/sequences.fasta",
+    "data/variants.vcf",
+    "data/regions.bed",
+    "data/annotations.gff"
+   ],
    "before": "// Each of these returns a Stream -- records are read on demand\nconst reads = bl.fastq(\"data/reads.fastq\");\nconst sequences = bl.fasta(\"data/sequences.fasta\");\nconst variants = bl.vcf(\"data/variants.vcf\");\nconst intervals = bl.bed(\"data/regions.bed\");\nconst features = bl.gff(\"data/annotations.gff\");"
   },
   "c9576b4d7f4e8db5": {
@@ -8749,8 +8868,9 @@
   },
   "cd2c0e56141ff38c": {
    "js": "const seq = bl.dna(\"ATCGATCGATCG\");\nconst idx = bl.kmerIndex(seq, 3);\n\n// idx is {ATC: [0, 4, 8], TCG: [1, 5, 9], CGA: [2, 6], GAT: [3, 7]}\n// Look up positions of a specific k-mer\nbl.println(idx[\"ATC\"]); // => [0, 4, 8]\nbl.println(idx[\"TCG\"]); // => [1, 5, 9]\n\n// Count occurrences\nbl.println(bl.len(idx[\"ATC\"])); // => 3\n\n// Find k-mers appearing more than once (repeat elements)\nconst repeats = bl.filter(bl.keys(idx), (kmer) => bl.len(idx[kmer]) > 1);\nbl.println(bl.len(repeats), \"k-mers appear more than once\");\n\n// Build a k-mer index for a FASTA file and detect shared k-mers\nconst genomeRecord = bl.first(bl.fasta(\"data/genome.fasta\"));\nconst genome = genomeRecord.seq;\nconst k = 21;\nconst genomeIdx = bl.kmerIndex(genome, k);\nbl.println(\"Unique 21-mers:\", bl.len(genomeIdx));\n\n// Find positions of a specific 21-mer\nconst target = \"ATCGATCGATCGATCGATCGA\";\nconst positions = genomeIdx[target] ?? [];\nbl.println(\"Target k-mer at positions:\", positions);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/genome.fasta"
+   ]
   },
   "cd3c340a8111aea6": {
    "why": "not translated: the function sra_prefetch, which nothing defines"
@@ -8772,8 +8892,9 @@
   },
   "ce1eddf5a1971a94": {
    "js": "// par_map distributes work across CPU cores\n// par_map takes a list, so turn the table into a list of records\nconst proteins = bl.toRecords(bl.readFasta(\"data/sequences.fasta\"));\n\n// Sequential (slow for large datasets)\nconst resultsSeq = bl.map(proteins, (p) => bl.len(p.seq));\n\n// Parallel (uses all available cores)\nconst resultsPar = bl.parMap(proteins, (p) => bl.len(p.seq));\n// par_map starts one thread per CPU core; there is no setting to change it",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sequences.fasta"
+   ]
   },
   "ce24d8a008987606": {
    "why": "not translated: the function container_pull, which nothing defines"
@@ -8858,8 +8979,9 @@
   },
   "d019663e2f875dc0": {
    "js": "const totalBases = bl.reduce(\n  bl.map(bl.fastq(\"data/reads.fastq\"), (r) => bl.len(r.seq)),\n  (a, b) => a + b,\n);\nconsole.log(`Total bases: ${totalBases}`);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "d022a8a712b9bbea": {
    "js": "const flu = bl.readCsv(\"stats-seasonal-flu.csv\");\nconst f = bl.seasonalForecast(flu, { date: \"week\", value: \"cases\", periods: 52 });\nbl.println(bl.seasonalComponentsPlot(f));",
@@ -9004,8 +9126,9 @@
   },
   "d3a64d6b9857c654": {
    "js": "const seq = bl.dna(\"ATGGCTAGCAAATGA\");\nbl.println(bl.len(seq)); // 15\nbl.println(bl.round(bl.gcContent(seq), 2)); // 0.4\nbl.println(bl.reverseComplement(seq)); // TCATTTGCTAGCCAT\nbl.println(bl.translate(seq)); // MASK\n\nconst reads = bl.readFastq(\"data/reads.fastq\");\nconst good = bl.filter(reads, (r) => bl.meanPhred(r.quality) >= 30);\nconsole.log(\n  `${bl.count(good)} of ${bl.count(reads)} reads have mean quality 30 or more`,\n);\n\nconst genes = bl.table([\n  { gene: \"TP53\", chrom: \"chr17\", log2fc: 2.1 },\n  { gene: \"BRCA1\", chrom: \"chr17\", log2fc: -1.4 },\n  { gene: \"EGFR\", chrom: \"chr7\", log2fc: 3.2 },\n]);\nconst ranked = bl.select(\n  bl.arrange(\n    bl.mutate(genes, \"direction\", (r) => (r.log2fc > 0 ? \"up\" : \"down\")),\n    \"-log2fc\",\n  ),\n  \"gene\",\n  \"direction\",\n);\nbl.println(ranked);\n\nconst perChrom = bl.summarize(bl.groupBy(genes, \"chrom\"), (chrom, rows) => ({\n  chrom,\n  genes: bl.count(rows),\n}));\nfor (const row of perChrom) {\n  console.log(`${row.chrom}: ${row.genes}`);\n}\nbl.println(bl.type(genes)); // Table\nbl.println(bl.round(bl.mean(bl.map(genes, (r) => r.log2fc)), 2)); // 1.3",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "d3b7d7eda8fd817c": {
    "js": "bl.println(bl.prevalence(37, 412));"
@@ -9154,8 +9277,10 @@
   },
   "d6e190cb3d4f3c08": {
    "js": "// Predict the origin of replication in E. coli K-12\n// The minimum of cumulative GC skew marks oriC;\n// the maximum marks the terminus of replication.\nconst chrom = bl.first(bl.readFasta(\"data/ecoli_K12.fasta\"));\n\nconst skew = bl.gcSkew(chrom.seq, 10000);\n\n// Find the window with the minimum cumulative skew (oriC)\nconst oricWindow = bl.first(bl.sortBy(skew, (w) => w.cumulative_skew));\nbl.println(\"Predicted oriC region:\", oricWindow.pos, \"-\", oricWindow.end);\n\n// Find the window with the maximum cumulative skew (ter)\nconst terWindow = bl.last(bl.sortBy(skew, (w) => w.cumulative_skew));\nbl.println(\"Predicted ter region: \", terWindow.pos, \"-\", terWindow.end);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/genome.fasta",
+    "data/ecoli_K12.fasta"
+   ],
    "before": "// Count a specific k-mer in every 500 bp window\nconst seq = bl.first(bl.readFasta(\"data/genome.fasta\"));\n\nbl.println(\n  bl.table(\n    bl.map(bl.windows(seq.seq, 500, 100), (w) => ({\n      pos: w.pos,\n      cg_count: bl.motifCount(w.seq, \"CG\"),\n    })),\n  ),\n);"
   },
   "d6e7b07b17b585ee": {
@@ -9197,9 +9322,7 @@
    "js": "bl.zip([\"A\", \"T\", \"C\"], [1, 2, 3]);\n// [[\"A\", 1], [\"T\", 2], [\"C\", 3]]\n\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\"];\nconst pvals = [0.001, 0.05, 0.003];\nbl.println(bl.filter(bl.zip(genes, pvals), (pair) => pair[1] < 0.01));\n// [[\"BRCA1\", 0.001], [\"EGFR\", 0.003]]"
   },
   "d7b9bab31b850a63": {
-   "js": "const data = bl.mutate(\n  bl.filter(bl.readCsv(\"data/expression.csv\"), (r) => bl.float(r.pvalue) < 0.05),\n  \"log2fc_abs\",\n  (r) => bl.abs(bl.float(r.log2fc)),\n);\n\nconst tracked = bl.withProvenance(data, {\n  source: \"data/expression.csv\",\n  step: \"pvalue < 0.05\",\n});\nbl.println(bl.provenance(tracked));\n// {source: data/expression.csv, step: pvalue < 0.05, timestamp: 2026-03-05T14:30:00.123456700+00:00}\nbl.println(bl.provenance(data)); // nil, because data was not wrapped\nbl.println(bl.nrow(tracked.__value)); // the table itself",
-   "files": true,
-   "unrun": true
+   "why": "JavaScript gives something else"
   },
   "d7cd25d1c0d81a2b": {
    "js": "const r = bl.statsDecisionMap();\nbl.println({ paths: r.paths, automatic_choice: r.automatic_choice });"
@@ -9213,8 +9336,9 @@
   },
   "d7dc2019a4a9b017": {
    "js": "const data = bl.readCsv(\"data/expression.csv\");\nbl.each(\n  bl.sortBy(\n    bl.filter(data, (r) => r.pvalue < 0.01),\n    (r) => -r.log2fc,\n  ),\n  (r) => console.log(`${r.gene}: FC=${r.log2fc}, p=${r.pvalue}`),\n);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/expression.csv"
+   ]
   },
   "d80580ec5de73e9e": {
    "js": "bl.println(bl.readDta(\"table-survey.dta\"));",
@@ -9232,6 +9356,10 @@
   },
   "d8394b1b84ba979f": {
    "js": "// requires: internet connection (optional: NCBI_API_KEY for higher rate limits)\n// databases.bl — querying biological databases\n\n// Search for a gene by symbol\nconst gene = bl.ncbiGene(\"TP53\");\nconsole.log(`Gene ID:     ${gene.id}`);\nconsole.log(`Symbol:      ${gene.symbol}`);\nconsole.log(`Name:        ${gene.name}`);\nconsole.log(`Organism:    ${gene.organism}`);\nconsole.log(`Chromosome:  ${gene.chromosome}`);\nconsole.log(`Location:    ${gene.location}`);\nconsole.log(`Description: ${gene.description}`);\n\n// For broader searches, use ncbi_search(db, query, [max])\n// Returns a list of IDs. The query is sent as written, so use Entrez field tags:\n// plain words such as \"BRCA1 human\" are free text and return unrelated genes.\nconst ids = bl.ncbiSearch(\"gene\", \"BRCA1[sym] AND primates[orgn]\", 5);\nconsole.log(`Found ${bl.len(ids)} gene IDs`);\nconsole.log(`First ID: ${ids[0]}`);\n\n// Get summaries for those IDs\nconst summaries = bl.ncbiSummary(ids, \"gene\");\nfor (const s of summaries) {\n  console.log(\n    `  ${s.uid}: ${s.name} (${s.organism.scientificname}) — ${s.description}`,\n  );\n}"
+  },
+  "d83b9f633ef035ae": {
+   "js": "const p = bl.uniprotEntry(\"P04637\");\nconsole.log(`${p.name}, ${p.sequence_length} amino acids`);\n\nconst parts = bl.toTable(bl.uniprotFeatures(\"P04637\"));\nconst kinds = [\"DNA binding\", \"Region\"];\nconst found = bl.filter(parts, (f) => kinds.includes(f.type));\nconst columns = [\"type\", \"location\", \"description\"];\nbl.println(bl.head(bl.select(found, ...columns), 5));",
+   "next": true
   },
   "d8587357e54b1a84": {
    "js": "bl.writeLines(\"big.txt\", bl.range(1, 1001));\nbl.println(bl.streamTake(bl.streamLines(\"big.txt\"), 3));",
@@ -9268,9 +9396,7 @@
    "why": "not translated: the character \"\\\\\""
   },
   "d8f9629df2399a8e": {
-   "js": "// requires: data/variants.vcf, data/sequences.fasta, data/regions.bed\n// Stream VCF files\n// VCF records have fields: chrom, pos, id, ref, alt, qual, filter, info\nconst passCount = bl.count(\n  bl.filter(bl.vcf(\"data/variants.vcf\"), (v) => v.filter === \"PASS\"),\n);\n\nconsole.log(`PASS variants: ${passCount}`);\n\n// Stream FASTA files (for large reference genomes)\nconst gcPerChrom = bl.collect(\n  bl.map(bl.fasta(\"data/sequences.fasta\"), (record) => ({\n    name: record.id,\n    gc: bl.gcContent(record.seq),\n  })),\n);\n\nfor (const entry of gcPerChrom) {\n  console.log(`${entry.name}: GC = ${bl.round(entry.gc, 4)}`);\n}\n\n// Stream a BED file\n// BED records have fields: chrom, start, end, name, score, strand\nconst totalBasesCovered = bl.sum(\n  bl.collect(bl.map(bl.bed(\"data/regions.bed\"), (r) => r.end - r.start)),\n);\n\nconsole.log(`Total bases in BED regions: ${totalBasesCovered}`);",
-   "files": true,
-   "unrun": true
+   "why": "the JavaScript stops: Variant must remain a session-bound BioLang handle"
   },
   "d92fe330e2169f34": {
    "js": "// MA plot: log2FC vs average expression across both groups\nconst deForMa = bl.mutate(deResults, \"mean_expr\", (r) => (r.mean_a + r.mean_b) / 2.0);\nconst ma = bl.maPlot(deForMa, {\n  theme: \"publication\",\n  a: \"mean_expr\",\n  m: \"log2fc\",\n  title: \"MA Plot — Treated vs Control\",\n});\n\nbl.saveSvg(ma, \"results/ma_plot.svg\");\nconsole.log(\"MA plot saved\");",
@@ -9338,8 +9464,9 @@
   },
   "dab67ec319242ee7": {
    "js": "// Table: loads everything into memory (reusable)\n// let reads = read_fastq(\"data/reads.fastq\")  # BAD: 50 GB in RAM\n\n// Stream: constant memory regardless of file size\nconst stream = bl.fastq(\"data/reads.fastq\");\n\nbl.println(bl.type(stream)); // Stream\n\n// Nothing has been read yet. The file is opened, but records are\n// only read when you consume the stream.",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "dabb781b5de46088": {
    "js": "const apart = bl.robinsonFoulds(\"((a,b),(c,d));\", \"((a,c),(b,d));\");\nbl.println(apart.distance, apart.normalized);\nbl.println(apart.only_first, apart.only_second);"
@@ -9375,9 +9502,10 @@
    "js": "bl.println(bl.enumerate([\"TP53\", \"EGFR\", \"MYC\"]));"
   },
   "db22856dffd43d86": {
-   "js": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);",
-   "files": true,
-   "unrun": true
+   "js": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.str(bl.nrow(expr))}, Cols: ${bl.str(bl.ncol(expr))}`);\nconsole.log(`Columns: ${bl.str(bl.colnames(expr))}`);",
+   "uses": [
+    "data/expression.csv"
+   ]
   },
   "db3f86acbf4fb7fc": {
    "js": "const m = [\n  [45, 50, 55],\n  [42, 42, 45],\n  [36, 41, 43],\n  [39, 35, 40],\n  [51, 55, 59],\n];\nbl.println(bl.friedmanTest(m));"
@@ -9453,8 +9581,9 @@
   },
   "dcd0b115113b4f5c": {
    "js": "const seq = bl.dna(\"ATCGATCGATCGATCG\");\n\n// Count all canonical 4-mers — returns a Table sorted by count (descending)\n// ATCG and its reverse complement CGAT are one row: ATCG, 7\nconst counts = bl.kmerCount(seq, 4);\nbl.println(counts); // Table: kmer | count\n\n// Stream mode — constant memory for large FASTQ files\nbl.println(bl.head(bl.kmerCount(bl.readFastq(\"data/reads.fastq\"), 21), 10));",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "dceecfc2ad62d606": {
    "js": "bl.println(bl.resolve(\"ENSG00000141510\", \"ensembl\"));"
@@ -9494,8 +9623,9 @@
   },
   "dd6e2a454e747f51": {
    "js": "// Process a bounded batch in parallel (default: number of CPU cores)\nconst results = bl.collect(\n  bl.filter(\n    bl.parMap(bl.collect(bl.take(bl.fastq(\"data/reads.fastq\"), 10000)), (read) => {\n      // Each read is processed independently on a worker thread\n      const gc = bl.gcContent(read.seq);\n      const k = bl.kmers(read.seq, 5);\n      return { id: read.id, gc, len: read.length, kmer_count: bl.len(k) };\n    }),\n    (r) => r.gc > 0.3,\n  ),\n);\n\nconsole.log(`Processed ${bl.len(results)} reads in parallel`);",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "dd7e66d5596f57ca": {
    "js": "// Breast cancer studies\nbl.each(bl.take(bl.cbioStudies(\"breast\"), 5), (s) =>\n  bl.println(s.study_id, s.n_samples, s.name),\n);\n\n// TP53 mutations in TCGA breast cancer\nconst muts = bl.cbioMutations(\"brca_tcga\", \"TP53\");\nbl.println(bl.len(muts), \"mutations\");\nconst firstMut = bl.first(muts);\nbl.println(firstMut.sample_id, firstMut.protein_change, firstMut.mutation_type);\n// => TCGA-A1-A0SI-01 R175H Missense_Mutation\n\n// How many are missense?\nbl.println(\n  bl.len(bl.filter(muts, (m) => m.mutation_type === \"Missense_Mutation\")),\n  \"missense\",\n);",
@@ -9736,8 +9866,9 @@
   },
   "e35e8ddc414052b5": {
    "js": "// Allow up to 1 mismatch — typical for biological DnaA box surveys\nboxes = bl.findPattern(chrom.seq, \"TTATCCACA\", 1);\n\n// Filter to hits on the forward strand only\nconst fwdBoxes = bl.filter(boxes, (h) => h.strand === \"+\");\nbl.println(bl.len(fwdBoxes), \"forward-strand DnaA boxes (0–1 mm)\");\n\n// Inspect mismatching hits\nbl.println(\n  bl.table(\n    bl.map(\n      bl.filter(boxes, (h) => h.mismatches === 1),\n      (h) => ({ pos: h.pos, strand: h.strand, matched: h.matched, mm: h.mismatches }),\n    ),\n  ),\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/ecoli_K12.fasta"
+   ],
    "before": "// Search for the DnaA box consensus (TTATCCACA) exactly\n// The DnaA replication initiator protein recognises this motif near oriC\nconst chrom = bl.first(bl.readFasta(\"data/ecoli_K12.fasta\"));\n\nlet boxes = bl.findPattern(chrom.seq, \"TTATCCACA\");\nbl.println(bl.len(boxes), \"exact DnaA boxes found\");\nbl.each(boxes, (h) => bl.println(h.strand, h.pos, h.matched));"
   },
   "e36bf9f1b88da9ac": {
@@ -9890,8 +10021,9 @@
   },
   "e69d40cfabd43911": {
    "js": "// Access a column as a list\nconst s1 = bl.col(expr, \"sample1\");\nconsole.log(`Mean: ${bl.mean(s1)}`);\nconsole.log(`Median: ${bl.median(s1)}`);\nconsole.log(`Std: ${bl.round(bl.stdev(s1), 2)}`);\n\n// Apply a function to each value in a column\nconst logExpr = bl.mutate(expr, \"log_sample1\", (row) => bl.log2(row.sample1 + 1.0));\n\n// Create a new column from multiple columns\nconst withRatio = bl.mutate(\n  expr,\n  \"ratio\",\n  (row) => row.sample1 / (row.sample2 + 0.001),\n);\n\n// Conditional column\nconst classified = bl.mutate(expr, \"expression_level\", (row) =>\n  row.sample1 > 15.0 ? \"high\" : row.sample1 > 8.0 ? \"medium\" : \"low\",\n);",
-   "files": true,
-   "unrun": true,
+   "uses": [
+    "data/expression.csv"
+   ],
    "before": "// requires: data/expression.csv in working directory\n// tables.bl — working with tabular data\n\n// Read a gene expression file\nconst expr = bl.readCsv(\"data/expression.csv\");\n\n// Preview the table\nbl.println(expr);\n// Table: 10 rows x 7 cols\n//  gene   | sample1 | sample2 | sample3 | condition | pvalue | log2fc\n//    |    |    |    |      |   |\n//  -------+---------+---------+---------+-----------+--------+-------\n//  BRCA1  | 12.5    | 11.8    | 13.2    | treatment | 0.002  | 1.45\n//  TP53   | 8.3     | 7.9     | 8.8     | treatment | 0.015  | 0.92\n//  EGFR   | 15.1    | 14.7    | 15.8    | treatment | 0.001  | 2.1\n//  ...\n\n// Basic info\nconsole.log(`Rows: ${bl.nrow(expr)}, Cols: ${bl.ncol(expr)}`);\nconsole.log(`Columns: ${bl.colnames(expr)}`);"
   },
   "e6bcd640d89ab49d": {
@@ -10169,8 +10301,9 @@
   },
   "edbb6d0d0a6e17cf": {
    "js": "// Filter and transform in a single pass through the file\nconst gcValues = bl.collect(\n  bl.map(\n    bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => r.length >= 50),\n    (r) => bl.gcContent(r.seq),\n  ),\n);\n\nconsole.log(`GC values for long reads: ${bl.len(gcValues)}`);\nconsole.log(`Mean GC: ${bl.round(bl.mean(gcValues), 4)}`);\n\n// Chain multiple filters\nconst clean = bl.collect(\n  bl.filter(\n    bl.filter(\n      bl.filter(bl.fastq(\"data/reads.fastq\"), (r) => r.length >= 50),\n      (r) => bl.gcContent(r.seq) > 0.2,\n    ),\n    (r) => bl.gcContent(r.seq) < 0.8,\n  ),\n);\n\nconsole.log(`Clean reads: ${bl.len(clean)}`);\n\n// For full quality trimming and filtering, use the file-level builtins:\n// trim_quality(input_path, output_path, threshold)\n// filter_reads(input_path, output_path, {min_len: 50, min_quality: 25})\n// trim_reads(input_path, output_path, {quality: 20, min_len: 36, cut_front: true, cut_tail: true})",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/reads.fastq"
+   ]
   },
   "edc00994cb70a18d": {
    "why": "not translated: the function chat, which nothing defines"
@@ -10351,8 +10484,9 @@
   },
   "f12f208036230a23": {
    "js": "// Some FASTA files contain empty sequences. BioLang reads them as empty strings.\nconst records = bl.readFasta(\"data/sequences.fasta\");\n\n// This will NOT crash, but may give unexpected results\nconst lengths = bl.map(records, (r) => bl.len(r.seq));\nconsole.log(`Min length: ${bl.min(lengths)}`); // Could be 0\n\n// Always filter empty sequences before analysis\nconst valid = bl.filter(records, (r) => bl.len(r.seq) > 0);\nconsole.log(`Sequences with data: ${bl.len(valid)}`);\n\n// GC content of an empty sequence is defined as 0.0\nconst empty = bl.dna(\"\");\nbl.println(bl.gcContent(empty)); // 0.0",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/sequences.fasta"
+   ]
   },
   "f1327969a745596c": {
    "js": "bl.println(bl.attributableRisk(8, 92, 20, 80, 0.9));"
@@ -10370,6 +10504,10 @@
    "js": "const de = bl.readCsv(\"plot-de.csv\");\nbl.println(\n  bl.saveSvg(bl.volcano(de, { format: \"spec\" }), \"volcano.svg\", {\n    profile: \"publication\",\n    width_mm: 85,\n    height_mm: 70,\n  }),\n);",
    "next": true,
    "files": true
+  },
+  "f19b0b8bc3ef254f": {
+   "js": "const entry = bl.pdbEntry(\"4HHB\");\nconsole.log(entry.title);\nconsole.log(`${entry.method}, ${entry.resolution} angstroms`);\n\nconst chains = bl.toTable(bl.pdbChains(\"4HHB\"));\nbl.println(bl.select(chains, \"description\", \"chains\"));",
+   "next": true
   },
   "f1a7aaaed75ec036": {
    "why": "not translated: the function telegram, which nothing defines"
@@ -10680,10 +10818,7 @@
    "js": "bl.println(bl.map([\"2024-03-04\", \"2024-03-09\"], (d) => bl.weekday(d)));"
   },
   "f90f3246f3df38e3": {
-   "js": "// BioLang reads modern Sanger/Illumina 1.8+ FASTQ as Phred+33\nreads = bl.readFastq(\"data/reads.fastq\");\nconst firstRead = bl.first(reads);\nconsole.log(`Mean Phred: ${bl.round(bl.meanPhred(firstRead.quality), 1)}`);\n\n// Legacy Illumina 1.3-1.7 files may use Phred+64. Convert those files to\n// Phred+33 before reading them; the reader does not auto-detect +64.",
-   "files": true,
-   "unrun": true,
-   "before": "// FASTQ files with zero-length reads (can happen after trimming)\nlet reads = bl.readFastq(\"data/reads.fastq\");\n\n// mean_phred on an empty quality value returns 0.0\nbl.println(bl.meanPhred(bl.qual(\"\"))); // 0.0\n\n// Filter empty reads when they should not contribute to the analysis\nconst safeReads = bl.filter(reads, (r) => bl.len(r.seq) > 0);\nconst avgQual = bl.mean(bl.map(safeReads, (r) => bl.meanPhred(r.quality)));\nconsole.log(`Average quality: ${bl.round(avgQual, 1)}`);"
+   "why": "the JavaScript stops: Unknown BioLang builtin or function 'qual'."
   },
   "f95daf41cc24e285": {
    "js": "bl.println(bl.count(bl.cram(\"sample.cram\", { reference: \"genome.fa\" })));",
@@ -10779,13 +10914,20 @@
   "fb2d950c0228b9cc": {
    "js": "const samples = bl.table({\n  sample: [\"s1\", \"s2\", \"s3\", \"s4\", \"s5\", \"s6\"],\n  group: [\"control\", \"control\", \"control\", \"treated\", \"treated\", \"treated\"],\n});\nconst counts = bl.table({\n  gene: [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"],\n  s1: [52, 110, 300, 18, 75, 940],\n  s2: [47, 98, 341, 25, 66, 1010],\n  s3: [61, 121, 288, 12, 81, 890],\n  s4: [210, 105, 310, 20, 70, 1005],\n  s5: [188, 117, 295, 15, 88, 930],\n  s6: [240, 99, 322, 27, 69, 980],\n});\nconst fit = bl.nbFit(counts, bl.modelMatrix(samples, \"~ group\", { rows: \"sample\" }));\nbl.println(bl.nbTest(fit, \"grouptreated\", { threshold: 1.0 }).summary);"
   },
+  "fb2df52d33b94329": {
+   "js": "const genomes = bl.readFasta(\"bacteria_genomes.fasta\");\nconst rows = bl.map(genomes, (g) => ({\n  name: g.id,\n  length: bl.len(g.seq),\n  gc: bl.round(bl.gcContent(g.seq), 3),\n}));\nbl.println(bl.arrange(bl.fromRecords(rows), \"-gc\"));",
+   "uses": [
+    "bacteria_genomes.fasta"
+   ]
+  },
   "fb345d1a9addafd3": {
    "js": "const feats = bl.table({\n  mz: [301.14, 455.29, 512.33],\n  rt: [5.2, 7.8, 9.1],\n  s1: [100.0, 200.0, 300.0],\n  s2: [300.0, 600.0, 900.0],\n});\nbl.println(bl.normalizeSamples(feats));"
   },
   "fb36bf4f27fcd6d3": {
    "js": "const de = bl.readCsv(\"data/expression.csv\");\nbl.println(\"Rows:\", bl.nrow(de), \"Cols:\", bl.ncol(de));\nbl.println(\"Columns:\", bl.colnames(de));\nbl.println(bl.head(de, 5)); // preview first 5 rows",
-   "files": true,
-   "unrun": true
+   "uses": [
+    "data/expression.csv"
+   ]
   },
   "fb68bf7db9f07463": {
    "why": "not translated: the function email, which nothing defines"

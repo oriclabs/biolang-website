@@ -43,9 +43,8 @@ const REACHES_THE_NETWORK = new RegExp(`\\b(${NETWORK_CALL_NAMES}|llm_\\w+|chat)
 
 /** Pages whose blocks demonstrate a failure on purpose. */
 const EXPECTED_TO_FAIL = new Set([
-  // die() with a message, and a stream used twice.
-  "/docs/reference/core.html#2",
-  "/docs/getting-started/troubleshooting.html#4",
+  // die() with a message.
+  "/docs/reference/core.html#7",
 ]);
 
 /** Every docs page, as a site-root URL. */

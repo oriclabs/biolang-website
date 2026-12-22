@@ -113,8 +113,10 @@
     }
     re = /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\b/g;
     while ((m = re.exec(code))) local[m[1]] = true;
+    // The bar of a pipe, |>, opens no parameters.
+    var bars = code.replace(/\|>/g, '  ');
     re = /\|([^|\n]*)\|/g;
-    while ((m = re.exec(code))) {
+    while ((m = re.exec(bars))) {
       m[1].split(",").forEach(function (p) {
         var n = p.trim();
         if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)) local[n] = true;
@@ -158,6 +160,9 @@
     var match;
     while ((match = re.exec(code))) {
       var rest = code.slice(re.lastIndex);
+      // A page may read public files on GitHub, by address or by one made of parts.
+      if (/^"https:\/\/raw\.githubusercontent\.com\//.test(rest)) continue;
+      if (/^f"\{\w+\}\//.test(rest) && /=\s*"https:\/\/raw\.githubusercontent\.com/.test(code)) continue;
       var literal = rest.match(/^"([^"]+)"/);
       if (!literal) return true;
       var normalized = literal[1].replace(/\\/g, "/").replace(/^data\//, "");
@@ -460,6 +465,8 @@
   // responsive while the request is out) or "cli".
   function whereToRun(pre) {
     if (isCLIRequired(pre)) return 'cli';
+    // One short question that the page says it asks: it runs where it is.
+    if (pre.closest('[data-live]')) return 'page';
     var code = pre.querySelector('code');
     var text = blStripComments(code ? code.textContent : '');
     var stripped = blStripNonCode(text);
@@ -503,6 +510,26 @@
       + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
+  // What a page cannot do, whichever language asks: BioLang's block says
+  // "CLI Only" and the JavaScript beside it "Node.js Only".
+  var BL_WRITES = [
+    "write_csv", "write_tsv", "write_json", "write_text", "write_lines", "write_fasta", "write_fastq",
+    "write_vcf", "write_bed", "write_gff", "write_genbank", "write_html",
+  ];
+  // Files a page cannot fetch as text.
+  var BL_BINARY_READS = [
+    "read_sam", "read_bam", "read_excel", "excel_sheets", "read_sav", "read_dta", "read_sas", "read_h5ad", "read_10x",
+  ];
+  // They open or write a path, need a clock or a process, or a model's key.
+  var BL_LOCAL_CALLS = [
+    "open", "save", "write_file", "mkdir", "save_plot", "save_svg", "save_png",
+    "checkpoint", "resume_checkpoint", "write_excel", "bench", "exit", "chat", "chat_code", "llm", "ask_llm",
+  ];
+  var BL_OPENS_PATH = ["trim_quality", "read_stats", "filter_reads"];
+  var BL_ANY_NAME_RE = new RegExp('\\b(' + BL_WRITES.concat(BL_BINARY_READS).join('|') + ')\\b');
+  var BL_LOCAL_CALL_RE = new RegExp('\\b(' + BL_LOCAL_CALLS.join('|') + ')\\s*\\(');
+  var BL_OPENS_PATH_RE = new RegExp('\\b(' + BL_OPENS_PATH.join('|') + ')\\s*\\(\\s*["\']');
+
   function isCLIRequired(pre) {
     // Check if the preceding element is a blockquote/note with "Requires CLI"
     var prev = pre.previousElementSibling;
@@ -518,27 +545,12 @@
     var text = blStripComments(code ? code.textContent : '');
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
-    // Write operations are always CLI-only
-    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed|write_gff|write_genbank)\b/.test(text)) return true;
-    // These open the path themselves.
-    if (/\b(trim_quality|read_stats|filter_reads)\s*\(\s*["']/.test(text)) return true;
-    if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
-    if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
-    // Read operations are allowed — fetch bridge loads data from server
-    // BAM/SAM, workbooks and SPSS/Stata files are binary formats that can't
-    // be fetched as text; the browser build reads them only from bytes.
-    if (/\b(read_sam|read_bam|read_excel|excel_sheets|read_sav|read_dta|read_sas|read_h5ad|read_10x)\b/.test(text)) return true;
-    // Fragment files are opened by path, checkpoints and workbooks are
-    // written to disk, and bench() needs a clock the browser build lacks.
+    // Read operations are allowed: the fetch bridge loads data from the server.
+    if (BL_ANY_NAME_RE.test(text) || BL_LOCAL_CALL_RE.test(text) || BL_OPENS_PATH_RE.test(text)) return true;
+    // Fragment files are opened by path.
     if (/"[^"]*fragments[^"]*\.tsv"/.test(text)) return true;
-    if (/\b(checkpoint|resume_checkpoint|write_excel|bench)\s*\(/.test(text)) return true;
     // Live databases run in the Playground (whereToRun), all but these.
     if (BL_NOT_IN_BROWSER_RE.test(text)) return true;
-    // Ending the process: a browser tab has no process to end, and the
-    // runtime stops with a bare "unreachable" instead of an exit status.
-    if (/\bexit\s*\(/.test(text)) return true;
-    // LLM chat
-    if (/\b(chat|chat_code|llm|ask_llm)\s*\(/.test(text)) return true;
     // Notebooks and pipelines
     if (/\b(notebook|import\s+")\b/.test(text)) return true;
     // pipeline keyword — only match if it starts a line (not in comments)
@@ -548,10 +560,18 @@
 
   // ── Detect runnable code blocks ──
 
+  // A mistake shown on purpose, a call that needs an account or a big
+  // download, or comments alone, whatever words they hold.
+  function nothingToRun(text) {
+    return /^\s*#\s*illustrative\b/im.test(text) || !blStripComments(text).trim();
+  }
+
   function shouldSkipBlock(code) {
     var text = code.textContent || '';
     // Skip REPL interaction (bl> prompt)
     if (text.trimStart().indexOf('bl>') === 0) return true;
+    if (nothingToRun(text)) return true;
+    text = blStripComments(text);
     // Skip very short blocks (single-line comments or trivial)
     var lines = text.trim().split('\n');
     if (lines.length < 2 && !text.includes('let ') && !text.includes('print') && !text.includes('|>') && !text.includes('println')) return true;
@@ -639,7 +659,7 @@
       // looking for it inside `pre` never matched and every extra call to this
       // function added a second button and a second `allBlocks` entry — which
       // also made the cumulative replay run each earlier block twice.
-      if (pre.hasAttribute('data-bl-buttons')) return;
+      if (pre.hasAttribute('data-bl-buttons') || nothingToRun(pre.textContent)) return;
       pre.setAttribute('data-bl-buttons', '');
 
       // Ensure wrapper has relative positioning for button placement
@@ -711,11 +731,13 @@
   // starts from the import is a whole program; one that uses what an earlier
   // example made carries that code in data-before. On a tutorial page the
   // blocks after the import carry on from it.
-  function methodCalls(names) {
-    return new RegExp('\\.(' + names.map(function (name) {
+  function methodCalls(names, on, then) {
+    return new RegExp((on || '\\.') + '(' + names.map(function (name) {
       return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
-    }).join('|') + ')\\(');
+    }).join('|') + ')\\(' + (then || ''));
   }
+  var JS_LOCAL_CALL_RE = methodCalls(BL_WRITES.concat(BL_BINARY_READS, BL_LOCAL_CALLS), '\\bbl\\.');
+  var JS_OPENS_PATH_RE = methodCalls(BL_OPENS_PATH, '\\bbl\\.', '\\s*["\'`]');
   var JS_NETWORK_CALL_RE = methodCalls(BL_NETWORK_CALLS);
   var JS_NOT_IN_BROWSER_RE = methodCalls(BL_NOT_IN_BROWSER);
 
@@ -726,8 +748,12 @@
     return imports.every(function (line) { return /["']biolang["']$/.test(line); })
       && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
       && !JS_NOT_IN_BROWSER_RE.test(source)
+      && !/\bBioLang\.create\(\{[^)]*\bwrite: true/.test(source) && !JS_LOCAL_CALL_RE.test(source) && !JS_OPENS_PATH_RE.test(source)
+      && !/"[^"]*fragments[^"]*\.tsv"/.test(source)
       // A file of the reader's own: the page has only what a URL gives.
-      && !/\bread[A-Z]\w*\(\s*["'`](?!https?:)/.test(source);
+      && !/\bread[A-Z]\w*\(\s*["'`](?!https?:|\$\{)/.test(source)
+      // An address made of parts is fine when its parts hold a URL.
+      && (!/\bread[A-Z]\w*\(\s*`\$\{/.test(source) || /=\s*["'`]https:/.test(source));
   }
 
   // Prints when run, not only in a function it defines.
@@ -764,9 +790,15 @@
       if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) earlier = source;
       else if (follows && earlier) earlier = source = earlier + '\n' + source;
       else return;
-      if (pre.hasAttribute('data-js-button') || pre.hasAttribute('data-needs-file') || !prints(source)) return;
+      // One that waits for the reader's own table, or shows a mistake, runs nowhere as it is.
+      if (/^\/\/\s*illustrative\b/im.test(source) || pre.hasAttribute('data-js-button') || pre.hasAttribute('data-needs-value') || !prints(source)) return;
       var files = (pre.getAttribute('data-files') || '').split(' ').filter(Boolean);
-      if (!runsInBrowser(before + source, files)) return;
+      // JavaScript written in the page names the site's own files itself.
+      (source.match(/["'](?:data\/)?[\w.-]+\.\w+["']/g) || []).forEach(function (quoted) {
+        var name = quoted.slice(1, -1);
+        if (__blDataFiles[name.replace(/^data\//, '')] && files.indexOf(name) < 0) files.push(name);
+      });
+      var here = !pre.hasAttribute('data-needs-file') && runsInBrowser(before + '\n' + source, files);
       pre.setAttribute('data-js-button', '');
       var wrapper = document.createElement('div');
       wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
@@ -776,10 +808,19 @@
       btn.className = 'bl-js-btn';
       btn.style.cssText = RUN_STYLE;
       wrapper.appendChild(btn);
+      if (!here) {
+        btn.innerHTML = '&#9654; Node.js Only';
+        btn.title = 'Needs files on your computer, or a service that refuses web pages: run it with Node.js';
+        btn.disabled = true;
+        btn.classList.add('bl-node-only');
+        btn.style.background = '#475569';
+        btn.style.cursor = 'not-allowed';
+        return;
+      }
       // An example that can be edited runs as it is now.
       var now = function () { return code.isContentEditable ? code.innerText.trim() + '\n' : source; };
-      var whole = before ? source.replace(/^(const bl = await BioLang\.create\(\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
-      if (JS_NETWORK_CALL_RE.test(whole)) {
+      var whole = before ? source.replace(/^(const bl = await BioLang\.create\([^\n]*\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
+      if (JS_NETWORK_CALL_RE.test(whole) && !pre.closest('[data-live]')) {
         btn.innerHTML = '&#9654; Open in Playground';
         btn.title = 'Asks a live database: opens in the Playground, where Run sends the request from your browser';
         btn.addEventListener('click', function () { window.open(playgroundLink(whole, 'javascript'), '_blank', 'noopener'); });

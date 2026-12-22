@@ -59,8 +59,10 @@ const NOT_ASKED = "it asks a remote service, which was not tried";
 const NETWORK = new RegExp(`\\b(${fs.readFileSync(path.join(root, "js", "playground.js"), "utf8").match(/var BL_NETWORK_CALLS = \[([\s\S]*?)\];/)[1].match(/"\w+"/g).map((s) => s.slice(1, -1)).join("|")})\\s*\\(|https?://`);
 const byHandFile = path.join(root, "scripts", "javascript-by-hand.json");
 const byHand = fs.existsSync(byHandFile) ? JSON.parse(fs.readFileSync(byHandFile, "utf8")) : {};
+// --network --only=pattern asks the services only for the examples that match it (several: a,b).
+const only = args.find((a) => a.startsWith("--only=")) && new RegExp(args.find((a) => a.startsWith("--only=")).slice(7).replaceAll(",", "|"));
 const asks = (e) => NETWORK.test(e.before + e.code);
-const toRun = [...wanted].filter(([key, e]) => !old[key] || byHand[key] || (asks(e) ? network : args.includes("--all")));
+const toRun = [...wanted].filter(([key, e]) => (!old[key] && !only) || (byHand[key] && !asks(e)) || (asks(e) ? network && (!only || only.test(e.code)) : args.includes("--all")));
 
 // The process that was started shares the work out and puts it together.
 if (!args.includes("--part")) {
@@ -102,6 +104,7 @@ process.chdir(work);
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
 
 async function decideOn(e, { BioLang, builtins, next }) {
+  process.chdir(work);
   let made;
   let again = null;
   if (byHand[e.key]) made = byHand[e.key];
@@ -117,6 +120,19 @@ async function decideOn(e, { BioLang, builtins, next }) {
     if (!result || result.ok) result = session.run(e.code);
     session.dispose?.();
   } catch (error) { result = { ok: false, error }; }
+  // Its file may be one of the site's own: then both run where those are.
+  let dir = work;
+  if (!result.ok && NO_FILE.test(words(result.error ?? result.message ?? result.value))) {
+    process.chdir(served);
+    try {
+      const session = await BioLang.create({ write: true, onOutput() {} });
+      const again = e.before ? session.run(e.before) : null;
+      const there = !again || again.ok ? session.run(e.code) : again;
+      session.dispose?.();
+      if (there.ok) { result = there; dir = served; }
+    } catch { /* it stays as it was */ }
+    if (dir === work) process.chdir(work);
+  }
   if (!result.ok) return sameStop(e, made, result, BioLang);
   given = result.output + (result.type && result.type !== "Nil" ? `\n${result.value}` : "");
   const run = async (js) => {
@@ -149,7 +165,7 @@ async function decideOn(e, { BioLang, builtins, next }) {
   for (const name of fs.readdirSync(served)) if (name !== "data" && !SERVED.includes(name)) { files = true; write = true; fs.rmSync(path.join(served, name), { recursive: true, force: true }); }
   const uses = files ? [] : [...new Set([...`${made.before ?? ""}\n${made.code}`.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]))].filter((name) => SERVED.includes(name.replace(/^data\//, "")));
   process.chdir(work);
-  const tidy = async (code) => (await format(code, { parser: "babel", printWidth: made.width ?? 88 })).trimEnd();
+  const tidy = async (code) => (await format(code, { parser: "babel", printWidth: made.width ?? e.width ?? 88 })).trimEnd();
   return { js: await tidy(made.code), ...(next && { next }), ...(files && !asks(e) && { files }), ...(write && { write }), ...(uses.length && { uses }), ...(made.before && { before: await tidy(made.before) }) };
 }
 

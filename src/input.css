@@ -598,8 +598,6 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 .code-tabs-two > .code-tab-strip { order: -1; }
 .code-tab-missing { margin: 0 0 0.4rem; font-size: 0.8rem; color: rgb(var(--t-500, 100 116 139)); }
 
-/* On a phone the buttons would cover the first line of a JavaScript example. */
-@media (max-width: 640px) { pre[data-js-button] { padding-top: 3rem !important; } }
 
 /* The home page: the at-a-glance answers, parts that fold, and one example at a time. */
 .home-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem 2rem; padding-top: 1.4rem; padding-bottom: 1.6rem; }
@@ -622,10 +620,36 @@ section[id] { scroll-margin-top: 4rem; }
 .home-fold[open] > summary::after { content: "\2212"; }
 .home-fold > summary:hover span:first-child { text-decoration: underline; }
 .home-fold-body { padding: 0.5rem 0 2rem; }
-.home-pick { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.home-pick button { padding: 0.45rem 1rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+/* Every example in sight: one row for each kind, its name at the left. */
+.home-pick { margin-bottom: 1.25rem; overflow: hidden; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.6rem; }
+.home-pick [role="group"] { display: grid; grid-template-columns: 9rem 1fr; } .home-pick [role="group"] + [role="group"] { border-top: 1px solid rgb(var(--b-700, 51 65 85)); }
+.home-pick h3 { display: flex; align-items: center; padding: 0.6rem 1rem; background: rgb(var(--s-800, 30 41 59)); font-weight: 700; color: rgb(var(--t-200, 226 232 240)); }
+.home-pick [role="group"] > div { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0.6rem 1rem; }
+.home-pick button { padding: 0.4rem 0.9rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; }
+.home-pick button:hover { border-color: var(--bl-accent); }
 .home-pick button[aria-pressed="true"] { background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); color: var(--bl-on-accent); }
+@media (max-width: 640px) { .home-pick [role="group"] { grid-template-columns: 1fr; } .home-pick h3 { padding: 0.4rem 0.8rem; } .home-pick [role="group"] > div { flex-wrap: nowrap; overflow-x: auto; padding: 0.5rem 0.8rem; } .home-pick button { flex: none; } }
+#example { display: block; scroll-margin-top: 4.5rem; }
 .home-apps { display: flex; flex-wrap: wrap; gap: 1rem; } .home-apps figure { width: min-content; } .home-apps img { height: 13rem; width: auto; max-width: none; }
-@media (max-width: 480px) { .home-apps figure { max-width: 100%; } .home-apps img { max-width: 100%; height: auto; max-height: 13rem; } }
+@media (max-width: 480px) { .home-apps figure:nth-child(-n+2) { width: 100%; } .home-apps figure:nth-child(-n+2) img { width: 100%; height: auto; } }
 .home-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 .code-tabs-card pre { max-height: 34rem; overflow: auto; }
+/* Code, and the plot it draws beside it. */
+.home-plot { display: grid; gap: 1rem; align-items: start; }
+@media (min-width: 1024px) { .home-plot { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
+.home-plot > * { min-width: 0; }
+.home-plot-result { margin: 0; overflow: hidden; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.6rem; }
+.home-plot-picture { aspect-ratio: 4 / 3; background: #fff; } .home-plot-picture img { object-fit: contain; } .home-plot-picture img, .home-plot-picture svg, .home-plot-picture .bl-svg-output { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; }
+.home-plot-result figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.9rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; color: rgb(var(--t-400, 148 163 184)); border-top: 1px solid rgb(var(--b-700, 51 65 85)); }
+.home-plot-result button { padding: 0.3rem 0.8rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.4rem; font-weight: 600; color: rgb(var(--t-200, 226 232 240)); }
+.home-printed { min-height: 9rem; max-height: 26rem; overflow: auto; padding: 0.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.55; white-space: pre; color: rgb(var(--t-200, 226 232 240)); background: rgb(var(--s-900, 15 23 42)); }
+/* A finger needs more room than a mouse. */
+@media (max-width: 640px) {
+  .bl-run-btn, .bl-js-btn { min-height: 44px; min-width: 84px; padding: 0 1rem !important; font-size: 15px !important; right: 72px !important; }
+  pre[data-bl-buttons], pre[data-js-button] { padding-top: 4rem !important; }
+  .bl-run-btn ~ .copy-btn, .bl-js-btn ~ .copy-btn { min-height: 44px; min-width: 60px; }
+  .home-pick button, .home-plot-result button { min-height: 44px; }
+}
+.home-app-picture { display: block; overflow: hidden; margin-bottom: 0.8rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.5rem; } .home-app-picture img { display: block; width: 100%; height: auto; }
+/* A small screen needs less air between the parts of the home page. */
+@media (max-width: 640px) { body:has(.home-glance) section[id] { padding-top: 2rem !important; padding-bottom: 2rem !important; } }

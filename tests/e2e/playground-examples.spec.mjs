@@ -60,7 +60,7 @@ test("a database example in the docs opens in the Playground with what it needs"
 
 test("the home page comparison runs on the site's sample file", async ({ page }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: "A file of reads" }).click();
+  await page.getByRole("button", { name: "FASTQ: beside Python" }).click();
   const block = page.locator("pre", { hasText: 'read_fastq("reads.fastq")' }).locator("xpath=..");
   await block.locator(".bl-run-btn").click();
   await expect(block.locator(".bl-output")).toContainText("0.494", { timeout: 60_000 });

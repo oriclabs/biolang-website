@@ -93,7 +93,7 @@
     var code = source;
     if (options.before) {
       // After the imports and the line that makes `bl`, which both need.
-      var made = /^const bl = await BioLang\.create\(\);\n/m.exec(source);
+      var made = /^const bl = await BioLang\.create\([^\n]*\);\n/m.exec(source);
       var at = made ? made.index + made[0].length : 0;
       code = source.slice(0, at) + options.before + '\nconsole.log("' + MARK.replace(/\u0001/g, "\\u0001") + '");\n' + source.slice(at);
     }

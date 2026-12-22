@@ -59,7 +59,7 @@ test("the chosen language stays, and the code opens in the Playground", async ({
 
 test("JavaScript reads the site's sample file on the home page", async ({ page }) => {
   await page.goto("/index.html");
-  await page.getByRole("button", { name: "A file of reads" }).click();
+  await page.getByRole("button", { name: "FASTQ: beside Python" }).click();
   const pane = page.locator('.code-tab-pane[data-lang="JavaScript"]', { hasText: 'readFastq("reads.fastq")' });
   await pane.locator(".bl-js-btn").click();
   await expect(pane.locator(".bl-result")).toContainText("0.494", { timeout: 60_000 });
@@ -68,7 +68,7 @@ test("JavaScript reads the site's sample file on the home page", async ({ page }
 test("a printed table wider than its place fades at the right and scrolls by keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/index.html");
-  await page.getByRole("button", { name: "A file of reads" }).click();
+  await page.getByRole("button", { name: "FASTQ: beside Python" }).click();
   const pane = page.locator('.code-tab-pane[data-lang="JavaScript"]', { hasText: 'readFastq("reads.fastq")' });
   await pane.locator(".bl-js-btn").click();
   await expect(pane.locator(".bl-result")).toContainText("0.494", { timeout: 60_000 });
