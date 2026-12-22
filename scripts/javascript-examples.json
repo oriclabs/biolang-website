@@ -3928,7 +3928,7 @@
    "next": true
   },
   "6532eb3a19ebde61": {
-   "js": "// Pipe-first: data flows left to right\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\", \"KRAS\"];\nbl.each(\n  bl.map(\n    bl.filter(genes, (g) => bl.len(g) <= 4),\n    (g) => `${g} (${bl.len(g)} chars)`,\n  ),\n  (g) => bl.println(g),\n);"
+   "js": "// Each step takes the result of the one before\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\", \"KRAS\"];\nconst short = bl.filter(genes, (g) => g.length <= 4);\nconst labels = bl.map(short, (g) => `${g} (${g.length} chars)`);\nbl.each(labels, (label) => bl.println(label));"
   },
   "658845af975cf398": {
    "why": "not translated: unexpected total"
