@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 import { plain } from "../../scripts/javascript-tabs.mjs";
 
@@ -187,7 +188,7 @@ test("Reset goes back to JavaScript, which a first visit shows", async ({ page }
   await expect(language).toHaveValue("javascript");
 });
 
-test("an example that ends by saving a file runs, says so, and links its sample file", async ({ page }) => {
+test("an example that ends by saving a file runs, offers it, and links its sample file", async ({ page }) => {
   await page.goto("/docs/bio/intervals.html");
   const block = page.locator(".code-tabs", { hasText: "exon_blocks.bed" }).first();
   // Declared again, so that the code runs when it is copied.
@@ -195,7 +196,7 @@ test("an example that ends by saving a file runs, says so, and links its sample 
   for (const language of ["JavaScript", "BioLang"]) {
     const { text } = await run(block, language);
     expect(text).toContain("5 blocks after a 1 kb gap merge");
-    expect(text).toContain("a web page cannot write files");
+    expect(text).toContain("Download exon_blocks.bed");
     expect(text).not.toContain("✖");
     const link = pane(block, language).getByRole("link", { name: "exons.bed" });
     expect((await page.request.get(await link.getAttribute("href"))).ok()).toBe(true);
@@ -224,4 +225,22 @@ test("an example that reads back what it saves has no Run button, also under a s
     await expect(pane(block, "BioLang").locator(".bl-run-btn"), code).toHaveText(/CLI Only/);
     await expect(pane(block, "JavaScript").getByRole("button", { name: "▶ Run" }), code).toHaveCount(0);
   }
+});
+
+test("a file that an example saves is offered as a download, the same from both languages", async ({ page }) => {
+  await page.goto("/docs/bio/intervals.html");
+  const block = page.locator(".code-tabs", { has: page.locator("code.language-biolang", { hasText: '"regions_outside_exons.bed"' }) }).first();
+  const texts = [];
+  for (const name of ["JavaScript", "BioLang"]) {
+    await block.getByRole("tab", { name, exact: true }).click();
+    await expect(pane(block, name).locator(".code-not-saved")).toHaveText("Run shows the result here, with regions_outside_exons.bed to download.");
+    await pane(block, name).getByRole("button", { name: "▶ Run" }).click();
+    const link = pane(block, name).locator("a.bl-download");
+    await expect(link).toContainText("bytes", { timeout: 60_000 });
+    const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
+    expect(download.suggestedFilename()).toBe("regions_outside_exons.bed");
+    texts.push(fs.readFileSync(await download.path(), "utf8"));
+  }
+  expect(texts[0]).toMatch(/^chr\w+\t\d+\t\d+\t/);
+  expect(texts[1]).toBe(texts[0]);
 });

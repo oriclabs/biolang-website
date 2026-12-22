@@ -577,12 +577,55 @@
       || Object.keys(__blSaved).some(function (name) { return own.indexOf(name) < 0 && times(name) > 0; });
   }
   // BioLang functions in place of those that save, for the ones the code uses.
+  // The text of what they save, made by js/save-text.bl: the page offers it as
+  // a download. The rest, or all when that file did not load, only say so.
+  var __blSaveText = null;
+  var __blSaveTextRead = fetch(getWasmBasePath().replace(/wasm\/?$/, '') + 'js/save-text.bl')
+    .then(function (response) { return response.ok ? response.text() : null; })
+    .then(function (text) { __blSaveText = text; }, function () { /* they say that nothing is saved */ });
+  function savesAsText(name) { return Boolean(__blSaveText) && __blSaveText.indexOf('fn __bl_text_' + name + '(') >= 0; }
+  // Each is printed as its name and text between three characters no text has.
+  // JavaScript's output comes line by line, so its line ends are two more.
+  var BL_FILE_RE = /\uE000([^\uE001]*)\uE001([^\uE002]*)\uE002\n?/g;
+  function takeFiles(text, files) {
+    return text.replace(BL_FILE_RE, function (_, name, content) { files.push({ name: name, content: content.replace(/\uE003/g, '\n').replace(/\uE004/g, '\r') }); return ''; });
+  }
+  function offerFiles(resultEl, files) {
+    (resultEl.blFiles || []).forEach(function (url) { URL.revokeObjectURL(url); });
+    resultEl.blFiles = [];
+    files.forEach(function (file) {
+      var link = document.createElement('a');
+      link.className = 'bl-download';
+      link.download = file.name.replace(/^.*[\/\\]/, '');
+      link.textContent = '\u2193 Download ' + link.download;
+      resultEl.appendChild(link);
+      var text = new Blob([file.content], { type: 'text/plain;charset=utf-8' });
+      // A name that ends in .gz is written compressed.
+      var packed = /\.b?gz$/.test(file.name)
+        ? new Response(text.stream().pipeThrough(new CompressionStream('gzip'))).blob() : Promise.resolve(text);
+      packed.then(function (blob) {
+        if (!link.isConnected) return;
+        link.href = URL.createObjectURL(blob);
+        resultEl.blFiles.push(link.href);
+        link.textContent += !text.size ? ' (empty: the result has no rows)' : ' (' + (blob.size < 1024 ? blob.size + ' bytes' : (blob.size / 1024).toFixed(1) + ' KB') + ')';
+      });
+    });
+  }
   function withoutSaving(text) {
     BL_SAVES_RE.lastIndex = 0;
     var used = {}, m;
     while ((m = BL_SAVES_RE.exec(text))) if (!new RegExp('\\bfn\\s+' + m[1] + '\\b').test(text)) used[m[1]] = true;
-    return Object.keys(used).map(function (name) {
+    var names = Object.keys(used);
+    return (names.some(savesAsText) ? __blSaveText : '') + names.map(function (name) {
       var plot = BL_SAVES_PLOT.indexOf(name) >= 0;
+      if (savesAsText(name)) {
+        var path = /_(text|lines)$/.test(name) ? 'a' : 'b';
+        var options = /^save_|_csv$/.test(name);
+        return 'fn ' + name + '(a, b' + (options ? ', c = nil' : '') + ') {\n  let made = __bl_text_' + name + '(a, b' + (options ? ', c' : '') + ')\n'
+          + (plot ? '  println(if type(a) == "Str" { a } else { render_plot(a) })\n' : '')
+          + '  if made.text == nil { println("' + name + '(): ' + BL_NOT_SAVED + '") } else { println("\uE000" + ' + path + ' + "\uE001" + made.text + "\uE002") }\n'
+          + '  made.gives\n}';
+      }
       return 'fn ' + name + '(a = nil, b = nil, c = nil, d = nil) {\n'
         + (plot ? '  println(if type(a) == "Str" { a } else { render_plot(a) })\n' : '')
         + '  println("' + name + '(): ' + BL_NOT_SAVED + '")\n}';
@@ -636,11 +679,29 @@
   function sayNotSaved(after, text) {
     BL_SAVES_RE.lastIndex = 0;
     if (!BL_SAVES_RE.test(text)) return;
-    var names = savedNames(text).filter(function (name, i, all) { return all.indexOf(name) === i; });
-    var note = document.createElement('p');
-    note.className = 'code-files code-not-saved';
-    note.textContent = 'Run shows the result here, but does not save ' + (names.length ? names.join(', ') : 'the file') + ': a web page cannot write files.';
-    after.insertAdjacentElement('afterend', note);
+    // Once the button is there, and it is known what can be downloaded.
+    __blSaveTextRead.then(function () {
+      var button = after.querySelector('.bl-run-btn, .bl-js-btn');
+      if (!button || !/Run$/.test(button.textContent.trim())) return;
+      var offered = [], left = [], m;
+      BL_SAVES_RE.lastIndex = 0;
+      while ((m = BL_SAVES_RE.exec(text))) {
+        var at = BL_SAVES_RE.lastIndex;
+        var next = BL_SAVES_RE.exec(text);
+        var call = text.slice(m.index, next ? next.index : text.length);
+        var name = m[1].replace(/[A-Z]/g, function (c) { return '_' + c.toLowerCase(); });
+        // A plot saved with options is changed on the way, which is left to bl.
+        var list = savesAsText(name) && !(/^save_/.test(name) && /["'`]\s*,\s*\{/.test(call.slice(call.search(/["'`][^"'`\n]*\.\w+["'`]/)))) ? offered : left;
+        (savedNames(call).length ? savedNames(call) : ['the file']).forEach(function (file) { if (list.indexOf(file) < 0) list.push(file); });
+        BL_SAVES_RE.lastIndex = at;
+      }
+      var note = document.createElement('p');
+      note.className = 'code-files code-not-saved';
+      note.textContent = 'Run shows the result here'
+        + (offered.length ? ', with ' + offered.join(', ') + ' to download' : '')
+        + (left.length ? (offered.length ? '. It' : ', but') + ' does not save ' + left.join(', ') + ': a web page cannot write ' + (left.length > 1 ? 'files of these kinds.' : 'a file of this kind.') : '.');
+      after.insertAdjacentElement('afterend', note);
+    });
   }
   function namesOtherFile(text) {
     var m;
@@ -1027,22 +1088,27 @@
     pre.style.borderRadius = '8px 8px 0 0';
     resultEl.innerHTML = blBusyHtml('Running...');
     var t0 = performance.now();
-    var lines = [];
+    var lines = [], saved = [];
     loadJavaScriptRunner().then(function (runner) {
       return runner.run(goingOn(source, before), {
         before: before,
         files: files,
         folders: __blFolders,
-        saves: { text: BL_SAVES_TEXT.map(camel), plot: BL_SAVES_PLOT.map(camel), says: BL_NOT_SAVED },
+        saves: { text: BL_SAVES_TEXT.map(camel), plot: BL_SAVES_PLOT.map(camel), says: BL_NOT_SAVED,
+          made: __blSaveText, asText: BL_SAVES.filter(savesAsText).map(camel) },
         onOutput: function (text, kind) {
+          var left = takeFiles(text, saved);
+          if (left !== text && !left.trim()) return;
+          text = left;
           var drawn = kind === 'svg' && svgOutputHtml(text);
           lines.push(drawn || '<span style="color:' + (kind === 'error' ? 'rgb(var(--t-red-400, 248 113 113))' : 'rgb(var(--t-200, 226 232 240))') + '">' + escapeHtml(text) + '</span>');
         },
       }).done;
     }).then(function (result) { return result.error; }, function (error) { return error.message; }).then(function (error) {
       if (error) lines.push('<span style="color:rgb(var(--t-red-400, 248 113 113))">\u2716 ' + escapeHtml(error) + '</span>');
-      if (!lines.length) lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">(no output)</span>');
+      if (!lines.length && !saved.length) lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">(no output)</span>');
       resultEl.innerHTML = lines.join('\n');
+      offerFiles(resultEl, saved);
       prepareVisualOutput(resultEl);
       timingEl.textContent = formatElapsed(t0);
       resetButton(btn);
@@ -1206,7 +1272,8 @@
       } catch (_) { /* its run stands as it was */ }
     }
 
-    var lines = [];
+    var lines = [], saved = [];
+    if (result.output) result.output = takeFiles(result.output, saved);
 
     // Show stdout
     if (result.output && result.output.trim()) {
@@ -1243,11 +1310,12 @@
       lines.push('<span style="color:rgb(var(--t-red-400, 248 113 113))">\u2716 ' + escapeHtml(result.error || 'Unknown error') + '</span>');
     }
 
-    if (lines.length === 0) {
+    if (lines.length === 0 && !saved.length) {
       lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">' + (/^\s*fn\s/m.test(code) ? 'It defines functions, for later examples to use.' : '(no output)') + '</span>');
     }
 
     resultEl.innerHTML = lines.join('\n');
+    offerFiles(resultEl, saved);
     prepareVisualOutput(resultEl);
     timingEl.textContent = formatElapsed(t0);
     saveToHistory(code);
