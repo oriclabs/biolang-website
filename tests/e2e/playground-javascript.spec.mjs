@@ -2,24 +2,60 @@ import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 
 // JavaScript in the Playground, with the npm package's files the site serves
-// under wasm/npm (.github/workflows/pages.yml). Every sample must print what
-// the samples' own CI checks.
+// under wasm/npm (.github/workflows/pages.yml).
 const { examples } = JSON.parse(fs.readFileSync("js/playground-sdk-examples.json", "utf8"));
+const { examples: javascript } = JSON.parse(fs.readFileSync("js/playground-javascript.json", "utf8"));
 
-test("every JavaScript sample runs and prints what its CI expects", async ({ page }) => {
-  test.setTimeout(120_000);
+// The plots of the output, their numbers to eight digits.
+const plots = (page) => page.locator("#pg-output .pg-figure > div > svg").evaluateAll((all) =>
+  all.map((svg) => svg.outerHTML.replace(/-?\d+\.\d+/g, (x) => Number(x).toPrecision(8))));
+
+// The database examples ask live services, and three read their data from
+// GitHub: neither may fail this test when a service is down.
+test("JavaScript has BioLang's examples, and each draws the same plots", async ({ page }) => {
+  test.setTimeout(240_000);
   await page.goto("/playground.html");
-  await page.locator("#pg-language").selectOption("javascript");
+  const toggle = page.locator("#pg-examples-toggle");
+  const language = page.locator("#pg-language");
   const run = page.locator("#pg-run");
   const output = page.locator("#pg-output");
-  for (const { id } of examples) {
-    await page.locator("#pg-examples-toggle").click();
-    await page.locator(`[data-sdk-ex="${id}"]`).click();
+  await expect(toggle).toHaveText(new RegExp(`Examples \\(${javascript.length}\\)`));
+  await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });
+  for (const { title, code } of javascript.filter((e) => !e.network && !e.code.javascript.includes("https://raw."))) {
+    await toggle.click();
+    await page.locator("#pg-examples-list button", { has: page.getByText(title, { exact: true }) }).click();
+    await expect(page.locator("#pg-timing"), title).not.toBeEmpty({ timeout: 30_000 });
+    const drawn = await plots(page);
+    // The other language opens the same example.
+    await language.selectOption("javascript");
+    await expect(page.locator("#pg-title")).toHaveText(title);
+    await expect(page.locator("#pg-editor")).toHaveValue(code.javascript);
+    await expect(toggle).toHaveText(new RegExp(`Examples \\(${javascript.length}\\)`));
     await expect(run).toBeEnabled();
     await run.click();
-    await expect(output, id).toContainText("This is the output the samples", { timeout: 30_000 });
-    await expect(output.locator(".pg-output-error"), id).toHaveCount(0);
+    await expect(page.locator("#pg-timing"), title).not.toBeEmpty({ timeout: 30_000 });
+    await expect(output.locator(".pg-output-error"), title).toHaveCount(0);
+    await expect(output, title).not.toContainText("printed nothing");
+    expect(await plots(page), title).toEqual(drawn);
+    await language.selectOption("biolang");
+    await expect(page.locator("#pg-title")).toHaveText(title);
   }
+});
+
+test("choosing a JavaScript example runs it, and going back opens BioLang's, never over the reader's code", async ({ page }) => {
+  await page.goto("/playground.html");
+  const editor = page.locator("#pg-editor");
+  await page.locator("#pg-language").selectOption("javascript");
+  await expect(page.locator("#pg-run")).toBeEnabled();
+  await page.locator("#pg-examples-toggle").click();
+  await page.locator('[data-sdk-ex="playground/Forest plot"]').click();
+  await expect(page.locator("#pg-output .pg-figure svg").first()).toBeVisible({ timeout: 30_000 });
+  await page.locator("#pg-language").selectOption("biolang");
+  await expect(page.locator("#pg-title")).toHaveText("Forest plot");
+  await editor.fill('println("mine")');
+  await page.locator("#pg-language").selectOption("javascript");
+  await page.locator("#pg-language").selectOption("biolang");
+  await expect(editor).toHaveValue('println("mine")');
 });
 
 test("edited JavaScript runs, and Stop ends it", async ({ page }) => {

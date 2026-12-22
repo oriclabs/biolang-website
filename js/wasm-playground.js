@@ -807,7 +807,8 @@
     { name: 'ORF Finding', code:
       '# Find open reading frames in a sequence\n' +
       'let seq = dna"AATGATGAAAGCTTTTGACTGAATCGATG"\n' +
-      'let orfs = find_orfs(seq)\n' +
+      '# At least 15 bases long, stop codon included\n' +
+      'let orfs = find_orfs(seq, 15)\n' +
       'println(f"Sequence: {seq}")\n' +
       'println(f"Found {len(orfs)} ORFs:")\n' +
       'orfs |> each(|orf| println(f"  {orf}"))\n\n' +
@@ -950,7 +951,7 @@
       var group = null;
       sdkExamples.forEach(function (item) {
         if (item.group !== group) html += topicHeading(group = item.group);
-        html += exampleRow('data-sdk-ex="' + escapeHtml(item.id) + '"', item.title, item.summary, '');
+        html += exampleRow('data-sdk-ex="' + escapeHtml(item.id) + '"', item.title, item.summary, item.network ? 'needs the network' : '');
       });
     } else {
       EXAMPLES.forEach(function (ex, i) {
@@ -981,7 +982,7 @@
     }
   });
 
-  // Its code and the output it is known to give; Run is the reader's to press.
+  // Its code; a language that runs here runs it, any other shows its known output.
   function openSdkExample(id) {
     closeExamples(false);
     window.PlaygroundLanguages.open(id);
@@ -1353,6 +1354,20 @@
         renderExamples();
       },
       openedExample: function (item) { opened = item; },
+      // The BioLang example in the editor, unchanged, or null.
+      openExampleName: function () { return opened && editor.value === opened.code ? opened.name : null; },
+      // The BioLang example of this name, unless the editor holds code of the reader's.
+      openTwin: function (name) {
+        var i = indexOfExample(name);
+        if (i < 0 || (editor.value.trim() && !knownCode[editor.value])) return;
+        editor.value = EXAMPLES[i].code;
+        editor.scrollTop = 0;
+        updateLineNumbers();
+        restoreBar.hidden = true;
+        saveCode();
+        recognise();
+      },
+      run: runCode,
       showWelcome: showWelcome,
       isRunning: function () { return running; },
       stop: stopRun,
