@@ -97,7 +97,7 @@
 
   // Tabs over the given panes, the first one showing. Arrow keys move between
   // them, as a screen reader user expects of a tablist.
-  function tabs(block, panes, named) {
+  function tabs(block, panes, named, open) {
     var strip = document.createElement('div');
     strip.className = 'code-tab-strip';
     strip.setAttribute('role', 'tablist');
@@ -125,7 +125,7 @@
     var note = verifiedNote(block);
     if (note) strip.appendChild(note);
     block.insertBefore(strip, block.firstChild);
-    pick(0);
+    pick(open || 0);
   }
 
   // Outside the docs: every pane a tab, as before.
@@ -167,6 +167,15 @@
       why.textContent = 'No ' + missing.map(function (id) { return nameOf(id); }).join(' or ') + ' version of this example'
         + (reason ? ': ' + reason : '.');
       block.insertBefore(why, block.firstChild);
+    }
+    // BioLang and JavaScript both run on the page: where a block has the two,
+    // they are its tabs, the chosen one first to show.
+    var pair = [find('biolang'), find('javascript')];
+    if (shown.length === 1 && pair.indexOf(first) >= 0 && pair[0] && pair[1]) {
+      panes.forEach(function (p) { p.pane.style.order = ''; });
+      tabs(block, pair, true, pair.indexOf(first));
+      sayMissing();
+      return;
     }
     // BioLang alone looks as the page always did.
     if (shown.length === 1 && first.id === 'biolang') { sayMissing(); return; }
@@ -215,7 +224,15 @@
     return el;
   }
 
+  // The Reference pages have a choice of language of their own.
+  function reference(blocks) {
+    var render = function () { blocks.forEach(function (b) { show(b, read('language') === 'javascript' ? 'javascript' : 'biolang', ''); }); };
+    document.querySelectorAll('.ref-langs').forEach(function (el) { el.addEventListener('click', function () { setTimeout(render); }); });
+    render();
+  }
+
   function docs(blocks) {
+    if (document.querySelector('.ref-langs')) { reference(blocks); return; }
     var el = bar(blocks);
     if (!el) { blocks.forEach(ownTabs); return; }
     var heading = document.querySelector('article h1');

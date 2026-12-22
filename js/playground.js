@@ -407,6 +407,8 @@
     "biocontainers_versions", "galaxy_search", "galaxy_popular", "galaxy_categories",
     "galaxy_tool", "nfcore_list", "nfcore_search", "nfcore_info", "nfcore_releases",
     "nfcore_params",
+    // Lookups by one name
+    "clinvar_lookup", "gnomad_freq", "fetch_sra", "blast_remote", "cite", "liftover",
     // Plain HTTP
     "fetch", "http_get", "http_post",
   ];
@@ -567,6 +569,39 @@
   // replay blocks 0..N-1 first rather than starting from a blank interpreter.
   var allBlocks = [];
 
+  var RUN_STYLE = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+
+  // The panel under a block for what a run gives, hidden until there is some.
+  // `link` gives the Playground's address for the code, if it can open there.
+  function outputPanel(wrapper, pre, link) {
+    var outputEl = document.createElement('div');
+    outputEl.className = 'bl-output';
+    outputEl.style.cssText = 'display:none;border:1px solid var(--bl-border-strong,#798a83);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
+    outputEl.innerHTML =
+      '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid var(--bl-border-strong,#798a83);display:flex;align-items:center;justify-content:space-between">' +
+        '<span style="font-size:11px;color:rgb(var(--t-500, 100 116 139));font-family:system-ui,sans-serif">Output</span>' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<span class="bl-timing" style="font-size:11px;color:rgb(var(--t-400, 148 163 184));font-family:system-ui,sans-serif"></span>' +
+          (link ? '<a class="bl-open" target="_blank" rel="noopener" style="font-size:11px;color:var(--bl-accent,#43308f);font-family:system-ui,sans-serif">Open in Playground</a>' : '') +
+          '<button class="bl-close" style="font-size:14px;color:rgb(var(--t-500, 100 116 139));background:none;border:none;cursor:pointer;line-height:1">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<pre style="border:0;border-radius:0;margin:0;background:rgb(var(--s-900, 15 23 42) / 0.85);padding:8px 12px;max-height:300px;overflow-y:auto"><code class="bl-result" style="font-size:13px;line-height:1.5;white-space:pre-wrap"></code></pre>';
+    wrapper.appendChild(outputEl);
+    // The output touches the code: the space below the code goes below both.
+    var space = getComputedStyle(pre).marginBottom;
+    pre.style.marginBottom = '0';
+    if (!parseFloat(getComputedStyle(wrapper).marginBottom)) wrapper.style.marginBottom = space;
+    outputEl.querySelector('.bl-close').addEventListener('click', function () {
+      outputEl.style.display = 'none';
+      pre.style.borderRadius = '';
+    });
+    var open = outputEl.querySelector('.bl-open');
+    // Made when Run is pressed: the names on the page are all known by then.
+    if (open) wrapper.addEventListener('click', function () { if (!open.href) open.href = link(); }, true);
+    return outputEl;
+  }
+
   function addPlaygroundButtons() {
     __blAvailablePageLocals = {};
     __blUnavailablePageLocals = {};
@@ -628,20 +663,7 @@
       }
       wrapper.appendChild(btn);
 
-      // Output panel (hidden initially)
-      var outputEl = document.createElement('div');
-      outputEl.className = 'bl-output';
-      outputEl.style.cssText = 'display:none;border:1px solid var(--bl-border-strong,#798a83);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
-      outputEl.innerHTML =
-        '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid var(--bl-border-strong,#798a83);display:flex;align-items:center;justify-content:space-between">' +
-          '<span style="font-size:11px;color:rgb(var(--t-500, 100 116 139));font-family:system-ui,sans-serif">Output</span>' +
-          '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span class="bl-timing" style="font-size:11px;color:rgb(var(--t-400, 148 163 184));font-family:system-ui,sans-serif"></span>' +
-            '<button class="bl-close" style="font-size:14px;color:rgb(var(--t-500, 100 116 139));background:none;border:none;cursor:pointer;line-height:1">&times;</button>' +
-          '</div>' +
-        '</div>' +
-        '<pre style="border:0;border-radius:0;margin:0;background:rgb(var(--s-900, 15 23 42) / 0.85);padding:8px 12px;max-height:300px;overflow-y:auto"><code class="bl-result" style="font-size:13px;line-height:1.5;white-space:pre-wrap"></code></pre>';
-      wrapper.appendChild(outputEl);
+      var outputEl = outputPanel(wrapper, pre, cliRequired ? null : function () { return playgroundLink(playgroundSource(blockIndex)); });
 
       if (!cliRequired) {
         btn.addEventListener('click', function () {
@@ -650,65 +672,118 @@
           runCode(src, btn, outputEl, blockIndex);
         });
       }
-
-      outputEl.querySelector('.bl-close').addEventListener('click', function () {
-        outputEl.style.display = 'none';
-        pre.style.borderRadius = '';
-      });
     });
   }
 
   // ── JavaScript examples ──
   //
-  // They run in the Playground, in its sandboxed frame. A block that starts
-  // from the import is a whole program; on a tutorial page the blocks after it
-  // carry on from it, so a later one takes the earlier ones along.
-  var JS_NETWORK_CALL_RE = new RegExp('\\.(' + BL_NETWORK_CALLS.map(function (name) {
-    return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
-  }).join('|') + ')\\(');
+  // They run as BioLang's do, beside the code, in the Playground's sandboxed
+  // frame (js/javascript-runner.js), and open in the Playground. A block that
+  // starts from the import is a whole program; one that uses what an earlier
+  // example made carries that code in data-before. On a tutorial page the
+  // blocks after the import carry on from it.
+  function methodCalls(names) {
+    return new RegExp('\\.(' + names.map(function (name) {
+      return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
+    }).join('|') + ')\\(');
+  }
+  var JS_NETWORK_CALL_RE = methodCalls(BL_NETWORK_CALLS);
+  var JS_NOT_IN_BROWSER_RE = methodCalls(BL_NOT_IN_BROWSER);
 
   function runsInBrowser(source) {
     var imports = source.match(/^\s*import\b[^;]*?["'][^"']+["']/gm) || [];
     return imports.every(function (line) { return /["']biolang["']$/.test(line); })
       && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
-      // The sandboxed frame may reach this site only, not the databases.
-      && !JS_NETWORK_CALL_RE.test(source)
-      // A file of the reader's own: the Playground has only what a URL gives.
+      && !JS_NOT_IN_BROWSER_RE.test(source)
+      // A file of the reader's own: the page has only what a URL gives.
       && !/\bread[A-Z]\w*\(\s*["'`](?!https?:)/.test(source);
   }
 
   // Prints when run, not only in a function it defines.
   function prints(source) {
-    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|for\b|if\b)/m.test(source);
+    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|\w+\.each\(|for\b|if\b|try\b)/m.test(source);
+  }
+
+  var javascriptLoading = null;
+  function loadJavaScriptRunner() {
+    if (!javascriptLoading) {
+      javascriptLoading = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = getWasmBasePath().replace(/wasm\/?$/, '') + 'js/javascript-runner.js';
+        script.onload = function () { resolve(window.BlJavaScript); };
+        script.onerror = function () { javascriptLoading = null; reject(new Error('the runner did not load')); };
+        document.head.appendChild(script);
+      }).then(function (runner) {
+        return runner.available().then(function (yes) {
+          if (!yes) throw new Error('this copy of the site does not have the JavaScript package');
+          return runner;
+        });
+      });
+    }
+    return javascriptLoading;
   }
 
   function addJavaScriptButtons() {
     var follows = /\/docs\/tutorials\/[^/]*-javascript(\.html)?$/.test(location.pathname);
-    var before = null; // the program so far, or null when there is none
+    var earlier = null; // the program so far, or null when there is none
     document.querySelectorAll('pre > code.language-javascript').forEach(function (code) {
-      var source = code.textContent.trim();
-      if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) before = source;
-      else if (follows && before) before = source = before + '\n\n' + source;
-      else return;
       var pre = code.parentNode;
-      if (pre.hasAttribute('data-js-button') || !prints(source) || !runsInBrowser(source)) return;
+      var source = code.textContent.trim() + '\n';
+      var before = pre.getAttribute('data-before') || '';
+      if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) earlier = source;
+      else if (follows && earlier) earlier = source = earlier + '\n' + source;
+      else return;
+      if (pre.hasAttribute('data-js-button') || !prints(source) || !runsInBrowser(before + source)) return;
       pre.setAttribute('data-js-button', '');
-      var wrapper = pre.parentNode;
-      if (wrapper.style.position !== 'relative') {
-        wrapper = document.createElement('div');
-        wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
-        pre.parentNode.insertBefore(wrapper, pre);
-        wrapper.appendChild(pre);
+      var wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+      var btn = document.createElement('button');
+      btn.className = 'bl-js-btn';
+      btn.style.cssText = RUN_STYLE;
+      wrapper.appendChild(btn);
+      var whole = before ? source.replace(/^(const bl = await BioLang\.create\(\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
+      if (JS_NETWORK_CALL_RE.test(whole)) {
+        btn.innerHTML = '&#9654; Open in Playground';
+        btn.title = 'Asks a live database: opens in the Playground, where Run sends the request from your browser';
+        btn.addEventListener('click', function () { window.open(playgroundLink(whole, 'javascript'), '_blank', 'noopener'); });
+        return;
       }
-      var link = document.createElement('a');
-      link.className = 'bl-js-btn not-prose';
-      link.style.cssText = 'position:absolute;top:8px;right:64px;padding:4px 12px;font-size:12px;line-height:1.4;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;text-decoration:none;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
-      link.textContent = '\u25B6 Open in Playground';
-      link.title = 'Opens this JavaScript in the Playground, where Run executes it in your browser';
-      link.href = playgroundLink(source, 'javascript');
-      link.target = '_blank';
-      link.rel = 'noopener';
-      wrapper.appendChild(link);
+      btn.innerHTML = '&#9654; Run';
+      btn.title = 'Run this JavaScript here (loads BioLang on the first click)';
+      var outputEl = outputPanel(wrapper, pre, function () { return playgroundLink(whole, 'javascript'); });
+      btn.addEventListener('click', function () { runJavaScript(source, before, btn, outputEl, pre); });
+    });
+  }
+
+  function runJavaScript(source, before, btn, outputEl, pre) {
+    var timingEl = outputEl.querySelector('.bl-timing');
+    var resultEl = outputEl.querySelector('.bl-result');
+    btn.disabled = true;
+    btn.innerHTML = '&#9654; Running...';
+    btn.style.background = '#475569';
+    timingEl.textContent = '';
+    outputEl.style.display = 'block';
+    pre.style.borderRadius = '8px 8px 0 0';
+    resultEl.innerHTML = blBusyHtml('Running...');
+    var t0 = performance.now();
+    var lines = [];
+    loadJavaScriptRunner().then(function (runner) {
+      return runner.run(source, {
+        before: before,
+        onOutput: function (text, kind) {
+          var drawn = kind === 'svg' && svgOutputHtml(text);
+          lines.push(drawn || '<span style="color:' + (kind === 'error' ? 'rgb(var(--t-red-400, 248 113 113))' : 'rgb(var(--t-200, 226 232 240))') + '">' + escapeHtml(text) + '</span>');
+        },
+      }).done;
+    }).then(function (result) { return result.error; }, function (error) { return error.message; }).then(function (error) {
+      if (error) lines.push('<span style="color:rgb(var(--t-red-400, 248 113 113))">\u2716 ' + escapeHtml(error) + '</span>');
+      if (!lines.length) lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">(no output)</span>');
+      resultEl.innerHTML = lines.join('\n');
+      prepareVisualOutput(resultEl);
+      timingEl.textContent = formatElapsed(t0);
+      resetButton(btn);
     });
   }
 

@@ -14,6 +14,9 @@ on:
       - "notebook/**"
       - "scripts/playground/**"
       - "scripts/build-playground*"
+      - "scripts/*javascript*"
+      - "docs/**"
+      - "index.html"
       - "tests/e2e/**"
       - ".github/workflows/playground-tests.yml"
   workflow_dispatch:
@@ -48,6 +51,10 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
+      # Every BioLang example has its JavaScript, or the reason it has none.
+      - name: The examples of the pages are decided for JavaScript
+        run: node scripts/build-javascript-examples.mjs --check
+
       - name: The npm package's browser files
         uses: actions/checkout@v4
         with:
@@ -73,7 +80,7 @@ jobs:
         run: |
           npx --yes http-server _site -p 3000 -c-1 --cors --ext html --silent &
           npx --yes wait-on http://localhost:3000/playground.html
-          npx playwright test playground-ux playground-javascript playground-examples stop-button site-review notebook-run
+          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs stop-button site-review notebook-run
 
       - uses: actions/upload-artifact@v4
         if: failure()

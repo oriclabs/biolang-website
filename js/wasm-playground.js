@@ -242,6 +242,38 @@
 
   loadWasm();
 
+  // ── Progress ──
+  // The engine does not say how far a run is, so this says what it is doing
+  // and for how long. Quick runs end before it shows.
+  var progress = document.getElementById('pg-progress');
+  var progressText = document.getElementById('pg-progress-text');
+  var progressTimer = null;
+  var ASKS = /https?:\/\/|\b(?:ncbi|ensembl|uniprot|gtex|string|gnomad|clinvar|cbio|pdb|ot|pubmed|reactome|geo|ucsc|datasets|biocontainers|kegg)(?:_[a-z]|[A-Z])\w*\(/;
+
+  function startProgress(source) {
+    stopProgress();
+    var t0 = performance.now();
+    var doing = ASKS.test(source) ? 'Running, waiting for data from the internet' : 'Running';
+    function show() {
+      var seconds = Math.floor((performance.now() - t0) / 1000);
+      progressText.textContent = doing
+        + (seconds ? ': ' + (seconds < 60 ? seconds + ' s' : Math.floor(seconds / 60) + ' min ' + (seconds % 60) + ' s') : '')
+        + (seconds >= 10 ? '. Stop ends it.' : '');
+      progress.hidden = false;
+    }
+    progressTimer = setTimeout(function () {
+      show();
+      announce(doing);
+      progressTimer = setInterval(show, 1000);
+    }, 400);
+  }
+
+  function stopProgress() {
+    clearTimeout(progressTimer);
+    clearInterval(progressTimer);
+    progress.hidden = true;
+  }
+
   // ── Run code ──
   // A JavaScript run in progress: { done, stop } from PlaygroundLanguages.run().
   var sdkRun = null;
@@ -256,6 +288,7 @@
     statusText.textContent = 'Running';
     output.innerHTML = '';
     timingEl.textContent = '';
+    startProgress(source);
     var t0 = performance.now();
     var current = window.PlaygroundLanguages.run(source, function (text, kind) {
       if (kind === 'svg') appendSvg(text);
@@ -299,6 +332,7 @@
     // Clear previous output
     output.innerHTML = '';
     timingEl.textContent = '';
+    startProgress(source);
 
     var t0 = performance.now();
     engine.evaluate(source).then(function (resultJson) {
@@ -386,6 +420,7 @@
 
   // Returns how long the run took, as shown beside the output.
   function finishRun(t0) {
+    stopProgress();
     var took = '';
     if (t0 !== null) {
       var elapsed = performance.now() - t0;

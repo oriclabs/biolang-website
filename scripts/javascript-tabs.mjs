@@ -1,0 +1,130 @@
+/**
+ * The BioLang examples of the pages, and the JavaScript beside each.
+ *
+ * scripts/javascript-examples.json holds the JavaScript, or why there is none,
+ * by the example's code and the earlier code it uses.
+ * scripts/build-javascript-examples.mjs writes it; the site build calls
+ * addTabs() on every page, so the pages in this repository hold BioLang only.
+ */
+import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { parse } from "parse5";
+import { namesOf } from "./biolang-to-javascript.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+export const DATA = path.join(root, "scripts", "javascript-examples.json");
+export const START = 'import { BioLang } from "biolang";\nconst bl = await BioLang.create();\n';
+
+const attr = (node, name) => node.attrs?.find((a) => a.name === name)?.value;
+const classes = (node) => (attr(node, "class") ?? "").split(/\s+/);
+const textOf = (node) => (node.nodeName === "#text" ? node.value : (node.childNodes ?? []).map(textOf).join(""));
+
+/**
+ * The BioLang examples of a page, in order:
+ * { code, before, key, start, end, tabs, has }
+ *   before      the code of earlier examples whose names it uses
+ *   start, end  where its <pre> is in the text
+ *   tabs        where the outermost block of tabs around it ends, or null
+ *   has         whether there is JavaScript beside it already
+ */
+export function examplesOf(html) {
+  const found = [];
+  (function walk(node, tabs) {
+    if (node.nodeName === "div" && classes(node).includes("code-tabs") && !tabs) tabs = node;
+    if (node.nodeName === "pre") {
+      const code = node.childNodes.find((c) => c.nodeName === "code");
+      if (code && classes(code).some((c) => c === "language-biolang" || c === "language-bio")) {
+        const panes = (tabs?.childNodes ?? []).filter((c) => classes(c).includes("code-tab-pane"));
+        found.push({
+          code: textOf(code).trim(),
+          standalone: attr(node, "data-standalone") !== undefined,
+          classes: [attr(node, "class") ?? "", classes(code).filter((c) => c !== "language-biolang" && c !== "language-bio").join(" ")],
+          runnable: attr(node, "data-runnable") !== undefined,
+          start: node.sourceCodeLocation.startOffset, end: node.sourceCodeLocation.endOffset,
+          tabs: tabs ? tabs.sourceCodeLocation.endTag.startOffset : null,
+          has: panes.some((p) => attr(p, "data-lang") === "JavaScript"),
+        });
+      }
+    }
+    for (const child of node.childNodes ?? []) walk(child, tabs);
+  })(parse(html, { sourceCodeLocationInfo: true }), null);
+
+  const names = found.map((e) => namesOf(e.code));
+  found.forEach((e, i) => {
+    const needed = new Set();
+    const add = (k) => {
+      for (const name of names[k].used) {
+        if (names[k].defined.has(name)) continue;
+        for (let j = k - 1; j >= 0; j--) if (names[j].defined.has(name)) { if (!needed.has(j)) { needed.add(j); add(j); } break; }
+      }
+    };
+    if (!e.standalone) add(i);
+    e.before = [...needed].sort((a, b) => a - b).map((j) => found[j].code).join("\n\n");
+    e.key = crypto.createHash("sha256").update(`${e.before}\0${e.code}`).digest("hex").slice(0, 16);
+  });
+  return found;
+}
+
+// The site's engine is ahead of the package until the next release.
+const NEXT = '<p class="code-tab-next">Runs here and in the Playground. The npm package has this from 1.10.</p>';
+
+const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** The page with a JavaScript tab beside each BioLang example that has one. */
+export function addTabs(html, data) {
+  const edits = [];
+  const done = new Set();
+  for (const e of examplesOf(html)) {
+    const made = data[e.key];
+    if (e.has || !made?.js || done.has(e.tabs)) continue;
+    const before = made.before ? ` data-before="${escape(made.before)}"` : "";
+    const [pre, code] = e.classes;
+    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}><code class="language-javascript${code && ` ${escape(code)}`}">${escape(START + "\n" + made.js)}</code></pre>${made.next ? NEXT : ""}</div>`;
+    // It ran, so it has a Run button, however short it is (js/playground.js).
+    if (!e.runnable) edits.push([e.start + "<pre".length, " data-runnable"]);
+    if (e.tabs === null) {
+      edits.push([e.start, '<div class="code-tabs"><div class="code-tab-pane" data-lang="BioLang">'], [e.end, `</div>${pane}</div>`]);
+    } else {
+      done.add(e.tabs);
+      edits.push([e.tabs, pane]);
+    }
+  }
+  if (!edits.length) return html;
+  let out = "";
+  let at = 0;
+  for (const [where, text] of edits.sort((a, b) => a[0] - b[0])) { out += html.slice(at, where) + text; at = where; }
+  out += html.slice(at);
+  // The script that shows the tabs, where the page has none yet.
+  if (!/<script[^>]+js\/code-tabs\.js/.test(out)) {
+    out = out.replace(/<script src="([^"]*)js\/playground\.js[^"]*"><\/script>/, (tag, base) => `<script src="${base}js/code-tabs.js"></script>\n  ${tag}`);
+  }
+  return out;
+}
+
+export const readData = () => (fs.existsSync(DATA) ? JSON.parse(fs.readFileSync(DATA, "utf8")).examples : {});
+
+/** What a run gave, as it is compared (scripts/build-javascript-examples.mjs says how). */
+export const plain = (text) => text
+  .replace(/\r/g, "")
+  .replace(/<(?:int|dbl)>/g, "<num>")
+  .replace(/-?\d+(?:\.\d+)?(?:e[-+]?\d+)?/g, (x) => (x.length > 17 && !/[.e]/.test(x) ? x : String(Number(Number(x).toPrecision(9)))))
+  .replace(/\b(?:DNA|RNA|Protein|Gene|Variant|AlignedRead|Interval|Kmer|Quality)\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, "$1")
+  .replace(/"/g, "")
+  .replace(/-+(?:\+-+)+|-{3,}/g, "---")
+  .replace(/[ \t]+/g, " ")
+  .replace(/ *\n\s*/g, "\n")
+  .trim();
+
+/** The pages whose examples get JavaScript, as paths from the repository. */
+export function pages() {
+  const list = ["index.html"];
+  (function walk(folder) {
+    for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(`${folder}/${entry.name}`);
+      else if (entry.name.endsWith(".html")) list.push(`${folder}/${entry.name}`);
+    }
+  })("docs");
+  return list.sort();
+}
