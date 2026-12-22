@@ -566,6 +566,16 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 .code-tabs pre { margin-top: 0; }
 .code-tab-strip ~ .code-tab-pane pre:first-of-type, .code-tab-strip ~ .code-tab-pane .code-tab-none { border-top-left-radius: 0; border-top-right-radius: 0; }
 .code-tab-pane[hidden] { display: none; }
+/* The code joins the names above it, whatever space its page gives it. */
+.code-tab-strip ~ .code-tab-pane pre:first-of-type { margin-top: 0 !important; }
+/* On a phone long names share one row, and a wide table scrolls by itself. */
+@media (max-width: 48rem) {
+  .code-tab-strip { flex-wrap: nowrap; }
+  .code-tab { min-width: 0; padding-left: 0.8rem; padding-right: 0.8rem; text-align: left; }
+  .code-tab-note { flex: none; }
+  main table { display: block; max-width: 100%; overflow-x: auto; }
+  main :not(pre) > code, main :is(h1, h2, h3) { overflow-wrap: anywhere; }
+}
 .code-tabs-card pre:has(> code[class*="language-"]) { background: rgb(var(--s-900, 15 23 42)); border: 1px solid rgb(var(--b-700, 51 65 85)); border-top: 0; }
 /* The home page's first example has no padding of its own. */
 .code-tab-strip ~ .code-tab-pane pre[class*="!p-0"] { padding-top: 0.9rem !important; }
@@ -576,7 +586,10 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 /* A result with more to the right (js/playground.js). */
 .bl-more-right { -webkit-mask-image: linear-gradient(to left, transparent, #000 3rem); mask-image: linear-gradient(to left, transparent, #000 3rem); }
 .code-tab-none { margin: 0; padding: 1rem; border-radius: 0.5rem; background: rgb(var(--s-900, 15 23 42) / 0.6); font-size: 0.9rem; color: rgb(var(--t-300, 203 213 225)); }
-.code-tab-next { margin: 0.35rem 0 0; font-size: 0.8rem; color: rgb(var(--t-400, 148 163 184)); }
+.code-tab-next, .code-files { margin: 0.35rem 0 0; font-size: 0.8rem; color: rgb(var(--t-400, 148 163 184)); }
+/* A file that an example saves, offered in its result (js/playground.js). */
+.bl-download { display: block; width: fit-content; margin-top: 0.5rem; padding: 0.3rem 0.7rem; border: 1px solid currentColor; border-radius: 0.375rem; font-family: inherit; color: rgb(var(--t-200, 226 232 240)); text-decoration: none; }
+.bl-download:hover { text-decoration: underline; }
 /* The page's choice of language for its examples (js/code-tabs.js). */
 .examples-bar { margin: 1.25rem 0 1.75rem; padding: 0.9rem 1rem; border: 1px solid rgb(var(--b-700, 51 65 85) / 0.6); border-radius: 0.5rem; background: rgb(var(--s-900, 15 23 42) / 0.4); }
 .examples-bar-help { margin: 0 0 0.6rem; font-size: 0.85rem; color: rgb(var(--t-400, 148 163 184)); }
@@ -592,6 +605,10 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 .code-tabs-two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
 .code-tabs-two > .code-tab-strip { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; background: none; border: 0; border-radius: 0; }
 .code-tabs-two > .code-tab-strip .code-tab { border-right: 0; border-radius: 0.6rem 0.6rem 0 0; }
+/* Each name above its own code, also where the note shares the second one's place. */
+.code-tabs-two > .code-tab-strip .code-tab { grid-row: 1; }
+.code-tabs-two > .code-tab-strip .code-tab:first-child { grid-column: 1; }
+.code-tabs-two > .code-tab-strip .code-tab + .code-tab { grid-column: 2; }
 .code-tabs-two > .code-tab-strip .code-tab-note { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
 .code-tabs-two > .code-tab-pane { min-width: 0; }
 .code-tabs-two > .code-tab-missing { grid-column: 1 / -1; order: -2; }
@@ -638,9 +655,17 @@ section[id] { scroll-margin-top: 4rem; }
 .home-plot { display: grid; gap: 1rem; align-items: start; }
 @media (min-width: 1024px) { .home-plot { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } }
 .home-plot > * { min-width: 0; }
-.home-plot-result { margin: 0; overflow: hidden; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.6rem; }
+.home-plot-result { position: relative; display: flex; flex-direction: column; margin: 0; overflow: hidden; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.6rem; }
 .home-plot-picture { aspect-ratio: 4 / 3; background: #fff; } .home-plot-picture img { object-fit: contain; } .home-plot-picture img, .home-plot-picture svg, .home-plot-picture .bl-svg-output { display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; }
-.home-plot-result figcaption { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.9rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; color: rgb(var(--t-400, 148 163 184)); border-top: 1px solid rgb(var(--b-700, 51 65 85)); }
+.home-plot-result figcaption { order: -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.9rem; padding: 0.4rem 0.9rem; font-size: 0.875rem; color: rgb(var(--t-400, 148 163 184)); border-bottom: 1px solid rgb(var(--b-700, 51 65 85)); }
+.home-plot[data-state="running"] .home-plot-picture > *, .home-plot[data-state="running"] .home-plot-code .bl-output { display: none !important; }
+.home-plot[data-state="running"] .home-printed { color: transparent; }
+.home-busy { display: none; position: absolute; inset: 2.9rem 0 0; align-items: center; justify-content: center; gap: 0.6rem; padding: 1rem; font-size: 0.875rem; color: rgb(var(--t-200, 226 232 240)); background: rgb(var(--s-900, 15 23 42)); }
+.home-plot[data-state="running"] .home-busy { display: flex; }
+.home-busy::before { content: ""; flex: none; width: 1rem; height: 1rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: home-busy 0.8s linear infinite; }
+@keyframes home-busy { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .home-busy::before { animation-duration: 2.4s; } }
+.home-plot[data-state="done"] figcaption > span { font-weight: 600; color: rgb(var(--t-green-400, 74 222 128)); }
 .home-plot-result button { padding: 0.3rem 0.8rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.4rem; font-weight: 600; color: rgb(var(--t-200, 226 232 240)); }
 .home-printed { min-height: 9rem; max-height: 26rem; overflow: auto; padding: 0.9rem 1rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8125rem; line-height: 1.55; white-space: pre; color: rgb(var(--t-200, 226 232 240)); background: rgb(var(--s-900, 15 23 42)); }
 /* A finger needs more room than a mouse. */

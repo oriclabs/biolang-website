@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { showBioLang } from "./language.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -7,7 +8,7 @@ import { NETWORK_CALL_NAMES } from "../../scripts/network-calls.mjs";
 
 // These are about the BioLang examples; the pages show JavaScript first.
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+  await showBioLang(context, baseURL);
 });
 
 /**

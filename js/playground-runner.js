@@ -9,7 +9,7 @@
 // Messages in:   { type: "run", id, code, base, modules, files } | { type: "stop" }
 //   base      the address of the site's wasm/ folder
 //   modules   other modules the code may import, by name: { name: source }
-//   files     files the code may read, by name: { name: text }
+//   files     files the code may read, by name: { name: bytes }
 // Messages out:  { type: "output", id, stream: "stdout" | "stderr", text }
 //                { type: "done", id, error? }
 (function () {
@@ -57,6 +57,7 @@
     "self.addEventListener('unhandledrejection', function (event) { failed(event.reason); });",
     "self.onmessage = function (event) {",
     "  self.sampleFiles = event.data.files;",
+    "  self.saves = event.data.saves;",
     "  import(event.data.url).then(function () { postMessage({ done: true }); }, failed);",
     "};",
   ].join("\n");
@@ -75,8 +76,27 @@
       + "    const bridge = globalThis.__blFetch;\n"
       + "    if (bridge && Object.keys(files).length) {\n"
       + "      const sync = bridge.sync;\n"
-      + "      bridge.sync = (url) => (Object.hasOwn(files, url) ? files[url] : sync.call(bridge, url));\n"
+      + "      bridge.sync = (url) => (Object.hasOwn(files, url) ? new TextDecoder().decode(files[url]) : sync.call(bridge, url));\n"
       + "    }\n"
+      + "    for (const [name, bytes] of Object.entries(files)) session.registerFile(name, bytes);\n"
+      + "    const { text = [], plot = [], says, made, asText = [] } = globalThis.saves ?? {};\n"
+      + "    let ready = false;\n"
+      + "    const saves = new Map([...text, ...plot].map((name) => [name, (value, ...rest) => {\n"
+      + "      if (plot.includes(name)) console.log(typeof value === 'string' ? value : session.renderPlot(value));\n"
+      + "      if (asText.includes(name)) {\n"
+      + "        if (!ready) { session.evalValue(made); ready = true; }\n"
+      + "        const file = session.callValue('__bl_text_' + name.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase()), [value, ...rest]);\n"
+      + "        if (typeof file?.text === 'string') {\n"
+      + "          console.log('\\uE000' + (/(Text|Lines)$/.test(name) ? value : rest[0]) + '\\uE001' + file.text.replace(/\\n/g, '\\uE003').replace(/\\r/g, '\\uE004') + '\\uE002');\n"
+      + "          return file.gives;\n"
+      + "        }\n"
+      + "      }\n"
+      + "      console.log(name + '(): ' + says);\n"
+      + "    }]));\n"
+      + "    if (saves.size) return new Proxy(session, { get(target, name) {\n"
+      + "      const value = saves.get(name) ?? target[name];\n"
+      + "      return typeof value === 'function' && !saves.has(name) ? value.bind(target) : value;\n"
+      + "    } });\n"
       + "    return session;\n"
       + "  }\n"
       + "}\n";
@@ -132,7 +152,7 @@
       reply({ type: "done", id: id, error: event.message || "the code could not be loaded" });
       forget();
     };
-    worker.postMessage({ url: url, files: message.files || {} });
+    worker.postMessage({ url: url, files: message.files || {}, saves: message.saves });
   }
 
   window.addEventListener("message", function (event) {

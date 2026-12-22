@@ -21,13 +21,14 @@
  *   FAIL          — anything else that produced an error
  */
 import { test, expect } from "@playwright/test";
+import { showBioLang } from "./language.mjs";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 // These are about the BioLang examples; the pages show JavaScript first.
 test.beforeEach(async ({ context, baseURL }) => {
-  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+  await showBioLang(context, baseURL);
 });
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));

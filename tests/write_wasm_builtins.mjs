@@ -26,18 +26,13 @@ const keywords = typeof wasm.list_keywords === "function"
   ? JSON.parse(wasm.list_keywords()).sort()
   : undefined;
 
-const dataRoot = path.join(root, "books", "data");
-const dataFiles = fs.existsSync(dataRoot)
-  ? fs.readdirSync(dataRoot, { withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => entry.name)
-      .sort()
-  : [];
+// The sample files the examples read: the site's own, and the Reference pages'.
+const { DATA_FILES: dataFiles, REFERENCE_FILES: referenceFiles } = await import("../scripts/sample-files.mjs");
 
 fs.writeFileSync(
   path.join(wasmDir, "builtins.json"),
-  `${JSON.stringify({ generated: true, builtins, keywords, dataFiles }, null, 2)}\n`,
+  `${JSON.stringify({ generated: true, builtins, keywords, dataFiles, referenceFiles }, null, 2)}\n`,
 );
 console.log(
-  `Wrote ${builtins.length} browser builtins, ${keywords ? keywords.length : "no"} keywords and ${dataFiles.length} data files to wasm/builtins.json`,
+  `Wrote ${builtins.length} browser builtins, ${keywords ? keywords.length : "no"} keywords and ${dataFiles.length + referenceFiles.length} data files to wasm/builtins.json`,
 );
