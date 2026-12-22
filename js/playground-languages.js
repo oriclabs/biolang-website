@@ -23,7 +23,6 @@
   function byId(id) { return document.getElementById(id); }
   var app = byId("pg-app");
   var picker = byId("pg-language");
-  var examplePicker = byId("pg-sdk-example");
   var bar = byId("pg-sdk-bar");
   var barText = byId("pg-sdk-text");
   var command = byId("pg-sdk-command");
@@ -68,29 +67,11 @@
         })
         .then(function (json) {
           data = json;
-          fillExamplePicker();
           return json;
         });
       loading.catch(function () { loading = null; });
     }
     return loading;
-  }
-
-  function fillExamplePicker() {
-    examplePicker.textContent = "";
-    var groups = {};
-    data.examples.forEach(function (item) {
-      var group = groups[item.group];
-      if (!group) {
-        group = groups[item.group] = document.createElement("optgroup");
-        group.label = item.group;
-        examplePicker.appendChild(group);
-      }
-      var option = document.createElement("option");
-      option.value = item.id;
-      option.textContent = item.title;
-      group.appendChild(option);
-    });
   }
 
   function find(id) {
@@ -181,10 +162,10 @@
   function showExample(id, fromLanguage) {
     if (!fromLanguage) keepDraft();
     example = find(id);
-    examplePicker.value = example.id;
     store(EXAMPLE_KEY, example.id);
     var kept = drafts[language] || {};
     // An emptied editor is a draft too.
+    ui.openedExample({ id: example.id, name: example.title, code: example.code[language] });
     ui.setEditor(Object.prototype.hasOwnProperty.call(kept, example.id) ? kept[example.id] : example.code[language]);
     updateBar();
     updateRun();
@@ -203,6 +184,7 @@
     if (next === "biolang") {
       example = null;
       showingExpected = false;
+      ui.setExamples(null);
       if (biolangCode !== null) ui.setEditor(biolangCode);
       updateRun();
       ui.clearOutput();
@@ -211,8 +193,11 @@
     }
     ui.runButton.disabled = true;
     ui.status("Loading examples");
+    // The Examples panel lists this language's samples in place of BioLang's.
+    ui.setExamples([]);
     loadExamples().then(function () {
       if (language !== next) return;
+      ui.setExamples(data.examples);
       showExample(example ? example.id : stored(EXAMPLE_KEY), true);
     }, function (error) {
       if (language !== next) return;
@@ -310,10 +295,6 @@
   function init(page) {
     ui = page;
     picker.addEventListener("change", function () { choose(picker.value); });
-    examplePicker.addEventListener("change", function () {
-      if (ui.isRunning()) ui.stop();
-      showExample(examplePicker.value);
-    });
     ui.editor.addEventListener("input", function () {
       if (language === "biolang" || !example) return;
       keepDraft();
@@ -346,5 +327,10 @@
     init: init,
     current: function () { return language; },
     run: run,
+    // Chosen in the Examples panel.
+    open: function (id) {
+      if (ui.isRunning()) ui.stop();
+      showExample(id);
+    },
   };
 })();

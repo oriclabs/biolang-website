@@ -761,38 +761,61 @@
     chooseTopic(btn.dataset.topic);
   });
 
-  function buildExamplesMenu() {
+  // The samples of the SDK language chosen, or null while it is BioLang.
+  var sdkExamples = null;
+  var packRows = ''; // the example packs' rows, once their catalog is here
+
+  function renderExamples() {
     var html = '';
-    for (var i = 0; i < EXAMPLES.length; i++) {
-      var ex = EXAMPLES[i];
-      if (ex.cat) {
-        html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(ex.cat) + '</div>';
-      } else {
-        html += exampleRow('data-ex="' + i + '"', ex.name, aboutExample(ex.code), ex.network ? 'needs the network' : '');
-      }
+    if (sdkExamples) {
+      var group = null;
+      sdkExamples.forEach(function (item) {
+        if (item.group !== group) html += topicHeading(group = item.group);
+        html += exampleRow('data-sdk-ex="' + escapeHtml(item.id) + '"', item.title, item.summary, '');
+      });
+    } else {
+      EXAMPLES.forEach(function (ex, i) {
+        html += ex.cat ? topicHeading(ex.cat)
+          : exampleRow('data-ex="' + i + '"', ex.name, aboutExample(ex.code), ex.network ? 'needs the network' : '');
+      });
+      html += packRows;
     }
     exList.innerHTML = html;
     updateExampleCount();
+    filterExamples();
+  }
 
-    exList.addEventListener('click', function (e) {
-      var packBtn = e.target.closest('[data-pack-ex]');
-      if (packBtn) {
-        loadPackProblem(packBtn.dataset.packEx, packBtn);
-        return;
-      }
-      var btn = e.target.closest('[data-ex]');
-      if (!btn) return;
+  function topicHeading(name) {
+    return '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(name) + '</div>';
+  }
+
+  exList.addEventListener('click', function (e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.packEx) {
+      loadPackProblem(btn.dataset.packEx, btn);
+    } else if (btn.dataset.sdkEx) {
+      openSdkExample(btn.dataset.sdkEx);
+    } else {
       var ex = EXAMPLES[parseInt(btn.dataset.ex, 10)];
       if (ex && ex.code) loadIntoEditor(ex.code, ex.name);
-    });
+    }
+  });
+
+  // Its code and the output it is known to give; Run is the reader's to press.
+  function openSdkExample(id) {
+    closeExamples(false);
+    window.PlaygroundLanguages.open(id);
+    showPane('code');
   }
 
   function exampleButtons() {
-    return Array.prototype.slice.call(exList.querySelectorAll('[data-ex],[data-pack-ex]'));
+    return Array.prototype.slice.call(exList.querySelectorAll('button'));
   }
 
   function updateExampleCount() {
-    exLabel.textContent = 'Examples (' + exampleButtons().length + ')';
+    var count = exampleButtons().length;
+    exLabel.textContent = count ? 'Examples (' + count + ')' : 'Examples';
     buildTopics();
   }
 
@@ -836,7 +859,7 @@
     filterExamples();
     exampleButtons().forEach(function (b) {
       var ex = EXAMPLES[parseInt(b.dataset.ex, 10)];
-      if (ex && ex.code === editor.value) b.setAttribute('aria-current', 'true');
+      if (sdkExamples ? opened && b.dataset.sdkEx === opened.id : ex && ex.code === editor.value) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
     exSearch.focus();
@@ -862,7 +885,13 @@
 
   // The example after the open one, in the menu's order.
   function nextExample() {
-    var i = opened ? indexOfExample(opened.name) : -1;
+    if (!opened) return null;
+    var i;
+    if (sdkExamples) {
+      for (i = 0; i < sdkExamples.length; i++) if (sdkExamples[i].id === opened.id) return sdkExamples[i + 1] || null;
+      return null;
+    }
+    i = indexOfExample(opened.name);
     if (i < 0) return null;
     for (i++; i < EXAMPLES.length; i++) if (EXAMPLES[i].code) return EXAMPLES[i];
     return null;
@@ -870,6 +899,7 @@
 
   // Saved code that is an example, unchanged, is still that example.
   function recognise() {
+    if (language() !== 'biolang') { showTitle(); return; }
     opened = null;
     EXAMPLES.forEach(function (ex) { if (ex.code && ex.code === editor.value) opened = { name: ex.name, code: ex.code }; });
     showTitle();
@@ -878,7 +908,9 @@
   editor.addEventListener('input', showTitle);
   nextBtn.addEventListener('click', function () {
     var next = nextExample();
-    if (next) loadIntoEditor(next.code, next.name);
+    if (!next) return;
+    if (sdkExamples) openSdkExample(next.id);
+    else loadIntoEditor(next.code, next.name);
   });
 
   // ── First visit: what to do, where the output will go ──
@@ -1018,7 +1050,7 @@
       .then(function (catalog) {
         var html = '';
         (catalog.packs || []).forEach(function (pack) {
-          html += '<div class="pg-ex-cat" role="heading" aria-level="3">' + escapeHtml(pack.name) + '</div>';
+          html += topicHeading(pack.name);
           (pack.index || []).forEach(function (problem) {
             var key = pack.id + ':' + problem.id;
             packProblems[key] = { pack: pack, problem: problem };
@@ -1030,11 +1062,8 @@
             html += exampleRow('data-pack-ex="' + escapeHtml(key) + '"', problem.id + ' — ' + problem.title, '', suffix);
           });
         });
-        if (html) {
-          exList.insertAdjacentHTML('beforeend', html);
-          updateExampleCount();
-          filterExamples();
-        }
+        packRows = html;
+        if (html && !sdkExamples) renderExamples();
       })
       .catch(function () { /* no catalog published; built-in examples still work */ });
   }
@@ -1065,7 +1094,7 @@
       });
   }
 
-  buildExamplesMenu();
+  renderExamples();
   loadPacksIntoMenu();
 
   exToggle.addEventListener('click', function (e) {
@@ -1135,6 +1164,13 @@
         timingEl.textContent = '';
       },
       appendOutput: appendOutput,
+      setExamples: function (list) {
+        sdkExamples = list;
+        opened = null;
+        topic = '';
+        renderExamples();
+      },
+      openedExample: function (item) { opened = item; },
       showWelcome: showWelcome,
       isRunning: function () { return running; },
       stop: stopRun,

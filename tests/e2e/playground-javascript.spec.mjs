@@ -13,7 +13,8 @@ test("every JavaScript sample runs and prints what its CI expects", async ({ pag
   const run = page.locator("#pg-run");
   const output = page.locator("#pg-output");
   for (const { id } of examples) {
-    await page.locator("#pg-sdk-example").selectOption(id);
+    await page.locator("#pg-examples-toggle").click();
+    await page.locator(`[data-sdk-ex="${id}"]`).click();
     await expect(run).toBeEnabled();
     await run.click();
     await expect(output, id).toContainText("This is the output the samples", { timeout: 30_000 });
@@ -34,4 +35,22 @@ test("edited JavaScript runs, and Stop ends it", async ({ page }) => {
   await expect(run).toHaveText(/Stop/);
   await run.click();
   await expect(page.locator("#pg-output")).toContainText("Stopped");
+});
+
+test("the Examples panel lists the language's own samples, and BioLang's again after", async ({ page }) => {
+  await page.goto("/playground.html");
+  const toggle = page.locator("#pg-examples-toggle");
+  const before = await toggle.textContent();
+  await page.locator("#pg-language").selectOption("python");
+  await expect(toggle).toHaveText(new RegExp(`Examples \\(${examples.length}\\)`));
+  await toggle.click();
+  await expect(page.locator("#pg-examples-topics button")).toHaveCount(1 + new Set(examples.map((e) => e.group)).size);
+  await page.locator("#pg-examples-topics button", { hasText: "Tables" }).click();
+  await page.locator("#pg-examples-list button:visible").first().click();
+  await expect(page.locator("#pg-title")).toHaveText("Table verbs");
+  await page.locator("#pg-next").click();
+  await expect(page.locator("#pg-title")).toHaveText("Joins, pivots and missing values");
+  await page.locator("#pg-language").selectOption("biolang");
+  await expect(toggle).toHaveText(before.trim());
+  await expect(page.locator("#pg-title")).toHaveText("A first look");
 });
