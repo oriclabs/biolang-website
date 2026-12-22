@@ -79,7 +79,7 @@ print(bl.gc_content(bl.DNA("ATGCGC")))        # 0.6666666666666666
 print(bl.DNA("ATGC").reverse_complement())    # GCAT
 print(bl.mean([1.0, 2.0, 4.5]))               # 2.5
 print(bl.translate(bl.DNA("ATGGCCTAA")))      # MA
-print(bl.version())                           # 1.9.1</code></pre>
+print(bl.version())                           # 1.9.2</code></pre>
         <pre><code class="language-bash">python hello.py</code></pre>
         <p>
           The module-level functions share one session. A builtin whose name the module uses itself
@@ -169,13 +169,16 @@ iv = bl.interval("chr1", 100, 200)
 iv                                         # &lt;biolang.Value Interval: chr1:100-200(.)&gt;
 iv.type                                    # 'Interval'
 bl.len(iv)                                 # 100</code></pre>
-        <p>
-          Going in, pandas, polars and Arrow tables become Tables. A pandas missing value (NaN, None,
-          NA) becomes nil. NumPy scalars become numbers, a 2-D array becomes a Matrix, and other arrays
-          and Series become lists. Sequences are checked as BioLang's <code>dna()</code> checks them.
-          An Int must fit in 64 bits, record keys must be strings, and a Python function cannot be
-          passed in yet: define the function in BioLang with <code>eval</code> and pass its name.
-        </p>
+        <p>Going in, pandas, polars and Arrow tables become Tables.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A pandas missing value (NaN, None,
+          NA) becomes nil.</li>
+          <li>NumPy scalars become numbers, a 2-D array becomes a Matrix, and other arrays
+          and Series become lists.</li>
+          <li>Sequences are checked as BioLang's <code>dna()</code> checks them.</li>
+          <li>An Int must fit in 64 bits, record keys must be strings, and a Python function cannot be
+          passed in yet: define the function in BioLang with <code>eval</code> and pass its name.</li>
+        </ul>
 
         <h2>Errors, printing and interrupts</h2>
         <pre><code class="language-python">import threading
@@ -263,7 +266,7 @@ s.close()</code></pre>
         </p>
         <h2>Versions and where it runs</h2>
         <p>
-          The package's version is the engine's: <code>biolang</code> 1.9.1 runs engine 1.9.1. One
+          The package's version is the engine's: <code>biolang</code> 1.9.2 runs engine 1.9.2. One
           wheel per platform serves Python 3.9 and later, for Linux x86_64 and arm64 (glibc 2.28 or
           later), macOS on Intel and Apple Silicon, and Windows x86_64. Building from source needs Rust.
         </p>

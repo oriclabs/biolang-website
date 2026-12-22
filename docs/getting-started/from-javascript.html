@@ -27,12 +27,9 @@
       <article class="prose prose-invert max-w-none">
         <h1>From JavaScript</h1>
         <p>
-          You have two ways in, and both run BioLang's Rust engine. You can write BioLang, which is
-          shorter for pipelines and is what the rest of this documentation uses. Or you can stay in
-          JavaScript entirely and call the runtime through the
-          <a href="../tools/javascript.html">JavaScript SDK</a> &mdash; your loops, your objects,
-          your <code>try</code>/<code>catch</code>, with the sequence work and statistics happening
-          in Rust either way.
+          There are two ways, and both run the same engine. Write BioLang, which is shorter for pipelines
+          and is what the rest of this documentation uses, or stay in JavaScript and call the engine
+          through the <a href="../tools/javascript.html">JavaScript SDK</a>.
         </p>
         <p>
           The SDK runs the engine as WebAssembly, in Node, Bun, Deno or a browser. That build has
@@ -125,11 +122,9 @@ xs |> filter(|x| x &gt; 10) |> map(|x| x * 2) |> sum()
 bl.sum(bl.map(bl.filter(xs, (x) =&gt; x &gt; 10), (x) =&gt; x * 2));
 // 64</code></pre>
         <p>
-          This is the one place the mapping is genuinely worse in JavaScript. A pipe reads left to
-          right in the order the data flows; nested calls read inside out, so the first step is
-          buried deepest. Ordinary JavaScript array methods are an option when the data is already
-          in JavaScript, and for simple arithmetic they avoid a call into the engine. Reach for
-          the BioLang builtins when the operation is one you would not want to reimplement.
+          Pipes are easier to read in BioLang: they run left to right, while nested calls run inside
+          out. For data already in JavaScript, and for simple arithmetic, use the array methods
+          JavaScript has.
         </p>
 
         <h2>Tables</h2>

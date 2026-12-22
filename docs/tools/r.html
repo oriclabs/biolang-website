@@ -76,7 +76,7 @@ bl$gc_content(bl_dna("ATGCGC"))            # 0.6666667
 bl$reverse_complement(bl_dna("ATGC"))      # DNA GCAT
 bl$translate(bl_dna("ATGGCCTAA"))          # Protein MA
 bl$mean(c(1, 2, 4.5))                      # 2.5
-bl_version()                               # "1.9.1"</code></pre>
+bl_version()                               # "1.9.2"</code></pre>
 
         <h2>A small analysis</h2>
         <p>
@@ -171,15 +171,20 @@ bl$transpose(m)
 iv &lt;- bl$interval("chr1", 100L, 200L)
 iv                                         # &lt;BioLang Interval&gt; chr1:100-200(.)
 bl$len(iv)                                 # 100</code></pre>
-        <p>
-          R has no scalars, so a vector of length one is sent as a single value; wrap it in
-          <code>I()</code> to send a list of one. An R integer (<code>5L</code>) is a BioLang Int and a
-          double (<code>5</code>) a Float. An Int outside R's 32-bit integers comes back as a double. A
+        <p>R has no scalars, so a vector of length one is sent as a single value; wrap it in
+          <code>I()</code> to send a list of one.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>An R integer (<code>5L</code>) is a BioLang Int and a
+          double (<code>5</code>) a Float.</li>
+          <li>An Int outside R's 32-bit integers comes back as a double.</li>
+          <li>A
           factor is sent as its labels, and the names of an atomic vector are dropped (a named list is
-          a record). Sequences are checked as BioLang's <code>dna()</code> checks them. An R function
+          a record).</li>
+          <li>Sequences are checked as BioLang's <code>dna()</code> checks them.</li>
+          <li>An R function
           cannot be passed in yet: define the function in BioLang with <code>bl_eval()</code> and pass
-          its name.
-        </p>
+          its name.</li>
+        </ul>
 
         <h2>Errors, printing and interrupts</h2>
         <pre><code class="language-r">tryCatch(bl$gc_content(42L), biolang_error = function(e) e$kind)   # "TypeError"
@@ -231,20 +236,21 @@ top(counts, 100L)
 bl_assign("counts", counts, session = s)   # send a value in
 bl_eval("nrow(counts)", session = s)       # 3
 bl_close(s)</code></pre>
-        <p>
-          Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
+        <p>Use BioLang code when you already have a script or function in BioLang, or for a step that runs a
           function on every row, such as <code>filter</code> or <code>mutate</code>: an R
-          function cannot be passed to BioLang yet.
-          Send data in as a variable or an argument. Never paste it into the code as text.
-          A session you do not close is closed when R's garbage collector frees it.
-        </p>
+          function cannot be passed to BioLang yet.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Send data in as a variable or an argument.</li>
+          <li>Never paste it into the code as text.</li>
+          <li>A session you do not close is closed when R's garbage collector frees it.</li>
+        </ul>
         <p>
           A longer version, with every way of moving data across:
           <a href="https://github.com/oriclabs/biolang-samples/blob/main/r/core/biolang_code.R">the BioLang code sample</a>.
         </p>
         <h2>Versions and where it runs</h2>
         <p>
-          The package's version is the engine's: <code>biolang</code> 1.9.1 runs engine 1.9.1. A binary
+          The package's version is the engine's: <code>biolang</code> 1.9.2 runs engine 1.9.2. A binary
           package (<code>.zip</code> for Windows, <code>.tgz</code> for macOS) is for the R minor
           version it was built with, 4.5 today. The source package installs without network access
           wherever Rust is, and has been tested on R 4.3 and 4.5.

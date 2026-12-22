@@ -2,13 +2,13 @@ import { expect, test } from "@playwright/test";
 
 const highlighted = (page) => page.locator("pre code span[class^='hljs-']");
 
-test("code on a docs page is highlighted without any other site", async ({ page }) => {
+test("code on a docs page is highlighted without any other site", async ({ page, baseURL }) => {
   const elsewhere = [];
   // Refuse everything not served by this site: what is left is what a reader
   // behind a strict firewall, or one of the CDN's bad days, would see.
   await page.route("**/*", (route) => {
     const url = new URL(route.request().url());
-    if (url.origin === new URL(page.url() === "about:blank" ? "http://localhost:3000" : page.url()).origin) {
+    if (url.origin === new URL(page.url() === "about:blank" ? baseURL : page.url()).origin) {
       return route.continue();
     }
     elsewhere.push(url.host + url.pathname);

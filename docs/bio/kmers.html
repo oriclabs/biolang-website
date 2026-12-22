@@ -47,17 +47,21 @@ let seq = kmer_decode(kmer_encode(dna"ATCG", 4))   # =&gt; "ATCG"
 seq = kmer_decode(kmer_encode(dna"AAAA", 4))    # =&gt; "AAAA"</code></pre>
 
         <h2>kmer_count</h2>
-        <p>
-          Count all k-mer occurrences in a sequence, list, table, or stream. Returns a Table
+        <p>Count all k-mer occurrences in a sequence, list, table, or stream.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Returns a Table
           with <code>kmer</code> and <code>count</code> columns, <strong>sorted by count descending</strong>
-          (ties in k-mer order). K-mers are <strong>canonical</strong>: a k-mer and its reverse
-          complement are counted together, under whichever of the two sorts first. A k-mer that
-          contains a base other than A, C, G or T is skipped. When there are more than 50,000
+          (ties in k-mer order).</li>
+          <li>K-mers are <strong>canonical</strong>: a k-mer and its reverse
+          complement are counted together, under whichever of the two sorts first.</li>
+          <li>A k-mer that
+          contains a base other than A, C, G or T is skipped.</li>
+          <li>When there are more than 50,000
           distinct k-mers and no top-N is given, the result is a stream in the same order instead
-          of a table; take what you need with <code>head(n)</code> or <code>collect()</code>.
-          Accepts DNA, RNA, strings, lists of sequences, tables or lists of records with a <code>seq</code> field,
-          and FASTQ streams.
-        </p>
+          of a table; take what you need with <code>head(n)</code> or <code>collect()</code>.</li>
+          <li>Accepts DNA, RNA, strings, lists of sequences, tables or lists of records with a <code>seq</code> field,
+          and FASTQ streams.</li>
+        </ul>
         <pre><code class="language-biolang">let seq = dna"ATCGATCGATCGATCG"
 
 # Count all canonical 4-mers — returns a Table sorted by count (descending)
@@ -264,9 +268,13 @@ println("Target k-mer at positions:", positions)</code></pre>
         </div>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. <code>kmer_count</code> counts canonical k-mers, so a k-mer and its reverse complement count together; the Python and R code adds the two. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function.</li>
+            <li><code>kmer_count</code> counts canonical k-mers, so a k-mer and its reverse complement count together; the Python and R code adds the two.</li>
+            <li>Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: kmers_count kmer_distinct_count kmer_count_canonical -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>kmers</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">

@@ -40,6 +40,7 @@ println("Found", len(headers), "sequences")
 let hits = grep(fasta, "brca1", {ignore_case: true})
 
 # Regex: find lines with chromosome coordinates
+let annotation = "BRCA1 chr17:43044295-43125483\nno coordinates here"
 let coords = grep(annotation, "chr[0-9]+:\\d+-\\d+")</code></pre>
 
           <h3 class="text-xl font-semibold text-white mt-8"><span class="text-violet-400 font-mono">grep_count</span></h3>

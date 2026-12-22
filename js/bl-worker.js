@@ -61,6 +61,39 @@ self.__blFetch = {
     }
     return "ERROR:File not found: " + url + missingFileHint;
   },
+  // One request of a database function (uniprot_entry(), gnomad_gene(), ...),
+  // as JSON: { method, url, headers, body }. Gives the answer as JSON, or text
+  // starting "ERROR:". No cookies go with it. The browser gives an answer to
+  // this page only when the service allows other sites to read it (CORS).
+  request(text) {
+    const { method, url, headers, body } = JSON.parse(text);
+    try {
+      const sent = new XMLHttpRequest();
+      sent.open(method, url, false);
+      for (const [name, value] of headers) {
+        // The browser sets these two itself.
+        if (!/^(accept-encoding|user-agent)$/i.test(name)) sent.setRequestHeader(name, value);
+      }
+      sent.send(body);
+      const named = sent.getAllResponseHeaders().trim().split("\r\n").filter(Boolean).map((line) => {
+        const colon = line.indexOf(":");
+        return [line.slice(0, colon).toLowerCase(), line.slice(colon + 1).trim()];
+      });
+      return JSON.stringify({ status: sent.status, headers: Object.fromEntries(named), body: sent.responseText });
+    } catch {
+      return "ERROR:no answer from " + new URL(url).host + ". It may be busy (wait a "
+        + "moment and run again), out of reach, or closed to web pages. The bl command can ask it directly.";
+    }
+  },
+  // Between two requests to one service, and before asking a busy one again.
+  wait(milliseconds) {
+    try {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
+    } catch {
+      const end = performance.now() + milliseconds;
+      while (performance.now() < end);
+    }
+  },
 };
 
 // Only these reach the interpreter: the page asks by name.

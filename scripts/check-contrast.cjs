@@ -15,6 +15,9 @@
  * Usage:
  *   node scripts/check-contrast.cjs              # every page
  *   node scripts/check-contrast.cjs docs/bio     # pages under a path
+ *
+ * SITE_DIR names a built site other than dist/. MIN_RATIO=7 also lists text
+ * that meets AA but not that ratio.
  */
 const fs = require("fs");
 const http = require("http");
@@ -24,7 +27,7 @@ const { chromium } = require("playwright");
 
 const repo = path.resolve(__dirname, "..");
 // The built site: the shared header, sidebar and footer exist only there.
-const root = path.join(repo, "dist");
+const root = path.resolve(repo, process.env.SITE_DIR || "dist");
 if (!require("fs").existsSync(path.join(root, "index.html"))) {
   console.error("No built site in dist/. Run `npm run build` first.");
   process.exit(2);
@@ -33,7 +36,7 @@ const only = process.argv[2] || "";
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".json": "application/json",
   ".svg": "image/svg+xml", ".png": "image/png", ".wasm": "application/wasm", ".ico": "image/x-icon" };
 
-const measure = () => {
+const measure = (floor) => {
   const parse = (c) => {
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
@@ -92,7 +95,7 @@ const measure = () => {
     const size = parseFloat(cs.fontSize);
     const weight = parseInt(cs.fontWeight, 10) || 400;
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
-    const need = large ? 3 : 4.5;
+    const need = large ? Math.max(3, floor * 4.5 / 7) : Math.max(4.5, floor);
     const r = ratio(fg, bg);
     if (r < need) {
       const disabled = !!el.closest("[disabled],[aria-disabled='true']");
@@ -123,7 +126,7 @@ const serve = () => new Promise((resolve) => {
 (async () => {
   const pages = execFileSync("git", ["ls-files", "*.html"], { cwd: repo, encoding: "utf8" })
     .split(/\r?\n/)
-    .filter((file) => file && !/^(tests|components|extension)\//.test(file) && file !== "test.html")
+    .filter((file) => file && !/^(tests|components|extension)\//.test(file))
     .filter((file) => file.startsWith(only));
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
@@ -133,13 +136,15 @@ const serve = () => new Promise((resolve) => {
   for (const mode of ["light", "dark"]) {
     const context = await browser.newContext({ viewport: { width: 1366, height: 900 }, colorScheme: mode });
     await context.addInitScript((theme) => { try { localStorage.setItem("theme", theme); } catch (error) {} }, mode);
+    const queue = [...pages];
+    const measurePages = async () => {
     const page = await context.newPage();
     const read = async (file) => {
       await page.goto(base + file, { waitUntil: "load", timeout: 45000 });
       await page.waitForTimeout(700);
-      return page.evaluate(measure);
+      return page.evaluate(measure, Number(process.env.MIN_RATIO) || 0);
     };
-    for (const file of pages) {
+    for (let file; (file = queue.shift());) {
       let result = await read(file);
       // A page measured while it is still applying its theme reports colours
       // from both; anything that fails is read a second time before it counts.
@@ -151,6 +156,9 @@ const serve = () => new Promise((resolve) => {
         failing.push({ file, mode, ...f });
       }
     }
+    };
+    // Four pages at a time: the wait after loading is most of the work.
+    await Promise.all([1, 2, 3, 4].map(measurePages));
     await context.close();
   }
   await browser.close();

@@ -75,7 +75,7 @@ const bl = await BioLang.create();
 console.log(bl.mean([1, 2, 3]));                         // 2
 console.log(bl.gcContent(bl.dna("ATGC")));               // 0.5
 console.log(String(bl.translate(bl.dna("ATGGCCTAA"))));  // MA
-console.log(bl.runtimeVersion());                        // 1.9.1</code></pre>
+console.log(bl.runtimeVersion());                        // 1.9.2</code></pre>
         <pre><code class="language-bash">node hello.mjs</code></pre>
         <p>
           The name must end in <code>.mjs</code>. In a <code>.js</code> file, Node stops with <em>Cannot use
@@ -312,5 +312,6 @@ const web = await BioLang.create({
   <div data-component="footer" data-base-path="../.."></div>
   <script src="../../js/main.js"></script>
   <script src="../../js/copy-code.js"></script>
+  <script src="../../js/playground.js"></script>
 </body>
 </html>

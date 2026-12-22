@@ -24,13 +24,10 @@
       <article class="prose prose-invert max-w-none">
         <h1>Bytecode compiler and JIT</h1>
         <p>
-          The <code>bl</code> you install runs every script through a tree-walking interpreter.
-          The builtins it calls are compiled Rust, so the work done inside them (parsing FASTA
-          and VCF, counting k-mers, fitting models, overlapping intervals) runs at native speed.
-          What runs slower is logic written in BioLang itself, such as a <code>for</code> loop
-          over a million items, because each step of it is interpreted. The
-          <a href="../../benchmarks.html">Benchmarks</a> page measures that interpreter, startup
-          included.
+          The <code>bl</code> you install interprets your script step by step. The builtins it calls are
+          compiled Rust and run at native speed; logic written in BioLang itself, such as a
+          <code>for</code> loop over a million items, is slower. The
+          <a href="../../benchmarks.html">Benchmarks</a> page measures both.
         </p>
 
         <h2>What is in the repository</h2>
@@ -60,11 +57,8 @@
 
         <h2>Status</h2>
         <p>
-          Neither feature is enabled in the released <code>bl</code>, and <code>bl</code> has no
-          option that selects them: <code>bl run --compile</code> and <code>bl run --jit</code>
-          are rejected as unknown arguments. No published figure on this site comes from them.
-          They are there for development, with their own tests in
-          <code>crates/bl-compiler/tests</code> and <code>crates/bl-jit/tests</code>, and this
+          Neither feature is in the released <code>bl</code>: <code>bl run --compile</code> and
+          <code>bl run --jit</code> are rejected as unknown arguments. They are in development, and this
           page will describe how to use them when they ship.
         </p>
       </article>

@@ -47,15 +47,18 @@ go get github.com/oriclabs/biolang/sdk/go</code></pre>
           <code>sdk/go</code> in a clone of the repository.
         </p>
         <h3>The C library</h3>
-        <p>
-          The module does not contain the engine. Download the C library for your platform from the
+        <p>The module does not contain the engine.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Download the C library for your platform from the
           <a href="https://github.com/oriclabs/biolang/releases/latest">latest release</a> (<code>biolang-c-linux-x64.tar.gz</code>, <code>biolang-c-linux-arm64.tar.gz</code>,
           <code>biolang-c-macos-arm64.tar.gz</code>, <code>biolang-c-macos-x64.tar.gz</code> or
           <code>biolang-c-windows-x64.zip</code>), unpack it, and give <code>biolang.Open</code> the
           library in its <code>lib</code> folder: <code>libbiolang.so</code>,
-          <code>libbiolang.dylib</code> or <code>biolang.dll</code>. Calling it needs cgo (a C
-          compiler). In a terminal, in the folder of your module:
-        </p>
+          <code>libbiolang.dylib</code> or <code>biolang.dll</code>.</li>
+          <li>Calling it needs cgo (a C
+          compiler).</li>
+          <li>In a terminal, in the folder of your module:</li>
+        </ul>
         <pre><code class="language-bash">curl -LO https://github.com/oriclabs/biolang/releases/latest/download/biolang-c-linux-x64.tar.gz
 tar xzf biolang-c-linux-x64.tar.gz</code></pre>
         <p>On Windows, in PowerShell:</p>
@@ -104,7 +107,7 @@ func main() {
 	mean, _ := s.Mean([]float64{1, 2, 4.5})
 	fmt.Println(mean) // 2.5
 
-	fmt.Println(lib.Version()) // 1.9.1
+	fmt.Println(lib.Version()) // 1.9.2
 }</code></pre>
         <p>
           Run it with the library you downloaded. It prints <code>0.6666666666666666</code> first, then
@@ -112,14 +115,18 @@ func main() {
         </p>
         <pre><code class="language-bash">BIOLANG_LIBRARY=biolang-c-linux-x64/lib/libbiolang.so go run .
 # PowerShell: $env:BIOLANG_LIBRARY = "biolang-c-windows-x64\lib\biolang.dll"; go run .</code></pre>
-        <p>
-          Every builtin is a method on the session, named in CamelCase (<code>gc_content</code> is
-          <code>GcContent</code>), with its signature and summary in its doc comment. Required
-          arguments come first; optional ones follow as trailing arguments. A method returns
-          its value and an error. The value has a type of its own where BioLang always returns one, such
-          as <code>float64</code> or <code>biolang.Table</code>, and is <code>any</code> elsewhere. <code>s.Call(name, args...)</code> does the same by name, and also
-          calls functions your BioLang code defined.
-        </p>
+        <p>Every builtin is a method on the session, named in CamelCase (<code>gc_content</code> is
+          <code>GcContent</code>), with its signature and summary in its doc comment.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Required
+          arguments come first; optional ones follow as trailing arguments.</li>
+          <li>A method returns
+          its value and an error.</li>
+          <li>The value has a type of its own where BioLang always returns one, such
+          as <code>float64</code> or <code>biolang.Table</code>, and is <code>any</code> elsewhere.</li>
+          <li><code>s.Call(name, args...)</code> does the same by name, and also
+          calls functions your BioLang code defined.</li>
+        </ul>
 
         <h2>A small analysis</h2>
         <p>
@@ -305,13 +312,15 @@ fmt.Println(rows) // 3</code></pre>
           <a href="https://github.com/oriclabs/biolang-samples/blob/main/go/core/biolang_code/main.go">the BioLang code sample</a>.
         </p>
         <h2>Versions and where it runs</h2>
-        <p>
-          The module lives in a subfolder of the repository, so its versions are tags with that prefix:
+        <p>The module lives in a subfolder of the repository, so its versions are tags with that prefix:
           each release <code>v1.x.y</code> also tags
           <code>sdk/go/v1.x.y</code>, which is what <code>go get github.com/oriclabs/biolang/sdk/go@v1.x.y</code>
-          fetches, and it goes with engine 1.x.y. <code>Open</code> checks that the library speaks the package's interface
-          version, so a mismatch fails there rather than later. The module needs Go 1.22 or later.
-        </p>
+          fetches, and it goes with engine 1.x.y.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>Open</code> checks that the library speaks the package's interface
+          version, so a mismatch fails there rather than later.</li>
+          <li>The module needs Go 1.22 or later.</li>
+        </ul>
         <p>
           The C library is built for Linux x86_64 and arm64 (glibc 2.28 or later), macOS 10.12 or later
           on Intel and 11 or later on Apple Silicon, and Windows x86_64. See the

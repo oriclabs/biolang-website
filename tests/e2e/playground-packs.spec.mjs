@@ -4,44 +4,48 @@ import { expect, test } from "@playwright/test";
  * The playground's example menu is driven by the published pack catalog rather
  * than a hardcoded list, so a new pack appears without editing wasm-playground.js.
  *
- * These run against the real /packs/index.json produced by build-packs.mjs.
- * `website/packs/` is generated and gitignored, so run
- * `node scripts/build-packs.mjs --out website/packs` before this suite —
- * deliberately not skipped when absent, since a silent skip would hide the
- * catalog disappearing from a deploy.
+ * The catalog here is a small one of the test's own, in the shape
+ * scripts/build-packs.mjs writes: the Rosalind packs' solutions are private,
+ * so a checkout cannot build those packs whole.
  */
+const PACK = {
+  id: "test-pack",
+  name: "Test pack",
+  bundle: { file: "test-pack.json" },
+  index: [
+    { id: "ONE", title: "Counting bases", file: "examples/one.bl", status: "solved", network: false },
+    { id: "TWO", title: "Asking a database", file: "examples/two.bl", status: "solved", network: true },
+  ],
+};
+const BUNDLE = { files: {
+  "examples/one.bl": '# Pack example one\nprintln(seq_len(dna"ACGTAC") * 7)\n',
+  "examples/two.bl": "# Pack example two\nprintln(1)\n",
+} };
+
+async function withPack(page) {
+  await page.route("**/packs/index.json", (route) => route.fulfill({ json: { schemaVersion: 1, packs: [PACK] } }));
+  await page.route("**/packs/test-pack.json", (route) => route.fulfill({ json: BUNDLE }));
+  await page.goto("/playground.html");
+  await page.locator("#pg-examples-toggle").click();
+  return page.locator("#pg-examples-menu");
+}
 
 test("pack problems appear in the examples menu and run", async ({ page }) => {
-  await page.goto("/playground.html");
-
-  await page.locator("#pg-examples-toggle").click();
-  const menu = page.locator("#pg-examples-menu");
-
-  // The catalog is fetched after load, so the pack heading arrives late.
-  await expect(menu.locator(".pg-ex-cat", { hasText: "Rosalind — Bioinformatics Armory" })).toBeVisible({
-    timeout: 30_000,
-  });
-
-  const ini = menu.locator('[data-pack-ex="rosalind-armory:INI"]');
-  await expect(ini).toContainText("Introduction to the Bioinformatics Armory");
-  await ini.click();
-
-  // The real pack source lands in the editor…
-  await expect(page.locator("#pg-editor")).toHaveValue(/Rosalind: INI/, { timeout: 30_000 });
-  // …and running it produces the answer the pack asserts.
-  await expect(page.locator("#pg-output")).toContainText("20 12 17 21", { timeout: 120_000 });
+  const menu = await withPack(page);
+  await expect(menu.locator(".pg-ex-cat", { hasText: "Test pack" })).toBeVisible();
+  // The pack is a topic like the others.
+  await menu.locator("#pg-examples-topics button", { hasText: "Test pack" }).click();
+  const one = menu.locator('[data-pack-ex="test-pack:ONE"]');
+  await expect(one).toContainText("Counting bases");
+  await one.click();
+  await expect(page.locator("#pg-editor")).toHaveValue(/Pack example one/);
+  await expect(page.locator("#pg-output")).toContainText("42", { timeout: 60_000 });
 });
 
 test("network problems are labelled before they are chosen", async ({ page }) => {
-  await page.goto("/playground.html");
-  await page.locator("#pg-examples-toggle").click();
-  const menu = page.locator("#pg-examples-menu");
-
-  await expect(menu.locator('[data-pack-ex="rosalind-armory:GBK"]')).toContainText("needs NCBI", {
-    timeout: 30_000,
-  });
-  // MEME does not reproduce the official answer, and says so up front.
-  await expect(menu.locator('[data-pack-ex="rosalind-armory:MEME"]')).toContainText("partial");
+  const menu = await withPack(page);
+  await expect(menu.locator('[data-pack-ex="test-pack:TWO"]')).toContainText("needs NCBI");
+  await expect(menu.locator('[data-pack-ex="test-pack:ONE"]')).not.toContainText("needs NCBI");
 });
 
 test("the built-in examples still work when no catalog is published", async ({ page }) => {

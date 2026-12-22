@@ -291,14 +291,16 @@ println(nrow(signal), "intervals")
 let covered = signal |> mutate("bases", |r| r.end - r.start)
 let total = covered |> mutate("area", |r| r.value * r.bases) |> col("area") |> sum()
 println(total / sum(col(covered, "bases")))</code></pre>
-        <p>
-          A bigWig is its own index, so nothing has to be built first: a region read decompresses only
-          the blocks that can hold the region. The region is written as for the other readers, 1-based
+        <p>A bigWig is its own index, so nothing has to be built first: a region read decompresses only
+          the blocks that can hold the region.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The region is written as for the other readers, 1-based
           with both ends included, and the intervals that come back are the file's own, so the first and
-          last can reach past the region. Without a region the whole track is read, which for a
+          last can reach past the region.</li>
+          <li>Without a region the whole track is read, which for a
           whole-genome track is a great many rows: <code>bigwig</code> takes the same arguments and
-          returns a stream instead.
-        </p>
+          returns a stream instead.</li>
+        </ul>
         <pre><code class="language-biolang">let peaks = bigwig("h3k27ac.bw", "chr17")
   |> filter(|r| r.value > 20.0)
   |> collect()</code></pre>
@@ -427,13 +429,15 @@ println(hits |> filter(|h| h.evalue &lt; 1e-10) |> select("qseqid", "sseqid", "p
 let calls = read_vcf("cohort.vcf.gz", "chr17:7,661,779-7,687,538")
 let whole = read_vcf("cohort.vcf.gz", {region: "chr17"})
 let bases = read_fasta("genome.fa", "chr17:7661779-7661800")</code></pre>
-        <p>
-          A region is written the way samtools and tabix write it: 1-based with both ends included, for every
-          format, BED included. The rows that come back are the file's own, so a BED row still has its 0-based
-          start. A deletion or structural variant that starts before the region and runs into it is returned.
-          Asking for <code>17</code> in a file that says <code>chr17</code>, or <code>chrM</code> in one that
-          says <code>MT</code>, is an error that names the difference, not an empty table.
-        </p>
+        <p>A region is written the way samtools and tabix write it: 1-based with both ends included, for every
+          format, BED included.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The rows that come back are the file's own, so a BED row still has its 0-based
+          start.</li>
+          <li>A deletion or structural variant that starts before the region and runs into it is returned.</li>
+          <li>Asking for <code>17</code> in a file that says <code>chr17</code>, or <code>chrM</code> in one that
+          says <code>MT</code>, is an error that names the difference, not an empty table.</li>
+        </ul>
         <p>
           The second argument is a region, <code>{region: "..."}</code>, or a mode (<code>"table"</code>,
           <code>"stream"</code>, <code>{stream: false}</code>). Anything else, such as a misspelt option
@@ -449,14 +453,16 @@ let bases = read_fasta("genome.fa", "chr17:7661779-7661800")</code></pre>
   |> filter(|r| r.mapq >= 30)
   |> take(1000)
   |> collect()</code></pre>
-        <p>
-          The index is the usual one: <code>.bai</code> or <code>.csi</code> for BAM, <code>.tbi</code> or <code>.csi</code> for
-          bgzip-compressed VCF, BED and GFF, <code>.fai</code> for FASTA. <code>index_file</code> writes it if
-          you do not have one, and <code>bgzip</code> produces the compression an index needs. A
+        <p>The index is the usual one: <code>.bai</code> or <code>.csi</code> for BAM, <code>.tbi</code> or <code>.csi</code> for
+          bgzip-compressed VCF, BED and GFF, <code>.fai</code> for FASTA.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li><code>index_file</code> writes it if
+          you do not have one, and <code>bgzip</code> produces the compression an index needs.</li>
+          <li>A
           <code>.bai</code> or <code>.tbi</code> cannot address a position past 512 Mb, so for a genome
           with longer chromosomes (wheat, barley) <code>index_file</code> writes a <code>.csi</code>
-          instead; <code>index_file(path, {format: "csi"})</code> asks for one outright:
-        </p>
+          instead; <code>index_file(path, {format: "csi"})</code> asks for one outright:</li>
+        </ul>
         <pre><code class="language-biolang">index_file("sample.bam")                  # sample.bam.bai, needs a coordinate-sorted BAM
 index_file("genome.fa")                   # genome.fa.fai
 bgzip("calls.vcf", "calls.vcf.gz")        # blocked gzip, not plain gzip
@@ -707,9 +713,12 @@ print(variant_type(v))</code></pre>
         </section>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. The files are the ones these guides use, served at <a href="https://biolang.dev/books/data/" class="text-violet-400 hover:text-violet-300">biolang.dev/books/data</a>; the Python and R tabs start by downloading any they need into a <code>data</code> folder, so they run as pasted. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>The files are the ones these guides use, served at <a href="https://biolang.dev/books/data/" class="text-violet-400 hover:text-violet-300">biolang.dev/books/data</a>; the Python and R tabs start by downloading any they need into a <code>data</code> folder, so they run as pasted.</li>
+            <li>A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them; BioPython has no BED, VCF or GFF reader, so those Python tabs read the text directly.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: fasta_records fasta_total_length fasta_first_gc fastq_records fastq_first_mean_phred vcf_records vcf_snps gff_genes gff_exon_length -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>read_fasta</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">

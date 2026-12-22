@@ -57,14 +57,18 @@ bl run analysis.bl --trace</code></pre>
      6  filter(|v| v.chrom == "17")  10,807       0      55 ms  &lt;- nothing left after this stage
      7  map(|v| v.pos)                    0       0    0.04 ms
      8  sort()                            0       0    0.02 ms</code></pre>
-        <p>
-          A stage inside a function that ran many times is one line with totals and a count of runs,
-          and of the runs that failed if any did. Stages are listed in the order they started, and a
-          stage inside a function imported from another file is shown against that file. A
-          stage that failed is marked, and the trace is printed whether the script finished or not. A stream
+        <p>A stage inside a function that ran many times is one line with totals and a count of runs,
+          and of the runs that failed if any did.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Stages are listed in the order they started, and a
+          stage inside a function imported from another file is shown against that file.</li>
+          <li>A
+          stage that failed is marked, and the trace is printed whether the script finished or not.</li>
+          <li>A stream
           is read as it is used, so its rows are not counted and its time is charged to the stage that
-          reads it. With <code>--events</code> the same facts are emitted as <code>pipe_stage</code> events.
-        </p>
+          reads it.</li>
+          <li>With <code>--events</code> the same facts are emitted as <code>pipe_stage</code> events.</li>
+        </ul>
         <p>
           Some transfer functions hand the work to another program: the AWS CLI for
           <code>s3_download</code>, <code>gsutil</code> for <code>gcs_download</code>, and so on.
@@ -77,14 +81,18 @@ bl run analysis.bl --trace</code></pre>
         </p>
 
         <h3 id="run-url">Running a script from a URL</h3>
-        <p>
-          <code>bl run</code> also takes an <code>https://</code> address. A script is code, so
+        <p><code>bl run</code> also takes an <code>https://</code> address.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>A script is code, so
           a fetched one is reported first (its size, its SHA-256 and the functions it calls) and
-          you are asked to confirm. It then runs with limits: it can read and write files under
-          the current folder and fetch from the network. It cannot start other programs, read
-          environment variables, send data out, or touch files anywhere else. A refusal names
-          the flag that lifts it.
-        </p>
+          you are asked to confirm.</li>
+          <li>It then runs with limits: it can read and write files under
+          the current folder and fetch from the network.</li>
+          <li>It cannot start other programs, read
+          environment variables, send data out, or touch files anywhere else.</li>
+          <li>A refusal names
+          the flag that lifts it.</li>
+        </ul>
         <pre><code class="language-bash"># Fetch, review and run
 bl run https://example.org/analysis.bl
 
@@ -315,7 +323,7 @@ time_it(bench_gc_content)</code></pre>
           Show the current BioLang version and check for updates from GitHub Releases:
         </p>
         <pre><code class="language-bash">bl version
-# BioLang v1.0.0</code></pre>
+# BioLang v1.9.2</code></pre>
         <p>
           If a newer version is available, it will tell you to run <code>bl upgrade</code>.
         </p>
@@ -326,15 +334,17 @@ time_it(bench_gc_content)</code></pre>
           platform and downloads the correct binary from GitHub Releases:
         </p>
         <pre><code class="language-bash">bl upgrade</code></pre>
-        <p>
-          BioLang also checks for updates automatically in the background when you run
-          <code>bl run</code> or <code>bl repl</code>. This check runs at most once per 24 hours,
+        <p>BioLang also checks for updates automatically in the background when you run
+          <code>bl run</code> or <code>bl repl</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>This check runs at most once per 24 hours,
           never blocks startup, and prints a one-line notice to stderr if a newer version is
-          available. It sends biolang.dev only the <code>bl</code> version, operating system, processor
-          type and a CI flag, kept as daily totals (<a href="/privacy.html#bl">privacy policy</a>).
-          Set <code>DO_NOT_TRACK=1</code> to ask GitHub instead; disable with
-          <code>BIOLANG_NO_UPDATE_CHECK=1</code>.
-        </p>
+          available.</li>
+          <li>It sends biolang.dev only the <code>bl</code> version, operating system, processor
+          type and a CI flag, kept as daily totals (<a href="/privacy.html#bl">privacy policy</a>).</li>
+          <li>Set <code>DO_NOT_TRACK=1</code> to ask GitHub instead; disable with
+          <code>BIOLANG_NO_UPDATE_CHECK=1</code>.</li>
+        </ul>
 
         <h2>Global Options</h2>
         <p>

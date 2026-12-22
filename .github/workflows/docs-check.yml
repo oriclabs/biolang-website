@@ -61,12 +61,27 @@ jobs:
           ref: ${{ steps.bl.outputs.tag }}
           path: _core
 
+      # Results are added to main after a release, so its tag has older ones.
+      - name: Check out the benchmark results
+        uses: actions/checkout@v4
+        with:
+          repository: oriclabs/biolang
+          ref: main
+          path: _results
+          sparse-checkout: benchmarks/results
+
       # The benchmark tables are rendered from the harness's result summaries;
       # this fails when a table or a task count on the site has drifted from them.
       - name: Benchmark tables match the results
         env:
-          BIOLANG_DIR: ${{ github.workspace }}/_core
+          BIOLANG_DIR: ${{ github.workspace }}/_results
         run: node scripts/benchmark-tables.mjs
+
+      # The page's engine can be ahead of the release people install.
+      - name: Run the Playground's examples
+        env:
+          BIOLANG_CLI: ${{ github.workspace }}/_bl/bl
+        run: node scripts/check-playground-examples.mjs
 
       - name: Run every documentation sample
         env:
