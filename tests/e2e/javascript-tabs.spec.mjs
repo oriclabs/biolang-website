@@ -210,3 +210,18 @@ test("a saved plot is shown, and BAM files are read", async ({ page }) => {
   const bam = page.locator(".code-tabs", { hasText: 'bam("sample.bam") |> filter' }).first();
   for (const language of ["JavaScript", "BioLang"]) expect((await run(bam, language)).text).toMatch(/^\d+$/);
 });
+
+// Saved as counts.csv and read back, it would show the site's sample of that name.
+test("an example that reads back what it saves has no Run button, also under a sample file's name", async ({ page }) => {
+  for (const [url, code] of [
+    ["/docs/reference/table.html", 'write_csv(t, "counts.csv")'],
+    ["/docs/reference/table.html", 'write_tsv(t, "counts.tsv")'],
+    ["/docs/reference/stream.html", 'write_text("reads.fastq"'],
+    ["/docs/reference/bio-files.html", '"family.fa"'],
+  ]) {
+    await page.goto(url);
+    const block = page.locator(".code-tabs", { has: page.locator("code.language-biolang", { hasText: code }) }).first();
+    await expect(pane(block, "BioLang").locator(".bl-run-btn"), code).toHaveText(/CLI Only/);
+    await expect(pane(block, "JavaScript").getByRole("button", { name: "▶ Run" }), code).toHaveCount(0);
+  }
+});

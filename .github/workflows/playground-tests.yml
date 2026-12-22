@@ -91,7 +91,7 @@ jobs:
         run: |
           npx --yes http-server _site -p 3000 -c-1 --cors --ext html --silent &
           npx --yes wait-on http://localhost:3000/playground.html
-          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs docs-runner-keywords stop-button site-review notebook-run
+          npx playwright test playground-ux playground-javascript playground-examples javascript-tabs docs-runner-keywords run-button-availability stop-button site-review notebook-run
 
       - uses: actions/upload-artifact@v4
         if: failure()

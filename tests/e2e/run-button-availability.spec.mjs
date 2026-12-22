@@ -150,16 +150,20 @@ test("a block whose comment mentions a call still offers Run", async ({ page }) 
 });
 
 test("both languages refuse what a browser cannot do, and nothing offers to run a mistake or a comment", async ({ page }) => {
-  // Writes files: no disk in a page.
+  // One that only saves runs without that step, and says so before and after.
   await page.goto("/docs/reference/table.html");
-  const writes = page.locator(".code-tab-pane[data-lang='JavaScript']", { hasText: "bl.writeCsv(" }).first();
-  await expect(writes.locator(".bl-js-btn")).toHaveText(/Node\.js Only/);
-  await expect(writes.locator(".bl-js-btn")).toBeDisabled();
+  const writes = page.locator(".code-tab-pane[data-lang='JavaScript']", { hasText: "bl.writeCsv(" }).filter({ hasNotText: /read(Text|Lines|Csv)\(/ }).first();
+  await expect(writes.locator(".code-not-saved")).toContainText("does not save");
+  await writes.locator("xpath=..").getByRole("tab", { name: "JavaScript", exact: true }).click();
+  await expect(writes.locator(".bl-js-btn")).toHaveText("▶ Run");
+  await writes.locator(".bl-js-btn").click();
+  await expect(writes.locator(".bl-result")).toContainText("a web page cannot write files", { timeout: 60_000 });
+  // One that needs a disk, or a function the page does not have, has no Run.
   for (const url of ["/docs/reference/provenance.html", "/docs/reference/stream.html", "/docs/builtins/pdb-enrichment.html"]) {
     await page.goto(url);
     await expect(page.locator(".bl-js-btn").first()).toBeAttached();
     const offered = await page.locator(".code-tab-pane[data-lang='JavaScript']").evaluateAll((panes) => panes
-      .filter((p) => /bl\.(write[A-Z]\w*|save\w*|checkpoint|resumeCheckpoint)\(|write: true/.test(p.querySelector("pre")?.textContent ?? ""))
+      .filter((p) => /bl\.(checkpoint|resumeCheckpoint|appendText|indexFile)\(/.test(p.querySelector("pre")?.textContent ?? ""))
       .map((p) => p.querySelector(".bl-js-btn")?.textContent.trim() ?? "none").filter((t) => /Run$/.test(t)));
     expect(offered, url).toEqual([]);
   }
