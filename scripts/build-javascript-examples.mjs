@@ -149,7 +149,7 @@ async function decideOn(e, { BioLang, builtins, next }) {
   for (const name of fs.readdirSync(served)) if (name !== "data" && !SERVED.includes(name)) { files = true; write = true; fs.rmSync(path.join(served, name), { recursive: true, force: true }); }
   const uses = files ? [] : [...new Set([...`${made.before ?? ""}\n${made.code}`.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]))].filter((name) => SERVED.includes(name.replace(/^data\//, "")));
   process.chdir(work);
-  const tidy = async (code) => (await format(code, { parser: "babel", printWidth: 88 })).trimEnd();
+  const tidy = async (code) => (await format(code, { parser: "babel", printWidth: made.width ?? 88 })).trimEnd();
   return { js: await tidy(made.code), ...(next && { next }), ...(files && !asks(e) && { files }), ...(write && { write }), ...(uses.length && { uses }), ...(made.before && { before: await tidy(made.before) }) };
 }
 

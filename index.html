@@ -21,7 +21,7 @@
   <!-- Hero -->
   <section class="hero-gradient relative overflow-hidden">
     <div class="max-w-6xl mx-auto px-6 py-8 md:py-10 relative">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
+      <div class="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
         <div>
           <p class="text-sm text-slate-400 mb-2">Version 1.9.2, early preview</p>
           <h1 class="text-4xl md:text-5xl font-bold text-white leading-tight mb-4">
@@ -41,10 +41,11 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
             </a>
           </div>
+          <p class="md:hidden mt-4"><a href="#try" class="font-semibold text-violet-300 hover:text-violet-200">Run an example on this page</a></p>
         </div>
         <div class="hidden md:block">
-          <div class="bg-slate-900 border border-slate-700 rounded-lg p-5 font-mono text-sm">
-            <div class="flex items-center gap-2 mb-4">
+          <div class="bg-slate-900 border border-slate-700 rounded-lg overflow-hidden font-mono text-sm code-tabs-flush">
+            <div class="flex items-center gap-2 px-5 py-3">
               <span class="text-slate-500 text-xs">Editable: change the code, then press Run</span>
             </div>
 <pre class="!p-0 !m-0 !bg-transparent"><code class="language-biolang !p-0 !bg-transparent" contenteditable="true" spellcheck="false" aria-label="Editable BioLang example">let sequence = dna"ATCGATCGATCG"
@@ -54,7 +55,7 @@ let report = {
   reverse: reverse_complement(sequence)
 }
 report</code></pre>
-            <div class="mt-3 text-right"><a id="hero-playground-link" href="playground.html" target="_blank" rel="noopener" class="text-xs text-violet-300 hover:text-violet-200">Open in Playground →</a></div>
+            <div class="px-5 pb-4 text-right"><a id="hero-playground-link" href="playground.html" target="_blank" rel="noopener" class="text-xs text-violet-300 hover:text-violet-200">Open in Playground →</a></div>
           </div>
         </div>
       </div>
@@ -63,17 +64,98 @@ report</code></pre>
 
   <section class="border-b border-slate-800/50 bg-slate-950" aria-label="At a glance">
     <div class="max-w-6xl mx-auto px-6 home-glance">
-      <a href="#languages"><strong class="text-white">From your language</strong><span class="text-slate-400">JavaScript, Python, R, C#, Go, Dart, Flutter, React Native and C, or on its own as a small language.</span></a>
-      <a href="#what"><strong class="text-white">What it does</strong><span class="text-slate-400">1,300+ functions: sequences, FASTQ to VCF, statistics, single cells, 42 plot types, 21 database clients, pipelines and containers.</span></a>
-      <a href="#try"><strong class="text-white">Where it runs</strong><span class="text-slate-400">In this browser with nothing to install, or as one program on Linux, macOS and Windows.</span></a>
-      <a href="#checked"><strong class="text-white">Is it right?</strong><span class="text-slate-400">359 of 359 sample runs match Biopython and Bioconductor, and 276 Rosalind answers are checked.</span></a>
-      <a href="#checked"><strong class="text-white">Is it fast?</strong><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux. Loops written in BioLang are slower.</span></a>
-      <a href="#learn"><strong class="text-white">Learn it</strong><span class="text-slate-400">Lessons on real data, 46 samples to copy, and a free book, in the language you know.</span></a>
-      <a href="#apps"><strong class="text-white">Apps included</strong><span class="text-slate-400">Playground, Notebook, Workbench, BioPeek for files, BioGist for genes, BioKhoj for papers.</span></a>
-      <a href="#start"><strong class="text-white">Who it is for</strong><span class="text-slate-400">Biologists, students and researchers. Free and open source, and still an early preview.</span></a>
+      <a href="#languages"><strong class="text-violet-300">From your language</strong><span class="text-slate-400">JavaScript, Python, R, C#, Go, Dart, Flutter, React Native and C, or on its own as a small language.</span></a>
+      <a href="#what"><strong class="text-violet-300">What it does</strong><span class="text-slate-400">1,300+ functions: sequences, FASTQ to VCF, statistics, single cells, 42 plot types, 21 database clients, pipelines and containers.</span></a>
+      <a href="#try"><strong class="text-violet-300">Where it runs</strong><span class="text-slate-400">In this browser with nothing to install, or as one program on Linux, macOS and Windows.</span></a>
+      <a href="#correctness"><strong class="text-violet-300">Is it right?</strong><span class="text-slate-400">359 of 359 sample runs match Biopython and Bioconductor, and 276 Rosalind answers are checked.</span></a>
+      <a href="#speed"><strong class="text-violet-300">Is it fast?</strong><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux. Loops written in BioLang are slower.</span></a>
+      <a href="#learn"><strong class="text-violet-300">Learn it</strong><span class="text-slate-400">Lessons on real data, 46 samples to copy, and a free book, in the language you know.</span></a>
+      <a href="#apps"><strong class="text-violet-300">Apps included</strong><span class="text-slate-400">Playground, Notebook, Workbench, BioPeek for files, BioGist for genes, BioKhoj for papers.</span></a>
+      <a href="#who"><strong class="text-violet-300">Who it is for</strong><span class="text-slate-400">Biologists, students and researchers. Free and open source, and still an early preview.</span></a>
     </div>
   </section>
-  <section id="languages" class="py-14 border-b border-slate-800/50">
+  <section id="try" class="py-14 border-b border-slate-800/50">
+    <div class="max-w-6xl mx-auto px-6">
+      <h2 class="text-3xl font-bold text-white mb-3">Try it in your browser</h2>
+      <p class="text-slate-400 mb-6 max-w-3xl">Press <strong class="text-slate-200">Run</strong>: the code runs on this page, with nothing to install. The first run downloads the runtime (about 6 MB), which is then kept. The examples across the docs run too.</p>
+      <div class="home-pick" role="group" aria-label="Example"><button type="button" aria-pressed="true" data-example="0">DNA Operations</button><button type="button" aria-pressed="false" data-example="4">A file of reads, beside Python</button><button type="button" aria-pressed="false" data-example="1">Translation &amp; K-mers</button><button type="button" aria-pressed="false" data-example="2">Statistics</button><button type="button" aria-pressed="false" data-example="3">Pipes &amp; Lambdas</button></div>
+      <div data-example-body="0">
+<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let seq = dna"ATCGATCGATCG"
+println(f"GC content: {gc_content(seq)}")
+println(f"Complement: {complement(seq)}")
+println(f"Rev-comp:   {reverse_complement(seq)}")
+println(f"Transcribe: {transcribe(seq)}")
+println(f"Length:     {seq_len(seq)} bp")</code></pre>
+      </div>
+      <div data-example-body="1">
+<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let coding = dna"ATGAAAGCTTTTGACTGA"
+let prot = translate(coding)
+println(f"Protein: {prot}")
+
+let seq = dna"ATCGATCGATCG"
+let kmer_list = kmers(seq, 4)
+println(f"4-mers: {kmer_list}")</code></pre>
+      </div>
+      <div data-example-body="2">
+<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let normal = [5.2, 4.8, 5.1, 4.9, 5.3]
+let tumor = [8.1, 7.9, 8.5, 7.6, 8.3]
+let result = ttest(normal, tumor)
+println(f"t = {round(result.statistic, 3)}")
+println(f"p = {result.p_value}")
+println(f"Significant: {result.p_value &lt; 0.05}")</code></pre>
+      </div>
+      <div data-example-body="3">
+<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang"># Pipe-first: data flows left to right
+let genes = ["BRCA1", "TP53", "EGFR", "KRAS"]
+genes
+  |> filter(|g| len(g) &lt;= 4)
+  |> map(|g| f"{g} ({len(g)} chars)")
+  |> each(|g| println(g))</code></pre>
+      </div>
+      <div data-example-body="4">
+<p class="text-slate-400 mb-4 max-w-3xl">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table. Press Run on the BioLang side: <code>reads.fastq</code> is a small sample file on this site.</p><div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+            <span class="text-sm font-medium text-slate-300">Python + BioPython + pandas</span>
+          </div>
+          <div class="code-tabs-flush">
+<pre class="!m-0 text-sm"><code class="language-python">from Bio import SeqIO
+from Bio.SeqUtils import gc_fraction
+import pandas as pd
+
+rows = []
+for rec in SeqIO.parse("reads.fastq", "fastq"):
+    quals = rec.letter_annotations["phred_quality"]
+    if sum(quals) / len(quals) >= 30:
+        rows.append({"gc": gc_fraction(rec.seq)})
+
+stats = ["count", "mean", "std", "min", "max"]
+print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
+          </div>
+        </div>
+        <div class="bg-slate-900/80 border border-violet-500/30 rounded-xl overflow-hidden ring-1 ring-violet-500/20">
+          <div class="px-4 py-3 border-b border-violet-500/20 flex items-center justify-between">
+            <span class="text-sm font-medium text-violet-400">With BioLang</span>
+          </div>
+          <div class="code-tabs-flush">
+<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fastq")
+  |> filter(|r| mean_phred(r.quality) >= 30)
+  |> map(|r| {gc: gc_content(r.seq)})
+  |> from_records()
+  |> describe()
+  |> mutate("mean", |r| round(r.mean, 3))
+  |> mutate("std", |r| round(r.std, 3))
+  |> mutate("max", |r| round(r.max, 3))
+  |> select("count", "mean", "std", "min", "max")
+  |> println()</code></pre>
+          </div>
+        </div>
+      </div>
+      </div>
+
+    </div>
+  </section>
+  <section id="languages" class="py-14 border-b border-slate-800/50 bg-slate-900/30">
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white mb-3">Use it from your language</h2>
       <p class="text-slate-400 mb-6 max-w-3xl">Call BioLang&rsquo;s functions from <a href="docs/tools/javascript.html" class="text-violet-300 hover:text-violet-200">JavaScript</a>, <a href="docs/tools/python.html" class="text-violet-300 hover:text-violet-200">Python</a>, <a href="docs/tools/r.html" class="text-violet-300 hover:text-violet-200">R</a>, <a href="docs/tools/dotnet.html" class="text-violet-300 hover:text-violet-200">C#</a>, <a href="docs/tools/go.html" class="text-violet-300 hover:text-violet-200">Go</a>, <a href="docs/tools/dart.html" class="text-violet-300 hover:text-violet-200">Dart</a> or <a href="docs/tools/c.html" class="text-violet-300 hover:text-violet-200">C</a>, and get ordinary values back, such as a data frame. The same analysis in each, and in the usual Python and R packages without BioLang: all give the same result.</p>
@@ -344,12 +426,11 @@ int main(void) {
 </div>
 </div>
       <p class="text-slate-400 mt-6 max-w-3xl">Every one runs the same engine, so a script gives the same answer from any of them.
-        <a href="docs/examples/sdk-validation.html" class="text-violet-300 hover:text-violet-200">45 sample programs</a> are written in each language, and their
-        output is compared with Biopython&rsquo;s and Bioconductor&rsquo;s: 359 of 359 runs match. <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">All the packages</a>.</p>
+        In each language, <a href="docs/examples/sdk-validation.html" class="text-violet-300 hover:text-violet-200">45 of the 46 samples</a> are compared with Biopython&rsquo;s and Bioconductor&rsquo;s output: 359 of 359 runs match. The other one asks live databases. <a href="docs/tools/sdks.html" class="text-violet-300 hover:text-violet-200">All the packages</a>.</p>
       <div class="mt-6">
       <details class="home-fold" open><summary><span class="font-semibold text-white">Install</span><span class="text-slate-400">One command for each language, and its guide.</span></summary>
         <div class="home-fold-body"><div class="not-prose overflow-x-auto max-w-4xl">
-        <table class="w-full text-sm border-collapse">
+        <table class="w-full text-sm border-collapse home-install">
           <thead>
             <tr class="border-b border-slate-800 text-left">
               <th class="py-2 pr-4 font-semibold text-white">Language</th>
@@ -393,87 +474,6 @@ int main(void) {
       </div>
     </div>
   </section>
-  <section id="try" class="py-14 border-b border-slate-800/50 bg-slate-900/30">
-    <div class="max-w-6xl mx-auto px-6">
-      <h2 class="text-3xl font-bold text-white mb-3">Try it in your browser</h2>
-      <p class="text-slate-400 mb-6 max-w-3xl">Press <strong class="text-slate-200">Run</strong>: the code runs on this page, with nothing to install. The first run downloads the runtime (about 6 MB), which is then kept. The examples across the docs run too.</p>
-      <div class="home-pick" role="group" aria-label="Example"><button type="button" aria-pressed="true" data-example="0">DNA Operations</button><button type="button" aria-pressed="false" data-example="1">Translation &amp; K-mers</button><button type="button" aria-pressed="false" data-example="2">Statistics</button><button type="button" aria-pressed="false" data-example="3">Pipes &amp; Lambdas</button><button type="button" aria-pressed="false" data-example="4">A file of reads, beside Python</button></div>
-      <div data-example-body="0">
-<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let seq = dna"ATCGATCGATCG"
-println(f"GC content: {gc_content(seq)}")
-println(f"Complement: {complement(seq)}")
-println(f"Rev-comp:   {reverse_complement(seq)}")
-println(f"Transcribe: {transcribe(seq)}")
-println(f"Length:     {seq_len(seq)} bp")</code></pre>
-      </div>
-      <div data-example-body="1">
-<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let coding = dna"ATGAAAGCTTTTGACTGA"
-let prot = translate(coding)
-println(f"Protein: {prot}")
-
-let seq = dna"ATCGATCGATCG"
-let kmer_list = kmers(seq, 4)
-println(f"4-mers: {kmer_list}")</code></pre>
-      </div>
-      <div data-example-body="2">
-<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let normal = [5.2, 4.8, 5.1, 4.9, 5.3]
-let tumor = [8.1, 7.9, 8.5, 7.6, 8.3]
-let result = ttest(normal, tumor)
-println(f"t = {round(result.statistic, 3)}")
-println(f"p = {result.p_value}")
-println(f"Significant: {result.p_value &lt; 0.05}")</code></pre>
-      </div>
-      <div data-example-body="3">
-<pre class="text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang"># Pipe-first: data flows left to right
-let genes = ["BRCA1", "TP53", "EGFR", "KRAS"]
-genes
-  |> filter(|g| len(g) &lt;= 4)
-  |> map(|g| f"{g} ({len(g)} chars)")
-  |> each(|g| println(g))</code></pre>
-      </div>
-      <div data-example-body="4">
-<p class="text-slate-400 mb-4 max-w-3xl">The same task in both: keep reads with mean quality 30 or more, take each one&rsquo;s GC fraction, and summarise the table. Press Run on the BioLang side: <code>reads.fastq</code> is a small sample file on this site.</p><div class="grid md:grid-cols-2 gap-6">
-        <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-          <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
-            <span class="text-sm font-medium text-slate-300">Python + BioPython + pandas</span>
-          </div>
-          <div class="p-4">
-<pre class="!m-0 text-sm"><code class="language-python">from Bio import SeqIO
-from Bio.SeqUtils import gc_fraction
-import pandas as pd
-
-rows = []
-for rec in SeqIO.parse("reads.fastq", "fastq"):
-    quals = rec.letter_annotations["phred_quality"]
-    if sum(quals) / len(quals) >= 30:
-        rows.append({"gc": gc_fraction(rec.seq)})
-
-stats = ["count", "mean", "std", "min", "max"]
-print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
-          </div>
-        </div>
-        <div class="bg-slate-900/80 border border-violet-500/30 rounded-xl overflow-hidden ring-1 ring-violet-500/20">
-          <div class="px-4 py-3 border-b border-violet-500/20 flex items-center justify-between">
-            <span class="text-sm font-medium text-violet-400">With BioLang</span>
-          </div>
-          <div class="p-4">
-<pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fastq")
-  |> filter(|r| mean_phred(r.quality) >= 30)
-  |> map(|r| {gc: gc_content(r.seq)})
-  |> from_records()
-  |> describe()
-  |> mutate("mean", |r| round(r.mean, 3))
-  |> mutate("std", |r| round(r.std, 3))
-  |> mutate("max", |r| round(r.max, 3))
-  |> select("count", "mean", "std", "min", "max")
-  |> println()</code></pre>
-          </div>
-        </div>
-      </div>
-      </div>
-
-    </div>
-  </section>
   <section id="learn" class="py-14 border-b border-slate-800/50">
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white mb-3">Learn, and copy what you need</h2>
@@ -511,14 +511,13 @@ print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
       </div>
       <div class="mt-8">
       <details class="home-fold"><summary><span class="font-semibold text-white">Pipelines built in</span><span class="text-slate-400">Named stages, every core, saved results, and a trace of each step.</span></summary>
-        <div class="home-fold-body"><div class="mt-10 grid grid-cols-1 md:grid-cols-2 gap-10 items-start bg-slate-900/50 border border-slate-800 rounded-xl p-6">
+        <div class="home-fold-body"><div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-start bg-slate-900/50 border border-slate-800 rounded-xl p-6">
         <div>
-          <h3 class="text-lg font-semibold text-white mb-2">Pipelines built in</h3>
           <p class="text-sm text-slate-400 mb-3">
             Write a workflow as a <code>pipeline</code> of named stages, each using the ones before it.
             <code>par_map</code> spreads work over every core, <code>checkpoint</code> saves a result so a rerun
             can pick up from it, and <code>bl run --trace</code> shows each step&rsquo;s rows in, rows out and time.
-            The tools themselves can run in containers, as above.
+            The tools themselves can run in <a href="#containers" class="text-violet-300 hover:text-violet-200">containers</a>.
           </p>
           <p class="text-sm">
             <a href="docs/language/pipelines.html" class="text-violet-400 hover:text-violet-300">Pipelines</a>
@@ -548,7 +547,7 @@ Pipe trace
         </div>
       </div></div>
       </details>
-      <details class="home-fold"><summary><span class="font-semibold text-white">BioContainers tools from your program</span><span class="text-slate-400">Run samtools, bwa, fastp and thousands more in containers. Needs Docker.</span></summary>
+      <details class="home-fold" id="containers"><summary><span class="font-semibold text-white">BioContainers tools from your program</span><span class="text-slate-400">Run samtools, bwa, fastp and thousands more in containers. Needs Docker.</span></summary>
         <div class="home-fold-body"><div class="grid md:grid-cols-2 gap-8 items-center">
       <div>
         <p class="text-slate-400 mb-3">
@@ -588,7 +587,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       </div>
     </div></div>
       </details>
-      <details class="home-fold"><summary><span class="font-semibold text-white">Who is BioLang for?</span><span class="text-slate-400">Biologists, students, researchers, and anyone tired of setup.</span></summary>
+      <details class="home-fold" id="who"><summary><span class="font-semibold text-white">Who is BioLang for?</span><span class="text-slate-400">Biologists, students, researchers, and anyone tired of setup.</span></summary>
         <div class="home-fold-body">
       <div class="grid sm:grid-cols-2 gap-5 max-w-3xl mx-auto">
         <div class="flex gap-3 items-start">
@@ -632,7 +631,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white mb-3">Checked and measured</h2>
       <p class="text-slate-400 mb-6 max-w-3xl">Each claim opens to show how it is checked, and where it does not hold.</p>
-      <details class="home-fold"><summary><span class="font-semibold text-white">The same answers as BioPython and Bioconductor</span><span class="text-slate-400">359 of 359 sample runs match, in <code>bl</code> and every SDK.</span></summary>
+      <details class="home-fold" id="correctness"><summary><span class="font-semibold text-white">The same answers as BioPython and Bioconductor</span><span class="text-slate-400">359 of 359 sample runs match, in <code>bl</code> and every SDK.</span></summary>
         <div class="home-fold-body">
       <p class="text-slate-400  mb-2 max-w-3xl ">
         Rosalind answers &ldquo;does this match a published answer&rdquo;. This answers the other half:
@@ -727,7 +726,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       <details class="home-fold"><summary><span class="font-semibold text-white">Statistics against NIST, and file readers</span><span class="text-slate-400">56 of the 58 NIST reference datasets, and the awkward cases of each file format.</span></summary>
         <div class="home-fold-body"><div class="grid md:grid-cols-2 gap-8">
       <div>
-        <h2 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h2>
+        <h3 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h3>
         <p class="text-slate-400 mb-3">
           <code>mean</code>, <code>stdev</code>, <code>anova</code>, <code>lm</code> and <code>nls</code> are compared on
           every commit with the certified values of 56 of the 58
@@ -740,7 +739,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
         </p>
       </div>
       <div>
-        <h2 class="text-2xl font-bold text-white mb-3">File readers tested on the awkward cases</h2>
+        <h3 class="text-2xl font-bold text-white mb-3">File readers tested on the awkward cases</h3>
         <p class="text-slate-400 mb-3">
           The SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ readers are run on every commit against corner cases taken from
           the format specifications: multi-member gzip, every CIGAR operation, a FASTA section inside a GFF3 file,
@@ -753,7 +752,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       </div>
     </div></div>
       </details>
-      <details class="home-fold"><summary><span class="font-semibold text-white">Speed</span><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux, 19 on Windows.</span></summary>
+      <details class="home-fold" id="speed"><summary><span class="font-semibold text-white">Speed</span><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux, 19 on Windows.</span></summary>
         <div class="home-fold-body">
       <p class="text-slate-400  mb-2">32 bioinformatics tasks on real-world data (NCBI, UniProt, ClinVar, ENCODE).</p>
       <p class="text-slate-400  mb-8 text-sm">Times are for the whole script, startup included, so small tasks favour BioLang and the large ones say more. BioLang is faster than Python on 27 of the 32 tasks on Linux and 19 on Windows.</p>
@@ -841,7 +840,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       <h2 class="text-3xl font-bold text-white mb-4">Get started in seconds</h2>
       <p class="text-slate-400 mb-8">Single binary, no runtime dependencies.</p>
       <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-6 text-left font-mono">
-        <div class="flex items-center gap-3 mb-3">
+        <div class="flex items-center gap-3 mb-3 overflow-x-auto whitespace-nowrap" tabindex="0" role="region" aria-label="Install command">
           <span class="text-violet-400">$</span>
           <span class="text-slate-200">curl -fsSL https://biolang.dev/install.sh | sh</span>
         </div>
@@ -876,6 +875,17 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
   <script>
     // One example at a time; without JavaScript all of them show.
     (function () {
+      // A link to a part that folds opens it.
+      function openPart() {
+        var part = location.hash && document.getElementById(location.hash.slice(1));
+        if (part && part.tagName === 'DETAILS') { part.open = true; part.scrollIntoView(); }
+      }
+      document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('a[href^="#"]');
+        if (link && link.hash === location.hash) openPart();
+      });
+      window.addEventListener('hashchange', openPart);
+      window.addEventListener('load', openPart);
       var buttons = document.querySelectorAll('.home-pick button'), bodies = document.querySelectorAll('[data-example-body]');
       function pick(id) {
         buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.example === id)); });

@@ -604,7 +604,15 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 /* The home page: the at-a-glance answers, parts that fold, and one example at a time. */
 .home-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem 2rem; padding-top: 1.4rem; padding-bottom: 1.6rem; }
 .home-glance a { display: block; font-size: 0.9rem; line-height: 1.45; text-decoration: none; } .home-glance strong { display: block; font-size: 1rem; }
-.home-glance a:hover strong { text-decoration: underline; }
+.home-glance strong { text-decoration: underline; text-decoration-color: rgb(var(--b-600, 71 85 105)); text-underline-offset: 0.2em; }
+.home-glance a:hover strong { text-decoration-color: currentColor; }
+.home-glance a:focus-visible, .home-fold > summary:focus-visible { outline: 2px solid var(--bl-accent); outline-offset: 3px; }
+.home-fold { scroll-margin-top: 4.5rem; }
+/* The result's own link would repeat the one under the first example. */
+.hero-gradient .bl-open { display: none; }
+@media (max-width: 480px) { .home-install, .home-install tbody, .home-install tr, .home-install td { display: block; width: auto; } .home-install thead { display: none; } .home-install td { padding: 0.15rem 0; overflow-wrap: anywhere; } .home-install tr { padding: 0.6rem 0; } }
+/* A card whose tabs or code reach its edges. */
+.code-tabs-flush .code-tab-strip { border-left: 0; border-right: 0; border-radius: 0; } .code-tabs-flush pre { border-radius: 0; } .code-tabs-flush pre[class*="!p-0"] { padding: 0.9rem 1.25rem !important; }
 section[id] { scroll-margin-top: 4rem; }
 .home-fold { border-top: 1px solid rgb(var(--b-700, 51 65 85)); }
 .home-fold:last-child { border-bottom: 1px solid rgb(var(--b-700, 51 65 85)); }
@@ -618,5 +626,6 @@ section[id] { scroll-margin-top: 4rem; }
 .home-pick button { padding: 0.45rem 1rem; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; }
 .home-pick button[aria-pressed="true"] { background: var(--bl-accent-solid); border-color: var(--bl-accent-solid); color: var(--bl-on-accent); }
 .home-apps { display: flex; flex-wrap: wrap; gap: 1rem; } .home-apps figure { width: min-content; } .home-apps img { height: 13rem; width: auto; max-width: none; }
+@media (max-width: 480px) { .home-apps figure { max-width: 100%; } .home-apps img { max-width: 100%; height: auto; max-height: 13rem; } }
 .home-links { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; }
 .code-tabs-card pre { max-height: 34rem; overflow: auto; }

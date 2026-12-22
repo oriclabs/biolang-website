@@ -3,6 +3,7 @@
   "code": "// Each step takes the result of the one before\nconst genes = [\"BRCA1\", \"TP53\", \"EGFR\", \"KRAS\"];\nconst short = bl.filter(genes, (g) => g.length <= 4);\nconst labels = bl.map(short, (g) => `${g} (${g.length} chars)`);\nbl.each(labels, (label) => bl.println(label));"
  },
  "b316a087d1559962": {
-  "code": "const reads = bl.readFastq(\"reads.fastq\");\nconst good = bl.filter(reads, (r) => bl.meanPhred(r.quality) >= 30);\nconst rows = bl.map(good, (r) => ({ gc: bl.gcContent(r.seq) }));\n\nlet stats = bl.describe(bl.fromRecords(rows));\nfor (const name of [\"mean\", \"std\", \"max\"]) {\n  stats = bl.mutate(stats, name, (r) => bl.round(r[name], 3));\n}\nbl.println(bl.select(stats, \"count\", \"mean\", \"std\", \"min\", \"max\"));"
+  "code": "const good = bl.filter(\n  bl.readFastq(\"reads.fastq\"),\n  (r) => bl.meanPhred(r.quality) >= 30,\n);\nconst rows = bl.map(good, (r) => ({ gc: bl.gcContent(r.seq) }));\n\nlet stats = bl.describe(bl.fromRecords(rows));\nfor (const c of [\"mean\", \"std\", \"max\"]) {\n  stats = bl.mutate(stats, c, (r) => bl.round(r[c], 3));\n}\nconst show = [\"count\", \"mean\", \"std\", \"min\", \"max\"];\nbl.println(bl.select(stats, ...show));",
+  "width": 58
  }
 }

@@ -66,7 +66,7 @@ test("JavaScript reads the site's sample file on the home page", async ({ page }
 });
 
 test("a printed table wider than its place fades at the right and scrolls by keyboard", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
+  await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/index.html");
   await page.getByRole("button", { name: "A file of reads" }).click();
   const pane = page.locator('.code-tab-pane[data-lang="JavaScript"]', { hasText: 'readFastq("reads.fastq")' });

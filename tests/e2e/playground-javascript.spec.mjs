@@ -99,7 +99,8 @@ test("a JavaScript example on a page opens in the Playground and runs there", as
   await shown.locator(".bl-js-btn").click();
   await expect(shown.locator(".bl-timing")).not.toBeEmpty({ timeout: 60_000 });
   const opening = context.waitForEvent("page");
-  await shown.getByRole("link", { name: "Open in Playground" }).click();
+  await expect(page.locator(".hero-gradient").getByRole("link", { name: "Open in Playground" }).filter({ visible: true })).toHaveCount(1);
+  await page.locator("#hero-playground-link").click();
   const playground = await opening;
   await expect(playground.locator("#pg-language")).toHaveValue("javascript");
   await expect(playground.locator("#pg-output")).toContainText("press Run");
