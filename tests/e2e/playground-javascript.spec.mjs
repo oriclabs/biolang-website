@@ -54,3 +54,34 @@ test("the Examples panel lists the language's own samples, and BioLang's again a
   await expect(toggle).toHaveText(before.trim());
   await expect(page.locator("#pg-title")).toHaveText("A first look");
 });
+
+test("a JavaScript example on a page opens in the Playground and runs there", async ({ page, context }) => {
+  await page.goto("/index.html");
+  await page.locator(".code-tab", { hasText: /^JavaScript$/ }).first().click();
+  const link = page.locator(".bl-js-btn").first();
+  await expect(link).toBeVisible();
+  const opening = context.waitForEvent("page");
+  await link.click();
+  const playground = await opening;
+  await expect(playground.locator("#pg-language")).toHaveValue("javascript");
+  await expect(playground.locator("#pg-output")).toContainText("press Run");
+  await expect(playground.locator("#pg-run")).toBeEnabled();
+  await playground.locator("#pg-run").click();
+  await expect(playground.locator("#pg-output")).toContainText("0.5", { timeout: 30_000 });
+  await expect(playground.locator(".pg-output-error")).toHaveCount(0);
+  // Back to BioLang, and a BioLang link after it, each in its own language.
+  await playground.locator("#pg-language").selectOption("biolang");
+  await expect(playground.locator("#pg-editor")).not.toHaveValue(/import \{ BioLang/);
+  await playground.locator("#pg-language").selectOption("python");
+  await playground.evaluate((code) => { location.hash = "code=" + btoa(code); }, "println(1 + 1)");
+  await expect(playground.locator("#pg-language")).toHaveValue("biolang");
+  await expect(playground.locator("#pg-editor")).toHaveValue("println(1 + 1)");
+});
+
+test("only JavaScript that can run in a browser has the button", async ({ page }) => {
+  await page.goto("/docs/bio/formats.html");
+  await expect(page.locator(".bl-run-btn").first()).toBeAttached();
+  await expect(page.locator(".bl-js-btn")).toHaveCount(0);
+  await page.goto("/docs/bio/kmers.html");
+  await expect(page.locator(".bl-js-btn")).toHaveCount(3);
+});

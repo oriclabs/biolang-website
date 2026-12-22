@@ -464,11 +464,11 @@
       .map(function (i) { return allBlocks[i].source.trim(); }).join('\n\n') + '\n';
   }
 
-  function playgroundLink(source) {
+  function playgroundLink(source, language) {
     var binary = '';
     new TextEncoder().encode(source).forEach(function (byte) { binary += String.fromCharCode(byte); });
     // An exported notebook can sit anywhere: from there, the site's own.
-    return (getWasmBasePath() === '/wasm' ? '' : 'https://biolang.dev') + '/playground.html#code='
+    return (getWasmBasePath() === '/wasm' ? '' : 'https://biolang.dev') + '/playground.html#' + (language || 'code') + '='
       + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
@@ -655,6 +655,60 @@
         outputEl.style.display = 'none';
         pre.style.borderRadius = '';
       });
+    });
+  }
+
+  // ── JavaScript examples ──
+  //
+  // They run in the Playground, in its sandboxed frame. A block that starts
+  // from the import is a whole program; on a tutorial page the blocks after it
+  // carry on from it, so a later one takes the earlier ones along.
+  var JS_NETWORK_CALL_RE = new RegExp('\\.(' + BL_NETWORK_CALLS.map(function (name) {
+    return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
+  }).join('|') + ')\\(');
+
+  function runsInBrowser(source) {
+    var imports = source.match(/^\s*import\b[^;]*?["'][^"']+["']/gm) || [];
+    return imports.every(function (line) { return /["']biolang["']$/.test(line); })
+      && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
+      // The sandboxed frame may reach this site only, not the databases.
+      && !JS_NETWORK_CALL_RE.test(source)
+      // A file of the reader's own: the Playground has only what a URL gives.
+      && !/\bread[A-Z]\w*\(\s*["'`](?!https?:)/.test(source);
+  }
+
+  // Prints when run, not only in a function it defines.
+  function prints(source) {
+    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|for\b|if\b)/m.test(source);
+  }
+
+  function addJavaScriptButtons() {
+    var follows = /\/docs\/tutorials\/[^/]*-javascript(\.html)?$/.test(location.pathname);
+    var before = null; // the program so far, or null when there is none
+    document.querySelectorAll('pre > code.language-javascript').forEach(function (code) {
+      var source = code.textContent.trim();
+      if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) before = source;
+      else if (follows && before) before = source = before + '\n\n' + source;
+      else return;
+      var pre = code.parentNode;
+      if (pre.hasAttribute('data-js-button') || !prints(source) || !runsInBrowser(source)) return;
+      pre.setAttribute('data-js-button', '');
+      var wrapper = pre.parentNode;
+      if (wrapper.style.position !== 'relative') {
+        wrapper = document.createElement('div');
+        wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+      }
+      var link = document.createElement('a');
+      link.className = 'bl-js-btn not-prose';
+      link.style.cssText = 'position:absolute;top:8px;right:64px;padding:4px 12px;font-size:12px;line-height:1.4;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;text-decoration:none;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+      link.textContent = '\u25B6 Open in Playground';
+      link.title = 'Opens this JavaScript in the Playground, where Run executes it in your browser';
+      link.href = playgroundLink(source, 'javascript');
+      link.target = '_blank';
+      link.rel = 'noopener';
+      wrapper.appendChild(link);
     });
   }
 
@@ -856,6 +910,7 @@
   function startPlayground() {
     autoMarkRunnable();
     addPlaygroundButtons();
+    addJavaScriptButtons();
   }
 
   function initPlayground() {

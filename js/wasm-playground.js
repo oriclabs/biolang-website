@@ -314,9 +314,12 @@
       // What the script printed. A printed plot is in there as the text of
       // its SVG, and comes again below as a figure: leave the text out.
       var printed = (result.output || '').replace(/<svg[\s\S]*?<\/svg>\n?/g, '');
+      // Tables come with their values too, whole where the text is shortened.
+      var tables = (result.results || []).filter(function (item) { return item && item.kind === 'table' && item.columns; });
       if (printed.trim()) {
         window.BlResultFormat.blocks(printed).forEach(function (block) {
           appendOutput(block.text, 'stdout', null, block.kind);
+          if (block.kind === 'table') appendTableCopy(takeTable(tables, block.text));
         });
       }
 
@@ -331,7 +334,10 @@
       if (result.ok) {
         if (!valueIsPlot && result.value && result.value !== 'nil' && result.value !== '()') {
           var shown = window.BlResultFormat.blocks(result.value);
-          if (shown.length === 1) appendOutput(shown[0].text, 'result', result.type, shown[0].kind);
+          if (shown.length === 1) {
+            appendOutput(shown[0].text, 'result', result.type, shown[0].kind);
+            if (shown[0].kind === 'table') appendTableCopy(takeTable(tables, shown[0].text));
+          }
           else appendOutput(result.value, 'result', result.type);
         }
       } else if (result.error) {
@@ -435,6 +441,45 @@
     });
   }
 
+  // The values of a printed table: the first left of the same size and names.
+  function takeTable(tables, text) {
+    var lines = text.split('\n');
+    var size = /^Table: (\d+) rows x (\d+) cols/.exec(lines[0]);
+    for (var i = 0; size && i < tables.length; i++) {
+      var t = tables[i];
+      if (t.totalRows === +size[1] && t.columns.length === +size[2] && (lines[1] || '').trim().indexOf(String(t.columns[0]).slice(0, 8)) === 0) {
+        return tables.splice(i, 1)[0];
+      }
+    }
+    return null;
+  }
+
+  // Tabs between columns, which spreadsheets paste as columns.
+  function appendTableCopy(table) {
+    if (!table || !table.rows.length) return;
+    var actions = document.createElement('div');
+    actions.className = 'pg-figure-actions';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pg-btn pg-btn-sm';
+    b.textContent = 'Copy table';
+    b.title = 'Copy with columns, to paste into a spreadsheet';
+    b.addEventListener('click', function () {
+      var text = [table.columns].concat(table.rows).map(function (row) {
+        return row.map(function (value) {
+          return value === null || value === undefined ? '' : String(value).replace(/[\t\r\n]+/g, ' ');
+        }).join('\t');
+      }).join('\n');
+      var part = table.rows.length < table.totalRows;
+      var copied = navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(text) : Promise.reject();
+      copied.then(function () { flash(b, part ? 'Copied the first ' + table.rows.length + ' of ' + table.totalRows + ' rows' : 'Copied'); },
+                  function () { flash(b, 'Could not copy'); });
+    });
+    actions.appendChild(b);
+    output.appendChild(actions);
+  }
+
   function appendSvg(svgStr) {
     var svg = window.BlSafeSvg.sanitize(svgStr);
     // Not a drawing after all: show it as the text it is.
@@ -454,6 +499,18 @@
       b.addEventListener('click', function () { saveFigure(svg, kind, b); });
       actions.appendChild(b);
     });
+    if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+      var copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'pg-btn pg-btn-sm';
+      copy.textContent = 'Copy image';
+      copy.addEventListener('click', function () {
+        // Safari wants the promise itself, made while the click is handled.
+        navigator.clipboard.write([new window.ClipboardItem({ 'image/png': pngOf(svg) })])
+          .then(function () { flash(copy, 'Copied'); }, function () { flash(copy, 'Could not copy'); });
+      });
+      actions.appendChild(copy);
+    }
     figure.appendChild(actions);
     output.appendChild(figure);
     output.scrollTop = output.scrollHeight;
@@ -471,7 +528,12 @@
   }
 
   function saveFigure(svg, kind, button) {
-    // The size it was drawn at, whatever the window makes of it.
+    if (kind === 'SVG') { download(drawing(svg).blob, 'svg'); return; }
+    pngOf(svg).then(function (png) { download(png, 'png'); }, function () { flash(button, 'Could not save'); });
+  }
+
+  // The plot at the size it was drawn at, whatever the window makes of it.
+  function drawing(svg) {
     var box = svg.viewBox && svg.viewBox.baseVal;
     var width = parseFloat(svg.getAttribute('width')) || (box && box.width) || svg.clientWidth;
     var height = parseFloat(svg.getAttribute('height')) || (box && box.height) || svg.clientHeight;
@@ -479,27 +541,29 @@
     copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
     copy.setAttribute('width', width);
     copy.setAttribute('height', height);
-    var blob = new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' });
-    if (kind === 'SVG') { download(blob, 'svg'); return; }
-    var url = URL.createObjectURL(blob);
-    var image = new Image();
-    image.onload = function () {
-      // Twice the size, to stay sharp on a slide or in print.
-      var canvas = document.createElement('canvas');
-      canvas.width = Math.round(width * 2);
-      canvas.height = Math.round(height * 2);
-      var context = canvas.getContext('2d');
-      context.fillStyle = '#fff';
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      canvas.toBlob(function (png) {
-        if (png) download(png, 'png');
-        else flash(button, 'Could not save');
-      }, 'image/png');
-    };
-    image.onerror = function () { URL.revokeObjectURL(url); flash(button, 'Could not save'); };
-    image.src = url;
+    return { width: width, height: height, blob: new Blob([new XMLSerializer().serializeToString(copy)], { type: 'image/svg+xml' }) };
+  }
+
+  function pngOf(svg) {
+    var plot = drawing(svg);
+    var url = URL.createObjectURL(plot.blob);
+    return new Promise(function (resolve, reject) {
+      var image = new Image();
+      image.onload = function () {
+        // Twice the size, to stay sharp on a slide or in print.
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(plot.width * 2);
+        canvas.height = Math.round(plot.height * 2);
+        var context = canvas.getContext('2d');
+        context.fillStyle = '#fff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (png) { if (png) resolve(png); else reject(new Error('no image')); }, 'image/png');
+      };
+      image.onerror = function () { URL.revokeObjectURL(url); reject(new Error('not drawn')); };
+      image.src = url;
+    });
   }
 
   // What was printed, without the page's own notes and buttons.
@@ -583,7 +647,8 @@
   // The code travels in the link itself, after the #, which browsers do not
   // send to any server. Opening such a link fills the editor and stops there:
   // code from someone else runs when the reader presses Run.
-  var SHARE_PREFIX = '#code=';
+  // #code= holds BioLang; another language's link names it: #javascript=.
+  function sharePrefix() { return '#' + (language() === 'biolang' ? 'code' : language()) + '='; }
   var MAX_SHARE_URL = 8000;
 
   function encodeShared(text) {
@@ -613,7 +678,7 @@
   var shareBtn = document.getElementById('pg-share');
   if (shareBtn) shareBtn.addEventListener('click', function () {
     if (!editor.value.trim()) return;
-    var url = location.href.split('#')[0] + SHARE_PREFIX + encodeShared(editor.value);
+    var url = location.href.split('#')[0] + sharePrefix() + encodeShared(editor.value);
     if (url.length > MAX_SHARE_URL) {
       flash(shareBtn, 'Too long for a link');
       return;
@@ -627,12 +692,19 @@
 
   // True when the address held a shared link, readable or not.
   function loadShared() {
-    if (location.hash.indexOf(SHARE_PREFIX) !== 0) return false;
-    var code = decodeShared(location.hash.slice(SHARE_PREFIX.length));
+    var link = /^#([a-z]+)=(.*)$/.exec(location.hash);
+    var picker = document.getElementById('pg-language');
+    if (!link || (link[1] !== 'code' && !picker.querySelector('option[value="' + link[1] + '"]'))) return false;
+    var code = decodeShared(link[2]);
     if (code === null) {
       appendOutput('This link does not hold readable code.', 'error');
       return true;
     }
+    if (link[1] !== 'code' && link[1] !== 'biolang') {
+      window.PlaygroundLanguages.openShared(link[1], code);
+      return true;
+    }
+    if (language() !== 'biolang') window.PlaygroundLanguages.choose('biolang');
     editor.value = code;
     updateLineNumbers();
     recognise();
@@ -1239,7 +1311,9 @@
   });
 
   // A shared link wins over saved code; saved code over the starter.
-  var shared = loadShared();
+  // One in another language waits for the language selector, below.
+  var sharedOther = /^#(?!code=|biolang=)[a-z]+=/.test(location.hash);
+  var shared = !sharedOther && loadShared();
   if (!shared) {
     var saved = savedCode();
     if (saved) {
@@ -1286,8 +1360,9 @@
         runBtn.title = RUN_TITLE;
         statusText.textContent = ready ? 'Ready' : (statusDot.classList.contains('error') ? 'Failed to load' : 'Loading BioLang');
       },
-      sharedLink: function () { return shared; },
+      sharedLink: function () { return shared || sharedOther; },
     });
+    if (sharedOther) loadShared();
   }
 
   // ── Utility ──

@@ -301,3 +301,21 @@ test("a record with a table in it is readable, and keeps its columns", async ({ 
   await expect(block.first()).toHaveCSS("white-space", "pre");
   expect(await page.evaluate(() => document.getElementById("pg-output").scrollWidth <= document.getElementById("pg-output").clientWidth)).toBe(true);
 });
+
+test("a table is copied with its columns and whole values, a plot as an image", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await ready(page);
+  const long = "a value much longer than the forty characters a printed cell is given";
+  await page.locator("#pg-editor").fill(`let t = table({gene: ["TP53", nil], note: ["${long}", "p | q"]})\nprintln(t)\nprintln(table({n: range(0, 600)}))\nhistogram([1, 2, 2, 3])`);
+  await page.locator("#pg-run").click();
+  const copy = page.getByRole("button", { name: "Copy table" });
+  await expect(copy).toHaveCount(2);
+  await copy.first().click();
+  await expect(page.locator(".pg-figure-actions").first()).toContainText("Copied");
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n")).toBe(`gene\tnote\nTP53\t${long}\n\tp | q`);
+  await page.locator(".pg-figure-actions button").nth(1).click();
+  await expect(page.locator(".pg-figure-actions").nth(1)).toContainText("first 500 of 600 rows");
+  await page.getByRole("button", { name: "Copy image" }).click();
+  await expect(page.locator(".pg-figure .pg-figure-actions")).toContainText("Copied");
+  expect(await page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain("image/png");
+});

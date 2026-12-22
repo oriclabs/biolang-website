@@ -109,6 +109,9 @@
   }
 
   function updateBar() {
+    // Code from a shared link is no sample: there is no command to give.
+    bar.style.display = example ? "" : "none";
+    if (!example) return;
     var name = languageName(language);
     command.textContent = example.run[language];
     sourceLink.href = data.repository + "/blob/main/" + example.sources[language];
@@ -205,6 +208,29 @@
       ui.appendOutput("The " + languageName(next) + " examples could not be loaded: " + error.message, "error");
       ui.status("Not loaded");
     });
+  }
+
+  // Code in another language, from a shared link. Like any shared code it
+  // waits for Run.
+  function openShared(next, code) {
+    if (ui.isRunning()) ui.stop();
+    if (language === "biolang") biolangCode = ui.editor.value;
+    else keepDraft();
+    language = next;
+    app.dataset.language = next;
+    picker.value = next;
+    example = null;
+    showingExpected = false;
+    ui.setExamples([]);
+    ui.setEditor(code);
+    updateBar();
+    updateRun();
+    ui.clearOutput();
+    ui.appendOutput("Code from a shared link. Read it, then " + (next === "javascript" ? "press Run." : "run it on your computer."), "note");
+    loadExamples().then(function () {
+      if (language !== next || example) return;
+      ui.setExamples(data.examples);
+    }, function () { /* the code itself needs no sample */ });
   }
 
   // ── JavaScript, in a sandboxed frame ──
@@ -318,7 +344,7 @@
       };
       if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
     });
-    // A shared link holds BioLang: it opens in BioLang whatever was chosen last.
+    // A shared link opens in its own language, whatever was chosen last.
     var last = stored(LANGUAGE_KEY);
     if (last && !ui.sharedLink() && picker.querySelector('option[value="' + last + '"]')) choose(last);
   }
@@ -327,6 +353,8 @@
     init: init,
     current: function () { return language; },
     run: run,
+    choose: choose,
+    openShared: openShared,
     // Chosen in the Examples panel.
     open: function (id) {
       if (ui.isRunning()) ui.stop();
