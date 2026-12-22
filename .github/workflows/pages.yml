@@ -112,19 +112,48 @@ jobs:
       # The browser runtime is built from the BioLang checkout. BioLang stopped
       # committing it in 1.7.1; building here works for a checkout from either
       # side of that change, because the build writes over any committed copy.
+      #
+      # Building it takes about ten minutes, most of each publish. A website
+      # change, or a scheduled run with no new BioLang commit that touches the
+      # module, reuses the module built from the same sources: the key is the
+      # fingerprint build-wasm.mjs itself records (every file of the crates the
+      # module is compiled from), or the commit for a checkout without it.
+      - name: Find what the browser runtime is built from
+        id: wasm-key
+        working-directory: _core
+        run: |
+          if [ -f scripts/lib/wasm-fingerprint.mjs ]; then
+            key=$(node --input-type=module -e 'import { fingerprint } from "./scripts/lib/wasm-fingerprint.mjs"; console.log(fingerprint(process.cwd()).hash)')
+          else
+            key=$(git rev-parse HEAD)
+          fi
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+      - name: Reuse a browser runtime built from the same sources
+        id: wasm-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            _core/desktop/public/wasm
+            _core/desktop/public/wasm-build-fingerprint.json
+            _core/target/wasm-targets/core
+          key: browser-runtime-v1-${{ steps.wasm-key.outputs.key }}-${{ hashFiles('_core/Cargo.lock', '_core/wasm-targets.json', '_core/scripts/build-wasm.mjs') }}
       - name: Install Rust for the browser runtime
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
       - name: Cache the BioLang build
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: _core
       - name: Install wasm-pack
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
         uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack@0.14.0
       - name: Build browser runtime
+        if: steps.wasm-cache.outputs.cache-hit != 'true'
         working-directory: _core
         run: |
           node scripts/build-wasm.mjs
