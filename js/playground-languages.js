@@ -44,7 +44,6 @@
   var biolangCode = null;
   // Whether the output panel shows the expected output (and its note).
   var showingExpected = false;
-  var javascriptRuns = null;
 
   function stored(key) {
     try { return localStorage.getItem(key); } catch (e) { return null; }
@@ -95,15 +94,7 @@
     return language === "javascript" ? JAVASCRIPT_EXAMPLE_KEY : EXAMPLE_KEY;
   }
 
-  // Whether this site has the npm package's files beside its module: the
-  // published site does, a plain checkout does not.
-  function canRunJavaScript() {
-    if (javascriptRuns === null) {
-      javascriptRuns = fetch("wasm/npm/browser.js", { method: "HEAD", cache: "no-store" })
-        .then(function (response) { return response.ok; }, function () { return false; });
-    }
-    return javascriptRuns;
-  }
+  function canRunJavaScript() { return window.BlJavaScript.available(); }
 
   function edited() {
     return Boolean(example) && ui.editor.value !== example.code[language];
@@ -264,86 +255,18 @@
     }, function () { /* the code itself needs no sample */ });
   }
 
-  // ── JavaScript, in a sandboxed frame ──
-
-  var frame = null;
-  var frameReady = null;
-  var runs = {};
-  var nextRun = 1;
-
-  function runner() {
-    if (frameReady) return frameReady;
-    frame = document.createElement("iframe");
-    frame.hidden = true;
-    frame.title = "JavaScript runner";
-    // Scripts only: no same origin, so none of this site's storage or cookies.
-    frame.setAttribute("sandbox", "allow-scripts");
-    frame.src = "playground-runner.html";
-    frameReady = new Promise(function (resolve) { frame.addEventListener("load", function () { resolve(frame); }); });
-    document.body.appendChild(frame);
-    return frameReady;
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!frame || event.source !== frame.contentWindow) return;
-    var message = event.data || {};
-    var run = runs[message.id];
-    if (!run) return;
-    if (message.type === "output") {
-      run.printed += message.text;
-      // A plot printed whole (bl.volcano(...) gives SVG text) is drawn, as
-      // BioLang's plots are.
-      var whole = message.text.trim();
-      if (message.stream === "stdout" && /^<svg[\s>]/.test(whole) && /<\/svg>$/.test(whole)) {
-        run.onOutput(whole, "svg");
-        return;
-      }
-      message.text.replace(/\n$/, "").split("\n").forEach(function (line) {
-        run.onOutput(line, message.stream === "stderr" ? "error" : "stdout");
-      });
-    } else if (message.type === "done") {
-      delete runs[message.id];
-      run.finish({ error: message.error, printed: run.printed });
-    }
-  });
-
-  function endRunner() {
-    if (frame) frame.remove();
-    frame = null;
-    frameReady = null;
-  }
-
-  // Runs JavaScript; `done` resolves with { error, matches } once it ends.
+  // Runs JavaScript in its sandboxed frame (js/javascript-runner.js); `done`
+  // resolves with { error, matches } once it ends.
   function run(source, onOutput) {
-    var id = nextRun++;
     var unchanged = Boolean(example) && source === example.code.javascript;
     var expected = example && example.expected !== undefined ? example.expected : null;
-    var finish;
-    var done = new Promise(function (resolve) { finish = resolve; });
-    runs[id] = {
-      printed: "",
-      onOutput: onOutput,
-      finish: function (result) {
-        finish({ error: result.error, matches: unchanged && !result.error && result.printed === expected });
-      },
-    };
     showingExpected = false;
-    runner().then(function (ready) {
-      if (!runs[id]) return;
-      ready.contentWindow.postMessage({
-        type: "run",
-        id: id,
-        code: source,
-        base: new URL("wasm/", location.href).href,
-        modules: data ? data.modules : {},
-      }, "*");
-    });
+    var current = window.BlJavaScript.run(source, { modules: data ? data.modules : {}, onOutput: onOutput });
     return {
-      done: done,
-      stop: function () {
-        delete runs[id];
-        endRunner();
-      },
+      done: current.done.then(function (result) {
+        return { error: result.error, matches: unchanged && !result.error && result.printed === expected };
+      }),
+      stop: current.stop,
     };
   }
 

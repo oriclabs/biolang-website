@@ -69,7 +69,8 @@
     }).map(function (pane) {
       var label = pane.getAttribute('data-lang') || '';
       var id = idOf(label);
-      return { id: id, name: nameOf(id, label), label: label, pane: pane };
+      // none: the pane only says why the example is not in that language.
+      return { id: id, name: nameOf(id, label), label: label, pane: pane, none: pane.hasAttribute('data-none') };
     });
   }
 
@@ -97,19 +98,21 @@
 
   // Tabs over the given panes, the first one showing. Arrow keys move between
   // them, as a screen reader user expects of a tablist.
-  function tabs(block, panes, named) {
+  // `chosen` is told of a tab the reader picks, not of the one that opens.
+  function tabs(block, panes, named, open, chosen) {
     var strip = document.createElement('div');
     strip.className = 'code-tab-strip';
     strip.setAttribute('role', 'tablist');
     var buttons = panes.map(function (p, i) {
       var b = tab(named ? p.name : p.label, i === 0);
-      b.addEventListener('click', function () { pick(i); });
+      b.addEventListener('click', function () { pick(i); if (chosen) chosen(p.id); });
       b.addEventListener('keydown', function (event) {
         if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
         event.preventDefault();
         var next = (i + (event.key === 'ArrowRight' ? 1 : -1) + panes.length) % panes.length;
         pick(next);
         buttons[next].focus();
+        if (chosen) chosen(panes[next].id);
       });
       strip.appendChild(b);
       return b;
@@ -125,13 +128,41 @@
     var note = verifiedNote(block);
     if (note) strip.appendChild(note);
     block.insertBefore(strip, block.firstChild);
-    pick(0);
+    pick(open || 0);
+  }
+
+  // An example in BioLang and JavaScript, which both run on the page: its two
+  // panes, JavaScript first, as more readers know it.
+  function pairOf(panes) {
+    var find = function (id) { return panes.filter(function (p) { return p.id === id; })[0]; };
+    return find('javascript') && find('biolang') ? [find('javascript'), find('biolang')] : null;
+  }
+  // The one that shows first: JavaScript, until the reader picks BioLang.
+  function startsWith() { return read('language') === 'biolang' ? 'biolang' : 'javascript'; }
+
+  // Picking a tab changes every example of the page, and is remembered.
+  var redraw = null;
+  function pairTabs(block, pair, id) {
+    pair.forEach(function (p) { p.pane.style.order = ''; });
+    // Where the example has no JavaScript, BioLang shows and the other tab says why.
+    tabs(block, pair, true, pair[1].id === id || pair[0].none ? 1 : 0, function (picked) {
+      if (picked === 'javascript' && pair[0].none) return;
+      // The examples above change height: keep this one where it is.
+      var top = block.getBoundingClientRect().top;
+      write('language', picked);
+      if (redraw) redraw(picked);
+      window.scrollBy({ top: block.getBoundingClientRect().top - top, behavior: 'instant' });
+      var strip = block.querySelector('.code-tab-strip [aria-selected="true"]');
+      if (strip) strip.focus({ preventScroll: true });
+    });
   }
 
   // Outside the docs: every pane a tab, as before.
   function ownTabs(block) {
     var panes = panesOf(block);
-    if (panes.length > 1) tabs(block, panes);
+    var pair = pairOf(panes);
+    if (pair && panes.length === 2) pairTabs(block, pair, startsWith());
+    else if (panes.length > 1) tabs(block, panes);
   }
 
   // On the docs: what the page's bar asks for.
@@ -144,9 +175,12 @@
     var panes = panesOf(block);
     if (!panes.length) return;
     var find = function (id) { return panes.filter(function (p) { return p.id === id; })[0] || null; };
-    var first = find(language) || find('biolang') || panes[0];
+    var asked = find(language);
+    var first = (asked && !asked.none && asked) || find('biolang') || panes[0];
     var second = beside && beside !== first.id ? find(beside) : null;
     var missing = [language, beside].filter(function (id, i, all) {
+      // JavaScript shows first unasked; only a choice of it is worth a note.
+      if (id === 'javascript' && read('language') !== 'javascript' && beside !== id) return false;
       return id && id !== 'biolang' && !find(id) && all.indexOf(id) === i;
     });
     var shown = second ? [first, second] : [first];
@@ -167,6 +201,13 @@
       why.textContent = 'No ' + missing.map(function (id) { return nameOf(id); }).join(' or ') + ' version of this example'
         + (reason ? ': ' + reason : '.');
       block.insertBefore(why, block.firstChild);
+    }
+    // Where a block has the two that run on the page, they are its tabs.
+    var pair = pairOf(panes);
+    if (shown.length === 1 && pair && pair.indexOf(first) >= 0) {
+      pairTabs(block, pair, first.id);
+      sayMissing();
+      return;
     }
     // BioLang alone looks as the page always did.
     if (shown.length === 1 && first.id === 'biolang') { sayMissing(); return; }
@@ -215,7 +256,16 @@
     return el;
   }
 
+  // The Reference pages have a choice of language of their own.
+  function reference(blocks) {
+    var render = function () { blocks.forEach(function (b) { show(b, startsWith(), ''); }); };
+    redraw = render;
+    document.querySelectorAll('.ref-langs').forEach(function (el) { el.addEventListener('click', function () { setTimeout(render); }); });
+    render();
+  }
+
   function docs(blocks) {
+    if (document.querySelector('.ref-langs')) { reference(blocks); return; }
     var el = bar(blocks);
     if (!el) { blocks.forEach(ownTabs); return; }
     var heading = document.querySelector('article h1');
@@ -229,8 +279,14 @@
     var wanted = read('language'), alongside = read('beside');
     if (alongside === 'none') alongside = '';
     if (has(language, wanted)) language.value = wanted;
+    else if (has(language, 'javascript')) language.value = 'javascript';
     if (has(beside, alongside)) beside.value = alongside;
     function render() { blocks.forEach(function (b) { show(b, language.value, beside.value); }); }
+    redraw = function (picked) {
+      if (has(language, picked)) language.value = picked;
+      if (picked === 'biolang') forgetReference();
+      render();
+    };
     // The Reference pages keep their own choice too; when the shared one is
     // cleared here, theirs goes with it, or they would stay on the old SDK.
     function forgetReference() { try { localStorage.removeItem('reference-language'); } catch (e) {} }
@@ -262,6 +318,14 @@
       docs(outer);
       blocks.filter(function (b) { return outer.indexOf(b) < 0; }).forEach(ownTabs);
     } else {
+      redraw = function () {
+        blocks.forEach(function (block) {
+          var pair = pairOf(panesOf(block)), strip = block.querySelector(':scope > .code-tab-strip');
+          if (!pair || panesOf(block).length !== 2) return;
+          if (strip) strip.remove();
+          pairTabs(block, pair, startsWith());
+        });
+      };
       blocks.forEach(ownTabs);
     }
   }

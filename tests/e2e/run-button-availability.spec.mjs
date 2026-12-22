@@ -4,6 +4,11 @@ import { fileURLToPath } from "node:url";
 
 import { expect, test } from "@playwright/test";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 /**
  * Run buttons must be enabled for every pack problem that runs in the browser.
  *
@@ -142,4 +147,38 @@ test("a block whose comment mentions a call still offers Run", async ({ page }) 
   await block.scrollIntoViewIfNeeded();
   const button = block.locator("xpath=..").locator(".bl-run-btn").first();
   await expect(button).toBeEnabled({ timeout: 30_000 });
+});
+
+test("both languages refuse what a browser cannot do, and nothing offers to run a mistake or a comment", async ({ page }) => {
+  // Writes files: no disk in a page.
+  await page.goto("/docs/reference/table.html");
+  const writes = page.locator(".code-tab-pane[data-lang='JavaScript']", { hasText: "bl.writeCsv(" }).first();
+  await expect(writes.locator(".bl-js-btn")).toHaveText(/Node\.js Only/);
+  await expect(writes.locator(".bl-js-btn")).toBeDisabled();
+  for (const url of ["/docs/reference/provenance.html", "/docs/reference/stream.html", "/docs/builtins/pdb-enrichment.html"]) {
+    await page.goto(url);
+    await expect(page.locator(".bl-js-btn").first()).toBeAttached();
+    const offered = await page.locator(".code-tab-pane[data-lang='JavaScript']").evaluateAll((panes) => panes
+      .filter((p) => /bl\.(write[A-Z]\w*|save\w*|checkpoint|resumeCheckpoint)\(|write: true/.test(p.querySelector("pre")?.textContent ?? ""))
+      .map((p) => p.querySelector(".bl-js-btn")?.textContent.trim() ?? "none").filter((t) => /Run$/.test(t)));
+    expect(offered, url).toEqual([]);
+  }
+  for (const url of ["/docs/getting-started/troubleshooting.html", "/docs/apis/index.html", "/docs/bio/advanced.html"]) {
+    await page.goto(url);
+    await expect(page.locator(".bl-run-btn").first()).toBeAttached();
+    const wrong = await page.locator(".bl-run-btn").evaluateAll((all) => all.map((b) => b.parentNode.querySelector("pre code").textContent)
+      .filter((code) => /^\s*#\s*illustrative/i.test(code) || !code.split("\n").some((l) => l.trim() && !l.trim().startsWith("#"))));
+    expect(wrong, url).toEqual([]);
+  }
+});
+
+test("earlier code goes after the line that makes a session, whatever its options", async ({ page }) => {
+  await page.goto("/docs/reference/table.html");
+  const result = await page.evaluate(async () => {
+    await new Promise((resolve, reject) => { const s = document.createElement("script"); s.src = "/js/javascript-runner.js"; s.onload = resolve; s.onerror = reject; document.head.append(s); });
+    let printed = "";
+    const run = window.BlJavaScript.run('import { BioLang } from "biolang";\nconst bl = await BioLang.create({ limits: {} });\nconsole.log(twice);\n', { before: "const twice = bl.len(\"AC\") * 2;", onOutput: (text) => { printed += text; } });
+    return { error: (await run.done).error ?? null, printed: printed.trim() };
+  });
+  expect(result).toEqual({ error: null, printed: "4" });
 });

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import fs from "node:fs";
 import { expect, test } from "@playwright/test";
 
@@ -94,10 +95,13 @@ test("the Examples panel lists the language's own samples, and BioLang's again a
 test("a JavaScript example on a page opens in the Playground and runs there", async ({ page, context }) => {
   await page.goto("/index.html");
   await page.locator(".code-tab", { hasText: /^JavaScript$/ }).first().click();
-  const link = page.locator(".bl-js-btn").first();
-  await expect(link).toBeVisible();
+  // Run gives the result on the page; the way to the Playground is beside it.
+  const shown = page.locator('.code-tab-pane[data-lang="JavaScript"]:visible').first();
+  await shown.locator(".bl-js-btn").click();
+  await expect(shown.locator(".bl-timing")).not.toBeEmpty({ timeout: 60_000 });
   const opening = context.waitForEvent("page");
-  await link.click();
+  await expect(page.locator(".hero-gradient").getByRole("link", { name: "Open in Playground" }).filter({ visible: true })).toHaveCount(1);
+  await page.locator("#hero-playground-link").click();
   const playground = await opening;
   await expect(playground.locator("#pg-language")).toHaveValue("javascript");
   await expect(playground.locator("#pg-output")).toContainText("press Run");
@@ -117,7 +121,17 @@ test("a JavaScript example on a page opens in the Playground and runs there", as
 test("only JavaScript that can run in a browser has the button", async ({ page }) => {
   await page.goto("/docs/bio/formats.html");
   await expect(page.locator(".bl-run-btn").first()).toBeAttached();
-  await expect(page.locator(".bl-js-btn")).toHaveCount(0);
+  // Run may read the site's own sample files; the reader's are for Node.js.
+  const served = new Set(readdirSync("books/data"));
+  const reads = (code) => [...code.matchAll(/\bread[A-Z]\w*\(\s*["'`](?!https?:)(?:data\/)?([^"'`]+)/g)].map((m) => m[1]);
+  await expect(page.locator(".bl-js-btn").first()).toBeAttached();
+  const buttons = await page.locator(".bl-js-btn").evaluateAll((all) => all.map((b) => ({ label: b.textContent.trim(), off: b.disabled, code: b.parentNode.querySelector("pre code").textContent })));
+  const run = buttons.filter((b) => !b.off);
+  expect(run.some((b) => reads(b.code).length)).toBe(true);
+  expect(run.flatMap((b) => reads(b.code)).filter((name) => !served.has(name))).toEqual([]);
+  const node = buttons.filter((b) => b.off);
+  expect(node.length).toBeGreaterThan(0);
+  expect(node.every((b) => /Node\.js Only$/.test(b.label))).toBe(true);
   await page.goto("/docs/bio/kmers.html");
-  await expect(page.locator(".bl-js-btn")).toHaveCount(3);
+  await expect(page.locator(".bl-js-btn").nth(2)).toBeAttached();
 });

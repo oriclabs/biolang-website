@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url";
 
 import { NETWORK_CALL_NAMES } from "../../scripts/network-calls.mjs";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 /**
  * Click Run on every runnable block in the docs and check what comes back.
  *
@@ -38,9 +43,8 @@ const REACHES_THE_NETWORK = new RegExp(`\\b(${NETWORK_CALL_NAMES}|llm_\\w+|chat)
 
 /** Pages whose blocks demonstrate a failure on purpose. */
 const EXPECTED_TO_FAIL = new Set([
-  // die() with a message, and a stream used twice.
-  "/docs/reference/core.html#2",
-  "/docs/getting-started/troubleshooting.html#4",
+  // die() with a message.
+  "/docs/reference/core.html#7",
 ]);
 
 /** Every docs page, as a site-root URL. */
@@ -95,6 +99,8 @@ for (const url of PAGES) {
     // from the button outwards.
     const buttons = page.locator(".bl-run-btn");
     const count = await buttons.count();
+    // The plot reference has over 200 examples: time for each of them.
+    test.setTimeout(Math.max(120_000, count * 2_000));
     const failures = [];
     let clicked = 0;
 

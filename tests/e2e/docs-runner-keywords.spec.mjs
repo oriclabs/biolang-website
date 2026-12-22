@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 // A page of the kind the docs are made of: one block that uses a keyword
 // followed by a parenthesis, which the runner once took for a call to a
 // function the browser does not have.

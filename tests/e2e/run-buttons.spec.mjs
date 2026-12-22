@@ -25,6 +25,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SITE = path.resolve(HERE, "../..");
 const CFG = JSON.parse(fs.readFileSync(path.join(HERE, "expected-errors.json"), "utf8"));
@@ -74,7 +79,8 @@ if (PAGES.length === 0) {
 function isAcceptable(output, code, pageRules, index) {
   if (ALLOWED.some((r) => r.test(output.trim()))) return "native-only";
   if (MARKERS.some((m) => code.toLowerCase().includes(m.toLowerCase()))) return "expected";
-  if (pageRules && pageRules[String(index)]) return "expected";
+  // By the block's number, or by a line of its code.
+  if (pageRules && Object.keys(pageRules).some((k) => k === String(index) || (!/^\d+$/.test(k) && code.includes(k)))) return "expected";
   return null;
 }
 
