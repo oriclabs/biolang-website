@@ -37,6 +37,14 @@ const runtimeNames = [...new Set(
   [...runtime.matchAll(/\("([a-z][a-z0-9_]*)",\s*Arity::/g)].map((match) => match[1]),
 )];
 
+// Some calls that ask a service are registered beside the sequence functions
+// (cite, liftover, blast_remote), so a listed name may be in any runtime file.
+const runtimeDir = path.join(biolangRoot, "crates/bl-runtime/src");
+const registered = new Set(fs.readdirSync(runtimeDir, { recursive: true })
+  .filter((file) => file.endsWith(".rs"))
+  .flatMap((file) => [...read(path.join(runtimeDir, file)).matchAll(/\(\s*"([a-z][a-z0-9_]*)",\s*Arity::/g)])
+  .map((match) => match[1]));
+
 const apisDir = path.join(websiteRoot, "docs/apis");
 const pages = fs.readdirSync(apisDir)
   .filter((file) => file.endsWith(".html"))
@@ -83,8 +91,8 @@ for (const name of runtimeNames) {
   }
 }
 for (const name of NETWORK_CALLS) {
-  if (!PLAIN_HTTP.has(name) && !runtimeNames.includes(name)) {
-    errors.push(`${name} is in BL_NETWORK_CALLS in js/playground.js but apis.rs no longer registers it`);
+  if (!PLAIN_HTTP.has(name) && !registered.has(name)) {
+    errors.push(`${name} is in BL_NETWORK_CALLS in js/playground.js but the runtime no longer registers it`);
   }
 }
 
