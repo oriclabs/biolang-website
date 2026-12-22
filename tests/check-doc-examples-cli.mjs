@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Run the docs blocks the playground marks "CLI Only" through `bl`.
+ * Run the docs blocks the playground marks "CLI Only" or opens in the Playground through `bl`.
  *
  * The Playwright sweep clicks everything the page will run and writes the rest
  * here — blocks that touch files, write output, or call an API without CORS.

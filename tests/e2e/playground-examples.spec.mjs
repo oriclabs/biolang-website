@@ -42,6 +42,24 @@ test("a database function sends its request and reads the answer", async ({ page
   await expect(page.locator("#pg-output")).toContainText("MKV");
 });
 
+test("a database example in the docs opens in the Playground with what it needs", async ({ page, context }) => {
+  await page.goto("/docs/apis/ncbi.html");
+  const button = page.locator(".bl-run-btn", { hasText: "Open in Playground" }).first();
+  await expect(button).toBeEnabled();
+
+  const [tab] = await Promise.all([context.waitForEvent("page"), button.click()]);
+  await tab.waitForLoadState("domcontentloaded");
+  await expect(tab.locator("#pg-editor")).toHaveValue(/ncbi_|pubmed_/);
+
+});
+
+test("the home page comparison runs on the site's sample file", async ({ page }) => {
+  await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  const block = page.locator("pre", { hasText: 'read_fastq("reads.fastq")' }).locator("xpath=..");
+  await block.locator(".bl-run-btn").click();
+  await expect(block.locator(".bl-output")).toContainText("0.494", { timeout: 60_000 });
+});
+
 test("a service that gives no answer is reported by name", async ({ page, context }) => {
   await context.route("https://rest.kegg.jp/**", (route) => route.abort());
   await ready(page);

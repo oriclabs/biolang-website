@@ -556,7 +556,7 @@ async function ncbiSearch(query) {
   $("ncbi-results").innerHTML = '<div class="result-loading">Searching NCBI ' + ncbiDb + '...</div>';
   try {
     // E-utilities esearch
-    const searchUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=" + ncbiDb + "&term=" + encodeURIComponent(query) + "&retmax=25&retmode=json";
+    const searchUrl = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=" + ncbiDb + "&term=" + encodeURIComponent(query) + "&retmax=25&retmode=json&sort=relevance";
     const searchRes = await fetch(searchUrl).then(r => r.json());
     const ids = searchRes.esearchresult?.idlist || [];
     $("ncbi-count").textContent = searchRes.esearchresult?.count || 0;
@@ -598,25 +598,33 @@ async function showNcbiDetail(idx) {
   renderNcbiResults();
   const r = ncbiResults[idx];
   const det = $("ncbi-detail");
+  const hasSequence = ncbiDb === "nuccore" || ncbiDb === "protein";
   det.classList.remove("hidden");
   det.innerHTML = '<div class="detail-header"><span class="detail-title">' + esc(r.accessionversion || r.uid) + '</span><button class="detail-close" onclick="this.closest(\'.detail\').classList.add(\'hidden\')">&times;</button></div>' +
     '<div class="detail-actions">' +
       '<button class="detail-btn primary" id="ncbi-send-editor">📝 Send to Editor</button>' +
-      '<button class="detail-btn" id="ncbi-fetch-fasta">🧬 Fetch FASTA</button>' +
+      (hasSequence ? '<button class="detail-btn" id="ncbi-fetch-fasta">🧬 Fetch FASTA</button>' : '') +
       '<button class="detail-btn" id="ncbi-copy-acc">📋 Copy Accession</button>' +
     '</div>' +
     '<div class="detail-scroll">' +
       detailSection("Title", r.title || r.description || "") +
       detailSection("Accession", r.accessionversion || r.caption || r.uid) +
-      detailSection("Organism", r.organism?.scientificname || r.source || "N/A") +
-      detailSection("Length", r.slen || r.length || "N/A") +
-      detailSection("Update", r.updatedate || "N/A") +
+      (ncbiDb === "gene" ? detailSection("Symbol", r.name) : "") +
+      (ncbiDb === "pubmed"
+        ? detailSection("Journal", r.fulljournalname || r.source || "N/A") + detailSection("Published", r.pubdate || "N/A")
+        : detailSection("Organism", r.organism?.scientificname || r.organism || "N/A")) +
+      (hasSequence ? detailSection("Length", r.slen || "N/A") + detailSection("Update", r.updatedate || "N/A") : "") +
+      (r.summary ? detailSection("Summary", r.summary) : "") +
       detailSection("UID", r.uid) +
     '</div>';
 
   $("ncbi-send-editor")?.addEventListener("click", () => {
     const acc = r.accessionversion || r.uid;
-    appendEditorCode('# NCBI: ' + acc + '\nlet seq = ncbi_sequence("' + acc + '")\nprintln(seq)\n');
+    appendEditorCode('# NCBI: ' + acc + '\n' + (
+      ncbiDb === "gene" ? 'let gene = ncbi_summary("' + r.uid + '", "gene")\nprintln(gene)\n'
+      : ncbiDb === "pubmed" ? 'let abstract = pubmed_abstract("' + r.uid + '")\nprintln(abstract)\n'
+      : ncbiDb === "protein" ? 'let seq = ncbi_fetch("' + acc + '", "protein")\nprintln(seq)\n'
+      : 'let seq = ncbi_sequence("' + acc + '")\nprintln(seq)\n'));
     switchTab("editor");
   });
   $("ncbi-fetch-fasta")?.addEventListener("click", async () => {
@@ -701,7 +709,7 @@ async function showUniprotDetail(idx) {
       detailSection("Organism", r.organism?.scientificName || "N/A") +
       detailSection("Length", (r.sequence?.length || "N/A") + " aa") +
       detailSection("Accession", r.primaryAccession) +
-      (r.sequence?.value ? detailSection("Sequence", '<span class="seq">' + esc(r.sequence.value) + '</span>') : '') +
+      (r.sequence?.value ? detailSection("Sequence", r.sequence.value, "seq") : '') +
     '</div>';
 
   $("uni-send")?.addEventListener("click", () => {
@@ -1203,8 +1211,9 @@ $("btn-theme").addEventListener("click", () => {
 });
 
 function truncate(s, n) { return s.length > n ? s.substring(0, n) + "…" : s; }
-function detailSection(label, val) {
-  return '<div class="detail-section"><div class="detail-label">' + esc(label) + '</div><div class="detail-value">' + (val.startsWith("<") ? val : esc(val)) + '</div></div>';
+// The value is shown as text, whatever a database puts in it.
+function detailSection(label, val, className) {
+  return '<div class="detail-section"><div class="detail-label">' + esc(label) + '</div><div class="detail-value"><span class="' + (className || "") + '">' + esc(String(val ?? "")) + '</span></div></div>';
 }
 
 // Network status

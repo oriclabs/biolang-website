@@ -12,13 +12,13 @@ material.
 
 ## How publication works
 
-The Pages workflow checks out all three repositories. It uses this repository
+The Pages workflow checks out the three repositories and `oriclabs/biolang-statistics`. It uses this repository
 as the static shell, then builds and stages:
 
 - the language reference, workbench, WASM runtime, and example packs from
   `biolang`;
 - practical courses and learning material from `biolang-workflows`;
-- the assembled site as one GitHub Pages artifact.
+- the assembled site, deployed to Cloudflare Pages (project `biolang`).
 
 Generated learning sites, packs, WASM, and workbench bundles are ignored here. They are
 never hand-edited and do not create large generated diffs in any source

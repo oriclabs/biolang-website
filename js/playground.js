@@ -154,7 +154,7 @@
   }
 
   function blHasUnavailableDataFile(code) {
-    var re = /\b(?:read_csv|csv|tsv|read_fasta|fasta|read_fastq|fastq|read_vcf|vcf|read_bed|bed|read_gff|gff)\s*\(\s*/g;
+    var re = /\b(?:csv|tsv|fasta|fastq|vcf|bed|gff|read_(?:csv|tsv|fasta|fastq|vcf|bed|gff|gtf|text|lines|json|gmt|genbank|structure|bigwig)|bigwig|bam|sam|count_lines|stream_lines|verify_checksum)\s*\(\s*/g;
     var match;
     while ((match = re.exec(code))) {
       var rest = code.slice(re.lastIndex);
@@ -412,6 +412,66 @@
   ];
   var BL_NETWORK_CALL_RE = new RegExp('\\b(' + BL_NETWORK_CALLS.join('|') + ')\\b');
 
+  // Of those, the ones a web page cannot use: the service does not let pages
+  // read its answers (no CORS headers) or needs a key, or the browser build
+  // does not have the function.
+  var BL_NOT_IN_BROWSER = [
+    "biomart_query", "kegg_get", "kegg_find", "kegg_link", "nfcore_list", "nfcore_search",
+    "galaxy_categories", "galaxy_popular", "cosmic_gene", "fetch", "http_get", "http_post",
+  ];
+  var BL_NOT_IN_BROWSER_RE = new RegExp('\\b(' + BL_NOT_IN_BROWSER.join('|') + ')\\b');
+
+  // Names that blocks for the Playground define, for the blocks after them.
+  var __blPlaygroundLocals = {};
+
+  // Where a block can run: "page" (a Run button), "playground" (it asks a live
+  // database, so it opens in the Playground, whose worker keeps the page
+  // responsive while the request is out) or "cli".
+  function whereToRun(pre) {
+    if (isCLIRequired(pre)) return 'cli';
+    var code = pre.querySelector('code');
+    var text = blStripComments(code ? code.textContent : '');
+    var stripped = blStripNonCode(text);
+    var locals = __blLocalNames(stripped);
+    var follows = Object.keys(__blPlaygroundLocals).some(function (name) {
+      return !locals[name] && new RegExp('\\b' + name + '\\b').test(stripped);
+    });
+    if (!follows && !BL_NETWORK_CALL_RE.test(text)) return 'page';
+    // The Playground has none of this site's sample files.
+    if (/\b(read_\w+|csv|tsv|fasta|fastq|vcf|bed|gff)\s*\(\s*"(?!https:)/.test(text)) return 'cli';
+    return 'playground';
+  }
+
+  // The block's code, after the earlier blocks that define what it uses.
+  function playgroundSource(blockIndex) {
+    var parts = [];
+    function add(index) {
+      if (parts.indexOf(index) !== -1) return;
+      var text = blStripNonCode(allBlocks[index].source);
+      var locals = __blLocalNames(text);
+      for (var i = index - 1; i >= 0; i--) {
+        var other = allBlocks[i];
+        if (other.where === 'cli') continue;
+        var used = Object.keys(__blTopLevelNames(other.source)).some(function (name) {
+          return !locals[name] && new RegExp('\\b' + name + '\\b').test(text);
+        });
+        if (used) add(i);
+      }
+      parts.push(index);
+    }
+    add(blockIndex);
+    return parts.sort(function (a, b) { return a - b; })
+      .map(function (i) { return allBlocks[i].source.trim(); }).join('\n\n') + '\n';
+  }
+
+  function playgroundLink(source) {
+    var binary = '';
+    new TextEncoder().encode(source).forEach(function (byte) { binary += String.fromCharCode(byte); });
+    // An exported notebook can sit anywhere: from there, the site's own.
+    return (getWasmBasePath() === '/wasm' ? '' : 'https://biolang.dev') + '/playground.html#code='
+      + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
   function isCLIRequired(pre) {
     // Check if the preceding element is a blockquote/note with "Requires CLI"
     var prev = pre.previousElementSibling;
@@ -428,20 +488,17 @@
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
     // Write operations are always CLI-only
-    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed)\b/.test(text)) return true;
-    if (/\btrim_quality\s*\(\s*["']/.test(text)) return true;
+    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed|write_gff|write_genbank)\b/.test(text)) return true;
+    // These open the path themselves.
+    if (/\b(trim_quality|read_stats)\s*\(\s*["']/.test(text)) return true;
     if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
     if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
     // Read operations are allowed — fetch bridge loads data from server
     // BAM/SAM, workbooks and SPSS/Stata files are binary formats that can't
     // be fetched as text; the browser build reads them only from bytes.
     if (/\b(read_sam|read_bam|read_excel|excel_sheets|read_sav|read_dta)\b/.test(text)) return true;
-    // Remote APIs are CLI-only on documentation pages. Even an endpoint that
-    // currently permits CORS can fail because the reader is offline, rate
-    // limited, or the browser forbids the synchronous request used by the
-    // WASM file bridge. A visible Run button promises a local, deterministic
-    // example, so network calls get an explicit CLI-only button instead.
-    if (BL_NETWORK_CALL_RE.test(text)) return true;
+    // Live databases run in the Playground (whereToRun), all but these.
+    if (BL_NOT_IN_BROWSER_RE.test(text)) return true;
     // Ending the process: a browser tab has no process to end, and the
     // runtime stops with a bare "unreachable" instead of an exit status.
     if (/\bexit\s*\(/.test(text)) return true;
@@ -526,21 +583,28 @@
         wrapper = div;
       }
 
-      var cliRequired = isCLIRequired(pre);
+      var where = whereToRun(pre);
+      var cliRequired = where !== 'page';
       var blockCode = pre.querySelector('code');
       var source = blockCode ? blockCode.textContent : pre.textContent;
       var topLevel = __blTopLevelNames(source);
       Object.keys(topLevel).forEach(function(name) {
-        if (cliRequired) __blUnavailablePageLocals[name] = true;
+        if (where === 'cli') __blUnavailablePageLocals[name] = true;
+        else if (where === 'playground') __blPlaygroundLocals[name] = true;
         else __blAvailablePageLocals[name] = true;
       });
       var blockIndex = allBlocks.length;
-      allBlocks.push({ pre: pre, cliRequired: cliRequired });
+      allBlocks.push({ pre: pre, cliRequired: cliRequired, where: where, source: source });
 
       // Run button — positioned over the code block
       var btn = document.createElement('button');
       btn.className = 'bl-run-btn';
-      if (cliRequired) {
+      if (where === 'playground') {
+        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:#7c3aed;color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+        btn.innerHTML = '&#9654; Open in Playground';
+        btn.title = 'Asks a live database: opens in the Playground, where Run sends the request from your browser';
+        btn.addEventListener('click', function () { window.open(playgroundLink(playgroundSource(blockIndex)), '_blank', 'noopener'); });
+      } else if (cliRequired) {
         btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:rgb(var(--s-700, 51 65 85));color:rgb(var(--t-400, 148 163 184));border:none;cursor:not-allowed;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
         btn.innerHTML = '&#9654; CLI Only';
         btn.title = 'This example requires file I/O or network APIs — run with: bl run';

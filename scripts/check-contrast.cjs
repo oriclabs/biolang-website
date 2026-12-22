@@ -123,7 +123,7 @@ const serve = () => new Promise((resolve) => {
 (async () => {
   const pages = execFileSync("git", ["ls-files", "*.html"], { cwd: repo, encoding: "utf8" })
     .split(/\r?\n/)
-    .filter((file) => file && !/^(tests|components|extension)\//.test(file) && file !== "test.html")
+    .filter((file) => file && !/^(tests|components|extension)\//.test(file))
     .filter((file) => file.startsWith(only));
   const server = await serve();
   const base = `http://127.0.0.1:${server.address().port}/`;
