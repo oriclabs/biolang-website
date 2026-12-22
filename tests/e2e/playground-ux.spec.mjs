@@ -1,4 +1,7 @@
+import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
+
+const format = createRequire(import.meta.url)("../../js/result-format.js");
 
 // How a newcomer finds the examples, how keyboard and screen-reader users get
 // around, and that the playground does not throw work away.
@@ -269,4 +272,32 @@ test("a plot saves as SVG and PNG, the printed text as a file", async ({ page })
   const text = await saved(page.locator("#pg-save"));
   expect(text.bytes.toString()).toContain("genes pass both cut-offs");
   expect(text.bytes.toString()).not.toContain("Save SVG");
+});
+
+test("long records and JSON are laid out, other text is left alone", () => {
+  const { layOut, blocks } = format;
+  // Short, or not data: untouched.
+  for (const text of ["{a: 1, b: [1, 2]}", "[1, 2, 3]", "plain, text: with {braces", "", "{" + "x ".repeat(60)]) expect(layOut(text)).toBe(text);
+  const names = "a rather long title, with a comma";
+  expect(layOut(`{title: ${names}, counts: {A: 1, C: 2}, note: something else that is long enough}`)).toBe(
+    `{\n  title: ${names},\n  counts: {A: 1, C: 2},\n  note: something else that is long enough\n}`);
+  const json = JSON.stringify({ gene: "TP53", ids: [7157, 11998], about: "a \"quoted\" thing, long enough to need more than a line" });
+  expect(layOut(json)).toBe(JSON.stringify(JSON.parse(json), null, 2));
+  const big = `{"id": 12345678901234567890, "about": "${"long ".repeat(20)}"}`;
+  expect(layOut(big)).toContain("12345678901234567890");
+  // Nothing is lost or added but spaces, line ends and nothing else.
+  const list = `[${Array.from({ length: 90 }, (_, i) => i * 1.5).join(", ")}]`;
+  expect(layOut(list).replace(/\s/g, "")).toBe(list.replace(/\s/g, ""));
+  expect(blocks("one\n\nTable: 1 rows x 1 cols\n g    \n a    \ntwo\n").map((b) => b.kind)).toEqual(["text", "text", "table", "text"]);
+});
+
+test("a record with a table in it is readable, and keeps its columns", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-editor").fill("let fit = linear_fit_data([1, 2, 3], [2, 4, 7])\nprintln(fit)\nfit");
+  await page.locator("#pg-run").click();
+  const block = page.locator(".pg-output-line.pg-block");
+  await expect(block).toHaveCount(2);
+  await expect(block.first().locator(".pg-key").filter({ hasText: /^slope$/ })).toHaveCount(1);
+  await expect(block.first()).toHaveCSS("white-space", "pre");
+  expect(await page.evaluate(() => document.getElementById("pg-output").scrollWidth <= document.getElementById("pg-output").clientWidth)).toBe(true);
 });

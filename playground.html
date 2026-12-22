@@ -410,6 +410,19 @@
     }
     .pg-output-wrap:empty::before { content: 'The output appears here.'; color: var(--pg-text-dim); }
     .pg-output-line { white-space: pre-wrap; word-break: break-word; }
+    /* Tables, and records laid out a field to a line, keep their columns and
+       scroll sideways when they are wide. */
+    .pg-output-line.pg-block {
+      margin: 6px 0;
+      padding: 8px 12px;
+      white-space: pre;
+      overflow-x: auto;
+      background: var(--pg-bg);
+      border: 1px solid var(--pg-border);
+      border-radius: 6px;
+      color: var(--pg-text);
+    }
+    .pg-key { color: var(--pg-accent); }
     .pg-output-error {
       margin: 6px 0;
       padding: 8px 12px;
@@ -642,6 +655,7 @@ println(f"\n3-mer counts: {kmers}")
   <script src="js/safe-svg.js"></script>
   <script src="assets/vendor/highlight/highlight.min.js"></script>
   <script src="js/biolang-highlight.js"></script>
+  <script src="js/result-format.js"></script>
   <script src="js/bl-engine.js"></script>
   <script src="js/playground-languages.js"></script>
   <script src="js/playground-examples.js"></script>

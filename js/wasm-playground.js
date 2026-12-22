@@ -315,12 +315,9 @@
       // its SVG, and comes again below as a figure: leave the text out.
       var printed = (result.output || '').replace(/<svg[\s\S]*?<\/svg>\n?/g, '');
       if (printed.trim()) {
-        var lines = printed.split('\n');
-        for (var i = 0; i < lines.length; i++) {
-          if (lines[i] !== '' || i < lines.length - 1) {
-            appendOutput(lines[i], 'stdout');
-          }
-        }
+        window.BlResultFormat.blocks(printed).forEach(function (block) {
+          appendOutput(block.text, 'stdout', null, block.kind);
+        });
       }
 
       // Plots, printed or left as the last value, as figures.
@@ -333,7 +330,9 @@
       // Show result or error
       if (result.ok) {
         if (!valueIsPlot && result.value && result.value !== 'nil' && result.value !== '()') {
-          appendOutput(result.value, 'result', result.type);
+          var shown = window.BlResultFormat.blocks(result.value);
+          if (shown.length === 1) appendOutput(shown[0].text, 'result', result.type, shown[0].kind);
+          else appendOutput(result.value, 'result', result.type);
         }
       } else if (result.error) {
         appendOutput(result.error, 'error');
@@ -397,14 +396,17 @@
     return took;
   }
 
-  function appendOutput(text, kind, typeName) {
+  // `layout` is 'table' or 'data' for text with columns or indents to keep.
+  function appendOutput(text, kind, typeName, layout) {
     var line = document.createElement('div');
     line.className = 'pg-output-line';
     if (kind === 'error') line.className += ' pg-output-error';
     else if (kind === 'result') line.className += ' pg-output-result';
     else if (kind === 'note') line.className += ' pg-output-note';
     else line.className += ' pg-output-stdout';
-    line.textContent = text;
+    if (layout === 'table' || layout === 'data') line.className += ' pg-block';
+    if (layout === 'data') colourKeys(line, text);
+    else line.textContent = text;
 
     if (typeName && kind === 'result') {
       var typeSpan = document.createElement('span');
@@ -415,6 +417,22 @@
 
     output.appendChild(line);
     output.scrollTop = output.scrollHeight;
+  }
+
+  // The field names of a laid-out record, in the accent colour.
+  function colourKeys(line, text) {
+    text.split('\n').forEach(function (row, i) {
+      if (i) line.appendChild(document.createTextNode('\n'));
+      var indent = /^ */.exec(row)[0];
+      var key = window.BlResultFormat.KEY.exec(row.slice(indent.length));
+      if (!key) { line.appendChild(document.createTextNode(row)); return; }
+      line.appendChild(document.createTextNode(indent));
+      var name = document.createElement('span');
+      name.className = 'pg-key';
+      name.textContent = key[1];
+      line.appendChild(name);
+      line.appendChild(document.createTextNode(row.slice(indent.length + key[1].length)));
+    });
   }
 
   function appendSvg(svgStr) {
