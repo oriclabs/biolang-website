@@ -564,8 +564,10 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 .code-tab-pane[hidden] { display: none; }
 /* The home page's four examples: room for the buttons above the code and, side
    by side, one height in both languages. */
-.equal-code pre:has(> code[class*="language-"]) { padding-top: 3rem; }
-@media (min-width: 768px) { .equal-code pre:has(> code[class*="language-"]) { min-height: 18.5rem; } }
+.equal-code pre:has(> code[class*="language-"]) { padding-top: 1.7rem; }
+@media (min-width: 768px) { .equal-code pre:has(> code[class*="language-"]) { min-height: 17.2rem; } }
+/* A result with more to the right (js/playground.js). */
+.bl-more-right { -webkit-mask-image: linear-gradient(to left, transparent, #000 3rem); mask-image: linear-gradient(to left, transparent, #000 3rem); }
 .code-tab-next { margin: 0.35rem 0 0; font-size: 0.8rem; color: rgb(var(--t-400, 148 163 184)); }
 /* The page's choice of language for its examples (js/code-tabs.js). */
 .examples-bar { margin: 1.25rem 0 1.75rem; padding: 0.9rem 1rem; border: 1px solid rgb(var(--b-700, 51 65 85) / 0.6); border-radius: 0.5rem; background: rgb(var(--s-900, 15 23 42) / 0.4); }

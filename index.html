@@ -962,9 +962,10 @@ rows = []
 for rec in SeqIO.parse("reads.fastq", "fastq"):
     quals = rec.letter_annotations["phred_quality"]
     if sum(quals) / len(quals) >= 30:
-        rows.append({"id": rec.id, "gc": gc_fraction(rec.seq)})
+        rows.append({"gc": gc_fraction(rec.seq)})
 
-print(pd.DataFrame(rows).describe())</code></pre>
+stats = ["count", "mean", "std", "min", "max"]
+print(pd.DataFrame(rows).agg(stats).round(3))</code></pre>
           </div>
         </div>
         <div class="bg-slate-900/80 border border-violet-500/30 rounded-xl overflow-hidden ring-1 ring-violet-500/20">
@@ -974,9 +975,13 @@ print(pd.DataFrame(rows).describe())</code></pre>
           <div class="p-4">
 <pre class="!m-0 text-sm"><code class="language-biolang">read_fastq("reads.fastq")
   |> filter(|r| mean_phred(r.quality) >= 30)
-  |> map(|r| {id: r.id, gc: gc_content(r.seq)})
+  |> map(|r| {gc: gc_content(r.seq)})
   |> from_records()
   |> describe()
+  |> mutate("mean", |r| round(r.mean, 3))
+  |> mutate("std", |r| round(r.std, 3))
+  |> mutate("max", |r| round(r.max, 3))
+  |> select("count", "mean", "std", "min", "max")
   |> println()</code></pre>
           </div>
         </div>

@@ -708,12 +708,6 @@
    "js": "const cells = bl.readCsv(\"plot-cells.csv\");\nconst byCluster = { color: \"cluster\", palette: \"okabe_ito\", format: \"spec\" };\nbl.println(\n  bl.plotGrid(\n    [\n      bl.umapPlot(cells, byCluster),\n      bl.umapPlot(\n        bl.mutate(cells, \"UMAP2\", (r) => 9.0 - r.UMAP2),\n        byCluster,\n      ),\n    ],\n    { columns: 2, widths: [2, 1], legend: \"shared\" },\n  ),\n);",
    "files": true
   },
-  "12591b7911af998e": {
-   "js": "const reads = bl.readFastq(\"reads.fastq\");\nconst good = bl.filter(reads, (r) => bl.meanPhred(r.quality) >= 30);\nconst rows = bl.map(good, (r) => ({ id: r.id, gc: bl.gcContent(r.seq) }));\nbl.println(bl.describe(bl.fromRecords(rows)));",
-   "uses": [
-    "reads.fastq"
-   ]
-  },
   "125a4a25ffba332b": {
    "js": "bl.println(bl.chiSquare([310, 190, 260, 240], [250, 250, 250, 250]));"
   },
@@ -7142,6 +7136,12 @@
   },
   "b2f48177dd56dcb8": {
    "js": "bl.println(bl.icdNormalize(\" e119 \"));"
+  },
+  "b316a087d1559962": {
+   "js": "const reads = bl.readFastq(\"reads.fastq\");\nconst good = bl.filter(reads, (r) => bl.meanPhred(r.quality) >= 30);\nconst rows = bl.map(good, (r) => ({ gc: bl.gcContent(r.seq) }));\n\nlet stats = bl.describe(bl.fromRecords(rows));\nfor (const name of [\"mean\", \"std\", \"max\"]) {\n  stats = bl.mutate(stats, name, (r) => bl.round(r[name], 3));\n}\nbl.println(bl.select(stats, \"count\", \"mean\", \"std\", \"min\", \"max\"));",
+   "uses": [
+    "reads.fastq"
+   ]
   },
   "b31b1919c90056d1": {
    "js": "const data = [10, 12, 23, 23, 16, 23, 21, 16];\nbl.stdev(data); // 5.2372...\nbl.println(bl.variance(data)); // 27.4285..."

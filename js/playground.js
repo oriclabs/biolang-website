@@ -366,12 +366,37 @@
     return '<div class="bl-svg-output">' + safe + '</div>';
   }
 
+  // A wide table: a fade at the right while there is more to see, and the arrow
+  // keys once it has the focus.
+  function scrollsSideways(frame, table) {
+    frame.style.overflowX = table ? 'auto' : '';
+    var update = function () {
+      var room = frame.scrollWidth - frame.clientWidth;
+      var wide = table && room > 1;
+      frame.classList.toggle('bl-more-right', wide && frame.scrollLeft < room - 1);
+      if (wide) {
+        frame.tabIndex = 0;
+        frame.setAttribute('role', 'region');
+        frame.setAttribute('aria-label', 'Result, scrolls sideways');
+      } else {
+        ['tabindex', 'role', 'aria-label'].forEach(function (name) { frame.removeAttribute(name); });
+      }
+    };
+    frame.scrollLeft = 0;
+    if (!frame.blSideways) {
+      frame.addEventListener('scroll', function () { frame.blSideways(); }, { passive: true });
+      window.addEventListener('resize', function () { frame.blSideways(); });
+    }
+    frame.blSideways = update;
+    update();
+  }
+
   function prepareVisualOutput(resultEl) {
     // A printed table keeps its lines, and scrolls sideways when it is wide.
     var table = /^\s*-+\+-[-+]*\s*$/m.test(resultEl.textContent);
     resultEl.style.whiteSpace = table ? 'pre' : 'pre-wrap';
-    if (table) resultEl.parentNode.style.overflowX = 'auto';
     var frame = resultEl.closest('pre');
+    if (frame) scrollsSideways(frame, table);
     var containers = Array.prototype.slice.call(resultEl.querySelectorAll('.bl-svg-output'));
     resultEl.classList.toggle('bl-result-visuals', containers.length > 0);
     resultEl.classList.toggle('bl-visual-gallery', containers.length > 1);
