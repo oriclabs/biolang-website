@@ -69,7 +69,9 @@ export function examplesOf(html) {
 }
 
 // The site's engine is ahead of the package until the next release.
-const NEXT = '<p class="code-tab-next">Runs here and in the Playground. The npm package has this from 1.10.</p>';
+const NEXT = '<p class="code-tab-next">The npm package has this from 1.10; the engine of this site has it now.</p>';
+
+const FILES = '<p class="code-tab-next">It uses a file, which this page does not have: run it with Node.</p>';
 
 const escape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -83,9 +85,9 @@ export function addTabs(html, data) {
     const before = made.before ? ` data-before="${escape(made.before)}"` : "";
     const [pre, code] = e.classes;
     const edit = e.editable === undefined ? "" : ` contenteditable="${escape(e.editable)}" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Editable JavaScript example"`;
-    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape(START + "\n" + made.js)}</code></pre>${made.next ? NEXT : ""}</div>`;
+    const pane = `<div class="code-tab-pane" data-lang="JavaScript"><pre${pre && ` class="${escape(pre)}"`}${before}${made.files ? " data-needs-file" : ""}${made.uses ? ` data-files="${escape(made.uses.join(" "))}"` : ""}><code class="language-javascript${code && ` ${escape(code)}`}"${edit}>${escape(START + "\n" + made.js)}</code></pre>${made.files ? FILES : ""}${made.next ? NEXT : ""}</div>`;
     // It ran, so it has a Run button, however short it is (js/playground.js).
-    if (!e.runnable) edits.push([e.start + "<pre".length, " data-runnable"]);
+    if (!e.runnable && !made.files) edits.push([e.start + "<pre".length, " data-runnable"]);
     if (e.tabs === null) {
       edits.push([e.start, '<div class="code-tabs"><div class="code-tab-pane" data-lang="BioLang">'], [e.end, `</div>${pane}</div>`]);
     } else {

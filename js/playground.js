@@ -367,6 +367,10 @@
   }
 
   function prepareVisualOutput(resultEl) {
+    // A printed table keeps its lines, and scrolls sideways when it is wide.
+    var table = /^\s*-+\+-[-+]*\s*$/m.test(resultEl.textContent);
+    resultEl.style.whiteSpace = table ? 'pre' : 'pre-wrap';
+    if (table) resultEl.parentNode.style.overflowX = 'auto';
     var frame = resultEl.closest('pre');
     var containers = Array.prototype.slice.call(resultEl.querySelectorAll('.bl-svg-output'));
     resultEl.classList.toggle('bl-result-visuals', containers.length > 0);
@@ -690,7 +694,9 @@
   var JS_NETWORK_CALL_RE = methodCalls(BL_NETWORK_CALLS);
   var JS_NOT_IN_BROWSER_RE = methodCalls(BL_NOT_IN_BROWSER);
 
-  function runsInBrowser(source) {
+  function runsInBrowser(source, files) {
+    // The site's own sample files are handed to the code.
+    (files || []).forEach(function (name) { source = source.split('"' + name + '"').join('"https:"'); });
     var imports = source.match(/^\s*import\b[^;]*?["'][^"']+["']/gm) || [];
     return imports.every(function (line) { return /["']biolang["']$/.test(line); })
       && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
@@ -733,7 +739,9 @@
       if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) earlier = source;
       else if (follows && earlier) earlier = source = earlier + '\n' + source;
       else return;
-      if (pre.hasAttribute('data-js-button') || !prints(source) || !runsInBrowser(before + source)) return;
+      if (pre.hasAttribute('data-js-button') || pre.hasAttribute('data-needs-file') || !prints(source)) return;
+      var files = (pre.getAttribute('data-files') || '').split(' ').filter(Boolean);
+      if (!runsInBrowser(before + source, files)) return;
       pre.setAttribute('data-js-button', '');
       var wrapper = document.createElement('div');
       wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
@@ -754,12 +762,12 @@
       }
       btn.innerHTML = '&#9654; Run';
       btn.title = 'Run this JavaScript here (loads BioLang on the first click)';
-      var outputEl = outputPanel(wrapper, pre, function () { return playgroundLink(code.isContentEditable ? now() : whole, 'javascript'); });
-      btn.addEventListener('click', function () { runJavaScript(now(), before, btn, outputEl, pre); });
+      var outputEl = outputPanel(wrapper, pre, !files.length && function () { return playgroundLink(code.isContentEditable ? now() : whole, 'javascript'); });
+      btn.addEventListener('click', function () { runJavaScript(now(), before, btn, outputEl, pre, files); });
     });
   }
 
-  function runJavaScript(source, before, btn, outputEl, pre) {
+  function runJavaScript(source, before, btn, outputEl, pre, files) {
     var timingEl = outputEl.querySelector('.bl-timing');
     var resultEl = outputEl.querySelector('.bl-result');
     btn.disabled = true;
@@ -774,6 +782,7 @@
     loadJavaScriptRunner().then(function (runner) {
       return runner.run(source, {
         before: before,
+        files: files,
         onOutput: function (text, kind) {
           var drawn = kind === 'svg' && svgOutputHtml(text);
           lines.push(drawn || '<span style="color:' + (kind === 'error' ? 'rgb(var(--t-red-400, 248 113 113))' : 'rgb(var(--t-200, 226 232 240))') + '">' + escapeHtml(text) + '</span>');

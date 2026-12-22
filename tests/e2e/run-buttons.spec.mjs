@@ -79,7 +79,8 @@ if (PAGES.length === 0) {
 function isAcceptable(output, code, pageRules, index) {
   if (ALLOWED.some((r) => r.test(output.trim()))) return "native-only";
   if (MARKERS.some((m) => code.toLowerCase().includes(m.toLowerCase()))) return "expected";
-  if (pageRules && pageRules[String(index)]) return "expected";
+  // By the block's number, or by a line of its code.
+  if (pageRules && Object.keys(pageRules).some((k) => k === String(index) || (!/^\d+$/.test(k) && code.includes(k)))) return "expected";
   return null;
 }
 

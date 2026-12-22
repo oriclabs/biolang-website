@@ -92,7 +92,11 @@ for (const [folder, next] of [[process.env.BIOLANG_NPM, false], [process.env.BIO
 const { format } = await import("prettier");
 // A folder of its own, with the files the examples read: some write files.
 const work = fs.mkdtempSync(path.join(os.tmpdir(), "bl-javascript-"));
-for (const from of ["scripts/reference/files", "data"]) if (fs.existsSync(path.join(root, from))) fs.cpSync(path.join(root, from), work, { recursive: true });
+for (const from of ["books/data", "scripts/reference/files", "data"]) if (fs.existsSync(path.join(root, from))) fs.cpSync(path.join(root, from), work, { recursive: true });
+// And one with only what a page can give: the sample files the site serves.
+const SERVED = fs.readdirSync(path.join(root, "books/data"));
+const served = fs.mkdtempSync(path.join(os.tmpdir(), "bl-javascript-served-"));
+for (const to of [served, path.join(served, "data")]) fs.cpSync(path.join(root, "books/data"), to, { recursive: true });
 process.chdir(work);
 
 const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -135,8 +139,16 @@ async function decideOn(e, { BioLang, builtins, next }) {
     }
   } catch (error) { return { why: `the JavaScript stops: ${String(error?.message ?? error).split("\n")[0].slice(0, 120)}` }; }
   if (printed !== plain(given)) return { why: "JavaScript gives something else", ...(process.env.SHOW && { differs: [made.code, plain(given).slice(0, 300), printed.slice(0, 300)] }) };
+  // A page has only the site's sample files: what needs another, or writes
+  // one, has no Run button.
+  let files = false;
+  process.chdir(served);
+  try { files = (await run(made)) !== printed; } catch { files = true; }
+  for (const name of fs.readdirSync(served)) if (name !== "data" && !SERVED.includes(name)) { files = true; fs.rmSync(path.join(served, name), { recursive: true, force: true }); }
+  const uses = files ? [] : [...new Set([...`${made.before ?? ""}\n${made.code}`.matchAll(/"([^"\n]+)"/g)].map((m) => m[1]))].filter((name) => SERVED.includes(name.replace(/^data\//, "")));
+  process.chdir(work);
   const tidy = async (code) => (await format(code, { parser: "babel", printWidth: 88 })).trimEnd();
-  return { js: await tidy(made.code), ...(next && { next }), ...(made.before && { before: await tidy(made.before) }) };
+  return { js: await tidy(made.code), ...(next && { next }), ...(files && !asks(e) && { files }), ...(uses.length && { uses }), ...(made.before && { before: await tidy(made.before) }) };
 }
 
 async function decide(e) {
@@ -162,5 +174,6 @@ for (const [i, [key, e]] of toRun.entries()) {
 }
 process.chdir(root);
 fs.rmSync(work, { recursive: true, force: true });
+fs.rmSync(served, { recursive: true, force: true });
 fs.writeFileSync(partFile, JSON.stringify(decided));
 process.exit(0);

@@ -57,6 +57,13 @@ test("the chosen language stays, and the code opens in the Playground", async ({
   await expect(playground.locator("#pg-editor")).toHaveValue(/BioLang\.create\(\)/);
 });
 
+test("JavaScript reads the site's sample file on the home page", async ({ page }) => {
+  await page.goto("/index.html");
+  const pane = page.locator('.code-tab-pane[data-lang="JavaScript"]', { hasText: 'readFastq("reads.fastq")' });
+  await pane.locator(".bl-js-btn").click();
+  await expect(pane.locator(".bl-result")).toContainText("0.494", { timeout: 60_000 });
+});
+
 test("JavaScript is the first tab, and a tab picked once holds for every example and page", async ({ page }) => {
   await page.goto("/docs/builtins/collections.html");
   const first = both(page).first(), last = both(page).last();

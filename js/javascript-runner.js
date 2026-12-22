@@ -6,9 +6,10 @@
 // or touch the page. js/playground-runner.js does the work in there.
 //
 //   BlJavaScript.available()   a promise: whether this site has the package
-//   BlJavaScript.run(source, { modules, onOutput, before })
+//   BlJavaScript.run(source, { modules, onOutput, before, files })
 //     onOutput(text, kind)     kind: "stdout", "error" or "svg"
 //     before                   code that runs first, its output not shown
+//     files                    names of the site's sample files the code reads
 //     gives { done, stop }; done resolves with { error, printed }
 (function () {
   "use strict";
@@ -74,6 +75,17 @@
     }
   });
 
+  // The site's sample files (books/data/), which the frame cannot fetch.
+  function sampleFiles(names) {
+    var files = {};
+    return Promise.all((names || []).map(function (name) {
+      return fetch(root + "books/data/" + name.replace(/^data\//, "")).then(function (response) {
+        if (!response.ok) throw new Error(name + " could not be loaded");
+        return response.text();
+      }).then(function (text) { files[name] = text; });
+    })).then(function () { return files; });
+  }
+
   function run(source, options) {
     var id = nextRun++;
     var finish;
@@ -91,11 +103,16 @@
       delete runs[other];
     });
     runs[id] = { printed: "", waiting: Boolean(options.before), onOutput: options.onOutput, finish: finish };
-    runner().then(function (ready) {
+    Promise.all([runner(), sampleFiles(options.files)]).then(function (got) {
+      var ready = got[0];
       if (!runs[id]) return;
       ready.contentWindow.postMessage({
-        type: "run", id: id, code: code, base: root + "wasm/", modules: options.modules || {},
+        type: "run", id: id, code: code, base: root + "wasm/", modules: options.modules || {}, files: got[1],
       }, "*");
+    }).catch(function (error) {
+      if (!runs[id]) return;
+      delete runs[id];
+      finish({ error: error.message, printed: "" });
     });
     return {
       done: done,

@@ -27,6 +27,8 @@ async function warmRuntime(page, sourceText) {
 async function runExample(page, sourceText) {
   // A tutorial may repeat a short example inside a later full workflow.
   // Run the first documented occurrence so the locator remains unambiguous.
+  // The page marks blocks before it gives them their buttons.
+  await page.waitForSelector(".bl-run-btn", { state: "attached" });
   const block = page.locator("pre[data-runnable]").filter({ hasText: sourceText }).first();
   const marker = `rich-output-${++runMarker}`;
   await block.evaluate((pre, value) => {
