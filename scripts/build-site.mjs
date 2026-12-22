@@ -59,4 +59,15 @@ fs.rmSync(rendered, { recursive: true, force: true });
 if (left) process.exit(1);
 // What the search box looks in: every page, section and builtin just written.
 (await import("node:child_process")).execFileSync(process.execPath, [path.join(repo, "scripts", "build-search-index.mjs"), out], { stdio: "inherit" });
+// JavaScript beside the BioLang examples (scripts/javascript-tabs.mjs). After
+// the search index, which would otherwise find every example twice.
+const { addTabs, readData } = await import("./javascript-tabs.mjs");
+const examples = readData();
+for (const page of pages) {
+  if (page.route !== "index" && !page.route.startsWith("docs/")) continue;
+  const target = path.join(out, page.route + ".html");
+  const html = fs.readFileSync(target, "utf8");
+  const made = addTabs(html, examples);
+  if (made !== html) fs.writeFileSync(target, made);
+}
 console.log(`Rendered ${pages.length} pages into ${path.relative(process.cwd(), out) || "."}`);

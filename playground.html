@@ -277,6 +277,13 @@
     .pg-panel-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-shrink: 0; }
     .pg-timing { font-size: 13px; color: var(--pg-text-dim); margin-right: 4px; }
 
+    /* A run that takes a while: what it is doing, and for how long. */
+    .pg-progress { position: relative; overflow: hidden; flex-shrink: 0; padding: 8px 16px; font-size: 14px; color: var(--pg-text); border-bottom: 1px solid var(--pg-border); }
+    .pg-progress[hidden] { display: none; }
+    .pg-progress::after { content: ""; position: absolute; left: 0; bottom: 0; width: 30%; height: 2px; background: var(--pg-accent); animation: pg-progress 1.4s ease-in-out infinite alternate; }
+    @keyframes pg-progress { to { left: 70%; } }
+    @media (prefers-reduced-motion: reduce) { .pg-progress::after { animation: none; width: 100%; } }
+
     .pg-editor-wrap { flex: 1; position: relative; overflow: hidden; }
     #pg-editor {
       position: absolute;
@@ -643,6 +650,7 @@ println(f"\n3-mer counts: {kmers}")
             <button type="button" class="pg-btn pg-btn-sm" id="pg-clear" title="Clear the output">Clear</button>
           </div>
         </div>
+        <div class="pg-progress" id="pg-progress" hidden><span id="pg-progress-text"></span></div>
         <div class="pg-output-wrap" id="pg-output" role="region" aria-label="Output" tabindex="0"></div>
       </div>
     </div>
@@ -657,6 +665,7 @@ println(f"\n3-mer counts: {kmers}")
   <script src="js/biolang-highlight.js"></script>
   <script src="js/result-format.js"></script>
   <script src="js/bl-engine.js"></script>
+  <script src="js/javascript-runner.js"></script>
   <script src="js/playground-languages.js"></script>
   <script src="js/playground-examples.js"></script>
   <script src="js/wasm-playground.js"></script>

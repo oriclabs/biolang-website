@@ -1,0 +1,494 @@
+{
+ "written": "by scripts/build-playground-javascript.mjs from scripts/playground/javascript; do not edit",
+ "examples": [
+  {
+   "id": "playground/Hello DNA",
+   "group": "Basics",
+   "title": "Hello DNA",
+   "summary": "DNA sequence basics",
+   "code": {
+    "javascript": "// DNA sequence basics\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst seq = bl.dna(\"ATCGATCGATCG\");\nconsole.log(`Sequence: ${seq}`);\nconsole.log(`Length:   ${bl.seqLen(seq)} bp`);\nconsole.log(`GC:      ${(bl.gcContent(seq) * 100).toFixed(1)}%`);\n\n// A sequence knows whether it is DNA, RNA or protein.\nconst protein = bl.protein(\"MKAF\");\nconsole.log(`Protein: ${protein}`);\nconsole.log(`Protein length: ${protein.length} aa`);\n"
+   }
+  },
+  {
+   "id": "playground/Variables & Types",
+   "group": "Basics",
+   "title": "Variables & Types",
+   "summary": "Plain JavaScript values go straight into BioLang's methods.",
+   "code": {
+    "javascript": "// Plain JavaScript values go straight into BioLang's methods.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst name = \"BRCA1\";\nconst count = 42;\nconst ratio = 0.95;\nconst genes = [\"TP53\", \"EGFR\", \"BRCA1\"];\n\nconsole.log(`Gene: ${name}`);\nconsole.log(`Count: ${count}`);\nconsole.log(`Genes: ${genes.join(\", \")}`);\nconsole.log(`Length: ${genes.length}`);\n// What each one is called in BioLang.\nfor (const value of [name, count, ratio, genes, bl.dna(\"ACGT\")]) console.log(bl.type(value));\n"
+   }
+  },
+  {
+   "id": "playground/Pipes & Transforms",
+   "group": "Basics",
+   "title": "Pipes & Transforms",
+   "summary": "JavaScript chains array methods where BioLang uses |>.",
+   "code": {
+    "javascript": "// JavaScript chains array methods where BioLang uses |>.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst nums = [3, 1, 4, 1, 5, 9, 2, 6];\nconst result = nums\n  .filter((n) => n > 3)\n  .sort((a, b) => a - b)\n  .map((n) => n * 10);\n\nconsole.log(`Original: ${nums.join(\", \")}`);\nconsole.log(`Filtered, sorted, scaled: ${result.join(\", \")}`);\nconsole.log(`Sum: ${bl.sum(result)}`);\n"
+   }
+  },
+  {
+   "id": "playground/DNA Operations",
+   "group": "Bioinformatics",
+   "title": "DNA Operations",
+   "summary": "Complement, transcribe and translate.",
+   "code": {
+    "javascript": "// Complement, transcribe and translate.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst seq = bl.dna(\"ATCGATCGATCG\");\nconsole.log(`Sequence:    ${seq}`);\nconsole.log(`Complement:  ${bl.complement(seq)}`);\nconsole.log(`Rev-comp:    ${bl.reverseComplement(seq)}`);\nconsole.log(`Transcribed: ${bl.transcribe(seq)}`);\n\n// Translate a coding sequence\nconst coding = bl.dna(\"ATGAAAGCTTTTGACTGA\");\nconsole.log(`DNA:     ${coding}`);\nconsole.log(`Protein: ${bl.translate(coding)}`);\n"
+   }
+  },
+  {
+   "id": "playground/GC Content Analysis",
+   "group": "Bioinformatics",
+   "title": "GC Content Analysis",
+   "summary": "GC content of four sequences",
+   "code": {
+    "javascript": "// GC content of four sequences\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst sequences = [\"ATCGATCGATCGATCG\", \"GCGCGCGCATATATAT\", \"AAATTTAAATTTAAAT\", \"GCGCGCGCGCGCGCGC\"];\nconst gc = sequences.map((s) => bl.gcContent(bl.dna(s)) * 100);\n\nconsole.log(`GC% values: ${gc.map((v) => v.toFixed(1)).join(\", \")}`);\nconsole.log(`Mean GC%:   ${bl.mean(gc).toFixed(1)}`);\nconsole.log(`Min GC%:    ${bl.min(gc).toFixed(1)}`);\nconsole.log(`Max GC%:    ${bl.max(gc).toFixed(1)}`);\n"
+   }
+  },
+  {
+   "id": "playground/K-mer Counting",
+   "group": "Bioinformatics",
+   "title": "K-mer Counting",
+   "summary": "Count k-mers in a DNA sequence. The answer is a table.",
+   "code": {
+    "javascript": "// Count k-mers in a DNA sequence. The answer is a table.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst seq = bl.dna(\"ATCGATCGATCGATCG\");\nconsole.log(\"3-mer counts:\");\nbl.println(bl.kmerCount(seq, 3));\n\nconsole.log(\"2-mer counts:\");\nfor (const { kmer, count } of bl.kmerCount(seq, 2)) console.log(`${kmer} ${count}`);\n"
+   }
+  },
+  {
+   "id": "playground/Sequence Literals",
+   "group": "Bioinformatics",
+   "title": "Sequence Literals",
+   "summary": "DNA, RNA and protein each have their own kind of value.",
+   "code": {
+    "javascript": "// DNA, RNA and protein each have their own kind of value.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst dna = bl.dna(\"ATGAAAGCGTTCGAA\");\nconst rna = bl.rna(\"AUGAAAGCGUUCGAA\");\nconst protein = bl.protein(\"MKAFEPG\");\n\nconsole.log(`DNA:     ${dna} (${bl.seqLen(dna)} bp)`);\nconsole.log(`RNA:     ${rna} (${bl.seqLen(rna)} bases)`);\nconsole.log(`Protein: ${protein} (${protein.length} aa)`);\n\nconsole.log(`DNA type:     ${bl.type(dna)}`);\nconsole.log(`RNA type:     ${bl.type(rna)}`);\nconsole.log(`Protein type: ${bl.type(protein)}`);\n"
+   }
+  },
+  {
+   "id": "playground/ORF Finding",
+   "group": "Bioinformatics",
+   "title": "ORF Finding",
+   "summary": "Find open reading frames in a sequence",
+   "code": {
+    "javascript": "// Find open reading frames in a sequence\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst seq = bl.dna(\"AATGATGAAAGCTTTTGACTGAATCGATG\");\n// At least 15 bases long, stop codon included\nconst orfs = bl.findOrfs(seq, 15);\nconsole.log(`Sequence: ${seq}`);\nconsole.log(`Found ${orfs.length} ORFs:`);\nfor (const orf of orfs) console.log(`  ${orf.start}-${orf.end}, frame ${orf.frame}: ${orf.protein}`);\n\n// Codon usage analysis\nconst usage = bl.codonUsage(bl.dna(\"ATGAAAGCTTTTGACTGA\"));\nconsole.log(\"Codon usage:\");\nfor (const codon of Object.keys(usage).sort()) console.log(`${codon} ${usage[codon]}`);\n"
+   }
+  },
+  {
+   "id": "playground/Descriptive Stats",
+   "group": "Statistics",
+   "title": "Descriptive Stats",
+   "summary": "Sum up a list of measurements",
+   "code": {
+    "javascript": "// Sum up a list of measurements\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst data = [2.5, 3.1, 4.7, 5.2, 3.8, 6.1, 4.3, 5.5];\nconsole.log(`Mean:   ${bl.mean(data).toFixed(2)}`);\nconsole.log(`Median: ${bl.median(data)}`);\nconsole.log(`Stdev:  ${bl.stdev(data).toFixed(2)}`);\nconsole.log(`Min:    ${bl.min(data)}`);\nconsole.log(`Max:    ${bl.max(data)}`);\nconsole.log(`Sum:    ${bl.sum(data).toFixed(1)}`);\nconsole.log(`Sorted: ${bl.sort(data).join(\", \")}`);\n"
+   }
+  },
+  {
+   "id": "playground/Hypothesis Testing",
+   "group": "Statistics",
+   "title": "Hypothesis Testing",
+   "summary": "T-test: are tumor and normal different?",
+   "code": {
+    "javascript": "// T-test: are tumor and normal different?\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst normal = [5.2, 4.8, 5.1, 4.9, 5.3];\nconst tumor = [8.1, 7.9, 8.5, 7.6, 8.3];\nconst result = bl.ttest(normal, tumor);\nconsole.log(`t-statistic: ${result.statistic.toFixed(3)}`);\nconsole.log(`p-value:     ${result.p_value.toExponential(3)}`);\nconsole.log(`Significant: ${result.p_value < 0.05}`);\n\n// Correlation\nconst x = [1, 2, 3, 4, 5];\nconst y = [2.1, 4.0, 5.8, 8.1, 9.9];\nconsole.log(`Correlation: ${bl.cor(x, y).toFixed(4)}`);\n"
+   }
+  },
+  {
+   "id": "playground/Linear Regression",
+   "group": "Statistics",
+   "title": "Linear Regression",
+   "summary": "Fit a straight line",
+   "code": {
+    "javascript": "// Fit a straight line\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst x = [1, 2, 3, 4, 5, 6];\nconst y = [2.1, 3.9, 6.2, 7.8, 10.1, 12.3];\nconst model = bl.lm(x, y);\nconsole.log(`Slope:     ${model.slope.toFixed(3)}`);\nconsole.log(`Intercept: ${model.intercept.toFixed(3)}`);\nconsole.log(`R-squared: ${model.r_squared.toFixed(3)}`);\nconsole.log(`p-value:   ${model.p_value.toExponential(3)}`);\n"
+   }
+  },
+  {
+   "id": "playground/Records",
+   "group": "Data & Functions",
+   "title": "Records",
+   "summary": "A BioLang record is a plain JavaScript object, both ways.",
+   "code": {
+    "javascript": "// A BioLang record is a plain JavaScript object, both ways.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst gene = { name: \"BRCA1\", chrom: \"chr17\", start: 43044295, end: 43125483 };\nconsole.log(`Gene: ${gene.name}`);\nconsole.log(`Location: ${gene.chrom}:${gene.start}-${gene.end}`);\nconsole.log(`Length: ${gene.end - gene.start} bp`);\n// Several of them make a table.\nbl.println(bl.toTable([gene, { name: \"TP53\", chrom: \"chr17\", start: 7668421, end: 7687490 }]));\n"
+   }
+  },
+  {
+   "id": "playground/Functions & Closures",
+   "group": "Data & Functions",
+   "title": "Functions & Closures",
+   "summary": "Your own functions can use BioLang's methods.",
+   "code": {
+    "javascript": "// Your own functions can use BioLang's methods.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nfunction classifyGc(seq) {\n  const gc = bl.gcContent(seq) * 100;\n  return gc > 60 ? \"GC-rich\" : gc < 40 ? \"AT-rich\" : \"balanced\";\n}\n\nfor (const letters of [\"GCGCGCGCGC\", \"ATATATATAT\", \"ATCGATCGAT\"]) {\n  const seq = bl.dna(letters);\n  console.log(`${seq}: GC=${(bl.gcContent(seq) * 100).toFixed(1)}% -> ${classifyGc(seq)}`);\n}\n"
+   }
+  },
+  {
+   "id": "playground/Bar chart",
+   "group": "Plots: charts",
+   "title": "Bar chart",
+   "summary": "How many of each base? A bar chart always starts at zero.",
+   "code": {
+    "javascript": "// How many of each base? A bar chart always starts at zero.\n// A plot is SVG text: printed here, it is drawn.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst seq = bl.dna(\"ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTCTGAGTCAGGAAACATTTTCAGACCTATGGAAACTACTTCCTGAA\");\nconst n = bl.baseCounts(seq);\nconst counts = bl.table({ base: [\"A\", \"C\", \"G\", \"T\"], count: [n.A, n.C, n.G, n.T] });\nconsole.log(bl.plot(counts, { type: \"bar\", x: \"base\", y: \"count\", title: \"Bases in the start of TP53\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Line chart with two groups",
+   "group": "Plots: charts",
+   "title": "Line chart with two groups",
+   "summary": "One line for each column named in `y`.",
+   "code": {
+    "javascript": "// One line for each column named in `y`.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst growth = bl.table({\n  day: [1, 2, 3, 4, 5, 6],\n  control: [1.0, 1.3, 1.6, 1.8, 2.1, 2.3],\n  treated: [1.0, 1.7, 2.6, 3.4, 4.5, 5.2],\n});\nconsole.log(bl.plot(growth, { type: \"line\", theme: \"publication\", x: \"day\", y: [\"control\", \"treated\"], title: \"Cell growth\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Histogram",
+   "group": "Plots: charts",
+   "title": "Histogram",
+   "summary": "500 read lengths around 150, in 25 bins.",
+   "code": {
+    "javascript": "// 500 read lengths around 150, in 25 bins.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(1);\nconst lengths = bl.rnorm(500, 150, 12);\nconsole.log(`mean ${bl.mean(lengths).toFixed(1)}, median ${bl.median(lengths).toFixed(1)}`);\nconsole.log(bl.histogram(lengths, { bins: 25, title: \"Read lengths\", xlabel: \"Bases\", ylabel: \"Reads\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Scatter plot and its fitted line",
+   "group": "Plots: charts",
+   "title": "Scatter plot and its fitted line",
+   "summary": "Two genes measured in the same samples, then the line through them.",
+   "code": {
+    "javascript": "// Two genes measured in the same samples, then the line through them.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst a = [1.2, 2.3, 3.1, 4.8, 5.0, 6.7, 7.1, 8.4];\nconst b = [2.0, 2.9, 3.8, 5.1, 4.7, 7.2, 6.9, 9.1];\nconsole.log(bl.plot(bl.table({ a, b }), { type: \"scatter\", theme: \"publication\", x: \"a\", y: \"b\", title: \"Two genes that rise together\" }));\nconst fit = bl.linearFitData(a, b);\nconsole.log(`slope ${fit.slope.toFixed(2)}, intercept ${fit.intercept.toFixed(2)}`);\nconsole.log(bl.plot(fit.data, {\n  type: \"confidence\", theme: \"publication\", x: \"x\", y: \"fitted\",\n  ymin: \"confidence_lower\", ymax: \"confidence_upper\",\n  title: \"The line, and where it lies with 95% confidence\", xlabel: \"a\", ylabel: \"b\",\n}));\n"
+   }
+  },
+  {
+   "id": "playground/One plot, four themes",
+   "group": "Plots: charts",
+   "title": "One plot, four themes",
+   "summary": "The same histogram four ways. Nearly every plot takes a `theme` like this.",
+   "code": {
+    "javascript": "// The same histogram four ways. Nearly every plot takes a `theme` like this.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst quality = [28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37];\n// ggplot: as in R, and what histogram() uses by itself. classic: axes only.\n// publication: a pale grid. dark: for slides and dark pages.\nfor (const theme of [\"ggplot\", \"classic\", \"publication\", \"dark\"]) {\n  console.log(bl.histogram(quality, { bins: 6, theme, title: `Theme: ${theme}`, xlabel: \"Phred score\", ylabel: \"Reads\" }));\n}\n"
+   }
+  },
+  {
+   "id": "playground/Box plots of two groups",
+   "group": "Plots: statistics",
+   "title": "Box plots of two groups",
+   "summary": "Three genes in two conditions, drawn side by side.",
+   "code": {
+    "javascript": "// Three genes in two conditions, drawn side by side.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(42);\nconst rows = Array.from({ length: 36 }, (_, i) => i);\nconst gene = rows.map((i) => [\"TP53\", \"MYC\", \"EGFR\"][i % 3]);\nconst condition = rows.map((i) => (i < 18 ? \"control\" : \"treated\"));\nconst level = rows.map((i) => 5 + (i % 3) + (i < 18 ? 0 : 1.5) + bl.rnorm(1)[0]);\nconsole.log(bl.groupedBoxplotPlot(level, gene, condition, {\n  title: \"Expression by gene\", x_label: \"Gene\", y_label: \"log2 expression\",\n  legend_title: \"Condition\", palette: \"okabe_ito\",\n}));\n"
+   }
+  },
+  {
+   "id": "playground/Violins with every point",
+   "group": "Plots: statistics",
+   "title": "Violins with every point",
+   "summary": "A plot built from layers: violins first, then the points on top.",
+   "code": {
+    "javascript": "// A plot built from layers: violins first, then the points on top.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(7);\nconst doses = [\"control\", \"low dose\", \"high dose\"];\nconst rows = Array.from({ length: 90 }, (_, i) => ({ group: doses[i % 3], score: 12 + 1.5 * (i % 3) + bl.rnorm(1)[0] }));\nconsole.log(bl.layeredPlot(bl.toTable(rows), {\n  x: \"group\", y: \"score\", fill_by: \"group\", x_levels: doses,\n  layers: [{ geom: \"violin\" }, { geom: \"jitter\", alpha: 0.6 }], title: \"Score by dose\",\n}));\n"
+   }
+  },
+  {
+   "id": "playground/Is it normal? Before and after logs",
+   "group": "Plots: statistics",
+   "title": "Is it normal? Before and after logs",
+   "summary": "Most values are small and a few are large. Taking logs evens them out.",
+   "code": {
+    "javascript": "// Most values are small and a few are large. Taking logs evens them out.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(4);\nconst logs = bl.rnorm(400, 3, 0.8);\nconst values = logs.map((v) => 2 ** v);\nconsole.log(`Shapiro-Wilk p: ${bl.shapiroWilk(values).p_value.toExponential(2)} as measured, ${bl.shapiroWilk(logs).p_value.toFixed(2)} after log2`);\nconsole.log(bl.histogram(values, { bins: 30, title: \"As measured\", xlabel: \"Expression\", ylabel: \"Genes\" }));\nconsole.log(bl.histogram(logs, { bins: 30, title: \"After log2\", xlabel: \"log2 expression\", ylabel: \"Genes\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Four measurements at once",
+   "group": "Plots: statistics",
+   "title": "Four measurements at once",
+   "summary": "Every pair as a scatter plot, with each one's own shape on the diagonal.",
+   "code": {
+    "javascript": "// Every pair as a scatter plot, with each one's own shape on the diagonal.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(42);\nconst length = bl.rnorm(60, 10, 2);\nconst width = length.map((v) => v * 0.5 + bl.rnorm(1, 0, 0.6)[0]);\nconst mass = length.map((v) => v * v * 0.2 + bl.rnorm(1, 0, 3)[0]);\nconst gc = bl.rnorm(60, 45, 4);\nconsole.log(bl.scatterplotMatrix(bl.table({ length, width, mass, gc })));\n"
+   }
+  },
+  {
+   "id": "playground/Survival curve",
+   "group": "Plots: statistics",
+   "title": "Survival curve",
+   "summary": "The share of patients still alive over time. A tick marks a patient who left the study.",
+   "code": {
+    "javascript": "// The share of patients still alive over time. A tick marks a patient who left the study.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst patients = bl.table({\n  months: [8.4, 27.7, 9.9, 2.9, 13.9, 1.4, 1.3, 11.6, 46.7, 14.9, 2.4, 10.5, 3.0, 19.0, 18.0, 15.9, 47.8, 36.9, 9.8, 25.2],\n  died: [1, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0],\n});\nconsole.log(bl.kaplanMeier(patients, { time: \"months\", event: \"died\", title: \"Overall survival\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Forest plot",
+   "group": "Plots: statistics",
+   "title": "Forest plot",
+   "summary": "Odds ratios of four studies. An interval that crosses 1 shows no clear effect.",
+   "code": {
+    "javascript": "// Odds ratios of four studies. An interval that crosses 1 shows no clear effect.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst studies = bl.table({\n  study: [\"Study A\", \"Study B\", \"Study C\", \"Study D\"],\n  or: [1.4, 0.9, 1.8, 1.2], lo: [1.05, 0.6, 1.2, 0.95], hi: [1.9, 1.3, 2.6, 1.5],\n  n: [400, 150, 90, 820],\n});\nconsole.log(bl.forestPlot(studies, {\n  label: \"study\", estimate: \"or\", lower: \"lo\", upper: \"hi\", weight: \"n\",\n  scale: \"log\", title: \"Odds ratios, sized by number of patients\",\n}));\n"
+   }
+  },
+  {
+   "id": "playground/Mosaic plot",
+   "group": "Plots: statistics",
+   "title": "Mosaic plot",
+   "summary": "A table of counts as areas, coloured where a count is far from expected.",
+   "code": {
+    "javascript": "// A table of counts as areas, coloured where a count is far from expected.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst counts = bl.table({ genotype: [\"AA\", \"Aa\", \"aa\"], mild: [40, 25, 5], moderate: [20, 30, 15], severe: [5, 15, 25] });\nconsole.log(bl.mosaicPlot(counts, { shade: true, title: \"Genotype and severity\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Volcano and MA plots",
+   "group": "Plots: expression and cells",
+   "title": "Volcano and MA plots",
+   "summary": "2,000 made-up genes, 100 of them changed on purpose.",
+   "code": {
+    "javascript": "// 2,000 made-up genes, 100 of them changed on purpose.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(11);\nconst noise = bl.rnorm(2000);\nconst spread = bl.runif(2000);\nconst genes = noise.map((z, i) => {\n  const shift = i < 60 ? 2.2 : i < 100 ? -2.2 : 0;\n  const error = 0.35 + spread[i] * 0.35; // some genes are noisier\n  const log2fc = shift + z * error;\n  return {\n    gene: `gene${i + 1}`, baseMean: 2 ** (4 + ((i * 37) % 100) / 10), log2fc,\n    pvalue: 2 * (1 - bl.pnorm(Math.abs(log2fc) / error)),\n  };\n});\nconst hits = genes.filter((g) => g.pvalue < 0.001 && Math.abs(g.log2fc) > 1);\nconsole.log(`${hits.length} genes pass both cut-offs`);\nconst de = bl.toTable(genes);\nconsole.log(bl.volcano(de, { title: \"Volcano plot\" }));\nconsole.log(bl.maPlot(de, { title: \"MA plot\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Clustered heatmap",
+   "group": "Plots: expression and cells",
+   "title": "Clustered heatmap",
+   "summary": "Genes and samples put in order of likeness, with the trees drawn.",
+   "code": {
+    "javascript": "// Genes and samples put in order of likeness, with the trees drawn.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst expr = bl.table({\n  gene: [\"TP53\", \"MYC\", \"EGFR\", \"BRCA1\", \"KRAS\", \"CDK1\", \"CCNB1\", \"MKI67\"],\n  ctrl_1: [8.00, 6.52, 9.48, 5.06, 3.82, 9.80, 5.42, 9.43],\n  ctrl_2: [8.34, 7.35, 8.94, 4.66, 4.05, 9.65, 5.12, 9.58],\n  ctrl_3: [8.16, 6.20, 9.06, 4.89, 4.07, 9.37, 5.15, 9.28],\n  treat_1: [10.67, 5.05, 8.28, 6.91, 2.55, 8.93, 7.55, 7.27],\n  treat_2: [11.11, 5.09, 9.43, 6.89, 2.95, 9.67, 8.00, 7.17],\n  treat_3: [10.26, 4.56, 8.72, 7.05, 2.51, 8.67, 7.78, 7.25],\n});\nconsole.log(bl.clusteredHeatmap(expr, { order: \"hierarchical\", theme: \"publication\", title: \"Control and treated\" }));\n"
+   }
+  },
+  {
+   "id": "playground/PCA of samples",
+   "group": "Plots: expression and cells",
+   "title": "PCA of samples",
+   "summary": "Do samples of one group sit together?",
+   "code": {
+    "javascript": "// Do samples of one group sit together?\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst samples = bl.table({\n  sample: [\"control_1\", \"control_2\", \"control_3\", \"drug_a_1\", \"drug_a_2\", \"drug_a_3\", \"drug_b_1\", \"drug_b_2\", \"drug_b_3\"],\n  group: [\"control\", \"control\", \"control\", \"drug_a\", \"drug_a\", \"drug_a\", \"drug_b\", \"drug_b\", \"drug_b\"],\n  g1: [5.84, 4.95, 5.79, 7.37, 6.07, 6.96, 9.04, 9.56, 9.65],\n  g2: [5.53, 5.29, 6.24, 6.85, 7.77, 7.19, 8.40, 8.75, 8.60],\n  g3: [4.96, 4.53, 4.75, 7.98, 8.21, 6.55, 9.54, 8.75, 9.30],\n  g4: [5.56, 5.53, 4.44, 3.57, 4.13, 2.78, 1.46, 1.78, 2.55],\n  g5: [4.32, 5.43, 4.91, 3.50, 3.54, 4.45, 2.07, 2.47, 1.91],\n});\nconsole.log(bl.pcaPlot(samples, { color: \"group\", labels: true, title: \"PCA of nine samples\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Cell map (UMAP) and markers",
+   "group": "Plots: expression and cells",
+   "title": "Cell map (UMAP) and markers",
+   "summary": "Cells by type, then coloured by how strongly they express a B cell marker.",
+   "code": {
+    "javascript": "// Cells by type, then coloured by how strongly they express a B cell marker.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(3);\nconst types = [\"T cell\", \"B cell\", \"Monocyte\"];\nconst centre = [[1.7, 6.0], [7.2, 6.5], [4.7, 1.5]];\nconst cells = bl.toTable(Array.from({ length: 240 }, (_, i) => {\n  const k = i % 3;\n  return {\n    cell: `cell${i}`, cluster: types[k],\n    UMAP1: centre[k][0] + bl.rnorm(1, 0, 0.6)[0], UMAP2: centre[k][1] + bl.rnorm(1, 0, 0.7)[0],\n    MS4A1: Math.max(0, (k === 1 ? 3 : 0.3) + bl.rnorm(1, 0, 0.6)[0]),\n  };\n}));\nconsole.log(bl.umapPlot(cells, { color: \"cluster\", palette: \"okabe_ito\", title: \"Cell types\" }));\nconsole.log(bl.umapPlot(cells, { feature: \"MS4A1\", title: \"MS4A1\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Marker dot plot",
+   "group": "Plots: expression and cells",
+   "title": "Marker dot plot",
+   "summary": "Dot size: the share of cells with the gene. Colour: how much of it.",
+   "code": {
+    "javascript": "// Dot size: the share of cells with the gene. Colour: how much of it.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst m = bl.matrix([[3, 0, 0, 1], [2, 0, 1, 0], [4, 1, 0, 0], [0, 3, 0, 1], [0, 4, 1, 0], [1, 2, 0, 0], [0, 0, 3, 2], [0, 1, 4, 3], [0, 0, 2, 4]]);\nconst clusters = [\"T\", \"T\", \"T\", \"B\", \"B\", \"B\", \"Mono\", \"Mono\", \"Mono\"];\nconsole.log(bl.dotPlot(m, clusters, { genes: [\"CD3E\", \"MS4A1\", \"LYZ\", \"CD14\"], height: 270, title: \"Markers\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Gene set enrichment (GSEA) plot",
+   "group": "Plots: expression and cells",
+   "title": "Gene set enrichment (GSEA) plot",
+   "summary": "Do the genes of a set gather at one end of a ranked list?",
+   "code": {
+    "javascript": "// Do the genes of a set gather at one end of a ranked list?\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst ranked = bl.table({\n  gene: [\"g01\", \"g02\", \"g03\", \"g04\", \"g05\", \"g06\", \"g07\", \"g08\", \"g09\", \"g10\", \"g11\", \"g12\", \"g13\", \"g14\", \"g15\", \"g16\"],\n  score: [3.1, 2.8, 2.4, 2.0, 1.6, 1.1, 0.7, 0.3, -0.2, -0.5, -0.9, -1.3, -1.8, -2.2, -2.7, -3.2],\n});\nconsole.log(bl.gseaPlot(ranked, [\"g01\", \"g02\", \"g04\", \"g07\", \"g12\"], { title: \"A set near the top\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Manhattan and Q-Q plots",
+   "group": "Plots: genomes and variants",
+   "title": "Manhattan and Q-Q plots",
+   "summary": "3,000 made-up variants with one real signal on chromosome 4.",
+   "code": {
+    "javascript": "// 3,000 made-up variants with one real signal on chromosome 4.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nbl.setSeed(5);\nconst variants = bl.runif(3000).map((p, i) => {\n  const near = Math.abs(i - 1750);\n  return {\n    snp: `rs${i + 1}`, chrom: `chr${Math.floor(i / 500) + 1}`, pos: (i % 500) * 300000 + 1,\n    pvalue: near < 8 ? 10 ** (near - 11) : p,\n  };\n});\nconsole.log(bl.manhattan(bl.toTable(variants), { title: \"Manhattan plot\" }));\nconsole.log(bl.qqPlot(variants.map((v) => v.pvalue), { envelope: true, title: \"Q-Q plot\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Mutations along a protein",
+   "group": "Plots: genomes and variants",
+   "title": "Mutations along a protein",
+   "summary": "Known TP53 hotspots. The counts are made up.",
+   "code": {
+    "javascript": "// Known TP53 hotspots. The counts are made up.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst muts = bl.table({\n  position: [175, 220, 245, 248, 273, 282], count: [12, 3, 5, 8, 9, 5],\n  label: [\"R175H\", \"Y220C\", \"G245S\", \"R248Q\", \"R273H\", \"R282W\"],\n});\nconsole.log(bl.lollipop(muts, { length: 393, title: \"TP53\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Oncoprint",
+   "group": "Plots: genomes and variants",
+   "title": "Oncoprint",
+   "summary": "Which patients carry a mutation in which gene?",
+   "code": {
+    "javascript": "// Which patients carry a mutation in which gene?\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst muts = bl.table({\n  gene: [\"TP53\", \"TP53\", \"TP53\", \"KRAS\", \"KRAS\", \"EGFR\", \"PIK3CA\"],\n  sample: [\"S1\", \"S2\", \"S4\", \"S1\", \"S3\", \"S2\", \"S4\"],\n  type: [\"missense\", \"nonsense\", \"missense\", \"missense\", \"missense\", \"frameshift\", \"splice\"],\n});\nconsole.log(bl.oncoprint(muts));\n"
+   }
+  },
+  {
+   "id": "playground/Read depth and genes",
+   "group": "Plots: genomes and variants",
+   "title": "Read depth and genes",
+   "summary": "Depth along a region, then the genes in it.",
+   "code": {
+    "javascript": "// Depth along a region, then the genes in it.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst depth = bl.toTable(Array.from({ length: 100 }, (_, i) => ({\n  chrom: \"chr1\", pos: 1000 + i * 110, coverage: 20 + 15 * Math.sin(i / 8) + (i > 55 && i < 70 ? 25 : 0),\n})));\nconst genes = bl.table({\n  chrom: [\"chr1\", \"chr1\", \"chr1\", \"chr1\"], start: [1000, 4000, 4500, 9000], end: [3000, 6000, 8000, 12000],\n  name: [\"GENE1\", \"GENE2\", \"GENE3\", \"GENE4\"], strand: [\"+\", \"-\", \"+\", \"-\"],\n});\nconsole.log(bl.coverageTrack(depth, { chromosome: \"chr1\", title: \"Read depth\" }));\nconsole.log(bl.genomeTrack(genes, { title: \"Genes\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Copy number",
+   "group": "Plots: genomes and variants",
+   "title": "Copy number",
+   "summary": "Gains above 0.2 and losses below -0.2 are coloured.",
+   "code": {
+    "javascript": "// Gains above 0.2 and losses below -0.2 are coloured.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst segments = bl.table({\n  chrom: [\"chr1\", \"chr1\", \"chr2\", \"chr2\", \"chr3\", \"chr3\"],\n  start: [1, 120000000, 1, 90000000, 1, 100000000],\n  end: [120000000, 248956422, 90000000, 242193529, 100000000, 198295559],\n  log2ratio: [0.45, 0.02, -0.6, 0.1, 0.0, 0.8],\n});\nconsole.log(bl.cnvPlot(segments, { title: \"Copy number\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Circos plot",
+   "group": "Plots: genomes and variants",
+   "title": "Circos plot",
+   "summary": "Chromosomes in a circle, with two rearrangements as ribbons.",
+   "code": {
+    "javascript": "// Chromosomes in a circle, with two rearrangements as ribbons.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst genome = {\n  segments: bl.table({ chrom: [\"chr1\", \"chr2\", \"chr3\"], end: [248956422, 242193529, 198295559] }),\n  links: bl.table({\n    source_chrom: [\"chr1\", \"chr2\"], source_start: [10000000, 50000000], source_end: [15000000, 56000000],\n    target_chrom: [\"chr3\", \"chr1\"], target_start: [90000000, 150000000], target_end: [96000000, 158000000],\n  }),\n};\nconsole.log(bl.circos(genome, { title: \"Two rearrangements\" }));\n"
+   }
+  },
+  {
+   "id": "playground/Overlaps: Venn and UpSet",
+   "group": "Plots: genomes and variants",
+   "title": "Overlaps: Venn and UpSet",
+   "summary": "The same gene lists both ways. UpSet stays readable with many lists.",
+   "code": {
+    "javascript": "// The same gene lists both ways. UpSet stays readable with many lists.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst sets = {\n  ChIP: [\"g1\", \"g2\", \"g3\", \"g4\", \"g5\", \"g6\"],\n  RNA: [\"g2\", \"g3\", \"g7\", \"g8\"],\n  ATAC: [\"g1\", \"g2\", \"g3\", \"g8\", \"g9\"],\n};\nconsole.log(bl.venn(sets, { title: \"Venn diagram\" }));\nconsole.log(bl.upsetPlot(sets, { title: \"UpSet plot\" }));\n"
+   }
+  },
+  {
+   "id": "playground/What does a steroid do to 14,981 genes?",
+   "group": "Plots: from Learn lessons",
+   "title": "What does a steroid do to 14,981 genes?",
+   "summary": "Real data, read from GitHub: airway cells with and without a steroid.",
+   "code": {
+    "javascript": "// Real data, read from GitHub: airway cells with and without a steroid.\n// The lesson explains each step: https://learn.biolang.dev/tutorials/visualization/\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst data = \"https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/\";\nconst results = bl.readCsv(data + \"steroid_results.csv\");\nconst certain = bl.filter(results, (r) => r.padj < 0.05);\nconsole.log(`${bl.nrow(results)} genes, ${bl.nrow(certain)} changed`);\nconsole.log(bl.histogram(bl.col(results, \"log2fc\"), { bins: 20, bin_rule: \"span\", title: \"Most genes hardly change\" }));\nconsole.log(bl.volcano(results, { p: \"padj\", title: \"With the steroid, against without\" }));\n"
+   }
+  },
+  {
+   "id": "playground/The top 20 genes as a heatmap",
+   "group": "Plots: from Learn lessons",
+   "title": "The top 20 genes as a heatmap",
+   "summary": "Real data. Each row is one gene, scaled to its own mean.",
+   "code": {
+    "javascript": "// Real data. Each row is one gene, scaled to its own mean.\n// The lesson explains each step: https://learn.biolang.dev/tutorials/visualization/\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst data = \"https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/\";\nconst levels = bl.readCsv(data + \"steroid_levels.csv\");\nconst samples = levels.columns.filter((c) => c !== \"gene\");\nconst scores = levels.toRows().map((r) => bl.normalize(samples.map((s) => r[s]), \"zscore\"));\nconsole.log(bl.heatmap(scores, { row_labels: levels.column(\"gene\"), col_labels: samples, title: \"The top 20 genes\" }));\n\n// One gene up close\nconst per1 = levels.toRows().find((r) => r.gene === \"PER1\");\nconst one = bl.table({ group: samples.map((s) => s.split(\"_\")[0]), level: samples.map((s) => per1[s]) });\nconsole.log(bl.layeredPlot(one, {\n  x: \"group\", y: \"level\", x_levels: [\"untreated\", \"treated\"], title: \"PER1\",\n  layers: [{ geom: \"boxplot\" }, { geom: \"point\" }],\n}));\n"
+   }
+  },
+  {
+   "id": "playground/From read counts to changed genes",
+   "group": "Plots: from Learn lessons",
+   "title": "From read counts to changed genes",
+   "summary": "Real data: 8 samples from 4 donors. This takes some seconds.",
+   "code": {
+    "javascript": "// Real data: 8 samples from 4 donors. This takes some seconds.\n// The lesson explains each step: https://learn.biolang.dev/tutorials/rnaseq-de/\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst data = \"https://raw.githubusercontent.com/oriclabs/biolang-samples/8854498818fe6c798ff0ca5b6f582634db53b953/data/\";\nconst samples = bl.readTsv(data + \"airway_samples.tsv\");\nconst names = samples.column(\"sample\");\nconst counts = bl.filterLowCounts(bl.readTsv(data + \"airway_counts.tsv\"), 10, 4);\nconst factors = bl.sizeFactors(counts);\nconst depth = bl.mean(names.map((s) => bl.sum(bl.col(counts, s))));\n// log2 counts per million, sample by sample\nconst columns = { gene: bl.col(counts, \"gene\") };\nnames.forEach((name, i) => {\n  const total = factors[i] * depth;\n  columns[name] = Array.from(bl.col(counts, name), (n) => Math.log2(n / total * 1000000 + 1));\n});\n\n// The donor matters as well as the steroid, so both are in the model\nconst design = bl.modelMatrix(samples, \"~ cell + dex\", { rows: \"sample\", reference: { dex: \"untrt\" } });\nconst { results } = bl.geneLmTest(bl.geneLmFit(bl.table(columns), design), \"dextrt\");\nconst changed = bl.filter(results, (r) => r.padj < 0.05);\nconsole.log(`tested ${bl.nrow(results)} genes, ${bl.nrow(changed)} changed`);\nconsole.log(bl.volcano(results, { p: \"padj\", title: \"With the steroid, against without\" }));\n"
+   }
+  },
+  {
+   "id": "playground/A gene in NCBI and Ensembl",
+   "group": "Databases: live answers",
+   "title": "A gene in NCBI and Ensembl",
+   "summary": "Asks the databases now, from your browser. No key is needed.",
+   "code": {
+    "javascript": "// Asks the databases now, from your browser. No key is needed.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst gene = bl.ncbiGene(\"BRCA1\");\nconsole.log(`${gene.symbol}: ${gene.description}`);\nconsole.log(gene.summary);\n\nconst place = bl.ensemblSymbol(\"homo_sapiens\", \"BRCA1\");\nconsole.log(`chr${place.chromosome}:${place.start}-${place.end} (${place.id})`);\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/A protein in UniProt",
+   "group": "Databases: live answers",
+   "title": "A protein in UniProt",
+   "summary": "TP53's entry, and where the protein's domains lie.",
+   "code": {
+    "javascript": "// TP53's entry, and where the protein's domains lie.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst p = bl.uniprotEntry(\"P04637\");\nconsole.log(`${p.name}, ${p.sequence_length} amino acids`);\nconsole.log(p.function);\n\nconst features = [...bl.uniprotFeatures(\"P04637\")]\n  .filter((f) => f.type === \"Region\" || f.type === \"DNA binding\")\n  .map(({ type, location, description }) => ({ type, location, description }));\nbl.println(bl.toTable(features));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Where is a gene active? (GTEx)",
+   "group": "Databases: live answers",
+   "title": "Where is a gene active? (GTEx)",
+   "summary": "The six tissues with the most albumin RNA.",
+   "code": {
+    "javascript": "// The six tissues with the most albumin RNA.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst top = [...bl.gtexTopTissues(\"ALB\", 6)];\nfor (const t of top) console.log(`${t.tissue_id} ${t.median}`);\nconst bars = bl.table({\n  tissue: top.map((t) => t.tissue_id.replaceAll(\"_\", \" \")),\n  tpm: top.map((t) => Math.log10(t.median + 1)),\n});\nconsole.log(bl.plot(bars, { type: \"bar\", x: \"tissue\", y: \"tpm\", title: \"ALB, log10(TPM + 1)\", width: 900 }));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Who works with TP53? (STRING)",
+   "group": "Databases: live answers",
+   "title": "Who works with TP53? (STRING)",
+   "summary": "Partners of TP53, with a score from 0 to 1 for each link.",
+   "code": {
+    "javascript": "// Partners of TP53, with a score from 0 to 1 for each link.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst proteins = [\"TP53\", \"MDM2\", \"CDKN1A\", \"BAX\", \"ATM\", \"CHEK2\"];\nbl.println(bl.arrange(bl.toTable(bl.stringNetwork(proteins, 9606)), \"-score\"));\n\nconsole.log(\"What they have in common:\");\nconst terms = [...bl.stringEnrichment(proteins, 9606)]\n  .filter((t) => t.category === \"KEGG\")\n  .sort((a, b) => a.fdr - b.fdr)\n  .slice(0, 8)\n  .map(({ description, gene_count, fdr }) => ({ description, gene_count, fdr }));\nbl.println(bl.toTable(terms));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Rare variants in a gene (gnomAD)",
+   "group": "Databases: live answers",
+   "title": "Rare variants in a gene (gnomAD)",
+   "summary": "Every known PCSK9 variant, by how common it is.",
+   "code": {
+    "javascript": "// Every known PCSK9 variant, by how common it is.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst variants = [...bl.gnomadGene(\"PCSK9\").variants];\nconst seen = variants.filter((v) => v.af > 0);\nconsole.log(`${variants.length} variants, ${seen.length} with a frequency`);\nconsole.log(`${seen.filter((v) => v.af < 0.001).length} are rarer than 1 in 1,000`);\nconsole.log(bl.histogram(seen.map((v) => Math.log10(v.af)), {\n  bins: 30, title: \"PCSK9 variants in gnomAD\", xlabel: \"log10 allele frequency\", ylabel: \"Variants\",\n}));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/What does a variant do? (Ensembl VEP)",
+   "group": "Databases: live answers",
+   "title": "What does a variant do? (Ensembl VEP)",
+   "summary": "The effect of one TP53 change on the protein, and its place in the older genome build.",
+   "code": {
+    "javascript": "// The effect of one TP53 change on the protein, and its place in the older genome build.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst effect = bl.ensemblVep(\"ENST00000269305.9:c.817C>T\")[0];\nconsole.log(`Most severe: ${effect.most_severe_consequence}`);\nbl.println(bl.head(bl.toTable(effect.transcript_consequences), 5));\n\nconst old = bl.liftover(\"17\", 7673803, 7673803, \"GRCh38\", \"GRCh37\");\nconsole.log(`GRCh38 17:${old.input_start} is GRCh37 ${old.mapped_chrom}:${old.mapped_start}`);\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Disease variants (ClinVar)",
+   "group": "Databases: live answers",
+   "title": "Disease variants (ClinVar)",
+   "summary": "Up to ten pathogenic variants in the LDL receptor gene.",
+   "code": {
+    "javascript": "// Up to ten pathogenic variants in the LDL receptor gene.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst found = bl.toTable(bl.clinvarPathogenic(\"LDLR\", 10));\nbl.println(bl.select(found, \"variation_name\", \"clinical_significance\", \"review_status\"));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Mutations in a cancer study (cBioPortal)",
+   "group": "Databases: live answers",
+   "title": "Mutations in a cancer study (cBioPortal)",
+   "summary": "TP53 mutations in the TCGA breast cancer study, drawn along the protein.",
+   "code": {
+    "javascript": "// TP53 mutations in the TCGA breast cancer study, drawn along the protein.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst muts = [...bl.cbioMutations(\"brca_tcga_pan_can_atlas_2018\", \"TP53\")];\nconsole.log(`${muts.length} mutations`);\nconst missense = bl.toTable(muts.filter((m) => m.mutation_type === \"Missense_Mutation\"));\nconst spots = [...bl.countBy(missense, \"protein_change\")].map(({ key, count }) => ({\n  position: Number(key.match(/\\d+/)[0]), count,\n  label: count >= 6 ? key.replace(\"p.\", \"\") : \"\",\n}));\nconsole.log(bl.lollipop(bl.toTable(spots), { length: 393, max_labels: 200, title: \"TP53 in breast cancer\" }));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/A protein structure (PDB)",
+   "group": "Databases: live answers",
+   "title": "A protein structure (PDB)",
+   "summary": "Hemoglobin: the entry and its chains.",
+   "code": {
+    "javascript": "// Hemoglobin: the entry and its chains.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst entry = bl.pdbEntry(\"4HHB\");\nconsole.log(entry.title);\nconsole.log(`${entry.method}, ${entry.resolution} angstroms`);\nbl.println(bl.select(bl.toTable(bl.pdbChains(\"4HHB\")), \"description\", \"chains\", \"polymer_type\"));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Drugs and diseases for a target (Open Targets)",
+   "group": "Databases: live answers",
+   "title": "Drugs and diseases for a target (Open Targets)",
+   "summary": "EGFR's strongest disease links, and how many drugs act on it.",
+   "code": {
+    "javascript": "// EGFR's strongest disease links, and how many drugs act on it.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst egfr = \"ENSG00000146648\";\nconst drugs = [...bl.otDrugs(egfr)];\nconsole.log(`${new Set(drugs.map((d) => d.name)).size} drugs in ${drugs.length} drug and disease pairs`);\nconst links = [...bl.otAssociations(egfr, 8)];\nconst score = links.map((l) => l.score);\nconsole.log(bl.forestPlot(\n  bl.table({ label: links.map((l) => l.disease_name), estimate: score, lower: score, upper: score }),\n  { title: \"EGFR: association score\", reference: 0 },\n));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Papers and citations (PubMed)",
+   "group": "Databases: live answers",
+   "title": "Papers and citations (PubMed)",
+   "summary": "Find papers, read an abstract, make a reference.",
+   "code": {
+    "javascript": "// Find papers, read an abstract, make a reference.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst found = bl.pubmedSearch(\"BRCA1 PARP inhibitor\", 5);\nconsole.log(`${found.count} papers. The first five: ${found.ids.join(\", \")}`);\nconsole.log(bl.pubmedAbstract(found.ids[0]));\nconsole.log(bl.cite(\"10.1038/nature12373\", \"vancouver\"));\n"
+   },
+   "network": true
+  },
+  {
+   "id": "playground/Fetch a sequence and analyse it",
+   "group": "Databases: live answers",
+   "title": "Fetch a sequence and analyse it",
+   "summary": "TP53's messenger RNA from NCBI: its bases, and a plot of GC along it.",
+   "code": {
+    "javascript": "// TP53's messenger RNA from NCBI: its bases, and a plot of GC along it.\nimport { BioLang } from \"biolang\";\n\nconst bl = await BioLang.create();\n\nconst [title, ...lines] = bl.ncbiFetch(\"NM_000546\", \"nucleotide\").split(\"\\n\");\nconsole.log(title);\nconst seq = lines.join(\"\");\nconsole.log(`${seq.length} bases, GC ${(bl.gcContent(bl.dna(seq)) * 100).toFixed(1)}%`);\nconst windows = [];\nfor (let start = 0; start + 200 < seq.length - 49; start += 50) {\n  windows.push({ start, gc: bl.gcContent(bl.dna(seq.slice(start, start + 200))) * 100 });\n}\nconsole.log(bl.plot(bl.toTable(windows), { type: \"line\", x: \"start\", y: \"gc\", title: \"GC% along TP53's mRNA, 200 bases at a time\" }));\n"
+   },
+   "network": true
+  }
+ ]
+}

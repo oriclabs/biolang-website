@@ -113,8 +113,10 @@
     }
     re = /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\b/g;
     while ((m = re.exec(code))) local[m[1]] = true;
+    // The bar of a pipe, |>, opens no parameters.
+    var bars = code.replace(/\|>/g, '  ');
     re = /\|([^|\n]*)\|/g;
-    while ((m = re.exec(code))) {
+    while ((m = re.exec(bars))) {
       m[1].split(",").forEach(function (p) {
         var n = p.trim();
         if (/^[A-Za-z_][A-Za-z0-9_]*$/.test(n)) local[n] = true;
@@ -158,6 +160,9 @@
     var match;
     while ((match = re.exec(code))) {
       var rest = code.slice(re.lastIndex);
+      // A page may read public files on GitHub, by address or by one made of parts.
+      if (/^"https:\/\/raw\.githubusercontent\.com\//.test(rest)) continue;
+      if (/^f"\{\w+\}\//.test(rest) && /=\s*"https:\/\/raw\.githubusercontent\.com/.test(code)) continue;
       var literal = rest.match(/^"([^"]+)"/);
       if (!literal) return true;
       var normalized = literal[1].replace(/\\/g, "/").replace(/^data\//, "");
@@ -366,8 +371,37 @@
     return '<div class="bl-svg-output">' + safe + '</div>';
   }
 
+  // A wide table: a fade at the right while there is more to see, and the arrow
+  // keys once it has the focus.
+  function scrollsSideways(frame, table) {
+    frame.style.overflowX = table ? 'auto' : '';
+    var update = function () {
+      var room = frame.scrollWidth - frame.clientWidth;
+      var wide = table && room > 1;
+      frame.classList.toggle('bl-more-right', wide && frame.scrollLeft < room - 1);
+      if (wide) {
+        frame.tabIndex = 0;
+        frame.setAttribute('role', 'region');
+        frame.setAttribute('aria-label', 'Result, scrolls sideways');
+      } else {
+        ['tabindex', 'role', 'aria-label'].forEach(function (name) { frame.removeAttribute(name); });
+      }
+    };
+    frame.scrollLeft = 0;
+    if (!frame.blSideways) {
+      frame.addEventListener('scroll', function () { frame.blSideways(); }, { passive: true });
+      window.addEventListener('resize', function () { frame.blSideways(); });
+    }
+    frame.blSideways = update;
+    update();
+  }
+
   function prepareVisualOutput(resultEl) {
+    // A printed table keeps its lines, and scrolls sideways when it is wide.
+    var table = /^\s*-+\+-[-+]*\s*$/m.test(resultEl.textContent);
+    resultEl.style.whiteSpace = table ? 'pre' : 'pre-wrap';
     var frame = resultEl.closest('pre');
+    if (frame) scrollsSideways(frame, table);
     var containers = Array.prototype.slice.call(resultEl.querySelectorAll('.bl-svg-output'));
     resultEl.classList.toggle('bl-result-visuals', containers.length > 0);
     resultEl.classList.toggle('bl-visual-gallery', containers.length > 1);
@@ -407,6 +441,8 @@
     "biocontainers_versions", "galaxy_search", "galaxy_popular", "galaxy_categories",
     "galaxy_tool", "nfcore_list", "nfcore_search", "nfcore_info", "nfcore_releases",
     "nfcore_params",
+    // Lookups by one name
+    "clinvar_lookup", "gnomad_freq", "fetch_sra", "blast_remote", "cite", "liftover",
     // Plain HTTP
     "fetch", "http_get", "http_post",
   ];
@@ -429,6 +465,8 @@
   // responsive while the request is out) or "cli".
   function whereToRun(pre) {
     if (isCLIRequired(pre)) return 'cli';
+    // One short question that the page says it asks: it runs where it is.
+    if (pre.closest('[data-live]')) return 'page';
     var code = pre.querySelector('code');
     var text = blStripComments(code ? code.textContent : '');
     var stripped = blStripNonCode(text);
@@ -472,6 +510,26 @@
       + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
 
+  // What a page cannot do, whichever language asks: BioLang's block says
+  // "CLI Only" and the JavaScript beside it "Node.js Only".
+  var BL_WRITES = [
+    "write_csv", "write_tsv", "write_json", "write_text", "write_lines", "write_fasta", "write_fastq",
+    "write_vcf", "write_bed", "write_gff", "write_genbank", "write_html",
+  ];
+  // Files a page cannot fetch as text.
+  var BL_BINARY_READS = [
+    "read_sam", "read_bam", "read_excel", "excel_sheets", "read_sav", "read_dta", "read_sas", "read_h5ad", "read_10x",
+  ];
+  // They open or write a path, need a clock or a process, or a model's key.
+  var BL_LOCAL_CALLS = [
+    "open", "save", "write_file", "mkdir", "save_plot", "save_svg", "save_png",
+    "checkpoint", "resume_checkpoint", "write_excel", "bench", "exit", "chat", "chat_code", "llm", "ask_llm",
+  ];
+  var BL_OPENS_PATH = ["trim_quality", "read_stats", "filter_reads"];
+  var BL_ANY_NAME_RE = new RegExp('\\b(' + BL_WRITES.concat(BL_BINARY_READS).join('|') + ')\\b');
+  var BL_LOCAL_CALL_RE = new RegExp('\\b(' + BL_LOCAL_CALLS.join('|') + ')\\s*\\(');
+  var BL_OPENS_PATH_RE = new RegExp('\\b(' + BL_OPENS_PATH.join('|') + ')\\s*\\(\\s*["\']');
+
   function isCLIRequired(pre) {
     // Check if the preceding element is a blockquote/note with "Requires CLI"
     var prev = pre.previousElementSibling;
@@ -487,27 +545,12 @@
     var text = blStripComments(code ? code.textContent : '');
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
-    // Write operations are always CLI-only
-    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed|write_gff|write_genbank)\b/.test(text)) return true;
-    // These open the path themselves.
-    if (/\b(trim_quality|read_stats|filter_reads)\s*\(\s*["']/.test(text)) return true;
-    if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
-    if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
-    // Read operations are allowed — fetch bridge loads data from server
-    // BAM/SAM, workbooks and SPSS/Stata files are binary formats that can't
-    // be fetched as text; the browser build reads them only from bytes.
-    if (/\b(read_sam|read_bam|read_excel|excel_sheets|read_sav|read_dta|read_sas|read_h5ad|read_10x)\b/.test(text)) return true;
-    // Fragment files are opened by path, checkpoints and workbooks are
-    // written to disk, and bench() needs a clock the browser build lacks.
+    // Read operations are allowed: the fetch bridge loads data from the server.
+    if (BL_ANY_NAME_RE.test(text) || BL_LOCAL_CALL_RE.test(text) || BL_OPENS_PATH_RE.test(text)) return true;
+    // Fragment files are opened by path.
     if (/"[^"]*fragments[^"]*\.tsv"/.test(text)) return true;
-    if (/\b(checkpoint|resume_checkpoint|write_excel|bench)\s*\(/.test(text)) return true;
     // Live databases run in the Playground (whereToRun), all but these.
     if (BL_NOT_IN_BROWSER_RE.test(text)) return true;
-    // Ending the process: a browser tab has no process to end, and the
-    // runtime stops with a bare "unreachable" instead of an exit status.
-    if (/\bexit\s*\(/.test(text)) return true;
-    // LLM chat
-    if (/\b(chat|chat_code|llm|ask_llm)\s*\(/.test(text)) return true;
     // Notebooks and pipelines
     if (/\b(notebook|import\s+")\b/.test(text)) return true;
     // pipeline keyword — only match if it starts a line (not in comments)
@@ -517,10 +560,18 @@
 
   // ── Detect runnable code blocks ──
 
+  // A mistake shown on purpose, a call that needs an account or a big
+  // download, or comments alone, whatever words they hold.
+  function nothingToRun(text) {
+    return /^\s*#\s*illustrative\b/im.test(text) || !blStripComments(text).trim();
+  }
+
   function shouldSkipBlock(code) {
     var text = code.textContent || '';
     // Skip REPL interaction (bl> prompt)
     if (text.trimStart().indexOf('bl>') === 0) return true;
+    if (nothingToRun(text)) return true;
+    text = blStripComments(text);
     // Skip very short blocks (single-line comments or trivial)
     var lines = text.trim().split('\n');
     if (lines.length < 2 && !text.includes('let ') && !text.includes('print') && !text.includes('|>') && !text.includes('println')) return true;
@@ -567,6 +618,39 @@
   // replay blocks 0..N-1 first rather than starting from a blank interpreter.
   var allBlocks = [];
 
+  var RUN_STYLE = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+
+  // The panel under a block for what a run gives, hidden until there is some.
+  // `link` gives the Playground's address for the code, if it can open there.
+  function outputPanel(wrapper, pre, link) {
+    var outputEl = document.createElement('div');
+    outputEl.className = 'bl-output';
+    outputEl.style.cssText = 'display:none;border:1px solid var(--bl-border-strong,#798a83);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
+    outputEl.innerHTML =
+      '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid var(--bl-border-strong,#798a83);display:flex;align-items:center;justify-content:space-between">' +
+        '<span style="font-size:11px;color:rgb(var(--t-500, 100 116 139));font-family:system-ui,sans-serif">Output</span>' +
+        '<div style="display:flex;align-items:center;gap:8px">' +
+          '<span class="bl-timing" style="font-size:11px;color:rgb(var(--t-400, 148 163 184));font-family:system-ui,sans-serif"></span>' +
+          (link ? '<a class="bl-open" target="_blank" rel="noopener" style="font-size:11px;color:var(--bl-accent,#43308f);font-family:system-ui,sans-serif">Open in Playground</a>' : '') +
+          '<button class="bl-close" style="font-size:14px;color:rgb(var(--t-500, 100 116 139));background:none;border:none;cursor:pointer;line-height:1">&times;</button>' +
+        '</div>' +
+      '</div>' +
+      '<pre style="border:0;border-radius:0;margin:0;background:rgb(var(--s-900, 15 23 42) / 0.85);padding:8px 12px;max-height:300px;overflow-y:auto"><code class="bl-result" style="font-size:13px;line-height:1.5;white-space:pre-wrap"></code></pre>';
+    wrapper.appendChild(outputEl);
+    // The output touches the code: the space below the code goes below both.
+    var space = getComputedStyle(pre).marginBottom;
+    pre.style.marginBottom = '0';
+    if (!parseFloat(getComputedStyle(wrapper).marginBottom)) wrapper.style.marginBottom = space;
+    outputEl.querySelector('.bl-close').addEventListener('click', function () {
+      outputEl.style.display = 'none';
+      pre.style.borderRadius = '';
+    });
+    var open = outputEl.querySelector('.bl-open');
+    // Made when Run is pressed: the names on the page are all known by then.
+    if (open) wrapper.addEventListener('click', function () { open.href = link(); }, true);
+    return outputEl;
+  }
+
   function addPlaygroundButtons() {
     __blAvailablePageLocals = {};
     __blUnavailablePageLocals = {};
@@ -575,7 +659,7 @@
       // looking for it inside `pre` never matched and every extra call to this
       // function added a second button and a second `allBlocks` entry — which
       // also made the cumulative replay run each earlier block twice.
-      if (pre.hasAttribute('data-bl-buttons')) return;
+      if (pre.hasAttribute('data-bl-buttons') || nothingToRun(pre.textContent)) return;
       pre.setAttribute('data-bl-buttons', '');
 
       // Ensure wrapper has relative positioning for button placement
@@ -628,20 +712,7 @@
       }
       wrapper.appendChild(btn);
 
-      // Output panel (hidden initially)
-      var outputEl = document.createElement('div');
-      outputEl.className = 'bl-output';
-      outputEl.style.cssText = 'display:none;border:1px solid var(--bl-border-strong,#798a83);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
-      outputEl.innerHTML =
-        '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid var(--bl-border-strong,#798a83);display:flex;align-items:center;justify-content:space-between">' +
-          '<span style="font-size:11px;color:rgb(var(--t-500, 100 116 139));font-family:system-ui,sans-serif">Output</span>' +
-          '<div style="display:flex;align-items:center;gap:8px">' +
-            '<span class="bl-timing" style="font-size:11px;color:rgb(var(--t-400, 148 163 184));font-family:system-ui,sans-serif"></span>' +
-            '<button class="bl-close" style="font-size:14px;color:rgb(var(--t-500, 100 116 139));background:none;border:none;cursor:pointer;line-height:1">&times;</button>' +
-          '</div>' +
-        '</div>' +
-        '<pre style="border:0;border-radius:0;margin:0;background:rgb(var(--s-900, 15 23 42) / 0.85);padding:8px 12px;max-height:300px;overflow-y:auto"><code class="bl-result" style="font-size:13px;line-height:1.5;white-space:pre-wrap"></code></pre>';
-      wrapper.appendChild(outputEl);
+      var outputEl = outputPanel(wrapper, pre, cliRequired ? null : function () { return playgroundLink(playgroundSource(blockIndex)); });
 
       if (!cliRequired) {
         btn.addEventListener('click', function () {
@@ -650,65 +721,146 @@
           runCode(src, btn, outputEl, blockIndex);
         });
       }
-
-      outputEl.querySelector('.bl-close').addEventListener('click', function () {
-        outputEl.style.display = 'none';
-        pre.style.borderRadius = '';
-      });
     });
   }
 
   // ── JavaScript examples ──
   //
-  // They run in the Playground, in its sandboxed frame. A block that starts
-  // from the import is a whole program; on a tutorial page the blocks after it
-  // carry on from it, so a later one takes the earlier ones along.
-  var JS_NETWORK_CALL_RE = new RegExp('\\.(' + BL_NETWORK_CALLS.map(function (name) {
-    return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
-  }).join('|') + ')\\(');
+  // They run as BioLang's do, beside the code, in the Playground's sandboxed
+  // frame (js/javascript-runner.js), and open in the Playground. A block that
+  // starts from the import is a whole program; one that uses what an earlier
+  // example made carries that code in data-before. On a tutorial page the
+  // blocks after the import carry on from it.
+  function methodCalls(names, on, then) {
+    return new RegExp((on || '\\.') + '(' + names.map(function (name) {
+      return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
+    }).join('|') + ')\\(' + (then || ''));
+  }
+  var JS_LOCAL_CALL_RE = methodCalls(BL_WRITES.concat(BL_BINARY_READS, BL_LOCAL_CALLS), '\\bbl\\.');
+  var JS_OPENS_PATH_RE = methodCalls(BL_OPENS_PATH, '\\bbl\\.', '\\s*["\'`]');
+  var JS_NETWORK_CALL_RE = methodCalls(BL_NETWORK_CALLS);
+  var JS_NOT_IN_BROWSER_RE = methodCalls(BL_NOT_IN_BROWSER);
 
-  function runsInBrowser(source) {
+  function runsInBrowser(source, files) {
+    // The site's own sample files are handed to the code.
+    (files || []).forEach(function (name) { source = source.split('"' + name + '"').join('"https:"'); });
     var imports = source.match(/^\s*import\b[^;]*?["'][^"']+["']/gm) || [];
     return imports.every(function (line) { return /["']biolang["']$/.test(line); })
       && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
-      // The sandboxed frame may reach this site only, not the databases.
-      && !JS_NETWORK_CALL_RE.test(source)
-      // A file of the reader's own: the Playground has only what a URL gives.
-      && !/\bread[A-Z]\w*\(\s*["'`](?!https?:)/.test(source);
+      && !JS_NOT_IN_BROWSER_RE.test(source)
+      && !/\bBioLang\.create\(\{[^)]*\bwrite: true/.test(source) && !JS_LOCAL_CALL_RE.test(source) && !JS_OPENS_PATH_RE.test(source)
+      && !/"[^"]*fragments[^"]*\.tsv"/.test(source)
+      // A file of the reader's own: the page has only what a URL gives.
+      && !/\bread[A-Z]\w*\(\s*["'`](?!https?:|\$\{)/.test(source)
+      // An address made of parts is fine when its parts hold a URL.
+      && (!/\bread[A-Z]\w*\(\s*`\$\{/.test(source) || /=\s*["'`]https:/.test(source));
   }
 
   // Prints when run, not only in a function it defines.
   function prints(source) {
-    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|for\b|if\b)/m.test(source);
+    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|\w+\.each\(|for\b|if\b|try\b)/m.test(source);
+  }
+
+  var javascriptLoading = null;
+  function loadJavaScriptRunner() {
+    if (!javascriptLoading) {
+      javascriptLoading = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = getWasmBasePath().replace(/wasm\/?$/, '') + 'js/javascript-runner.js';
+        script.onload = function () { resolve(window.BlJavaScript); };
+        script.onerror = function () { javascriptLoading = null; reject(new Error('the runner did not load')); };
+        document.head.appendChild(script);
+      }).then(function (runner) {
+        return runner.available().then(function (yes) {
+          if (!yes) throw new Error('this copy of the site does not have the JavaScript package');
+          return runner;
+        });
+      });
+    }
+    return javascriptLoading;
   }
 
   function addJavaScriptButtons() {
     var follows = /\/docs\/tutorials\/[^/]*-javascript(\.html)?$/.test(location.pathname);
-    var before = null; // the program so far, or null when there is none
+    var earlier = null; // the program so far, or null when there is none
     document.querySelectorAll('pre > code.language-javascript').forEach(function (code) {
-      var source = code.textContent.trim();
-      if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) before = source;
-      else if (follows && before) before = source = before + '\n\n' + source;
-      else return;
       var pre = code.parentNode;
-      if (pre.hasAttribute('data-js-button') || !prints(source) || !runsInBrowser(source)) return;
+      var source = code.textContent.trim() + '\n';
+      var before = pre.getAttribute('data-before') || '';
+      if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) earlier = source;
+      else if (follows && earlier) earlier = source = earlier + '\n' + source;
+      else return;
+      // One that waits for the reader's own table, or shows a mistake, runs nowhere as it is.
+      if (/^\/\/\s*illustrative\b/im.test(source) || pre.hasAttribute('data-js-button') || pre.hasAttribute('data-needs-value') || !prints(source)) return;
+      var files = (pre.getAttribute('data-files') || '').split(' ').filter(Boolean);
+      // JavaScript written in the page names the site's own files itself.
+      (source.match(/["'](?:data\/)?[\w.-]+\.\w+["']/g) || []).forEach(function (quoted) {
+        var name = quoted.slice(1, -1);
+        if (__blDataFiles[name.replace(/^data\//, '')] && files.indexOf(name) < 0) files.push(name);
+      });
+      var here = !pre.hasAttribute('data-needs-file') && runsInBrowser(before + '\n' + source, files);
       pre.setAttribute('data-js-button', '');
-      var wrapper = pre.parentNode;
-      if (wrapper.style.position !== 'relative') {
-        wrapper = document.createElement('div');
-        wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
-        pre.parentNode.insertBefore(wrapper, pre);
-        wrapper.appendChild(pre);
+      var wrapper = document.createElement('div');
+      wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+      var btn = document.createElement('button');
+      btn.className = 'bl-js-btn';
+      btn.style.cssText = RUN_STYLE;
+      wrapper.appendChild(btn);
+      if (!here) {
+        btn.innerHTML = '&#9654; Node.js Only';
+        btn.title = 'Needs files on your computer, or a service that refuses web pages: run it with Node.js';
+        btn.disabled = true;
+        btn.classList.add('bl-node-only');
+        btn.style.background = '#475569';
+        btn.style.cursor = 'not-allowed';
+        return;
       }
-      var link = document.createElement('a');
-      link.className = 'bl-js-btn not-prose';
-      link.style.cssText = 'position:absolute;top:8px;right:64px;padding:4px 12px;font-size:12px;line-height:1.4;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;text-decoration:none;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
-      link.textContent = '\u25B6 Open in Playground';
-      link.title = 'Opens this JavaScript in the Playground, where Run executes it in your browser';
-      link.href = playgroundLink(source, 'javascript');
-      link.target = '_blank';
-      link.rel = 'noopener';
-      wrapper.appendChild(link);
+      // An example that can be edited runs as it is now.
+      var now = function () { return code.isContentEditable ? code.innerText.trim() + '\n' : source; };
+      var whole = before ? source.replace(/^(const bl = await BioLang\.create\([^\n]*\);\n)/m, function (line) { return line + '\n' + before + '\n'; }) : source;
+      if (JS_NETWORK_CALL_RE.test(whole) && !pre.closest('[data-live]')) {
+        btn.innerHTML = '&#9654; Open in Playground';
+        btn.title = 'Asks a live database: opens in the Playground, where Run sends the request from your browser';
+        btn.addEventListener('click', function () { window.open(playgroundLink(whole, 'javascript'), '_blank', 'noopener'); });
+        return;
+      }
+      btn.innerHTML = '&#9654; Run';
+      btn.title = 'Run this JavaScript here (loads BioLang on the first click)';
+      var outputEl = outputPanel(wrapper, pre, !files.length && function () { return playgroundLink(code.isContentEditable ? now() : whole, 'javascript'); });
+      btn.addEventListener('click', function () { runJavaScript(now(), before, btn, outputEl, pre, files); });
+    });
+  }
+
+  function runJavaScript(source, before, btn, outputEl, pre, files) {
+    var timingEl = outputEl.querySelector('.bl-timing');
+    var resultEl = outputEl.querySelector('.bl-result');
+    btn.disabled = true;
+    btn.innerHTML = '&#9654; Running...';
+    btn.style.background = '#475569';
+    timingEl.textContent = '';
+    outputEl.style.display = 'block';
+    pre.style.borderRadius = '8px 8px 0 0';
+    resultEl.innerHTML = blBusyHtml('Running...');
+    var t0 = performance.now();
+    var lines = [];
+    loadJavaScriptRunner().then(function (runner) {
+      return runner.run(source, {
+        before: before,
+        files: files,
+        onOutput: function (text, kind) {
+          var drawn = kind === 'svg' && svgOutputHtml(text);
+          lines.push(drawn || '<span style="color:' + (kind === 'error' ? 'rgb(var(--t-red-400, 248 113 113))' : 'rgb(var(--t-200, 226 232 240))') + '">' + escapeHtml(text) + '</span>');
+        },
+      }).done;
+    }).then(function (result) { return result.error; }, function (error) { return error.message; }).then(function (error) {
+      if (error) lines.push('<span style="color:rgb(var(--t-red-400, 248 113 113))">\u2716 ' + escapeHtml(error) + '</span>');
+      if (!lines.length) lines.push('<span style="color:rgb(var(--t-500, 100 116 139))">(no output)</span>');
+      resultEl.innerHTML = lines.join('\n');
+      prepareVisualOutput(resultEl);
+      timingEl.textContent = formatElapsed(t0);
+      resetButton(btn);
     });
   }
 

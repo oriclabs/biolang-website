@@ -2,6 +2,11 @@ import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
 import { examples } from "../../scripts/build-playground-examples.mjs";
 
+// These are about the BioLang examples; the pages show JavaScript first.
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.addCookies([{ name: "biolang_language", value: "biolang", url: baseURL }]);
+});
+
 // The plot and database examples in the Playground's menu (scripts/playground).
 
 const all = examples();
@@ -55,6 +60,7 @@ test("a database example in the docs opens in the Playground with what it needs"
 
 test("the home page comparison runs on the site's sample file", async ({ page }) => {
   await page.goto("/index.html", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "FASTQ: beside Python" }).click();
   const block = page.locator("pre", { hasText: 'read_fastq("reads.fastq")' }).locator("xpath=..");
   await block.locator(".bl-run-btn").click();
   await expect(block.locator(".bl-output")).toContainText("0.494", { timeout: 60_000 });
