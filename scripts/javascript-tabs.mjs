@@ -70,8 +70,19 @@ export function examplesOf(html) {
   return found;
 }
 
-// The site's engine is ahead of the package until the next release.
-const NEXT = '<p class="code-tab-next">The npm package has this from 1.10; the engine of this site has it now.</p>';
+// This site's engine has more than the one in the npm package: in Node these
+// examples stop, and a few give another result. The note says what works with
+// the current release, not what a later one may bring.
+const NEXT = '<p class="code-tab-next">This runs in the browser, here or in the Playground. The npm package does not give this result in Node: there, use the BioLang code with the bl command.</p>';
+// One that also reads or writes a file, or asks a service that refuses web
+// pages (the list js/playground.js has), runs nowhere as JavaScript.
+const REFUSES = new RegExp(`\\.(${fs.readFileSync(new URL("../js/playground.js", import.meta.url), "utf8").match(/var BL_NOT_IN_BROWSER = \[([\s\S]*?)\];/)[1].match(/"\w+"/g).map((name) => name.slice(1, -1).replace(/_([a-z0-9])/g, (_, letter) => letter.toUpperCase())).join("|")})\\(`);
+function nowhere(made) {
+  if (!made.next) return null;
+  const whole = `${made.before ?? ""}\n${made.js}`;
+  if (made.files || made.write || /\.(write|save)[A-Z]\w*\(/.test(whole)) return "files";
+  return REFUSES.test(whole) ? "service" : null;
+}
 
 const FILES = '<p class="code-tab-next">It uses a file, which this page does not have: run it with Node.</p>';
 
@@ -81,6 +92,8 @@ const FREE = '<p class="code-tab-next">Written from the BioLang code. It was not
 /** Why an example has no JavaScript, for its reader. */
 function reason(why) {
   let m;
+  if (why === "files") return "It works with files on your computer, which needs the bl program: the npm package cannot run it.";
+  if (why === "service") return "It asks a service that refuses web pages, which needs the bl program: the npm package cannot run it.";
   if ((m = /the function (\w+), which nothing/.exec(why))) return `${m[1]}() is part of the bl program, and not of the JavaScript package.`;
   if ((m = /not translated: an? (\w+) statement/.exec(why))) return `BioLang's ${m[1]} has no counterpart in the JavaScript package.`;
   if (/"match" where|a pattern after|lib\/qc/.test(why)) return "This shows BioLang's own syntax, which JavaScript writes in other ways.";
@@ -100,8 +113,8 @@ export function addTabs(html, data) {
   for (const e of examplesOf(html)) {
     const made = data[e.key];
     if (e.has || !made || done.has(e.tabs)) continue;
-    if (!made.js) {
-      const none = `<div class="code-tab-pane" data-lang="JavaScript" data-none><p class="code-tab-none">${escape(reason(made.why))}</p></div>`;
+    if (!made.js || nowhere(made)) {
+      const none = `<div class="code-tab-pane" data-lang="JavaScript" data-none><p class="code-tab-none">${escape(reason(nowhere(made) || made.why))}</p></div>`;
       if (e.tabs === null) edits.push([e.start, '<div class="code-tabs"><div class="code-tab-pane" data-lang="BioLang">'], [e.end, `</div>${none}</div>`]);
       else { done.add(e.tabs); edits.push([e.tabs, none]); }
       continue;
