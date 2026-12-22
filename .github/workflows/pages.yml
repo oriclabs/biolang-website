@@ -148,15 +148,16 @@ jobs:
           fi
           node _core/website/tests/write_wasm_builtins.mjs
           # The npm package's browser files, for the Playground's JavaScript
-          # (js/playground-runner.js imports wasm/npm/browser.js). A BioLang
-          # checkout from before 1.10 has no worker.js: the Playground then
-          # says JavaScript cannot run here yet.
-          if [ -f _core/npm/worker.js ]; then
-            mkdir -p _core/website/wasm/npm
-            for f in browser.js session.js dsl.js objects.js values.js generated-builtins.js version.js somer.js worker.js worker-runtime.js worker-wire.js; do
-              cp "_core/npm/$f" _core/website/wasm/npm/
-            done
-          fi
+          # (js/playground-runner.js imports wasm/npm/browser.js): its modules
+          # without the Node entry points. They go with the module built above.
+          mkdir -p _core/website/wasm/npm
+          for f in _core/npm/*.js; do
+            case "${f##*/}" in index.js|mcp.js) ;; *) cp "$f" _core/website/wasm/npm/ ;; esac
+          done
+          # The package looks for its module in pkg-web/: point that at the
+          # module the site already serves, instead of a second copy of it.
+          mkdir -p _core/website/wasm/npm/pkg-web
+          echo 'export * from "../../bl_wasm.js"; export { default } from "../../bl_wasm.js";' > _core/website/wasm/npm/pkg-web/bl_wasm.js
 
       # statdata remains owned by biolang-statistics. It is copied beside the
       # notebook at deploy time and fetched only by notebooks that import it;

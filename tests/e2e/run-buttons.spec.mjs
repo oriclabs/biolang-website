@@ -87,7 +87,8 @@ for (const pg of PAGES) {
 
     // Runners add buttons on DOMContentLoaded; a page may legitimately have none.
     const buttons = page.locator(".bl-run-btn");
-    await page
+    const hasCode = (await page.locator("code.language-biolang, code.language-bio").count()) > 0;
+    if (hasCode) await page
       .waitForFunction(() => document.querySelectorAll(".bl-run-btn").length > 0, null, {
         timeout: 15_000,
       })
@@ -95,10 +96,15 @@ for (const pg of PAGES) {
     const total = await buttons.count();
     test.skip(total === 0, "page loads a runner but exposes no Run buttons");
 
-    // Disabled buttons are the runner's own "CLI Only" markers — never clicked.
+    // The plot galleries fold their code away; a reader opens it first.
+    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+
+    // Disabled buttons are the runner's own "CLI Only" markers, and a live
+    // database example opens in the Playground: neither is clicked here.
     const enabled = [];
     for (let i = 0; i < total; i++) {
-      if (!(await buttons.nth(i).isDisabled())) enabled.push(i);
+      const button = buttons.nth(i);
+      if (!(await button.isDisabled()) && !/Playground/.test((await button.textContent()) ?? "")) enabled.push(i);
     }
     test.skip(enabled.length === 0, "every block on this page is marked CLI-only");
 

@@ -1,6 +1,6 @@
 // BioLang Playground — WASM-powered inline code execution for docs
 // Auto-adds Run buttons to all language-biolang code blocks
-// Lazy-loads WASM on first Run click (~4 MB), then cached for session
+// Lazy-loads WASM on first Run click (about 6 MB), then cached for session
 
 (function () {
   'use strict';
@@ -154,7 +154,7 @@
   }
 
   function blHasUnavailableDataFile(code) {
-    var re = /\b(?:read_csv|csv|tsv|read_fasta|fasta|read_fastq|fastq|read_vcf|vcf|read_bed|bed|read_gff|gff)\s*\(\s*/g;
+    var re = /\b(?:csv|tsv|fasta|fastq|vcf|bed|gff|read_(?:csv|tsv|fasta|fastq|vcf|bed|gff|gtf|text|lines|json|gmt|genbank|structure|bigwig|alignment)|bigwig|bam|sam|count_lines|stream_lines|verify_checksum)\s*\(\s*/g;
     var match;
     while ((match = re.exec(code))) {
       var rest = code.slice(re.lastIndex);
@@ -258,7 +258,7 @@
       "Not available in the browser: " + list + "\n\n" +
       "This example uses functions that only exist in the CLI build " +
       "(file system, shell, or network APIs). Run it locally with:\n\n    bl run example.bl";
-    el.style.color = "#fbbf24";
+    el.style.color = "var(--bl-amber,#6a4500)";
   }
   var wasmLoading = false;
   var wasmQueue = [];
@@ -412,6 +412,66 @@
   ];
   var BL_NETWORK_CALL_RE = new RegExp('\\b(' + BL_NETWORK_CALLS.join('|') + ')\\b');
 
+  // Of those, the ones a web page cannot use: the service does not let pages
+  // read its answers (no CORS headers) or needs a key, or the browser build
+  // does not have the function.
+  var BL_NOT_IN_BROWSER = [
+    "biomart_query", "kegg_get", "kegg_find", "kegg_link", "nfcore_list", "nfcore_search",
+    "galaxy_categories", "galaxy_popular", "cosmic_gene", "fetch", "http_get", "http_post",
+  ];
+  var BL_NOT_IN_BROWSER_RE = new RegExp('\\b(' + BL_NOT_IN_BROWSER.join('|') + ')\\b');
+
+  // Names that blocks for the Playground define, for the blocks after them.
+  var __blPlaygroundLocals = {};
+
+  // Where a block can run: "page" (a Run button), "playground" (it asks a live
+  // database, so it opens in the Playground, whose worker keeps the page
+  // responsive while the request is out) or "cli".
+  function whereToRun(pre) {
+    if (isCLIRequired(pre)) return 'cli';
+    var code = pre.querySelector('code');
+    var text = blStripComments(code ? code.textContent : '');
+    var stripped = blStripNonCode(text);
+    var locals = __blLocalNames(stripped);
+    var follows = Object.keys(__blPlaygroundLocals).some(function (name) {
+      return !locals[name] && new RegExp('\\b' + name + '\\b').test(stripped);
+    });
+    if (!follows && !BL_NETWORK_CALL_RE.test(text)) return 'page';
+    // The Playground has none of this site's sample files.
+    if (/\b(read_\w+|csv|tsv|fasta|fastq|vcf|bed|gff)\s*\(\s*"(?!https:)/.test(text)) return 'cli';
+    return 'playground';
+  }
+
+  // The block's code, after the earlier blocks that define what it uses.
+  function playgroundSource(blockIndex) {
+    var parts = [];
+    function add(index) {
+      if (parts.indexOf(index) !== -1) return;
+      var text = blStripNonCode(allBlocks[index].source);
+      var locals = __blLocalNames(text);
+      for (var i = index - 1; i >= 0; i--) {
+        var other = allBlocks[i];
+        if (other.where === 'cli') continue;
+        var used = Object.keys(__blTopLevelNames(other.source)).some(function (name) {
+          return !locals[name] && new RegExp('\\b' + name + '\\b').test(text);
+        });
+        if (used) add(i);
+      }
+      parts.push(index);
+    }
+    add(blockIndex);
+    return parts.sort(function (a, b) { return a - b; })
+      .map(function (i) { return allBlocks[i].source.trim(); }).join('\n\n') + '\n';
+  }
+
+  function playgroundLink(source, language) {
+    var binary = '';
+    new TextEncoder().encode(source).forEach(function (byte) { binary += String.fromCharCode(byte); });
+    // An exported notebook can sit anywhere: from there, the site's own.
+    return (getWasmBasePath() === '/wasm' ? '' : 'https://biolang.dev') + '/playground.html#' + (language || 'code') + '='
+      + btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
   function isCLIRequired(pre) {
     // Check if the preceding element is a blockquote/note with "Requires CLI"
     var prev = pre.previousElementSibling;
@@ -428,20 +488,21 @@
     if (blUnsupportedCalls(text).length) return true;
     if (blUsesUnavailablePageLocal(text) || blHasUnavailableDataFile(text)) return true;
     // Write operations are always CLI-only
-    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed)\b/.test(text)) return true;
-    if (/\btrim_quality\s*\(\s*["']/.test(text)) return true;
+    if (/\b(write_csv|write_tsv|write_json|write_text|write_lines|write_fasta|write_fastq|write_vcf|write_bed|write_gff|write_genbank)\b/.test(text)) return true;
+    // These open the path themselves.
+    if (/\b(trim_quality|read_stats|filter_reads)\s*\(\s*["']/.test(text)) return true;
     if (/\b(open|save|write_file|write_lines|mkdir)\s*\(/.test(text)) return true;
     if (/\b(save_plot|save_svg|save_png)\s*\(/.test(text)) return true;
     // Read operations are allowed — fetch bridge loads data from server
     // BAM/SAM, workbooks and SPSS/Stata files are binary formats that can't
     // be fetched as text; the browser build reads them only from bytes.
-    if (/\b(read_sam|read_bam|read_excel|excel_sheets|read_sav|read_dta)\b/.test(text)) return true;
-    // Remote APIs are CLI-only on documentation pages. Even an endpoint that
-    // currently permits CORS can fail because the reader is offline, rate
-    // limited, or the browser forbids the synchronous request used by the
-    // WASM file bridge. A visible Run button promises a local, deterministic
-    // example, so network calls get an explicit CLI-only button instead.
-    if (BL_NETWORK_CALL_RE.test(text)) return true;
+    if (/\b(read_sam|read_bam|read_excel|excel_sheets|read_sav|read_dta|read_sas|read_h5ad|read_10x)\b/.test(text)) return true;
+    // Fragment files are opened by path, checkpoints and workbooks are
+    // written to disk, and bench() needs a clock the browser build lacks.
+    if (/"[^"]*fragments[^"]*\.tsv"/.test(text)) return true;
+    if (/\b(checkpoint|resume_checkpoint|write_excel|bench)\s*\(/.test(text)) return true;
+    // Live databases run in the Playground (whereToRun), all but these.
+    if (BL_NOT_IN_BROWSER_RE.test(text)) return true;
     // Ending the process: a browser tab has no process to end, and the
     // runtime stops with a bare "unreachable" instead of an exit status.
     if (/\bexit\s*\(/.test(text)) return true;
@@ -472,7 +533,8 @@
   function autoMarkRunnable() {
     var blocks = document.querySelectorAll('code.language-biolang, code.language-bio');
     blocks.forEach(function(code) {
-      if (shouldSkipBlock(code)) return;
+      // What an example gives is not code, whatever the highlighter guessed.
+      if (shouldSkipBlock(code) || code.closest('.ref-result')) return;
       var pre = code.parentElement;
       if (pre && pre.tagName === 'PRE') {
         pre.setAttribute('data-runnable', '');
@@ -482,7 +544,7 @@
 
   // ── Warm the runtime on intent ──
   //
-  // The module is a ~3 MB download and it only starts when someone presses Run,
+  // The module is a download of about 6 MB and it only starts when someone presses Run,
   // so the whole wait lands after the click. Starting it when the pointer
   // reaches a runnable block, or the button takes focus, buys most of that time
   // back before the press.
@@ -526,27 +588,34 @@
         wrapper = div;
       }
 
-      var cliRequired = isCLIRequired(pre);
+      var where = whereToRun(pre);
+      var cliRequired = where !== 'page';
       var blockCode = pre.querySelector('code');
       var source = blockCode ? blockCode.textContent : pre.textContent;
       var topLevel = __blTopLevelNames(source);
       Object.keys(topLevel).forEach(function(name) {
-        if (cliRequired) __blUnavailablePageLocals[name] = true;
+        if (where === 'cli') __blUnavailablePageLocals[name] = true;
+        else if (where === 'playground') __blPlaygroundLocals[name] = true;
         else __blAvailablePageLocals[name] = true;
       });
       var blockIndex = allBlocks.length;
-      allBlocks.push({ pre: pre, cliRequired: cliRequired });
+      allBlocks.push({ pre: pre, cliRequired: cliRequired, where: where, source: source });
 
       // Run button — positioned over the code block
       var btn = document.createElement('button');
       btn.className = 'bl-run-btn';
-      if (cliRequired) {
+      if (where === 'playground') {
+        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+        btn.innerHTML = '&#9654; Open in Playground';
+        btn.title = 'Asks a live database: opens in the Playground, where Run sends the request from your browser';
+        btn.addEventListener('click', function () { window.open(playgroundLink(playgroundSource(blockIndex)), '_blank', 'noopener'); });
+      } else if (cliRequired) {
         btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:rgb(var(--s-700, 51 65 85));color:rgb(var(--t-400, 148 163 184));border:none;cursor:not-allowed;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
         btn.innerHTML = '&#9654; CLI Only';
         btn.title = 'This example requires file I/O or network APIs — run with: bl run';
         btn.disabled = true;
       } else {
-        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:#7c3aed;color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+        btn.style.cssText = 'position:absolute;top:8px;right:52px;padding:4px 12px;font-size:12px;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;border:none;cursor:pointer;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
         btn.innerHTML = '&#9654; Run';
         btn.title = 'Run this code (loads BioLang WASM on first click)';
       }
@@ -562,9 +631,9 @@
       // Output panel (hidden initially)
       var outputEl = document.createElement('div');
       outputEl.className = 'bl-output';
-      outputEl.style.cssText = 'display:none;border:1px solid #334155;border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
+      outputEl.style.cssText = 'display:none;border:1px solid var(--bl-border-strong,#798a83);border-top:none;border-radius:0 0 8px 8px;overflow:hidden;';
       outputEl.innerHTML =
-        '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid #334155;display:flex;align-items:center;justify-content:space-between">' +
+        '<div style="padding:6px 12px;background:rgb(var(--s-800, 30 41 59) / 0.6);border-bottom:1px solid var(--bl-border-strong,#798a83);display:flex;align-items:center;justify-content:space-between">' +
           '<span style="font-size:11px;color:rgb(var(--t-500, 100 116 139));font-family:system-ui,sans-serif">Output</span>' +
           '<div style="display:flex;align-items:center;gap:8px">' +
             '<span class="bl-timing" style="font-size:11px;color:rgb(var(--t-400, 148 163 184));font-family:system-ui,sans-serif"></span>' +
@@ -589,6 +658,60 @@
     });
   }
 
+  // ── JavaScript examples ──
+  //
+  // They run in the Playground, in its sandboxed frame. A block that starts
+  // from the import is a whole program; on a tutorial page the blocks after it
+  // carry on from it, so a later one takes the earlier ones along.
+  var JS_NETWORK_CALL_RE = new RegExp('\\.(' + BL_NETWORK_CALLS.map(function (name) {
+    return name.replace(/_([a-z0-9])/g, function (all, letter) { return letter.toUpperCase(); });
+  }).join('|') + ')\\(');
+
+  function runsInBrowser(source) {
+    var imports = source.match(/^\s*import\b[^;]*?["'][^"']+["']/gm) || [];
+    return imports.every(function (line) { return /["']biolang["']$/.test(line); })
+      && !/\bprocess\.|\brequire\(|\bimport\(|\bfetch\(/.test(source)
+      // The sandboxed frame may reach this site only, not the databases.
+      && !JS_NETWORK_CALL_RE.test(source)
+      // A file of the reader's own: the Playground has only what a URL gives.
+      && !/\bread[A-Z]\w*\(\s*["'`](?!https?:)/.test(source);
+  }
+
+  // Prints when run, not only in a function it defines.
+  function prints(source) {
+    return /\bconsole\.\w+\(|\.println\(/.test(source) && /^(console\.|\w+\.println\(|for\b|if\b)/m.test(source);
+  }
+
+  function addJavaScriptButtons() {
+    var follows = /\/docs\/tutorials\/[^/]*-javascript(\.html)?$/.test(location.pathname);
+    var before = null; // the program so far, or null when there is none
+    document.querySelectorAll('pre > code.language-javascript').forEach(function (code) {
+      var source = code.textContent.trim();
+      if (/^import\b[^;]*from\s+["']biolang["']/m.test(source)) before = source;
+      else if (follows && before) before = source = before + '\n\n' + source;
+      else return;
+      var pre = code.parentNode;
+      if (pre.hasAttribute('data-js-button') || !prints(source) || !runsInBrowser(source)) return;
+      pre.setAttribute('data-js-button', '');
+      var wrapper = pre.parentNode;
+      if (wrapper.style.position !== 'relative') {
+        wrapper = document.createElement('div');
+        wrapper.style.cssText = 'position:relative;overflow:hidden;max-width:100%';
+        pre.parentNode.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+      }
+      var link = document.createElement('a');
+      link.className = 'bl-js-btn not-prose';
+      link.style.cssText = 'position:absolute;top:8px;right:64px;padding:4px 12px;font-size:12px;line-height:1.4;border-radius:4px;background:var(--bl-accent-solid,#43308f);color:#fff;text-decoration:none;z-index:10;font-family:system-ui,sans-serif;font-weight:600;';
+      link.textContent = '\u25B6 Open in Playground';
+      link.title = 'Opens this JavaScript in the Playground, where Run executes it in your browser';
+      link.href = playgroundLink(source, 'javascript');
+      link.target = '_blank';
+      link.rel = 'noopener';
+      wrapper.appendChild(link);
+    });
+  }
+
   // ── Busy indicator ──
   //
   // Evaluation is synchronous: the WASM call blocks the main thread, so the
@@ -604,7 +727,7 @@
     style.textContent =
       '@keyframes bl-spin{to{transform:rotate(360deg)}}' +
       '.bl-spinner{box-sizing:border-box;width:14px;height:14px;border-radius:50%;flex:none;' +
-        'border:2px solid rgba(148,163,184,0.25);border-top-color:#a78bfa;' +
+        'border:2px solid rgba(148,163,184,0.25);border-top-color:var(--bl-accent,#43308f);' +
         'animation:bl-spin 0.7s linear infinite}' +
       '@media (prefers-reduced-motion:reduce){.bl-spinner{animation-duration:2.4s}}';
     document.head.appendChild(style);
@@ -640,7 +763,7 @@
     // Lazy-load WASM
     timingEl.textContent = '';
     outputEl.style.display = 'block';
-    resultEl.innerHTML = blBusyHtml('Downloading BioLang runtime (~3 MB, once per visit)...');
+    resultEl.innerHTML = blBusyHtml('Downloading BioLang runtime (about 6 MB, once per visit)...');
     var pre = outputEl.previousElementSibling || outputEl.parentNode.querySelector('pre');
     if (pre) pre.style.borderRadius = '8px 8px 0 0';
 
@@ -779,7 +902,7 @@
   function resetButton(btn) {
     btn.innerHTML = '&#9654; Run';
     btn.disabled = false;
-    btn.style.background = 'rgba(124,58,237,0.85)';
+    btn.style.background = 'var(--bl-accent-solid,#43308f)';
   }
 
   // ── Init ──
@@ -787,6 +910,7 @@
   function startPlayground() {
     autoMarkRunnable();
     addPlaygroundButtons();
+    addJavaScriptButtons();
   }
 
   function initPlayground() {
@@ -918,7 +1042,7 @@
   // Create tooltip element
   var docTooltip = document.createElement("div");
   docTooltip.id = "bl-doc-tooltip";
-  docTooltip.style.cssText = "display:none;position:fixed;z-index:9999;background:rgb(var(--s-800, 30 41 59));color:rgb(var(--t-200, 226 232 240));border:1px solid #334155;border-radius:6px;padding:4px 10px;font-size:12px;font-family:system-ui,sans-serif;pointer-events:none;max-width:350px;box-shadow:0 4px 12px rgba(0,0,0,0.3);white-space:nowrap;";
+  docTooltip.style.cssText = "display:none;position:fixed;z-index:9999;background:rgb(var(--s-800, 30 41 59));color:rgb(var(--t-200, 226 232 240));border:1px solid var(--bl-border-strong,#798a83);border-radius:6px;padding:4px 10px;font-size:12px;font-family:system-ui,sans-serif;pointer-events:none;max-width:350px;box-shadow:0 4px 12px rgba(0,0,0,0.3);white-space:nowrap;";
   document.body.appendChild(docTooltip);
 
   // Scan code blocks and wrap builtin names in hoverable spans

@@ -269,5 +269,5 @@ if (stale.length) {
   process.exit(1);
 }
 const lowest = measured.reduce((a, b) => (b.ratio < a.ratio ? b : a));
-console.log(`${measured.length} text-on-surface pairs meet WCAG AA in light and dark. Lowest: ${lowest.text} on ${lowest.on}, ${lowest.mode}, ${lowest.ratio.toFixed(2)}.`);
+console.log(`${measured.length} pairs reach their contrast in light and dark (text 7:1, outlines 3:1). Lowest: ${lowest.text} on ${lowest.on}, ${lowest.mode}, ${lowest.ratio.toFixed(2)}.`);
 if (!check) console.log(`Wrote ${Object.keys(outputs).map((n) => `design/${n}`).join(" and ")}.`);

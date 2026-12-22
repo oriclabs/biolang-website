@@ -114,12 +114,16 @@ println(tree |> mutate("branch_length", |r| round(r.branch_length, 4)))</code></
         <pre><code class="language-text">(mouse:0.1404,(gorilla:0,(human:0.0687,chimp:0):0.155):0.1404);</code></pre>
 
         <h2 id="tree_reroot">tree_reroot(tree, outgroup, options?)</h2>
-        <p>
-          Puts the root on the branch between an outgroup and the other tips. The outgroup is a tip
-          name, or a list of tips that one branch separates from the rest. <code>position</code> is
-          the outgroup's share of that branch (0.5). Inner names that are all numbers are taken for
-          support values. They belong to branches, so they stay with the groups they support:
-        </p>
+        <p>Puts the root on the branch between an outgroup and the other tips.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>The outgroup is a tip
+          name, or a list of tips that one branch separates from the rest.</li>
+          <li><code>position</code> is
+          the outgroup's share of that branch (0.5).</li>
+          <li>Inner names that are all numbers are taken for
+          support values.</li>
+          <li>They belong to branches, so they stay with the groups they support:</li>
+        </ul>
         <pre><code class="language-biolang">println(tree_reroot("((a:1,b:1)95:1,(c:1,d:1)80:1);", "c") |> to_newick())
 println(tree_reroot("((a:1,b:1):1,(c:1,d:1):1);", ["a", "b"], {position: 0.25}) |> to_newick())</code></pre>
         <pre><code class="language-text">(c:0.5,(d:1,(a:1,b:1)95:2):0.5);

@@ -38,7 +38,9 @@ const REACHES_THE_NETWORK = new RegExp(`\\b(${NETWORK_CALL_NAMES}|llm_\\w+|chat)
 
 /** Pages whose blocks demonstrate a failure on purpose. */
 const EXPECTED_TO_FAIL = new Set([
-  // "/docs/some-page.html#0",
+  // die() with a message, and a stream used twice.
+  "/docs/reference/core.html#2",
+  "/docs/getting-started/troubleshooting.html#4",
 ]);
 
 /** Every docs page, as a site-root URL. */
@@ -77,7 +79,9 @@ for (const url of PAGES) {
     // The playground attaches buttons after fetching the builtin catalog. A page
     // with no runnable block never gets one, which is not a failure.
     const anyButton = page.locator(".bl-run-btn").first();
-    const hasButtons = await anyButton
+    // Only BioLang code gets a button, so without any there is nothing to wait for.
+    const hasCode = (await page.locator("code.language-biolang, code.language-bio").count()) > 0;
+    const hasButtons = hasCode && await anyButton
       .waitFor({ state: "attached", timeout: 20_000 })
       .then(() => true)
       .catch(() => false);
@@ -102,7 +106,7 @@ for (const url of PAGES) {
 
       // CLI Only blocks are collected and run through `bl` afterwards; clicking
       // them here would prove nothing, since the button is deliberately inert.
-      if (/CLI Only/i.test(label) || (await button.isDisabled())) {
+      if (/CLI Only|Playground/i.test(label) || (await button.isDisabled())) {
         collected.push({ url, index, source, reason: "cli-only" });
         continue;
       }

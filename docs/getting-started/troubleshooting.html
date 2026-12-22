@@ -223,19 +223,23 @@ export HTTPS_PROXY="http://username:password@proxy.example.com:8080"
 # Hosts to reach directly
 export NO_PROXY="localhost,.internal.example.org,10.0.0.0/8"
 </code></pre>
-        <p>
-          Every network request BioLang makes uses these: the bio API builtins, the http builtins,
+        <p>Every network request BioLang makes uses these: the bio API builtins, the http builtins,
           <code>bl run</code> of a URL, <code>bl data</code>, the update check and
-          <code>read_csv</code> of a URL. HTTPS requests use <code>HTTPS_PROXY</code>, then
+          <code>read_csv</code> of a URL.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>HTTPS requests use <code>HTTPS_PROXY</code>, then
           <code>ALL_PROXY</code>, then <code>HTTP_PROXY</code>; plain HTTP uses
-          <code>HTTP_PROXY</code>, then <code>ALL_PROXY</code>. Lower-case names are read too.
-          <code>NO_PROXY</code> takes host suffixes (<code>.example.org</code> or
+          <code>HTTP_PROXY</code>, then <code>ALL_PROXY</code>.</li>
+          <li>Lower-case names are read too.</li>
+          <li><code>NO_PROXY</code> takes host suffixes (<code>.example.org</code> or
           <code>example.org</code>, which also covers its subdomains), <code>*</code>, an optional
-          <code>:port</code>, IP addresses and CIDR blocks. <code>localhost</code> and loopback
-          addresses are always reached directly. Only <code>http://</code> proxies are supported: a
+          <code>:port</code>, IP addresses and CIDR blocks.</li>
+          <li><code>localhost</code> and loopback
+          addresses are always reached directly.</li>
+          <li>Only <code>http://</code> proxies are supported: a
           <code>socks5://</code> or <code>https://</code> proxy address gets one warning and is
-          skipped.
-        </p>
+          skipped.</li>
+        </ul>
         <p>
           Add these to your <code>~/.bashrc</code>, <code>~/.zshrc</code>, or
           <code>~/.profile</code> to persist across sessions. On HPC clusters, you may also

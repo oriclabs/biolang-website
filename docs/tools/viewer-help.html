@@ -16,7 +16,7 @@
     .feature-card p { color: rgb(var(--t-400, 148 163 184)); font-size: 0.9rem; line-height: 1.7; }
     .diagram { background: rgb(var(--s-900, 15 23 42) / 0.6); border: 1px solid rgb(var(--b-500, 100 116 139) / 0.15); border-radius: 10px; padding: 16px; margin: 12px 0; text-align: center; overflow-x: auto; }
     .diagram svg { max-width: 100%; height: auto; }
-    .key-combo { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 2px 7px; border-radius: 4px; background: rgba(124,58,237,0.15); color: rgb(var(--t-violet-300, 196 181 253)); border: 1px solid rgba(124,58,237,0.3); }
+    .key-combo { display: inline-block; font-family: ui-monospace, monospace; font-size: 0.8rem; padding: 2px 7px; border-radius: 4px; background: transparent; color: rgb(var(--t-violet-300, 196 181 253)); border: 1px solid rgba(124,58,237,0.3); }
     .note-box { background: rgba(251,191,36,0.08); border-left: 3px solid #fbbf24; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.88rem; color: rgb(var(--t-amber-400, 251 191 36)); }
     .note-box strong { color: rgb(var(--t-amber-300, 252 211 77)); }
     .info-box { background: rgba(34,211,238,0.06); border-left: 3px solid #22d3ee; padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.88rem; color: rgb(var(--t-cyan-300, 103 232 249)); }
@@ -31,7 +31,7 @@
       <nav class="mb-6 text-sm text-slate-500">
         <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
         <a href="index.html" class="hover:text-violet-400">Tools</a><span class="mx-2">/</span>
-        <span class="text-slate-300">Viewer</span>
+        <span class="text-slate-300">BioPeek</span>
       </nav>
       <article class="prose prose-invert max-w-none">
         <h1>BioPeek</h1>
@@ -297,9 +297,7 @@
               </thead>
               <tbody class="divide-y divide-slate-800">
                 <tr><td class="py-2 px-4 font-mono">peek.biolang.dev</td><td class="py-2 px-4 text-green-400">Yes</td><td class="py-2 px-4">Public URL &mdash; anyone can open the link</td></tr>
-                <tr><td class="py-2 px-4 font-mono">your-domain.com/viewer</td><td class="py-2 px-4 text-green-400">Yes</td><td class="py-2 px-4">Any public deployment works</td></tr>
                 <tr><td class="py-2 px-4 font-mono">localhost:8080</td><td class="py-2 px-4 text-red-400">No</td><td class="py-2 px-4">URL points to your machine only</td></tr>
-                <tr><td class="py-2 px-4 font-mono">file:///path/viewer.html</td><td class="py-2 px-4 text-red-400">No</td><td class="py-2 px-4">Local filesystem path</td></tr>
                 <tr><td class="py-2 px-4 font-mono">Chrome Extension</td><td class="py-2 px-4 text-red-400">No</td><td class="py-2 px-4">Extension pages have chrome-extension:// URLs</td></tr>
               </tbody>
             </table>
@@ -1012,7 +1010,7 @@
         <!-- ── URL Loading with CORS Proxy ───────────────────────── -->
         <div class="feature-card">
           <h3>URL Loading with CORS Proxy Fallback</h3>
-          <p>When loading a remote file via the <code>?url=</code> parameter, BioPeek first attempts a direct fetch. If the request fails due to CORS restrictions, it automatically retries through a CORS proxy. A notification indicates when the proxy fallback is used. This allows loading files from servers that do not set CORS headers, such as many FTP mirrors and institutional repositories.</p>
+          <p>When loading a remote file via the <code>?url=</code> parameter, BioPeek first attempts a direct fetch. If the server does not allow direct loading (no CORS headers), BioPeek says so and offers to load the file through AllOrigins, a public proxy, which then receives the full link. It never uses the proxy unless you choose to. This allows loading files from servers that do not set CORS headers, such as many FTP mirrors and institutional repositories.</p>
         </div>
 
         <!-- ── PostMessage File Receive ──────────────────────────── -->
@@ -1137,8 +1135,8 @@
         <!-- ═══════════════════════════════════════════════════════════ -->
         <h2>Binary File Detection</h2>
         <p>
-          BAM, BCF, and CRAM files are binary formats that cannot be parsed in the browser text viewer.
-          BioPeek detects these and suggests extracting regions to text formats using BioLang or
+          BioPeek reads BAM. The other binary formats, BCF and CRAM, it does not read yet:
+          it detects them and suggests extracting regions to text formats using BioLang or
           samtools before viewing.
         </p>
 

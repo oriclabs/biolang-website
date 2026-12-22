@@ -237,7 +237,7 @@ write_parquet(data, "expression.parquet")
 let loaded = read_parquet("expression.parquet")
 println(f"Loaded {nrow(loaded)} rows from Parquet")   # => Loaded 10 rows from Parquet
 
-# Plain TSV works too: write_tsv(data, "data.tsv"), then pd.read_csv("data.tsv", sep="\t")</code></pre>
+# Plain TSV works too: save the table with write_tsv and read it with pd.read_csv(path, sep="\t")</code></pre>
 
         <h2>Best Practices</h2>
 

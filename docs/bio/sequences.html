@@ -613,15 +613,18 @@ interval("chr1", start, stop)</code></pre>
         </section>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block
-            appears here only if they all gave the same value. A tab says <em>BioPython</em> or
+          <p class="text-slate-400 mb-4">BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block
+            appears here only if they all gave the same value.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>A tab says <em>BioPython</em> or
             <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those
-            libraries have no such function. R counts positions from 1, and BioLang and Python from 0, so
-            the R code shifts them. Every tab can be copied and run; the suite also runs each case through
-            BioLang's Python and R packages.
-            <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+            libraries have no such function.</li>
+            <li>R counts positions from 1, and BioLang and Python from 0, so
+            the R code shifts them.</li>
+            <li>Every tab can be copied and run; the suite also runs each case through
+            BioLang's Python and R packages.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: gc_content_gene gc_content_ambiguous seq_len subseq base_count reverse_complement complement transcribe translate_gene codon_count find_motif gc_skew hamming_three edit_distance_classic melting_temp_wallace melting_temp_gc mean_phred min_phred max_phred -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>gc_content</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">

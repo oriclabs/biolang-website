@@ -1,4 +1,7 @@
+import { createRequire } from "node:module";
 import { expect, test } from "@playwright/test";
+
+const format = createRequire(import.meta.url)("../../js/result-format.js");
 
 // How a newcomer finds the examples, how keyboard and screen-reader users get
 // around, and that the playground does not throw work away.
@@ -47,6 +50,23 @@ test("the examples can be searched and used from the keyboard", async ({ page })
   await page.keyboard.press("Enter");
   await expect(page.locator("#pg-editor")).toHaveValue(/DNA sequence basics/);
   await expect(page.locator("#pg-examples-menu")).toBeHidden();
+});
+
+test("a topic narrows the examples, and a search looks in all of them", async ({ page }) => {
+  await page.goto("/playground.html");
+  await page.locator("#pg-examples-toggle").click();
+  const visible = page.locator("#pg-examples-list [data-ex]:visible");
+  const all = await visible.count();
+  const topic = page.locator("#pg-examples-topics button", { hasText: "Databases" });
+  await topic.click();
+  await expect(topic).toHaveAttribute("aria-pressed", "true");
+  await expect(topic).toContainText(String(await visible.count()));
+  expect(await visible.count()).toBeLessThan(all);
+  await page.locator("#pg-examples-search").fill("histogram");
+  await expect(visible.first()).toContainText("Histogram");
+  // The panel fits the window.
+  const box = await page.locator("#pg-examples-menu").boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
 });
 
 test("Escape closes the examples and returns focus to the button", async ({ page }) => {
@@ -166,4 +186,136 @@ test("the shortcut hint matches the keyboard", async ({ browser }) => {
   await page.goto("/playground.html");
   await expect(page.locator("#pg-shortcut")).toHaveText(/⌘/);
   await mac.close();
+});
+
+test("the open example is named, and Next example opens the one after it", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-output [data-open-topic]", { hasText: "Plots: charts" }).click();
+  const shown = page.locator("#pg-examples-list [data-ex]:visible");
+  await expect(shown.first()).toContainText("Bar chart");
+  await shown.first().click();
+  await expect(page.locator("#pg-title")).toHaveText("Bar chart");
+  await expect(page.locator("#pg-output svg")).toHaveCount(1);
+  await page.locator("#pg-next").click();
+  await expect(page.locator("#pg-title")).toHaveText("Line chart with two groups");
+  await page.locator("#pg-editor").press("End");
+  await page.locator("#pg-editor").pressSequentially("#");
+  await expect(page.locator("#pg-title")).toHaveText(/\(edited\)$/);
+});
+
+test("the divider moves with the keyboard and stays where it was put", async ({ page }) => {
+  await ready(page);
+  const width = async () => (await page.locator("#pg-editor-panel").boundingBox()).width;
+  const before = await width();
+  await page.locator("#pg-split").focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight");
+  const wider = await width();
+  expect(wider).toBeGreaterThan(before + 50);
+  await page.reload();
+  expect(Math.abs(await width() - wider)).toBeLessThan(2);
+});
+
+test("on a phone, a run shows the output and Code goes back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/playground.html");
+  await expect(page.locator("#pg-status-dot")).not.toHaveClass(/loading/, { timeout: 60_000 });
+  await expect(page.locator("#pg-output")).toBeHidden();
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output")).toBeVisible();
+  await expect(page.locator("#pg-output")).toContainText("Rev-comp");
+  await page.locator(".pg-tab", { hasText: "Code" }).click();
+  await expect(page.locator("#pg-editor")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
+test("the code is coloured, and lines up with what is typed", async ({ page }) => {
+  await ready(page);
+  const colours = page.locator("#pg-colours pre");
+  await expect(colours.locator(".hljs-comment").first()).toHaveText(/BioLang Playground/);
+  const editor = page.locator("#pg-editor");
+  const long = Array.from({ length: 80 }, (_, i) => `let value_${i} = "${"x".repeat(150)}" # <b>${i}</b>`).join("\n");
+  await editor.fill(long);
+  // textContent: nothing in the code became markup.
+  expect((await colours.textContent()).trimEnd()).toBe(long);
+  const same = await page.evaluate(() => {
+    const e = document.getElementById("pg-editor"), p = document.querySelector("#pg-colours pre");
+    e.scrollTop = 500; e.scrollLeft = 300; e.dispatchEvent(new Event("scroll"));
+    const a = getComputedStyle(e), b = getComputedStyle(p);
+    return { fonts: ["fontFamily", "fontSize", "lineHeight", "paddingLeft", "paddingTop", "letterSpacing", "tabSize"].filter((k) => a[k] !== b[k]),
+      width: Math.abs(p.scrollWidth - e.scrollWidth), moved: p.style.transform };
+  });
+  expect(same.fonts).toEqual([]);
+  // A text box leaves its right padding (16px) out of its own width.
+  expect(same.width).toBeLessThanOrEqual(16);
+  expect(same.moved).toBe("translate(-300px, -500px)");
+});
+
+test("a plot saves as SVG and PNG, the printed text as a file", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-output [data-starter]", { hasText: "Volcano" }).click();
+  await expect(page.locator(".pg-figure")).toHaveCount(2);
+  const saved = async (button) => {
+    const [file] = await Promise.all([page.waitForEvent("download"), button.click()]);
+    const parts = [];
+    for await (const part of await file.createReadStream()) parts.push(part);
+    return { name: file.suggestedFilename(), bytes: Buffer.concat(parts) };
+  };
+  const figure = page.locator(".pg-figure").first();
+  const svg = await saved(figure.getByRole("button", { name: "Save SVG" }));
+  expect(svg.name).toBe("volcano-and-ma-plots.svg");
+  expect(svg.bytes.toString()).toMatch(/^<svg[\s\S]*<\/svg>$/);
+  const png = await saved(figure.getByRole("button", { name: "Save PNG" }));
+  expect(png.name).toBe("volcano-and-ma-plots.png");
+  expect(png.bytes.subarray(1, 4).toString()).toBe("PNG");
+  expect(png.bytes.length).toBeGreaterThan(5000);
+  const text = await saved(page.locator("#pg-save"));
+  expect(text.bytes.toString()).toContain("genes pass both cut-offs");
+  expect(text.bytes.toString()).not.toContain("Save SVG");
+});
+
+test("long records and JSON are laid out, other text is left alone", () => {
+  const { layOut, blocks } = format;
+  // Short, or not data: untouched.
+  for (const text of ["{a: 1, b: [1, 2]}", "[1, 2, 3]", "plain, text: with {braces", "", "{" + "x ".repeat(60)]) expect(layOut(text)).toBe(text);
+  const names = "a rather long title, with a comma";
+  expect(layOut(`{title: ${names}, counts: {A: 1, C: 2}, note: something else that is long enough}`)).toBe(
+    `{\n  title: ${names},\n  counts: {A: 1, C: 2},\n  note: something else that is long enough\n}`);
+  const json = JSON.stringify({ gene: "TP53", ids: [7157, 11998], about: "a \"quoted\" thing, long enough to need more than a line" });
+  expect(layOut(json)).toBe(JSON.stringify(JSON.parse(json), null, 2));
+  const big = `{"id": 12345678901234567890, "about": "${"long ".repeat(20)}"}`;
+  expect(layOut(big)).toContain("12345678901234567890");
+  // Nothing is lost or added but spaces, line ends and nothing else.
+  const list = `[${Array.from({ length: 90 }, (_, i) => i * 1.5).join(", ")}]`;
+  expect(layOut(list).replace(/\s/g, "")).toBe(list.replace(/\s/g, ""));
+  expect(blocks("one\n\nTable: 1 rows x 1 cols\n g    \n a    \ntwo\n").map((b) => b.kind)).toEqual(["text", "text", "table", "text"]);
+});
+
+test("a record with a table in it is readable, and keeps its columns", async ({ page }) => {
+  await ready(page);
+  await page.locator("#pg-editor").fill("let fit = linear_fit_data([1, 2, 3], [2, 4, 7])\nprintln(fit)\nfit");
+  await page.locator("#pg-run").click();
+  const block = page.locator(".pg-output-line.pg-block");
+  await expect(block).toHaveCount(2);
+  await expect(block.first().locator(".pg-key").filter({ hasText: /^slope$/ })).toHaveCount(1);
+  await expect(block.first()).toHaveCSS("white-space", "pre");
+  expect(await page.evaluate(() => document.getElementById("pg-output").scrollWidth <= document.getElementById("pg-output").clientWidth)).toBe(true);
+});
+
+test("a table is copied with its columns and whole values, a plot as an image", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await ready(page);
+  const long = "a value much longer than the forty characters a printed cell is given";
+  await page.locator("#pg-editor").fill(`let t = table({gene: ["TP53", nil], note: ["${long}", "p | q"]})\nprintln(t)\nprintln(table({n: range(0, 600)}))\nhistogram([1, 2, 2, 3])`);
+  await page.locator("#pg-run").click();
+  const copy = page.getByRole("button", { name: "Copy table" });
+  await expect(copy).toHaveCount(2);
+  await copy.first().click();
+  await expect(page.locator(".pg-figure-actions").first()).toContainText("Copied");
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n")).toBe(`gene\tnote\nTP53\t${long}\n\tp | q`);
+  await page.locator(".pg-figure-actions button").nth(1).click();
+  await expect(page.locator(".pg-figure-actions").nth(1)).toContainText("first 500 of 600 rows");
+  await page.getByRole("button", { name: "Copy image" }).click();
+  await expect(page.locator(".pg-figure .pg-figure-actions")).toContainText("Copied");
+  expect(await page.evaluate(async () => (await navigator.clipboard.read())[0].types)).toContain("image/png");
 });

@@ -249,14 +249,15 @@ let hits = queries |> map(|q| {
 hits |> sort(|a, b| b.score - a.score) |> head(10) |> each(println)</code></pre>
 
         <h2 id="consensus">consensus(seqs)</h2>
-        <p>
-          The most common letter in each column of aligned sequences: DNA, RNA, protein or text, in a
-          list or in an alignment from <code>read_alignment()</code>. Gaps (<code>-</code> and
+        <p>The most common letter in each column of aligned sequences: DNA, RNA, protein or text, in a
+          list or in an alignment from <code>read_alignment()</code>.</p>
+        <ul class="list-disc pl-5 space-y-1">
+          <li>Gaps (<code>-</code> and
           <code>.</code>) are not counted, a column of gaps gives <code>-</code>, and a tie goes to
-          the letter that sorts first.
-          In the example below the fifth column has one <code>T</code> and two gaps, so it is
-          <code>T</code>.
-        </p>
+          the letter that sorts first.</li>
+          <li>In the example below the fifth column has one <code>T</code> and two gaps, so it is
+          <code>T</code>.</li>
+        </ul>
         <!-- block-equivalents: alignment-consensus -->
         <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/blocks.md">
           <div class="code-tab-pane" data-lang="BioLang">
@@ -380,9 +381,13 @@ Matrix: 3x3
         </ul>
         <section id="compared" class="mt-12">
           <h2 class="text-2xl font-bold text-white mb-4">The same in BioPython and Bioconductor</h2>
-          <p class="text-slate-400 mb-4">
-            BioLang's correctness suite runs each of these in BioLang, in Python and in R, and a block appears here only if they all gave the same value. A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function. The alignment scores use the same scoring in all three: match, mismatch and a linear gap penalty. Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages. <a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.
-          </p>
+          <p class="text-slate-400 mb-4">Each of these gives the same value in BioLang, Python and R: the correctness suite runs all three.</p>
+          <ul class="list-disc pl-5 space-y-1 text-slate-400 mb-4">
+            <li>A tab says <em>BioPython</em> or <em>Bioconductor</em> when it uses them, and plain <em>Python</em> or <em>R</em> where those libraries have no such function.</li>
+            <li>The alignment scores use the same scoring in all three: match, mismatch and a linear gap penalty.</li>
+            <li>Every tab can be copied and run; the suite also runs each case through BioLang's Python and R packages.</li>
+            <li><a href="../examples/equivalents.html" class="text-violet-400 hover:text-violet-300">More verified equivalents</a>.</li>
+          </ul>
           <!-- verified-equivalents: align_global align_global_gapped hamming_three edit_distance_classic -->
           <h3 class="text-base font-semibold text-white mt-6 mb-2"><code>align</code></h3>
           <div class="code-tabs" data-verified-note="verified identical" data-verified-href="https://github.com/oriclabs/biolang/blob/main/benchmarks/correctness/results/oneliners.md">
