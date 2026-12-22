@@ -9,12 +9,13 @@
 
 # The JavaScript runner frame, and the worker it starts (a blob: worker has
 # its creator's policy): scripts from this site and the blob: modules the
-# runner makes, WebAssembly, and requests to this site only. Code that builds
-# an import or a request at run time (import(`https://...`), new Function)
+# runner makes, WebAssembly, and requests to this site and to the public
+# databases the examples ask (and GitHub's raw files). Code that builds
+# an import or another request at run time (import(`https://...`), new Function)
 # is refused by the browser, not only by the runner's check of the source.
 # The site's hosts are named as well as 'self': in a sandboxed frame (an
 # origin of its own) WebKit does not count the site as 'self'.
 /playground-runner.html
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: 'wasm-unsafe-eval'; worker-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; connect-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: 'wasm-unsafe-eval'; worker-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; connect-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: https://eutils.ncbi.nlm.nih.gov https://api.ncbi.nlm.nih.gov https://rest.ensembl.org https://rest.uniprot.org https://gtexportal.org https://string-db.org https://gnomad.broadinstitute.org https://www.cbioportal.org https://data.rcsb.org https://search.rcsb.org https://api.platform.opentargets.org https://api.crossref.org https://raw.githubusercontent.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'
 /playground-runner
-  Content-Security-Policy: default-src 'none'; script-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: 'wasm-unsafe-eval'; worker-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; connect-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: 'wasm-unsafe-eval'; worker-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob:; connect-src 'self' https://biolang.dev https://www.biolang.dev https://biolang.pages.dev https://*.biolang.pages.dev blob: https://eutils.ncbi.nlm.nih.gov https://api.ncbi.nlm.nih.gov https://rest.ensembl.org https://rest.uniprot.org https://gtexportal.org https://string-db.org https://gnomad.broadinstitute.org https://www.cbioportal.org https://data.rcsb.org https://search.rcsb.org https://api.platform.opentargets.org https://api.crossref.org https://raw.githubusercontent.com; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'

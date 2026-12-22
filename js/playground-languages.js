@@ -1,15 +1,18 @@
 // The Playground's language selector.
 //
-// BioLang runs in the page, as before (js/wasm-playground.js). Choosing
-// another language shows the examples of oriclabs/biolang-samples in that
-// SDK: the very code its CI runs, with the output CI checks it against
-// (js/playground-sdk-examples.json, written by
-// scripts/build-playground-sdk.mjs and fetched only when needed).
+// BioLang and JavaScript run in the page. BioLang as before
+// (js/wasm-playground.js); JavaScript with the real npm package, in a
+// sandboxed frame (playground-runner.html) whose worker is ended by Stop.
+// JavaScript has the same examples as BioLang, by the same names
+// (js/playground-javascript.json, written by
+// scripts/build-playground-javascript.mjs).
 //
-// JavaScript also runs here, with the real npm package, in a sandboxed frame
-// (playground-runner.html) whose worker is ended by Stop. Python, R, C#, Go,
-// Dart and C run on the reader's computer: Run is off, and the bar above the
-// editor gives the command that runs the sample there.
+// Python, R, C#, Go, Dart and C show the examples of
+// oriclabs/biolang-samples: the very code its CI runs, with the output CI
+// checks it against (js/playground-sdk-examples.json, written by
+// scripts/build-playground-sdk.mjs). They run on the reader's computer: Run
+// is off, and the bar above the editor gives the command that runs the
+// sample there. Both files are fetched only when needed.
 //
 // js/wasm-playground.js calls init() with the page's editor and output, and
 // asks current() and run() when Run is pressed.
@@ -18,6 +21,7 @@
 
   var LANGUAGE_KEY = "bl-playground-language";
   var EXAMPLE_KEY = "bl-playground-sdk-example";
+  var JAVASCRIPT_EXAMPLE_KEY = "bl-playground-javascript-example";
   var DRAFTS_KEY = "bl-playground-sdk-drafts";
 
   function byId(id) { return document.getElementById(id); }
@@ -32,6 +36,8 @@
 
   var ui = null;
   var data = null;
+  // JavaScript's examples, which are BioLang's in JavaScript.
+  var javascriptExamples = null;
   var loading = null;
   var language = "biolang";
   var example = null;
@@ -60,23 +66,33 @@
 
   function loadExamples() {
     if (!loading) {
-      loading = fetch("js/playground-sdk-examples.json")
-        .then(function (response) {
+      loading = Promise.all(["js/playground-sdk-examples.json", "js/playground-javascript.json"].map(function (file) {
+        return fetch(file).then(function (response) {
           if (!response.ok) throw new Error("HTTP " + response.status);
           return response.json();
-        })
-        .then(function (json) {
-          data = json;
-          return json;
         });
+      })).then(function (files) {
+        data = files[0];
+        javascriptExamples = files[1].examples;
+      });
       loading.catch(function () { loading = null; });
     }
     return loading;
   }
 
+  // The examples of the language chosen.
+  function examples() {
+    return language === "javascript" ? javascriptExamples : data.examples;
+  }
+
   function find(id) {
-    for (var i = 0; i < data.examples.length; i++) if (data.examples[i].id === id) return data.examples[i];
-    return data.examples[0];
+    var list = examples();
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0];
+  }
+
+  function exampleKey() {
+    return language === "javascript" ? JAVASCRIPT_EXAMPLE_KEY : EXAMPLE_KEY;
   }
 
   // Whether this site has the npm package's files beside its module: the
@@ -102,6 +118,10 @@
 
   function showExpected() {
     ui.clearOutput();
+    if (example.expected === undefined) {
+      ui.appendOutput(example.network ? "Press Run: the answer comes from a database, now." : "Press Run to run it here.", "note");
+      return;
+    }
     ui.appendOutput(expectedNote(), "note");
     var lines = example.expected.replace(/\n$/, "").split("\n");
     lines.forEach(function (line) { ui.appendOutput(line, "stdout"); });
@@ -113,19 +133,24 @@
     bar.style.display = example ? "" : "none";
     if (!example) return;
     var name = languageName(language);
-    command.textContent = example.run[language];
-    sourceLink.href = data.repository + "/blob/main/" + example.sources[language];
+    var sample = language !== "javascript";
+    command.textContent = sample ? example.run[language] : "npm install biolang";
+    // The npm package has fewer database functions than this page.
+    command.hidden = copyCommand.hidden = !sample && Boolean(example.network);
+    sourceLink.hidden = !sample;
+    if (sample) sourceLink.href = data.repository + "/blob/main/" + example.sources[language];
     undoEdits.hidden = !edited();
-    if (language !== "javascript") {
+    if (sample) {
       barText.textContent = name + " runs on your computer, not in this page. To run this sample there, from a copy of biolang-samples:";
       return;
     }
     barText.textContent = "Checking whether JavaScript can run here…";
     canRunJavaScript().then(function (runs) {
-      if (language !== "javascript") return;
-      barText.textContent = runs
-        ? "Runs in this page, with the biolang npm package, in a sandboxed frame. On your computer, from a copy of biolang-samples:"
-        : "This copy of the site cannot run JavaScript yet. On your computer, from a copy of biolang-samples:";
+      if (language !== "javascript" || !example) return;
+      var where = runs ? "Runs in this page, in a sandboxed frame." : "This copy of the site cannot run JavaScript yet.";
+      barText.textContent = where + (example.network
+        ? " The npm package does not have every database function yet."
+        : " On your computer, save it as example.mjs and add the package:");
     });
   }
 
@@ -165,7 +190,7 @@
   function showExample(id, fromLanguage) {
     if (!fromLanguage) keepDraft();
     example = find(id);
-    store(EXAMPLE_KEY, example.id);
+    store(exampleKey(), example.id);
     var kept = drafts[language] || {};
     // An emptied editor is a draft too.
     ui.openedExample({ id: example.id, name: example.title, code: example.code[language] });
@@ -178,6 +203,9 @@
   function choose(next) {
     if (next === language) return;
     if (ui.isRunning()) ui.stop();
+    // BioLang and JavaScript have the same examples: an open one stays open.
+    var twin = language === "biolang" ? ui.openExampleName() : null;
+    var back = language === "javascript" && example && !edited() ? example.title : null;
     if (language === "biolang") biolangCode = ui.editor.value;
     else keepDraft();
     language = next;
@@ -189,6 +217,8 @@
       showingExpected = false;
       ui.setExamples(null);
       if (biolangCode !== null) ui.setEditor(biolangCode);
+      // Not over code of the reader's own, which is what they left here.
+      if (back) ui.openTwin(back);
       updateRun();
       ui.clearOutput();
       ui.showWelcome();
@@ -200,8 +230,9 @@
     ui.setExamples([]);
     loadExamples().then(function () {
       if (language !== next) return;
-      ui.setExamples(data.examples);
-      showExample(example ? example.id : stored(EXAMPLE_KEY), true);
+      ui.setExamples(examples());
+      if (next === "javascript") showExample(twin ? "playground/" + twin : stored(JAVASCRIPT_EXAMPLE_KEY), true);
+      else showExample(example ? example.id : stored(EXAMPLE_KEY), true);
     }, function (error) {
       if (language !== next) return;
       ui.clearOutput();
@@ -229,7 +260,7 @@
     ui.appendOutput("Code from a shared link. Read it, then " + (next === "javascript" ? "press Run." : "run it on your computer."), "note");
     loadExamples().then(function () {
       if (language !== next || example) return;
-      ui.setExamples(data.examples);
+      ui.setExamples(examples());
     }, function () { /* the code itself needs no sample */ });
   }
 
@@ -286,7 +317,7 @@
   function run(source, onOutput) {
     var id = nextRun++;
     var unchanged = Boolean(example) && source === example.code.javascript;
-    var expected = example ? example.expected : null;
+    var expected = example && example.expected !== undefined ? example.expected : null;
     var finish;
     var done = new Promise(function (resolve) { finish = resolve; });
     runs[id] = {
@@ -359,6 +390,12 @@
     open: function (id) {
       if (ui.isRunning()) ui.stop();
       showExample(id);
+      // As BioLang's examples do, JavaScript's run when they are chosen.
+      if (language === "javascript") {
+        canRunJavaScript().then(function (runs) {
+          if (runs && language === "javascript" && example && example.id === id && !ui.isRunning()) ui.run();
+        });
+      }
     },
   };
 })();

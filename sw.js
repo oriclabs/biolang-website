@@ -1,5 +1,5 @@
 // biolang.dev site worker — offline support
-const CACHE_NAME = "biolang-site-v19";
+const CACHE_NAME = "biolang-site-v20";
 
 // Bypass entirely on localhost — caching in dev causes stale asset headaches.
 // Registering the worker as `sw.js?offline-test` switches the bypass off, so
@@ -25,6 +25,7 @@ const ASSETS = [
   "/js/result-format.js",
   "/js/playground-languages.js",
   "/js/playground-examples.js",
+  "/js/playground-javascript.json",
   "/js/main.js",
   "/js/safe-svg.js",
   "/js/bl-engine.js",
