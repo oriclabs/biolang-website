@@ -67,7 +67,7 @@ report</code></pre>
       <a href="#languages"><strong class="text-violet-300">From your language</strong><span class="text-slate-400">JavaScript, Python, R, C#, Go, Dart, Flutter, React Native and C, or on its own as a small language.</span></a>
       <a href="#what"><strong class="text-violet-300">What it does</strong><span class="text-slate-400">1,300+ functions: sequences, FASTQ to VCF, statistics, single cells, 42 plot types, 21 database clients, pipelines and containers.</span></a>
       <a href="#try"><strong class="text-violet-300">Where it runs</strong><span class="text-slate-400">In this browser with nothing to install, or as one program on Linux, macOS and Windows.</span></a>
-      <a href="#correctness"><strong class="text-violet-300">Is it right?</strong><span class="text-slate-400">359 of 359 sample runs match Biopython and Bioconductor, and 276 Rosalind answers are checked.</span></a>
+      <a href="#checked"><strong class="text-violet-300">Is it right?</strong><span class="text-slate-400">It agrees with NIST&rsquo;s certified values on 58 of 58 statistics datasets, and 359 of 359 sample runs match Biopython and Bioconductor.</span></a>
       <a href="#speed"><strong class="text-violet-300">Is it fast?</strong><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux. Loops written in BioLang are slower.</span></a>
       <a href="#learn"><strong class="text-violet-300">Learn it</strong><span class="text-slate-400">Lessons on real data, 46 samples to copy, and a free book, in the language you know.</span></a>
       <a href="#apps"><strong class="text-violet-300">Apps included</strong><span class="text-slate-400">Playground, Notebook, Workbench, BioPeek for files, BioGist for genes, BioKhoj for papers.</span></a>
@@ -968,7 +968,22 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
   <section id="checked" class="py-14 border-b border-slate-800/50">
     <div class="max-w-6xl mx-auto px-6">
       <h2 class="text-3xl font-bold text-white mb-3">Checked and measured</h2>
-      <p class="text-slate-400 mb-6 max-w-3xl">Each claim opens to show how it is checked, and where it does not hold.</p>
+      <p class="text-slate-400 mb-6 max-w-3xl">Each claim opens to show how it is checked, and where it does not hold. The <a href="https://conformance.biolang.dev/" class="text-violet-300 hover:text-violet-200">conformance report</a> has every result of the latest release, with its failures and what is not tested yet.</p>
+      <details class="home-fold" id="nist"><summary><span class="font-semibold text-white">Statistics that agree with NIST</span><span class="text-slate-400">58 of 58 reference datasets, on Linux and Windows.</span></summary>
+        <div class="home-fold-body">
+      <p class="text-slate-400 mb-4 max-w-3xl">
+        NIST, the US standards institute, publishes datasets for testing statistics software, with answers certified to
+        11 or 15 digits. They cover means, ANOVA, and linear and nonlinear regression. BioLang 1.9.2 reaches the pass mark
+        on all 58. On two of them the fit from NIST&rsquo;s far starting point is refused with an error, and solved from the near one.
+      </p>
+      <p class="text-slate-400 mb-4 max-w-3xl">
+        Every answer has at least 6 correct digits, except on three datasets built to break double-precision
+        arithmetic, where about 3 are left.
+      </p>
+      <p class="mb-4"><a href="https://conformance.biolang.dev/1.9.2/nist/" class="text-violet-300 hover:text-violet-200">See every score, or run the test yourself</a></p>
+      <p class="text-slate-500 text-xs max-w-3xl">We ran these tests ourselves. NIST has not reviewed or certified BioLang.</p>
+    </div>
+      </details>
       <details class="home-fold" id="correctness"><summary><span class="font-semibold text-white">The same answers as BioPython and Bioconductor</span><span class="text-slate-400">359 of 359 sample runs match, in <code>bl</code> and every SDK.</span></summary>
         <div class="home-fold-body">
       <p class="text-slate-400  mb-2 max-w-3xl ">
@@ -1018,7 +1033,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       </p>
     </div>
       </details>
-      <details class="home-fold"><summary><span class="font-semibold text-white">Rosalind problems</span><span class="text-slate-400">278 problems run in CI, and 276 answers are checked.</span></summary>
+      <details class="home-fold"><summary><span class="font-semibold text-white">Rosalind problems</span><span class="text-slate-400">278 problems run in CI, and 275 answers match Rosalind&rsquo;s.</span></summary>
         <div class="home-fold-body">
       <p class="text-slate-400  mb-2 max-w-3xl ">
         <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">Rosalind</a> is the bioinformatics
@@ -1061,34 +1076,18 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       </p>
     </div>
       </details>
-      <details class="home-fold"><summary><span class="font-semibold text-white">Statistics against NIST, and file readers</span><span class="text-slate-400">56 of the 58 NIST reference datasets, and the awkward cases of each file format.</span></summary>
-        <div class="home-fold-body"><div class="grid md:grid-cols-2 gap-8">
-      <div>
-        <h3 class="text-2xl font-bold text-white mb-3">Statistics checked against NIST</h3>
-        <p class="text-slate-400 mb-3">
-          <code>mean</code>, <code>stdev</code>, <code>anova</code>, <code>lm</code> and <code>nls</code> are compared on
-          every commit with the certified values of 56 of the 58
-          <a href="https://www.itl.nist.gov/div898/strd/" class="text-violet-400 hover:text-violet-300">NIST Statistical Reference Datasets</a>.
-        </p>
-        <p class="text-slate-500 text-sm">
-          Agreement is 12 or more digits on the ordinary datasets, 6.6 to 11 on the nonlinear fits, and falls to 2.5
-          on the three NIST built to break double-precision arithmetic.
-          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#verified-against-nist-strd" class="text-violet-400 hover:text-violet-300">Every dataset and the accuracy it is held to</a>.
-        </p>
-      </div>
-      <div>
-        <h3 class="text-2xl font-bold text-white mb-3">File readers tested on the awkward cases</h3>
-        <p class="text-slate-400 mb-3">
-          The SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ readers are run on every commit against corner cases taken from
-          the format specifications: multi-member gzip, every CIGAR operation, a FASTA section inside a GFF3 file,
-          <code>@</code> and <code>+</code> inside FASTQ quality strings.
-        </p>
-        <p class="text-slate-500 text-sm">
-          These are our tests of the specifications, not a certification by anyone else.
-          <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#bio-format-and-interval-conformance-hts-specs--bedtools" class="text-violet-400 hover:text-violet-300">What is covered</a>.
-        </p>
-      </div>
-    </div></div>
+      <details class="home-fold"><summary><span class="font-semibold text-white">File readers on the awkward cases</span><span class="text-slate-400">Corner cases from the specifications of SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ.</span></summary>
+        <div class="home-fold-body max-w-3xl">
+      <p class="text-slate-400 mb-3">
+        The SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ readers are run on every commit against corner cases taken from
+        the format specifications: multi-member gzip, every CIGAR operation, a FASTA section inside a GFF3 file,
+        <code>@</code> and <code>+</code> inside FASTQ quality strings.
+      </p>
+      <p class="text-slate-500 text-sm">
+        These are our tests of the specifications, not a certification by anyone else.
+        <a href="https://github.com/oriclabs/biolang/blob/main/docs/verification.md#bio-format-and-interval-conformance-hts-specs--bedtools" class="text-violet-400 hover:text-violet-300">What is covered</a>.
+      </p>
+    </div>
       </details>
       <details class="home-fold" id="speed"><summary><span class="font-semibold text-white">Speed</span><span class="text-slate-400">Faster than Python on 27 of 32 whole-script tasks on Linux, 19 on Windows.</span></summary>
         <div class="home-fold-body">
