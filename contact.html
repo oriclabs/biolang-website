@@ -24,28 +24,34 @@
       reaches us faster and lets others follow the fix.
     </p>
 
-    <form id="contact-form" action="https://api.web3forms.com/submit" method="POST" class="space-y-5">
-      <input type="hidden" name="access_key" value="eb6b3789-7ae7-48ed-b06f-3b67772db815">
-      <input type="hidden" name="subject" value="BioLang contact form">
-      <input type="hidden" name="from_name" value="biolang.dev">
+    <form id="contact-form" action="https://contact.oriclabs.com/send" method="POST" class="space-y-5">
       <!-- Left empty by people; filled in by scripts that complete every field. -->
       <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <div>
         <label for="contact-name" class="block text-sm font-semibold text-slate-300 mb-2">Name</label>
-        <input id="contact-name" name="name" type="text" required autocomplete="name"
+        <input id="contact-name" name="name" type="text" required maxlength="120" autocomplete="name"
                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500">
       </div>
       <div>
         <label for="contact-email" class="block text-sm font-semibold text-slate-300 mb-2">Email</label>
-        <input id="contact-email" name="email" type="email" required autocomplete="email"
+        <input id="contact-email" name="email" type="email" required maxlength="200" autocomplete="email"
+               class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500">
+      </div>
+      <div>
+        <label for="contact-subject" class="block text-sm font-semibold text-slate-300 mb-2">Subject</label>
+        <input id="contact-subject" name="subject" type="text" required maxlength="150"
                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500">
       </div>
       <div>
         <label for="contact-message" class="block text-sm font-semibold text-slate-300 mb-2">Message</label>
-        <textarea id="contact-message" name="message" rows="7" required
+        <textarea id="contact-message" name="message" rows="7" required maxlength="5000"
                   class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500"></textarea>
       </div>
+
+      <!-- Cloudflare Turnstile's check that a person is writing. The site key is public. -->
+      <div id="contact-check" data-sitekey="0x4AAAAAAG99oWGIJ19PBlDa"></div>
+      <noscript><p class="text-sm text-red-400">This form needs JavaScript, for the check that a person is writing.</p></noscript>
 
       <div class="flex flex-wrap items-center gap-4">
         <button type="submit" class="px-5 py-2.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-semibold transition-colors">Send message</button>
@@ -53,7 +59,7 @@
         <p id="contact-failed" role="alert" class="text-sm text-red-400"></p>
       </div>
       <p class="text-xs text-slate-400">
-        Your name, email and message go to us through Web3Forms, which forwards them by email.
+        What you write goes to us by email through Cloudflare, with your IP address, approximate location, network, browser details and the time, which help us stop abuse.
         See the <a href="privacy.html" class="underline hover:text-violet-400">privacy policy</a>.
       </p>
     </form>
@@ -62,33 +68,46 @@
   <div data-component="footer" data-base-path="."></div>
   <script src="js/main.js"></script>
   <script>
-    // Without this script the form still works: the browser posts it and
-    // Web3Forms shows its own confirmation page. With it, the reader stays here.
     (function () {
       var form = document.getElementById("contact-form");
       var sent = document.getElementById("contact-sent");
       var failed = document.getElementById("contact-failed");
       var button = form.querySelector("button[type=submit]");
+      var check = document.getElementById("contact-check");
+      var widget;
+
+      // A check is good for one message, so it is run again after each.
+      var script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.onload = function () {
+        widget = window.turnstile.render(check, { sitekey: check.dataset.sitekey, action: "contact", theme: document.documentElement.classList.contains("dark") ? "dark" : "light" });
+      };
+      script.onerror = function () {
+        failed.textContent = "The check that a person is writing did not load, so this form cannot send. Allow challenges.cloudflare.com and load the page again.";
+      };
+      document.head.appendChild(script);
 
       form.addEventListener("submit", function (event) {
         event.preventDefault();
-        var fields = {};
-        new FormData(form).forEach(function (value, key) { fields[key] = value; });
+        var fields = new FormData(form);
         sent.textContent = "";
         failed.textContent = "";
+        if (!fields.get("cf-turnstile-response")) {
+          failed.textContent = "The check above the button has not finished. Send the message when it has.";
+          return;
+        }
+        fields.set("screen", screen.width + "x" + screen.height);
+        fields.set("tz", Intl.DateTimeFormat().resolvedOptions().timeZone || "");
         button.disabled = true;
         button.textContent = "Sending";
 
-        fetch(form.action, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify(fields)
-        })
+        fetch(form.action, { method: "POST", body: fields })
           .then(function (response) { return response.json().then(function (body) { return response.ok && body.success; }); })
           .catch(function () { return false; })
           .then(function (ok) {
             button.disabled = false;
             button.textContent = "Send message";
+            window.turnstile.reset(widget);
             if (ok) {
               form.reset();
               sent.textContent = "Message sent. We will reply by email.";
