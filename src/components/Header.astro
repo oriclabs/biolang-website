@@ -23,7 +23,7 @@ const iconButton = "p-2 text-slate-400 hover:text-slate-100 rounded-md hover:bg-
     <nav id="topnav" class="hidden lg:flex items-center gap-1" aria-label="Site">
       {site.top.map((item) => (
         <a href={href(item)} data-nav={item.key} aria-current={isActive(item.key) ? "page" : undefined}
-           class:list={[link, isActive(item.key) ? "text-violet-400 font-semibold" : "text-slate-400 hover:text-slate-100"]}>{item.label}</a>
+           class:list={[link, item.wide && "hidden xl:block", isActive(item.key) ? "text-violet-400 font-semibold" : "text-slate-400 hover:text-slate-100"]}>{item.label}</a>
       ))}
     </nav>
 
