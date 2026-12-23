@@ -825,7 +825,7 @@ int main(void) {
         <p class="text-slate-400 mb-4"><a href="https://samples.biolang.dev/" class="text-violet-300 hover:text-violet-200">samples.biolang.dev</a> has small programs in BioLang and the SDKs, beside Biopython and Bioconductor where they can do the same. Read two languages side by side, see what they print, and download the project. Start with sequence basics:</p>
         <div class="flex flex-wrap gap-2"><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=javascript" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">JavaScript</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=python" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Python</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=r" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">R</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=dotnet" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">C#</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=go" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Go</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=dart" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">Dart</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=c" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">C</a><a href="https://samples.biolang.dev/samples/sequences/basics/?lang=biolang" class="px-3 py-1.5 rounded-lg border border-slate-700 hover:border-violet-500/50 text-sm text-slate-300 hover:text-white font-semibold transition-colors">BioLang</a></div></div>
         <div><h3 class="text-xl font-semibold text-white mb-2">278 Rosalind problems</h3>
-        <p class="text-slate-400 mb-4">The problem set used to teach bioinformatics worldwide, solved in BioLang and checked on every commit. <a href="/docs/examples/rosalind.html" class="text-violet-300 hover:text-violet-200">See what&rsquo;s covered</a>.</p>
+        <p class="text-slate-400 mb-4">The problem set used to teach bioinformatics worldwide, solved in BioLang and checked on every commit. <a href="/docs/examples/rosalind.html" class="text-violet-300 hover:text-violet-200">See what&rsquo;s covered</a>, or <a href="https://conformance.biolang.dev/1.9.2/rosalind/" class="text-violet-300 hover:text-violet-200">every result, with the program</a>, its key lines masked.</p>
         </div>
         <div><h3 class="text-xl font-semibold text-white mb-2">A free book</h3>
         <p class="text-slate-400 mb-4"><a href="books/language/html/index.html" class="text-violet-300 hover:text-violet-200">The BioLang Language</a> is the complete reference: syntax, types, pipes, tables, streams, file I/O, bio APIs, statistics and visualization.</p>
@@ -980,7 +980,7 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
         Every answer has at least 6 correct digits, except on three datasets built to break double-precision
         arithmetic, where about 3 are left.
       </p>
-      <p class="mb-4"><a href="https://conformance.biolang.dev/1.9.2/nist/" class="text-violet-300 hover:text-violet-200">See every score, or run the test yourself</a></p>
+      <p class="mb-4"><a href="https://conformance.biolang.dev/1.9.2/nist/" class="text-violet-300 hover:text-violet-200">See every score, or run the test yourself</a>. <a href="https://conformance.biolang.dev/1.9.2/nist-sdks/" class="text-violet-300 hover:text-violet-200">Read the program for each dataset</a> in eight languages, or <a href="/docs/builtins/math-stats.html" class="text-violet-300 hover:text-violet-200">the statistics functions</a> in the docs.</p>
       <p class="text-slate-500 text-xs max-w-3xl">We ran these tests ourselves. NIST has not reviewed or certified BioLang.</p>
     </div>
       </details>
@@ -1067,9 +1067,10 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
 
       <p class="">
         <a href="/docs/examples/rosalind.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
+        <a href="https://conformance.biolang.dev/1.9.2/rosalind/" class="inline-block px-6 py-3 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">See every result and program</a>
       </p>
       <p class="text-slate-500 text-xs  mt-6">
-        The solutions are kept in a private repository and run in public CI rather than published here &mdash;
+        The solutions are kept in a private repository and run in public CI. The conformance report shows each program with its key lines masked, because
         <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">rosalind.info</a> asks that
         solutions not be posted outside their site. <a href="/docs/examples/rosalind.html" class="text-violet-400 hover:text-violet-300">Why, and how to ask for one</a>.
         The problems and their answers are theirs; each entry links to the original.
