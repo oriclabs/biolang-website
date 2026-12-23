@@ -1,5 +1,5 @@
 /**
- * The contact page posts to our own Worker (oriclabs/biolang-contact). These
+ * The contact page posts to our own Worker. These
  * tests never reach it or Turnstile: both are intercepted, so nothing is sent.
  */
 import { test, expect } from "@playwright/test";
