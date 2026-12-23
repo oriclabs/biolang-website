@@ -971,16 +971,12 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       <p class="text-slate-400 mb-6 max-w-3xl">Each claim opens to show how it is checked, and where it does not hold. The <a href="https://conformance.biolang.dev/" class="text-violet-300 hover:text-violet-200">conformance report</a> has every result of the latest release, with its failures and what is not tested yet.</p>
       <details class="home-fold" id="nist"><summary><span class="font-semibold text-white">Statistics that agree with NIST</span><span class="text-slate-400">58 of 58 reference datasets, on Linux and Windows.</span></summary>
         <div class="home-fold-body">
-      <p class="text-slate-400 mb-4 max-w-3xl">
-        NIST, the US standards institute, publishes datasets for testing statistics software, with answers certified to
-        11 or 15 digits. They cover means, ANOVA, and linear and nonlinear regression. BioLang 1.9.2 reaches the pass mark
-        on all 58. On two of them the fit from NIST&rsquo;s far starting point is refused with an error, and solved from the near one.
+      <p class="text-slate-400 mb-3 max-w-3xl">
+        NIST, the US standards institute, publishes datasets with certified answers for testing statistics software.
+        Every answer has at least 6 correct digits, except on three datasets built to break double-precision arithmetic,
+        where about 3 are left. Two of the nonlinear fits need NIST&rsquo;s nearer starting point.
       </p>
-      <p class="text-slate-400 mb-4 max-w-3xl">
-        Every answer has at least 6 correct digits, except on three datasets built to break double-precision
-        arithmetic, where about 3 are left.
-      </p>
-      <p class="mb-4"><a href="https://conformance.biolang.dev/1.9.2/nist/" class="text-violet-300 hover:text-violet-200">See every score, or run the test yourself</a>. <a href="https://conformance.biolang.dev/1.9.2/nist-sdks/" class="text-violet-300 hover:text-violet-200">Read the program for each dataset</a> in eight languages, or <a href="/docs/builtins/math-stats.html" class="text-violet-300 hover:text-violet-200">the statistics functions</a> in the docs.</p>
+      <p class="text-slate-400 mb-3"><a href="https://conformance.biolang.dev/1.9.2/nist/" class="text-violet-300 hover:text-violet-200">Every score</a>, <a href="https://conformance.biolang.dev/1.9.2/nist-sdks/" class="text-violet-300 hover:text-violet-200">every program in eight languages</a>, and <a href="/docs/builtins/math-stats.html" class="text-violet-300 hover:text-violet-200">the statistics functions</a>.</p>
       <p class="text-slate-500 text-xs max-w-3xl">We ran these tests ourselves. NIST has not reviewed or certified BioLang.</p>
     </div>
       </details>
@@ -1035,46 +1031,12 @@ flagstat(read_bam("data/sample.bam")).mapped</code></pre>
       </details>
       <details class="home-fold"><summary><span class="font-semibold text-white">Rosalind problems</span><span class="text-slate-400">278 problems run in CI, and 275 answers match Rosalind&rsquo;s.</span></summary>
         <div class="home-fold-body">
-      <p class="text-slate-400  mb-2 max-w-3xl ">
-        <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">Rosalind</a> is the bioinformatics
-        problem set used in teaching worldwide. These problems are not mine to choose, and the answers are not mine to mark:
-        276 solutions carry a test of their answer, and CI runs every one of the 278 on each commit.
+      <p class="text-slate-400 mb-3 max-w-3xl">
+        <a href="https://rosalind.info" class="text-violet-300 hover:text-violet-200">Rosalind</a> is a problem set used to teach bioinformatics worldwide.
+        Of the other three, MEME is only partly solved, and GBK and FRMT read live NCBI records, so their answers change.
       </p>
-      <p class="text-slate-500  mb-8 text-sm">277 are solved. One, MEME, is partial, and its test checks its own result rather than Rosalind&rsquo;s. GBK and FRMT read live NCBI records that change, so they have no fixed answer to assert; CI checks that they run.</p>
-
-      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        <a href="/docs/examples/rosalind-armory.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">15 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Armory</div>
-          <div class="text-xs text-slate-500">14 solved, 1 partial</div>
-        </a>
-        <a href="/docs/examples/rosalind-algorithmic-heights.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">34 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Algorithmic Heights</div>
-          <div class="text-xs text-slate-500">34 solved</div>
-        </a>
-        <a href="/docs/examples/rosalind-stronghold.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">105 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Stronghold</div>
-          <div class="text-xs text-slate-500">105 solved</div>
-        </a>
-        <a href="/docs/examples/rosalind-textbook.html" class="bg-slate-800/60 rounded-lg p-5 text-center hover:bg-slate-800 transition-colors">
-          <div class="text-2xl font-bold text-green-400">124 problems</div>
-          <div class="text-sm text-slate-300 mt-1">Textbook Track</div>
-          <div class="text-xs text-slate-500">124 solved</div>
-        </a>
-      </div>
-
-      <p class="">
-        <a href="/docs/examples/rosalind.html" class="inline-block px-6 py-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-semibold transition-colors">See what&rsquo;s covered</a>
-        <a href="https://conformance.biolang.dev/1.9.2/rosalind/" class="inline-block px-6 py-3 rounded-lg border border-slate-700 hover:border-violet-500/50 text-slate-300 hover:text-white font-semibold transition-colors">See every result and program</a>
-      </p>
-      <p class="text-slate-500 text-xs  mt-6">
-        The solutions are kept in a private repository and run in public CI. The conformance report shows each program with its key lines masked, because
-        <a href="https://rosalind.info" class="text-violet-400 hover:text-violet-300">rosalind.info</a> asks that
-        solutions not be posted outside their site. <a href="/docs/examples/rosalind.html" class="text-violet-400 hover:text-violet-300">Why, and how to ask for one</a>.
-        The problems and their answers are theirs; each entry links to the original.
-      </p>
+      <p class="text-slate-400 mb-3"><a href="https://conformance.biolang.dev/1.9.2/rosalind/" class="text-violet-300 hover:text-violet-200">Every result and program</a>, and <a href="/docs/examples/rosalind.html" class="text-violet-300 hover:text-violet-200">the problems by track</a>.</p>
+      <p class="text-slate-500 text-xs max-w-3xl">Key lines of each program are masked, because Rosalind asks that solutions not be posted.</p>
     </div>
       </details>
       <details class="home-fold"><summary><span class="font-semibold text-white">File readers on the awkward cases</span><span class="text-slate-400">Corner cases from the specifications of SAM, BAM, VCF, GFF3, BED, FASTA and FASTQ.</span></summary>
