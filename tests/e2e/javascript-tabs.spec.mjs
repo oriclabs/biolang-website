@@ -192,7 +192,7 @@ test("an example that ends by saving a file runs, offers it, and links its sampl
   await page.goto("/docs/bio/intervals.html");
   const block = page.locator(".code-tabs", { hasText: "exon_blocks.bed" }).first();
   // Declared again, so that the code runs when it is copied.
-  await expect(pane(block, "JavaScript").locator("code")).toContainText('let exons = bl.readBed("data/exons.bed");');
+  await expect(pane(block, "JavaScript").locator("code").first()).toContainText('let exons = bl.readBed("data/exons.bed");');
   for (const language of ["JavaScript", "BioLang"]) {
     const { text } = await run(block, language);
     expect(text).toContain("5 blocks after a 1 kb gap merge");
