@@ -636,6 +636,9 @@ section[id] { scroll-margin-top: 4rem; }
 .home-fold > summary::after { content: "+"; position: absolute; right: 0.4rem; top: 0.7rem; font-size: 1.35rem; line-height: 1.2; }
 .home-fold[open] > summary::after { content: "\2212"; }
 .home-fold > summary:hover span:first-child { text-decoration: underline; }
+/* Links inside text need more than a colour; buttons do not. */
+.home-fold-body p a:not(.inline-block), #checked > div > p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; font-weight: 500; }
+.home-fold-body p a:not(.inline-block):hover, #checked > div > p a:hover { text-decoration-thickness: 2px; }
 .home-fold-body { padding: 0.5rem 0 2rem; }
 /* Every example in sight: one row for each kind, its name at the left. */
 .home-pick { margin-bottom: 1.25rem; overflow: hidden; border: 1px solid rgb(var(--b-700, 51 65 85)); border-radius: 0.6rem; }
