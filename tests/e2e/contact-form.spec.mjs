@@ -4,7 +4,7 @@
  */
 import { test, expect } from "@playwright/test";
 
-const ENDPOINT = "https://contact.biolang.dev/send";
+const ENDPOINT = "https://contact.oriclabs.com/send";
 const TURNSTILE = "https://challenges.cloudflare.com/turnstile/**";
 const MESSAGE = "Does read_bed keep the strand column?";
 
