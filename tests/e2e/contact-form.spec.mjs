@@ -20,6 +20,7 @@ async function fill(page, token = "token-1") {
   await page.waitForFunction(() => window.asked);
   await page.getByLabel("Name").fill("Ada Example");
   await page.getByLabel("Email").fill("ada@example.org");
+  await page.getByLabel("Subject").fill("BED files");
   await page.getByLabel("Message").fill(MESSAGE);
 }
 
@@ -41,9 +42,10 @@ test("sends the message with its check and confirms it", async ({ page }) => {
   await send(page);
 
   await expect(page.getByRole("status")).toHaveText(/Message sent/);
-  for (const [name, value] of [["name", "Ada Example"], ["email", "ada@example.org"], ["message", MESSAGE], ["cf-turnstile-response", "token-1"]]) {
+  for (const [name, value] of [["name", "Ada Example"], ["email", "ada@example.org"], ["subject", "BED files"], ["message", MESSAGE], ["screen", "1280x720"], ["cf-turnstile-response", "token-1"]]) {
     expect(posted).toContain(`name="${name}"\r\n\r\n${value}\r\n`);
   }
+  expect(posted).toMatch(/name="tz"\r\n\r\n\S+/);
   expect(await page.evaluate(() => [window.asked.action, window.resets])).toEqual(["contact", 1]);
   await expect(page.getByLabel("Message")).toHaveValue("");
 });

@@ -39,6 +39,11 @@
                class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500">
       </div>
       <div>
+        <label for="contact-subject" class="block text-sm font-semibold text-slate-300 mb-2">Subject</label>
+        <input id="contact-subject" name="subject" type="text" required maxlength="150"
+               class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500">
+      </div>
+      <div>
         <label for="contact-message" class="block text-sm font-semibold text-slate-300 mb-2">Message</label>
         <textarea id="contact-message" name="message" rows="7" required maxlength="5000"
                   class="w-full rounded-lg bg-slate-900 border border-slate-700 px-4 py-2.5 text-slate-200 focus:outline-none focus:border-violet-500"></textarea>
@@ -54,7 +59,7 @@
         <p id="contact-failed" role="alert" class="text-sm text-red-400"></p>
       </div>
       <p class="text-xs text-slate-400">
-        Your name, email and message go to us by email through Cloudflare, which also checks that a person is writing. The form stores nothing.
+        What you write goes to us by email through Cloudflare, with your IP address, approximate location, network, browser details and the time, which help us stop abuse.
         See the <a href="privacy.html" class="underline hover:text-violet-400">privacy policy</a>.
       </p>
     </form>
@@ -91,6 +96,8 @@
           failed.textContent = "The check above the button has not finished. Send the message when it has.";
           return;
         }
+        fields.set("screen", screen.width + "x" + screen.height);
+        fields.set("tz", Intl.DateTimeFormat().resolvedOptions().timeZone || "");
         button.disabled = true;
         button.textContent = "Sending";
 
