@@ -68,11 +68,12 @@
         fail; it never prints the code. The badge below is the status of that whole workflow on its default branch.</p>
         <p class="not-prose"><a href="https://github.com/oriclabs/biolang/actions/workflows/ci.yml" target="_blank" rel="noopener" class="text-violet-400 hover:text-violet-300"><img src="https://github.com/oriclabs/biolang/actions/workflows/ci.yml/badge.svg" alt="BioLang CI workflow status" loading="lazy"></a></p>
 
-        <h2>Why the code is not here</h2>
+        <h2>Why only part of the code is public</h2>
         <p>Rosalind's FAQ, under &ldquo;Can I post my solutions somewhere?&rdquo;, says:</p>
         <blockquote><p>&ldquo;Please do not publish your code outside of the Rosalind website.&rdquo;</p></blockquote>
-        <p>So the solutions are kept in a private repository. They still run in public CI, so the results can be
-        seen without the code being published. The problem list, each problem's status and notes stay public in
+        <p>So the solutions are kept in a private repository, and run in public CI. The
+        <a href="https://conformance.biolang.dev/1.9.2/rosalind/" class="text-violet-400 hover:text-violet-300">conformance report</a> has a page for each problem with its result and our program, the lines
+        that do most of the work masked. It has 65 of them <a href="https://conformance.biolang.dev/1.9.2/rosalind-sdks/" class="text-violet-400 hover:text-violet-300">in the SDKs</a> too. The problem list, each problem's status and notes stay public in
         the BioLang repository, under <code>packs/rosalind-*/pack.toml</code>, and these pages are generated
         from them.</p>
 

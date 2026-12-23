@@ -37,6 +37,8 @@ const OUT_DIR = path.join(repo, "docs", "examples");
 // authors, the R package's Authors@R), and privacy.html gives for questions.
 const CONTACT = "oriclabsau@gmail.com";
 const CI_URL = "https://github.com/oriclabs/biolang/actions/workflows/ci.yml";
+// The report of the latest release: a page for each problem, its key lines masked.
+const CONFORMANCE = "https://conformance.biolang.dev/1.9.2/rosalind/";
 const CI_BADGE = "https://github.com/oriclabs/biolang/actions/workflows/ci.yml/badge.svg";
 const FAQ_SENTENCE = "please do not publish your code outside of the Rosalind website.";
 
@@ -237,11 +239,12 @@ ${unassertedItems}
         fail; it never prints the code. The badge below is the status of that whole workflow on its default branch.</p>
         <p class="not-prose">${link(CI_URL, `<img src="${CI_BADGE}" alt="BioLang CI workflow status" loading="lazy">`, true)}</p>
 
-        <h2>Why the code is not here</h2>
+        <h2>Why only part of the code is public</h2>
         <p>Rosalind's FAQ, under &ldquo;Can I post my solutions somewhere?&rdquo;, says:</p>
         <blockquote><p>&ldquo;${esc(FAQ_SENTENCE.charAt(0).toUpperCase() + FAQ_SENTENCE.slice(1))}&rdquo;</p></blockquote>
-        <p>So the solutions are kept in a private repository. They still run in public CI, so the results can be
-        seen without the code being published. The problem list, each problem's status and notes stay public in
+        <p>So the solutions are kept in a private repository, and run in public CI. The
+        ${link(CONFORMANCE, "conformance report")} has a page for each problem with its result and our program, the lines
+        that do most of the work masked. It has 65 of them ${link(CONFORMANCE.replace("rosalind/", "rosalind-sdks/"), "in the SDKs")} too. The problem list, each problem's status and notes stay public in
         the BioLang repository, under <code>packs/rosalind-*/pack.toml</code>, and these pages are generated
         from them.</p>
 
@@ -289,7 +292,7 @@ function trackPage(track, index) {
     const note = noteFor(p);
     const unassertedNote = p.asserted ? "" : (p.note ? "" : notAssertedReason(p));
     return [
-      `<span id="${esc(p.id.toLowerCase())}" class="font-mono">${esc(p.id)}</span>`,
+      `<span id="${esc(p.id.toLowerCase())}" class="font-mono">${link(`${CONFORMANCE}${p.id.toLowerCase()}/`, esc(p.id))}</span>`,
       link(p.url, esc(p.title), true),
       p.status === "solved" ? '<span class="text-emerald-300">solved</span>' : `<span class="text-amber-300">${esc(p.status)}</span>`,
       checkedCell(p),
@@ -300,7 +303,8 @@ function trackPage(track, index) {
   const body = `        <h1>Rosalind: ${esc(track.name)}</h1>
         <p>The ${link(track.manifest.pack.list_url ?? "https://rosalind.info", esc(track.name), true)} track:
         ${esc(statusLine)}. ${esc(assertedLine)} CI runs every solution on each commit.</p>
-        <p>The solutions are not published: Rosalind asks that they not be posted outside its site.
+        <p>Rosalind asks that solutions not be posted outside its site, so the program behind each result is in the
+        ${link(CONFORMANCE, "conformance report")} with its key lines masked: choose a problem's ID.
         ${link("rosalind.html", "The Rosalind page")} explains how they are checked and how to ask for one.</p>
 
 ${table(["ID", "Problem", "Status", "Checked against the answer", "Notes"], rows)}
