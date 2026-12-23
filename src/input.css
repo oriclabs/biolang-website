@@ -571,6 +571,9 @@ a.code-tab-note:hover { color: rgb(var(--t-violet-400, 167 139 250)); text-decor
 /* On a phone long names share one row, and a wide table scrolls by itself. */
 @media (max-width: 48rem) {
   .code-tab-strip { flex-wrap: nowrap; }
+  /* Four languages or more take as many rows as they need. */
+  .code-tab-strip:has(> .code-tab:nth-of-type(4)) { flex-wrap: wrap; }
+  .code-tab-strip:has(> .code-tab:nth-of-type(4)) > .code-tab { white-space: nowrap; }
   .code-tab { min-width: 0; padding-left: 0.8rem; padding-right: 0.8rem; text-align: left; }
   .code-tab-note { flex: none; }
   main table { display: block; max-width: 100%; overflow-x: auto; }

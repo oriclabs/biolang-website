@@ -169,6 +169,30 @@ test('the app pictures keep a size worth looking at on a phone', async ({ page }
   }
 });
 
+test('the names of the languages have room on a phone', async ({ page }) => {
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('/index.html');
+    const tabs = page.locator('#languages .code-tab');
+    await expect(tabs.first()).toBeVisible();
+    // The names themselves: a tab too narrow for its name lets it run over the next one.
+    const names = await tabs.evaluateAll((all) => all.map((tab) => {
+      const text = document.createRange();
+      text.selectNodeContents(tab);
+      const { left, right, top, bottom } = text.getBoundingClientRect();
+      return { name: tab.textContent, left, right, top, bottom };
+    }));
+    expect(names.length).toBeGreaterThan(5);
+    for (const [i, a] of names.entries()) {
+      expect(a.right, `${width}, ${a.name}`).toBeLessThanOrEqual(width);
+      for (const b of names.slice(i + 1)) {
+        const apart = a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;
+        expect(apart, `${width}, ${a.name} and ${b.name}`).toBe(true);
+      }
+    }
+  }
+});
+
 test('every example that needs no service gives the result shown beside it', async ({ page }) => {
   for (const language of ['JavaScript', 'BioLang']) {
     await page.goto('/index.html');
