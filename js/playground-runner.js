@@ -17,6 +17,48 @@
 
   var worker = null;
   var urls = [];
+  // Loading and compiling the module is most of a short run. So once code has
+  // used BioLang, the next worker is started ahead with the module loaded. It
+  // has run nobody's code, and is used once: every run still starts clean.
+  var next = null; // { worker, base, timer }
+  var KEEP = 5 * 60 * 1000;
+  var bootUrl = null;
+  var lastBase = null; // the wasm/ folder, when the last code used BioLang
+
+  function startWorker() {
+    // A classic worker: a sandboxed frame cannot start a module worker from a
+    // blob: address (Chromium), but a classic one can still import() modules.
+    if (!bootUrl) bootUrl = URL.createObjectURL(new Blob([BOOT], { type: "text/javascript" }));
+    return new Worker(bootUrl);
+  }
+
+  function dropNext() {
+    if (!next) return;
+    clearTimeout(next.timer);
+    next.worker.terminate();
+    next = null;
+  }
+
+  function prepareNext() {
+    if (next || !lastBase) return;
+    var made = { worker: startWorker(), base: lastBase, timer: setTimeout(dropNext, KEEP) };
+    next = made;
+    // One that could not load (offline) is not kept: a later run tries again.
+    made.worker.onmessage = made.worker.onerror = function (event) {
+      if (event.preventDefault) event.preventDefault();
+      if (next === made) dropNext();
+    };
+    made.worker.postMessage({ prepare: [lastBase + "npm/browser.js", lastBase + "npm/pkg-web/bl_wasm.js"] });
+  }
+
+  function takeWorker(base) {
+    if (next && next.base !== base) dropNext();
+    if (!next) return startWorker();
+    var ready = next.worker;
+    clearTimeout(next.timer);
+    next = null;
+    return ready;
+  }
 
   function forget() {
     if (worker) worker.terminate();
@@ -56,6 +98,11 @@
     "}",
     "self.addEventListener('unhandledrejection', function (event) { failed(event.reason); });",
     "self.onmessage = function (event) {",
+    "  if (event.data.prepare) {",
+    "    Promise.all(event.data.prepare.map(function (url) { return import(url); }))",
+    "      .then(function (all) { return all[1].default(); }).catch(function () { postMessage({ unprepared: true }); });",
+    "    return;",
+    "  }",
     "  self.sampleFiles = event.data.files;",
     "  self.saves = event.data.saves;",
     "  import(event.data.url).then(function () { postMessage({ done: true }); }, failed);",
@@ -112,6 +159,7 @@
       throw new Error('import() takes a quoted module name here, such as import("biolang")');
     }
     var names = { biolang: moduleUrl(packageShim(base)) };
+    lastBase = found.names.length ? base : null;
     Object.keys(modules || {}).forEach(function (name) { names[name] = moduleUrl(modules[name]); });
     var text = code;
     for (var k = found.names.length - 1; k >= 0; k--) {
@@ -135,14 +183,14 @@
       reply({ type: "done", id: id, error: String(error.message || error) });
       return;
     }
-    // A classic worker: a sandboxed frame cannot start a module worker from a
-    // blob: address (Chromium), but a classic one can still import() modules.
-    worker = new Worker(moduleUrl(BOOT));
+    worker = lastBase ? takeWorker(lastBase) : startWorker();
     worker.onmessage = function (event) {
       var data = event.data;
+      if (data.unprepared) return; // the code's own import says what failed
       if (data.done) {
         reply({ type: "done", id: id, error: data.error });
         forget();
+        prepareNext();
       } else {
         reply({ type: "output", id: id, stream: data.stream, text: data.text });
       }
@@ -151,6 +199,7 @@
       event.preventDefault();
       reply({ type: "done", id: id, error: event.message || "the code could not be loaded" });
       forget();
+      prepareNext();
     };
     worker.postMessage({ url: url, files: message.files || {}, saves: message.saves });
   }
@@ -159,6 +208,6 @@
     if (event.source !== parent) return;
     var message = event.data || {};
     if (message.type === "run") run(message);
-    else if (message.type === "stop") forget();
+    else if (message.type === "stop") { forget(); prepareNext(); }
   });
 })();
