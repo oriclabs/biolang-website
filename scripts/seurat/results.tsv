@@ -1,34 +1,37 @@
 seurat	data	result	kind
 Read10X	pbmc3k, 2,638 cells	All genes and cells in the same order	measured
-ReadMtx		Has a test in the package (reading_tests.bl)	tested
+Read10X_h5	mouse brain slice, 2,695 spots	All counts and names equal	measured
+ReadMtx	pbmc3k, 2,700 cells	Counts and names equal	measured
 ReadParseBio	made-up Parse output	All counts equal	measured
-CreateSeuratObject		Has a test in the package (checks_tests.bl)	tested
+ReadSTARsolo	made-up files in the maker's format	Counts, names and places equal	measured
+CreateSeuratObject	pbmc3k, 2,700 cells	Genes, cells and sums equal	measured
 CreateAssayObject		Has a test in the package (checks_tests.bl)	tested
 AddAzimuthResults		Has a test in the package (reading_tests.bl)	tested
-PercentageFeatureSet		Has a test in the package (seurat_reference.bl)	tested
+PercentageFeatureSet	pbmc3k, 2,700 cells	Equal	measured
 CalculateBarcodeInflections	test data made for this	Same barcodes and ranks	measured
 SubsetByBarcodeInflections		Has a test in the package (tools_tests.bl)	tested
 SampleUMI	test data made for this	All 18,400 counts equal	measured
-HTODemux		Has a test in the package (transfer_tests.bl)	tested
+HTODemux	15,583 cells with 8 tags and 8,193 with 12	Every cell gets the same call; every cut-off equal	measured
 MULTIseqDemux	made-up hashtags, 600 cells	600 of 600 cells alike	measured
-PercentAbove		Has a test in the package (tools_tests.bl)	tested
+PercentAbove	pbmc3k, 2,638 cells	Equal for 229 genes	measured
 NormalizeData	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
 LogNormalize	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
 RelativeCounts	pbmc_small, 80 cells	Equal to 11 digits or more	measured
-SCTransform	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+SCTransform	mouse brain slice, 2,695 spots	Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards	measured
 FetchResiduals	pbmc_small, 80 cells	8 genes; largest difference 3.4e-8	measured
 GetResidual	pbmc_small, 80 cells	8 genes; largest difference 3.4e-8	measured
 NormalizeChiSquared	test data made for this	Difference 0.0	measured
 ScaleData	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
-FastRowScale		Has a test in the package (seurat_more_tests.bl)	tested
+FastRowScale	pbmc3k, 2,638 cells	Largest difference 6e-16 over 200 genes	measured
 FindVariableFeatures	pbmc3k, 2,638 cells	The same 2,000 genes in the same order	measured
 VST	pbmc3k, 2,638 cells	The same 2,000 genes in the same order	measured
-LogVMR		Has a test in the package (tools_tests.bl)	tested
-ExpMean		Has a test in the package (tools_tests.bl)	tested
-ExpVar		Has a test in the package (tools_tests.bl)	tested
+LogVMR	pbmc3k, 2,638 cells	Equal to 14 digits for 229 genes	measured
+ExpMean	pbmc3k, 2,638 cells	Equal to 14 digits for 229 genes	measured
+ExpSD	mouse brain slice, 2,695 spots	Equal to 15 digits	measured
+ExpVar	pbmc3k, 2,638 cells	Equal to 14 digits for 229 genes	measured
 SelectIntegrationFeatures	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
 SelectIntegrationFeatures5		Has a test in the package (seurat_more_tests.bl)	tested
-SelectSCTIntegrationFeatures		Has a test in the package (seurat_more_tests.bl)	tested
+SelectSCTIntegrationFeatures	ifnb, 13,999 cells	Compared table by table in the lesson about joining samples	measured
 TopFeatures	pbmc_small, 80 cells	Equal	measured
 TopCells	pbmc_small, 80 cells	Equal	measured
 CaseMatch	pbmc_small, 80 cells	Equal	measured
@@ -48,6 +51,9 @@ ProjectDim	pbmc_small, 80 cells	Equal	measured
 JackStraw	pbmc_small, 80 cells	Equal	measured
 ScoreJackStraw	pbmc_small, 80 cells	Equal	measured
 PCASigGenes	pbmc_small, 80 cells	Equal	measured
+Embeddings	mouse brain slice, 2,695 spots	Within 0.000005 after SCTransform; to 13 digits after NormalizeData on pbmc3k	measured
+Loadings	pbmc3k, 2,638 cells	Largest difference 4e-11, relative	measured
+Stdev	mouse brain slice, 2,695 spots	Within 0.0000003 after SCTransform	measured
 kernelpls	test data made for this	Largest difference 8e-13 over five models	measured
 L2Dim		Has a test in the package (transfer_tests.bl)	tested
 L2CCA	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
@@ -59,25 +65,28 @@ RunUMAP	pbmc3k, 2,638 cells; Harvard course data, 29,629 cells	Difference 0.0	me
 RunTSNE	pbmc3k, 2,638 cells	Difference 0.0 from the same components. A change of 1e-14 in one number moves the map, in Seurat as well	measured
 BuildClusterTree	test data made for this	All 18 branches equal, three ways of measuring	measured
 ReorderIdent	pbmc_small, 80 cells	Equal; Seurat ignores reverse = TRUE, BioLang does not	measured
-RenameIdents		Has a test in the package (tools_tests.bl)	tested
+RenameIdents	pbmc3k, 2,638 cells	The same cells and values	measured
 RegroupIdents	pbmc_small, 80 cells	Equal	measured
 TopNeighbors	pbmc_small, 80 cells	Equal	measured
 MixingMetric	pbmc_small, 80 cells	Equal	measured
 LocalStruct	pbmc_small, 80 cells	Equal	measured
-CollapseEmbeddingOutliers		Has a test in the package (tools_tests.bl)	tested
+CollapseEmbeddingOutliers	pbmc3k, 2,638 cells	Equal when several groups are far off. Seurat leaves a single far group where it is; BioLang moves it	measured
+CustomDistance	mouse brain slice, 2,695 spots	Equal to 12 digits	measured
 FindmmNN	test data made for this	All links equal; weights to 1e-15	measured
 FindsmNN		Has a test in the package (transfer_tests.bl)	tested
-Distances		Has a test in the package (seurat_reference.bl)	tested
+Distances	pbmc3k, 2,638 cells	Equal to 12 digits	measured
+Indices	pbmc3k, 2,638 cells	The same 20 nearest cells, in the same order	measured
 FindMarkers	pbmc3k, 2,638 cells	The same 11,629 markers; p-values equal to 11 digits, fold changes to 5e-14	measured
 FindAllMarkers	pbmc3k, 2,638 cells	The same 11,629 markers; p-values equal to 11 digits, fold changes to 5e-14	measured
 FindConservedMarkers	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
-FoldChange		Has a test in the package (seurat_reference.bl)	tested
+FoldChange	pbmc3k, 2,638 cells	Largest difference 1e-13 over 13,714 genes	measured
 PrepSCTFindMarkers	test data made for this	18,000 of 18,000 counts equal	measured
 TrajDETest	made-up counts, 400 genes	p within 0.012 in a design with one variable; with two, up to 0.16 for genes whose counts lie almost all in one cell	measured
 AverageExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
 AggregateExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
 PseudobulkExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
 GroupCorrelation	pbmc_small, 80 cells	220 of 220 genes in the same group; largest difference 6e-16	measured
+SetQuantile	mouse brain slice, 2,695 spots	Equal	measured
 RunCCA	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
 FindIntegrationAnchors	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
 IntegrateData	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
@@ -104,8 +113,10 @@ FindBridgeTransferAnchors	test data made for this	4,576 of 4,576 pairs, equal sc
 FindBridgeIntegrationAnchors	pbmc_small, 80 cells	9,152 of 9,152 pairs with the direct method; with "cca" Seurat depends on arbitrary signs, so it cannot be compared	measured
 BridgeCellsRepresentation	test data made for this	Largest difference 7e-12	measured
 CollapseSpeciesExpressionMatrix	pbmc_small, 80 cells	Equal	measured
-CalcPerturbSig		Has a test in the package (seurat_more_tests.bl)	tested
-RunMixscape		Has a test in the package (seurat_more_tests.bl)	tested
+CalcPerturbSig	20,729 cells	Compared table by table in the lesson about knock-out screens	measured
+RunMixscape	20,729 cells	Compared table by table in the lesson about knock-out screens	measured
+MixscapeLDA	20,729 cells	Largest difference 3e-13	measured
+PrepLDA	20,729 cells	Largest difference 3e-13	measured
 LeverageScore	test data made for this	5e-9 with few cells, where Seurat estimates; 2e-15 with many	measured
 SketchData	test data made for this	The same cells	measured
 SketchDataByGroup	test data made for this	The same cells	measured
@@ -113,79 +124,107 @@ ProjectData	test data made for this	900 of 900 labels	measured
 TransferSketchLabels	test data made for this	900 of 900 labels	measured
 UnSketchEmbeddings	test data made for this	Largest difference 2e-12	measured
 ProjectIntegration	test data made for this	Largest difference 2e-12	measured
-CountSketch		Has a test in the package (seurat_more_tests.bl)	tested
+CountSketch	5 x 40 numbers	Equal with the same seed	measured
+GaussianSketch	5 x 40 numbers	Equal to 13 digits with the same seed	measured
 GenerateSampleObject	test data made for this	Difference 0.0	measured
 RowMergeSparseMatrices		Has a test in the package (seurat_reference.bl)	tested
-ReadSlideSeq		Has a test in the package (fields_of_view.bl)	tested
-FilterSlideSeq		Has a test in the package (fields_of_view.bl)	tested
-GetTissueCoordinates		Has a test in the package (fields_of_view.bl)	tested
-FindSpatiallyVariableFeatures		Has a test in the package (fields_of_view.bl)	tested
-BuildNicheAssay		Has a test in the package (fields_of_view.bl)	tested
-Read10X_Image		Has a test in the package (fields_of_view.bl)	tested
-Radius		Has a test in the package (fields_of_view.bl)	tested
-SpatiallyVariableFeatures		Has a test in the package (fields_of_view.bl)	tested
-SVFInfo		Has a test in the package (fields_of_view.bl)	tested
-DimPlot	pbmc3k, 2,638 cells	3.6% of the pixels differ clearly; edges of dots and letters	drawn
-PCAPlot	pbmc3k, 2,638 cells	3.9% of the pixels differ clearly; edges of dots and letters	drawn
-TSNEPlot	pbmc3k, 2,638 cells	9.8% of the pixels differ clearly; the map itself moves with the last digit of its input	drawn
-FeaturePlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
-CellScatter	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-NNPlot	pbmc3k, 2,638 cells	1.1% of the pixels differ clearly; edges of dots and letters	drawn
-LabelClusters	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
-VlnPlot	pbmc3k, 2,638 cells	2.9% of the pixels differ clearly; the dots are spread at random	drawn
-RidgePlot	pbmc3k, 2,638 cells	4.7% of the pixels differ clearly; letter and line edges	drawn
-DotPlot	pbmc3k, 2,638 cells	3.9% of the pixels differ clearly; edges of dots and letters	drawn
-FeatureScatter	pbmc3k, 2,638 cells	1.7% of the pixels differ clearly; edges of dots and letters	drawn
-DoHeatmap	pbmc3k, 2,638 cells	11.1% of the pixels differ clearly; the two pictures show different cells where several share a pixel	drawn
-VariableFeaturePlot	pbmc3k, 2,638 cells	6.7% of the pixels differ clearly; names are placed by another rule	drawn
-ElbowPlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
-VizDimLoadings	pbmc3k, 2,638 cells	6.4% of the pixels differ clearly; letter edges	drawn
-DimHeatmap	pbmc3k, 2,638 cells	2.2% of the pixels differ clearly; edges of dots and letters	drawn
-PlotClusterTree	pbmc3k, 2,638 cells	2.0% of the pixels differ clearly; edges of dots and letters	drawn
-BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
-GroupCorrelationPlot	pbmc3k, 2,638 cells	0.4% of the pixels differ clearly; edges of dots and letters	drawn
-MixscapeHeatmap	made-up screen	16.7% of the pixels differ clearly; the cells are thin lines	drawn
-SpatialFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
-ImageDimPlot		Has a test in the package (fields_of_view.bl)	tested
-ImageFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
-SingleImagePlot		Has a test in the package (fields_of_view.bl)	tested
-DiscretePalette	pbmc_small, 80 cells	Equal	measured
-WhichCells		Has a test in the package (marker_tests.bl)	tested
-SetAssayData		Has a test in the package (checks_tests.bl)	tested
-CreateCategoryMatrix	test data made for this	Equal	measured
-as.sparse		Has a test in the package (checks_tests.bl)	tested
-SCTransform	mouse brain slice, 2,695 spots	Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards	measured
-SpatialDimPlot	mouse brain slice	0.5% of the pixels differ clearly	drawn
-SpatialFeaturePlot	mouse brain slice	0.1% of the pixels differ clearly	drawn
 Load10X_Spatial	mouse brain slice	All 2,695 spots and 32,285 genes read; the values of a gene equal	measured
-Read10X_h5	mouse brain slice, 2,695 spots	All counts and names equal	measured
-Read10X_Coordinates	mouse brain slice, 2,695 spots	All spots equal	measured
-Read10X_ScaleFactors	mouse brain slice, 2,695 spots	Equal	measured
-RunMoransI	600 spots, 30 genes	Moran's I equal to 14 digits. The p-value comes from the formula; Seurat shuffles, so its smallest is 0.001	measured
-RunMarkVario	600 spots, 30 genes	Equal to 12 digits	measured
-CustomDistance	mouse brain slice, 2,695 spots	Equal to 12 digits	measured
-Embeddings	mouse brain slice, 2,695 spots	Within 0.000005 after SCTransform; to 13 digits after NormalizeData on pbmc3k	measured
-Stdev	mouse brain slice, 2,695 spots	Within 0.0000003 after SCTransform	measured
-FetchData	mouse brain slice, 2,695 spots	Equal for 5 genes after SCTransform	measured
-ExpSD	mouse brain slice, 2,695 spots	Equal to 15 digits	measured
-SetQuantile	mouse brain slice, 2,695 spots	Equal	measured
-CellsByIdentities	mouse brain slice, 2,695 spots	All 16 groups equal in size	measured
 LoadXenium	made-up files in the maker's format	Counts, names and places equal	measured
-ReadXenium	made-up files in the maker's format	Counts, names and places equal	measured
 LoadVizgen	made-up files in the maker's format	Counts, names and places equal	measured
-ReadVizgen	made-up files in the maker's format	Counts, names and places equal	measured
 LoadNanostring	made-up files in the maker's format	Counts, names and places equal	measured
-ReadNanostring	made-up files in the maker's format	Counts, names and places equal	measured
 LoadAkoya	made-up files in the maker's format	Counts, names and places equal	measured
-ReadAkoya	made-up files in the maker's format	Counts, names and places equal	measured
 LoadHuBMAPCODEX	made-up files in the maker's format	Counts, names and places equal	measured
 LoadCurioSeeker	made-up files in the maker's format	Counts, names and places equal	measured
-LoadSTARmap	made-up files in the maker's format	Counts, names and places equal	measured
-ReadSTARsolo	made-up files in the maker's format	Counts, names and places equal	measured
+ReadSlideSeq	small files of each format	Counts, names and places equal	measured
+FilterSlideSeq	small files of each format	Counts, names and places equal	measured
+GetTissueCoordinates	small files of each format	Counts, names and places equal	measured
+FindSpatiallyVariableFeatures	120 cells, 12 genes	Largest difference 2e-14	measured
+RunMoransI	600 spots, 30 genes	Moran's I equal to 14 digits. The p-value comes from the formula; Seurat shuffles, so its smallest is 0.001	measured
+RunMarkVario	600 spots, 30 genes	Equal to 12 digits	measured
+BuildNicheAssay	120 cells	The same counts and niches	measured
 LoadAtera	made-up files in the maker's format	Counts, names and places equal	measured
 ReadAtera	made-up files in the maker's format	Counts, names and places equal	measured
 LoadAteraMolecules	made-up files in the maker's format	Counts, names and places equal	measured
 LoadAteraCodewords	made-up files in the maker's format	Counts, names and places equal	measured
 LoadAteraSegmentations	made-up files in the maker's format	Counts, names and places equal	measured
+LoadSTARmap	made-up files in the maker's format	Counts, names and places equal	measured
+ReadAkoya	made-up files in the maker's format	Counts, names and places equal	measured
+ReadNanostring	made-up files in the maker's format	Counts, names and places equal	measured
+ReadVitessce	small files of each format	Counts, names and places equal	measured
+ReadVizgen	made-up files in the maker's format	Counts, names and places equal	measured
+ReadXenium	made-up files in the maker's format	Counts, names and places equal	measured
+Read10X_Coordinates	mouse brain slice, 2,695 spots	All spots equal	measured
+Read10X_Image	small files of each format	Counts, names and places equal	measured
+Read10X_ScaleFactors	mouse brain slice, 2,695 spots	Equal	measured
 Read10X_HD_GeoJson	made-up files in the maker's format	Outlines and centres equal	measured
 Read10X_Segmentations	made-up files in the maker's format	Outlines and centres equal	measured
+Read10X_probe_metadata	small files of each format	Counts, names and places equal	measured
+GetImage	the Visium test files of Seurat	Equal	measured
+Images	the Visium test files of Seurat	Equal	measured
+Radius	the Visium test files of Seurat	Equal	measured
+ScaleFactors	the Visium test files of Seurat	Equal	measured
+scalefactors	the Visium test files of Seurat	Equal	measured
+SpatiallyVariableFeatures	120 cells, 12 genes	Largest difference 2e-14	measured
+SVFInfo	120 cells, 12 genes	Largest difference 2e-14	measured
+DimPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+UMAPPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+PCAPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+TSNEPlot	pbmc3k, 2,638 cells	9.2% of the pixels differ clearly; rounding moves this map, in Seurat as well	drawn
+FeaturePlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
+CellScatter	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+NNPlot	pbmc3k, 2,638 cells	1.1% of the pixels differ clearly; edges of dots and letters	drawn
+ColorDimSplit	pbmc3k, 2,638 cells	5.5% of the pixels differ clearly; edges of dots and letters	drawn
+LabelPoints	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; names are placed by another rule	drawn
+LabelClusters	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+SingleDimPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+VlnPlot	pbmc3k, 2,638 cells	2.1% of the pixels differ clearly; the dots are spread at random	drawn
+RidgePlot	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; edges of dots and letters	drawn
+DotPlot	pbmc3k, 2,638 cells	2.8% of the pixels differ clearly; edges of dots and letters	drawn
+FeatureScatter	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters	drawn
+DoHeatmap	pbmc3k, 2,638 cells	1.8% of the pixels differ clearly; edges of dots and letters	drawn
+VariableFeaturePlot	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; names are placed by another rule	drawn
+SingleExIPlot	pbmc3k, 2,638 cells	2.1% of the pixels differ clearly; the dots are spread at random	drawn
+SingleCorPlot	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters	drawn
+SingleRasterMap	15,583 cells with 8 tags	0.7% of the pixels differ clearly	drawn
+ElbowPlot	pbmc3k, 2,638 cells	0.7% of the pixels differ clearly; edges of dots and letters	drawn
+JackStrawPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
+VizDimLoadings	pbmc3k, 2,638 cells	3.1% of the pixels differ clearly; edges of dots and letters	drawn
+DimHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+PCHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+SingleImageMap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+PlotClusterTree	pbmc3k, 2,638 cells	2.0% of the pixels differ clearly; edges of dots and letters	drawn
+BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
+GroupCorrelationPlot	pbmc3k, 2,638 cells	0.4% of the pixels differ clearly; edges of dots and letters	drawn
+HTOHeatmap	15,583 cells with 8 tags	0.7% of the pixels differ clearly	drawn
+PlotPerturbScore	20,729 cells	1.7% of the pixels differ clearly; edges of dots and letters	drawn
+MixscapeHeatmap	made-up screen	16.7% of the pixels differ clearly; the cells are thin lines	drawn
+SpatialDimPlot	mouse brain slice	0.5% of the pixels differ clearly; edges of dots and letters	drawn
+SpatialFeaturePlot	mouse brain slice	0.1% of the pixels differ clearly; edges of dots and letters	drawn
+SpatialPlot	mouse brain slice	0.5% of the pixels differ clearly; edges of dots and letters	drawn
+ImageDimPlot		Has a test in the package (fields_of_view.bl)	tested
+ImageFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
+PolyDimPlot	made-up outlines	0.1% of the pixels differ clearly; edges of dots and letters	drawn
+PolyFeaturePlot	made-up outlines	1.1% of the pixels differ clearly; edges of dots and letters	drawn
+SingleSpatialPlot	mouse brain slice	0.5% of the pixels differ clearly; edges of dots and letters	drawn
+SingleImagePlot		Has a test in the package (fields_of_view.bl)	tested
+DiscretePalette	pbmc_small, 80 cells	Equal	measured
+BlackAndWhite	up to 50 colours	Every colour equal	measured
+BlueAndRed	up to 50 colours	Every colour equal	measured
+PurpleAndYellow	up to 50 colours	Every colour equal	measured
+CustomPalette	up to 50 colours	Every colour equal	measured
+BGTextColor	9 colours	Equal by both rules	measured
+Luminance	9 colours	Equal to 15 digits	measured
+Intensity	9 colours	Equal to 15 digits	measured
+Cells	pbmc3k, 2,638 cells	The same cells and values	measured
+Idents	pbmc3k, 2,638 cells	The same cells and values	measured
+WhichCells	pbmc3k, 2,638 cells	The same cells and values	measured
+CellsByIdentities	mouse brain slice, 2,695 spots	All 16 groups equal in size	measured
+SplitObject	pbmc3k, 2,638 cells	The same cells and values	measured
+FetchData	mouse brain slice, 2,695 spots	Equal for 5 genes after SCTransform	measured
+GetAssayData	pbmc3k, 2,638 cells	The same cells and values	measured
+SetAssayData		Has a test in the package (checks_tests.bl)	tested
+CreateCategoryMatrix	test data made for this	Equal	measured
+DietSeurat	pbmc3k, 2,638 cells	Files Seurat wrote are read with the same counts and names	measured
+as.Seurat	pbmc3k, 2,638 cells	Files Seurat wrote are read with the same counts and names	measured
+as.sparse		Has a test in the package (checks_tests.bl)	tested
+UpdateSeuratObject	pbmc3k, 2,638 cells	Files Seurat wrote are read with the same counts and names	measured

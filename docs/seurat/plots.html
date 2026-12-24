@@ -52,7 +52,7 @@ let near = sc.top_neighbors(pbmc, 0, 20) |&gt; map(|b| index_of(pbmc.barcodes, b
         <section class="mb-12">
           <h3 id="vlnplot-quality">VlnPlot, for quality</h3>
           <p>Genes, counts and mitochondrial share of every cell, before you leave any out. Use it to choose your limits.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/VlnPlot-quality.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Three violins with a dot for each cell" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">9.6% of the pixels differ clearly; the dots are spread at random. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/VlnPlot-quality.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Three violins with a dot for each cell" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">4.5% of the pixels differ clearly; the dots are spread at random. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -68,7 +68,7 @@ let near = sc.top_neighbors(pbmc, 0, 20) |&gt; map(|b| index_of(pbmc.barcodes, b
         <section class="mb-12">
           <h3 id="featurescatter">FeatureScatter</h3>
           <p>Two measurements of each cell against each other. Counts and genes should rise together.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/FeatureScatter.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Scatter plot of counts against genes" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">1.7% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/FeatureScatter.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Scatter plot of counts against genes" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">1.3% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -114,7 +114,7 @@ let near = sc.top_neighbors(pbmc, 0, 20) |&gt; map(|b| index_of(pbmc.barcodes, b
         <section class="mb-12">
           <h3 id="variablefeatureplot">VariableFeaturePlot</h3>
           <p>How much each gene varies against its average. The genes in red go into the components.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/VariableFeaturePlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Genes by average and variance, the ten most variable named" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">6.7% of the pixels differ clearly; names are placed by another rule. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/VariableFeaturePlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Genes by average and variance, the ten most variable named" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">3.0% of the pixels differ clearly; names are placed by another rule. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -130,7 +130,7 @@ sc.seurat_variable_plot(spread, pbmc.hvg_genes, pbmc.hvg_genes |&gt; take(10))</
         <section class="mb-12">
           <h3 id="elbowplot">ElbowPlot</h3>
           <p>How much each component explains. Keep those before the curve goes flat.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/ElbowPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Falling curve of standard deviations" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">0.8% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/ElbowPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Falling curve of standard deviations" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">0.7% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -145,7 +145,7 @@ sc.seurat_variable_plot(spread, pbmc.hvg_genes, pbmc.hvg_genes |&gt; take(10))</
         <section class="mb-12">
           <h3 id="jackstrawplot">JackStrawPlot</h3>
           <p>Whether a component holds more signal than shuffled genes would. Slow on large data; the elbow is usually enough.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/JackStrawPlot.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="P-values of the components against chance" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">Not compared with a Seurat drawing. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/JackStrawPlot.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="P-values of the components against chance" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">0.6% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -162,7 +162,7 @@ JackStrawPlot(pbmc, dims = 1:10)</code></pre>
         <section class="mb-12">
           <h3 id="vizdimloadings">VizDimLoadings</h3>
           <p>The genes that weigh most in a component. They often name the difference it shows.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/VizDimLoadings.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Genes with the largest weights in two components" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">6.4% of the pixels differ clearly; letter edges. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/VizDimLoadings.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Genes with the largest weights in two components" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">3.1% of the pixels differ clearly; letter edges. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -177,7 +177,7 @@ JackStrawPlot(pbmc, dims = 1:10)</code></pre>
         <section class="mb-12">
           <h3 id="dimheatmap">DimHeatmap</h3>
           <p>The strongest genes of a component in the cells at its two ends.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/DimHeatmap.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Heat map of the genes of the first component" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">2.2% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/DimHeatmap.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Heat map of the genes of the first component" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">1.2% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -194,7 +194,7 @@ JackStrawPlot(pbmc, dims = 1:10)</code></pre>
         <section class="mb-12">
           <h3 id="dimplot">DimPlot</h3>
           <p>Every cell on the map, coloured by its kind. Distance between far groups means little on such a map.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/DimPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="UMAP map of nine kinds of blood cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">3.6% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/DimPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="UMAP map of nine kinds of blood cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">1.5% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -240,7 +240,7 @@ JackStrawPlot(pbmc, dims = 1:10)</code></pre>
         <section class="mb-12">
           <h3 id="pcaplot">PCAPlot</h3>
           <p>The first two components. Unlike on a UMAP map, distances here can be read.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/PCAPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Cells on the first two components" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">3.9% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/PCAPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Cells on the first two components" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">1.5% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -255,7 +255,7 @@ JackStrawPlot(pbmc, dims = 1:10)</code></pre>
         <section class="mb-12">
           <h3 id="tsneplot">TSNEPlot</h3>
           <p>The other common map. It keeps close neighbours together, like UMAP.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/TSNEPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="t-SNE map of nine kinds of blood cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">9.8% of the pixels differ clearly; the map itself moves with the last digit of its input. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/TSNEPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="t-SNE map of nine kinds of blood cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">9.2% of the pixels differ clearly; the map itself moves with the last digit of its input. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -317,7 +317,7 @@ sc.seurat_dim_plot(pbmc.tsne, kinds, &quot;&quot;, {axis: &quot;tSNE&quot;, orde
         <section class="mb-12">
           <h3 id="vlnplot">VlnPlot</h3>
           <p>How a gene is spread in each cluster, with a dot for each cell.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/VlnPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Violins of two genes in nine clusters" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">2.9% of the pixels differ clearly; the dots are spread at random. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/VlnPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Violins of two genes in nine clusters" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">2.1% of the pixels differ clearly; the dots are spread at random. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -333,7 +333,7 @@ sc.seurat_dim_plot(pbmc.tsne, kinds, &quot;&quot;, {axis: &quot;tSNE&quot;, orde
         <section class="mb-12">
           <h3 id="ridgeplot">RidgePlot</h3>
           <p>The same as curves above each other. Easier to read with many groups.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/RidgePlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Density curves of LYZ in nine kinds of cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">4.7% of the pixels differ clearly; letter and line edges. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/RidgePlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Density curves of LYZ in nine kinds of cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">3.0% of the pixels differ clearly; letter and line edges. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -348,7 +348,7 @@ sc.seurat_dim_plot(pbmc.tsne, kinds, &quot;&quot;, {axis: &quot;tSNE&quot;, orde
         <section class="mb-12">
           <h3 id="dotplot">DotPlot</h3>
           <p>Many genes and groups at once: size is the share of cells with the gene, colour its average.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/DotPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Dots by gene and kind of cell" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">3.9% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/DotPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Dots by gene and kind of cell" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">2.8% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -363,7 +363,7 @@ sc.seurat_dim_plot(pbmc.tsne, kinds, &quot;&quot;, {axis: &quot;tSNE&quot;, orde
         <section class="mb-12">
           <h3 id="doheatmap">DoHeatmap</h3>
           <p>The marker genes in every cell, the cells in the order of their group.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/DoHeatmap.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Heat map of marker genes by group" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">11.1% of the pixels differ clearly; the two pictures show different cells where several share a pixel. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/DoHeatmap.webp" width="1600" height="1000" loading="lazy" decoding="async" alt="Heat map of marker genes by group" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">1.8% of the pixels differ clearly; edges of dots and letters. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -412,7 +412,7 @@ sc.group_correlation_plot(col(found, &quot;correlation&quot;), col(found, &quot;
         <section class="mb-12">
           <h3 id="colordimsplit">ColorDimSplit</h3>
           <p>The cells on both sides of one fork of the tree.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/ColorDimSplit.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="UMAP map with the two sides of a fork" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">Seurat 6.0.1 stops with an error here, so there is no drawing to compare with. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/ColorDimSplit.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="UMAP map with the two sides of a fork" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">5.5% of the pixels differ clearly, with a tree Seurat can draw: on the usual one Seurat 6.0.1 stops with an error. Data: 2,638 blood cells, 10x Genomics (CC BY 4.0).</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -459,7 +459,7 @@ sc.group_correlation_plot(col(found, &quot;correlation&quot;), col(found, &quot;
         <section class="mb-12">
           <h3 id="htoheatmap">HTOHeatmap</h3>
           <p>The hashtags of every cell. Cells with two bright tags are doublets.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/HTOHeatmap.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Heat map of three hashtags by cell" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">Not compared with a Seurat drawing. Data: the same blood cells with made-up hashtags and knock-outs.</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/HTOHeatmap.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Heat map of three hashtags by cell" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">On 15,583 real cells 0.7% of the pixels differ clearly. Data: the same blood cells with made-up hashtags and knock-outs.</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
@@ -474,7 +474,7 @@ sc.group_correlation_plot(col(found, &quot;correlation&quot;), col(found, &quot;
         <section class="mb-12">
           <h3 id="plotperturbscore">PlotPerturbScore</h3>
           <p>How far the cells of a knock-out moved from the controls. A second hill at zero means guides that did not work.</p>
-          <figure class="not-prose my-4"><img src="../../assets/seurat/PlotPerturbScore.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Curves of the score of knock-out and control cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">Not compared with a Seurat drawing. Data: the same blood cells with made-up hashtags and knock-outs.</figcaption></figure>
+          <figure class="not-prose my-4"><img src="../../assets/seurat/PlotPerturbScore.webp" width="1400" height="1400" loading="lazy" decoding="async" alt="Curves of the score of knock-out and control cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">On another made-up screen 1.7% of the pixels differ clearly; edges of lines and letters. Data: the same blood cells with made-up hashtags and knock-outs.</figcaption></figure>
         <div class="my-4">
           <div class="min-w-0">
             <p class="mb-1 text-sm text-slate-400">BioLang</p>
