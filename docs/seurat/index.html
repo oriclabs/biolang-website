@@ -31,7 +31,7 @@
           <li>64 are only needed in R, for example to convert between R objects.</li>
           <li>5 are not written yet.</li>
         </ul>
-        <p>Of the 242 usable ones, 126 were compared number by number with Seurat, 22 were compared as pictures, and 41 have a test of their own. 54 have not been measured yet, and say so.</p>
+        <p>Of the 242 usable ones, 178 were compared number by number with Seurat, 38 were compared as pictures, and 13 have a test of their own. 13 have not been measured yet, and say so.</p>
         <p class="not-prose"><label for="find" class="block mb-1">Find a function</label><input id="find" type="search" autocomplete="off" class="w-full max-w-md rounded border border-slate-700 bg-slate-900 px-3 py-2" placeholder="FindMarkers, umap, doublets"></p>
         <p id="found" role="status" class="text-sm text-slate-400"></p>
         <nav aria-label="Groups" id="groups"><ul>
@@ -81,7 +81,7 @@
                 <td class="py-3 pr-4"><code>ReadMtx</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.load_mtx(counts, cells, genes, options = {})</code></td>
                 <td class="py-3 pr-4">Reads a Matrix Market file with separate lists of cells and genes. Many public datasets use this format with names of their own.<br><span class="text-slate-400">When: When the files are not named as Cell Ranger names them.</span></td>
-                <td class="py-3">Has a test in the package (reading_tests.bl)</td>
+                <td class="py-3">Counts and names equal <span class="text-slate-500">(pbmc3k, 2,700 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="readparsebio sc.load_parse reads the output of the parse biosciences pipeline.">
                 <td class="py-3 pr-4"><code>ReadParseBio</code></td>
@@ -99,7 +99,7 @@
                 <td class="py-3 pr-4"><code>CreateSeuratObject</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.from_matrix(matrix, genes, barcodes)</code></td>
                 <td class="py-3 pr-4">Makes an object from a table of counts. Every later step takes one object instead of loose tables.<br><span class="text-slate-400">When: When you already have the counts in memory.</span></td>
-                <td class="py-3">Has a test in the package (checks_tests.bl)</td>
+                <td class="py-3">Genes, cells and sums equal <span class="text-slate-500">(pbmc3k, 2,700 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="createassayobject sc.from_matrix holds one kind of measurement of the cells.">
                 <td class="py-3 pr-4"><code>CreateAssayObject</code></td>
@@ -127,7 +127,7 @@
                 <td class="py-3 pr-4"><code>PercentageFeatureSet</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.qc(obj)</code></td>
                 <td class="py-3 pr-4">Gives the share of each cell's counts from a set of genes. Many mitochondrial counts often mean a broken cell.<br><span class="text-slate-400">When: Before filtering cells.</span></td>
-                <td class="py-3">Has a test in the package (seurat_reference.bl)</td>
+                <td class="py-3">Equal <span class="text-slate-500">(pbmc3k, 2,700 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="calculatebarcodeinflections sc.barcode_inflections finds where counts per barcode drop sharply.">
                 <td class="py-3 pr-4"><code>CalculateBarcodeInflections</code></td>
@@ -151,7 +151,7 @@
                 <td class="py-3 pr-4"><code>HTODemux</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.demux_hashtags(counts, tags, names, options = {})</code></td>
                 <td class="py-3 pr-4">Tells which sample each cell came from by its hashtags, and finds doublets. Pooling samples saves money, but the cells have to be sorted again.<br><span class="text-slate-400">When: After cell hashing.</span></td>
-                <td class="py-3">Has a test in the package (transfer_tests.bl)</td>
+                <td class="py-3">Every cell gets the same call; every cut-off equal <span class="text-slate-500">(15,583 cells with 8 tags and 8,193 with 12)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="multiseqdemux sc.demux_tags sorts cells by lipid tags, with a cut-off for each tag.">
                 <td class="py-3 pr-4"><code>MULTIseqDemux</code></td>
@@ -163,7 +163,7 @@
                 <td class="py-3 pr-4"><code>PercentAbove</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.share_above(values, threshold)</code></td>
                 <td class="py-3 pr-4">Gives the share of cells above a value. The dot size of a dot plot.<br><span class="text-slate-400">When: You need the number behind the dot.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">Equal for 229 genes <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -197,7 +197,7 @@
                 <td class="py-3 pr-4"><code>SCTransform</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.sctransform(obj, n_features = 0, covariates = nil)</code></td>
                 <td class="py-3 pr-4">Models counts gene by gene and keeps what depth does not explain. Removes the effect of depth better than one scale for all genes.<br><span class="text-slate-400">When: When depth varies much, or as an alternative to normalise, select and scale.</span></td>
-                <td class="py-3">Compared table by table in the lessons of the Harvard single-cell course <span class="text-slate-500">(Harvard course data)</span><br>Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards <span class="text-slate-500">(mouse brain slice, 2,695 spots)</span></td>
+                <td class="py-3">Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards <span class="text-slate-500">(mouse brain slice, 2,695 spots)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="fetchresiduals sc.gene_residuals gives the residuals of chosen genes from a fitted model.">
                 <td class="py-3 pr-4"><code>FetchResiduals</code></td>
@@ -227,7 +227,7 @@
                 <td class="py-3 pr-4"><code>FastRowScale</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.scale(obj, clip = 10.0, regress = nil)</code></td>
                 <td class="py-3 pr-4">The fast calculation behind scaling. See ScaleData.<br><span class="text-slate-400">When: Rarely called by itself.</span></td>
-                <td class="py-3">Has a test in the package (seurat_more_tests.bl)</td>
+                <td class="py-3">Largest difference 6e-16 over 200 genes <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -255,13 +255,13 @@
                 <td class="py-3 pr-4"><code>LogVMR</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.log_dispersion(values)</code></td>
                 <td class="py-3 pr-4">The log of variance over mean. A simple measure of how variable a gene is.<br><span class="text-slate-400">When: In your own summaries.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">Equal to 14 digits for 229 genes <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="expmean sc.log_mean the mean of logged values, on the count scale.">
                 <td class="py-3 pr-4"><code>ExpMean</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.log_mean(values)</code></td>
                 <td class="py-3 pr-4">The mean of logged values, on the count scale. The mean of logs is not the log of the mean.<br><span class="text-slate-400">When: In your own summaries.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">Equal to 14 digits for 229 genes <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="expsd sc.log_sd the spread of logged values, on the count scale.">
                 <td class="py-3 pr-4"><code>ExpSD</code></td>
@@ -273,7 +273,7 @@
                 <td class="py-3 pr-4"><code>ExpVar</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.log_variance(values)</code></td>
                 <td class="py-3 pr-4">The variance of logged values, on the count scale. See ExpMean.<br><span class="text-slate-400">When: In your own summaries.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">Equal to 14 digits for 229 genes <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="selectintegrationfeatures sc.shared_variable_genes ranks genes that vary in several samples.">
                 <td class="py-3 pr-4"><code>SelectIntegrationFeatures</code></td>
@@ -291,7 +291,7 @@
                 <td class="py-3 pr-4"><code>SelectSCTIntegrationFeatures</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.shared_variable_genes(ranked, n = 3000, known = nil)</code></td>
                 <td class="py-3 pr-4">The same after SCTransform. See SelectIntegrationFeatures.<br><span class="text-slate-400">When: Before joining SCTransform samples.</span></td>
-                <td class="py-3">Has a test in the package (seurat_more_tests.bl)</td>
+                <td class="py-3">Compared table by table in the lesson about joining samples <span class="text-slate-500">(ifnb, 13,999 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="topfeatures sc.top_genes the genes that weigh most in a component.">
                 <td class="py-3 pr-4"><code>TopFeatures</code></td>
@@ -427,7 +427,7 @@
                 <td class="py-3 pr-4"><code>Loadings</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.reductions</code></td>
                 <td class="py-3 pr-4">Gives the weight of every gene on a component. Tells which genes a component stands for.<br><span class="text-slate-400">When: obj.reductions.pca.loadings holds all of them.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Largest difference 4e-11, relative <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="stdev obj.pca gives the spread along each component.">
                 <td class="py-3 pr-4"><code>Stdev</code></td>
@@ -521,7 +521,7 @@
                 <td class="py-3 pr-4"><code>RenameIdents</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.regroup(groups, labels)</code></td>
                 <td class="py-3 pr-4">Gives clusters names. Numbers mean nothing to a reader.<br><span class="text-slate-400">When: After markers.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">The same cells and values <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="regroupidents sc.regroup moves whole clusters into other groups.">
                 <td class="py-3 pr-4"><code>RegroupIdents</code></td>
@@ -551,7 +551,7 @@
                 <td class="py-3 pr-4"><code>CollapseEmbeddingOutliers</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.collapse_outliers(coords, groups, sd = 2.0)</code></td>
                 <td class="py-3 pr-4">Brings far-off cells back towards their group. A few far cells can squeeze the rest of a map.<br><span class="text-slate-400">When: Before drawing.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">Equal when several groups are far off. Seurat leaves a single far group where it is; BioLang moves it <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="customdistance sc.pairwise distances by a function of your own.">
                 <td class="py-3 pr-4"><code>CustomDistance</code></td>
@@ -575,13 +575,13 @@
                 <td class="py-3 pr-4"><code>Distances</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.neighbors(obj, k = 20, snn = true, n_dims = 10, seurat = false)</code></td>
                 <td class="py-3 pr-4">Gives the distances to the nearest cells. They tell how dense a place is.<br><span class="text-slate-400">When: You use the distances yourself; they are in the neighbours the call returns.</span></td>
-                <td class="py-3">Has a test in the package (seurat_reference.bl)</td>
+                <td class="py-3">Equal to 12 digits <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="indices sc.top_neighbors gives which cells are the nearest.">
                 <td class="py-3 pr-4"><code>Indices</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.top_neighbors(obj, cell, n = 5, dims = nil, reduction = &quot;pca&quot;)</code></td>
                 <td class="py-3 pr-4">Gives which cells are the nearest. The list behind the graph.<br><span class="text-slate-400">When: You look at one cell and its neighbours.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same 20 nearest cells, in the same order <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -615,7 +615,7 @@
                 <td class="py-3 pr-4"><code>FoldChange</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.marker_table(obj, cluster_a, cluster_b)</code></td>
                 <td class="py-3 pr-4">Fold changes and shares of cells without a test. Quick, and useful for ranking.<br><span class="text-slate-400">When: When p-values are not needed.</span></td>
-                <td class="py-3">Has a test in the package (seurat_reference.bl)</td>
+                <td class="py-3">Largest difference 1e-13 over 13,714 genes <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="prepsctfindmarkers sc.comparable_counts brings sctransform samples to one depth.">
                 <td class="py-3 pr-4"><code>PrepSCTFindMarkers</code></td>
@@ -855,25 +855,25 @@
                 <td class="py-3 pr-4"><code>CalcPerturbSig</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.perturbation_signature(obj, controls, options = {})</code></td>
                 <td class="py-3 pr-4">Subtracts the nearest control cells from each cell. Leaves only what the knock-out changed.<br><span class="text-slate-400">When: The first step of a screen with single cells.</span></td>
-                <td class="py-3">Has a test in the package (seurat_more_tests.bl)</td>
+                <td class="py-3">Compared table by table in the lesson about knock-out screens <span class="text-slate-500">(20,729 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="runmixscape sc.find_perturbed tells changed cells from those the guide missed.">
                 <td class="py-3 pr-4"><code>RunMixscape</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.find_perturbed(obj, targets, options = {})</code></td>
                 <td class="py-3 pr-4">Tells changed cells from those the guide missed. Guides do not work in every cell.<br><span class="text-slate-400">When: After CalcPerturbSig.</span></td>
-                <td class="py-3">Has a test in the package (seurat_more_tests.bl)</td>
+                <td class="py-3">Compared table by table in the lesson about knock-out screens <span class="text-slate-500">(20,729 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="mixscapelda sc.perturbation_lda finds directions that separate the targets.">
                 <td class="py-3 pr-4"><code>MixscapeLDA</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.perturbation_lda(obj, targets, options = {})</code></td>
                 <td class="py-3 pr-4">Finds directions that separate the targets. Shows which genes act alike.<br><span class="text-slate-400">When: After RunMixscape.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Largest difference 3e-13 <span class="text-slate-500">(20,729 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="preplda sc.perturbation_lda prepares those directions for each target.">
                 <td class="py-3 pr-4"><code>PrepLDA</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.perturbation_lda(obj, targets, options = {})</code></td>
                 <td class="py-3 pr-4">Prepares those directions for each target. See MixscapeLDA.<br><span class="text-slate-400">When: Used by MixscapeLDA.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Largest difference 3e-13 <span class="text-slate-500">(20,729 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -931,13 +931,13 @@
                 <td class="py-3 pr-4"><code>CountSketch</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.count_sketch(n, cells, seed = 123)</code></td>
                 <td class="py-3 pr-4">A random matrix that shortens data and keeps distances. The trick behind the scores.<br><span class="text-slate-400">When: Rarely called by itself.</span></td>
-                <td class="py-3">Has a test in the package (seurat_more_tests.bl)</td>
+                <td class="py-3">Equal with the same seed <span class="text-slate-500">(5 x 40 numbers)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="gaussiansketch sc.gaussian_sketch another such matrix.">
                 <td class="py-3 pr-4"><code>GaussianSketch</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.gaussian_sketch(n, cells, seed = 123)</code></td>
                 <td class="py-3 pr-4">Another such matrix. See CountSketch.<br><span class="text-slate-400">When: Rarely called by itself.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal to 13 digits with the same seed <span class="text-slate-500">(5 x 40 numbers)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="generatesampleobject sc.landmark_counts describes each sample by its cells around landmarks.">
                 <td class="py-3 pr-4"><code>GenerateSampleObject</code></td>
@@ -1013,25 +1013,25 @@
                 <td class="py-3 pr-4"><code>ReadSlideSeq</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.read_slide_seq(path, assay = &quot;Spatial&quot;)</code></td>
                 <td class="py-3 pr-4">Reads the places of Slide-seq beads. See LoadCurioSeeker.<br><span class="text-slate-400">When: For Slide-seq.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Counts, names and places equal <span class="text-slate-500">(small files of each format)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="filterslideseq spatial.filter_slide_seq keeps beads within a circle.">
                 <td class="py-3 pr-4"><code>FilterSlideSeq</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.filter_slide_seq(obj, radius, options = {})</code></td>
                 <td class="py-3 pr-4">Keeps beads within a circle. Beads at the edge are often bad.<br><span class="text-slate-400">When: After reading Slide-seq.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Counts, names and places equal <span class="text-slate-500">(small files of each format)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="gettissuecoordinates spatial.tissue_coordinates gives the place of every cell.">
                 <td class="py-3 pr-4"><code>GetTissueCoordinates</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.tissue_coordinates(fov, options = {})</code></td>
                 <td class="py-3 pr-4">Gives the place of every cell. For calculations of your own.<br><span class="text-slate-400">When: Any time.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Counts, names and places equal <span class="text-slate-500">(small files of each format)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="findspatiallyvariablefeatures spatial.find_spatially_variable_features finds genes with a pattern in space.">
                 <td class="py-3 pr-4"><code>FindSpatiallyVariableFeatures</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.find_spatially_variable_features(obj, options = {})</code></td>
                 <td class="py-3 pr-4">Finds genes with a pattern in space. Shows regions without clustering.<br><span class="text-slate-400">When: After normalising a spatial sample.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Largest difference 2e-14 <span class="text-slate-500">(120 cells, 12 genes)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="runmoransi spatial.run_morans_i tells whether nearby cells have like values.">
                 <td class="py-3 pr-4"><code>RunMoransI</code></td>
@@ -1049,7 +1049,7 @@
                 <td class="py-3 pr-4"><code>BuildNicheAssay</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.build_niche_assay(obj, groups, image = nil, options = {})</code></td>
                 <td class="py-3 pr-4">Groups cells by the types around them. The same cell type can live in different places.<br><span class="text-slate-400">When: After naming cell types.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">The same counts and niches <span class="text-slate-500">(120 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="loadatera spatial.load_atera reads an atera run: cells, counts and places.">
                 <td class="py-3 pr-4"><code>LoadAtera</code></td>
@@ -1103,7 +1103,7 @@
                 <td class="py-3 pr-4"><code>ReadVitessce</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.read_vitessce(options)</code></td>
                 <td class="py-3 pr-4">Reads the files of a Vitessce viewer. Published viewers often hold data you can analyse again.<br><span class="text-slate-400">When: The data come from a Vitessce page.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Counts, names and places equal <span class="text-slate-500">(small files of each format)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="readvizgen spatial.read_vizgen reads the tables of a merscope run.">
                 <td class="py-3 pr-4"><code>ReadVizgen</code></td>
@@ -1127,7 +1127,7 @@
                 <td class="py-3 pr-4"><code>Read10X_Image</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.read_image(folder, options = {})</code></td>
                 <td class="py-3 pr-4">Reads the picture of a Visium slide with its spots. The picture and the spots share one scale file.<br><span class="text-slate-400">When: You add a picture to counts you already have.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Counts, names and places equal <span class="text-slate-500">(small files of each format)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="read10x_scalefactors spatial.read_scale_factors reads how the full picture relates to the small ones.">
                 <td class="py-3 pr-4"><code>Read10X_ScaleFactors</code></td>
@@ -1151,49 +1151,49 @@
                 <td class="py-3 pr-4"><code>Read10X_probe_metadata</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.read_probe_metadata(folder, filename = &quot;raw_probe_bc_matrix.h5&quot;)</code></td>
                 <td class="py-3 pr-4">Reads which probes a panel holds and which count. Some probes are left out because they bind elsewhere.<br><span class="text-slate-400">When: You check why a gene has no counts.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Counts, names and places equal <span class="text-slate-500">(small files of each format)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="getimage spatial.get_image takes a picture out of an object.">
                 <td class="py-3 pr-4"><code>GetImage</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.get_image(obj, name = nil)</code></td>
                 <td class="py-3 pr-4">Takes a picture out of an object. A slide can hold several.<br><span class="text-slate-400">When: You draw or save the picture itself.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal <span class="text-slate-500">(the Visium test files of Seurat)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="images spatial.images lists the pictures and fields of view of an object.">
                 <td class="py-3 pr-4"><code>Images</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.images(obj)</code></td>
                 <td class="py-3 pr-4">Lists the pictures and fields of view of an object. Their names are needed by the plots.<br><span class="text-slate-400">When: You do not know what an object holds.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal <span class="text-slate-500">(the Visium test files of Seurat)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="radius spatial.radius gives the size of a spot on the picture.">
                 <td class="py-3 pr-4"><code>Radius</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.radius(image, scale = &quot;lowres&quot;)</code></td>
                 <td class="py-3 pr-4">Gives the size of a spot on the picture. Spots must be drawn at their true size.<br><span class="text-slate-400">When: You draw spots yourself.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Equal <span class="text-slate-500">(the Visium test files of Seurat)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="scalefactors spatial.scale_factors gives the scale factors of a picture.">
                 <td class="py-3 pr-4"><code>ScaleFactors</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.scale_factors(image)</code></td>
                 <td class="py-3 pr-4">Gives the scale factors of a picture. They turn full pixels into those of a smaller picture.<br><span class="text-slate-400">When: You place something of your own on the slide.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal <span class="text-slate-500">(the Visium test files of Seurat)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="scalefactors spatial.scale_factors makes a set of scale factors.">
                 <td class="py-3 pr-4"><code>scalefactors</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.scale_factors(image)</code></td>
                 <td class="py-3 pr-4">Makes a set of scale factors. The same numbers as ScaleFactors, put together by hand.<br><span class="text-slate-400">When: You build a slide object by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal <span class="text-slate-500">(the Visium test files of Seurat)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="spatiallyvariablefeatures spatial.spatially_variable_features lists the genes that depend on place.">
                 <td class="py-3 pr-4"><code>SpatiallyVariableFeatures</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.spatially_variable_features(obj, method = &quot;markvariogram&quot;, only_variable = true)</code></td>
                 <td class="py-3 pr-4">Lists the genes that depend on place. The result of the test is a table; this is the list.<br><span class="text-slate-400">When: After find_spatially_variable_features.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Largest difference 2e-14 <span class="text-slate-500">(120 cells, 12 genes)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="svfinfo spatial.svf_info gives the numbers behind that list.">
                 <td class="py-3 pr-4"><code>SVFInfo</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.svf_info(obj, method = &quot;markvariogram&quot;)</code></td>
                 <td class="py-3 pr-4">Gives the numbers behind that list. Shows how strongly each gene depends on place.<br><span class="text-slate-400">When: You choose your own cut-off.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">Largest difference 2e-14 <span class="text-slate-500">(120 cells, 12 genes)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1209,25 +1209,25 @@
                 <td class="py-3 pr-4"><code>DimPlot</code><a href="plots.html#dimplot" class="block mt-2"><img src="../../assets/seurat/DimPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DimPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Draws cells on a map, coloured by group. The first look at any clustering.<br><span class="text-slate-400">When: After RunUMAP.</span></td>
-                <td class="py-3">3.6% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="umapplot sc.seurat_dim_plot dimplot of the umap.">
                 <td class="py-3 pr-4"><code>UMAPPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">DimPlot of the UMAP. See DimPlot.<br><span class="text-slate-400">When: After RunUMAP.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="pcaplot sc.seurat_dim_plot dimplot of the components.">
                 <td class="py-3 pr-4"><code>PCAPlot</code><a href="plots.html#pcaplot" class="block mt-2"><img src="../../assets/seurat/PCAPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="PCAPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">DimPlot of the components. Shows batch effects early.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">3.9% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="tsneplot sc.seurat_dim_plot dimplot of the t-sne.">
                 <td class="py-3 pr-4"><code>TSNEPlot</code><a href="plots.html#tsneplot" class="block mt-2"><img src="../../assets/seurat/TSNEPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="TSNEPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">DimPlot of the t-SNE. See DimPlot.<br><span class="text-slate-400">When: After RunTSNE.</span></td>
-                <td class="py-3">9.8% of the pixels differ clearly; the map itself moves with the last digit of its input <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">9.2% of the pixels differ clearly; rounding moves this map, in Seurat as well <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="featureplot sc.seurat_feature_plot colours the map by a gene or a value.">
                 <td class="py-3 pr-4"><code>FeaturePlot</code><a href="plots.html#featureplot" class="block mt-2"><img src="../../assets/seurat/FeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="FeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1251,13 +1251,13 @@
                 <td class="py-3 pr-4"><code>ColorDimSplit</code><a href="plots.html#colordimsplit" class="block mt-2"><img src="../../assets/seurat/ColorDimSplit-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="ColorDimSplit drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.split_plot(coords, clusters, tree, node, options = {})</code></td>
                 <td class="py-3 pr-4">Colours the two sides of a branch of the cluster tree. Shows what a split means.<br><span class="text-slate-400">When: After BuildClusterTree.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">5.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="labelpoints sc.seurat_dim_plot names single points of a plot.">
                 <td class="py-3 pr-4"><code>LabelPoints</code><a href="plots.html#labelpoints" class="block mt-2"><img src="../../assets/seurat/LabelPoints-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="LabelPoints drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Names single points of a plot. Points out cells or genes.<br><span class="text-slate-400">When: For figures.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">3.0% of the pixels differ clearly; names are placed by another rule <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="labelclusters sc.seurat_dim_plot writes group names on the map.">
                 <td class="py-3 pr-4"><code>LabelClusters</code><a href="plots.html#labelclusters" class="block mt-2"><img src="../../assets/seurat/LabelClusters-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="LabelClusters drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1269,7 +1269,7 @@
                 <td class="py-3 pr-4"><code>SingleDimPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one map of cells. The part DimPlot is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1285,55 +1285,55 @@
                 <td class="py-3 pr-4"><code>VlnPlot</code><a href="plots.html#vlnplot" class="block mt-2"><img src="../../assets/seurat/VlnPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="VlnPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_violin_plots(values, groups, titles, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the spread of a value in each group. A mean hides two kinds of cells.<br><span class="text-slate-400">When: For quality checks and markers.</span></td>
-                <td class="py-3">2.9% of the pixels differ clearly; the dots are spread at random <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">2.1% of the pixels differ clearly; the dots are spread at random <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="ridgeplot sc.seurat_ridge_plot the same as overlapping curves.">
                 <td class="py-3 pr-4"><code>RidgePlot</code><a href="plots.html#ridgeplot" class="block mt-2"><img src="../../assets/seurat/RidgePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="RidgePlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_ridge_plot(values, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">The same as overlapping curves. Easier with many groups.<br><span class="text-slate-400">When: For proteins and markers.</span></td>
-                <td class="py-3">4.7% of the pixels differ clearly; letter and line edges <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">3.0% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="dotplot sc.seurat_dot_plot shows share and strength of many genes in all groups.">
                 <td class="py-3 pr-4"><code>DotPlot</code><a href="plots.html#dotplot" class="block mt-2"><img src="../../assets/seurat/DotPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DotPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dot_plot(dots, options = {})</code></td>
                 <td class="py-3 pr-4">Shows share and strength of many genes in all groups. The most compact view of markers.<br><span class="text-slate-400">When: To name clusters.</span></td>
-                <td class="py-3">3.9% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">2.8% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="featurescatter sc.seurat_scatter draws two values of the cells against each other.">
                 <td class="py-3 pr-4"><code>FeatureScatter</code><a href="plots.html#featurescatter" class="block mt-2"><img src="../../assets/seurat/FeatureScatter-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="FeatureScatter drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_scatter(x, y, xlabel, ylabel, options = {})</code></td>
                 <td class="py-3 pr-4">Draws two values of the cells against each other. Bad cells fall off the line.<br><span class="text-slate-400">When: For quality checks and gating.</span></td>
-                <td class="py-3">1.7% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.3% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="doheatmap sc.seurat_group_heatmap shows every cell of every group for many genes.">
                 <td class="py-3 pr-4"><code>DoHeatmap</code><a href="plots.html#doheatmap" class="block mt-2"><img src="../../assets/seurat/DoHeatmap-small.webp" width="240" height="150" loading="lazy" decoding="async" alt="DoHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_group_heatmap(values, genes, groups, options = {})</code></td>
                 <td class="py-3 pr-4">Shows every cell of every group for many genes. Shows whether a marker holds in all cells.<br><span class="text-slate-400">When: With the top markers.</span></td>
-                <td class="py-3">11.1% of the pixels differ clearly; the two pictures show different cells where several share a pixel <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.8% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="variablefeatureplot sc.seurat_variable_plot shows the chosen genes over their mean.">
                 <td class="py-3 pr-4"><code>VariableFeaturePlot</code><a href="plots.html#variablefeatureplot" class="block mt-2"><img src="../../assets/seurat/VariableFeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="VariableFeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_variable_plot(spread, variable, labels = [], options = {})</code></td>
                 <td class="py-3 pr-4">Shows the chosen genes over their mean. Checks the choice.<br><span class="text-slate-400">When: After FindVariableFeatures.</span></td>
-                <td class="py-3">6.7% of the pixels differ clearly; names are placed by another rule <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">3.0% of the pixels differ clearly; names are placed by another rule <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singleexiplot sc.seurat_violin_plots draws one gene as violins or ridges.">
                 <td class="py-3 pr-4"><code>SingleExIPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_violin_plots(values, groups, titles, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one gene as violins or ridges. The part VlnPlot and RidgePlot are built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">2.1% of the pixels differ clearly; the dots are spread at random <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singlecorplot sc.seurat_scatter draws one value against another.">
                 <td class="py-3 pr-4"><code>SingleCorPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_scatter(x, y, xlabel, ylabel, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one value against another. The part FeatureScatter is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.3% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singlerastermap sc.seurat_group_heatmap draws one heatmap of cells.">
                 <td class="py-3 pr-4"><code>SingleRasterMap</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_group_heatmap(values, genes, groups, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one heatmap of cells. The part DoHeatmap is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">0.7% of the pixels differ clearly <span class="text-slate-500">(15,583 cells with 8 tags)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1349,37 +1349,37 @@
                 <td class="py-3 pr-4"><code>ElbowPlot</code><a href="plots.html#elbowplot" class="block mt-2"><img src="../../assets/seurat/ElbowPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="ElbowPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_elbow_plot(sdev, n = 20, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the spread of each component. The bend tells how many to keep.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">0.8% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.7% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="jackstrawplot sc.jack_straw_plot shows p-values of genes against chance.">
                 <td class="py-3 pr-4"><code>JackStrawPlot</code><a href="plots.html#jackstrawplot" class="block mt-2"><img src="../../assets/seurat/JackStrawPlot-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="JackStrawPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.jack_straw_plot(p_values, overall, options = {})</code></td>
                 <td class="py-3 pr-4">Shows p-values of genes against chance. Real components rise above the line.<br><span class="text-slate-400">When: After ScoreJackStraw.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">0.6% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="vizdimloadings sc.loading_plots shows the genes that weigh most.">
                 <td class="py-3 pr-4"><code>VizDimLoadings</code><a href="plots.html#vizdimloadings" class="block mt-2"><img src="../../assets/seurat/VizDimLoadings-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="VizDimLoadings drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.loading_plots(genes, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the genes that weigh most. Tells what a component is about.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">6.4% of the pixels differ clearly; letter edges <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">3.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="dimheatmap sc.seurat_dim_heatmap shows top genes in the cells at both ends.">
                 <td class="py-3 pr-4"><code>DimHeatmap</code><a href="plots.html#dimheatmap" class="block mt-2"><img src="../../assets/seurat/DimHeatmap-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DimHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Shows top genes in the cells at both ends. Real components show clear blocks.<br><span class="text-slate-400">When: To choose components.</span></td>
-                <td class="py-3">2.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="pcheatmap sc.seurat_dim_heatmap dimheatmap of the pca.">
                 <td class="py-3 pr-4"><code>PCHeatmap</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">DimHeatmap of the PCA. See DimHeatmap.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singleimagemap sc.seurat_dim_heatmap draws one heatmap in the plain style of r.">
                 <td class="py-3 pr-4"><code>SingleImageMap</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one heatmap in the plain style of R. The part DimHeatmap is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1423,7 +1423,7 @@
                 <td class="py-3 pr-4"><code>HTOHeatmap</code><a href="plots.html#htoheatmap" class="block mt-2"><img src="../../assets/seurat/HTOHeatmap-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="HTOHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.tag_heatmap(values, tags, labels, kinds, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the tags of every cell, sorted. Doublets show two tags.<br><span class="text-slate-400">When: After HTODemux.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">0.7% of the pixels differ clearly <span class="text-slate-500">(15,583 cells with 8 tags)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1439,7 +1439,7 @@
                 <td class="py-3 pr-4"><code>PlotPerturbScore</code><a href="plots.html#plotperturbscore" class="block mt-2"><img src="../../assets/seurat/PlotPerturbScore-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="PlotPerturbScore drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.perturbation_plot(found, target, options = {})</code></td>
                 <td class="py-3 pr-4">Shows scores of changed and unchanged cells. Two humps mean the guide worked in some.<br><span class="text-slate-400">When: After RunMixscape.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.7% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(20,729 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="mixscapeheatmap sc.perturbation_heatmap shows the genes a knock-out changed.">
                 <td class="py-3 pr-4"><code>MixscapeHeatmap</code><a href="plots.html#mixscapeheatmap" class="block mt-2"><img src="../../assets/seurat/MixscapeHeatmap-small.webp" width="240" height="180" loading="lazy" decoding="async" alt="MixscapeHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1461,19 +1461,19 @@
                 <td class="py-3 pr-4"><code>SpatialDimPlot</code><a href="plots.html#spatialdimplot" class="block mt-2"><img src="../../assets/seurat/SpatialDimPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="SpatialDimPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.spatial_dim_plot(obj, groups = nil, options = {})</code></td>
                 <td class="py-3 pr-4">Draws groups on the tissue. Shows where cell types live.<br><span class="text-slate-400">When: After clustering a spatial sample.</span></td>
-                <td class="py-3">0.5% of the pixels differ clearly <span class="text-slate-500">(mouse brain slice)</span></td>
+                <td class="py-3">0.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(mouse brain slice)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="spatialfeatureplot spatial.spatial_feature_plot draws a gene on the tissue.">
                 <td class="py-3 pr-4"><code>SpatialFeaturePlot</code><a href="plots.html#spatialfeatureplot" class="block mt-2"><img src="../../assets/seurat/SpatialFeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="SpatialFeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.spatial_feature_plot(obj, features, options = {})</code></td>
                 <td class="py-3 pr-4">Draws a gene on the tissue. Shows where a gene is on.<br><span class="text-slate-400">When: To check spatial markers.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)<br>0.1% of the pixels differ clearly <span class="text-slate-500">(mouse brain slice)</span></td>
+                <td class="py-3">0.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(mouse brain slice)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="spatialplot spatial.spatial_plot the function behind both.">
                 <td class="py-3 pr-4"><code>SpatialPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.spatial_plot(obj, options = {})</code></td>
                 <td class="py-3 pr-4">The function behind both. See SpatialDimPlot.<br><span class="text-slate-400">When: Rarely called by itself.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">0.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(mouse brain slice)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="imagedimplot spatial.image_dim_plot draws cells and molecules by their outlines.">
                 <td class="py-3 pr-4"><code>ImageDimPlot</code></td>
@@ -1491,19 +1491,19 @@
                 <td class="py-3 pr-4"><code>PolyDimPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.outline_plot(outlines, groups, options = {})</code></td>
                 <td class="py-3 pr-4">Draws outlines coloured by group. For outlines from any source.<br><span class="text-slate-400">When: For your own segmentations.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">0.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(made-up outlines)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="polyfeatureplot sc.outline_feature_plot draws outlines coloured by a gene.">
                 <td class="py-3 pr-4"><code>PolyFeaturePlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.outline_feature_plot(outlines, values, features, options = {})</code></td>
                 <td class="py-3 pr-4">Draws outlines coloured by a gene. See PolyDimPlot.<br><span class="text-slate-400">When: For your own segmentations.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">1.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(made-up outlines)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singlespatialplot spatial.spatial_plot draws one slide.">
                 <td class="py-3 pr-4"><code>SingleSpatialPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.spatial_plot(obj, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one slide. The part SpatialPlot is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">0.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(mouse brain slice)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singleimageplot spatial.image_dim_plot draws one field of view.">
                 <td class="py-3 pr-4"><code>SingleImagePlot</code></td>
@@ -1531,43 +1531,43 @@
                 <td class="py-3 pr-4"><code>BlackAndWhite</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">A scale from white to black. Prints well.<br><span class="text-slate-400">When: Give the colours you want to color_scale or to the palette option of a plot.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Every colour equal <span class="text-slate-500">(up to 50 colours)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="blueandred color_scale a scale from blue to red.">
                 <td class="py-3 pr-4"><code>BlueAndRed</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">A scale from blue to red. Two directions around a middle.<br><span class="text-slate-400">When: As above, for values below and above zero.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Every colour equal <span class="text-slate-500">(up to 50 colours)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="purpleandyellow color_scale the scale of doheatmap.">
                 <td class="py-3 pr-4"><code>PurpleAndYellow</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">The scale of DoHeatmap. The usual look of a Seurat heatmap.<br><span class="text-slate-400">When: sc.seurat_group_heatmap uses it by default.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Every colour equal <span class="text-slate-500">(up to 50 colours)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="custompalette color_scale makes a scale from two or three colours.">
                 <td class="py-3 pr-4"><code>CustomPalette</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">Makes a scale from two or three colours. For the colours of a journal or a lab.<br><span class="text-slate-400">When: You want colours of your own.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Every colour equal <span class="text-slate-500">(up to 50 colours)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="bgtextcolor color_scale chooses black or white letters for a coloured ground.">
                 <td class="py-3 pr-4"><code>BGTextColor</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">Chooses black or white letters for a coloured ground. Letters stay readable.<br><span class="text-slate-400">When: The labels of sc.seurat_dim_plot are chosen by the plot itself.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal by both rules <span class="text-slate-500">(9 colours)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="luminance color_scale tells how light a colour is.">
                 <td class="py-3 pr-4"><code>Luminance</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">Tells how light a colour is. The number behind BGTextColor.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal to 15 digits <span class="text-slate-500">(9 colours)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="intensity color_scale tells how strong a colour is.">
                 <td class="py-3 pr-4"><code>Intensity</code></td>
                 <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
                 <td class="py-3 pr-4">Tells how strong a colour is. The number behind BGTextColor.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Equal to 15 digits <span class="text-slate-500">(9 colours)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1583,13 +1583,13 @@
                 <td class="py-3 pr-4"><code>Cells</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.get_barcodes(obj)</code></td>
                 <td class="py-3 pr-4">Lists the cells. Names are needed to pick cells.<br><span class="text-slate-400">When: You choose or join cells by name.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same cells and values <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="idents sc.get_clusters gives the group of each cell.">
                 <td class="py-3 pr-4"><code>Idents</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.get_clusters(obj)</code></td>
                 <td class="py-3 pr-4">Gives the group of each cell. Tests and plots compare these groups.<br><span class="text-slate-400">When: After clustering.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same cells and values <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="idents&lt;- obj.clusters sets the group of each cell.">
                 <td class="py-3 pr-4"><code>Idents&lt;-</code></td>
@@ -1613,7 +1613,7 @@
                 <td class="py-3 pr-4"><code>WhichCells</code></td>
                 <td class="py-3 pr-4 break-words"><code>filter(list|table, fn)</code></td>
                 <td class="py-3 pr-4">Finds the cells of a group or above a value. A choice of cells for a plot or a test.<br><span class="text-slate-400">When: range(0, obj.n_cells) |&gt; filter(...) gives their numbers.</span></td>
-                <td class="py-3">Has a test in the package (marker_tests.bl)</td>
+                <td class="py-3">The same cells and values <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="cellsbyidentities group_by lists the cells of each group.">
                 <td class="py-3 pr-4"><code>CellsByIdentities</code></td>
@@ -1625,7 +1625,7 @@
                 <td class="py-3 pr-4"><code>SplitObject</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc_subset_cells(object, indices)</code></td>
                 <td class="py-3 pr-4">Makes one object of each group. Samples are often prepared apart.<br><span class="text-slate-400">When: Call sc_subset_cells for each group.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same cells and values <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="addmetadata obj.obs adds a column about the cells.">
                 <td class="py-3 pr-4"><code>AddMetaData</code></td>
@@ -1643,7 +1643,7 @@
                 <td class="py-3 pr-4"><code>GetAssayData</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_layer(path, assay = &quot;RNA&quot;, layer = &quot;data&quot;)</code></td>
                 <td class="py-3 pr-4">Gives a matrix of the object. Counts, normalised and scaled values are kept apart.<br><span class="text-slate-400">When: obj.matrix, obj.norm_matrix and obj.scaled_matrix in a BioLang object.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same cells and values <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="setassaydata sc.from_matrix puts a matrix in an object.">
                 <td class="py-3 pr-4"><code>SetAssayData</code></td>
@@ -1691,13 +1691,13 @@
                 <td class="py-3 pr-4"><code>DietSeurat</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.matrix</code></td>
                 <td class="py-3 pr-4">Leaves out what is no longer needed. A smaller file.<br><span class="text-slate-400">When: Make a record with the fields you want to keep.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Files Seurat wrote are read with the same counts and names <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="as.seurat sc.load_seurat makes a seurat object of another kind.">
                 <td class="py-3 pr-4"><code>as.Seurat</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.load_seurat(path, assay = &quot;RNA&quot;)</code></td>
                 <td class="py-3 pr-4">Makes a Seurat object of another kind. Programs keep cells in different objects.<br><span class="text-slate-400">When: sc.load_seurat reads .rds files, read_h5ad reads .h5ad.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Files Seurat wrote are read with the same counts and names <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="as.singlecellexperiment write_h5ad makes a bioconductor object.">
                 <td class="py-3 pr-4"><code>as.SingleCellExperiment</code></td>
@@ -1715,7 +1715,7 @@
                 <td class="py-3 pr-4"><code>UpdateSeuratObject</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.load_seurat(path, assay = &quot;RNA&quot;)</code></td>
                 <td class="py-3 pr-4">Brings an old object up to date. Old files lack parts new versions expect.<br><span class="text-slate-400">When: sc.load_seurat reads old and new files alike.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Files Seurat wrote are read with the same counts and names <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>

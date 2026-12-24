@@ -15,7 +15,7 @@
     "bl": "sc.seurat_violin_plots([genes, counts, mito], sample,\n    [\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"], {columns: 3, ylabel: \"\"})",
     "r": "VlnPlot(pbmc, c(\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"), ncol = 3)",
     "data": "pbmc",
-    "far": "9.6% of the pixels differ clearly; the dots are spread at random."
+    "far": "4.5% of the pixels differ clearly; the dots are spread at random."
    },
    {
     "picture": "FeatureScatter",
@@ -25,7 +25,7 @@
     "bl": "sc.seurat_scatter(counts, genes, \"nCount_RNA\", \"nFeature_RNA\", {groups: sample})",
     "r": "FeatureScatter(pbmc, \"nCount_RNA\", \"nFeature_RNA\")",
     "data": "pbmc",
-    "far": "1.7% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.3% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "BarcodeInflectionsPlot",
@@ -65,7 +65,7 @@
     "bl": "let spread = gene_variances(pbmc.matrix, {genes: pbmc.genes, method: \"vst\"})\nsc.seurat_variable_plot(spread, pbmc.hvg_genes, pbmc.hvg_genes |> take(10))",
     "r": "LabelPoints(VariableFeaturePlot(pbmc), points = head(VariableFeatures(pbmc), 10), repel = TRUE)",
     "data": "pbmc",
-    "far": "6.7% of the pixels differ clearly; names are placed by another rule."
+    "far": "3.0% of the pixels differ clearly; names are placed by another rule."
    },
    {
     "picture": "ElbowPlot",
@@ -75,7 +75,7 @@
     "bl": "sc.seurat_elbow_plot(pbmc.pca.explained_variance |> map(|v| sqrt(v)))",
     "r": "ElbowPlot(pbmc)",
     "data": "pbmc",
-    "far": "0.8% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.7% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "JackStrawPlot",
@@ -84,7 +84,8 @@
     "alt": "P-values of the components against chance",
     "bl": "let tried = sc.score_jackstraw(sc.jackstraw(pbmc, 10, 20), range(1, 11))\nsc.jack_straw_plot(tried.jackstraw.p_values, col(tried.jackstraw.scores, \"score\"))",
     "r": "pbmc <- ScoreJackStraw(JackStraw(pbmc, dims = 10, num.replicate = 20), dims = 1:10)\nJackStrawPlot(pbmc, dims = 1:10)",
-    "data": "pbmc"
+    "data": "pbmc",
+    "far": "0.6% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "VizDimLoadings",
@@ -94,7 +95,7 @@
     "bl": "sc.loading_plots(pbmc.hvg_genes, pbmc.pca_loadings, {dims: [1, 2]})",
     "r": "VizDimLoadings(pbmc, dims = 1:2)",
     "data": "pbmc",
-    "far": "6.4% of the pixels differ clearly; letter edges."
+    "far": "3.1% of the pixels differ clearly; letter edges."
    },
    {
     "picture": "DimHeatmap",
@@ -104,7 +105,7 @@
     "bl": "sc.seurat_dim_heatmap(pbmc.scaled_matrix, pbmc.hvg_genes, pbmc.pca_scores, pbmc.pca_loadings,\n    {dims: [1], cells: 500})",
     "r": "DimHeatmap(pbmc, dims = 1, cells = 500, balanced = TRUE)",
     "data": "pbmc",
-    "far": "2.2% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.2% of the pixels differ clearly; edges of dots and letters."
    }
   ]
  },
@@ -124,7 +125,7 @@
     "bl": "sc.seurat_dim_plot(pbmc.umap, kinds, \"\", {axis: \"umap\", order: names})",
     "r": "DimPlot(pbmc, reduction = \"umap\")",
     "data": "pbmc",
-    "far": "3.6% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.5% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "LabelClusters",
@@ -153,7 +154,7 @@
     "bl": "sc.seurat_dim_plot(pbmc.pca_scores, kinds, \"\", {axis: \"PC\", order: names})",
     "r": "PCAPlot(pbmc)",
     "data": "pbmc",
-    "far": "3.9% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.5% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "TSNEPlot",
@@ -163,7 +164,7 @@
     "bl": "let pbmc = sc.run_tsne(pbmc, range(1, 11))\nsc.seurat_dim_plot(pbmc.tsne, kinds, \"\", {axis: \"tSNE\", order: names})",
     "r": "TSNEPlot(RunTSNE(pbmc, dims = 1:10))",
     "data": "pbmc",
-    "far": "9.8% of the pixels differ clearly; the map itself moves with the last digit of its input."
+    "far": "9.2% of the pixels differ clearly; the map itself moves with the last digit of its input."
    },
    {
     "picture": "FeaturePlot",
@@ -213,7 +214,7 @@
     "bl": "sc.seurat_violin_plots([sc.gene_values(pbmc, \"MS4A1\"), sc.gene_values(pbmc, \"CD79A\")],\n    pbmc.clusters, [\"MS4A1\", \"CD79A\"], {columns: 2})",
     "r": "VlnPlot(pbmc, c(\"MS4A1\", \"CD79A\"))",
     "data": "pbmc",
-    "far": "2.9% of the pixels differ clearly; the dots are spread at random."
+    "far": "2.1% of the pixels differ clearly; the dots are spread at random."
    },
    {
     "picture": "RidgePlot",
@@ -223,7 +224,7 @@
     "bl": "sc.seurat_ridge_plot(sc.gene_values(pbmc, \"LYZ\"), kinds, \"LYZ\", {order: names, legend: true})",
     "r": "RidgePlot(pbmc, \"LYZ\")",
     "data": "pbmc",
-    "far": "4.7% of the pixels differ clearly; letter and line edges."
+    "far": "3.0% of the pixels differ clearly; letter and line edges."
    },
    {
     "picture": "DotPlot",
@@ -233,7 +234,7 @@
     "bl": "sc.seurat_dot_plot(sc.dot_values(markers |> map(|g| sc.gene_values(pbmc, g)), kinds, markers, names))",
     "r": "DotPlot(pbmc, markers)",
     "data": "pbmc",
-    "far": "3.9% of the pixels differ clearly; edges of dots and letters."
+    "far": "2.8% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "DoHeatmap",
@@ -243,7 +244,7 @@
     "bl": "let rows = markers |> map(|g| { let j = index_of(pbmc.hvg_genes, g)\n    range(0, pbmc.n_cells) |> map(|i| pbmc.scaled_matrix[i][j]) })\nsc.seurat_group_heatmap(rows, markers, kinds, {order: names})",
     "r": "DoHeatmap(pbmc, markers)",
     "data": "pbmc",
-    "far": "11.1% of the pixels differ clearly; the two pictures show different cells where several share a pixel."
+    "far": "1.8% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "GroupCorrelationPlot",
@@ -283,7 +284,7 @@
     "bl": "sc.split_plot(pbmc.umap, pbmc.clusters, sc.cluster_relations(pbmc), 11, {axis: \"umap\"})",
     "r": "ColorDimSplit(pbmc, node = 11)",
     "data": "pbmc",
-    "far": "Seurat 6.0.1 stops with an error here, so there is no drawing to compare with."
+    "far": "5.5% of the pixels differ clearly, with a tree Seurat can draw: on the usual one Seurat 6.0.1 stops with an error."
    }
   ]
  },
@@ -332,7 +333,8 @@
     "alt": "Heat map of three hashtags by cell",
     "bl": "sc.tag_heatmap(values, tags, labels, kinds)",
     "r": "HTOHeatmap(cells, assay = \"HTO\")",
-    "data": "made"
+    "data": "made",
+    "far": "On 15,583 real cells 0.7% of the pixels differ clearly."
    },
    {
     "picture": "PlotPerturbScore",
@@ -341,7 +343,8 @@
     "alt": "Curves of the score of knock-out and control cells",
     "bl": "sc.perturbation_plot(found, \"STAT1\")",
     "r": "PlotPerturbScore(screen, target.gene.ident = \"STAT1\")",
-    "data": "made"
+    "data": "made",
+    "far": "On another made-up screen 1.7% of the pixels differ clearly; edges of lines and letters."
    },
    {
     "picture": "MixscapeHeatmap",
