@@ -125,26 +125,26 @@ Read10X_Image		Has a test in the package (fields_of_view.bl)	tested
 Radius		Has a test in the package (fields_of_view.bl)	tested
 SpatiallyVariableFeatures		Has a test in the package (fields_of_view.bl)	tested
 SVFInfo		Has a test in the package (fields_of_view.bl)	tested
-DimPlot	pbmc3k, 2,638 cells	2.2% of the pixels differ clearly; edges of dots and letters	drawn
-PCAPlot	pbmc3k, 2,638 cells	2.2% of the pixels differ clearly; edges of dots and letters	drawn
-TSNEPlot	pbmc3k, 2,638 cells	5.7% of the pixels differ clearly; the map itself moves with the last digit of its input	drawn
-FeaturePlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
-CellScatter	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters	drawn
-NNPlot	pbmc3k, 2,638 cells	0.9% of the pixels differ clearly; edges of dots and letters	drawn
-LabelClusters	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
-VlnPlot	pbmc3k, 2,638 cells	2.3% of the pixels differ clearly; the dots are spread at random	drawn
-RidgePlot	pbmc3k, 2,638 cells	3.8% of the pixels differ clearly; letter and line edges	drawn
-DotPlot	pbmc3k, 2,638 cells	3.3% of the pixels differ clearly; edges of dots and letters	drawn
-FeatureScatter	pbmc3k, 2,638 cells	1.4% of the pixels differ clearly; edges of dots and letters	drawn
-DoHeatmap	pbmc3k, 2,638 cells	5.6% of the pixels differ clearly; the two pictures show different cells where several share a pixel	drawn
-VariableFeaturePlot	pbmc3k, 2,638 cells	5.4% of the pixels differ clearly; names are placed by another rule	drawn
-ElbowPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
-VizDimLoadings	pbmc3k, 2,638 cells	5.5% of the pixels differ clearly; letter edges	drawn
-DimHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+DimPlot	pbmc3k, 2,638 cells	3.6% of the pixels differ clearly; edges of dots and letters	drawn
+PCAPlot	pbmc3k, 2,638 cells	3.9% of the pixels differ clearly; edges of dots and letters	drawn
+TSNEPlot	pbmc3k, 2,638 cells	9.8% of the pixels differ clearly; the map itself moves with the last digit of its input	drawn
+FeaturePlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
+CellScatter	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+NNPlot	pbmc3k, 2,638 cells	1.1% of the pixels differ clearly; edges of dots and letters	drawn
+LabelClusters	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+VlnPlot	pbmc3k, 2,638 cells	2.9% of the pixels differ clearly; the dots are spread at random	drawn
+RidgePlot	pbmc3k, 2,638 cells	4.7% of the pixels differ clearly; letter and line edges	drawn
+DotPlot	pbmc3k, 2,638 cells	3.9% of the pixels differ clearly; edges of dots and letters	drawn
+FeatureScatter	pbmc3k, 2,638 cells	1.7% of the pixels differ clearly; edges of dots and letters	drawn
+DoHeatmap	pbmc3k, 2,638 cells	11.1% of the pixels differ clearly; the two pictures show different cells where several share a pixel	drawn
+VariableFeaturePlot	pbmc3k, 2,638 cells	6.7% of the pixels differ clearly; names are placed by another rule	drawn
+ElbowPlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
+VizDimLoadings	pbmc3k, 2,638 cells	6.4% of the pixels differ clearly; letter edges	drawn
+DimHeatmap	pbmc3k, 2,638 cells	2.2% of the pixels differ clearly; edges of dots and letters	drawn
 PlotClusterTree	pbmc3k, 2,638 cells	2.0% of the pixels differ clearly; edges of dots and letters	drawn
-BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.5% of the pixels differ clearly; edges of dots and letters	drawn
-GroupCorrelationPlot	pbmc3k, 2,638 cells	0.3% of the pixels differ clearly; edges of dots and letters	drawn
-MixscapeHeatmap	made-up screen	4.3% of the pixels differ clearly; thin lines	drawn
+BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
+GroupCorrelationPlot	pbmc3k, 2,638 cells	0.4% of the pixels differ clearly; edges of dots and letters	drawn
+MixscapeHeatmap	made-up screen	16.7% of the pixels differ clearly; the cells are thin lines	drawn
 SpatialFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
 ImageDimPlot		Has a test in the package (fields_of_view.bl)	tested
 ImageFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
@@ -155,6 +155,37 @@ SetAssayData		Has a test in the package (checks_tests.bl)	tested
 CreateCategoryMatrix	test data made for this	Equal	measured
 as.sparse		Has a test in the package (checks_tests.bl)	tested
 SCTransform	mouse brain slice, 2,695 spots	Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards	measured
-SpatialDimPlot	mouse brain slice	0.1% of the pixels differ clearly	drawn
+SpatialDimPlot	mouse brain slice	0.5% of the pixels differ clearly	drawn
 SpatialFeaturePlot	mouse brain slice	0.1% of the pixels differ clearly	drawn
 Load10X_Spatial	mouse brain slice	All 2,695 spots and 32,285 genes read; the values of a gene equal	measured
+Read10X_h5	mouse brain slice, 2,695 spots	All counts and names equal	measured
+Read10X_Coordinates	mouse brain slice, 2,695 spots	All spots equal	measured
+Read10X_ScaleFactors	mouse brain slice, 2,695 spots	Equal	measured
+RunMoransI	600 spots, 30 genes	Moran's I equal to 14 digits. The p-value comes from the formula; Seurat shuffles, so its smallest is 0.001	measured
+RunMarkVario	600 spots, 30 genes	Equal to 12 digits	measured
+CustomDistance	mouse brain slice, 2,695 spots	Equal to 12 digits	measured
+Embeddings	mouse brain slice, 2,695 spots	Within 0.000005 after SCTransform; to 13 digits after NormalizeData on pbmc3k	measured
+Stdev	mouse brain slice, 2,695 spots	Within 0.0000003 after SCTransform	measured
+FetchData	mouse brain slice, 2,695 spots	Equal for 5 genes after SCTransform	measured
+ExpSD	mouse brain slice, 2,695 spots	Equal to 15 digits	measured
+SetQuantile	mouse brain slice, 2,695 spots	Equal	measured
+CellsByIdentities	mouse brain slice, 2,695 spots	All 16 groups equal in size	measured
+LoadXenium	made-up files in the maker's format	Counts, names and places equal	measured
+ReadXenium	made-up files in the maker's format	Counts, names and places equal	measured
+LoadVizgen	made-up files in the maker's format	Counts, names and places equal	measured
+ReadVizgen	made-up files in the maker's format	Counts, names and places equal	measured
+LoadNanostring	made-up files in the maker's format	Counts, names and places equal	measured
+ReadNanostring	made-up files in the maker's format	Counts, names and places equal	measured
+LoadAkoya	made-up files in the maker's format	Counts, names and places equal	measured
+ReadAkoya	made-up files in the maker's format	Counts, names and places equal	measured
+LoadHuBMAPCODEX	made-up files in the maker's format	Counts, names and places equal	measured
+LoadCurioSeeker	made-up files in the maker's format	Counts, names and places equal	measured
+LoadSTARmap	made-up files in the maker's format	Counts, names and places equal	measured
+ReadSTARsolo	made-up files in the maker's format	Counts, names and places equal	measured
+LoadAtera	made-up files in the maker's format	Counts, names and places equal	measured
+ReadAtera	made-up files in the maker's format	Counts, names and places equal	measured
+LoadAteraMolecules	made-up files in the maker's format	Counts, names and places equal	measured
+LoadAteraCodewords	made-up files in the maker's format	Counts, names and places equal	measured
+LoadAteraSegmentations	made-up files in the maker's format	Counts, names and places equal	measured
+Read10X_HD_GeoJson	made-up files in the maker's format	Outlines and centres equal	measured
+Read10X_Segmentations	made-up files in the maker's format	Outlines and centres equal	measured
