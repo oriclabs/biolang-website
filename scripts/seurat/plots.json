@@ -1,0 +1,358 @@
+[
+ {
+  "title": "Quality of the cells",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "VlnPlot-quality",
+    "title": "VlnPlot, for quality",
+    "text": "Genes, counts and mitochondrial share of every cell, before you leave any out. Use it to choose your limits.",
+    "alt": "Three violins with a dot for each cell",
+    "bl": "sc.seurat_violin_plots([genes, counts, mito], sample,\n    [\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"], {columns: 3, ylabel: \"\"})",
+    "r": "VlnPlot(pbmc, c(\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"), ncol = 3)",
+    "data": "pbmc",
+    "far": "8.8% of the pixels differ clearly; the dots are spread at random."
+   },
+   {
+    "picture": "FeatureScatter",
+    "title": "FeatureScatter",
+    "text": "Two measurements of each cell against each other. Counts and genes should rise together.",
+    "alt": "Scatter plot of counts against genes",
+    "bl": "sc.seurat_scatter(counts, genes, \"nCount_RNA\", \"nFeature_RNA\", {groups: sample})",
+    "r": "FeatureScatter(pbmc, \"nCount_RNA\", \"nFeature_RNA\")",
+    "data": "pbmc",
+    "far": "1.4% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "BarcodeInflectionsPlot",
+    "title": "BarcodeInflectionsPlot",
+    "text": "Cells in the order of their counts. The steep fall separates cells from empty droplets.",
+    "alt": "Curve of counts by rank of the cell",
+    "bl": "sc.barcode_inflection_plot(sc.barcode_inflections(counts, sample))",
+    "r": "BarcodeInflectionsPlot(CalculateBarcodeInflections(pbmc))",
+    "data": "pbmc",
+    "far": "0.5% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "CellScatter",
+    "title": "CellScatter",
+    "text": "All genes in two cells. Points along the diagonal mean the cells are alike.",
+    "alt": "Scatter plot of the genes of two cells",
+    "bl": "sc.seurat_scatter(sc.cell_values(pbmc, one), sc.cell_values(pbmc, two), one, two)",
+    "r": "CellScatter(pbmc, one, two)",
+    "data": "pbmc",
+    "far": "1.3% of the pixels differ clearly; edges of dots and letters."
+   }
+  ]
+ },
+ {
+  "title": "Genes and components",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "VariableFeaturePlot",
+    "title": "VariableFeaturePlot",
+    "text": "How much each gene varies against its average. The genes in red go into the components.",
+    "alt": "Genes by average and variance, the ten most variable named",
+    "bl": "let spread = gene_variances(pbmc.matrix, {genes: pbmc.genes, method: \"vst\"})\nsc.seurat_variable_plot(spread, pbmc.hvg_genes, pbmc.hvg_genes |> take(10))",
+    "r": "LabelPoints(VariableFeaturePlot(pbmc), points = head(VariableFeatures(pbmc), 10), repel = TRUE)",
+    "data": "pbmc",
+    "far": "5.4% of the pixels differ clearly; names are placed by another rule."
+   },
+   {
+    "picture": "ElbowPlot",
+    "title": "ElbowPlot",
+    "text": "How much each component explains. Keep those before the curve goes flat.",
+    "alt": "Falling curve of standard deviations",
+    "bl": "sc.seurat_elbow_plot(pbmc.pca.explained_variance |> map(|v| sqrt(v)))",
+    "r": "ElbowPlot(pbmc)",
+    "data": "pbmc",
+    "far": "0.6% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "JackStrawPlot",
+    "title": "JackStrawPlot",
+    "text": "Whether a component holds more signal than shuffled genes would. Slow on large data; the elbow is usually enough.",
+    "alt": "P-values of the components against chance",
+    "bl": "let tried = sc.score_jackstraw(sc.jackstraw(pbmc, 10, 20), range(1, 11))\nsc.jack_straw_plot(tried.jackstraw.p_values, col(tried.jackstraw.scores, \"score\"))",
+    "r": "pbmc <- ScoreJackStraw(JackStraw(pbmc, dims = 10, num.replicate = 20), dims = 1:10)\nJackStrawPlot(pbmc, dims = 1:10)",
+    "data": "pbmc"
+   },
+   {
+    "picture": "VizDimLoadings",
+    "title": "VizDimLoadings",
+    "text": "The genes that weigh most in a component. They often name the difference it shows.",
+    "alt": "Genes with the largest weights in two components",
+    "bl": "sc.loading_plots(pbmc.hvg_genes, pbmc.pca_loadings, {dims: [1, 2]})",
+    "r": "VizDimLoadings(pbmc, dims = 1:2)",
+    "data": "pbmc",
+    "far": "5.5% of the pixels differ clearly; letter edges."
+   },
+   {
+    "picture": "DimHeatmap",
+    "title": "DimHeatmap",
+    "text": "The strongest genes of a component in the cells at its two ends.",
+    "alt": "Heat map of the genes of the first component",
+    "bl": "sc.seurat_dim_heatmap(pbmc.scaled_matrix, pbmc.hvg_genes, pbmc.pca_scores, pbmc.pca_loadings,\n    {dims: [1], cells: 500})",
+    "r": "DimHeatmap(pbmc, dims = 1, cells = 500, balanced = TRUE)",
+    "data": "pbmc",
+    "far": "1.2% of the pixels differ clearly; edges of dots and letters."
+   }
+  ]
+ },
+ {
+  "title": "Maps of the cells",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "DimPlot",
+    "title": "DimPlot",
+    "text": "Every cell on the map, coloured by its kind. Distance between far groups means little on such a map.",
+    "alt": "UMAP map of nine kinds of blood cells",
+    "bl": "sc.seurat_dim_plot(pbmc.umap, kinds, \"\", {axis: \"umap\", order: names})",
+    "r": "DimPlot(pbmc, reduction = \"umap\")",
+    "data": "pbmc",
+    "far": "2.2% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "LabelClusters",
+    "title": "LabelClusters",
+    "text": "The same map with the names on it instead of a legend.",
+    "alt": "UMAP map with the names of the groups",
+    "bl": "sc.seurat_dim_plot(pbmc.umap, kinds, \"\", {axis: \"umap\", order: names, label: true, legend: false})",
+    "r": "DimPlot(pbmc, reduction = \"umap\", label = TRUE) + NoLegend()",
+    "data": "pbmc",
+    "far": "0.8% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "LabelPoints",
+    "title": "LabelPoints",
+    "text": "Names single cells you want to point out.",
+    "alt": "UMAP map with two cells named",
+    "bl": "sc.seurat_dim_plot(pbmc.umap, kinds, \"\",\n    {axis: \"umap\", order: names, named: {cells: [0, 100], names: [\"cell 0\", \"cell 100\"]}})",
+    "r": "LabelPoints(DimPlot(pbmc), points = Cells(pbmc)[c(1, 101)])",
+    "data": "pbmc"
+   },
+   {
+    "picture": "PCAPlot",
+    "title": "PCAPlot",
+    "text": "The first two components. Unlike on a UMAP map, distances here can be read.",
+    "alt": "Cells on the first two components",
+    "bl": "sc.seurat_dim_plot(pbmc.pca_scores, kinds, \"\", {axis: \"PC\", order: names})",
+    "r": "PCAPlot(pbmc)",
+    "data": "pbmc",
+    "far": "2.2% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "TSNEPlot",
+    "title": "TSNEPlot",
+    "text": "The other common map. It keeps close neighbours together, like UMAP.",
+    "alt": "t-SNE map of nine kinds of blood cells",
+    "bl": "let pbmc = sc.run_tsne(pbmc, range(1, 11))\nsc.seurat_dim_plot(pbmc.tsne, kinds, \"\", {axis: \"tSNE\", order: names})",
+    "r": "TSNEPlot(RunTSNE(pbmc, dims = 1:10))",
+    "data": "pbmc",
+    "far": "5.7% of the pixels differ clearly; the map itself moves with the last digit of its input."
+   },
+   {
+    "picture": "FeaturePlot",
+    "title": "FeaturePlot",
+    "text": "One gene on the map: which groups have it.",
+    "alt": "UMAP map coloured by the gene LYZ",
+    "bl": "sc.seurat_feature_plot(pbmc.umap, sc.gene_values(pbmc, \"LYZ\"), \"LYZ\", {axis: \"umap\"})",
+    "r": "FeaturePlot(pbmc, \"LYZ\")",
+    "data": "pbmc",
+    "far": "0.6% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "FeaturePlot-several",
+    "title": "FeaturePlot, several genes",
+    "text": "A map for each marker gene, to name the clusters.",
+    "alt": "Nine UMAP maps, one for each marker gene",
+    "bl": "sc.seurat_feature_plots(pbmc.umap, markers |> map(|g| sc.gene_values(pbmc, g)), markers, {axis: \"umap\"})",
+    "r": "FeaturePlot(pbmc, markers)",
+    "data": "pbmc",
+    "far": "3.1% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "NNPlot",
+    "title": "NNPlot",
+    "text": "The nearest neighbours of one cell. Shows whether they are where you expect.",
+    "alt": "A cell and its nearest neighbours on the map",
+    "bl": "sc.neighbor_plot(pbmc.umap, [near], [0], {axis: \"umap\"})",
+    "r": "NNPlot(pbmc, reduction = \"umap\", query.cells = Cells(pbmc)[1], nn.idx = near)",
+    "data": "pbmc",
+    "far": "0.9% of the pixels differ clearly; edges of dots and letters."
+   }
+  ]
+ },
+ {
+  "title": "Genes by group",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "VlnPlot",
+    "title": "VlnPlot",
+    "text": "How a gene is spread in each cluster, with a dot for each cell.",
+    "alt": "Violins of two genes in nine clusters",
+    "bl": "sc.seurat_violin_plots([sc.gene_values(pbmc, \"MS4A1\"), sc.gene_values(pbmc, \"CD79A\")],\n    pbmc.clusters, [\"MS4A1\", \"CD79A\"], {columns: 2})",
+    "r": "VlnPlot(pbmc, c(\"MS4A1\", \"CD79A\"))",
+    "data": "pbmc",
+    "far": "2.3% of the pixels differ clearly; the dots are spread at random."
+   },
+   {
+    "picture": "RidgePlot",
+    "title": "RidgePlot",
+    "text": "The same as curves above each other. Easier to read with many groups.",
+    "alt": "Density curves of LYZ in nine kinds of cells",
+    "bl": "sc.seurat_ridge_plot(sc.gene_values(pbmc, \"LYZ\"), kinds, \"LYZ\", {order: names, legend: true})",
+    "r": "RidgePlot(pbmc, \"LYZ\")",
+    "data": "pbmc",
+    "far": "3.8% of the pixels differ clearly; letter and line edges."
+   },
+   {
+    "picture": "DotPlot",
+    "title": "DotPlot",
+    "text": "Many genes and groups at once: size is the share of cells with the gene, colour its average.",
+    "alt": "Dots by gene and kind of cell",
+    "bl": "sc.seurat_dot_plot(sc.dot_values(markers |> map(|g| sc.gene_values(pbmc, g)), kinds, markers, names))",
+    "r": "DotPlot(pbmc, markers)",
+    "data": "pbmc",
+    "far": "3.3% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "DoHeatmap",
+    "title": "DoHeatmap",
+    "text": "The marker genes in every cell, the cells in the order of their group.",
+    "alt": "Heat map of marker genes by group",
+    "bl": "let rows = markers |> map(|g| { let j = index_of(pbmc.hvg_genes, g)\n    range(0, pbmc.n_cells) |> map(|i| pbmc.scaled_matrix[i][j]) })\nsc.seurat_group_heatmap(rows, markers, kinds, {order: names})",
+    "r": "DoHeatmap(pbmc, markers)",
+    "data": "pbmc",
+    "far": "5.6% of the pixels differ clearly; the two pictures show different cells where several share a pixel."
+   },
+   {
+    "picture": "GroupCorrelationPlot",
+    "title": "GroupCorrelationPlot",
+    "text": "Whether depth still shows in the genes after normalising. The boxes should lie near zero.",
+    "alt": "Boxes of correlation by group of genes",
+    "bl": "let found = sc.group_correlation(pbmc)\nsc.group_correlation_plot(col(found, \"correlation\"), col(found, \"label\"))",
+    "r": "GroupCorrelationPlot(GroupCorrelation(pbmc))",
+    "data": "pbmc",
+    "far": "0.3% of the pixels differ clearly; edges of dots and letters."
+   }
+  ]
+ },
+ {
+  "title": "How clusters relate",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "PlotClusterTree",
+    "title": "PlotClusterTree",
+    "text": "Which clusters are most alike. Neighbours on the tree are the first to join if you have too many.",
+    "alt": "Tree of nine clusters",
+    "bl": "sc.cluster_tree_plot(sc.cluster_relations(pbmc))",
+    "r": "PlotClusterTree(BuildClusterTree(pbmc))",
+    "data": "pbmc",
+    "far": "2.0% of the pixels differ clearly; edges of dots and letters."
+   },
+   {
+    "picture": "ColorDimSplit",
+    "title": "ColorDimSplit",
+    "text": "The cells on both sides of one fork of the tree.",
+    "alt": "UMAP map with the two sides of a fork",
+    "bl": "sc.split_plot(pbmc.umap, pbmc.clusters, sc.cluster_relations(pbmc), 11, {axis: \"umap\"})",
+    "r": "ColorDimSplit(pbmc, node = 11)",
+    "data": "pbmc",
+    "far": "Seurat 6.0.1 stops with an error here, so there is no drawing to compare with."
+   }
+  ]
+ },
+ {
+  "title": "Tissue",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "SpatialDimPlot",
+    "title": "SpatialDimPlot",
+    "text": "The clusters in their place on the slice.",
+    "alt": "Clusters of spots on a slice of mouse brain",
+    "bl": "spatial.spatial_dim_plot(brain, brain.clusters)",
+    "r": "SpatialDimPlot(brain)",
+    "data": "brain",
+    "far": "0.5% of the pixels differ clearly. The clusters themselves differ at their borders: 1,658 of 2,695 spots carry the same number."
+   },
+   {
+    "picture": "SpatialFeaturePlot",
+    "title": "SpatialFeaturePlot",
+    "text": "One gene on the slice.",
+    "alt": "The gene Penk on a slice of mouse brain",
+    "bl": "spatial.spatial_feature_plot(brain, [\"Penk\"])",
+    "r": "SpatialFeaturePlot(brain, \"Penk\")",
+    "data": "brain",
+    "far": "0.1% of the pixels differ clearly."
+   }
+  ]
+ },
+ {
+  "title": "Hashtags and knock-outs",
+  "data": {
+   "pbmc": "2,638 blood cells, 10x Genomics (CC BY 4.0)",
+   "brain": "mouse brain slice, 10x Genomics (CC BY 4.0)",
+   "made": "the same blood cells with made-up hashtags and knock-outs"
+  },
+  "plots": [
+   {
+    "picture": "HTOHeatmap",
+    "title": "HTOHeatmap",
+    "text": "The hashtags of every cell. Cells with two bright tags are doublets.",
+    "alt": "Heat map of three hashtags by cell",
+    "bl": "sc.tag_heatmap(values, tags, labels, kinds)",
+    "r": "HTOHeatmap(cells, assay = \"HTO\")",
+    "data": "made"
+   },
+   {
+    "picture": "PlotPerturbScore",
+    "title": "PlotPerturbScore",
+    "text": "How far the cells of a knock-out moved from the controls. A second hill at zero means guides that did not work.",
+    "alt": "Curves of the score of knock-out and control cells",
+    "bl": "sc.perturbation_plot(found, \"STAT1\")",
+    "r": "PlotPerturbScore(screen, target.gene.ident = \"STAT1\")",
+    "data": "made"
+   },
+   {
+    "picture": "MixscapeHeatmap",
+    "title": "MixscapeHeatmap",
+    "text": "The genes that a knock-out changed, the cells in the order of how surely they changed.",
+    "alt": "Heat map of changed genes in knock-out and control cells",
+    "bl": "sc.perturbation_heatmap(screen, found, \"NT\", \"STAT1 KO\")",
+    "r": "MixscapeHeatmap(screen, ident.1 = \"NT\", ident.2 = \"STAT1 KO\")",
+    "data": "made",
+    "far": "On another made-up screen 4.3% of the pixels differ clearly; thin lines."
+   }
+  ]
+ }
+]

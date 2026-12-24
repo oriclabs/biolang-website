@@ -1,0 +1,20 @@
+import "singlecell" as sc
+
+let raw = sc.filter_genes(sc.load("pbmc3k", true), 3)
+let qc = cell_qc(raw.matrix, raw.genes)
+let genes = col(qc, "n_genes")
+let counts = col(qc, "total_counts")
+let mito = col(qc, "pct_mito")
+let sample = genes |> map(|g| "pbmc3k")
+
+let good = range(0, len(genes)) |> filter(|i| genes[i] > 200 && genes[i] < 2500 && mito[i] < 5)
+let pbmc = sc.scale(sc.variable_genes(sc.normalize(sc_subset_cells(raw, good)), 2000))
+let pbmc = sc.neighbors(sc.run_pca(pbmc, 50, true), 20, true, 10, true)
+let pbmc = sc.run_umap(sc.cluster_louvain(pbmc, 20, 0.5), 10, 30, 0.3, 42, true)
+
+let names = ["Naive CD4 T", "CD14+ Mono", "Memory CD4 T", "B", "CD8 T", "FCGR3A+ Mono", "NK", "DC", "Platelet"]
+let kinds = pbmc.clusters |> map(|c| names[int(c)])
+let markers = ["MS4A1", "GNLY", "FCER1A", "FCGR3A", "LYZ", "PPBP"]
+let one = pbmc.barcodes[0]
+let two = pbmc.barcodes[1]
+let near = sc.top_neighbors(pbmc, 0, 20) |> map(|b| index_of(pbmc.barcodes, b))

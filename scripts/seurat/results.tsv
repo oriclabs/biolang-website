@@ -1,0 +1,160 @@
+seurat	data	result	kind
+Read10X	pbmc3k, 2,638 cells	All genes and cells in the same order	measured
+ReadMtx		Has a test in the package (reading_tests.bl)	tested
+ReadParseBio	made-up Parse output	All counts equal	measured
+CreateSeuratObject		Has a test in the package (checks_tests.bl)	tested
+CreateAssayObject		Has a test in the package (checks_tests.bl)	tested
+AddAzimuthResults		Has a test in the package (reading_tests.bl)	tested
+PercentageFeatureSet		Has a test in the package (seurat_reference.bl)	tested
+CalculateBarcodeInflections	test data made for this	Same barcodes and ranks	measured
+SubsetByBarcodeInflections		Has a test in the package (tools_tests.bl)	tested
+SampleUMI	test data made for this	All 18,400 counts equal	measured
+HTODemux		Has a test in the package (transfer_tests.bl)	tested
+MULTIseqDemux	made-up hashtags, 600 cells	600 of 600 cells alike	measured
+PercentAbove		Has a test in the package (tools_tests.bl)	tested
+NormalizeData	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
+LogNormalize	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
+RelativeCounts	pbmc_small, 80 cells	Equal to 11 digits or more	measured
+SCTransform	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+FetchResiduals	pbmc_small, 80 cells	8 genes; largest difference 3.4e-8	measured
+GetResidual	pbmc_small, 80 cells	8 genes; largest difference 3.4e-8	measured
+NormalizeChiSquared	test data made for this	Difference 0.0	measured
+ScaleData	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
+FastRowScale		Has a test in the package (seurat_more_tests.bl)	tested
+FindVariableFeatures	pbmc3k, 2,638 cells	The same 2,000 genes in the same order	measured
+VST	pbmc3k, 2,638 cells	The same 2,000 genes in the same order	measured
+LogVMR		Has a test in the package (tools_tests.bl)	tested
+ExpMean		Has a test in the package (tools_tests.bl)	tested
+ExpVar		Has a test in the package (tools_tests.bl)	tested
+SelectIntegrationFeatures	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+SelectIntegrationFeatures5		Has a test in the package (seurat_more_tests.bl)	tested
+SelectSCTIntegrationFeatures		Has a test in the package (seurat_more_tests.bl)	tested
+TopFeatures	pbmc_small, 80 cells	Equal	measured
+TopCells	pbmc_small, 80 cells	Equal	measured
+CaseMatch	pbmc_small, 80 cells	Equal	measured
+MetaFeature	pbmc_small, 80 cells	Equal	measured
+AddModuleScore	pbmc_small, 80 cells	Equal to 11 digits or more	measured
+CellCycleScoring	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+VariableFeatures	pbmc3k, 2,638 cells	The same 2,000 genes in the same order	measured
+HVFInfo	pbmc3k, 2,638 cells	The same 2,000 genes in the same order	measured
+RunPCA	pbmc3k, 2,638 cells	Largest difference 8e-14	measured
+RunSPCA	test data made for this	Largest difference 1e-11	measured
+RunSLSI	test data made for this	Largest difference 1e-11	measured
+RunICA	test data made for this	Largest difference 7e-14	measured
+RunPLS	test data made for this	Largest difference 8e-13 over five models	measured
+RunGraphLaplacian	test data made for this	Largest difference 7e-14	measured
+RunLDA	test data made for this	Largest difference 7e-14	measured
+ProjectDim	pbmc_small, 80 cells	Equal	measured
+JackStraw	pbmc_small, 80 cells	Equal	measured
+ScoreJackStraw	pbmc_small, 80 cells	Equal	measured
+PCASigGenes	pbmc_small, 80 cells	Equal	measured
+kernelpls	test data made for this	Largest difference 8e-13 over five models	measured
+L2Dim		Has a test in the package (transfer_tests.bl)	tested
+L2CCA	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+FindNeighbors	pbmc3k, 2,638 cells	2,638 of 2,638 cells in the same cluster	measured
+FindClusters	pbmc3k, 2,638 cells	2,638 of 2,638 cells in the same cluster	measured
+RunLeiden	Harvard course data, 29,629 cells	Same group and number for every cell, seeds 1 to 10	measured
+FindSubCluster	pbmc_small, 80 cells	Equal	measured
+RunUMAP	pbmc3k, 2,638 cells; Harvard course data, 29,629 cells	Difference 0.0	measured
+RunTSNE	pbmc3k, 2,638 cells	Difference 0.0 from the same components. A change of 1e-14 in one number moves the map, in Seurat as well	measured
+BuildClusterTree	test data made for this	All 18 branches equal, three ways of measuring	measured
+ReorderIdent	pbmc_small, 80 cells	Equal; Seurat ignores reverse = TRUE, BioLang does not	measured
+RenameIdents		Has a test in the package (tools_tests.bl)	tested
+RegroupIdents	pbmc_small, 80 cells	Equal	measured
+TopNeighbors	pbmc_small, 80 cells	Equal	measured
+MixingMetric	pbmc_small, 80 cells	Equal	measured
+LocalStruct	pbmc_small, 80 cells	Equal	measured
+CollapseEmbeddingOutliers		Has a test in the package (tools_tests.bl)	tested
+FindmmNN	test data made for this	All links equal; weights to 1e-15	measured
+FindsmNN		Has a test in the package (transfer_tests.bl)	tested
+Distances		Has a test in the package (seurat_reference.bl)	tested
+FindMarkers	pbmc3k, 2,638 cells	The same 11,629 markers; p-values equal to 11 digits, fold changes to 5e-14	measured
+FindAllMarkers	pbmc3k, 2,638 cells	The same 11,629 markers; p-values equal to 11 digits, fold changes to 5e-14	measured
+FindConservedMarkers	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+FoldChange		Has a test in the package (seurat_reference.bl)	tested
+PrepSCTFindMarkers	test data made for this	18,000 of 18,000 counts equal	measured
+TrajDETest	made-up counts, 400 genes	p within 0.012 in a design with one variable; with two, up to 0.16 for genes whose counts lie almost all in one cell	measured
+AverageExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
+AggregateExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
+PseudobulkExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
+GroupCorrelation	pbmc_small, 80 cells	220 of 220 genes in the same group; largest difference 6e-16	measured
+RunCCA	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+FindIntegrationAnchors	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+IntegrateData	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+IntegrateLayers	test data made for this	Largest difference 8e-13	measured
+CCAIntegration	test data made for this	Largest difference 8e-13	measured
+RPCAIntegration	test data made for this	Largest difference 8e-13	measured
+JointPCAIntegration	test data made for this	Largest difference 8e-13	measured
+FastRPCAIntegration	test data made for this	Largest difference 7e-15 in the moved cells	measured
+AnnotateAnchors	pbmc_small, 80 cells	1,425 of 1,425 anchors annotated alike	measured
+PrepSCTIntegration	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
+FindTransferAnchors	test data made for this	483 of 483 pairs, equal scores	measured
+TransferData	test data made for this	800 of 800 labels; values to 9e-15	measured
+GetTransferPredictions		Has a test in the package (transfer_tests.bl)	tested
+MapQuery	test data made for this	All 800 cells in the same place	measured
+ProjectUMAP	test data made for this	All 800 cells in the same place	measured
+MappingScore	test data made for this	Largest difference 1e-14	measured
+ProjectCellEmbeddings	test data made for this	Largest difference 2e-13	measured
+ProjectDimReduc	test data made for this	Largest difference 2e-13	measured
+IntegrateEmbeddings	test data made for this	Largest difference 2e-13	measured
+FindMultiModalNeighbors	test data made for this	All links equal; weights to 1e-15	measured
+PredictAssay	test data made for this	800 of 800 labels; values to 9e-15	measured
+PrepareBridgeReference	test data made for this	Largest difference 7e-12	measured
+FindBridgeTransferAnchors	test data made for this	4,576 of 4,576 pairs, equal scores	measured
+FindBridgeIntegrationAnchors	pbmc_small, 80 cells	9,152 of 9,152 pairs with the direct method; with "cca" Seurat depends on arbitrary signs, so it cannot be compared	measured
+BridgeCellsRepresentation	test data made for this	Largest difference 7e-12	measured
+CollapseSpeciesExpressionMatrix	pbmc_small, 80 cells	Equal	measured
+CalcPerturbSig		Has a test in the package (seurat_more_tests.bl)	tested
+RunMixscape		Has a test in the package (seurat_more_tests.bl)	tested
+LeverageScore	test data made for this	5e-9 with few cells, where Seurat estimates; 2e-15 with many	measured
+SketchData	test data made for this	The same cells	measured
+SketchDataByGroup	test data made for this	The same cells	measured
+ProjectData	test data made for this	900 of 900 labels	measured
+TransferSketchLabels	test data made for this	900 of 900 labels	measured
+UnSketchEmbeddings	test data made for this	Largest difference 2e-12	measured
+ProjectIntegration	test data made for this	Largest difference 2e-12	measured
+CountSketch		Has a test in the package (seurat_more_tests.bl)	tested
+GenerateSampleObject	test data made for this	Difference 0.0	measured
+RowMergeSparseMatrices		Has a test in the package (seurat_reference.bl)	tested
+ReadSlideSeq		Has a test in the package (fields_of_view.bl)	tested
+FilterSlideSeq		Has a test in the package (fields_of_view.bl)	tested
+GetTissueCoordinates		Has a test in the package (fields_of_view.bl)	tested
+FindSpatiallyVariableFeatures		Has a test in the package (fields_of_view.bl)	tested
+BuildNicheAssay		Has a test in the package (fields_of_view.bl)	tested
+Read10X_Image		Has a test in the package (fields_of_view.bl)	tested
+Radius		Has a test in the package (fields_of_view.bl)	tested
+SpatiallyVariableFeatures		Has a test in the package (fields_of_view.bl)	tested
+SVFInfo		Has a test in the package (fields_of_view.bl)	tested
+DimPlot	pbmc3k, 2,638 cells	2.2% of the pixels differ clearly; edges of dots and letters	drawn
+PCAPlot	pbmc3k, 2,638 cells	2.2% of the pixels differ clearly; edges of dots and letters	drawn
+TSNEPlot	pbmc3k, 2,638 cells	5.7% of the pixels differ clearly; the map itself moves with the last digit of its input	drawn
+FeaturePlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
+CellScatter	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters	drawn
+NNPlot	pbmc3k, 2,638 cells	0.9% of the pixels differ clearly; edges of dots and letters	drawn
+LabelClusters	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
+VlnPlot	pbmc3k, 2,638 cells	2.3% of the pixels differ clearly; the dots are spread at random	drawn
+RidgePlot	pbmc3k, 2,638 cells	3.8% of the pixels differ clearly; letter and line edges	drawn
+DotPlot	pbmc3k, 2,638 cells	3.3% of the pixels differ clearly; edges of dots and letters	drawn
+FeatureScatter	pbmc3k, 2,638 cells	1.4% of the pixels differ clearly; edges of dots and letters	drawn
+DoHeatmap	pbmc3k, 2,638 cells	5.6% of the pixels differ clearly; the two pictures show different cells where several share a pixel	drawn
+VariableFeaturePlot	pbmc3k, 2,638 cells	5.4% of the pixels differ clearly; names are placed by another rule	drawn
+ElbowPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
+VizDimLoadings	pbmc3k, 2,638 cells	5.5% of the pixels differ clearly; letter edges	drawn
+DimHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
+PlotClusterTree	pbmc3k, 2,638 cells	2.0% of the pixels differ clearly; edges of dots and letters	drawn
+BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.5% of the pixels differ clearly; edges of dots and letters	drawn
+GroupCorrelationPlot	pbmc3k, 2,638 cells	0.3% of the pixels differ clearly; edges of dots and letters	drawn
+MixscapeHeatmap	made-up screen	4.3% of the pixels differ clearly; thin lines	drawn
+SpatialFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
+ImageDimPlot		Has a test in the package (fields_of_view.bl)	tested
+ImageFeaturePlot		Has a test in the package (fields_of_view.bl)	tested
+SingleImagePlot		Has a test in the package (fields_of_view.bl)	tested
+DiscretePalette	pbmc_small, 80 cells	Equal	measured
+WhichCells		Has a test in the package (marker_tests.bl)	tested
+SetAssayData		Has a test in the package (checks_tests.bl)	tested
+CreateCategoryMatrix	test data made for this	Equal	measured
+as.sparse		Has a test in the package (checks_tests.bl)	tested
+SCTransform	mouse brain slice, 2,695 spots	Corrected values equal; 2,996 of 3,000 variable genes the same; dispersion 0.03% off at the median, more for a few genes	measured
+SpatialDimPlot	mouse brain slice	0.5% of the pixels differ clearly	drawn
+SpatialFeaturePlot	mouse brain slice	0.1% of the pixels differ clearly	drawn
+Load10X_Spatial	mouse brain slice	All 2,695 spots and 32,285 genes read; the values of a gene equal	measured
