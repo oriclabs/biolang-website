@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="utf-8">
+  <script>if(localStorage.getItem("theme")==="light")document.documentElement.classList.remove("dark")</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Single-cell analysis the Seurat way — BioLang</title>
+  <meta name="description" content="Which steps to take for one sample, several samples, conditions, references, proteins, open chromatin, screens, tissue and very many cells.">
+  <link rel="icon" href="../../assets/favicon.svg">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link id="hljs-theme" rel="stylesheet" href="../../assets/vendor/highlight/github-dark.min.css">
+  <script src="../../assets/vendor/highlight/highlight.min.js"></script>
+  <script src="../../js/biolang-highlight.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-300">
+  <div data-component="header" data-base-path="../.."></div>
+  <div class="flex max-w-[90rem] mx-auto">
+    <div data-component="nav" data-base-path="../.." data-active="seurat/single-cell"></div>
+    <main class="flex-1 min-w-0 px-6 lg:px-10 py-10">
+      <nav class="mb-6 text-sm text-slate-500">
+        <a href="../../index.html" class="hover:text-violet-400">Home</a><span class="mx-2">/</span>
+        <a href="index.html" class="hover:text-violet-400">Seurat</a><span class="mx-2">/</span>
+        <span class="text-slate-300">Single-cell analysis the Seurat way</span>
+      </nav>
+      <article class="prose prose-invert max-w-none">
+        <h1>Single-cell analysis the Seurat way</h1>
+        <p>Find your situation below. Each part says when it applies, what the steps are and what to watch for, and gives a whole script in BioLang beside the Seurat code it follows.</p>
+        <p><strong>Needs BioLang 1.10</strong>, which is not released yet. The functions written <code>sc.</code> are in the <code>singlecell</code> package, those written <code>spatial.</code> in the <code>spatial</code> package.</p>
+        <p>We ran every BioLang script here from start to end. Folders such as <code>pbmc3k</code> stand for your own data, as Cell Ranger writes it.</p>
+        <ul>
+          <li><a href="#one-sample">One sample</a></li>
+          <li><a href="#cell-cycle">Cells that are dividing</a></li>
+          <li><a href="#several-samples">Several samples</a></li>
+          <li><a href="#two-conditions">Comparing conditions</a></li>
+          <li><a href="#reference">Naming cells from a reference</a></li>
+          <li><a href="#rna-protein">RNA and proteins (CITE-seq)</a></li>
+          <li><a href="#rna-atac">RNA and open chromatin</a></li>
+          <li><a href="#hashtags">Samples pooled with hashtags</a></li>
+          <li><a href="#screens">Knock-out screens (Perturb-seq)</a></li>
+          <li><a href="#spatial">Cells in their place</a></li>
+          <li><a href="#very-many-cells">Very many cells</a></li>
+        </ul>
+        <h2 id="one-sample">One sample</h2>
+        <p>You have one tube of cells and want to know which kinds of cells are in it. Every other scenario builds on these steps.</p>
+        <ol>
+          <li>Leave out cells with few genes (often empty droplets), very many genes (often two cells) or a lot of mitochondrial RNA (often dying).</li>
+          <li>Normalise, choose the genes that vary, and scale them.</li>
+          <li>Find components, neighbours and clusters, and draw a map.</li>
+          <li>Look for the genes that mark each cluster, and name the clusters by them.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+let raw = sc.filter_genes(sc.load(&quot;pbmc3k&quot;, true), 3)
+let qc = cell_qc(raw.matrix, raw.genes)
+let genes = col(qc, &quot;n_genes&quot;)
+let mito = col(qc, &quot;pct_mito&quot;)
+let good = range(0, len(genes)) |&gt; filter(|i| genes[i] &gt; 200 &amp;&amp; genes[i] &lt; 2500 &amp;&amp; mito[i] &lt; 5)
+
+let pbmc = sc.normalize(sc_subset_cells(raw, good))
+let pbmc = sc.scale(sc.variable_genes(pbmc, 2000))
+let pbmc = sc.run_pca(pbmc, 50, true)
+let pbmc = sc.neighbors(pbmc, 20, true, 10, true)
+let pbmc = sc.cluster_louvain(pbmc, 20, 0.5)
+let pbmc = sc.run_umap(pbmc, 10, 30, 0.3, 42, true)
+
+let markers = sc.find_all_markers(pbmc, 0.01, 0.1, true)
+println(markers |&gt; take(5) |&gt; to_table())
+sc.seurat_dim_plot(pbmc.umap, pbmc.clusters, &quot;&quot;, {axis: &quot;umap&quot;}) |&gt; save_svg(&quot;map.svg&quot;)</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">library(Seurat)
+pbmc &lt;- CreateSeuratObject(Read10X(&quot;pbmc3k&quot;), min.cells = 3, min.features = 200)
+pbmc[[&quot;percent.mt&quot;]] &lt;- PercentageFeatureSet(pbmc, pattern = &quot;^MT-&quot;)
+pbmc &lt;- subset(pbmc, nFeature_RNA &gt; 200 &amp; nFeature_RNA &lt; 2500 &amp; percent.mt &lt; 5)
+pbmc &lt;- NormalizeData(pbmc)
+pbmc &lt;- FindVariableFeatures(pbmc)
+pbmc &lt;- ScaleData(pbmc)
+pbmc &lt;- RunPCA(pbmc)
+pbmc &lt;- FindNeighbors(pbmc, dims = 1:10)
+pbmc &lt;- FindClusters(pbmc, resolution = 0.5)
+pbmc &lt;- RunUMAP(pbmc, dims = 1:10)
+markers &lt;- FindAllMarkers(pbmc, only.pos = TRUE)
+DimPlot(pbmc)</code></pre>
+          </div>
+        </div>
+        <figure class="not-prose my-4"><img src="../../assets/seurat/DimPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="UMAP map of nine kinds of blood cells" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">The map this script draws, with the clusters named by their marker genes.</figcaption></figure>
+        <p><strong>Watch for:</strong> The limits of 200 and 2,500 genes and 5% mitochondrial RNA suit this blood sample. Look at your own violin plots before you choose yours.</p>
+        <h2 id="cell-cycle">Cells that are dividing</h2>
+        <p>Clusters split by S and G2M genes rather than by kind of cell. Common in tumours, embryos and cell lines.</p>
+        <ol>
+          <li>Score every cell for genes of the S phase and of the G2M phase.</li>
+          <li>Look whether the clusters follow the scores.</li>
+          <li>If they do and you do not want them to, take the scores out when you scale.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+fn prepared(folder) {
+    let cells = sc.filter_genes(sc.load(folder, true), 3)
+    let found = sc.variable_genes(sc.normalize(cells), 2000)
+    sc.run_pca(sc.scale(found), 50, true)
+}
+
+let pbmc = prepared(&quot;pbmc3k&quot;)
+# A few genes of each phase; the lists of Tirosh et al. 2016 have 43 and 54.
+let s_genes = [&quot;MCM5&quot;, &quot;PCNA&quot;, &quot;TYMS&quot;, &quot;MCM2&quot;, &quot;MCM4&quot;, &quot;RRM1&quot;, &quot;UNG&quot;, &quot;GINS2&quot;]
+let g2m_genes = [&quot;HMGB2&quot;, &quot;CKS2&quot;, &quot;TOP2A&quot;, &quot;NUSAP1&quot;, &quot;UBE2C&quot;, &quot;BIRC5&quot;, &quot;CKS1B&quot;, &quot;MKI67&quot;]
+let places = |names| names |&gt; map(|g| index_of(pbmc.genes, g)) |&gt; filter(|i| i &gt;= 0)
+
+let scored = sc.cell_cycle(pbmc, places(s_genes), places(g2m_genes))
+let cycle = scored.cell_cycle_info
+println(frequencies(cycle |&gt; map(|c| c.phase)))
+
+let phases = {s: cycle |&gt; map(|c| c.s_score), g2m: cycle |&gt; map(|c| c.g2m_score)}
+let even = sc.run_pca(sc.scale(scored, 10.0, phases), 50, true)
+println(len(even.pca_scores))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">pbmc &lt;- CellCycleScoring(pbmc, s.features = cc.genes$s.genes, g2m.features = cc.genes$g2m.genes)
+table(pbmc$Phase)
+pbmc &lt;- ScaleData(pbmc, vars.to.regress = c(&quot;S.Score&quot;, &quot;G2M.Score&quot;))
+pbmc &lt;- RunPCA(pbmc)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> Do not take the cell cycle out if division is part of your question, for example when one kind of cell divides and another does not.</p>
+        <h2 id="several-samples">Several samples</h2>
+        <p>The same kinds of cells come from several donors, days or machines, and on the map the cells lie by sample instead of by kind.</p>
+        <ol>
+          <li>Join the samples and work out components for all cells.</li>
+          <li>Look at the map first. If the kinds of cells already lie together, stop here.</li>
+          <li>Otherwise bring the samples together in the components, and cluster on those.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+let one = sc.load(&quot;control&quot;, true)
+let two = sc.load(&quot;treated&quot;, true)
+let both = sc.merge(one, two, &quot;control&quot;, &quot;treated&quot;)
+let both = sc.scale(sc.variable_genes(sc.normalize(both), 2000))
+let both = sc.run_pca(both, 50, true)
+
+# method is &quot;cca&quot;, &quot;rpca&quot; (quicker, more careful) or &quot;joint&quot;
+let joined = sc.integrate_layers(both, both.batch_ids, {method: &quot;cca&quot;, dims: 20})
+let both = {...both, integrated_embedding: joined}
+let both = sc.cluster_louvain(sc.neighbors(both, 20, true, 20, true), 20, 0.5)
+println(frequencies(both.clusters))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">both &lt;- merge(control, treated)
+both &lt;- NormalizeData(both) |&gt; FindVariableFeatures() |&gt; ScaleData() |&gt; RunPCA()
+both &lt;- IntegrateLayers(both, method = CCAIntegration, orig.reduction = &quot;pca&quot;,
+                        new.reduction = &quot;joined&quot;)
+both &lt;- FindNeighbors(both, reduction = &quot;joined&quot;, dims = 1:20)
+both &lt;- FindClusters(both, resolution = 0.5)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> Joining can also hide true differences, such as a kind of cell that only one sample has. Find clusters on the joined components, but test genes on the counts.</p>
+        <h2 id="two-conditions">Comparing conditions</h2>
+        <p>You have treated and untreated samples and ask which genes change in each kind of cell.</p>
+        <ol>
+          <li>Join the samples as above, so that each kind of cell is one cluster.</li>
+          <li>Find markers that hold in both conditions, to name the clusters.</li>
+          <li>Add up the counts of each donor and kind of cell, and test donors against donors.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+let both = sc.normalize(sc.merge(sc.load(&quot;control&quot;, true), sc.load(&quot;treated&quot;, true), &quot;control&quot;, &quot;treated&quot;))
+let both = sc.run_pca(sc.scale(sc.variable_genes(both, 2000)), 50, true)
+let both = sc.cluster_louvain(sc.neighbors(both, 20, true, 10, true), 20, 0.5)
+
+# Here the donors are made up from the cell numbers; use your own list.
+let donors = range(0, both.n_cells) |&gt; map(|i| f&quot;donor{i % 3 + 1}&quot;)
+let kept = sc.find_conserved_markers(both, 0, both.batch_ids)
+println(kept |&gt; take(3) |&gt; to_table())
+
+let kinds = both.clusters |&gt; map(|c| str(c))
+let changed = sc.paired_pseudobulk_de(both, donors, both.batch_ids, kinds, &quot;0&quot;, &quot;treated&quot;, &quot;control&quot;)
+println(changed |&gt; take(5) |&gt; to_table())</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">FindConservedMarkers(both, ident.1 = &quot;B&quot;, grouping.var = &quot;condition&quot;)
+sums &lt;- AggregateExpression(both, group.by = c(&quot;condition&quot;, &quot;donor&quot;, &quot;cell_type&quot;),
+                            return.seurat = TRUE)
+FindMarkers(sums, ident.1 = &quot;B_treated&quot;, ident.2 = &quot;B_control&quot;, test.use = &quot;DESeq2&quot;)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> Cells of one donor are not independent. A test of cells against cells calls far too many genes changed. Use at least three donors for each condition; with one each there is no sound test.</p>
+        <h2 id="reference">Naming cells from a reference</h2>
+        <p>Someone has already named the cells of a similar tissue, and you want those names for your own cells.</p>
+        <ol>
+          <li>Prepare the reference and your cells in the same way.</li>
+          <li>Find pairs of cells, one of each, that are each other's nearest.</li>
+          <li>Carry the names over, and look at the score of each cell.</li>
+          <li>Place your cells on the map of the reference, which does not move.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+fn prepared(folder) {
+    let cells = sc.filter_genes(sc.load(folder, true), 3)
+    let found = sc.variable_genes(sc.normalize(cells), 2000)
+    sc.run_pca(sc.scale(found), 50, true)
+}
+
+let reference = prepared(&quot;reference&quot;)
+let reference = sc.cluster_louvain(sc.neighbors(reference, 20, true, 10, true), 20, 0.5)
+let reference = sc.run_umap(reference, 30, 30, 0.3, 42, true)
+let query = sc.normalize(sc.load(&quot;query&quot;, true))
+# Both need the genes of the reference, in its order.
+let place = range(0, len(query.genes)) |&gt; group_by(|i| query.genes[i])
+let query = sc_subset_genes(query, reference.genes |&gt; map(|g| place[g][0]))
+
+let anchors = sc.transfer_anchors(reference, query)
+let names = sc.transfer_labels(anchors, reference.clusters |&gt; map(|c| f&quot;group {c}&quot;))
+println(frequencies(sc.confident_labels(names, 0.75)))
+println(quantile(sc.mapping_fit(anchors), [0.1, 0.5, 0.9]))
+
+let places = sc.place_on_umap(anchors, reference.umap)
+println(dim(places))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">anchors &lt;- FindTransferAnchors(reference, query, dims = 1:30, reference.reduction = &quot;pca&quot;)
+query &lt;- MapQuery(anchors, query, reference, refdata = list(kind = &quot;cell_type&quot;),
+                  reference.reduction = &quot;pca&quot;, reduction.model = &quot;umap&quot;)
+table(query$predicted.kind)
+MappingScore(anchors)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> Every cell gets a name, also a kind of cell that the reference does not have. Treat scores under about 0.75 as unknown, and look at the mapping score.</p>
+        <h2 id="rna-protein">RNA and proteins (CITE-seq)</h2>
+        <p>Antibodies with barcodes were counted in the same cells. Proteins tell some kinds of cells apart, such as CD4 and CD8 T cells, better than RNA does.</p>
+        <ol>
+          <li>Prepare the RNA as for one sample.</li>
+          <li>Normalise the proteins by the centred log ratio, and scale them.</li>
+          <li>Find neighbours by both, with a weight for each cell.</li>
+          <li>Cluster and draw the map from those neighbours.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+fn prepared(folder) {
+    let cells = sc.filter_genes(sc.load(folder, true), 3)
+    let found = sc.variable_genes(sc.normalize(cells), 2000)
+    sc.run_pca(sc.scale(found), 50, true)
+}
+
+let cells = prepared(&quot;pbmc3k&quot;)
+let table_of = read_csv(&quot;proteins.csv&quot;)
+let names = colnames(table_of) |&gt; drop(1)
+let counts = matrix(to_records(table_of) |&gt; map(|r| names |&gt; map(|n| float(r[n]))))
+let proteins = sc_scale(clr_transform(counts, {by: &quot;cell&quot;}))
+
+let rna = matrix(cells.pca_scores |&gt; map(|r| r |&gt; take(20)))
+let near = sc.weighted_neighbors([rna, proteins])
+let cells = sc.umap_from_neighbors(cells, near)
+let groups = louvain_graph(near.edges, cells.n_cells, 0.5, {method: &quot;slm&quot;})
+println([len(cells.umap), typeof(groups)])
+# The weight of the RNA in each cell; the rest is the proteins'.
+println(quantile(near.weights[0], [0.1, 0.5, 0.9]))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">cbmc &lt;- NormalizeData(cbmc, assay = &quot;ADT&quot;, normalization.method = &quot;CLR&quot;, margin = 2)
+cbmc &lt;- ScaleData(cbmc, assay = &quot;ADT&quot;) |&gt; RunPCA(assay = &quot;ADT&quot;, reduction.name = &quot;apca&quot;)
+cbmc &lt;- FindMultiModalNeighbors(cbmc, reduction.list = list(&quot;pca&quot;, &quot;apca&quot;),
+                                dims.list = list(1:20, 1:5))
+cbmc &lt;- RunUMAP(cbmc, nn.name = &quot;weighted.nn&quot;)
+cbmc &lt;- FindClusters(cbmc, graph.name = &quot;wsnn&quot;, algorithm = 3)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> With fewer than about 20 proteins use the scaled proteins themselves, as here. With a large panel work out components for them too.</p>
+        <h2 id="rna-atac">RNA and open chromatin</h2>
+        <p>You have open chromatin (scATAC-seq) without RNA, a named RNA reference, and one experiment in which both were measured in the same cells.</p>
+        <ol>
+          <li>The cells with both kinds of data are the bridge.</li>
+          <li>Extend the reference over the bridge to open chromatin.</li>
+          <li>Find anchors between the extended reference and your cells, and carry the names over.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+fn prepared(folder) {
+    let cells = sc.filter_genes(sc.load(folder, true), 3)
+    let found = sc.variable_genes(sc.normalize(cells), 2000)
+    sc.run_pca(sc.scale(found), 50, true)
+}
+
+let reference = prepared(&quot;reference&quot;)
+let reference = sc.cluster_louvain(sc.neighbors(reference, 20, true, 10, true), 20, 0.5)
+
+let same_genes = |obj| { let place = range(0, len(obj.genes)) |&gt; group_by(|i| obj.genes[i])
+    sc_subset_genes(obj, reference.genes |&gt; map(|g| place[g][0])) }
+let bridge_rna = same_genes(sc.normalize(sc.load(&quot;multiome_rna&quot;, true)))
+let peaks = |folder| { let o = sc.normalize(sc.load(folder, true))
+    {...o, hvg_genes: o.genes} }
+
+let extended = sc.prepare_bridge(reference, bridge_rna, peaks(&quot;multiome_atac&quot;))
+let anchors = sc.bridge_anchors(extended, peaks(&quot;query_atac&quot;))
+let names = sc.bridge_labels(anchors, reference.clusters |&gt; map(|c| f&quot;group {c}&quot;))
+println(frequencies(names.labels))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">extended &lt;- PrepareBridgeReference(reference, bridge, reference.reduction = &quot;pca&quot;,
+                                   reference.dims = 1:30, normalization.method = &quot;LogNormalize&quot;)
+anchors &lt;- FindBridgeTransferAnchors(extended, query, reduction = &quot;lsiproject&quot;, dims = 2:30)
+query &lt;- MapQuery(anchors, query, extended, refdata = list(kind = &quot;cell_type&quot;))</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> The bridge must hold the kinds of cells you want to find. The first component of open chromatin follows the depth of the cell, so it is left out.</p>
+        <h2 id="hashtags">Samples pooled with hashtags</h2>
+        <p>Several samples were marked with hashtag antibodies and run in one lane, which saves money and shows cells that stuck together.</p>
+        <ol>
+          <li>Normalise the hashtag counts by the centred log ratio.</li>
+          <li>Decide for each cell which tag it carries: one, two (a doublet) or none.</li>
+          <li>Keep the cells with one tag.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+let tags = read_csv(&quot;hashtags.csv&quot;)
+let names = colnames(tags) |&gt; drop(1)
+let counts = names |&gt; map(|n| col(tags, n) |&gt; map(|v| float(v)))
+# The centred log ratio, for each tag across the cells.
+let values = counts |&gt; map(|c| { let middle = exp(sum(c |&gt; map(|v| log(1 + v))) / len(c))
+    c |&gt; map(|v| log(1 + v / middle)) })
+
+let found = sc.demux_hashtags(counts, values, names)
+println(frequencies(found.cells |&gt; map(|c| c.kind)))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">cells &lt;- NormalizeData(cells, assay = &quot;HTO&quot;, normalization.method = &quot;CLR&quot;)
+cells &lt;- HTODemux(cells, assay = &quot;HTO&quot;, positive.quantile = 0.99)
+table(cells$HTO_classification.global)
+HTOHeatmap(cells, assay = &quot;HTO&quot;)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> Two cells of the same sample in one droplet carry one tag, so they are not found this way.</p>
+        <h2 id="screens">Knock-out screens (Perturb-seq)</h2>
+        <p>Each cell got a guide that switches one gene off, and you ask what each knock-out does.</p>
+        <ol>
+          <li>Take from each cell the average of its nearest untouched cells. What is left is the effect of the knock-out.</li>
+          <li>Tell cells that changed from cells in which the guide did not work.</li>
+          <li>Set the knock-outs apart with a discriminant analysis, and compare genes.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+fn prepared(folder) {
+    let cells = sc.filter_genes(sc.load(folder, true), 3)
+    let found = sc.variable_genes(sc.normalize(cells), 2000)
+    sc.run_pca(sc.scale(found), 50, true)
+}
+
+let screen = prepared(&quot;screen&quot;)
+let targets = col(read_csv(&quot;guides.csv&quot;), &quot;target&quot;) |&gt; map(|t| str(t))
+let marked = sc.perturbation_signature(screen, targets |&gt; map(|t| t == &quot;NT&quot;))
+let found = sc.find_perturbed(marked, targets)
+println(frequencies(found.classes))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">screen &lt;- CalcPerturbSig(screen, gd.class = &quot;target&quot;, nt.cell.class = &quot;NT&quot;)
+screen &lt;- RunMixscape(screen, labels = &quot;target&quot;, nt.class.name = &quot;NT&quot;)
+table(screen$mixscape_class.global)
+PlotPerturbScore(screen, target.gene.ident = &quot;STAT1&quot;)</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> Guides fail in many cells. If you compare all cells with a guide, the effect looks smaller than it is.</p>
+        <h2 id="spatial">Cells in their place</h2>
+        <p>The counts come from a slice of tissue (Visium, Xenium, MERSCOPE, CosMx and others) and you ask where kinds of cells and genes lie.</p>
+        <ol>
+          <li>Read the counts with the places, and cluster as for one sample.</li>
+          <li>Draw the clusters and genes on the tissue.</li>
+          <li>Look for genes that depend on place.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+import &quot;spatial&quot; as spatial
+
+let brain = spatial.load_visium(&quot;visium&quot;)
+let brain = sc.sctransform(brain, 3000)
+let brain = sc.run_pca(brain, 30, true)
+let brain = sc.cluster_louvain(sc.neighbors(brain, 20, true, 30, true), 20, 0.8)
+spatial.spatial_dim_plot(brain, brain.clusters) |&gt; save_svg(&quot;tissue.svg&quot;)
+let brain = spatial.find_spatially_variable_features(brain,
+    {method: &quot;moransi&quot;, features: brain.hvg_genes |&gt; take(1000)})
+println(spatial.spatially_variable_features(brain, &quot;moransi&quot;) |&gt; take(10))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">brain &lt;- Load10X_Spatial(&quot;visium&quot;)
+brain &lt;- SCTransform(brain, assay = &quot;Spatial&quot;) |&gt; RunPCA() |&gt; FindNeighbors(dims = 1:30)
+brain &lt;- FindClusters(brain)
+SpatialDimPlot(brain)
+SpatialFeaturePlot(brain, &quot;Hpca&quot;)
+brain &lt;- FindSpatiallyVariableFeatures(brain, selection.method = &quot;moransi&quot;,
+                                       features = VariableFeatures(brain)[1:1000])</code></pre>
+          </div>
+        </div>
+        <figure class="not-prose my-4"><img src="../../assets/seurat/SpatialDimPlot.webp" width="1400" height="1000" loading="lazy" decoding="async" alt="Clusters of spots on a slice of mouse brain" class="rounded bg-white w-full max-w-2xl h-auto"><figcaption class="mt-2 text-sm text-slate-400">The clusters this script finds in a slice of mouse brain.</figcaption></figure>
+        <p><strong>Watch for:</strong> A Visium spot holds several cells, so a cluster of spots is a mixture, not a kind of cell.</p>
+        <h2 id="very-many-cells">Very many cells</h2>
+        <p>There are more cells than your computer handles in comfort, from some hundred thousand on.</p>
+        <ol>
+          <li>Draw a sketch: a few thousand cells that keep the rare kinds.</li>
+          <li>Cluster and name the sketch.</li>
+          <li>Carry the names and components to all cells.</li>
+        </ol>
+        <div class="my-4">
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">BioLang</p>
+            <pre><code class="language-biolang">import &quot;singlecell&quot; as sc
+
+fn prepared(folder) {
+    let cells = sc.filter_genes(sc.load(folder, true), 3)
+    let found = sc.variable_genes(sc.normalize(cells), 2000)
+    sc.run_pca(sc.scale(found), 50, true)
+}
+
+let all = prepared(&quot;pbmc3k&quot;)
+let place = range(0, len(all.genes)) |&gt; group_by(|i| all.genes[i])
+let variable = sc_subset_genes(all, all.hvg_genes |&gt; map(|g| place[g][0]))
+let sketch = sc.sketch_cells(variable, 800).cells
+
+let part = sc_subset_cells(sc.filter_genes(sc.load(&quot;pbmc3k&quot;, true), 3), sketch)
+let part = sc.run_pca(sc.scale(sc.variable_genes(sc.normalize(part), 2000)), 50, true)
+let part = sc.cluster_louvain(sc.neighbors(part, 20, true, 10, true), 20, 0.5)
+
+let whole = sc.project_sketch(all, part, sketch, part.clusters |&gt; map(|c| f&quot;group {c}&quot;))
+println(frequencies(whole.labels.labels))</code></pre>
+          </div>
+          <div class="min-w-0">
+            <p class="mb-1 text-sm text-slate-400">Seurat</p>
+            <pre><code class="language-r">obj &lt;- SketchData(obj, ncells = 50000, method = &quot;LeverageScore&quot;, sketched.assay = &quot;sketch&quot;)
+DefaultAssay(obj) &lt;- &quot;sketch&quot;
+obj &lt;- FindVariableFeatures(obj) |&gt; ScaleData() |&gt; RunPCA() |&gt; FindNeighbors(dims = 1:30)
+obj &lt;- FindClusters(obj)
+obj &lt;- ProjectData(obj, sketched.assay = &quot;sketch&quot;, assay = &quot;RNA&quot;, full.reduction = &quot;pca.full&quot;,
+                   sketched.reduction = &quot;pca&quot;, refdata = list(kind = &quot;seurat_clusters&quot;))</code></pre>
+          </div>
+        </div>
+        <p><strong>Watch for:</strong> BioLang holds the counts in memory. A sketch saves time, but all counts still have to fit once.</p>
+        <h2 id="names">Looking for one function?</h2>
+        <p>The <a href="index.html">list of all Seurat functions</a> gives the BioLang call for each.</p>
+      </article>
+    </main>
+  </div>
+  <div data-component="footer" data-base-path="../.."></div>
+  <script src="../../js/main.js"></script>
+  <script src="../../js/copy-code.js"></script>
+</body>
+</html>

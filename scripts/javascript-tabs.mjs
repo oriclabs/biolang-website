@@ -207,7 +207,8 @@ export function pages() {
   const list = ["index.html"];
   (function walk(folder) {
     for (const entry of fs.readdirSync(path.join(root, folder), { withFileTypes: true })) {
-      if (entry.isDirectory()) walk(`${folder}/${entry.name}`);
+      // docs/seurat compares with R, and its packages need the bl program.
+      if (entry.isDirectory()) { if (`${folder}/${entry.name}` !== "docs/seurat") walk(`${folder}/${entry.name}`); }
       else if (entry.name.endsWith(".html")) list.push(`${folder}/${entry.name}`);
     }
   })("docs");

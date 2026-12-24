@@ -1,0 +1,312 @@
+group	seurat	biolang	purpose	why	when
+Reading data	Read10X	sc.load	Reads the folder of counts that Cell Ranger writes.	Turns three files (counts, genes, cells) into one object.	The start of most 10x analyses.
+Reading data	Read10X_h5	read_10x_h5	Reads the same counts from one HDF5 file.	One file is easier to move and faster to open than three.	When you have filtered_feature_bc_matrix.h5.
+Reading data	ReadMtx	sc.load_mtx	Reads a Matrix Market file with separate lists of cells and genes.	Many public datasets use this format with names of their own.	When the files are not named as Cell Ranger names them.
+Reading data	ReadParseBio	sc.load_parse	Reads the output of the Parse Biosciences pipeline.	Its counts lie the other way round from 10x counts.	For Parse (split-pool) experiments.
+Reading data	ReadSTARsolo	spatial.read_starsolo	Reads the counts of STARsolo.	STARsolo is a free alternative to Cell Ranger.	When the reads were counted with STAR.
+Reading data	CreateSeuratObject	sc.from_matrix	Makes an object from a table of counts.	Every later step takes one object instead of loose tables.	When you already have the counts in memory.
+Reading data	CreateAssayObject	sc.from_matrix	Holds one kind of measurement of the cells.	RNA, proteins and guides are normalised differently, so they are kept apart.	When cells have more than one kind of data.
+Reading data	AddAzimuthResults	sc.add_azimuth_results	Attaches labels and map places from the Azimuth website.	Brings labels made in the browser back to your own cells.	After annotating cells on the Azimuth website.
+Quality checks	PercentageFeatureSet	sc.qc	Gives the share of each cell's counts from a set of genes.	Many mitochondrial counts often mean a broken cell.	Before filtering cells.
+Quality checks	CalculateBarcodeInflections	sc.barcode_inflections	Finds where counts per barcode drop sharply.	The drop separates real cells from empty droplets.	When you choose cells from raw barcodes yourself.
+Quality checks	SubsetByBarcodeInflections	sc.barcode_inflections	Keeps the barcodes above the drop.	Leaves out empty droplets.	Right after finding the drop.
+Quality checks	SampleUMI	thin_counts	Draws every cell down to at most a given count.	Differences in depth can look like biology.	When samples were sequenced to very different depths.
+Quality checks	HTODemux	sc.demux_hashtags	Tells which sample each cell came from by its hashtags, and finds doublets.	Pooling samples saves money, but the cells have to be sorted again.	After cell hashing.
+Quality checks	MULTIseqDemux	sc.demux_tags	Sorts cells by lipid tags, with a cut-off for each tag.	Fits tags whose background differs a lot.	After MULTI-seq, or when hashtags leave many cells unsorted.
+Quality checks	PercentAbove	sc.share_above	Gives the share of cells above a value.	The dot size of a dot plot.	You need the number behind the dot.
+Normalising	NormalizeData	sc.normalize	Puts cells on one scale and takes logs.	A cell sequenced twice as deeply would otherwise look twice as active.	The usual first step after filtering.
+Normalising	LogNormalize	sc.normalize	The calculation behind the usual normalisation.	See NormalizeData.	Rarely called by itself.
+Normalising	RelativeCounts	sc.normalize	Gives counts as shares of the cell's total, without logs.	Shares are easier to explain than logs.	When a method needs values on the original scale.
+Normalising	SCTransform	sc.sctransform	Models counts gene by gene and keeps what depth does not explain.	Removes the effect of depth better than one scale for all genes.	When depth varies much, or as an alternative to normalise, select and scale.
+Normalising	FetchResiduals	sc.gene_residuals	Gives the residuals of chosen genes from a fitted model.	Only some genes keep residuals after SCTransform.	When a gene you want to draw or test has none.
+Normalising	GetResidual	sc.gene_residuals	The older name of the same step.	See FetchResiduals.	In older scripts.
+Normalising	NormalizeChiSquared	sc.chi_squared_residuals	Gives Pearson residuals of a table of counts.	Shows which entries are larger than chance would make them.	For cell-type densities across samples.
+Normalising	ScaleData	sc.scale	Centres each gene and gives it the same spread; can take out unwanted effects.	Otherwise highly expressed genes decide everything in the components.	Before RunPCA and heatmaps.
+Normalising	FastRowScale	sc.scale	The fast calculation behind scaling.	See ScaleData.	Rarely called by itself.
+Choosing genes	FindVariableFeatures	sc.variable_genes	Finds the genes that differ most between cells.	Genes that are the same everywhere add only noise.	After normalising, before components.
+Choosing genes	VST	sc.variable_genes	The calculation behind the usual choice.	See FindVariableFeatures.	Rarely called by itself.
+Choosing genes	LogVMR	sc.log_dispersion	The log of variance over mean.	A simple measure of how variable a gene is.	In your own summaries.
+Choosing genes	ExpMean	sc.log_mean	The mean of logged values, on the count scale.	The mean of logs is not the log of the mean.	In your own summaries.
+Choosing genes	ExpSD	sc.log_sd	The spread of logged values, on the count scale.	See ExpMean.	In your own summaries.
+Choosing genes	ExpVar	sc.log_variance	The variance of logged values, on the count scale.	See ExpMean.	In your own summaries.
+Choosing genes	SelectIntegrationFeatures	sc.shared_variable_genes	Ranks genes that vary in several samples.	Samples can only be joined through genes they share.	Before joining samples.
+Choosing genes	SelectIntegrationFeatures5	sc.shared_variable_genes	The same for objects split in layers.	See SelectIntegrationFeatures.	Before IntegrateLayers.
+Choosing genes	SelectSCTIntegrationFeatures	sc.shared_variable_genes	The same after SCTransform.	See SelectIntegrationFeatures.	Before joining SCTransform samples.
+Choosing genes	TopFeatures	sc.top_genes	The genes that weigh most in a component.	Tells what a component is about.	When you name components.
+Choosing genes	TopCells	sc.top_cells	The cells at the ends of a component.	The extreme cells often explain it.	When a component looks odd.
+Choosing genes	CaseMatch	sc.match_case	Finds gene names whatever their capitals.	Mouse genes are written Actb, human ones ACTB.	When a list comes from another species or source.
+Choosing genes	MetaFeature	sc.meta_feature	Joins several genes into one value per cell.	A group of genes is steadier than one.	When single markers are noisy.
+Choosing genes	AddModuleScore	sc.gene_module_score	Scores each cell for a set of genes against similar genes.	Tells whether a programme is on, whatever the depth.	For pathways, signatures and states.
+Choosing genes	CellCycleScoring	sc.cell_cycle	Scores S and G2/M genes and names the phase.	Dividing cells can form clusters of their own.	When clusters may only differ in the cell cycle.
+Choosing genes	VariableFeatures	sc.get_hvg_genes	Lists the chosen genes.	Most later steps use only these.	After sc.variable_genes.
+Choosing genes	HVFInfo	gene_variances	Gives the mean, the variance and the expected variance of each gene.	Shows why a gene was chosen.	You draw the plot or choose your own cut-off.
+Components	RunPCA	sc.run_pca	Finds the directions in which cells differ most.	Thousands of genes become a few dozen numbers.	Before neighbours, clusters and maps.
+Components	RunSPCA	sc.run_spca	Finds components that follow another kind of data.	The better kind of data guides the weaker one.	For mapping RNA onto an RNA and protein reference.
+Components	RunSLSI	sc.run_slsi	The same for open chromatin.	Chromatin counts are nearly all 0 or 1.	For mapping ATAC cells.
+Components	RunICA	sc.run_ica	Finds independent rather than orthogonal directions.	Can separate programmes that PCA mixes.	When components mix two processes.
+Components	RunPLS	sc.genes_with_response	Finds directions that go with a response.	PCA ignores what you know of the samples.	When you have a measurement per cell or sample.
+Components	RunGraphLaplacian	sc.run_laplacian	Finds smooth directions over a network of neighbours.	Follows shapes that straight lines miss.	For bridge integration and trajectories.
+Components	RunLDA	sc.run_lda	Finds directions that separate known classes.	Shows differences PCA hides.	For screens with known guides.
+Components	ProjectDim	sc.project_dim	Gives weights to genes that were left out of the PCA.	Useful genes may not have been among the variable ones.	When looking for genes that go with a component.
+Components	JackStraw	sc.jackstraw	Shuffles genes to see which components are real.	Late components may be noise.	When the elbow plot is unclear and data are small.
+Components	ScoreJackStraw	sc.score_jackstraw	One p-value for each component.	See JackStraw.	Right after JackStraw.
+Components	PCASigGenes	sc.pca_sig_genes	The genes that go with chosen components.	Gives a list with a cut-off instead of the top few.	After JackStraw.
+Components	Embeddings	obj.reductions	Gives the place of every cell on a map or component.	Needed for a plot or a test of your own.	obj.reductions holds the same numbers.
+Components	Loadings	obj.reductions	Gives the weight of every gene on a component.	Tells which genes a component stands for.	obj.reductions.pca.loadings holds all of them.
+Components	Stdev	obj.pca	Gives the spread along each component.	It falls until only noise is left.	The square root of obj.pca.explained_variance.
+Components	kernelpls	partial_least_squares	Finds directions that go with a response, by the kernel method.	The working part of RunSPLS.	Seldom called by hand.
+Components	cppls_ondisk	partial_least_squares	The same for data kept on disk.	Counts too large for memory.	BioLang reads into memory; use a sketch for more cells than fit.
+Components	L2Dim	sc.transfer_anchors	Scales the place of each cell to length one.	Cells then differ by direction only.	sc.transfer_anchors and sc.find_integration_anchors do it themselves.
+Components	L2CCA	sc.find_integration_anchors	The same for the shared components of two samples.	Depth no longer plays a part.	Done inside sc.find_integration_anchors.
+Neighbours, clusters and maps	FindNeighbors	sc.neighbors	Finds the cells most like each cell.	Clusters and maps are built from neighbours.	After PCA.
+Neighbours, clusters and maps	FindClusters	sc.cluster_louvain	Splits the cells into groups.	Groups are what gets named as cell types.	After FindNeighbors; try several resolutions.
+Neighbours, clusters and maps	RunLeiden	sc.cluster_leiden	A newer method whose groups always hang together.	Louvain can leave loose groups.	As an alternative to Louvain.
+Neighbours, clusters and maps	FindSubCluster	sc.sub_cluster	Splits one cluster further.	A cluster can hold two close types.	When markers show a mix.
+Neighbours, clusters and maps	RunUMAP	sc.run_umap	Draws cells on a flat map with neighbours close.	People see groups at once.	To look at clusters; not to measure distances.
+Neighbours, clusters and maps	RunTSNE	sc.run_tsne	Another flat map.	Separates small groups strongly.	For comparison with older work.
+Neighbours, clusters and maps	BuildClusterTree	sc.cluster_relations	Orders clusters by how alike they are.	Close clusters may be one type.	Before you join or name clusters.
+Neighbours, clusters and maps	ReorderIdent	sc.ordered_groups	Orders groups by a value.	Plots read better in a useful order.	Before violin and dot plots.
+Neighbours, clusters and maps	RenameIdents	sc.regroup	Gives clusters names.	Numbers mean nothing to a reader.	After markers.
+Neighbours, clusters and maps	RegroupIdents	sc.regroup	Moves whole clusters into other groups.	Joins clusters that turned out alike.	After markers.
+Neighbours, clusters and maps	TopNeighbors	sc.top_neighbors	The closest cells to one cell.	Lets you check a single odd cell.	For a closer look.
+Neighbours, clusters and maps	MixingMetric	sc.mixing	Measures how well samples are mixed among neighbours.	A number instead of an impression from a map.	After joining samples.
+Neighbours, clusters and maps	LocalStruct	sc.local_structure	Measures how much of each sample's own structure is left.	Joining can go too far.	After joining samples.
+Neighbours, clusters and maps	CollapseEmbeddingOutliers	sc.collapse_outliers	Brings far-off cells back towards their group.	A few far cells can squeeze the rest of a map.	Before drawing.
+Neighbours, clusters and maps	CustomDistance	sc.pairwise	Distances by a function of your own.	Not every question fits the usual distance.	For special cases.
+Neighbours, clusters and maps	FindmmNN	multimodal_neighbors	Finds the nearest cells by several kinds of data.	The part FindMultiModalNeighbors is built from.	Seldom called by hand.
+Neighbours, clusters and maps	FindsmNN	nearest_rows	Finds the nearest cells within one kind of data.	The part FindMultiModalNeighbors is built from.	Seldom called by hand.
+Neighbours, clusters and maps	Distances	sc.neighbors	Gives the distances to the nearest cells.	They tell how dense a place is.	You use the distances yourself; they are in the neighbours the call returns.
+Neighbours, clusters and maps	Indices	sc.top_neighbors	Gives which cells are the nearest.	The list behind the graph.	You look at one cell and its neighbours.
+Markers and testing	FindMarkers	sc.markers_between	Genes that differ between two groups of cells.	Shows what makes a group special.	To compare clusters or conditions.
+Markers and testing	FindAllMarkers	find_all_markers	Markers of every cluster against the rest.	Gives the genes to name clusters by.	After clustering.
+Markers and testing	FindConservedMarkers	sc.find_conserved_markers	Markers that hold in every condition.	A marker of one condition only is a poor name.	With two or more conditions.
+Markers and testing	FoldChange	sc.marker_table	Fold changes and shares of cells without a test.	Quick, and useful for ranking.	When p-values are not needed.
+Markers and testing	PrepSCTFindMarkers	sc.comparable_counts	Brings SCTransform samples to one depth.	Otherwise deeper samples seem to express more.	Before markers after joining SCTransform samples.
+Markers and testing	TrajDETest	gamma_poisson_test	Genes that change along a path.	A path has no groups to compare.	With a pseudotime or any value per cell or sample.
+Markers and testing	AverageExpression	sc.average_expression	Average expression of each gene in each group.	A table small enough to read.	For heatmaps and comparison of groups.
+Markers and testing	AggregateExpression	sc.summed_expression	Adds up the counts of the cells of each sample.	Cells of one person are not independent; samples are.	Before testing conditions over several people.
+Markers and testing	PseudobulkExpression	sc.summed_expression	The function behind both.	See AggregateExpression.	Rarely called by itself.
+Markers and testing	GroupCorrelation	sc.group_correlation	How strongly genes still go with depth.	Good normalisation leaves little.	To compare ways of normalising.
+Markers and testing	SetQuantile	quantile	Turns a cut-off such as "q90" into a value.	Colours are not ruled by a few extreme cells.	The feature plots take the same cut-offs.
+Joining and mapping	RunCCA	sc.find_integration_anchors	Finds what two samples have in common.	The basis of joining very different samples.	Used by the steps below.
+Joining and mapping	FindIntegrationAnchors	sc.find_integration_anchors	Finds pairs of matching cells in two samples.	Matching cells show how to line samples up.	With batches, donors or technologies.
+Joining and mapping	IntegrateData	sc.integrate_data	Moves samples together through those pairs.	Cells then group by type and not by batch.	After FindIntegrationAnchors.
+Joining and mapping	IntegrateLayers	sc.integrate_layers	Joins samples on their components in one step.	Faster, and keeps the counts as they are.	The usual way since Seurat 5.
+Joining and mapping	CCAIntegration	sc.integrate_layers	One way for IntegrateLayers: strong joining.	Works across technologies.	When samples differ a lot.
+Joining and mapping	RPCAIntegration	sc.integrate_layers	A faster, gentler way.	Less risk of joining different types.	For large data or similar samples.
+Joining and mapping	JointPCAIntegration	sc.integrate_layers	Works on components shared by all samples.	Between the two above.	With SCTransform and many samples.
+Joining and mapping	FastRPCAIntegration	sc.integrate_layers	A quicker form of the gentler way.	Saves time.	For many samples.
+Joining and mapping	HarmonyIntegration	sc.harmony	Joins by soft clusters.	Fast on very many cells.	For large data with many batches.
+Joining and mapping	AnnotateAnchors	sc.annotate_anchors	Shows what is known of both cells of a pair.	Pairs of different types are wrong pairs.	To check anchors.
+Joining and mapping	PrepSCTIntegration	sc.integrate_layers	Prepares SCTransform samples for joining.	All samples need residuals of the same genes.	Before joining SCTransform samples.
+Joining and mapping	FindTransferAnchors	sc.transfer_anchors	Finds pairs between your cells and a reference.	Lets you use a labelled dataset.	When a good reference exists.
+Joining and mapping	TransferData	sc.transfer_labels	Carries labels or values over to your cells.	Names cells without reading markers one by one.	After FindTransferAnchors.
+Joining and mapping	GetTransferPredictions	sc.confident_labels	Keeps only labels that are sure enough.	A weak guess is worse than none.	After TransferData.
+Joining and mapping	MapQuery	sc.place_on_umap	Labels cells and puts them on the reference's map.	New data can be read on a known map.	After FindTransferAnchors.
+Joining and mapping	ProjectUMAP	sc.place_on_umap	Puts cells on an existing map.	The map does not change with each new sample.	With a reference map.
+Joining and mapping	MappingScore	sc.mapping_fit	How well each cell fits the reference.	Types missing from the reference get low scores.	After mapping.
+Joining and mapping	ProjectCellEmbeddings	sc.project_cells	Gives new cells places on known components.	Avoids a new PCA.	Used by mapping.
+Joining and mapping	ProjectDimReduc	sc.project_cells	The same, stored in the new object.	See ProjectCellEmbeddings.	Used by mapping.
+Joining and mapping	IntegrateEmbeddings	sc.place_cells	Moves places instead of expression values.	Much smaller than the full table.	Used by mapping and layers.
+Several kinds of data	FindMultiModalNeighbors	sc.weighted_neighbors	Finds neighbours by two kinds of data, weighted for each cell.	Proteins separate some types better, RNA others.	With CITE-seq or multiome data.
+Several kinds of data	PredictAssay	sc.predict_values	Predicts values from neighbours.	Shows how much one kind of data says of the other.	To check weights or fill in a protein.
+Several kinds of data	PrepareBridgeReference	sc.prepare_bridge	Links an RNA reference to another kind of data through cells with both.	There is rarely a labelled reference for ATAC.	Before mapping ATAC or other data.
+Several kinds of data	FindBridgeTransferAnchors	sc.bridge_anchors	Finds pairs over the bridge.	See PrepareBridgeReference.	After PrepareBridgeReference.
+Several kinds of data	FindBridgeIntegrationAnchors	sc.bridge_pairs	The same for joining instead of labelling.	See PrepareBridgeReference.	When both sets are to be analysed as one.
+Several kinds of data	BridgeCellsRepresentation	sc.prepare_bridge	Describes cells by the bridge cells.	Two kinds of data then speak one language.	Used by the bridge steps.
+Several kinds of data	CollapseSpeciesExpressionMatrix	sc.collapse_species	Drops most genes of a second species.	Mixed-species experiments carry both.	For barnyard and spiked-in samples.
+Knock-out screens	CalcPerturbSig	sc.perturbation_signature	Subtracts the nearest control cells from each cell.	Leaves only what the knock-out changed.	The first step of a screen with single cells.
+Knock-out screens	RunMixscape	sc.find_perturbed	Tells changed cells from those the guide missed.	Guides do not work in every cell.	After CalcPerturbSig.
+Knock-out screens	MixscapeLDA	sc.perturbation_lda	Finds directions that separate the targets.	Shows which genes act alike.	After RunMixscape.
+Knock-out screens	PrepLDA	sc.perturbation_lda	Prepares those directions for each target.	See MixscapeLDA.	Used by MixscapeLDA.
+Very large data	LeverageScore	sc.sketch_cells	Scores how unusual each cell is.	Rare cells should not be lost in a sample.	Used by SketchData.
+Very large data	SketchData	sc.sketch_cells	Picks a small set of cells that keeps rare types.	A million cells do not fit in memory.	For very large data.
+Very large data	SketchDataByGroup	sc.sketch_by_group	The same within each group.	Every sample stays represented.	For many samples.
+Very large data	ProjectData	sc.project_sketch	Carries results from the small set to all cells.	You analyse little and label all.	After analysing the small set.
+Very large data	TransferSketchLabels	sc.labels_from_sketch	Carries only the labels over.	See ProjectData.	After clustering the small set.
+Very large data	UnSketchEmbeddings	sc.unsketch	Carries joined places over to all cells.	See ProjectData.	After joining small sets.
+Very large data	ProjectIntegration	sc.unsketch	The same for whole objects.	See UnSketchEmbeddings.	After joining small sets.
+Very large data	CountSketch	sc.count_sketch	A random matrix that shortens data and keeps distances.	The trick behind the scores.	Rarely called by itself.
+Very large data	GaussianSketch	sc.gaussian_sketch	Another such matrix.	See CountSketch.	Rarely called by itself.
+Very large data	GenerateSampleObject	sc.landmark_counts	Describes each sample by its cells around landmarks.	Whole samples can then be compared.	With very many samples.
+Very large data	PrepareSampleObject	sc.landmark_counts	Prepares the landmarks.	See GenerateSampleObject.	With very many samples.
+Very large data	RowMergeSparseMatrices	sc.merge	Joins two count matrices by gene name.	Samples seldom list the same genes.	You join samples.
+Spatial	Load10X_Spatial	spatial.load_visium	Reads a Visium sample with its image.	Counts, places and picture belong together.	For Visium.
+Spatial	LoadXenium	spatial.load_xenium	Reads a Xenium sample.	Each molecule has a place of its own.	For Xenium.
+Spatial	LoadVizgen	spatial.load_vizgen	Reads a MERSCOPE sample.	See LoadXenium.	For MERSCOPE.
+Spatial	LoadNanostring	spatial.load_nanostring	Reads a CosMx sample.	See LoadXenium.	For CosMx.
+Spatial	LoadAkoya	spatial.load_akoya	Reads a CODEX or PhenoCycler sample.	Proteins instead of RNA.	For CODEX.
+Spatial	LoadHuBMAPCODEX	spatial.load_hubmap_codex	Reads CODEX data from HuBMAP.	HuBMAP stores them in its own way.	For HuBMAP data.
+Spatial	LoadCurioSeeker	spatial.load_curio_seeker	Reads a Curio Seeker sample.	Beads as small as cells.	For Curio Seeker.
+Spatial	ReadSlideSeq	spatial.read_slide_seq	Reads the places of Slide-seq beads.	See LoadCurioSeeker.	For Slide-seq.
+Spatial	FilterSlideSeq	spatial.filter_slide_seq	Keeps beads within a circle.	Beads at the edge are often bad.	After reading Slide-seq.
+Spatial	GetTissueCoordinates	spatial.tissue_coordinates	Gives the place of every cell.	For calculations of your own.	Any time.
+Spatial	FindSpatiallyVariableFeatures	spatial.find_spatially_variable_features	Finds genes with a pattern in space.	Shows regions without clustering.	After normalising a spatial sample.
+Spatial	RunMoransI	spatial.run_morans_i	Tells whether nearby cells have like values.	A simple number for a pattern.	Used by the step above.
+Spatial	RunMarkVario	spatial.run_mark_vario	Compares differences at a distance.	Another view of a pattern.	Used by the step above.
+Spatial	BuildNicheAssay	spatial.build_niche_assay	Groups cells by the types around them.	The same cell type can live in different places.	After naming cell types.
+Spatial	LoadAtera	spatial.load_atera	Reads an Atera run: cells, counts and places.	The files of one instrument become an object like any other.	You have an Atera output folder.
+Spatial	ReadAtera	spatial.read_atera	Reads the parts of an Atera run without making an object.	Lets you look at one part, such as the outlines, on its own.	You need the tables rather than the object.
+Spatial	LoadAteraMolecules	spatial.load_atera_molecules	Adds the places of single molecules to an Atera object.	Molecules are many, so they are read only for the genes you ask for.	You want to see where transcripts lie inside cells.
+Spatial	LoadAteraCodewords	spatial.load_atera_codewords	Adds the counts of code words to an Atera object.	Unused code words show how much noise there is.	You check the quality of a run.
+Spatial	LoadAteraSegmentations	spatial.load_atera_segmentations	Adds the outlines of cells or nuclei to an Atera object.	Outlines are large, so they are read when needed.	You draw cells as shapes rather than points.
+Spatial	LoadSTARmap	spatial.load_starmap	Reads a STARmap experiment.	Counts and places come from separate files and must be joined.	You have STARmap data.
+Spatial	ReadAkoya	spatial.read_akoya	Reads the table of an Akoya CODEX or Phenocycler run.	Gives the tables without making an object.	You want to check or change them first.
+Spatial	ReadNanostring	spatial.read_nanostring	Reads the tables of a CosMx run.	Gives the tables without making an object.	You want to check or change them first.
+Spatial	ReadVitessce	spatial.read_vitessce	Reads the files of a Vitessce viewer.	Published viewers often hold data you can analyse again.	The data come from a Vitessce page.
+Spatial	ReadVizgen	spatial.read_vizgen	Reads the tables of a MERSCOPE run.	Gives the tables without making an object.	You want to check or change them first.
+Spatial	ReadXenium	spatial.read_xenium	Reads the tables of a Xenium run.	Gives the tables without making an object.	You want to check or change them first.
+Spatial	Read10X_Coordinates	spatial.read_coordinates	Reads the places of the spots of a Visium slide.	Each spot needs a place on the image.	You build a Visium object by hand.
+Spatial	Read10X_Image	spatial.read_image	Reads the picture of a Visium slide with its spots.	The picture and the spots share one scale file.	You add a picture to counts you already have.
+Spatial	Read10X_ScaleFactors	spatial.read_scale_factors	Reads how the full picture relates to the small ones.	Places are given in pixels of the full picture.	You place spots on a smaller picture.
+Spatial	Read10X_HD_GeoJson	spatial.read_hd_geojson	Reads the cell outlines of Visium HD.	Visium HD gives outlines as GeoJSON.	You draw or measure cells of Visium HD.
+Spatial	Read10X_Segmentations	spatial.read_segmentations	Reads the outlines Space Ranger found for cells or nuclei.	Joins the outlines with the counts of the same cells.	You work with segmented Visium HD.
+Spatial	Read10X_probe_metadata	spatial.read_probe_metadata	Reads which probes a panel holds and which count.	Some probes are left out because they bind elsewhere.	You check why a gene has no counts.
+Spatial	GetImage	spatial.get_image	Takes a picture out of an object.	A slide can hold several.	You draw or save the picture itself.
+Spatial	Images	spatial.images	Lists the pictures and fields of view of an object.	Their names are needed by the plots.	You do not know what an object holds.
+Spatial	Radius	spatial.radius	Gives the size of a spot on the picture.	Spots must be drawn at their true size.	You draw spots yourself.
+Spatial	ScaleFactors	spatial.scale_factors	Gives the scale factors of a picture.	They turn full pixels into those of a smaller picture.	You place something of your own on the slide.
+Spatial	scalefactors	spatial.scale_factors	Makes a set of scale factors.	The same numbers as ScaleFactors, put together by hand.	You build a slide object by hand.
+Spatial	SpatiallyVariableFeatures	spatial.spatially_variable_features	Lists the genes that depend on place.	The result of the test is a table; this is the list.	After find_spatially_variable_features.
+Spatial	SVFInfo	spatial.svf_info	Gives the numbers behind that list.	Shows how strongly each gene depends on place.	You choose your own cut-off.
+Plots of cells	DimPlot	sc.seurat_dim_plot	Draws cells on a map, coloured by group.	The first look at any clustering.	After RunUMAP.
+Plots of cells	UMAPPlot	sc.seurat_dim_plot	DimPlot of the UMAP.	See DimPlot.	After RunUMAP.
+Plots of cells	PCAPlot	sc.seurat_dim_plot	DimPlot of the components.	Shows batch effects early.	After RunPCA.
+Plots of cells	TSNEPlot	sc.seurat_dim_plot	DimPlot of the t-SNE.	See DimPlot.	After RunTSNE.
+Plots of cells	FeaturePlot	sc.seurat_feature_plot	Colours the map by a gene or a value.	Shows where a gene is on.	To check markers and quality.
+Plots of cells	CellScatter	sc.seurat_scatter	Draws two cells against each other, gene by gene.	Shows how alike they are.	For a closer look at two cells.
+Plots of cells	NNPlot	sc.neighbor_plot	Marks a cell and its neighbours on the map.	Checks that neighbours make sense.	After FindNeighbors.
+Plots of cells	ColorDimSplit	sc.split_plot	Colours the two sides of a branch of the cluster tree.	Shows what a split means.	After BuildClusterTree.
+Plots of cells	LabelPoints	sc.seurat_dim_plot	Names single points of a plot.	Points out cells or genes.	For figures.
+Plots of cells	LabelClusters	sc.seurat_dim_plot	Writes group names on the map.	Easier than a legend with many colours.	For figures.
+Plots of cells	SingleDimPlot	sc.seurat_dim_plot	Draws one map of cells.	The part DimPlot is built from.	Seldom called by hand.
+Plots of genes	VlnPlot	sc.seurat_violin_plots	Shows the spread of a value in each group.	A mean hides two kinds of cells.	For quality checks and markers.
+Plots of genes	RidgePlot	sc.seurat_ridge_plot	The same as overlapping curves.	Easier with many groups.	For proteins and markers.
+Plots of genes	DotPlot	sc.seurat_dot_plot	Shows share and strength of many genes in all groups.	The most compact view of markers.	To name clusters.
+Plots of genes	FeatureScatter	sc.seurat_scatter	Draws two values of the cells against each other.	Bad cells fall off the line.	For quality checks and gating.
+Plots of genes	DoHeatmap	sc.seurat_group_heatmap	Shows every cell of every group for many genes.	Shows whether a marker holds in all cells.	With the top markers.
+Plots of genes	VariableFeaturePlot	sc.seurat_variable_plot	Shows the chosen genes over their mean.	Checks the choice.	After FindVariableFeatures.
+Plots of genes	SingleExIPlot	sc.seurat_violin_plots	Draws one gene as violins or ridges.	The part VlnPlot and RidgePlot are built from.	Seldom called by hand.
+Plots of genes	SingleCorPlot	sc.seurat_scatter	Draws one value against another.	The part FeatureScatter is built from.	Seldom called by hand.
+Plots of genes	SingleRasterMap	sc.seurat_group_heatmap	Draws one heatmap of cells.	The part DoHeatmap is built from.	Seldom called by hand.
+Plots of components	ElbowPlot	sc.seurat_elbow_plot	Shows the spread of each component.	The bend tells how many to keep.	After RunPCA.
+Plots of components	JackStrawPlot	sc.jack_straw_plot	Shows p-values of genes against chance.	Real components rise above the line.	After ScoreJackStraw.
+Plots of components	VizDimLoadings	sc.loading_plots	Shows the genes that weigh most.	Tells what a component is about.	After RunPCA.
+Plots of components	DimHeatmap	sc.seurat_dim_heatmap	Shows top genes in the cells at both ends.	Real components show clear blocks.	To choose components.
+Plots of components	PCHeatmap	sc.seurat_dim_heatmap	DimHeatmap of the PCA.	See DimHeatmap.	After RunPCA.
+Plots of components	SingleImageMap	sc.seurat_dim_heatmap	Draws one heatmap in the plain style of R.	The part DimHeatmap is built from.	Seldom called by hand.
+Plots of clusters	PlotClusterTree	sc.cluster_tree_plot	Draws the tree of clusters.	Shows which are close.	After BuildClusterTree.
+Plots for quality checks	BarcodeInflectionsPlot	sc.barcode_inflection_plot	Shows counts per barcode and the drop.	Checks which barcodes are kept.	After CalculateBarcodeInflections.
+Plots for quality checks	GroupCorrelationPlot	sc.group_correlation_plot	Shows how genes go with depth, by group of expression.	Good normalisation lies near 0.	After GroupCorrelation.
+Plots for quality checks	HTOHeatmap	sc.tag_heatmap	Shows the tags of every cell, sorted.	Doublets show two tags.	After HTODemux.
+Plots of screens	PlotPerturbScore	sc.perturbation_plot	Shows scores of changed and unchanged cells.	Two humps mean the guide worked in some.	After RunMixscape.
+Plots of screens	MixscapeHeatmap	sc.perturbation_heatmap	Shows the genes a knock-out changed.	Checks the call cell by cell.	After RunMixscape.
+Spatial plots	SpatialDimPlot	spatial.spatial_dim_plot	Draws groups on the tissue.	Shows where cell types live.	After clustering a spatial sample.
+Spatial plots	SpatialFeaturePlot	spatial.spatial_feature_plot	Draws a gene on the tissue.	Shows where a gene is on.	To check spatial markers.
+Spatial plots	SpatialPlot	spatial.spatial_plot	The function behind both.	See SpatialDimPlot.	Rarely called by itself.
+Spatial plots	ImageDimPlot	spatial.image_dim_plot	Draws cells and molecules by their outlines.	For data with single molecules.	For Xenium, MERSCOPE and CosMx.
+Spatial plots	ImageFeaturePlot	spatial.image_feature_plot	Colours cell outlines by a gene.	See ImageDimPlot.	For Xenium, MERSCOPE and CosMx.
+Spatial plots	PolyDimPlot	sc.outline_plot	Draws outlines coloured by group.	For outlines from any source.	For your own segmentations.
+Spatial plots	PolyFeaturePlot	sc.outline_feature_plot	Draws outlines coloured by a gene.	See PolyDimPlot.	For your own segmentations.
+Spatial plots	SingleSpatialPlot	spatial.spatial_plot	Draws one slide.	The part SpatialPlot is built from.	Seldom called by hand.
+Spatial plots	SingleImagePlot	spatial.image_dim_plot	Draws one field of view.	The part ImageDimPlot is built from.	Seldom called by hand.
+Colours	DiscretePalette	sc.discrete_palette	Gives sets of clearly different colours.	Default colours run together with many groups.	With more than about ten groups.
+Colours	BlackAndWhite	color_scale	A scale from white to black.	Prints well.	Give the colours you want to color_scale or to the palette option of a plot.
+Colours	BlueAndRed	color_scale	A scale from blue to red.	Two directions around a middle.	As above, for values below and above zero.
+Colours	PurpleAndYellow	color_scale	The scale of DoHeatmap.	The usual look of a Seurat heatmap.	sc.seurat_group_heatmap uses it by default.
+Colours	CustomPalette	color_scale	Makes a scale from two or three colours.	For the colours of a journal or a lab.	You want colours of your own.
+Colours	BGTextColor	color_scale	Chooses black or white letters for a coloured ground.	Letters stay readable.	The labels of sc.seurat_dim_plot are chosen by the plot itself.
+Colours	Luminance	color_scale	Tells how light a colour is.	The number behind BGTextColor.	Seldom called by hand.
+Colours	Intensity	color_scale	Tells how strong a colour is.	The number behind BGTextColor.	Seldom called by hand.
+The object	Cells	sc.get_barcodes	Lists the cells.	Names are needed to pick cells.	You choose or join cells by name.
+The object	Idents	sc.get_clusters	Gives the group of each cell.	Tests and plots compare these groups.	After clustering.
+The object	Idents<-	obj.clusters	Sets the group of each cell.	Later steps use what is set here.	{...obj, clusters: groups} gives an object with other groups.
+The object	SetIdent	obj.clusters	The same as Idents<-.	Another spelling.	As above.
+The object	StashIdent	obj.obs	Keeps the present groups under a name.	A new clustering would replace them.	Add a column to obj.obs.
+The object	WhichCells	filter	Finds the cells of a group or above a value.	A choice of cells for a plot or a test.	range(0, obj.n_cells) |> filter(...) gives their numbers.
+The object	CellsByIdentities	group_by	Lists the cells of each group.	The groups as lists.	group_by on the cells does it.
+The object	SplitObject	sc_subset_cells	Makes one object of each group.	Samples are often prepared apart.	Call sc_subset_cells for each group.
+The object	AddMetaData	obj.obs	Adds a column about the cells.	Results from elsewhere belong beside the cells.	Add a column to obj.obs with mutate.
+The object	FetchData	sc.gene_values	Gives genes or columns for all cells.	The numbers for a plot or test of your own.	sc.gene_values for a gene, col(obj.obs, name) for a column.
+The object	GetAssayData	sc.seurat_layer	Gives a matrix of the object.	Counts, normalised and scaled values are kept apart.	obj.matrix, obj.norm_matrix and obj.scaled_matrix in a BioLang object.
+The object	SetAssayData	sc.from_matrix	Puts a matrix in an object.	For values made elsewhere.	{...obj, norm_matrix: values}, or sc.from_matrix for a new object.
+The object	RenameCells	obj.barcodes	Gives the cells other names.	Two samples may use the same barcodes.	sc.merge adds the name of the sample itself.
+The object	VariableFeatures<-	obj.hvg_genes	Sets the chosen genes by hand.	For a list of your own.	sc.scale and sc.run_pca use what is set.
+The object	Project	obj.obs	Gives the name of the project.	A label for plots.	Keep it as a column when you join samples.
+The object	Reductions	obj.reductions	Lists the maps and components.	Their names are needed elsewhere.	keys(obj.reductions).
+The object	CreateDimReducObject	obj.reductions	Adds a map made elsewhere.	A map from another program can be drawn here.	Put a record with embeddings in obj.reductions.
+The object	CreateCategoryMatrix	sc.category_matrix	Makes a matrix with a column for each group.	Turns a sum over cells into one product.	You sum or average by group yourself.
+The object	DietSeurat	obj.matrix	Leaves out what is no longer needed.	A smaller file.	Make a record with the fields you want to keep.
+The object	as.Seurat	sc.load_seurat	Makes a Seurat object of another kind.	Programs keep cells in different objects.	sc.load_seurat reads .rds files, read_h5ad reads .h5ad.
+The object	as.SingleCellExperiment	write_h5ad	Makes a Bioconductor object.	For packages of Bioconductor.	Write an .h5ad file, which both can read.
+The object	as.sparse	to_sparse	Keeps only the values that are not zero.	Counts are mostly zeros.	Before large sums.
+The object	UpdateSeuratObject	sc.load_seurat	Brings an old object up to date.	Old files lack parts new versions expect.	sc.load_seurat reads old and new files alike.
+Only needed in R	Assays	-	Names or fetches one kind of data in an object.	A BioLang object holds one kind of data; several are kept in a record.	Not needed in BioLang.
+Only needed in R	DefaultAssay	-	Names or fetches one kind of data in an object.	A BioLang object holds one kind of data; several are kept in a record.	Not needed in BioLang.
+Only needed in R	DefaultAssay<-	-	Names or fetches one kind of data in an object.	A BioLang object holds one kind of data; several are kept in a record.	Not needed in BioLang.
+Only needed in R	GetAssay	-	Names or fetches one kind of data in an object.	A BioLang object holds one kind of data; several are kept in a record.	Not needed in BioLang.
+Only needed in R	Loadings<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Key	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Key<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	IsGlobal	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Misc	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Misc<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Tool	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Tool<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Project<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Index	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Index<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Neighbors	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	JS<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	SCTResults	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	SCTResults<-	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	GetIntegrationData	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	SetIntegrationData	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Only needed in R	Command	-	Keeps or shows which calls were made.	The script or notebook itself is the record.	Not needed in BioLang.
+Only needed in R	LogSeuratCommand	-	Keeps or shows which calls were made.	The script or notebook itself is the record.	Not needed in BioLang.
+Only needed in R	CreateSCTAssayObject	-	Changes one class of R into another.	BioLang has no such classes: neighbours and graphs are tables.	Not needed in BioLang.
+Only needed in R	UpdateSCTAssays	-	Changes one class of R into another.	BioLang has no such classes: neighbours and graphs are tables.	Not needed in BioLang.
+Only needed in R	as.Graph	-	Changes one class of R into another.	BioLang has no such classes: neighbours and graphs are tables.	Not needed in BioLang.
+Only needed in R	as.Neighbor	-	Changes one class of R into another.	BioLang has no such classes: neighbours and graphs are tables.	Not needed in BioLang.
+Only needed in R	as.CellDataSet	-	Changes one class of R into another.	BioLang has no such classes: neighbours and graphs are tables.	Not needed in BioLang.
+Only needed in R	NNtoGraph	-	Changes one class of R into another.	BioLang has no such classes: neighbours and graphs are tables.	Not needed in BioLang.
+Only needed in R	SaveAnnoyIndex	-	Saves the search tree of the neighbours.	The search is quick to repeat and always gives the same result.	Not needed in BioLang.
+Only needed in R	LoadAnnoyIndex	-	Saves the search tree of the neighbours.	The search is quick to repeat and always gives the same result.	Not needed in BioLang.
+Only needed in R	getThreads	-	Tells how many processor cores to use.	BioLang uses the cores by itself.	Not needed in BioLang.
+Only needed in R	setThreads	-	Tells how many processor cores to use.	BioLang uses the cores by itself.	Not needed in BioLang.
+Only needed in R	%iff%	-	A small helper of the package.	The language has its own: if, ??, clamp and cor.	Not needed in BioLang.
+Only needed in R	%||%	-	A small helper of the package.	The language has its own: if, ??, clamp and cor.	Not needed in BioLang.
+Only needed in R	components	-	A small helper of the package.	The language has its own: if, ??, clamp and cor.	Not needed in BioLang.
+Only needed in R	MinMax	-	A small helper of the package.	The language has its own: if, ??, clamp and cor.	Not needed in BioLang.
+Only needed in R	QuickCorTest	-	A small helper of the package.	The language has its own: if, ??, clamp and cor.	Not needed in BioLang.
+Only needed in R	NoAxes	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	NoGrid	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	NoLegend	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	RestoreLegend	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	RotatedAxis	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	SeuratAxes	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	SeuratTheme	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	SpatialTheme	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	DarkTheme	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	WhiteBackground	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	BoldTitle	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	CenterTitle	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	FontSize	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	CombinePlots	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	AugmentPlot	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	AutoPointSize	-	Changes how a ggplot looks.	The plots of the package take such choices as options, for example legend, width, height and gene_angle.	Not needed in BioLang.
+Only needed in R	CellSelector	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	FeatureLocator	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	HoverLocator	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	IFeaturePlot	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	ISpatialDimPlot	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	ISpatialFeaturePlot	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	InteractiveSpatialPlot	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	LinkedDimPlot	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	LinkedFeaturePlot	-	Opens a window in which cells can be picked with the mouse.	Such windows belong to R; not part of this package yet.	Not needed in BioLang.
+Only needed in R	JS	-	Reaches a part inside the object.	The parts of a BioLang object are open: obj.name reads one, {...obj, name: value} sets it.	Not needed in BioLang.
+Not in BioLang yet	RunDiffusionMap	-	Orders cells along slow changes with a diffusion map.	Shows development that has no clear groups.	Not written yet; sc.pseudotime orders cells in another way.
+Not in BioLang yet	GeneSymbolThesarus	-	Asks HGNC for the present name of a gene.	Old names no longer match.	Needs the internet; not written yet.
+Not in BioLang yet	UpdateSymbolList	-	Does the same for a list.	Signatures are often years old.	Needs the internet; not written yet.
+Not in BioLang yet	DEenrichRPlot	-	Asks Enrichr which gene sets the markers belong to and draws them.	Names what a cluster does.	ora and enrich do it with gene sets on your computer.
+Not in BioLang yet	PlotAnnotatedHeatmap	-	A heatmap of markers with coloured bars, drawn by ComplexHeatmap.	Several facts about the cells in one plot.	sc.seurat_group_heatmap draws one without the bars.
