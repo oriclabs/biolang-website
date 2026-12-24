@@ -144,7 +144,7 @@ const finder = `  <script>
 // The gallery
 for (const g of gallery) for (const p of g.plots) if (!has(p.picture)) throw new Error(`no picture for ${p.picture}`);
 const plots = `        <h1>Seurat plots in BioLang</h1>
-        <p>Every picture here was drawn by BioLang from open data, laid out as Seurat draws it. Each has the BioLang call and the Seurat call. The text says how far the picture is from Seurat's own, as the share of pixels that clearly differ. Most of what remains is the edges of letters and dots.</p>
+        <p>Every picture here was drawn by BioLang from open data, laid out as Seurat draws it. Each has the BioLang call and the Seurat call. The text says how far the picture is from Seurat's own, as the share of all its pixels, the background included, in which red, green or blue differs by more than 100 of 255. Most of what remains is the edges of letters and dots.</p>
 ${needs}
         <h2 id="setup">Before the plots</h2>
         <p>The calls use the names set here. For the tissue, hashtag and knock-out plots, see <a href="single-cell.html">the step-by-step page</a>.</p>
