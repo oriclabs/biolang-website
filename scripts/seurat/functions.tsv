@@ -96,7 +96,7 @@ Joining and mapping	CCAIntegration	sc.integrate_layers	One way for IntegrateLaye
 Joining and mapping	RPCAIntegration	sc.integrate_layers	A faster, gentler way.	Less risk of joining different types.	For large data or similar samples.
 Joining and mapping	JointPCAIntegration	sc.integrate_layers	Works on components shared by all samples.	Between the two above.	With SCTransform and many samples.
 Joining and mapping	FastRPCAIntegration	sc.integrate_layers	A quicker form of the gentler way.	Saves time.	For many samples.
-Joining and mapping	HarmonyIntegration	sc.harmony	Joins by soft clusters.	Fast on very many cells.	For large data with many batches.
+Joining and mapping	HarmonyIntegration	sc.integrate_harmony	Joins by soft clusters.	Fast on very many cells.	For large data with many batches.
 Joining and mapping	AnnotateAnchors	sc.annotate_anchors	Shows what is known of both cells of a pair.	Pairs of different types are wrong pairs.	To check anchors.
 Joining and mapping	PrepSCTIntegration	sc.integrate_layers	Prepares SCTransform samples for joining.	All samples need residuals of the same genes.	Before joining SCTransform samples.
 Joining and mapping	FindTransferAnchors	sc.transfer_anchors	Finds pairs between your cells and a reference.	Lets you use a labelled dataset.	When a good reference exists.
@@ -128,9 +128,9 @@ Very large data	UnSketchEmbeddings	sc.unsketch	Carries joined places over to all
 Very large data	ProjectIntegration	sc.unsketch	The same for whole objects.	See UnSketchEmbeddings.	After joining small sets.
 Very large data	CountSketch	sc.count_sketch	A random matrix that shortens data and keeps distances.	The trick behind the scores.	Rarely called by itself.
 Very large data	GaussianSketch	sc.gaussian_sketch	Another such matrix.	See CountSketch.	Rarely called by itself.
-Very large data	GenerateSampleObject	sc.landmark_counts	Describes each sample by its cells around landmarks.	Whole samples can then be compared.	With very many samples.
-Very large data	PrepareSampleObject	sc.landmark_counts	Prepares the landmarks.	See GenerateSampleObject.	With very many samples.
-Very large data	RowMergeSparseMatrices	sc.merge	Joins two count matrices by gene name.	Samples seldom list the same genes.	You join samples.
+Very large data	GenerateSampleObject	sc.count_samples	Describes each sample by its cells around landmarks.	Whole samples can then be compared.	With very many samples.
+Very large data	PrepareSampleObject	sc.prepare_samples	Prepares the landmarks.	See GenerateSampleObject.	With very many samples.
+Very large data	RowMergeSparseMatrices	sc.merge_samples	Joins two count matrices by gene name.	Samples seldom list the same genes.	You join samples.
 Spatial	Load10X_Spatial	spatial.load_visium	Reads a Visium sample with its image.	Counts, places and picture belong together.	For Visium.
 Spatial	LoadXenium	spatial.load_xenium	Reads a Xenium sample.	Each molecule has a place of its own.	For Xenium.
 Spatial	LoadVizgen	spatial.load_vizgen	Reads a MERSCOPE sample.	See LoadXenium.	For MERSCOPE.
@@ -214,10 +214,10 @@ Colours	DiscretePalette	sc.discrete_palette	Gives sets of clearly different colo
 Colours	BlackAndWhite	color_scale	A scale from white to black.	Prints well.	Give the colours you want to color_scale or to the palette option of a plot.
 Colours	BlueAndRed	color_scale	A scale from blue to red.	Two directions around a middle.	As above, for values below and above zero.
 Colours	PurpleAndYellow	color_scale	The scale of DoHeatmap.	The usual look of a Seurat heatmap.	sc.seurat_group_heatmap uses it by default.
-Colours	CustomPalette	color_scale	Makes a scale from two or three colours.	For the colours of a journal or a lab.	You want colours of your own.
-Colours	BGTextColor	color_scale	Chooses black or white letters for a coloured ground.	Letters stay readable.	The labels of sc.seurat_dim_plot are chosen by the plot itself.
-Colours	Luminance	color_scale	Tells how light a colour is.	The number behind BGTextColor.	Seldom called by hand.
-Colours	Intensity	color_scale	Tells how strong a colour is.	The number behind BGTextColor.	Seldom called by hand.
+Colours	CustomPalette	sc.palette_steps	Makes a scale from two or three colours.	For the colours of a journal or a lab.	You want colours of your own.
+Colours	BGTextColor	sc.text_colour	Chooses black or white letters for a coloured ground.	Letters stay readable.	The labels of sc.seurat_dim_plot are chosen by the plot itself.
+Colours	Luminance	sc.colour_luminance	Tells how light a colour is.	The number behind BGTextColor.	Seldom called by hand.
+Colours	Intensity	sc.colour_intensity	Tells how strong a colour is.	The number behind BGTextColor.	Seldom called by hand.
 The object	Cells	sc.get_barcodes	Lists the cells.	Names are needed to pick cells.	You choose or join cells by name.
 The object	Idents	sc.get_clusters	Gives the group of each cell.	Tests and plots compare these groups.	After clustering.
 The object	Idents<-	obj.clusters	Sets the group of each cell.	Later steps use what is set here.	{...obj, clusters: groups} gives an object with other groups.

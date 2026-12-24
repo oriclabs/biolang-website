@@ -31,7 +31,7 @@
           <li>64 are only needed in R, for example to convert between R objects.</li>
           <li>5 are not written yet.</li>
         </ul>
-        <p>Of the 242 usable ones, 178 were compared number by number with Seurat, 38 were compared as pictures, and 13 have a test of their own. 13 have not been measured yet, and say so.</p>
+        <p>Of the 242 usable ones, 198 were compared number by number with Seurat, 41 were compared as pictures, and 0 have a test of their own. 3 have not been measured yet, and say so.</p>
         <p class="not-prose"><label for="find" class="block mb-1">Find a function</label><input id="find" type="search" autocomplete="off" class="w-full max-w-md rounded border border-slate-700 bg-slate-900 px-3 py-2" placeholder="FindMarkers, umap, doublets"></p>
         <p id="found" role="status" class="text-sm text-slate-400"></p>
         <nav aria-label="Groups" id="groups"><ul>
@@ -105,13 +105,13 @@
                 <td class="py-3 pr-4"><code>CreateAssayObject</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.from_matrix(matrix, genes, barcodes)</code></td>
                 <td class="py-3 pr-4">Holds one kind of measurement of the cells. RNA, proteins and guides are normalised differently, so they are kept apart.<br><span class="text-slate-400">When: When cells have more than one kind of data.</span></td>
-                <td class="py-3">Has a test in the package (checks_tests.bl)</td>
+                <td class="py-3">The same 9,573 genes and 2,451 cells <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="addazimuthresults sc.add_azimuth_results attaches labels and map places from the azimuth website.">
                 <td class="py-3 pr-4"><code>AddAzimuthResults</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.add_azimuth_results(obj, path)</code></td>
                 <td class="py-3 pr-4">Attaches labels and map places from the Azimuth website. Brings labels made in the browser back to your own cells.<br><span class="text-slate-400">When: After annotating cells on the Azimuth website.</span></td>
-                <td class="py-3">Has a test in the package (reading_tests.bl)</td>
+                <td class="py-3">Equal <span class="text-slate-500">(pbmc3k, 896 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -139,7 +139,7 @@
                 <td class="py-3 pr-4"><code>SubsetByBarcodeInflections</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.barcode_inflections(counts, groups = nil, low = nil, high = nil)</code></td>
                 <td class="py-3 pr-4">Keeps the barcodes above the drop. Leaves out empty droplets.<br><span class="text-slate-400">When: Right after finding the drop.</span></td>
-                <td class="py-3">Has a test in the package (tools_tests.bl)</td>
+                <td class="py-3">The same cells in five settings, two with as_seurat <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="sampleumi thin_counts draws every cell down to at most a given count.">
                 <td class="py-3 pr-4"><code>SampleUMI</code></td>
@@ -285,7 +285,7 @@
                 <td class="py-3 pr-4"><code>SelectIntegrationFeatures5</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.shared_variable_genes(ranked, n = 3000, known = nil)</code></td>
                 <td class="py-3 pr-4">The same for objects split in layers. See SelectIntegrationFeatures.<br><span class="text-slate-400">When: Before IntegrateLayers.</span></td>
-                <td class="py-3">Has a test in the package (seurat_more_tests.bl)</td>
+                <td class="py-3">The same 2,000 genes as VariableFeatures over three samples; the function itself stops with an error in Seurat 6.0.1 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="selectsctintegrationfeatures sc.shared_variable_genes the same after sctransform.">
                 <td class="py-3 pr-4"><code>SelectSCTIntegrationFeatures</code></td>
@@ -451,7 +451,7 @@
                 <td class="py-3 pr-4"><code>L2Dim</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.transfer_anchors(reference, query, options = {})</code></td>
                 <td class="py-3 pr-4">Scales the place of each cell to length one. Cells then differ by direction only.<br><span class="text-slate-400">When: sc.transfer_anchors and sc.find_integration_anchors do it themselves.</span></td>
-                <td class="py-3">Has a test in the package (transfer_tests.bl)</td>
+                <td class="py-3">Largest difference 4e-16 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="l2cca sc.find_integration_anchors the same for the shared components of two samples.">
                 <td class="py-3 pr-4"><code>L2CCA</code></td>
@@ -569,7 +569,7 @@
                 <td class="py-3 pr-4"><code>FindsmNN</code></td>
                 <td class="py-3 pr-4 break-words"><code>nearest_rows(rows, among, k?, {indexed}?)</code></td>
                 <td class="py-3 pr-4">Finds the nearest cells within one kind of data. The part FindMultiModalNeighbors is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">Has a test in the package (transfer_tests.bl)</td>
+                <td class="py-3">The same 20 neighbours for every cell <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="distances sc.neighbors gives the distances to the nearest cells.">
                 <td class="py-3 pr-4"><code>Distances</code></td>
@@ -717,11 +717,11 @@
                 <td class="py-3 pr-4">A quicker form of the gentler way. Saves time.<br><span class="text-slate-400">When: For many samples.</span></td>
                 <td class="py-3">Largest difference 7e-15 in the moved cells <span class="text-slate-500">(test data made for this)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="harmonyintegration sc.harmony joins by soft clusters.">
+              <tr class="border-b border-slate-800 align-top" data-find="harmonyintegration sc.integrate_harmony joins by soft clusters.">
                 <td class="py-3 pr-4"><code>HarmonyIntegration</code></td>
-                <td class="py-3 pr-4 break-words"><code>sc.harmony(obj, batch_ids, theta = nil, n_clusters = nil)</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.integrate_harmony</code></td>
                 <td class="py-3 pr-4">Joins by soft clusters. Fast on very many cells.<br><span class="text-slate-400">When: For large data with many batches.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">13 runs with other settings, batches and seeds: largest difference 9e-6 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="annotateanchors sc.annotate_anchors shows what is known of both cells of a pair.">
                 <td class="py-3 pr-4"><code>AnnotateAnchors</code></td>
@@ -751,7 +751,7 @@
                 <td class="py-3 pr-4"><code>GetTransferPredictions</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.confident_labels(found, least = 0.75)</code></td>
                 <td class="py-3 pr-4">Keeps only labels that are sure enough. A weak guess is worse than none.<br><span class="text-slate-400">When: After TransferData.</span></td>
-                <td class="py-3">Has a test in the package (transfer_tests.bl)</td>
+                <td class="py-3">The same label for every cell <span class="text-slate-500">(pbmc3k, 1,338 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="mapquery sc.place_on_umap labels cells and puts them on the reference's map.">
                 <td class="py-3 pr-4"><code>MapQuery</code></td>
@@ -939,23 +939,23 @@
                 <td class="py-3 pr-4">Another such matrix. See CountSketch.<br><span class="text-slate-400">When: Rarely called by itself.</span></td>
                 <td class="py-3">Equal to 13 digits with the same seed <span class="text-slate-500">(5 x 40 numbers)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="generatesampleobject sc.landmark_counts describes each sample by its cells around landmarks.">
+              <tr class="border-b border-slate-800 align-top" data-find="generatesampleobject sc.count_samples describes each sample by its cells around landmarks.">
                 <td class="py-3 pr-4"><code>GenerateSampleObject</code></td>
-                <td class="py-3 pr-4 break-words"><code>sc.landmark_counts(points, landmarks, samples, options = {})</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.count_samples</code></td>
                 <td class="py-3 pr-4">Describes each sample by its cells around landmarks. Whole samples can then be compared.<br><span class="text-slate-400">When: With very many samples.</span></td>
-                <td class="py-3">Difference 0.0 <span class="text-slate-500">(test data made for this)</span></td>
+                <td class="py-3">The same 2,400 counts; residuals equal <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="preparesampleobject sc.landmark_counts prepares the landmarks.">
+              <tr class="border-b border-slate-800 align-top" data-find="preparesampleobject sc.prepare_samples prepares the landmarks.">
                 <td class="py-3 pr-4"><code>PrepareSampleObject</code></td>
-                <td class="py-3 pr-4 break-words"><code>sc.landmark_counts(points, landmarks, samples, options = {})</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.prepare_samples</code></td>
                 <td class="py-3 pr-4">Prepares the landmarks. See GenerateSampleObject.<br><span class="text-slate-400">When: With very many samples.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same training cells, landmarks and nearest landmarks; directions within 1.4e-13 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="rowmergesparsematrices sc.merge joins two count matrices by gene name.">
+              <tr class="border-b border-slate-800 align-top" data-find="rowmergesparsematrices sc.merge_samples joins two count matrices by gene name.">
                 <td class="py-3 pr-4"><code>RowMergeSparseMatrices</code></td>
-                <td class="py-3 pr-4 break-words"><code>sc.merge(obj_a, obj_b, batch_a = 0, batch_b = 1)</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.merge_samples</code></td>
                 <td class="py-3 pr-4">Joins two count matrices by gene name. Samples seldom list the same genes.<br><span class="text-slate-400">When: You join samples.</span></td>
-                <td class="py-3">Has a test in the package (seurat_reference.bl)</td>
+                <td class="py-3">Equal <span class="text-slate-500">(pbmc3k, 450 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1227,7 +1227,7 @@
                 <td class="py-3 pr-4"><code>TSNEPlot</code><a href="plots.html#tsneplot" class="block mt-2"><img src="../../assets/seurat/TSNEPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="TSNEPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">DimPlot of the t-SNE. See DimPlot.<br><span class="text-slate-400">When: After RunTSNE.</span></td>
-                <td class="py-3">9.2% of the pixels differ clearly; rounding moves this map, in Seurat as well <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.6% of the pixels differ clearly when both start from the same components; rounding moves the map itself, in Seurat as well <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="featureplot sc.seurat_feature_plot colours the map by a gene or a value.">
                 <td class="py-3 pr-4"><code>FeaturePlot</code><a href="plots.html#featureplot" class="block mt-2"><img src="../../assets/seurat/FeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="FeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1248,10 +1248,10 @@
                 <td class="py-3">1.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="colordimsplit sc.split_plot colours the two sides of a branch of the cluster tree.">
-                <td class="py-3 pr-4"><code>ColorDimSplit</code><a href="plots.html#colordimsplit" class="block mt-2"><img src="../../assets/seurat/ColorDimSplit-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="ColorDimSplit drawn by BioLang" class="rounded bg-white"></a></td>
+                <td class="py-3 pr-4"><code>ColorDimSplit</code><a href="plots.html#colordimsplit" class="block mt-2"><img src="../../assets/seurat/ColorDimSplit-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="ColorDimSplit drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.split_plot(coords, clusters, tree, node, options = {})</code></td>
                 <td class="py-3 pr-4">Colours the two sides of a branch of the cluster tree. Shows what a split means.<br><span class="text-slate-400">When: After BuildClusterTree.</span></td>
-                <td class="py-3">5.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.9% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="labelpoints sc.seurat_dim_plot names single points of a plot.">
                 <td class="py-3 pr-4"><code>LabelPoints</code><a href="plots.html#labelpoints" class="block mt-2"><img src="../../assets/seurat/LabelPoints-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="LabelPoints drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1285,7 +1285,7 @@
                 <td class="py-3 pr-4"><code>VlnPlot</code><a href="plots.html#vlnplot" class="block mt-2"><img src="../../assets/seurat/VlnPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="VlnPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_violin_plots(values, groups, titles, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the spread of a value in each group. A mean hides two kinds of cells.<br><span class="text-slate-400">When: For quality checks and markers.</span></td>
-                <td class="py-3">2.1% of the pixels differ clearly; the dots are spread at random <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="ridgeplot sc.seurat_ridge_plot the same as overlapping curves.">
                 <td class="py-3 pr-4"><code>RidgePlot</code><a href="plots.html#ridgeplot" class="block mt-2"><img src="../../assets/seurat/RidgePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="RidgePlot drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1297,7 +1297,7 @@
                 <td class="py-3 pr-4"><code>DotPlot</code><a href="plots.html#dotplot" class="block mt-2"><img src="../../assets/seurat/DotPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DotPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dot_plot(dots, options = {})</code></td>
                 <td class="py-3 pr-4">Shows share and strength of many genes in all groups. The most compact view of markers.<br><span class="text-slate-400">When: To name clusters.</span></td>
-                <td class="py-3">2.8% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">2.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="featurescatter sc.seurat_scatter draws two values of the cells against each other.">
                 <td class="py-3 pr-4"><code>FeatureScatter</code><a href="plots.html#featurescatter" class="block mt-2"><img src="../../assets/seurat/FeatureScatter-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="FeatureScatter drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1321,7 +1321,7 @@
                 <td class="py-3 pr-4"><code>SingleExIPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_violin_plots(values, groups, titles, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one gene as violins or ridges. The part VlnPlot and RidgePlot are built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">2.1% of the pixels differ clearly; the dots are spread at random <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singlecorplot sc.seurat_scatter draws one value against another.">
                 <td class="py-3 pr-4"><code>SingleCorPlot</code></td>
@@ -1379,7 +1379,7 @@
                 <td class="py-3 pr-4"><code>SingleImageMap</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one heatmap in the plain style of R. The part DimHeatmap is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1392,10 +1392,10 @@
               <thead class="text-violet-400 border-b border-slate-700"><tr><th class="py-2 pr-4" style="width:20%">Seurat</th><th class="py-2 pr-4" style="width:28%">BioLang</th><th class="py-2 pr-4" style="width:30%">What it is for</th><th class="py-2" style="width:22%">Compared with Seurat</th></tr></thead>
               <tbody>
               <tr class="border-b border-slate-800 align-top" data-find="plotclustertree sc.cluster_tree_plot draws the tree of clusters.">
-                <td class="py-3 pr-4"><code>PlotClusterTree</code><a href="plots.html#plotclustertree" class="block mt-2"><img src="../../assets/seurat/PlotClusterTree-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="PlotClusterTree drawn by BioLang" class="rounded bg-white"></a></td>
+                <td class="py-3 pr-4"><code>PlotClusterTree</code><a href="plots.html#plotclustertree" class="block mt-2"><img src="../../assets/seurat/PlotClusterTree-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="PlotClusterTree drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.cluster_tree_plot(tree, options = {})</code></td>
                 <td class="py-3 pr-4">Draws the tree of clusters. Shows which are close.<br><span class="text-slate-400">When: After BuildClusterTree.</span></td>
-                <td class="py-3">2.0% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1445,7 +1445,7 @@
                 <td class="py-3 pr-4"><code>MixscapeHeatmap</code><a href="plots.html#mixscapeheatmap" class="block mt-2"><img src="../../assets/seurat/MixscapeHeatmap-small.webp" width="240" height="180" loading="lazy" decoding="async" alt="MixscapeHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.perturbation_heatmap(obj, found, one, other, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the genes a knock-out changed. Checks the call cell by cell.<br><span class="text-slate-400">When: After RunMixscape.</span></td>
-                <td class="py-3">16.7% of the pixels differ clearly; the cells are thin lines <span class="text-slate-500">(made-up screen)</span></td>
+                <td class="py-3">2.1% of the pixels differ clearly; edges of thin lines <span class="text-slate-500">(made-up screen)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1479,13 +1479,13 @@
                 <td class="py-3 pr-4"><code>ImageDimPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.image_dim_plot(obj, groups = nil, options = {})</code></td>
                 <td class="py-3 pr-4">Draws cells and molecules by their outlines. For data with single molecules.<br><span class="text-slate-400">When: For Xenium, MERSCOPE and CosMx.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">0.1 to 0.4% of the pixels differ clearly in ten drawings <span class="text-slate-500">(test data made for this)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="imagefeatureplot spatial.image_feature_plot colours cell outlines by a gene.">
                 <td class="py-3 pr-4"><code>ImageFeaturePlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.image_feature_plot(obj, features, options = {})</code></td>
                 <td class="py-3 pr-4">Colours cell outlines by a gene. See ImageDimPlot.<br><span class="text-slate-400">When: For Xenium, MERSCOPE and CosMx.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">0.2 to 0.7% of the pixels differ clearly in five drawings <span class="text-slate-500">(test data made for this)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="polydimplot sc.outline_plot draws outlines coloured by group.">
                 <td class="py-3 pr-4"><code>PolyDimPlot</code></td>
@@ -1509,7 +1509,7 @@
                 <td class="py-3 pr-4"><code>SingleImagePlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.image_dim_plot(obj, groups = nil, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one field of view. The part ImageDimPlot is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">Has a test in the package (fields_of_view.bl)</td>
+                <td class="py-3">0.1% of the pixels differ clearly <span class="text-slate-500">(test data made for this)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1545,27 +1545,27 @@
                 <td class="py-3 pr-4">The scale of DoHeatmap. The usual look of a Seurat heatmap.<br><span class="text-slate-400">When: sc.seurat_group_heatmap uses it by default.</span></td>
                 <td class="py-3">Every colour equal <span class="text-slate-500">(up to 50 colours)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="custompalette color_scale makes a scale from two or three colours.">
+              <tr class="border-b border-slate-800 align-top" data-find="custompalette sc.palette_steps makes a scale from two or three colours.">
                 <td class="py-3 pr-4"><code>CustomPalette</code></td>
-                <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.palette_steps</code></td>
                 <td class="py-3 pr-4">Makes a scale from two or three colours. For the colours of a journal or a lab.<br><span class="text-slate-400">When: You want colours of your own.</span></td>
                 <td class="py-3">Every colour equal <span class="text-slate-500">(up to 50 colours)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="bgtextcolor color_scale chooses black or white letters for a coloured ground.">
+              <tr class="border-b border-slate-800 align-top" data-find="bgtextcolor sc.text_colour chooses black or white letters for a coloured ground.">
                 <td class="py-3 pr-4"><code>BGTextColor</code></td>
-                <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.text_colour</code></td>
                 <td class="py-3 pr-4">Chooses black or white letters for a coloured ground. Letters stay readable.<br><span class="text-slate-400">When: The labels of sc.seurat_dim_plot are chosen by the plot itself.</span></td>
                 <td class="py-3">Equal by both rules <span class="text-slate-500">(9 colours)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="luminance color_scale tells how light a colour is.">
+              <tr class="border-b border-slate-800 align-top" data-find="luminance sc.colour_luminance tells how light a colour is.">
                 <td class="py-3 pr-4"><code>Luminance</code></td>
-                <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.colour_luminance</code></td>
                 <td class="py-3 pr-4">Tells how light a colour is. The number behind BGTextColor.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
                 <td class="py-3">Equal to 15 digits <span class="text-slate-500">(9 colours)</span></td>
               </tr>
-              <tr class="border-b border-slate-800 align-top" data-find="intensity color_scale tells how strong a colour is.">
+              <tr class="border-b border-slate-800 align-top" data-find="intensity sc.colour_intensity tells how strong a colour is.">
                 <td class="py-3 pr-4"><code>Intensity</code></td>
-                <td class="py-3 pr-4 break-words"><code>color_scale(values, colors, {limits, missing}?)</code></td>
+                <td class="py-3 pr-4 break-words"><code>sc.colour_intensity</code></td>
                 <td class="py-3 pr-4">Tells how strong a colour is. The number behind BGTextColor.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
                 <td class="py-3">Equal to 15 digits <span class="text-slate-500">(9 colours)</span></td>
               </tr>
@@ -1595,19 +1595,19 @@
                 <td class="py-3 pr-4"><code>Idents&lt;-</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.clusters</code></td>
                 <td class="py-3 pr-4">Sets the group of each cell. Later steps use what is set here.<br><span class="text-slate-400">When: {...obj, clusters: groups} gives an object with other groups.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same groups; averages of the new groups within 6e-15 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="setident obj.clusters the same as idents&lt;-.">
                 <td class="py-3 pr-4"><code>SetIdent</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.clusters</code></td>
                 <td class="py-3 pr-4">The same as Idents&lt;-. Another spelling.<br><span class="text-slate-400">When: As above.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same group for every cell <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="stashident obj.obs keeps the present groups under a name.">
                 <td class="py-3 pr-4"><code>StashIdent</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.obs</code></td>
                 <td class="py-3 pr-4">Keeps the present groups under a name. A new clustering would replace them.<br><span class="text-slate-400">When: Add a column to obj.obs.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same column <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="whichcells filter finds the cells of a group or above a value.">
                 <td class="py-3 pr-4"><code>WhichCells</code></td>
@@ -1631,7 +1631,7 @@
                 <td class="py-3 pr-4"><code>AddMetaData</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.obs</code></td>
                 <td class="py-3 pr-4">Adds a column about the cells. Results from elsewhere belong beside the cells.<br><span class="text-slate-400">When: Add a column to obj.obs with mutate.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same columns, cell by cell <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="fetchdata sc.gene_values gives genes or columns for all cells.">
                 <td class="py-3 pr-4"><code>FetchData</code></td>
@@ -1649,19 +1649,19 @@
                 <td class="py-3 pr-4"><code>SetAssayData</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.from_matrix(matrix, genes, barcodes)</code></td>
                 <td class="py-3 pr-4">Puts a matrix in an object. For values made elsewhere.<br><span class="text-slate-400">When: {...obj, norm_matrix: values}, or sc.from_matrix for a new object.</span></td>
-                <td class="py-3">Has a test in the package (checks_tests.bl)</td>
+                <td class="py-3">Equal <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="renamecells obj.barcodes gives the cells other names.">
                 <td class="py-3 pr-4"><code>RenameCells</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.barcodes</code></td>
                 <td class="py-3 pr-4">Gives the cells other names. Two samples may use the same barcodes.<br><span class="text-slate-400">When: sc.merge adds the name of the sample itself.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The same names <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="variablefeatures&lt;- obj.hvg_genes sets the chosen genes by hand.">
                 <td class="py-3 pr-4"><code>VariableFeatures&lt;-</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.hvg_genes</code></td>
                 <td class="py-3 pr-4">Sets the chosen genes by hand. For a list of your own.<br><span class="text-slate-400">When: sc.scale and sc.run_pca use what is set.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Components of 1,000 chosen genes within 8e-16 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="project obj.obs gives the name of the project.">
                 <td class="py-3 pr-4"><code>Project</code></td>
@@ -1679,7 +1679,7 @@
                 <td class="py-3 pr-4"><code>CreateDimReducObject</code></td>
                 <td class="py-3 pr-4 break-words"><code>obj.reductions</code></td>
                 <td class="py-3 pr-4">Adds a map made elsewhere. A map from another program can be drawn here.<br><span class="text-slate-400">When: Put a record with embeddings in obj.reductions.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">The 84,283 links between neighbours within 5e-16 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="createcategorymatrix sc.category_matrix makes a matrix with a column for each group.">
                 <td class="py-3 pr-4"><code>CreateCategoryMatrix</code></td>
@@ -1703,13 +1703,13 @@
                 <td class="py-3 pr-4"><code>as.SingleCellExperiment</code></td>
                 <td class="py-3 pr-4 break-words"><code>write_h5ad(object, path)</code></td>
                 <td class="py-3 pr-4">Makes a Bioconductor object. For packages of Bioconductor.<br><span class="text-slate-400">When: Write an .h5ad file, which both can read.</span></td>
-                <td class="py-3"><span class="text-slate-500">Not measured yet</span></td>
+                <td class="py-3">Counts, values and components equal <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="as.sparse to_sparse keeps only the values that are not zero.">
                 <td class="py-3 pr-4"><code>as.sparse</code></td>
                 <td class="py-3 pr-4 break-words"><code>to_sparse(matrix)</code></td>
                 <td class="py-3 pr-4">Keeps only the values that are not zero. Counts are mostly zeros.<br><span class="text-slate-400">When: Before large sums.</span></td>
-                <td class="py-3">Has a test in the package (checks_tests.bl)</td>
+                <td class="py-3">Equal <span class="text-slate-500">(pbmc3k, 300 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="updateseuratobject sc.load_seurat brings an old object up to date.">
                 <td class="py-3 pr-4"><code>UpdateSeuratObject</code></td>

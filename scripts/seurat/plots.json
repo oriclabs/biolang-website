@@ -15,7 +15,7 @@
     "bl": "sc.seurat_violin_plots([genes, counts, mito], sample,\n    [\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"], {columns: 3, ylabel: \"\"})",
     "r": "VlnPlot(pbmc, c(\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"), ncol = 3)",
     "data": "pbmc",
-    "far": "4.5% of the pixels differ clearly; the dots are spread at random."
+    "far": "2.9% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "FeatureScatter",
@@ -164,7 +164,7 @@
     "bl": "let pbmc = sc.run_tsne(pbmc, range(1, 11))\nsc.seurat_dim_plot(pbmc.tsne, kinds, \"\", {axis: \"tSNE\", order: names})",
     "r": "TSNEPlot(RunTSNE(pbmc, dims = 1:10))",
     "data": "pbmc",
-    "far": "9.2% of the pixels differ clearly; the map itself moves with the last digit of its input."
+    "far": "1.6% of the pixels differ clearly when both start from the same components; the map itself moves with the last digit of its input."
    },
    {
     "picture": "FeaturePlot",
@@ -214,7 +214,7 @@
     "bl": "sc.seurat_violin_plots([sc.gene_values(pbmc, \"MS4A1\"), sc.gene_values(pbmc, \"CD79A\")],\n    pbmc.clusters, [\"MS4A1\", \"CD79A\"], {columns: 2})",
     "r": "VlnPlot(pbmc, c(\"MS4A1\", \"CD79A\"))",
     "data": "pbmc",
-    "far": "2.1% of the pixels differ clearly; the dots are spread at random."
+    "far": "1.5% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "RidgePlot",
@@ -234,7 +234,7 @@
     "bl": "sc.seurat_dot_plot(sc.dot_values(markers |> map(|g| sc.gene_values(pbmc, g)), kinds, markers, names))",
     "r": "DotPlot(pbmc, markers)",
     "data": "pbmc",
-    "far": "2.8% of the pixels differ clearly; edges of dots and letters."
+    "far": "2.5% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "DoHeatmap",
@@ -274,7 +274,7 @@
     "bl": "sc.cluster_tree_plot(sc.cluster_relations(pbmc))",
     "r": "PlotClusterTree(BuildClusterTree(pbmc))",
     "data": "pbmc",
-    "far": "2.0% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.5% of the pixels differ clearly; edges of dots and letters."
    },
    {
     "picture": "ColorDimSplit",
@@ -284,7 +284,7 @@
     "bl": "sc.split_plot(pbmc.umap, pbmc.clusters, sc.cluster_relations(pbmc), 11, {axis: \"umap\"})",
     "r": "ColorDimSplit(pbmc, node = 11)",
     "data": "pbmc",
-    "far": "5.5% of the pixels differ clearly, with a tree Seurat can draw: on the usual one Seurat 6.0.1 stops with an error."
+    "far": "0.9% of the pixels differ clearly, with a tree Seurat can draw: on the usual one Seurat 6.0.1 stops with an error."
    }
   ]
  },
@@ -354,7 +354,7 @@
     "bl": "sc.perturbation_heatmap(screen, found, \"NT\", \"STAT1 KO\")",
     "r": "MixscapeHeatmap(screen, ident.1 = \"NT\", ident.2 = \"STAT1 KO\")",
     "data": "made",
-    "far": "On another made-up screen 16.7% of the pixels differ clearly; the cells are thin lines."
+    "far": "On another made-up screen 2.1% of the pixels differ clearly; edges of thin lines."
    }
   ]
  }
