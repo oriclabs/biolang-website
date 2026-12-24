@@ -74,6 +74,38 @@ test("edited JavaScript runs, and Stop ends it", async ({ page }) => {
   await expect(page.locator("#pg-output")).toContainText("Stopped");
 });
 
+// The runner starts the next worker ahead, with the module loaded.
+test("a second run has the module ready, starts clean, and works after Stop", async ({ page }) => {
+  await page.goto("/playground.html");
+  await page.locator("#pg-language").selectOption("javascript");
+  const run = page.locator("#pg-run"), editor = page.locator("#pg-editor"), output = page.locator("#pg-output");
+  await expect(run).toBeEnabled();
+  const code = (n) => `import { BioLang } from "biolang";
+const loaded = performance.getEntriesByType("resource").some((r) => r.name.includes("bl_wasm_bg"));
+const bl = await BioLang.create();
+let known = true;
+try { bl.evalValue("left_over"); } catch { known = false; }
+bl.evalValue("let left_over = 1");
+console.log("run ${n}", "ready", loaded, "left", globalThis.leftOver ?? "none", known);
+globalThis.leftOver = ${n};
+`;
+  await editor.fill(code(1));
+  await run.click();
+  await expect(output).toContainText("run 1 ready false left none false", { timeout: 30_000 });
+  await page.waitForTimeout(3000);
+  await editor.fill(code(2));
+  await run.click();
+  await expect(output).toContainText("run 2 ready true left none false", { timeout: 30_000 });
+  await editor.fill("while (true) {}");
+  await run.click();
+  await expect(run).toHaveText(/Stop/);
+  await run.click();
+  await expect(output).toContainText("Stopped");
+  await editor.fill(code(3));
+  await run.click();
+  await expect(output).toContainText(/run 3 ready (true|false) left none false/, { timeout: 30_000 });
+});
+
 test("the Examples panel lists the language's own samples, and BioLang's again after", async ({ page }) => {
   await page.goto("/playground.html");
   const toggle = page.locator("#pg-examples-toggle");
