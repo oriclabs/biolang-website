@@ -197,7 +197,7 @@
                 <td class="py-3 pr-4"><code>SCTransform</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.sctransform(obj, n_features = 0, covariates = nil)</code></td>
                 <td class="py-3 pr-4">Models counts gene by gene and keeps what depth does not explain. Removes the effect of depth better than one scale for all genes.<br><span class="text-slate-400">When: When depth varies much, or as an alternative to normalise, select and scale.</span></td>
-                <td class="py-3">Compared table by table in the lessons of the Harvard single-cell course <span class="text-slate-500">(Harvard course data)</span><br>Corrected values equal; 2,996 of 3,000 variable genes the same; dispersion 0.03% off at the median, more for a few genes <span class="text-slate-500">(mouse brain slice, 2,695 spots)</span></td>
+                <td class="py-3">Compared table by table in the lessons of the Harvard single-cell course <span class="text-slate-500">(Harvard course data)</span><br>Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards <span class="text-slate-500">(mouse brain slice, 2,695 spots)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="fetchresiduals sc.gene_residuals gives the residuals of chosen genes from a fitted model.">
                 <td class="py-3 pr-4"><code>FetchResiduals</code></td>
@@ -1461,7 +1461,7 @@
                 <td class="py-3 pr-4"><code>SpatialDimPlot</code><a href="plots.html#spatialdimplot" class="block mt-2"><img src="../../assets/seurat/SpatialDimPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="SpatialDimPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>spatial.spatial_dim_plot(obj, groups = nil, options = {})</code></td>
                 <td class="py-3 pr-4">Draws groups on the tissue. Shows where cell types live.<br><span class="text-slate-400">When: After clustering a spatial sample.</span></td>
-                <td class="py-3">0.5% of the pixels differ clearly <span class="text-slate-500">(mouse brain slice)</span></td>
+                <td class="py-3">0.1% of the pixels differ clearly <span class="text-slate-500">(mouse brain slice)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="spatialfeatureplot spatial.spatial_feature_plot draws a gene on the tissue.">
                 <td class="py-3 pr-4"><code>SpatialFeaturePlot</code><a href="plots.html#spatialfeatureplot" class="block mt-2"><img src="../../assets/seurat/SpatialFeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="SpatialFeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
