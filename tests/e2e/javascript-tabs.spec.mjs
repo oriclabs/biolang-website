@@ -244,3 +244,18 @@ test("a file that an example saves is offered as a download, the same from both 
   expect(texts[0]).toMatch(/^chr\w+\t\d+\t\d+\t/);
   expect(texts[1]).toBe(texts[0]);
 });
+
+test("BioLang is loaded before the first click, and once for all runs", async ({ page }) => {
+  let loads = 0;
+  page.on("response", (response) => { if (response.url().includes("bl_wasm_bg.wasm")) loads += 1; });
+  await page.goto("/docs/bio/sequences.html");
+  const run = page.locator(".bl-js-btn:enabled:visible").first();
+  await run.scrollIntoViewIfNeeded();
+  await run.hover();
+  await expect.poll(() => loads).toBe(1);
+  for (const time of ["first", "second", "third"]) {
+    await run.click();
+    await expect(run, `the ${time} run ends`).toBeEnabled();
+  }
+  expect(loads).toBe(1);
+});
