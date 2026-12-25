@@ -430,7 +430,7 @@ function renderOutput(cell, target) {
     target.classList.add("hidden");
     return;
   }
-  const output = String(result.output || "").replace(/<svg[\s\S]*?<\/svg>/gi, "").trim();
+  const output = window.BlResultFormat.withoutSvg(String(result.output || "")).trim();
   if (output) {
     const pre = document.createElement("pre");
     pre.className = "whitespace-pre-wrap break-words text-sm text-slate-300 font-mono mb-3";

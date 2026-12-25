@@ -379,3 +379,25 @@ test("the Playground opens and runs offline after a visit to another page", asyn
   await expect(page.locator("#pg-output")).toContainText("42");
   await context.setOffline(false);
 });
+
+// A layered plot holds an SVG in its SVG. Cut at the first </svg>, it was shown as text.
+test("a plot that holds another is drawn whole, in the Playground and beside an example", async ({ page, context }) => {
+  await page.goto("/playground.html");
+  await expect(page.locator("#pg-status-text")).toHaveText("Ready", { timeout: 60_000 });
+  await page.locator("#pg-editor").fill('println("before")\nprintln(layered_plot(table({g: ["a", "a", "a", "b", "b", "b"], v: [1, 2, 3, 4, 5, 7]}), {x: "g", y: "v", layers: [{geom: "boxplot"}]}))\nprintln("after")');
+  await page.locator("#pg-run").click();
+  await expect(page.locator("#pg-output .pg-figure svg svg").first()).toBeAttached({ timeout: 30_000 });
+  await expect(page.locator("#pg-output")).toContainText("after");
+  await expect(page.locator("#pg-output")).not.toContainText("<rect");
+
+  await context.route("https://raw.githubusercontent.com/**", (route) => route.fulfill({
+    headers: { "access-control-allow-origin": "*" }, contentType: "text/plain",
+    body: "patient,group,before,after\nP1,placebo,9,9.1\nP2,placebo,9,9.4\nP3,low,9,10\nP4,low,9,10.4\nP5,high,9,12\nP6,high,9,11.2\n",
+  }));
+  await page.goto("/index.html");
+  await page.locator('[data-example="box"]').click();
+  const example = page.locator('[data-example-body="box"]');
+  await example.getByRole("tab", { name: "BioLang", exact: true }).click();
+  await example.getByRole("button", { name: /Run/ }).filter({ visible: true }).click();
+  await expect(example.locator("figcaption")).toContainText("Drawn in your browser", { timeout: 60_000 });
+});
