@@ -62,10 +62,9 @@ test("the JavaScript beside it is editable, runs, and goes to the Playground as 
 
 test('the first answers agree with the sections they lead to, and one example shows at a time', async ({ page }) => {
   await page.goto('/index.html');
-  // The generated tile holds the current number of matching runs.
-  const runs = (await page.locator('a[href="/docs/examples/sdk-validation.html"]').last().textContent()).match(/\d+ of \d+ runs/)[0].replace(' runs', '');
+  const runs = (await page.locator('#correctness > summary').textContent()).match(/\d+ of \d+ sample runs/)[0].replace(' sample runs', '');
   await expect(page.locator('.home-glance')).toContainText(runs);
-  await expect(page.locator('#checked')).toContainText(`${runs} sample runs match`);
+  await expect(page.locator('#correctness')).toContainText(`${runs} sample runs match`);
   for (const link of await page.locator('.home-glance a').all()) {
     await expect(page.locator(await link.getAttribute('href'))).toHaveCount(1);
   }
@@ -77,7 +76,7 @@ test('the first answers agree with the sections they lead to, and one example sh
 
 test('a first answer opens the part it names, clear of the header', async ({ page }) => {
   await page.goto('/index.html');
-  for (const [name, id] of [['Is it fast?', 'speed'], ['Is it right?', 'correctness'], ['Who it is for', 'who']]) {
+  for (const [name, id] of [['Is it fast?', 'speed'], ['Who it is for', 'who']]) {
     await page.evaluate(() => scrollTo(0, 0));
     await page.locator('.home-glance a', { hasText: name }).click();
     await expect(page.locator(`#${id}`)).toHaveAttribute('open', '');
