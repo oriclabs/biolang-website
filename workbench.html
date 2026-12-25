@@ -1126,6 +1126,22 @@ async function runRemoteCode(code) {
 }
 
 const RUN_LABEL = "▶ Run (Ctrl+Enter)";
+// The text around plots and the plots, in turn: [text, svg, text, ...]. A plot
+// can hold others (a layered plot does), so it ends where its own <svg> closes.
+function splitSvg(text) {
+  var tag = /<svg(?=[\s>])[^>]*>|<\/svg>/gi, parts = [], from = 0, start = 0, open = 0, found;
+  while ((found = tag.exec(text))) {
+    if (found[0].slice(-2) === "/>") continue;
+    if (found[0][1] !== "/") { if (!open++) start = found.index; }
+    else if (open && !--open) {
+      parts.push(text.slice(from, start), text.slice(start, tag.lastIndex));
+      from = tag.lastIndex;
+    }
+  }
+  parts.push(text.slice(from));
+  return parts;
+}
+
 async function runCode(code) {
   if (!wasm) { appendEditorOutput("WASM not loaded", "error"); return; }
   const t0 = performance.now();
@@ -1150,7 +1166,7 @@ async function runCode(code) {
   if (result.output?.trim()) {
     const text = result.output.trimEnd();
     if (text.includes("<svg")) {
-      text.split(/(<svg[\s\S]*?<\/svg>)/).forEach(p => {
+      splitSvg(text).forEach(p => {
         if (p.trimStart().startsWith("<svg")) appendEditorSvg(p);
         else if (p.trim()) appendEditorOutput(p, "stdout");
       });

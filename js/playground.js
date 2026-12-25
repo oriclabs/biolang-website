@@ -374,6 +374,22 @@
     return new XMLSerializer().serializeToString(root);
   }
 
+  // The text around plots and the plots, in turn: [text, svg, text, ...]. A plot
+  // can hold others (a layered plot does), so it ends where its own <svg> closes.
+  function splitSvg(text) {
+    var tag = /<svg(?=[\s>])[^>]*>|<\/svg>/gi, parts = [], from = 0, start = 0, open = 0, found;
+    while ((found = tag.exec(text))) {
+      if (found[0].slice(-2) === '/>') continue;
+      if (found[0][1] !== '/') { if (!open++) start = found.index; }
+      else if (open && !--open) {
+        parts.push(text.slice(from, start), text.slice(start, tag.lastIndex));
+        from = tag.lastIndex;
+      }
+    }
+    parts.push(text.slice(from));
+    return parts;
+  }
+
   function svgOutputHtml(markup) {
     var safe = sanitizeSvgMarkup(markup);
     if (!safe) return null;
@@ -1279,7 +1295,7 @@
     if (result.output && result.output.trim()) {
       var stdoutText = result.output.trimEnd();
       if (stdoutText.indexOf('<svg') !== -1) {
-        var parts = stdoutText.split(/(<svg[\s\S]*?<\/svg>)/);
+        var parts = splitSvg(stdoutText);
         for (var pi = 0; pi < parts.length; pi++) {
           if (parts[pi].trimStart().indexOf('<svg') === 0) {
             var stdoutSvg = svgOutputHtml(parts[pi].trim());
