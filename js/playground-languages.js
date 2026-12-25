@@ -165,6 +165,8 @@
       button.disabled = !runs;
       button.title = runs ? ui.runTitle : "This copy of the site cannot run JavaScript yet";
       ui.status(runs ? "Ready" : "Runs on your computer");
+      // Whoever chose JavaScript here is likely to run it.
+      if (runs) window.BlJavaScript.prepare().catch(function () {});
     });
   }
 

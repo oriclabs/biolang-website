@@ -1031,6 +1031,30 @@
     return javascriptLoading;
   }
 
+  // As warmRuntime() does for BioLang: get ready when a run is likely. That is
+  // when the pointer, the keyboard or a finger reaches an example. With a
+  // mouse, which mostly means a computer, an example in view is enough, unless
+  // the reader saves data. The frame keeps what it has: asking again is cheap,
+  // and brings back what it let go while the page was idle.
+  function warmJavaScript() {
+    loadJavaScriptRunner().then(function (runner) { return runner.prepare(); }).catch(function () {});
+  }
+
+  function warmWhenSeen(btn) {
+    var link = navigator.connection || {};
+    if (!window.IntersectionObserver || !matchMedia('(hover: hover)').matches || link.saveData || /2g|3g/.test(link.effectiveType || '')) return;
+    if (!warmWhenSeen.watch) {
+      warmWhenSeen.watch = new IntersectionObserver(function (seen) {
+        if (!seen.some(function (one) { return one.isIntersecting; })) return;
+        warmWhenSeen.watch.disconnect();
+        warmWhenSeen.watch = { observe: function () {} };
+        (window.requestIdleCallback || setTimeout)(warmJavaScript);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) warmJavaScript(); });
+      });
+    }
+    warmWhenSeen.watch.observe(btn);
+  }
+
   function addJavaScriptButtons() {
     var follows = /\/docs\/tutorials\/[^/]*-javascript(\.html)?$/.test(location.pathname);
     var earlier = null; // the program so far, or null when there is none
@@ -1081,7 +1105,11 @@
         return;
       }
       btn.innerHTML = '&#9654; Run';
-      btn.title = 'Run this JavaScript here (loads BioLang on the first click)';
+      btn.title = 'Run this JavaScript here';
+      wrapper.addEventListener('mouseenter', warmJavaScript);
+      btn.addEventListener('focus', warmJavaScript);
+      btn.addEventListener('touchstart', warmJavaScript, { passive: true });
+      warmWhenSeen(btn);
       var outputEl = outputPanel(wrapper, pre, !files.length && function () { return playgroundLink(code.isContentEditable ? now() : whole, 'javascript'); });
       btn.addEventListener('click', function () { runJavaScript(now(), before, btn, outputEl, pre, files); });
     });
