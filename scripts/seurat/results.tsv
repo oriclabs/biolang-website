@@ -17,7 +17,7 @@ PercentAbove	pbmc3k, 2,638 cells	Equal for 229 genes	measured
 NormalizeData	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
 LogNormalize	pbmc3k, 2,638 cells	Largest difference 4e-16 in the genes compared	measured
 RelativeCounts	pbmc_small, 80 cells	Equal to 11 digits or more	measured
-SCTransform	mouse brain slice, 2,695 spots	Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards	measured
+SCTransform	mouse brain slice, 2,695 spots	Same 3,000 variable genes; corrected values of a gene equal; smoothed dispersions of 12,572 pbmc3k genes within 0.00000003; 2,695 of 2,695 spots in the same cluster afterwards	measured
 FetchResiduals	pbmc_small, 80 cells	8 genes; largest difference 3.4e-8	measured
 GetResidual	pbmc_small, 80 cells	8 genes; largest difference 3.4e-8	measured
 NormalizeChiSquared	test data made for this	Difference 0.0	measured
@@ -81,7 +81,7 @@ FindAllMarkers	pbmc3k, 2,638 cells	The same 11,629 markers; p-values equal to 11
 FindConservedMarkers	Harvard course data	Compared table by table in the lessons of the Harvard single-cell course	measured
 FoldChange	pbmc3k, 2,638 cells	Largest difference 1e-13 over 13,714 genes	measured
 PrepSCTFindMarkers	test data made for this	18,000 of 18,000 counts equal	measured
-TrajDETest	made-up counts, 400 genes	p within 0.012 in a design with one variable; with two, up to 0.16 for genes whose counts lie almost all in one cell	measured
+TrajDETest	made-up counts, 400 genes	Two designs: p within 1e-7, dispersions within 1e-6	measured
 AverageExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
 AggregateExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
 PseudobulkExpression	pbmc_small, 80 cells	Equal to 11 digits or more	measured
@@ -166,35 +166,35 @@ ScaleFactors	the Visium test files of Seurat	Equal	measured
 scalefactors	the Visium test files of Seurat	Equal	measured
 SpatiallyVariableFeatures	120 cells, 12 genes	Largest difference 2e-14	measured
 SVFInfo	120 cells, 12 genes	Largest difference 2e-14	measured
-DimPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-UMAPPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-PCAPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
+DimPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8%	drawn
+UMAPPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8%	drawn
+PCAPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 4.5%	drawn
 TSNEPlot	pbmc3k, 2,638 cells	1.6% of the pixels differ clearly when both start from the same components; rounding moves the map itself, in Seurat as well	drawn
-FeaturePlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters	drawn
-CellScatter	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-NNPlot	pbmc3k, 2,638 cells	1.1% of the pixels differ clearly; edges of dots and letters	drawn
+FeaturePlot	pbmc3k, 2,638 cells	0.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 2.0%	drawn
+CellScatter	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 2.2%	drawn
+NNPlot	pbmc3k, 2,638 cells	1.1% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.2%	drawn
 ColorDimSplit	pbmc3k, 2,638 cells	0.9% of the pixels differ clearly; edges of dots and letters	drawn
-LabelPoints	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; names are placed by another rule	drawn
-LabelClusters	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
-SingleDimPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-VlnPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-RidgePlot	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; edges of dots and letters	drawn
-DotPlot	pbmc3k, 2,638 cells	2.5% of the pixels differ clearly; edges of dots and letters	drawn
-FeatureScatter	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters	drawn
-DoHeatmap	pbmc3k, 2,638 cells	1.8% of the pixels differ clearly; edges of dots and letters	drawn
-VariableFeaturePlot	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; names are placed by another rule	drawn
-SingleExIPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters	drawn
-SingleCorPlot	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters	drawn
+LabelPoints	pbmc3k, 2,638 cells	2.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.6%	drawn
+LabelClusters	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 4.6%	drawn
+SingleDimPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8%	drawn
+VlnPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2%	drawn
+RidgePlot	pbmc3k, 2,638 cells	3.0% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.7%	drawn
+DotPlot	pbmc3k, 2,638 cells	2.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.3%	drawn
+FeatureScatter	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9%	drawn
+DoHeatmap	pbmc3k, 2,638 cells	1.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 12.2%	drawn
+VariableFeaturePlot	pbmc3k, 2,638 cells	2.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.6%	drawn
+SingleExIPlot	pbmc3k, 2,638 cells	1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2%	drawn
+SingleCorPlot	pbmc3k, 2,638 cells	1.3% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9%	drawn
 SingleRasterMap	15,583 cells with 8 tags	0.7% of the pixels differ clearly	drawn
-ElbowPlot	pbmc3k, 2,638 cells	0.7% of the pixels differ clearly; edges of dots and letters	drawn
+ElbowPlot	pbmc3k, 2,638 cells	0.7% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.4%	drawn
 JackStrawPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
-VizDimLoadings	pbmc3k, 2,638 cells	3.1% of the pixels differ clearly; edges of dots and letters	drawn
-DimHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
-PCHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters	drawn
-SingleImageMap	pbmc3k, 2,638 cells	1.1% of the pixels differ clearly; edges of dots and letters	drawn
-PlotClusterTree	pbmc3k, 2,638 cells	0.5% of the pixels differ clearly; edges of dots and letters	drawn
-BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters	drawn
-GroupCorrelationPlot	pbmc3k, 2,638 cells	0.4% of the pixels differ clearly; edges of dots and letters	drawn
+VizDimLoadings	pbmc3k, 2,638 cells	3.1% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2%	drawn
+DimHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0%	drawn
+PCHeatmap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0%	drawn
+SingleImageMap	pbmc3k, 2,638 cells	1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0%	drawn
+PlotClusterTree	pbmc3k, 2,638 cells	0.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.8%	drawn
+BarcodeInflectionsPlot	pbmc3k, 2,638 cells	0.6% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.3%	drawn
+GroupCorrelationPlot	pbmc3k, 2,638 cells	0.4% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9%	drawn
 HTOHeatmap	15,583 cells with 8 tags	0.7% of the pixels differ clearly	drawn
 PlotPerturbScore	20,729 cells	1.7% of the pixels differ clearly; edges of dots and letters	drawn
 MixscapeHeatmap	made-up screen	2.1% of the pixels differ clearly; edges of thin lines	drawn
@@ -228,7 +228,7 @@ DietSeurat	pbmc3k, 2,638 cells	Files Seurat wrote are read with the same counts 
 as.Seurat	pbmc3k, 2,638 cells	Files Seurat wrote are read with the same counts and names	measured
 as.sparse	pbmc3k, 300 cells	Equal	measured
 UpdateSeuratObject	pbmc3k, 2,638 cells	Files Seurat wrote are read with the same counts and names	measured
-HarmonyIntegration	pbmc3k, 2,638 cells	13 runs with other settings, batches and seeds: largest difference 9e-6	measured
+HarmonyIntegration	pbmc3k, 2,638 cells	13 runs with other settings, batches and seeds: largest difference 4e-12	measured
 PrepareSampleObject	pbmc3k, 2,638 cells	The same training cells, landmarks and nearest landmarks; directions within 1.4e-13	measured
 Idents<-	pbmc3k, 2,638 cells	The same groups; averages of the new groups within 6e-15	measured
 SetIdent	pbmc3k, 2,638 cells	The same group for every cell	measured

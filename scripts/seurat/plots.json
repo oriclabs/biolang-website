@@ -15,7 +15,7 @@
     "bl": "sc.seurat_violin_plots([genes, counts, mito], sample,\n    [\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"], {columns: 3, ylabel: \"\"})",
     "r": "VlnPlot(pbmc, c(\"nFeature_RNA\", \"nCount_RNA\", \"percent.mt\"), ncol = 3)",
     "data": "pbmc",
-    "far": "2.9% of the pixels differ clearly; edges of dots and letters."
+    "far": "2.9% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 6.2%."
    },
    {
     "picture": "FeatureScatter",
@@ -25,7 +25,7 @@
     "bl": "sc.seurat_scatter(counts, genes, \"nCount_RNA\", \"nFeature_RNA\", {groups: sample})",
     "r": "FeatureScatter(pbmc, \"nCount_RNA\", \"nFeature_RNA\")",
     "data": "pbmc",
-    "far": "1.3% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.3% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9%."
    },
    {
     "picture": "BarcodeInflectionsPlot",
@@ -35,7 +35,7 @@
     "bl": "sc.barcode_inflection_plot(sc.barcode_inflections(counts, sample))",
     "r": "BarcodeInflectionsPlot(CalculateBarcodeInflections(pbmc))",
     "data": "pbmc",
-    "far": "0.6% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.6% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.3%."
    },
    {
     "picture": "CellScatter",
@@ -45,7 +45,7 @@
     "bl": "sc.seurat_scatter(sc.cell_values(pbmc, one), sc.cell_values(pbmc, two), one, two)",
     "r": "CellScatter(pbmc, one, two)",
     "data": "pbmc",
-    "far": "1.5% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 2.2%."
    }
   ]
  },
@@ -65,7 +65,7 @@
     "bl": "let spread = gene_variances(pbmc.matrix, {genes: pbmc.genes, method: \"vst\"})\nsc.seurat_variable_plot(spread, pbmc.hvg_genes, pbmc.hvg_genes |> take(10))",
     "r": "LabelPoints(VariableFeaturePlot(pbmc), points = head(VariableFeatures(pbmc), 10), repel = TRUE)",
     "data": "pbmc",
-    "far": "3.0% of the pixels differ clearly; names are placed by another rule."
+    "far": "2.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.6%."
    },
    {
     "picture": "ElbowPlot",
@@ -75,7 +75,7 @@
     "bl": "sc.seurat_elbow_plot(pbmc.pca.explained_variance |> map(|v| sqrt(v)))",
     "r": "ElbowPlot(pbmc)",
     "data": "pbmc",
-    "far": "0.7% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.7% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.4%."
    },
    {
     "picture": "JackStrawPlot",
@@ -95,7 +95,7 @@
     "bl": "sc.loading_plots(pbmc.hvg_genes, pbmc.pca_loadings, {dims: [1, 2]})",
     "r": "VizDimLoadings(pbmc, dims = 1:2)",
     "data": "pbmc",
-    "far": "3.1% of the pixels differ clearly; letter edges."
+    "far": "3.1% of the pixels differ clearly; letter edges; R's own image formats differ by up to 5.2%."
    },
    {
     "picture": "DimHeatmap",
@@ -105,7 +105,7 @@
     "bl": "sc.seurat_dim_heatmap(pbmc.scaled_matrix, pbmc.hvg_genes, pbmc.pca_scores, pbmc.pca_loadings,\n    {dims: [1], cells: 500})",
     "r": "DimHeatmap(pbmc, dims = 1, cells = 500, balanced = TRUE)",
     "data": "pbmc",
-    "far": "1.2% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0%."
    }
   ]
  },
@@ -125,7 +125,7 @@
     "bl": "sc.seurat_dim_plot(pbmc.umap, kinds, \"\", {axis: \"umap\", order: names})",
     "r": "DimPlot(pbmc, reduction = \"umap\")",
     "data": "pbmc",
-    "far": "1.5% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8%."
    },
    {
     "picture": "LabelClusters",
@@ -135,7 +135,7 @@
     "bl": "sc.seurat_dim_plot(pbmc.umap, kinds, \"\", {axis: \"umap\", order: names, label: true, legend: false})",
     "r": "DimPlot(pbmc, reduction = \"umap\", label = TRUE) + NoLegend()",
     "data": "pbmc",
-    "far": "1.2% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 4.6%."
    },
    {
     "picture": "LabelPoints",
@@ -174,7 +174,7 @@
     "bl": "sc.seurat_feature_plot(pbmc.umap, sc.gene_values(pbmc, \"LYZ\"), \"LYZ\", {axis: \"umap\"})",
     "r": "FeaturePlot(pbmc, \"LYZ\")",
     "data": "pbmc",
-    "far": "0.8% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 2.0%."
    },
    {
     "picture": "FeaturePlot-several",
@@ -184,7 +184,7 @@
     "bl": "sc.seurat_feature_plots(pbmc.umap, markers |> map(|g| sc.gene_values(pbmc, g)), markers, {axis: \"umap\"})",
     "r": "FeaturePlot(pbmc, markers)",
     "data": "pbmc",
-    "far": "4.5% of the pixels differ clearly; edges of dots and letters."
+    "far": "4.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.8%."
    },
    {
     "picture": "NNPlot",
@@ -194,7 +194,7 @@
     "bl": "sc.neighbor_plot(pbmc.umap, [near], [0], {axis: \"umap\"})",
     "r": "NNPlot(pbmc, reduction = \"umap\", query.cells = Cells(pbmc)[1], nn.idx = near)",
     "data": "pbmc",
-    "far": "1.1% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.1% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.2%."
    }
   ]
  },
@@ -214,7 +214,7 @@
     "bl": "sc.seurat_violin_plots([sc.gene_values(pbmc, \"MS4A1\"), sc.gene_values(pbmc, \"CD79A\")],\n    pbmc.clusters, [\"MS4A1\", \"CD79A\"], {columns: 2})",
     "r": "VlnPlot(pbmc, c(\"MS4A1\", \"CD79A\"))",
     "data": "pbmc",
-    "far": "1.5% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2%."
    },
    {
     "picture": "RidgePlot",
@@ -224,7 +224,7 @@
     "bl": "sc.seurat_ridge_plot(sc.gene_values(pbmc, \"LYZ\"), kinds, \"LYZ\", {order: names, legend: true})",
     "r": "RidgePlot(pbmc, \"LYZ\")",
     "data": "pbmc",
-    "far": "3.0% of the pixels differ clearly; letter and line edges."
+    "far": "3.0% of the pixels differ clearly; letter and line edges; R's own image formats differ by up to 5.7%."
    },
    {
     "picture": "DotPlot",
@@ -234,7 +234,7 @@
     "bl": "sc.seurat_dot_plot(sc.dot_values(markers |> map(|g| sc.gene_values(pbmc, g)), kinds, markers, names))",
     "r": "DotPlot(pbmc, markers)",
     "data": "pbmc",
-    "far": "2.5% of the pixels differ clearly; edges of dots and letters."
+    "far": "2.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.3%."
    },
    {
     "picture": "DoHeatmap",
@@ -244,7 +244,7 @@
     "bl": "let rows = markers |> map(|g| { let j = index_of(pbmc.hvg_genes, g)\n    range(0, pbmc.n_cells) |> map(|i| pbmc.scaled_matrix[i][j]) })\nsc.seurat_group_heatmap(rows, markers, kinds, {order: names})",
     "r": "DoHeatmap(pbmc, markers)",
     "data": "pbmc",
-    "far": "1.8% of the pixels differ clearly; edges of dots and letters."
+    "far": "1.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 12.2%."
    },
    {
     "picture": "GroupCorrelationPlot",
@@ -254,7 +254,7 @@
     "bl": "let found = sc.group_correlation(pbmc)\nsc.group_correlation_plot(col(found, \"correlation\"), col(found, \"label\"))",
     "r": "GroupCorrelationPlot(GroupCorrelation(pbmc))",
     "data": "pbmc",
-    "far": "0.4% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.4% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9%."
    }
   ]
  },
@@ -274,7 +274,7 @@
     "bl": "sc.cluster_tree_plot(sc.cluster_relations(pbmc))",
     "r": "PlotClusterTree(BuildClusterTree(pbmc))",
     "data": "pbmc",
-    "far": "0.5% of the pixels differ clearly; edges of dots and letters."
+    "far": "0.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.8%."
    },
    {
     "picture": "ColorDimSplit",
