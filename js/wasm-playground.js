@@ -347,7 +347,7 @@
 
       // What the script printed. A printed plot is in there as the text of
       // its SVG, and comes again below as a figure: leave the text out.
-      var printed = (result.output || '').replace(/<svg[\s\S]*?<\/svg>\n?/g, '');
+      var printed = window.BlResultFormat.withoutSvg(result.output || '');
       // Tables come with their values too, whole where the text is shortened.
       var tables = (result.results || []).filter(function (item) { return item && item.kind === 'table' && item.columns; });
       if (printed.trim()) {

@@ -4757,6 +4757,9 @@
    "unrun": true,
    "free": "expr_matrix"
   },
+  "6bd7c238922727f6": {
+   "js": "const site = \"https://raw.githubusercontent.com\";\nconst data = `${site}/oriclabs/biolang-samples/8854498/data`;\nconst trial = bl.mutate(\n  bl.readCsv(`${data}/trial.csv`),\n  \"change\",\n  (r) => r.after - r.before,\n);\nbl.println(\n  bl.layeredPlot(trial, {\n    x: \"group\",\n    y: \"change\",\n    fill_by: \"group\",\n    x_levels: [\"placebo\", \"low\", \"high\"],\n    layers: [{ geom: \"boxplot\" }],\n    title: \"Change after the treatment\",\n    width: 800,\n    height: 600,\n  }),\n);"
+  },
   "6bdf54a193e32dfe": {
    "why": "JavaScript gives something else"
   },
@@ -5698,6 +5701,9 @@
   "81b2f96eef05a717": {
    "js": "bl.println(bl.str(bl.toInterval({ chrom: \"chr1\", start: 100, end: 200, strand: \"-\" })));",
    "next": true
+  },
+  "81c4a70a4bf1cdf5": {
+   "js": "bl.setSeed(5);\nconst chances = bl.runif(3000);\nconst variants = bl.map(bl.range(0, 3000), (i) => {\n  const near = bl.abs(i - 1750);\n  return {\n    chrom: `chr${bl.int(i / 500) + 1}`,\n    pos: (i % 500) * 300000 + 1,\n    pvalue: near < 8 ? bl.pow(10, near - 11) : chances[i],\n  };\n});\nbl.println(\n  bl.manhattan(bl.toTable(variants), {\n    title: \"One signal, on chromosome 4\",\n    width: 800,\n    height: 600,\n  }),\n);"
   },
   "81d20be917b77b54": {
    "why": "not translated: the function sqlite, which nothing defines"
@@ -7228,6 +7234,9 @@
   "a56b036ca711160e": {
    "js": "// DNA sequence analysis pipeline\nconst seq = bl.dna(\"ATCGATCGATCGATCG\");\nconst rc = bl.reverseComplement(seq);\nconst gc = bl.gcContent(seq);\nconsole.log(`Sequence: ${bl.str(seq)}`);\nconsole.log(`Rev comp: ${bl.str(rc)}`);\nconsole.log(`GC content: ${bl.str(gc)}`);\n\n// Analyze multiple sequences\nconst seqs = [bl.dna(\"ATCGATCG\"), bl.dna(\"GCGCGCGC\"), bl.dna(\"AAATTTAA\")];\nconst gcValues = bl.map(seqs, (s) => bl.gcContent(s));\nconsole.log(`GC values: ${bl.str(gcValues)}`);"
   },
+  "a5a5647ccc3ce9b4": {
+   "js": "const tissues = {\n  Heart: [\"MYH6\", \"TNNT2\", \"ACTC1\", \"DES\", \"MB\"],\n  Muscle: [\"ACTA1\", \"DES\", \"MB\", \"MYH2\"],\n  Brain: [\"GFAP\", \"MBP\", \"ENO2\"],\n};\nbl.println(\n  bl.venn(tissues, {\n    title: \"Genes that are on\",\n    width: 800,\n    height: 600,\n  }),\n);"
+  },
   "a5acc352b2c8de39": {
    "why": "JavaScript gives something else"
   },
@@ -8563,11 +8572,6 @@
   "c5a1afd599a39e41": {
    "js": "bl.println(\n  bl.motifConsensus(bl.pwmFromSeqs([\"TATAAT\", \"TATAAT\", \"TACAAT\", \"TATACT\", \"GATAAT\"])),\n);"
   },
-  "c5ecdd0e20dc3390": {
-   "js": "// illustrative: each call below stops with the error shown under it\n// Wrong function for the file format\nbl.readFastq(\"data/sequences.fasta\");\n// TypeError: fastq(): file appears to be FASTA format\n//   (starts with >), not FASTQ. Use fasta() instead\n\n// Works both ways\nbl.readFasta(\"data/reads.fastq\");\n// TypeError: fasta(): file appears to be FASTQ format\n//   (starts with @), not FASTA. Use fastq() instead\n\n// A SAM file passed to the BAM reader\nbl.println(bl.bam(\"aligned.sam\"));\n// TypeError: bam(): file appears to be SAM (text) format,\n//   not BAM (binary). Use sam() instead",
-   "files": true,
-   "unrun": true
-  },
   "c5f3abb2e1591bb1": {
    "js": "// Build a network with two disconnected clusters\nconst g = bl.addEdge(\n  bl.addEdge(\n    bl.addEdge(bl.addEdge(bl.graph(), \"TP53\", \"MDM2\", {}), \"TP53\", \"BRCA1\", {}),\n    \"KRAS\",\n    \"BRAF\",\n    {},\n  ),\n  \"BRAF\",\n  \"MEK1\",\n  {},\n);\n\nconst components = bl.connectedComponents(g);\n// [[\"TP53\", \"MDM2\", \"BRCA1\"], [\"KRAS\", \"BRAF\", \"MEK1\"]]\n\nbl.println(bl.str(bl.len(components)) + \" connected components\");"
   },
@@ -9723,6 +9727,10 @@
   "e0c337116db979c8": {
    "js": "bl.println(\n  bl.hist([\n    28, 31, 35, 36, 36, 37, 38, 38, 39, 40, 33, 34, 36, 37, 30, 38, 39, 35, 36, 37,\n  ]),\n);"
   },
+  "e0e3c9ffed2406c1": {
+   "js": "// Each call stops with an error; catch gives its message\n// A FASTA file passed to the FASTQ reader\ntry {\n  bl.readFastq(\"data/sequences.fasta\");\n} catch (e) {\n  console.log(e.message);\n}\n\n// And the other way round\ntry {\n  bl.readFasta(\"data/reads.fastq\");\n} catch (e) {\n  console.log(e.message);\n}\n\n// A SAM file passed to the BAM reader\ntry {\n  bl.collect(bl.bam(\"data/aligned.sam\"));\n} catch (e) {\n  console.log(e.message);\n}",
+   "files": true
+  },
   "e102d03c137091c2": {
    "js": "bl.println(\n  bl.phyloTree(\n    [\n      \"((A:0.1,B:0.2):0.3,(C:0.3,D:0.1):0.2);\",\n      \"((A:0.1,C:0.2):0.3,(B:0.3,D:0.1):0.2);\",\n    ],\n    { title: \"Two gene trees\" },\n  ),\n);"
   },
@@ -10160,6 +10168,9 @@
   },
   "e9ecdfb4239cae8a": {
    "js": "// Genome coordinates can be large\nconst pos = 2147483647; // Max 32-bit int\n\n// BioLang uses 64-bit integers by default, so this is fine:\nconst bigPos = pos + 1000;\nbl.println(bigPos); // 2147484647\n\n// But be careful with multiplication\nconst genomeSize = 3000000000;\nconst coverage = 30;\nconst totalBases = genomeSize * coverage; // 90 billion -- fits in i64\nconsole.log(`Total bases: ${totalBases}`);"
+  },
+  "e9f81793b3b2c224": {
+   "js": "const site = \"https://raw.githubusercontent.com\";\nconst data = `${site}/oriclabs/biolang-samples/8854498/data`;\nconst levels = bl.readCsv(`${data}/steroid_levels.csv`);\nconst samples = bl.drop(bl.colnames(levels), 1);\nconst table = bl.mutate(\n  bl.pivotWider(\n    bl.pivotLonger(levels, samples, \"sample\", \"level\"),\n    \"gene\",\n    \"level\",\n  ),\n  \"group\",\n  (r) => bl.split(r.sample, \"_\")[0],\n);\nbl.println(\n  bl.pcaPlot(table, {\n    color: \"group\",\n    title: \"Eight samples, two groups\",\n    width: 800,\n    height: 600,\n  }),\n);"
   },
   "ea0b2e64fc3a2dba": {
    "js": "// Inspect inside a pipeline\nconst result = bl.debug(\n  bl.filter(bl.debug(bl.map([1, 2, 3], (x) => x * 2)), (x) => x > 3),\n); // stderr: [List] [4, 6]"
@@ -11086,10 +11097,6 @@
   },
   "ffeea52f7eccd716": {
    "js": "const hv = bl.table({\n  gene: [\n    \"CD3E\",\n    \"MS4A1\",\n    \"LYZ\",\n    \"ACTB\",\n    \"GAPDH\",\n    \"NKG7\",\n    \"PPBP\",\n    \"RPL3\",\n    \"S100A8\",\n    \"CD79A\",\n  ],\n  mean: [1.2, 0.8, 3.1, 5.2, 4.8, 0.9, 0.3, 4.0, 2.2, 0.7],\n  dispersion: [3.4, 4.1, 5.0, 1.1, 0.9, 3.9, 6.2, 1.0, 4.4, 3.6],\n});\nbl.println(bl.variableFeaturePlot(hv, { n: 6, label: 2, title: \"Two labelled\" }));"
-  },
-  "e0e3c9ffed2406c1": {
-   "js": "// Each call stops with an error; catch gives its message\n// A FASTA file passed to the FASTQ reader\ntry {\n  bl.readFastq(\"data/sequences.fasta\");\n} catch (e) {\n  console.log(e.message);\n}\n\n// And the other way round\ntry {\n  bl.readFasta(\"data/reads.fastq\");\n} catch (e) {\n  console.log(e.message);\n}\n\n// A SAM file passed to the BAM reader\ntry {\n  bl.collect(bl.bam(\"data/aligned.sam\"));\n} catch (e) {\n  console.log(e.message);\n}",
-   "files": true
   }
  }
 }

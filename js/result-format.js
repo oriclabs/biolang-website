@@ -189,7 +189,29 @@
     return found;
   }
 
-  var api = { layOut: layOut, blocks: blocks, parseExact: parseExact, KEY: KEY };
+  // The text around plots and the plots, in turn: [text, svg, text, ...]. A plot
+  // can hold others (a layered plot does), so it ends where its own <svg> closes.
+  function splitSvg(text) {
+    var tag = /<svg(?=[\s>])[^>]*>|<\/svg>/gi, parts = [], from = 0, start = 0, open = 0, found;
+    while ((found = tag.exec(text))) {
+      if (found[0].slice(-2) === '/>') continue;
+      if (found[0][1] !== '/') { if (!open++) start = found.index; }
+      else if (open && !--open) {
+        parts.push(text.slice(from, start), text.slice(start, tag.lastIndex));
+        from = tag.lastIndex;
+      }
+    }
+    parts.push(text.slice(from));
+    return parts;
+  }
+
+  // The text without its plots.
+  function withoutSvg(text) {
+    return splitSvg(text).filter(function (part, i) { return i % 2 === 0; })
+      .map(function (part, i) { return i ? part.replace(/^\n/, '') : part; }).join('');
+  }
+
+  var api = { layOut: layOut, blocks: blocks, parseExact: parseExact, withoutSvg: withoutSvg, splitSvg: splitSvg, KEY: KEY };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else window.BlResultFormat = api;
 })();
