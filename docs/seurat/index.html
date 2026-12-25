@@ -197,7 +197,7 @@
                 <td class="py-3 pr-4"><code>SCTransform</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.sctransform(obj, n_features = 0, covariates = nil)</code></td>
                 <td class="py-3 pr-4">Models counts gene by gene and keeps what depth does not explain. Removes the effect of depth better than one scale for all genes.<br><span class="text-slate-400">When: When depth varies much, or as an alternative to normalise, select and scale.</span></td>
-                <td class="py-3">Same 3,000 variable genes; corrected values of a gene equal; dispersions equal to 6 digits; 2,695 of 2,695 spots in the same cluster afterwards <span class="text-slate-500">(mouse brain slice, 2,695 spots)</span></td>
+                <td class="py-3">Same 3,000 variable genes; corrected values of a gene equal; smoothed dispersions of 12,572 pbmc3k genes within 0.00000003; 2,695 of 2,695 spots in the same cluster afterwards <span class="text-slate-500">(mouse brain slice, 2,695 spots)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="fetchresiduals sc.gene_residuals gives the residuals of chosen genes from a fitted model.">
                 <td class="py-3 pr-4"><code>FetchResiduals</code></td>
@@ -627,7 +627,7 @@
                 <td class="py-3 pr-4"><code>TrajDETest</code></td>
                 <td class="py-3 pr-4 break-words"><code>gamma_poisson_test(counts, design, contrast, {lib_sizes, norm_factors, gene_col}?)</code></td>
                 <td class="py-3 pr-4">Genes that change along a path. A path has no groups to compare.<br><span class="text-slate-400">When: With a pseudotime or any value per cell or sample.</span></td>
-                <td class="py-3">p within 0.012 in a design with one variable; with two, up to 0.16 for genes whose counts lie almost all in one cell <span class="text-slate-500">(made-up counts, 400 genes)</span></td>
+                <td class="py-3">Two designs: p within 1e-7, dispersions within 1e-6 <span class="text-slate-500">(made-up counts, 400 genes)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="averageexpression sc.average_expression average expression of each gene in each group.">
                 <td class="py-3 pr-4"><code>AverageExpression</code></td>
@@ -721,7 +721,7 @@
                 <td class="py-3 pr-4"><code>HarmonyIntegration</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.integrate_harmony</code></td>
                 <td class="py-3 pr-4">Joins by soft clusters. Fast on very many cells.<br><span class="text-slate-400">When: For large data with many batches.</span></td>
-                <td class="py-3">13 runs with other settings, batches and seeds: largest difference 9e-6 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">13 runs with other settings, batches and seeds: largest difference 4e-12 <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="annotateanchors sc.annotate_anchors shows what is known of both cells of a pair.">
                 <td class="py-3 pr-4"><code>AnnotateAnchors</code></td>
@@ -1209,19 +1209,19 @@
                 <td class="py-3 pr-4"><code>DimPlot</code><a href="plots.html#dimplot" class="block mt-2"><img src="../../assets/seurat/DimPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DimPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Draws cells on a map, coloured by group. The first look at any clustering.<br><span class="text-slate-400">When: After RunUMAP.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="umapplot sc.seurat_dim_plot dimplot of the umap.">
                 <td class="py-3 pr-4"><code>UMAPPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">DimPlot of the UMAP. See DimPlot.<br><span class="text-slate-400">When: After RunUMAP.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="pcaplot sc.seurat_dim_plot dimplot of the components.">
                 <td class="py-3 pr-4"><code>PCAPlot</code><a href="plots.html#pcaplot" class="block mt-2"><img src="../../assets/seurat/PCAPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="PCAPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">DimPlot of the components. Shows batch effects early.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 4.5% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="tsneplot sc.seurat_dim_plot dimplot of the t-sne.">
                 <td class="py-3 pr-4"><code>TSNEPlot</code><a href="plots.html#tsneplot" class="block mt-2"><img src="../../assets/seurat/TSNEPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="TSNEPlot drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1233,19 +1233,19 @@
                 <td class="py-3 pr-4"><code>FeaturePlot</code><a href="plots.html#featureplot" class="block mt-2"><img src="../../assets/seurat/FeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="FeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_feature_plot(coords, values, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Colours the map by a gene or a value. Shows where a gene is on.<br><span class="text-slate-400">When: To check markers and quality.</span></td>
-                <td class="py-3">0.8% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 2.0% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="cellscatter sc.seurat_scatter draws two cells against each other, gene by gene.">
                 <td class="py-3 pr-4"><code>CellScatter</code><a href="plots.html#cellscatter" class="block mt-2"><img src="../../assets/seurat/CellScatter-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="CellScatter drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_scatter(x, y, xlabel, ylabel, options = {})</code></td>
                 <td class="py-3 pr-4">Draws two cells against each other, gene by gene. Shows how alike they are.<br><span class="text-slate-400">When: For a closer look at two cells.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 2.2% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="nnplot sc.neighbor_plot marks a cell and its neighbours on the map.">
                 <td class="py-3 pr-4"><code>NNPlot</code><a href="plots.html#nnplot" class="block mt-2"><img src="../../assets/seurat/NNPlot-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="NNPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.neighbor_plot(coords, neighbors, cells, options = {})</code></td>
                 <td class="py-3 pr-4">Marks a cell and its neighbours on the map. Checks that neighbours make sense.<br><span class="text-slate-400">When: After FindNeighbors.</span></td>
-                <td class="py-3">1.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.1% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.2% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="colordimsplit sc.split_plot colours the two sides of a branch of the cluster tree.">
                 <td class="py-3 pr-4"><code>ColorDimSplit</code><a href="plots.html#colordimsplit" class="block mt-2"><img src="../../assets/seurat/ColorDimSplit-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="ColorDimSplit drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1257,19 +1257,19 @@
                 <td class="py-3 pr-4"><code>LabelPoints</code><a href="plots.html#labelpoints" class="block mt-2"><img src="../../assets/seurat/LabelPoints-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="LabelPoints drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Names single points of a plot. Points out cells or genes.<br><span class="text-slate-400">When: For figures.</span></td>
-                <td class="py-3">3.0% of the pixels differ clearly; names are placed by another rule <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">2.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.6% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="labelclusters sc.seurat_dim_plot writes group names on the map.">
                 <td class="py-3 pr-4"><code>LabelClusters</code><a href="plots.html#labelclusters" class="block mt-2"><img src="../../assets/seurat/LabelClusters-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="LabelClusters drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Writes group names on the map. Easier than a legend with many colours.<br><span class="text-slate-400">When: For figures.</span></td>
-                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 4.6% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singledimplot sc.seurat_dim_plot draws one map of cells.">
                 <td class="py-3 pr-4"><code>SingleDimPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_plot(coords, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one map of cells. The part DimPlot is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.8% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1285,49 +1285,49 @@
                 <td class="py-3 pr-4"><code>VlnPlot</code><a href="plots.html#vlnplot" class="block mt-2"><img src="../../assets/seurat/VlnPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="VlnPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_violin_plots(values, groups, titles, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the spread of a value in each group. A mean hides two kinds of cells.<br><span class="text-slate-400">When: For quality checks and markers.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="ridgeplot sc.seurat_ridge_plot the same as overlapping curves.">
                 <td class="py-3 pr-4"><code>RidgePlot</code><a href="plots.html#ridgeplot" class="block mt-2"><img src="../../assets/seurat/RidgePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="RidgePlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_ridge_plot(values, groups, title = &quot;&quot;, options = {})</code></td>
                 <td class="py-3 pr-4">The same as overlapping curves. Easier with many groups.<br><span class="text-slate-400">When: For proteins and markers.</span></td>
-                <td class="py-3">3.0% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">3.0% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.7% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="dotplot sc.seurat_dot_plot shows share and strength of many genes in all groups.">
                 <td class="py-3 pr-4"><code>DotPlot</code><a href="plots.html#dotplot" class="block mt-2"><img src="../../assets/seurat/DotPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DotPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dot_plot(dots, options = {})</code></td>
                 <td class="py-3 pr-4">Shows share and strength of many genes in all groups. The most compact view of markers.<br><span class="text-slate-400">When: To name clusters.</span></td>
-                <td class="py-3">2.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">2.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.3% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="featurescatter sc.seurat_scatter draws two values of the cells against each other.">
                 <td class="py-3 pr-4"><code>FeatureScatter</code><a href="plots.html#featurescatter" class="block mt-2"><img src="../../assets/seurat/FeatureScatter-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="FeatureScatter drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_scatter(x, y, xlabel, ylabel, options = {})</code></td>
                 <td class="py-3 pr-4">Draws two values of the cells against each other. Bad cells fall off the line.<br><span class="text-slate-400">When: For quality checks and gating.</span></td>
-                <td class="py-3">1.3% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.3% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="doheatmap sc.seurat_group_heatmap shows every cell of every group for many genes.">
                 <td class="py-3 pr-4"><code>DoHeatmap</code><a href="plots.html#doheatmap" class="block mt-2"><img src="../../assets/seurat/DoHeatmap-small.webp" width="240" height="150" loading="lazy" decoding="async" alt="DoHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_group_heatmap(values, genes, groups, options = {})</code></td>
                 <td class="py-3 pr-4">Shows every cell of every group for many genes. Shows whether a marker holds in all cells.<br><span class="text-slate-400">When: With the top markers.</span></td>
-                <td class="py-3">1.8% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 12.2% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="variablefeatureplot sc.seurat_variable_plot shows the chosen genes over their mean.">
                 <td class="py-3 pr-4"><code>VariableFeaturePlot</code><a href="plots.html#variablefeatureplot" class="block mt-2"><img src="../../assets/seurat/VariableFeaturePlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="VariableFeaturePlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_variable_plot(spread, variable, labels = [], options = {})</code></td>
                 <td class="py-3 pr-4">Shows the chosen genes over their mean. Checks the choice.<br><span class="text-slate-400">When: After FindVariableFeatures.</span></td>
-                <td class="py-3">3.0% of the pixels differ clearly; names are placed by another rule <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">2.8% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 3.6% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singleexiplot sc.seurat_violin_plots draws one gene as violins or ridges.">
                 <td class="py-3 pr-4"><code>SingleExIPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_violin_plots(values, groups, titles, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one gene as violins or ridges. The part VlnPlot and RidgePlot are built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singlecorplot sc.seurat_scatter draws one value against another.">
                 <td class="py-3 pr-4"><code>SingleCorPlot</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_scatter(x, y, xlabel, ylabel, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one value against another. The part FeatureScatter is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">1.3% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.3% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singlerastermap sc.seurat_group_heatmap draws one heatmap of cells.">
                 <td class="py-3 pr-4"><code>SingleRasterMap</code></td>
@@ -1349,7 +1349,7 @@
                 <td class="py-3 pr-4"><code>ElbowPlot</code><a href="plots.html#elbowplot" class="block mt-2"><img src="../../assets/seurat/ElbowPlot-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="ElbowPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_elbow_plot(sdev, n = 20, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the spread of each component. The bend tells how many to keep.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">0.7% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.7% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.4% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="jackstrawplot sc.jack_straw_plot shows p-values of genes against chance.">
                 <td class="py-3 pr-4"><code>JackStrawPlot</code><a href="plots.html#jackstrawplot" class="block mt-2"><img src="../../assets/seurat/JackStrawPlot-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="JackStrawPlot drawn by BioLang" class="rounded bg-white"></a></td>
@@ -1361,25 +1361,25 @@
                 <td class="py-3 pr-4"><code>VizDimLoadings</code><a href="plots.html#vizdimloadings" class="block mt-2"><img src="../../assets/seurat/VizDimLoadings-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="VizDimLoadings drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.loading_plots(genes, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Shows the genes that weigh most. Tells what a component is about.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">3.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">3.1% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 5.2% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="dimheatmap sc.seurat_dim_heatmap shows top genes in the cells at both ends.">
                 <td class="py-3 pr-4"><code>DimHeatmap</code><a href="plots.html#dimheatmap" class="block mt-2"><img src="../../assets/seurat/DimHeatmap-small.webp" width="240" height="171" loading="lazy" decoding="async" alt="DimHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Shows top genes in the cells at both ends. Real components show clear blocks.<br><span class="text-slate-400">When: To choose components.</span></td>
-                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="pcheatmap sc.seurat_dim_heatmap dimheatmap of the pca.">
                 <td class="py-3 pr-4"><code>PCHeatmap</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">DimHeatmap of the PCA. See DimHeatmap.<br><span class="text-slate-400">When: After RunPCA.</span></td>
-                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="singleimagemap sc.seurat_dim_heatmap draws one heatmap in the plain style of r.">
                 <td class="py-3 pr-4"><code>SingleImageMap</code></td>
                 <td class="py-3 pr-4 break-words"><code>sc.seurat_dim_heatmap(scaled, genes, scores, loadings, options = {})</code></td>
                 <td class="py-3 pr-4">Draws one heatmap in the plain style of R. The part DimHeatmap is built from.<br><span class="text-slate-400">When: Seldom called by hand.</span></td>
-                <td class="py-3">1.1% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">1.2% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 10.0% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1395,7 +1395,7 @@
                 <td class="py-3 pr-4"><code>PlotClusterTree</code><a href="plots.html#plotclustertree" class="block mt-2"><img src="../../assets/seurat/PlotClusterTree-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="PlotClusterTree drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.cluster_tree_plot(tree, options = {})</code></td>
                 <td class="py-3 pr-4">Draws the tree of clusters. Shows which are close.<br><span class="text-slate-400">When: After BuildClusterTree.</span></td>
-                <td class="py-3">0.5% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.5% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.8% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               </tbody>
             </table>
@@ -1411,13 +1411,13 @@
                 <td class="py-3 pr-4"><code>BarcodeInflectionsPlot</code><a href="plots.html#barcodeinflectionsplot" class="block mt-2"><img src="../../assets/seurat/BarcodeInflectionsPlot-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="BarcodeInflectionsPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.barcode_inflection_plot(found, options = {})</code></td>
                 <td class="py-3 pr-4">Shows counts per barcode and the drop. Checks which barcodes are kept.<br><span class="text-slate-400">When: After CalculateBarcodeInflections.</span></td>
-                <td class="py-3">0.6% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.6% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.3% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="groupcorrelationplot sc.group_correlation_plot shows how genes go with depth, by group of expression.">
                 <td class="py-3 pr-4"><code>GroupCorrelationPlot</code><a href="plots.html#groupcorrelationplot" class="block mt-2"><img src="../../assets/seurat/GroupCorrelationPlot-small.webp" width="200" height="200" loading="lazy" decoding="async" alt="GroupCorrelationPlot drawn by BioLang" class="rounded bg-white"></a></td>
                 <td class="py-3 pr-4 break-words"><code>sc.group_correlation_plot(correlations, groups, options = {})</code></td>
                 <td class="py-3 pr-4">Shows how genes go with depth, by group of expression. Good normalisation lies near 0.<br><span class="text-slate-400">When: After GroupCorrelation.</span></td>
-                <td class="py-3">0.4% of the pixels differ clearly; edges of dots and letters <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
+                <td class="py-3">0.4% of the pixels differ clearly; edges of dots and letters; R's own image formats differ by up to 1.9% <span class="text-slate-500">(pbmc3k, 2,638 cells)</span></td>
               </tr>
               <tr class="border-b border-slate-800 align-top" data-find="htoheatmap sc.tag_heatmap shows the tags of every cell, sorted.">
                 <td class="py-3 pr-4"><code>HTOHeatmap</code><a href="plots.html#htoheatmap" class="block mt-2"><img src="../../assets/seurat/HTOHeatmap-small.webp" width="240" height="240" loading="lazy" decoding="async" alt="HTOHeatmap drawn by BioLang" class="rounded bg-white"></a></td>
