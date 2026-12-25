@@ -6,6 +6,7 @@
 // or touch the page. js/playground-runner.js does the work in there.
 //
 //   BlJavaScript.available()   a promise: whether this site has the package
+//   BlJavaScript.prepare()     loads BioLang ahead of a run that is likely
 //   BlJavaScript.run(source, { modules, onOutput, before, files, saves })
 //     onOutput(text, kind)     kind: "stdout", "error" or "svg"
 //     before                   code that runs first, its output not shown
@@ -121,13 +122,22 @@
     return {
       done: done,
       stop: function () {
+        if (!runs[id]) return;
         delete runs[id];
-        if (frame) frame.remove();
-        frame = null;
-        frameReady = null;
+        // The frame ends the worker, and keeps what it has loaded.
+        runner().then(function (ready) { ready.contentWindow.postMessage({ type: "stop" }, "*"); });
       },
     };
   }
 
-  window.BlJavaScript = { available: isAvailable, run: run };
+  function prepare() {
+    return isAvailable().then(function (yes) {
+      if (!yes) return;
+      return runner().then(function (ready) {
+        ready.contentWindow.postMessage({ type: "prepare", base: root + "wasm/" }, "*");
+      });
+    });
+  }
+
+  window.BlJavaScript = { available: isAvailable, prepare: prepare, run: run };
 })();
