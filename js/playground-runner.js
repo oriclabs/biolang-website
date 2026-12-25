@@ -7,6 +7,7 @@
 // the site's copy (wasm/npm/), which the site serves with CORS for this.
 //
 // Messages in:   { type: "run", id, code, base, modules, files } | { type: "stop" }
+//                { type: "prepare", base }: get ready, as a run is likely
 //   base      the address of the site's wasm/ folder
 //   modules   other modules the code may import, by name: { name: source }
 //   files     files the code may read, by name: { name: bytes }
@@ -18,9 +19,12 @@
   var worker = null;
   var urls = [];
   // Loading and compiling the module is most of a short run. So once code has
-  // used BioLang, the next worker is started ahead with the module loaded. It
-  // has run nobody's code, and is used once: every run still starts clean.
-  var next = null; // { worker, base, timer }
+  // used BioLang, or the page says it soon will, the next worker is started
+  // ahead with the module loaded. It has run nobody's code, and is used once:
+  // every run still starts clean. The compiled module itself is kept while the
+  // page is open, so that a new worker does not compile it again.
+  var next = null; // { worker, base, timer, sent }
+  var engine = null; // { url, module }
   var KEEP = 5 * 60 * 1000;
   var bootUrl = null;
   var lastBase = null; // the wasm/ folder, when the last code used BioLang
@@ -39,22 +43,54 @@
     next = null;
   }
 
-  function prepareNext() {
-    if (next || !lastBase) return;
-    var made = { worker: startWorker(), base: lastBase, timer: setTimeout(dropNext, KEEP) };
+  // The compiled module: the one kept, unless the site has a newer one by now.
+  // Undefined when it cannot be had here; the worker then loads its own.
+  function compiled(base) {
+    return fetch(base + "bl_wasm.js").then(function (response) {
+      if (!response.ok) throw new Error("not found");
+      return response.text();
+    }).then(function (text) {
+      var url = new URL(/bl_wasm_bg\.wasm[^'"]*/.exec(text)[0], base).href;
+      if (!engine || engine.url !== url) {
+        var made = { url: url, module: fetch(url).then(function (response) {
+          if (!response.ok) throw new Error("not found");
+          return response.arrayBuffer();
+        }).then(function (bytes) { return WebAssembly.compile(bytes); }) };
+        engine = made;
+        made.module.catch(function () { if (engine === made) engine = null; });
+      }
+      return engine.module;
+    }).catch(function () { return undefined; });
+  }
+
+  function prepareNext(base) {
+    if (next) {
+      // Still wanted: it stays for another while.
+      clearTimeout(next.timer);
+      next.timer = setTimeout(dropNext, KEEP);
+    }
+    if (next || !base) return;
+    var made = { worker: startWorker(), base: base, timer: setTimeout(dropNext, KEEP) };
     next = made;
     // One that could not load (offline) is not kept: a later run tries again.
     made.worker.onmessage = made.worker.onerror = function (event) {
       if (event.preventDefault) event.preventDefault();
       if (next === made) dropNext();
     };
-    made.worker.postMessage({ prepare: [lastBase + "npm/browser.js", lastBase + "npm/pkg-web/bl_wasm.js"] });
+    made.sent = compiled(base).then(function (module) {
+      var message = { prepare: [base + "npm/browser.js", base + "npm/pkg-web/bl_wasm.js"] };
+      try {
+        made.worker.postMessage(Object.assign({ module: module }, message));
+      } catch (error) {
+        made.worker.postMessage(message);
+      }
+    });
   }
 
   function takeWorker(base) {
     if (next && next.base !== base) dropNext();
-    if (!next) return startWorker();
-    var ready = next.worker;
+    prepareNext(base);
+    var ready = next;
     clearTimeout(next.timer);
     next = null;
     return ready;
@@ -97,15 +133,18 @@
     "  postMessage({ done: true, error: text });",
     "}",
     "self.addEventListener('unhandledrejection', function (event) { failed(event.reason); });",
+    "var ready = Promise.resolve();",
     "self.onmessage = function (event) {",
     "  if (event.data.prepare) {",
-    "    Promise.all(event.data.prepare.map(function (url) { return import(url); }))",
-    "      .then(function (all) { return all[1].default(); }).catch(function () { postMessage({ unprepared: true }); });",
+    "    var module = event.data.module;",
+    "    ready = Promise.all(event.data.prepare.map(function (url) { return import(url); }))",
+    "      .then(function (all) { return all[1].default(module && { module_or_path: module }); })",
+    "      .catch(function () { postMessage({ unprepared: true }); });",
     "    return;",
     "  }",
     "  self.sampleFiles = event.data.files;",
     "  self.saves = event.data.saves;",
-    "  import(event.data.url).then(function () { postMessage({ done: true }); }, failed);",
+    "  ready.then(function () { return import(event.data.url); }).then(function () { postMessage({ done: true }); }, failed);",
     "};",
   ].join("\n");
 
@@ -183,14 +222,15 @@
       reply({ type: "done", id: id, error: String(error.message || error) });
       return;
     }
-    worker = lastBase ? takeWorker(lastBase) : startWorker();
+    var taken = lastBase ? takeWorker(lastBase) : { worker: startWorker(), sent: Promise.resolve() };
+    var mine = worker = taken.worker;
     worker.onmessage = function (event) {
       var data = event.data;
       if (data.unprepared) return; // the code's own import says what failed
       if (data.done) {
         reply({ type: "done", id: id, error: data.error });
         forget();
-        prepareNext();
+        prepareNext(lastBase);
       } else {
         reply({ type: "output", id: id, stream: data.stream, text: data.text });
       }
@@ -199,15 +239,19 @@
       event.preventDefault();
       reply({ type: "done", id: id, error: event.message || "the code could not be loaded" });
       forget();
-      prepareNext();
+      prepareNext(lastBase);
     };
-    worker.postMessage({ url: url, files: message.files || {}, saves: message.saves });
+    // After the message that gets the worker ready.
+    taken.sent.then(function () {
+      if (worker === mine) mine.postMessage({ url: url, files: message.files || {}, saves: message.saves });
+    });
   }
 
   window.addEventListener("message", function (event) {
     if (event.source !== parent) return;
     var message = event.data || {};
     if (message.type === "run") run(message);
-    else if (message.type === "stop") { forget(); prepareNext(); }
+    else if (message.type === "prepare") prepareNext(message.base);
+    else if (message.type === "stop") { forget(); prepareNext(lastBase); }
   });
 })();

@@ -102,17 +102,21 @@ const FILES = '<p class="code-tab-next">It uses a file, which this page does not
 const UNRUN = '<p class="code-tab-next">Written from the BioLang code. It was not run to its end, as the files it reads are yours: run it with Node.</p>';
 const FREE = '<p class="code-tab-next">Written from the BioLang code. It was not run, as the values it starts from are yours.</p>';
 
+/** The packages that run on the computer itself and have what the bl program has. */
+const NATIVE = "Python, R, Go, Dart or .NET";
+const NATIVE_ALL = "Python, R, Go, Dart and .NET";
+
 /** Why an example has no JavaScript, for its reader. */
 function reason(why) {
   let m;
-  if (why === "files") return "It works with files on your computer, which needs the bl program: the npm package cannot run it.";
-  if (why === "service") return "It asks a service that refuses web pages, which needs the bl program: the npm package cannot run it.";
-  if ((m = /the function (\w+), which nothing/.exec(why))) return `${m[1]}() is part of the bl program, and not of the JavaScript package.`;
+  if (why === "files") return `It works with files on your computer, which the JavaScript package cannot run. Use the bl program, or the ${NATIVE} package.`;
+  if (why === "service") return `It asks a service that refuses web pages, so the JavaScript package cannot run it. Use the bl program, or the ${NATIVE} package.`;
+  if ((m = /the function (\w+), which nothing/.exec(why))) return `${m[1]}() is not in the JavaScript package, which runs in WebAssembly. The bl program and the ${NATIVE_ALL} packages have it.`;
   if ((m = /not translated: an? (\w+) statement/.exec(why))) return `BioLang's ${m[1]} has no counterpart in the JavaScript package.`;
   if (/"match" where|a pattern after|lib\/qc/.test(why)) return "This shows BioLang's own syntax, which JavaScript writes in other ways.";
   if (/remote service|network error|auth error|timed out/.test(why)) return "It asks a live database, and its JavaScript was not checked.";
   if (/something else|only BioLang stops|stops elsewhere/.test(why)) return "The JavaScript package gives another result here, so there is no equal version.";
-  if (/^it does not run in WebAssembly|^the code before/.test(why)) return "It needs the bl program: the JavaScript package runs in WebAssembly, which cannot do this.";
+  if (/^it does not run in WebAssembly|^the code before/.test(why)) return `The JavaScript package runs in WebAssembly, which cannot do this. Use the bl program, or the ${NATIVE} package.`;
   if (/^the JavaScript stops/.test(why)) return "The JavaScript package cannot take one of these values.";
   return "It uses BioLang syntax that has no direct counterpart in JavaScript.";
 }
