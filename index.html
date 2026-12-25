@@ -79,7 +79,7 @@ report</code></pre>
       <h2 class="text-3xl font-bold text-white mb-3">Try it in your browser</h2>
       <p class="text-slate-400 mb-6 max-w-3xl">Press <strong class="text-slate-200">Run</strong>: the code runs on this page, with nothing to install. The first run downloads the runtime (about 6 MB), which is then kept. The <a href="playground.html" class="text-violet-300 hover:text-violet-200">Playground</a> has many more, and the examples in the docs run too.</p>
       <div class="home-pick">
-        <div role="group" aria-labelledby="try-plots"><h3 id="try-plots">Plots</h3><div><button type="button" aria-pressed="true" data-example="volcano">Volcano</button><button type="button" aria-pressed="false" data-example="heatmap">Heatmap</button><button type="button" aria-pressed="false" data-example="histogram">Histogram</button><button type="button" aria-pressed="false" data-example="survival">Survival curve</button><button type="button" aria-pressed="false" data-example="tree">Family tree</button></div></div>
+        <div role="group" aria-labelledby="try-plots"><h3 id="try-plots">Plots</h3><div><button type="button" aria-pressed="true" data-example="volcano">Volcano</button><button type="button" aria-pressed="false" data-example="heatmap">Heatmap</button><button type="button" aria-pressed="false" data-example="histogram">Histogram</button><button type="button" aria-pressed="false" data-example="survival">Survival curve</button><button type="button" aria-pressed="false" data-example="tree">Family tree</button><button type="button" aria-pressed="false" data-example="pca">PCA</button><button type="button" aria-pressed="false" data-example="box">Box plot</button><button type="button" aria-pressed="false" data-example="manhattan">Manhattan</button><button type="button" aria-pressed="false" data-example="venn">Venn</button></div></div>
         <div role="group" aria-labelledby="try-sequences"><h3 id="try-sequences">Sequences</h3><div><button type="button" aria-pressed="false" data-example="dna">DNA operations</button><button type="button" aria-pressed="false" data-example="translation">Translation &amp; k-mers</button><button type="button" aria-pressed="false" data-example="align">Align two</button><button type="button" aria-pressed="false" data-example="cut">Restriction sites</button></div></div>
         <div role="group" aria-labelledby="try-files"><h3 id="try-files">Files</h3><div><button type="button" aria-pressed="false" data-example="reads">FASTQ: beside Python</button><button type="button" aria-pressed="false" data-example="fasta">FASTA: GC content</button><button type="button" aria-pressed="false" data-example="variants">VCF: variants</button><button type="button" aria-pressed="false" data-example="regions">BED: overlaps</button></div></div>
         <div role="group" aria-labelledby="try-databases"><h3 id="try-databases">Databases</h3><div><button type="button" aria-pressed="false" data-example="gene">Gene (NCBI)</button><button type="button" aria-pressed="false" data-example="record">Sequence (NCBI)</button><button type="button" aria-pressed="false" data-example="variant">Variant (ClinVar)</button><button type="button" aria-pressed="false" data-example="protein">Protein (UniProt)</button><button type="button" aria-pressed="false" data-example="structure">Structure (PDB)</button></div></div>
@@ -171,6 +171,103 @@ println(phylo_tree(apes, {title: "The ape family tree"}))</code></pre>
           </div>
           <figure class="home-plot-result">
             <div class="home-plot-picture"><img src="assets/home/tree.webp" width="1200" height="900" alt="A tree of five apes: human and chimp are closest, then gorilla, orangutan and gibbon." loading="lazy"></div>
+            <figcaption><span role="status">Saved example. Press Run to draw it here.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div data-example-body="pca">
+        <p class="text-slate-400 mb-4 max-w-3xl">Do the samples fall into groups by themselves? Eight samples of airway cells: the treated ones land on one side.</p>
+        <div class="home-plot">
+          <div class="home-plot-code">
+<pre data-standalone data-width="60" class="!m-0 text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let site = "https://raw.githubusercontent.com"
+let data = f"{site}/oriclabs/biolang-samples/8854498/data"
+let levels = read_csv(f"{data}/steroid_levels.csv")
+let samples = colnames(levels) |&gt; drop(1)
+let table = levels
+  |&gt; pivot_longer(samples, "sample", "level")
+  |&gt; pivot_wider("gene", "level")
+  |&gt; mutate("group", |r| split(r.sample, "_")[0])
+println(pca_plot(table, {
+  color: "group",
+  title: "Eight samples, two groups",
+  width: 800,
+  height: 600
+}))</code></pre>
+          </div>
+          <figure class="home-plot-result">
+            <div class="home-plot-picture"><img src="assets/home/pca.webp" width="1200" height="900" alt="PCA plot: four untreated samples on the left, four treated samples on the right." loading="lazy"></div>
+            <figcaption><span role="status">Saved example. Press Run to draw it here.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div data-example-body="box">
+        <p class="text-slate-400 mb-4 max-w-3xl">Does a higher dose do more? Fifteen made-up patients in three groups; the thick line is the middle patient.</p>
+        <div class="home-plot">
+          <div class="home-plot-code">
+<pre data-standalone data-width="60" class="!m-0 text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let site = "https://raw.githubusercontent.com"
+let data = f"{site}/oriclabs/biolang-samples/8854498/data"
+let trial = read_csv(f"{data}/trial.csv")
+  |&gt; mutate("change", |r| r.after - r.before)
+println(layered_plot(trial, {
+  x: "group",
+  y: "change",
+  fill_by: "group",
+  x_levels: ["placebo", "low", "high"],
+  layers: [{geom: "boxplot"}],
+  title: "Change after the treatment",
+  width: 800,
+  height: 600
+}))</code></pre>
+          </div>
+          <figure class="home-plot-result">
+            <div class="home-plot-picture"><img src="assets/home/box.webp" width="1200" height="900" alt="Three box plots: the change is near zero with the placebo, larger with the low dose and largest with the high dose." loading="lazy"></div>
+            <figcaption><span role="status">Saved example. Press Run to draw it here.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div data-example-body="manhattan">
+        <p class="text-slate-400 mb-4 max-w-3xl">Which place in the genome goes with a disease? 3,000 made-up variants, with one planted signal.</p>
+        <div class="home-plot">
+          <div class="home-plot-code">
+<pre data-standalone data-width="60" class="!m-0 text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">set_seed(5)
+let chances = runif(3000)
+let variants = range(0, 3000) |&gt; map(|i| {
+  let near = abs(i - 1750)
+  {
+    chrom: f"chr{int(i / 500) + 1}",
+    pos: i % 500 * 300000 + 1,
+    pvalue: if near &lt; 8 then pow(10, near - 11) else chances[i]
+  }
+})
+println(manhattan(to_table(variants), {
+  title: "One signal, on chromosome 4",
+  width: 800,
+  height: 600
+}))</code></pre>
+          </div>
+          <figure class="home-plot-result">
+            <div class="home-plot-picture"><img src="assets/home/manhattan.webp" width="1200" height="900" alt="Manhattan plot of six chromosomes: one tower of points on chromosome 4 rises above the red line." loading="lazy"></div>
+            <figcaption><span role="status">Saved example. Press Run to draw it here.</span></figcaption>
+          </figure>
+        </div>
+      </div>
+      <div data-example-body="venn">
+        <p class="text-slate-400 mb-4 max-w-3xl">Which genes do tissues share? A few well-known genes of heart, muscle and brain.</p>
+        <div class="home-plot">
+          <div class="home-plot-code">
+<pre data-standalone data-width="60" class="!m-0 text-sm rounded-lg overflow-x-auto max-w-full"><code class="language-biolang">let tissues = {
+  Heart: ["MYH6", "TNNT2", "ACTC1", "DES", "MB"],
+  Muscle: ["ACTA1", "DES", "MB", "MYH2"],
+  Brain: ["GFAP", "MBP", "ENO2"]
+}
+println(venn(tissues, {
+  title: "Genes that are on",
+  width: 800,
+  height: 600
+}))</code></pre>
+          </div>
+          <figure class="home-plot-result">
+            <div class="home-plot-picture"><img src="assets/home/venn.webp" width="1200" height="900" alt="Venn diagram: heart and muscle share two genes; brain shares none." loading="lazy"></div>
             <figcaption><span role="status">Saved example. Press Run to draw it here.</span></figcaption>
           </figure>
         </div>
